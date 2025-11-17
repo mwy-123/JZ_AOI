@@ -338,11 +338,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\git\\JZNB\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj",
+      "projectUniqueName": "D:\\Project\\WPF\\AB1\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj",
       "projectName": "JZNB.AOI.Logging",
-      "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj",
+      "projectPath": "D:\\Project\\WPF\\AB1\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj",
       "packagesPath": "C:\\Users\\Administrator\\.nuget\\packages\\",
-      "outputPath": "D:\\git\\JZNB\\JZNB.AOI.Logging\\obj\\",
+      "outputPath": "D:\\Project\\WPF\\AB1\\JZNB.AOI.Logging\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -357,6 +357,8 @@
       ],
       "sources": {
         "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+        "C:\\Program Files\\dotnet\\library-packs": {},
+        "http://192.168.80.194:8081/repository/nuget-hosted/": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
@@ -405,7 +407,7 @@
             "privateAssets": "none"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.302/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

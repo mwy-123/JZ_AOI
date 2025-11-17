@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "vDdrn/6HjdM=",
+  "dgSpecHash": "vkZc3RmeT/Q=",
   "success": true,
-  "projectFilePath": "D:\\git\\JZNB\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj",
+  "projectFilePath": "D:\\Project\\WPF\\AB1\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\Administrator\\.nuget\\packages\\log4net\\3.2.0\\log4net.3.2.0.nupkg.sha512",
     "C:\\Users\\Administrator\\.nuget\\packages\\microsoft.netcore.platforms\\2.0.0\\microsoft.netcore.platforms.2.0.0.nupkg.sha512",

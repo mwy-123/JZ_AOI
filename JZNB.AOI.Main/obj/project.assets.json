@@ -428,6 +428,22 @@
           }
         }
       },
+      "Microsoft.Xaml.Behaviors.Wpf/1.1.135": {
+        "type": "package",
+        "compile": {
+          "lib/net6.0-windows7.0/Microsoft.Xaml.Behaviors.dll": {
+            "related": ".pdb;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net6.0-windows7.0/Microsoft.Xaml.Behaviors.dll": {
+            "related": ".pdb;.xml"
+          }
+        },
+        "frameworkReferences": [
+          "Microsoft.WindowsDesktop.App.WPF"
+        ]
+      },
       "MySqlConnector/2.2.5": {
         "type": "package",
         "compile": {
@@ -1381,6 +1397,12 @@
       "JZNB.AOI.Recipe/1.0.0": {
         "type": "project",
         "framework": ".NETCoreApp,Version=v8.0",
+        "dependencies": {
+          "JZNB.AOI.Common": "1.0.0",
+          "JZNB.AOI.Logging": "1.0.0",
+          "JZNB.AOI.NavContainer": "1.0.0",
+          "Microsoft.Xaml.Behaviors.Wpf": "1.1.135"
+        },
         "compile": {
           "bin/placeholder/JZNB.AOI.Recipe.dll": {}
         },
@@ -2100,6 +2122,28 @@
         "lib/netstandard2.0/Microsoft.SqlServer.Server.xml",
         "microsoft.sqlserver.server.1.0.0.nupkg.sha512",
         "microsoft.sqlserver.server.nuspec"
+      ]
+    },
+    "Microsoft.Xaml.Behaviors.Wpf/1.1.135": {
+      "sha512": "r8qBEXmQfORso2+MVHnt8PSH4761zJ0SIxgQTSEDVLU97EN2FZdG6/ZCYUPhQy+OrPKgnpYBCAs3PS6Bs7wRsg==",
+      "type": "package",
+      "path": "microsoft.xaml.behaviors.wpf/1.1.135",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "lib/net462/Design/Microsoft.Xaml.Behaviors.Design.dll",
+        "lib/net462/Design/Microsoft.Xaml.Behaviors.DesignTools.dll",
+        "lib/net462/Microsoft.Xaml.Behaviors.dll",
+        "lib/net462/Microsoft.Xaml.Behaviors.pdb",
+        "lib/net462/Microsoft.Xaml.Behaviors.xml",
+        "lib/net6.0-windows7.0/Design/Microsoft.Xaml.Behaviors.DesignTools.dll",
+        "lib/net6.0-windows7.0/Microsoft.Xaml.Behaviors.dll",
+        "lib/net6.0-windows7.0/Microsoft.Xaml.Behaviors.pdb",
+        "lib/net6.0-windows7.0/Microsoft.Xaml.Behaviors.xml",
+        "microsoft.xaml.behaviors.wpf.1.1.135.nupkg.sha512",
+        "microsoft.xaml.behaviors.wpf.nuspec",
+        "tools/Install.ps1"
       ]
     },
     "MySqlConnector/2.2.5": {
@@ -4030,11 +4074,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\git\\JZNB\\JZNB.AOI.Main\\JZNB.AOI.Main.csproj",
+      "projectUniqueName": "D:\\Project\\WPF\\AB1\\JZNB.AOI.Main\\JZNB.AOI.Main.csproj",
       "projectName": "JZNB.AOI.Main",
-      "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Main\\JZNB.AOI.Main.csproj",
+      "projectPath": "D:\\Project\\WPF\\AB1\\JZNB.AOI.Main\\JZNB.AOI.Main.csproj",
       "packagesPath": "C:\\Users\\Administrator\\.nuget\\packages\\",
-      "outputPath": "D:\\git\\JZNB\\JZNB.AOI.Main\\obj\\",
+      "outputPath": "D:\\Project\\WPF\\AB1\\JZNB.AOI.Main\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -4049,50 +4093,52 @@
       ],
       "sources": {
         "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+        "C:\\Program Files\\dotnet\\library-packs": {},
+        "http://192.168.80.194:8081/repository/nuget-hosted/": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
         "net8.0-windows7.0": {
           "targetAlias": "net8.0-windows",
           "projectReferences": {
-            "D:\\git\\JZNB\\JZNB.AOI.Alarm\\JZNB.AOI.Alarm.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Alarm\\JZNB.AOI.Alarm.csproj"
+            "D:\\Project\\WPF\\AB1\\JZNB.AOI.Alarm\\JZNB.AOI.Alarm.csproj": {
+              "projectPath": "D:\\Project\\WPF\\AB1\\JZNB.AOI.Alarm\\JZNB.AOI.Alarm.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.Auto\\JZNB.AOI.Auto.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Auto\\JZNB.AOI.Auto.csproj"
+            "D:\\Project\\WPF\\AB1\\JZNB.AOI.Auto\\JZNB.AOI.Auto.csproj": {
+              "projectPath": "D:\\Project\\WPF\\AB1\\JZNB.AOI.Auto\\JZNB.AOI.Auto.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.Common\\JZNB.AOI.Common.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Common\\JZNB.AOI.Common.csproj"
+            "D:\\Project\\WPF\\AB1\\JZNB.AOI.Common\\JZNB.AOI.Common.csproj": {
+              "projectPath": "D:\\Project\\WPF\\AB1\\JZNB.AOI.Common\\JZNB.AOI.Common.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.Config\\JZNB.AOI.Config.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Config\\JZNB.AOI.Config.csproj"
+            "D:\\Project\\WPF\\AB1\\JZNB.AOI.Config\\JZNB.AOI.Config.csproj": {
+              "projectPath": "D:\\Project\\WPF\\AB1\\JZNB.AOI.Config\\JZNB.AOI.Config.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.History\\JZNB.AOI.History.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.History\\JZNB.AOI.History.csproj"
+            "D:\\Project\\WPF\\AB1\\JZNB.AOI.History\\JZNB.AOI.History.csproj": {
+              "projectPath": "D:\\Project\\WPF\\AB1\\JZNB.AOI.History\\JZNB.AOI.History.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj"
+            "D:\\Project\\WPF\\AB1\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj": {
+              "projectPath": "D:\\Project\\WPF\\AB1\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.Log\\JZNB.AOI.Log.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Log\\JZNB.AOI.Log.csproj"
+            "D:\\Project\\WPF\\AB1\\JZNB.AOI.Log\\JZNB.AOI.Log.csproj": {
+              "projectPath": "D:\\Project\\WPF\\AB1\\JZNB.AOI.Log\\JZNB.AOI.Log.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.Manual\\JZNB.AOI.Manual.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Manual\\JZNB.AOI.Manual.csproj"
+            "D:\\Project\\WPF\\AB1\\JZNB.AOI.Manual\\JZNB.AOI.Manual.csproj": {
+              "projectPath": "D:\\Project\\WPF\\AB1\\JZNB.AOI.Manual\\JZNB.AOI.Manual.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.Model\\JZNB.AOI.Model.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Model\\JZNB.AOI.Model.csproj"
+            "D:\\Project\\WPF\\AB1\\JZNB.AOI.Model\\JZNB.AOI.Model.csproj": {
+              "projectPath": "D:\\Project\\WPF\\AB1\\JZNB.AOI.Model\\JZNB.AOI.Model.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.NavContainer\\JZNB.AOI.NavContainer.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.NavContainer\\JZNB.AOI.NavContainer.csproj"
+            "D:\\Project\\WPF\\AB1\\JZNB.AOI.NavContainer\\JZNB.AOI.NavContainer.csproj": {
+              "projectPath": "D:\\Project\\WPF\\AB1\\JZNB.AOI.NavContainer\\JZNB.AOI.NavContainer.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.Recipe\\JZNB.AOI.Recipe.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Recipe\\JZNB.AOI.Recipe.csproj"
+            "D:\\Project\\WPF\\AB1\\JZNB.AOI.Recipe\\JZNB.AOI.Recipe.csproj": {
+              "projectPath": "D:\\Project\\WPF\\AB1\\JZNB.AOI.Recipe\\JZNB.AOI.Recipe.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.Resource\\JZNB.AOI.Resource.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Resource\\JZNB.AOI.Resource.csproj"
+            "D:\\Project\\WPF\\AB1\\JZNB.AOI.Resource\\JZNB.AOI.Resource.csproj": {
+              "projectPath": "D:\\Project\\WPF\\AB1\\JZNB.AOI.Resource\\JZNB.AOI.Resource.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.Service\\JZNB.AOI.Service.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Service\\JZNB.AOI.Service.csproj"
+            "D:\\Project\\WPF\\AB1\\JZNB.AOI.Service\\JZNB.AOI.Service.csproj": {
+              "projectPath": "D:\\Project\\WPF\\AB1\\JZNB.AOI.Service\\JZNB.AOI.Service.csproj"
             }
           }
         }
@@ -4141,7 +4187,7 @@
             "privateAssets": "none"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.302/PortableRuntimeIdentifierGraph.json"
       }
     }
   }
