@@ -53,7 +53,7 @@ namespace JZNB.AOI.Alarm.Views {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/JZNB.AOI.Alarm;component/views/alarmmainuc.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/JZNB.AOI.Alarm;V1.0.0.0;component/views/alarmmainuc.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\..\Views\AlarmMainUC.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);
