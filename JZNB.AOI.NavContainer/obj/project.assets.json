@@ -115,11 +115,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\git\\JZNB\\JZNB.AOI.NavContainer\\JZNB.AOI.NavContainer.csproj",
+      "projectUniqueName": "D:\\git\\JZNB.AOI\\JZNB.AOI.NavContainer\\JZNB.AOI.NavContainer.csproj",
       "projectName": "JZNB.AOI.NavContainer",
-      "projectPath": "D:\\git\\JZNB\\JZNB.AOI.NavContainer\\JZNB.AOI.NavContainer.csproj",
+      "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.NavContainer\\JZNB.AOI.NavContainer.csproj",
       "packagesPath": "C:\\Users\\Administrator\\.nuget\\packages\\",
-      "outputPath": "D:\\git\\JZNB\\JZNB.AOI.NavContainer\\obj\\",
+      "outputPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.NavContainer\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

@@ -14,6 +14,7 @@
           "JZNB.AOI.Auto": "1.0.0",
           "JZNB.AOI.Common": "1.0.0",
           "JZNB.AOI.Config": "1.0.0",
+          "JZNB.AOI.Controls": "1.0.0",
           "JZNB.AOI.History": "1.0.0",
           "JZNB.AOI.Log": "1.0.0",
           "JZNB.AOI.Logging": "1.0.0",
@@ -325,6 +326,14 @@
           "lib/netstandard2.0/Microsoft.SqlServer.Server.dll": {
             "assemblyVersion": "1.0.0.0",
             "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Microsoft.Xaml.Behaviors.Wpf/1.1.135": {
+        "runtime": {
+          "lib/net6.0-windows7.0/Microsoft.Xaml.Behaviors.dll": {
+            "assemblyVersion": "1.1.0.0",
+            "fileVersion": "1.1.135.29210"
           }
         }
       },
@@ -811,6 +820,10 @@
         }
       },
       "JZNB.AOI.Auto/1.0.0": {
+        "dependencies": {
+          "CommunityToolkit.Mvvm": "8.4.0",
+          "JZNB.AOI.Controls": "1.0.0"
+        },
         "runtime": {
           "JZNB.AOI.Auto.dll": {
             "assemblyVersion": "1.0.0.0",
@@ -820,7 +833,8 @@
       },
       "JZNB.AOI.Common/1.0.0": {
         "dependencies": {
-          "CommunityToolkit.Mvvm": "8.4.0"
+          "CommunityToolkit.Mvvm": "8.4.0",
+          "JZNB.AOI.Logging": "1.0.0"
         },
         "runtime": {
           "JZNB.AOI.Common.dll": {
@@ -832,6 +846,20 @@
       "JZNB.AOI.Config/1.0.0": {
         "runtime": {
           "JZNB.AOI.Config.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "JZNB.AOI.Controls/1.0.0": {
+        "dependencies": {
+          "JZNB.AOI.Common": "1.0.0",
+          "JZNB.AOI.Model": "1.0.0",
+          "JZNB.AOI.NavContainer": "1.0.0",
+          "Microsoft.Xaml.Behaviors.Wpf": "1.1.135"
+        },
+        "runtime": {
+          "JZNB.AOI.Controls.dll": {
             "assemblyVersion": "1.0.0.0",
             "fileVersion": "1.0.0.0"
           }
@@ -874,6 +902,8 @@
       },
       "JZNB.AOI.Model/1.0.0": {
         "dependencies": {
+          "CommunityToolkit.Mvvm": "8.4.0",
+          "JZNB.AOI.Common": "1.0.0",
           "SqlSugarCore": "5.1.4.207"
         },
         "runtime": {
@@ -1097,6 +1127,13 @@
       "sha512": "sha512-N4KeF3cpcm1PUHym1RmakkzfkEv3GRMyofVv40uXsQhCQeglr2OHNcUk2WOG51AKpGO8ynGpo9M/kFXSzghwug==",
       "path": "microsoft.sqlserver.server/1.0.0",
       "hashPath": "microsoft.sqlserver.server.1.0.0.nupkg.sha512"
+    },
+    "Microsoft.Xaml.Behaviors.Wpf/1.1.135": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-r8qBEXmQfORso2+MVHnt8PSH4761zJ0SIxgQTSEDVLU97EN2FZdG6/ZCYUPhQy+OrPKgnpYBCAs3PS6Bs7wRsg==",
+      "path": "microsoft.xaml.behaviors.wpf/1.1.135",
+      "hashPath": "microsoft.xaml.behaviors.wpf.1.1.135.nupkg.sha512"
     },
     "MySqlConnector/2.2.5": {
       "type": "package",
@@ -1436,6 +1473,11 @@
       "sha512": ""
     },
     "JZNB.AOI.Config/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "JZNB.AOI.Controls/1.0.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

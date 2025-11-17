@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\git\\JZNB\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj": {}
+    "D:\\git\\JZNB.AOI\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj": {}
   },
   "projects": {
-    "D:\\git\\JZNB\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj": {
+    "D:\\git\\JZNB.AOI\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\git\\JZNB\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj",
+        "projectUniqueName": "D:\\git\\JZNB.AOI\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj",
         "projectName": "JZNB.AOI.Logging",
-        "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj",
+        "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj",
         "packagesPath": "C:\\Users\\Administrator\\.nuget\\packages\\",
-        "outputPath": "D:\\git\\JZNB\\JZNB.AOI.Logging\\obj\\",
+        "outputPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Logging\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

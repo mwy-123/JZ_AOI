@@ -6,5 +6,18 @@ namespace JZNB.AOI.Common
         OFFLINE,
         REMOTE
     }
+    public enum eWaferVisualState
+    {
+        NoWafer,
+        InCarrier,
+        InProcess,
+        Processed,
+    }
+
+    public enum eLoadPort
+    {
+        LP1,
+        LP2
+    }
 
 }

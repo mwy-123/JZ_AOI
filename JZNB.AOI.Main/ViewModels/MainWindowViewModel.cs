@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using JZNB.AOI.Common;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Main.Global;
+using JZNB.AOI.Model.DbModel;
 using JZNB.AOI.Service.Dialog;
 using System;
 using System.Collections.Generic;
@@ -20,6 +21,8 @@ namespace JZNB.AOI.Main.ViewModels
 {
     public partial class MainWindowViewModel : ViewModelBase
     {
+
+        public string ModuleName { get; set; } = "Main";
         [ObservableProperty]
         private eEAPState _EAPState = eEAPState.OFFLINE;
 
@@ -31,6 +34,9 @@ namespace JZNB.AOI.Main.ViewModels
 
         [ObservableProperty]
         private ObservableCollection<LogInfo> _LogInfos = new ObservableCollection<LogInfo>();
+
+        public UserInfo? CurrentUser { get => Globals.CurrentUser; }
+
 
         [RelayCommand]
         private void GoToModule(string viewName)
@@ -60,6 +66,7 @@ namespace JZNB.AOI.Main.ViewModels
         {
             LogService.Instance.LogEvent += Instance_LogEvent;
 
+            GoToModule("JZNB.AOI.Auto.Views.AutoMainUC");
             //测试代码
             //Title = "JZNB MainWindow";
             //bool? result = service.ShowDialog("Notice", "Open pressure failed");

@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\git\\JZNB\\JZNB.AOI.Alarm\\JZNB.AOI.Alarm.csproj": {}
+    "D:\\git\\JZNB.AOI\\JZNB.AOI.Alarm\\JZNB.AOI.Alarm.csproj": {}
   },
   "projects": {
-    "D:\\git\\JZNB\\JZNB.AOI.Alarm\\JZNB.AOI.Alarm.csproj": {
+    "D:\\git\\JZNB.AOI\\JZNB.AOI.Alarm\\JZNB.AOI.Alarm.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\git\\JZNB\\JZNB.AOI.Alarm\\JZNB.AOI.Alarm.csproj",
+        "projectUniqueName": "D:\\git\\JZNB.AOI\\JZNB.AOI.Alarm\\JZNB.AOI.Alarm.csproj",
         "projectName": "JZNB.AOI.Alarm",
-        "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Alarm\\JZNB.AOI.Alarm.csproj",
+        "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Alarm\\JZNB.AOI.Alarm.csproj",
         "packagesPath": "C:\\Users\\Administrator\\.nuget\\packages\\",
-        "outputPath": "D:\\git\\JZNB\\JZNB.AOI.Alarm\\obj\\",
+        "outputPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Alarm\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

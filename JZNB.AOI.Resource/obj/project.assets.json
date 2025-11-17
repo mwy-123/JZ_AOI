@@ -14,11 +14,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\git\\JZNB\\JZNB.AOI.Resource\\JZNB.AOI.Resource.csproj",
+      "projectUniqueName": "D:\\git\\JZNB.AOI\\JZNB.AOI.Resource\\JZNB.AOI.Resource.csproj",
       "projectName": "JZNB.AOI.Resource",
-      "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Resource\\JZNB.AOI.Resource.csproj",
+      "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Resource\\JZNB.AOI.Resource.csproj",
       "packagesPath": "C:\\Users\\Administrator\\.nuget\\packages\\",
-      "outputPath": "D:\\git\\JZNB\\JZNB.AOI.Resource\\obj\\",
+      "outputPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Resource\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

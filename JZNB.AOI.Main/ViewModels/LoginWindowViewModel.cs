@@ -35,7 +35,7 @@ namespace JZNB.AOI.Main.ViewModels
             var users = BaseDBService<UserInfo>.Instance!.AsQueryable().Includes(m => m.RoleInfo).ToList();
             if (users == null)
             {
-                var str = Application.Current.TryFindResource("CannotFindUserStr") as string ?? "Can not find User";
+                var str = Utils.TryFindResource<string>("CannotFindUserStr", "Can not find User");
                 ErrorMessage = str;
                 LogService.Instance.Error(str,ModuleName);
                 return;
@@ -43,14 +43,14 @@ namespace JZNB.AOI.Main.ViewModels
             var user = users.FirstOrDefault(m => m.UserName.ToUpper() == username.ToUpper());
             if (user == null)
             {
-                var str = Application.Current.TryFindResource("CannotFindUserStr") as string ?? "Can not find User";
+                var str = Utils.TryFindResource<string>("CannotFindUserStr", "Can not find User");
                 ErrorMessage = str;
                 LogService.Instance.Error($"{str}: {username}",ModuleName);
                 return;
             }
             if (pwd.ToUpper() != user.Password.ToUpper())
             {
-                var str = Application.Current.TryFindResource("PasswordErrorStr") as string ?? "Password is Error";
+                var str = Utils.TryFindResource<string>("PasswordErrorStr","Password is Error");
                 ErrorMessage = str;
                 LogService.Instance.Error(str,ModuleName);
                 return;

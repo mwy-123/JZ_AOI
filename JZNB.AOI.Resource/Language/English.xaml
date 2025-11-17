@@ -25,4 +25,6 @@
     <sys:String x:Key="CannotFindUserStr">Can not find User</sys:String>
     <sys:String x:Key="PasswordErrorStr">Password is Error</sys:String>
     <sys:String x:Key="AppStartStr">Application started</sys:String>
+    <sys:String x:Key="CannotFindDirStr">Can not find directory</sys:String>
+    <sys:String x:Key="SelectRecipeStr">Please Select Recipe</sys:String>
 </ResourceDictionary>

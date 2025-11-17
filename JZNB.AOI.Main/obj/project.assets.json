@@ -428,6 +428,22 @@
           }
         }
       },
+      "Microsoft.Xaml.Behaviors.Wpf/1.1.135": {
+        "type": "package",
+        "compile": {
+          "lib/net6.0-windows7.0/Microsoft.Xaml.Behaviors.dll": {
+            "related": ".pdb;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net6.0-windows7.0/Microsoft.Xaml.Behaviors.dll": {
+            "related": ".pdb;.xml"
+          }
+        },
+        "frameworkReferences": [
+          "Microsoft.WindowsDesktop.App.WPF"
+        ]
+      },
       "MySqlConnector/2.2.5": {
         "type": "package",
         "compile": {
@@ -1252,6 +1268,10 @@
       "JZNB.AOI.Auto/1.0.0": {
         "type": "project",
         "framework": ".NETCoreApp,Version=v8.0",
+        "dependencies": {
+          "CommunityToolkit.Mvvm": "8.4.0",
+          "JZNB.AOI.Controls": "1.0.0"
+        },
         "compile": {
           "bin/placeholder/JZNB.AOI.Auto.dll": {}
         },
@@ -1266,7 +1286,8 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v8.0",
         "dependencies": {
-          "CommunityToolkit.Mvvm": "8.4.0"
+          "CommunityToolkit.Mvvm": "8.4.0",
+          "JZNB.AOI.Logging": "1.0.0"
         },
         "compile": {
           "bin/placeholder/JZNB.AOI.Common.dll": {}
@@ -1286,6 +1307,25 @@
         },
         "runtime": {
           "bin/placeholder/JZNB.AOI.Config.dll": {}
+        },
+        "frameworkReferences": [
+          "Microsoft.WindowsDesktop.App.WPF"
+        ]
+      },
+      "JZNB.AOI.Controls/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "dependencies": {
+          "JZNB.AOI.Common": "1.0.0",
+          "JZNB.AOI.Model": "1.0.0",
+          "JZNB.AOI.NavContainer": "1.0.0",
+          "Microsoft.Xaml.Behaviors.Wpf": "1.1.135"
+        },
+        "compile": {
+          "bin/placeholder/JZNB.AOI.Controls.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/JZNB.AOI.Controls.dll": {}
         },
         "frameworkReferences": [
           "Microsoft.WindowsDesktop.App.WPF"
@@ -1350,6 +1390,8 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v8.0",
         "dependencies": {
+          "CommunityToolkit.Mvvm": "8.4.0",
+          "JZNB.AOI.Common": "1.0.0",
           "SqlSugarCore": "5.1.4.207"
         },
         "compile": {
@@ -2100,6 +2142,28 @@
         "lib/netstandard2.0/Microsoft.SqlServer.Server.xml",
         "microsoft.sqlserver.server.1.0.0.nupkg.sha512",
         "microsoft.sqlserver.server.nuspec"
+      ]
+    },
+    "Microsoft.Xaml.Behaviors.Wpf/1.1.135": {
+      "sha512": "r8qBEXmQfORso2+MVHnt8PSH4761zJ0SIxgQTSEDVLU97EN2FZdG6/ZCYUPhQy+OrPKgnpYBCAs3PS6Bs7wRsg==",
+      "type": "package",
+      "path": "microsoft.xaml.behaviors.wpf/1.1.135",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "lib/net462/Design/Microsoft.Xaml.Behaviors.Design.dll",
+        "lib/net462/Design/Microsoft.Xaml.Behaviors.DesignTools.dll",
+        "lib/net462/Microsoft.Xaml.Behaviors.dll",
+        "lib/net462/Microsoft.Xaml.Behaviors.pdb",
+        "lib/net462/Microsoft.Xaml.Behaviors.xml",
+        "lib/net6.0-windows7.0/Design/Microsoft.Xaml.Behaviors.DesignTools.dll",
+        "lib/net6.0-windows7.0/Microsoft.Xaml.Behaviors.dll",
+        "lib/net6.0-windows7.0/Microsoft.Xaml.Behaviors.pdb",
+        "lib/net6.0-windows7.0/Microsoft.Xaml.Behaviors.xml",
+        "microsoft.xaml.behaviors.wpf.1.1.135.nupkg.sha512",
+        "microsoft.xaml.behaviors.wpf.nuspec",
+        "tools/Install.ps1"
       ]
     },
     "MySqlConnector/2.2.5": {
@@ -3958,6 +4022,11 @@
       "path": "../JZNB.AOI.Config/JZNB.AOI.Config.csproj",
       "msbuildProject": "../JZNB.AOI.Config/JZNB.AOI.Config.csproj"
     },
+    "JZNB.AOI.Controls/1.0.0": {
+      "type": "project",
+      "path": "../JZNB.AOI.Controls/JZNB.AOI.Controls.csproj",
+      "msbuildProject": "../JZNB.AOI.Controls/JZNB.AOI.Controls.csproj"
+    },
     "JZNB.AOI.History/1.0.0": {
       "type": "project",
       "path": "../JZNB.AOI.History/JZNB.AOI.History.csproj",
@@ -4012,6 +4081,7 @@
       "JZNB.AOI.Auto >= 1.0.0",
       "JZNB.AOI.Common >= 1.0.0",
       "JZNB.AOI.Config >= 1.0.0",
+      "JZNB.AOI.Controls >= 1.0.0",
       "JZNB.AOI.History >= 1.0.0",
       "JZNB.AOI.Log >= 1.0.0",
       "JZNB.AOI.Logging >= 1.0.0",
@@ -4030,11 +4100,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\git\\JZNB\\JZNB.AOI.Main\\JZNB.AOI.Main.csproj",
+      "projectUniqueName": "D:\\git\\JZNB.AOI\\JZNB.AOI.Main\\JZNB.AOI.Main.csproj",
       "projectName": "JZNB.AOI.Main",
-      "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Main\\JZNB.AOI.Main.csproj",
+      "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Main\\JZNB.AOI.Main.csproj",
       "packagesPath": "C:\\Users\\Administrator\\.nuget\\packages\\",
-      "outputPath": "D:\\git\\JZNB\\JZNB.AOI.Main\\obj\\",
+      "outputPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Main\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -4055,44 +4125,47 @@
         "net8.0-windows7.0": {
           "targetAlias": "net8.0-windows",
           "projectReferences": {
-            "D:\\git\\JZNB\\JZNB.AOI.Alarm\\JZNB.AOI.Alarm.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Alarm\\JZNB.AOI.Alarm.csproj"
+            "D:\\git\\JZNB.AOI\\JZNB.AOI.Alarm\\JZNB.AOI.Alarm.csproj": {
+              "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Alarm\\JZNB.AOI.Alarm.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.Auto\\JZNB.AOI.Auto.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Auto\\JZNB.AOI.Auto.csproj"
+            "D:\\git\\JZNB.AOI\\JZNB.AOI.Auto\\JZNB.AOI.Auto.csproj": {
+              "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Auto\\JZNB.AOI.Auto.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.Common\\JZNB.AOI.Common.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Common\\JZNB.AOI.Common.csproj"
+            "D:\\git\\JZNB.AOI\\JZNB.AOI.Common\\JZNB.AOI.Common.csproj": {
+              "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Common\\JZNB.AOI.Common.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.Config\\JZNB.AOI.Config.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Config\\JZNB.AOI.Config.csproj"
+            "D:\\git\\JZNB.AOI\\JZNB.AOI.Config\\JZNB.AOI.Config.csproj": {
+              "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Config\\JZNB.AOI.Config.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.History\\JZNB.AOI.History.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.History\\JZNB.AOI.History.csproj"
+            "D:\\git\\JZNB.AOI\\JZNB.AOI.Controls\\JZNB.AOI.Controls.csproj": {
+              "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Controls\\JZNB.AOI.Controls.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj"
+            "D:\\git\\JZNB.AOI\\JZNB.AOI.History\\JZNB.AOI.History.csproj": {
+              "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.History\\JZNB.AOI.History.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.Log\\JZNB.AOI.Log.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Log\\JZNB.AOI.Log.csproj"
+            "D:\\git\\JZNB.AOI\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj": {
+              "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.Manual\\JZNB.AOI.Manual.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Manual\\JZNB.AOI.Manual.csproj"
+            "D:\\git\\JZNB.AOI\\JZNB.AOI.Log\\JZNB.AOI.Log.csproj": {
+              "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Log\\JZNB.AOI.Log.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.Model\\JZNB.AOI.Model.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Model\\JZNB.AOI.Model.csproj"
+            "D:\\git\\JZNB.AOI\\JZNB.AOI.Manual\\JZNB.AOI.Manual.csproj": {
+              "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Manual\\JZNB.AOI.Manual.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.NavContainer\\JZNB.AOI.NavContainer.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.NavContainer\\JZNB.AOI.NavContainer.csproj"
+            "D:\\git\\JZNB.AOI\\JZNB.AOI.Model\\JZNB.AOI.Model.csproj": {
+              "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Model\\JZNB.AOI.Model.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.Recipe\\JZNB.AOI.Recipe.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Recipe\\JZNB.AOI.Recipe.csproj"
+            "D:\\git\\JZNB.AOI\\JZNB.AOI.NavContainer\\JZNB.AOI.NavContainer.csproj": {
+              "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.NavContainer\\JZNB.AOI.NavContainer.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.Resource\\JZNB.AOI.Resource.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Resource\\JZNB.AOI.Resource.csproj"
+            "D:\\git\\JZNB.AOI\\JZNB.AOI.Recipe\\JZNB.AOI.Recipe.csproj": {
+              "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Recipe\\JZNB.AOI.Recipe.csproj"
             },
-            "D:\\git\\JZNB\\JZNB.AOI.Service\\JZNB.AOI.Service.csproj": {
-              "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Service\\JZNB.AOI.Service.csproj"
+            "D:\\git\\JZNB.AOI\\JZNB.AOI.Resource\\JZNB.AOI.Resource.csproj": {
+              "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Resource\\JZNB.AOI.Resource.csproj"
+            },
+            "D:\\git\\JZNB.AOI\\JZNB.AOI.Service\\JZNB.AOI.Service.csproj": {
+              "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Service\\JZNB.AOI.Service.csproj"
             }
           }
         }

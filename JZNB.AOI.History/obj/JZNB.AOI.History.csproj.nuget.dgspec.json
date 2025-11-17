@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\git\\JZNB\\JZNB.AOI.History\\JZNB.AOI.History.csproj": {}
+    "D:\\git\\JZNB.AOI\\JZNB.AOI.History\\JZNB.AOI.History.csproj": {}
   },
   "projects": {
-    "D:\\git\\JZNB\\JZNB.AOI.History\\JZNB.AOI.History.csproj": {
+    "D:\\git\\JZNB.AOI\\JZNB.AOI.History\\JZNB.AOI.History.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\git\\JZNB\\JZNB.AOI.History\\JZNB.AOI.History.csproj",
+        "projectUniqueName": "D:\\git\\JZNB.AOI\\JZNB.AOI.History\\JZNB.AOI.History.csproj",
         "projectName": "JZNB.AOI.History",
-        "projectPath": "D:\\git\\JZNB\\JZNB.AOI.History\\JZNB.AOI.History.csproj",
+        "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.History\\JZNB.AOI.History.csproj",
         "packagesPath": "C:\\Users\\Administrator\\.nuget\\packages\\",
-        "outputPath": "D:\\git\\JZNB\\JZNB.AOI.History\\obj\\",
+        "outputPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.History\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
