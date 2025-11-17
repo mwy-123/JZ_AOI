@@ -1,0 +1,48 @@
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Manual\bin\Debug\net8.0-windows\JZNB.AOI.Manual.deps.json
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Manual\bin\Debug\net8.0-windows\JZNB.AOI.Manual.dll
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Manual\bin\Debug\net8.0-windows\JZNB.AOI.Manual.pdb
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Manual\obj\Debug\net8.0-windows\Views\ManualMainUC.g.cs
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual_MarkupCompile.cache
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual_MarkupCompile.lref
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Manual\obj\Debug\net8.0-windows\Views\ManualMainUC.baml
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.g.resources
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.GeneratedMSBuildEditorConfig.editorconfig
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.AssemblyInfoInputs.cache
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.AssemblyInfo.cs
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.csproj.CoreCompileInputs.cache
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.dll
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Manual\obj\Debug\net8.0-windows\refint\JZNB.AOI.Manual.dll
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.pdb
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Manual\obj\Debug\net8.0-windows\ref\JZNB.AOI.Manual.dll
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Manual\bin\Debug\net8.0-windows\JZNB.AOI.Manual.deps.json
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Manual\bin\Debug\net8.0-windows\JZNB.AOI.Manual.dll
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Manual\bin\Debug\net8.0-windows\JZNB.AOI.Manual.pdb
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Manual\obj\Debug\net8.0-windows\Views\ManualMainUC.g.cs
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual_MarkupCompile.cache
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual_MarkupCompile.lref
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Manual\obj\Debug\net8.0-windows\Views\ManualMainUC.baml
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.g.resources
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.GeneratedMSBuildEditorConfig.editorconfig
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.AssemblyInfoInputs.cache
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.AssemblyInfo.cs
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.csproj.CoreCompileInputs.cache
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.dll
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Manual\obj\Debug\net8.0-windows\refint\JZNB.AOI.Manual.dll
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.pdb
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Manual\obj\Debug\net8.0-windows\ref\JZNB.AOI.Manual.dll
+D:\git\JZNB\JZNB.AOI.Manual\bin\Debug\net8.0-windows\JZNB.AOI.Manual.deps.json
+D:\git\JZNB\JZNB.AOI.Manual\bin\Debug\net8.0-windows\JZNB.AOI.Manual.dll
+D:\git\JZNB\JZNB.AOI.Manual\bin\Debug\net8.0-windows\JZNB.AOI.Manual.pdb
+D:\git\JZNB\JZNB.AOI.Manual\obj\Debug\net8.0-windows\Views\ManualMainUC.g.cs
+D:\git\JZNB\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual_MarkupCompile.cache
+D:\git\JZNB\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual_MarkupCompile.lref
+D:\git\JZNB\JZNB.AOI.Manual\obj\Debug\net8.0-windows\Views\ManualMainUC.baml
+D:\git\JZNB\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.g.resources
+D:\git\JZNB\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.GeneratedMSBuildEditorConfig.editorconfig
+D:\git\JZNB\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.AssemblyInfoInputs.cache
+D:\git\JZNB\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.AssemblyInfo.cs
+D:\git\JZNB\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.csproj.CoreCompileInputs.cache
+D:\git\JZNB\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.dll
+D:\git\JZNB\JZNB.AOI.Manual\obj\Debug\net8.0-windows\refint\JZNB.AOI.Manual.dll
+D:\git\JZNB\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.pdb
+D:\git\JZNB\JZNB.AOI.Manual\obj\Debug\net8.0-windows\ref\JZNB.AOI.Manual.dll

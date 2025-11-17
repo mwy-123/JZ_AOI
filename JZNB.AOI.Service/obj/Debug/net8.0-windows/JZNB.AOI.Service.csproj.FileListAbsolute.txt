@@ -1,0 +1,41 @@
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Service\bin\Debug\net8.0-windows\JZNB.AOI.Service.deps.json
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Service\bin\Debug\net8.0-windows\JZNB.AOI.Service.dll
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Service\bin\Debug\net8.0-windows\JZNB.AOI.Service.pdb
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Service\obj\Debug\net8.0-windows\JZNB.AOI.Service.GeneratedMSBuildEditorConfig.editorconfig
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Service\obj\Debug\net8.0-windows\JZNB.AOI.Service.AssemblyInfoInputs.cache
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Service\obj\Debug\net8.0-windows\JZNB.AOI.Service.AssemblyInfo.cs
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Service\obj\Debug\net8.0-windows\JZNB.AOI.Service.csproj.CoreCompileInputs.cache
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Service\obj\Debug\net8.0-windows\JZNB.AOI.Service.dll
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Service\obj\Debug\net8.0-windows\refint\JZNB.AOI.Service.dll
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Service\obj\Debug\net8.0-windows\JZNB.AOI.Service.pdb
+D:\Project\WPF\JZNB.AOI - 副本\JZNB.AOI.Service\obj\Debug\net8.0-windows\ref\JZNB.AOI.Service.dll
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\bin\Debug\net8.0-windows\JZNB.AOI.Service.deps.json
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\bin\Debug\net8.0-windows\JZNB.AOI.Service.dll
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\bin\Debug\net8.0-windows\JZNB.AOI.Service.pdb
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\bin\Debug\net8.0-windows\JZNB.AOI.Common.dll
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\bin\Debug\net8.0-windows\JZNB.AOI.Common.pdb
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\obj\Debug\net8.0-windows\JZNB.AOI.Service.csproj.AssemblyReference.cache
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\obj\Debug\net8.0-windows\JZNB.AOI.Service.GeneratedMSBuildEditorConfig.editorconfig
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\obj\Debug\net8.0-windows\JZNB.AOI.Service.AssemblyInfoInputs.cache
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\obj\Debug\net8.0-windows\JZNB.AOI.Service.AssemblyInfo.cs
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\obj\Debug\net8.0-windows\JZNB.AOI.Service.csproj.CoreCompileInputs.cache
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\obj\Debug\net8.0-windows\JZNB.AOI.FA337EF6.Up2Date
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\obj\Debug\net8.0-windows\JZNB.AOI.Service.dll
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\obj\Debug\net8.0-windows\refint\JZNB.AOI.Service.dll
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\obj\Debug\net8.0-windows\JZNB.AOI.Service.pdb
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\obj\Debug\net8.0-windows\ref\JZNB.AOI.Service.dll
+D:\git\JZNB\JZNB.AOI.Service\bin\Debug\net8.0-windows\JZNB.AOI.Service.deps.json
+D:\git\JZNB\JZNB.AOI.Service\bin\Debug\net8.0-windows\JZNB.AOI.Service.dll
+D:\git\JZNB\JZNB.AOI.Service\bin\Debug\net8.0-windows\JZNB.AOI.Service.pdb
+D:\git\JZNB\JZNB.AOI.Service\bin\Debug\net8.0-windows\JZNB.AOI.Common.dll
+D:\git\JZNB\JZNB.AOI.Service\bin\Debug\net8.0-windows\JZNB.AOI.Common.pdb
+D:\git\JZNB\JZNB.AOI.Service\obj\Debug\net8.0-windows\JZNB.AOI.Service.csproj.AssemblyReference.cache
+D:\git\JZNB\JZNB.AOI.Service\obj\Debug\net8.0-windows\JZNB.AOI.Service.GeneratedMSBuildEditorConfig.editorconfig
+D:\git\JZNB\JZNB.AOI.Service\obj\Debug\net8.0-windows\JZNB.AOI.Service.AssemblyInfoInputs.cache
+D:\git\JZNB\JZNB.AOI.Service\obj\Debug\net8.0-windows\JZNB.AOI.Service.AssemblyInfo.cs
+D:\git\JZNB\JZNB.AOI.Service\obj\Debug\net8.0-windows\JZNB.AOI.Service.csproj.CoreCompileInputs.cache
+D:\git\JZNB\JZNB.AOI.Service\obj\Debug\net8.0-windows\JZNB.AOI.FA337EF6.Up2Date
+D:\git\JZNB\JZNB.AOI.Service\obj\Debug\net8.0-windows\JZNB.AOI.Service.dll
+D:\git\JZNB\JZNB.AOI.Service\obj\Debug\net8.0-windows\refint\JZNB.AOI.Service.dll
+D:\git\JZNB\JZNB.AOI.Service\obj\Debug\net8.0-windows\JZNB.AOI.Service.pdb
+D:\git\JZNB\JZNB.AOI.Service\obj\Debug\net8.0-windows\ref\JZNB.AOI.Service.dll
