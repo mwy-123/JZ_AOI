@@ -53,7 +53,7 @@ namespace JZNB.AOI.Recipe.Views {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/JZNB.AOI.Recipe;component/views/recipemainuc.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/JZNB.AOI.Recipe;V1.0.0.0;component/views/recipemainuc.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\..\Views\RecipeMainUC.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);

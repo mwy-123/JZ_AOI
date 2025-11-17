@@ -53,7 +53,7 @@ namespace JZNB.AOI.History.Views {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/JZNB.AOI.History;component/views/historymainuc.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/JZNB.AOI.History;V1.0.0.0;component/views/historymainuc.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\..\Views\HistoryMainUC.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);

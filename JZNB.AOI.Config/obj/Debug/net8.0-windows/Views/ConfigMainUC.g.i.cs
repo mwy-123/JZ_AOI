@@ -53,7 +53,7 @@ namespace JZNB.AOI.Config.Views {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/JZNB.AOI.Config;component/views/configmainuc.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/JZNB.AOI.Config;V1.0.0.0;component/views/configmainuc.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\..\Views\ConfigMainUC.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);

@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\git\\JZNB\\JZNB.AOI.Service\\JZNB.AOI.Service.csproj": {}
+    "D:\\Project\\WPF\\JZNB.AOI\\JZNB.AOI.Service\\JZNB.AOI.Service.csproj": {}
   },
   "projects": {
-    "D:\\git\\JZNB\\JZNB.AOI.Common\\JZNB.AOI.Common.csproj": {
+    "D:\\Project\\WPF\\JZNB.AOI\\JZNB.AOI.Common\\JZNB.AOI.Common.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\git\\JZNB\\JZNB.AOI.Common\\JZNB.AOI.Common.csproj",
+        "projectUniqueName": "D:\\Project\\WPF\\JZNB.AOI\\JZNB.AOI.Common\\JZNB.AOI.Common.csproj",
         "projectName": "JZNB.AOI.Common",
-        "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Common\\JZNB.AOI.Common.csproj",
+        "projectPath": "D:\\Project\\WPF\\JZNB.AOI\\JZNB.AOI.Common\\JZNB.AOI.Common.csproj",
         "packagesPath": "C:\\Users\\Administrator\\.nuget\\packages\\",
-        "outputPath": "D:\\git\\JZNB\\JZNB.AOI.Common\\obj\\",
+        "outputPath": "D:\\Project\\WPF\\JZNB.AOI\\JZNB.AOI.Common\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -78,14 +78,14 @@
         }
       }
     },
-    "D:\\git\\JZNB\\JZNB.AOI.Service\\JZNB.AOI.Service.csproj": {
+    "D:\\Project\\WPF\\JZNB.AOI\\JZNB.AOI.Service\\JZNB.AOI.Service.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\git\\JZNB\\JZNB.AOI.Service\\JZNB.AOI.Service.csproj",
+        "projectUniqueName": "D:\\Project\\WPF\\JZNB.AOI\\JZNB.AOI.Service\\JZNB.AOI.Service.csproj",
         "projectName": "JZNB.AOI.Service",
-        "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Service\\JZNB.AOI.Service.csproj",
+        "projectPath": "D:\\Project\\WPF\\JZNB.AOI\\JZNB.AOI.Service\\JZNB.AOI.Service.csproj",
         "packagesPath": "C:\\Users\\Administrator\\.nuget\\packages\\",
-        "outputPath": "D:\\git\\JZNB\\JZNB.AOI.Service\\obj\\",
+        "outputPath": "D:\\Project\\WPF\\JZNB.AOI\\JZNB.AOI.Service\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -106,8 +106,8 @@
           "net8.0-windows7.0": {
             "targetAlias": "net8.0-windows",
             "projectReferences": {
-              "D:\\git\\JZNB\\JZNB.AOI.Common\\JZNB.AOI.Common.csproj": {
-                "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Common\\JZNB.AOI.Common.csproj"
+              "D:\\Project\\WPF\\JZNB.AOI\\JZNB.AOI.Common\\JZNB.AOI.Common.csproj": {
+                "projectPath": "D:\\Project\\WPF\\JZNB.AOI\\JZNB.AOI.Common\\JZNB.AOI.Common.csproj"
               }
             }
           }

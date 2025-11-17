@@ -53,7 +53,7 @@ namespace JZNB.AOI.Manual.Views {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/JZNB.AOI.Manual;component/views/manualmainuc.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/JZNB.AOI.Manual;V1.0.0.0;component/views/manualmainuc.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\..\Views\ManualMainUC.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);

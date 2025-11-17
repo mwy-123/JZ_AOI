@@ -53,7 +53,7 @@ namespace JZNB.AOI.Log.Views {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/JZNB.AOI.Log;component/views/logmainuc.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/JZNB.AOI.Log;V1.0.0.0;component/views/logmainuc.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\..\Views\LogMainUC.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);

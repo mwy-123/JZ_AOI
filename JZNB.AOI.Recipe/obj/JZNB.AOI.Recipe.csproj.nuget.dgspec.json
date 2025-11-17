@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\git\\JZNB\\JZNB.AOI.Recipe\\JZNB.AOI.Recipe.csproj": {}
+    "D:\\Project\\WPF\\JZNB.AOI\\JZNB.AOI.Recipe\\JZNB.AOI.Recipe.csproj": {}
   },
   "projects": {
-    "D:\\git\\JZNB\\JZNB.AOI.Recipe\\JZNB.AOI.Recipe.csproj": {
+    "D:\\Project\\WPF\\JZNB.AOI\\JZNB.AOI.Recipe\\JZNB.AOI.Recipe.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\git\\JZNB\\JZNB.AOI.Recipe\\JZNB.AOI.Recipe.csproj",
+        "projectUniqueName": "D:\\Project\\WPF\\JZNB.AOI\\JZNB.AOI.Recipe\\JZNB.AOI.Recipe.csproj",
         "projectName": "JZNB.AOI.Recipe",
-        "projectPath": "D:\\git\\JZNB\\JZNB.AOI.Recipe\\JZNB.AOI.Recipe.csproj",
+        "projectPath": "D:\\Project\\WPF\\JZNB.AOI\\JZNB.AOI.Recipe\\JZNB.AOI.Recipe.csproj",
         "packagesPath": "C:\\Users\\Administrator\\.nuget\\packages\\",
-        "outputPath": "D:\\git\\JZNB\\JZNB.AOI.Recipe\\obj\\",
+        "outputPath": "D:\\Project\\WPF\\JZNB.AOI\\JZNB.AOI.Recipe\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
