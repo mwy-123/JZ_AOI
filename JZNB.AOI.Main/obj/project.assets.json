@@ -1423,6 +1423,12 @@
       "JZNB.AOI.Recipe/1.0.0": {
         "type": "project",
         "framework": ".NETCoreApp,Version=v8.0",
+        "dependencies": {
+          "JZNB.AOI.Common": "1.0.0",
+          "JZNB.AOI.Logging": "1.0.0",
+          "JZNB.AOI.NavContainer": "1.0.0",
+          "Microsoft.Xaml.Behaviors.Wpf": "1.1.135"
+        },
         "compile": {
           "bin/placeholder/JZNB.AOI.Recipe.dll": {}
         },
@@ -4217,5 +4223,13 @@
         "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
       }
     }
-  }
+  },
+  "logs": [
+    {
+      "code": "Undefined",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "读取缓存文件 D:\\git\\JZNB.AOI\\JZNB.AOI.Main\\obj\\project.nuget.cache 时遇到问题: '<' is an invalid start of a property name. Expected a '\"'. Path: $ | LineNumber: 2 | BytePositionInLine: 0."
+    }
+  ]
 }

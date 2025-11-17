@@ -46,6 +46,7 @@ D:\git\JZNB\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.dll
 D:\git\JZNB\JZNB.AOI.Manual\obj\Debug\net8.0-windows\refint\JZNB.AOI.Manual.dll
 D:\git\JZNB\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.pdb
 D:\git\JZNB\JZNB.AOI.Manual\obj\Debug\net8.0-windows\ref\JZNB.AOI.Manual.dll
+<<<<<<< HEAD
 D:\git\JZNB.AOI\JZNB.AOI.Manual\bin\Debug\net8.0-windows\JZNB.AOI.Manual.deps.json
 D:\git\JZNB.AOI\JZNB.AOI.Manual\bin\Debug\net8.0-windows\JZNB.AOI.Manual.dll
 D:\git\JZNB.AOI\JZNB.AOI.Manual\bin\Debug\net8.0-windows\JZNB.AOI.Manual.pdb
@@ -62,3 +63,21 @@ D:\git\JZNB.AOI\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.dll
 D:\git\JZNB.AOI\JZNB.AOI.Manual\obj\Debug\net8.0-windows\refint\JZNB.AOI.Manual.dll
 D:\git\JZNB.AOI\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.pdb
 D:\git\JZNB.AOI\JZNB.AOI.Manual\obj\Debug\net8.0-windows\ref\JZNB.AOI.Manual.dll
+=======
+D:\Project\WPF\AB1\JZNB.AOI.Manual\bin\Debug\net8.0-windows\JZNB.AOI.Manual.deps.json
+D:\Project\WPF\AB1\JZNB.AOI.Manual\bin\Debug\net8.0-windows\JZNB.AOI.Manual.dll
+D:\Project\WPF\AB1\JZNB.AOI.Manual\bin\Debug\net8.0-windows\JZNB.AOI.Manual.pdb
+D:\Project\WPF\AB1\JZNB.AOI.Manual\obj\Debug\net8.0-windows\Views\ManualMainUC.g.cs
+D:\Project\WPF\AB1\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual_MarkupCompile.cache
+D:\Project\WPF\AB1\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual_MarkupCompile.lref
+D:\Project\WPF\AB1\JZNB.AOI.Manual\obj\Debug\net8.0-windows\Views\ManualMainUC.baml
+D:\Project\WPF\AB1\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.g.resources
+D:\Project\WPF\AB1\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.GeneratedMSBuildEditorConfig.editorconfig
+D:\Project\WPF\AB1\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.AssemblyInfoInputs.cache
+D:\Project\WPF\AB1\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.AssemblyInfo.cs
+D:\Project\WPF\AB1\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.csproj.CoreCompileInputs.cache
+D:\Project\WPF\AB1\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.dll
+D:\Project\WPF\AB1\JZNB.AOI.Manual\obj\Debug\net8.0-windows\refint\JZNB.AOI.Manual.dll
+D:\Project\WPF\AB1\JZNB.AOI.Manual\obj\Debug\net8.0-windows\JZNB.AOI.Manual.pdb
+D:\Project\WPF\AB1\JZNB.AOI.Manual\obj\Debug\net8.0-windows\ref\JZNB.AOI.Manual.dll
+>>>>>>> 3694247adc1b3dff2bda4cf21618ca1a0182cbea

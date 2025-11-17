@@ -4,5 +4,15 @@
   "success": true,
   "projectFilePath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Resource\\JZNB.AOI.Resource.csproj",
   "expectedPackageFiles": [],
-  "logs": []
+  "logs": [
+    {
+      "code": "Undefined",
+      "level": "Warning",
+      "message": "读取缓存文件 D:\\git\\JZNB.AOI\\JZNB.AOI.Resource\\obj\\project.nuget.cache 时遇到问题: '<' is an invalid start of a property name. Expected a '\"'. Path: $ | LineNumber: 2 | BytePositionInLine: 0.",
+      "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Resource\\JZNB.AOI.Resource.csproj",
+      "warningLevel": 1,
+      "filePath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Resource\\JZNB.AOI.Resource.csproj",
+      "targetGraphs": []
+    }
+  ]
 }

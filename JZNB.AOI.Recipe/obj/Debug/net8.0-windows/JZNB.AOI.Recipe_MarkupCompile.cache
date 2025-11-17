@@ -4,7 +4,11 @@
 library
 C#
 .cs
+<<<<<<< HEAD
 D:\git\JZNB.AOI\JZNB.AOI.Recipe\obj\Debug\net8.0-windows\
+=======
+D:\Project\WPF\AB1\JZNB.AOI.Recipe\obj\Debug\net8.0-windows\
+>>>>>>> 3694247adc1b3dff2bda4cf21618ca1a0182cbea
 JZNB.AOI.Recipe
 none
 false
@@ -12,8 +16,8 @@ TRACE;DEBUG;NET;NET8_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_OR
 
 1-183244397
 
-3-1558685086
-198-1127337667
+1232710204
+2061935572116
 Views\RecipeMainUC.xaml;
 
 False

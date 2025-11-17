@@ -7,5 +7,15 @@
     "C:\\Users\\Administrator\\.nuget\\packages\\microsoft.extensions.dependencyinjection\\10.0.0\\microsoft.extensions.dependencyinjection.10.0.0.nupkg.sha512",
     "C:\\Users\\Administrator\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\10.0.0\\microsoft.extensions.dependencyinjection.abstractions.10.0.0.nupkg.sha512"
   ],
-  "logs": []
+  "logs": [
+    {
+      "code": "Undefined",
+      "level": "Warning",
+      "message": "读取缓存文件 D:\\git\\JZNB.AOI\\JZNB.AOI.NavContainer\\obj\\project.nuget.cache 时遇到问题: '<' is an invalid start of a property name. Expected a '\"'. Path: $ | LineNumber: 2 | BytePositionInLine: 0.",
+      "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.NavContainer\\JZNB.AOI.NavContainer.csproj",
+      "warningLevel": 1,
+      "filePath": "D:\\git\\JZNB.AOI\\JZNB.AOI.NavContainer\\JZNB.AOI.NavContainer.csproj",
+      "targetGraphs": []
+    }
+  ]
 }

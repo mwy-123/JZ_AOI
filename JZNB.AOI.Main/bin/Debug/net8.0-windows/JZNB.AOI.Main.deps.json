@@ -925,6 +925,12 @@
         }
       },
       "JZNB.AOI.Recipe/1.0.0": {
+        "dependencies": {
+          "JZNB.AOI.Common": "1.0.0",
+          "JZNB.AOI.Logging": "1.0.0",
+          "JZNB.AOI.NavContainer": "1.0.0",
+          "Microsoft.Xaml.Behaviors.Wpf": "1.1.135"
+        },
         "runtime": {
           "JZNB.AOI.Recipe.dll": {
             "assemblyVersion": "1.0.0.0",

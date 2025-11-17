@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("JZNB.AOI.Recipe")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+edee40ac9d95d6dccb5a2d068b3f27bd04d0d0f5")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+141f9125ff7d4da3b55e736eb75c0a3f229bce06")]
 [assembly: System.Reflection.AssemblyProductAttribute("JZNB.AOI.Recipe")]
 [assembly: System.Reflection.AssemblyTitleAttribute("JZNB.AOI.Recipe")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -962,7 +962,17 @@
         "frameworks": {
           "net8.0-windows7.0": {
             "targetAlias": "net8.0-windows",
-            "projectReferences": {}
+            "projectReferences": {
+              "D:\\git\\JZNB.AOI\\JZNB.AOI.Common\\JZNB.AOI.Common.csproj": {
+                "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Common\\JZNB.AOI.Common.csproj"
+              },
+              "D:\\git\\JZNB.AOI\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj": {
+                "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Logging\\JZNB.AOI.Logging.csproj"
+              },
+              "D:\\git\\JZNB.AOI\\JZNB.AOI.NavContainer\\JZNB.AOI.NavContainer.csproj": {
+                "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.NavContainer\\JZNB.AOI.NavContainer.csproj"
+              }
+            }
           }
         },
         "warningProperties": {
@@ -980,6 +990,12 @@
       "frameworks": {
         "net8.0-windows7.0": {
           "targetAlias": "net8.0-windows",
+          "dependencies": {
+            "Microsoft.Xaml.Behaviors.Wpf": {
+              "target": "Package",
+              "version": "[1.1.135, )"
+            }
+          },
           "imports": [
             "net461",
             "net462",
