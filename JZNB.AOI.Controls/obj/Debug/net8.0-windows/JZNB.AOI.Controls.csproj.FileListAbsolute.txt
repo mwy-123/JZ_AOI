@@ -11,8 +11,12 @@ D:\git\JZNB.AOI\JZNB.AOI.Controls\bin\Debug\net8.0-windows\JZNB.AOI.Model.pdb
 D:\git\JZNB.AOI\JZNB.AOI.Controls\bin\Debug\net8.0-windows\JZNB.AOI.NavContainer.pdb
 D:\git\JZNB.AOI\JZNB.AOI.Controls\bin\Debug\net8.0-windows\JZNB.AOI.Logging.pdb
 D:\git\JZNB.AOI\JZNB.AOI.Controls\obj\Debug\net8.0-windows\JZNB.AOI.Controls.csproj.AssemblyReference.cache
+D:\git\JZNB.AOI\JZNB.AOI.Controls\obj\Debug\net8.0-windows\Views\EFEM\LoadPortUC.g.cs
+D:\git\JZNB.AOI\JZNB.AOI.Controls\obj\Debug\net8.0-windows\Views\Recipe\RecipeView.g.cs
 D:\git\JZNB.AOI\JZNB.AOI.Controls\obj\Debug\net8.0-windows\JZNB.AOI.Controls_MarkupCompile.cache
 D:\git\JZNB.AOI\JZNB.AOI.Controls\obj\Debug\net8.0-windows\JZNB.AOI.Controls_MarkupCompile.lref
+D:\git\JZNB.AOI\JZNB.AOI.Controls\obj\Debug\net8.0-windows\Views\EFEM\LoadPortUC.baml
+D:\git\JZNB.AOI\JZNB.AOI.Controls\obj\Debug\net8.0-windows\Views\Recipe\RecipeView.baml
 D:\git\JZNB.AOI\JZNB.AOI.Controls\obj\Debug\net8.0-windows\JZNB.AOI.Controls.g.resources
 D:\git\JZNB.AOI\JZNB.AOI.Controls\obj\Debug\net8.0-windows\JZNB.AOI.Controls.GeneratedMSBuildEditorConfig.editorconfig
 D:\git\JZNB.AOI\JZNB.AOI.Controls\obj\Debug\net8.0-windows\JZNB.AOI.Controls.AssemblyInfoInputs.cache
@@ -23,7 +27,3 @@ D:\git\JZNB.AOI\JZNB.AOI.Controls\obj\Debug\net8.0-windows\JZNB.AOI.Controls.dll
 D:\git\JZNB.AOI\JZNB.AOI.Controls\obj\Debug\net8.0-windows\refint\JZNB.AOI.Controls.dll
 D:\git\JZNB.AOI\JZNB.AOI.Controls\obj\Debug\net8.0-windows\JZNB.AOI.Controls.pdb
 D:\git\JZNB.AOI\JZNB.AOI.Controls\obj\Debug\net8.0-windows\ref\JZNB.AOI.Controls.dll
-D:\git\JZNB.AOI\JZNB.AOI.Controls\obj\Debug\net8.0-windows\Views\EFEM\LoadPortUC.g.cs
-D:\git\JZNB.AOI\JZNB.AOI.Controls\obj\Debug\net8.0-windows\Views\EFEM\LoadPortUC.baml
-D:\git\JZNB.AOI\JZNB.AOI.Controls\obj\Debug\net8.0-windows\Views\Recipe\RecipeView.g.cs
-D:\git\JZNB.AOI\JZNB.AOI.Controls\obj\Debug\net8.0-windows\Views\Recipe\RecipeView.baml

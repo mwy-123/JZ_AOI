@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("JZNB.AOI.Log")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+141f9125ff7d4da3b55e736eb75c0a3f229bce06")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+eeab6b76a8da48598793b12e8f34f153e54fd3e6")]
 [assembly: System.Reflection.AssemblyProductAttribute("JZNB.AOI.Log")]
 [assembly: System.Reflection.AssemblyTitleAttribute("JZNB.AOI.Log")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

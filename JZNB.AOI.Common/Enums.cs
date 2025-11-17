@@ -9,7 +9,7 @@ namespace JZNB.AOI.Common
         OFFLINE,
         REMOTE
     }
-<<<<<<< HEAD
+
     public enum eWaferVisualState
     {
         NoWafer,
@@ -22,7 +22,8 @@ namespace JZNB.AOI.Common
     {
         LP1,
         LP2
-=======
+    }
+
     public enum WaferSize
     {
         [Display(Name = "4 inch")]
@@ -40,7 +41,6 @@ namespace JZNB.AOI.Common
         Notch = 1,
         [Display(Name = "Flat")]
         Flat = 2
->>>>>>> 3694247adc1b3dff2bda4cf21618ca1a0182cbea
     }
 
 }

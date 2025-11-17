@@ -13,15 +13,5 @@
     "C:\\Users\\Administrator\\.nuget\\packages\\system.security.permissions\\4.5.0\\system.security.permissions.4.5.0.nupkg.sha512",
     "C:\\Users\\Administrator\\.nuget\\packages\\system.security.principal.windows\\4.5.0\\system.security.principal.windows.4.5.0.nupkg.sha512"
   ],
-  "logs": [
-    {
-      "code": "Undefined",
-      "level": "Warning",
-      "message": "读取缓存文件 D:\\git\\JZNB.AOI\\JZNB.AOI.Common\\obj\\project.nuget.cache 时遇到问题: '<' is an invalid start of a property name. Expected a '\"'. Path: $ | LineNumber: 2 | BytePositionInLine: 0.",
-      "projectPath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Common\\JZNB.AOI.Common.csproj",
-      "warningLevel": 1,
-      "filePath": "D:\\git\\JZNB.AOI\\JZNB.AOI.Common\\JZNB.AOI.Common.csproj",
-      "targetGraphs": []
-    }
-  ]
+  "logs": []
 }
