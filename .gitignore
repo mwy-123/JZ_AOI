@@ -5,3 +5,7 @@
 /.vs
 /JZNB.AOI.Alarm/obj/Debug/net8.0-windows/Views/AlarmMainUC.g.cs
 /JZNB.AOI.Alarm/obj/Debug/net8.0-windows/Views/AlarmMainUC.g.i.cs
+/JZNB.AOI.Auto/obj/Debug/net8.0-windows
+/JZNB.AOI.Controls/obj/Debug/net8.0-windows
+/JZNB.AOI.Main/obj/Debug/net8.0-windows
+/JZNB.AOI.Recipe/obj/Debug/net8.0-windows
