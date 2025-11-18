@@ -8,7 +8,7 @@
     <sys:String x:Key="SourceStr">Source</sys:String>
     <sys:String x:Key="LogStr">Log</sys:String>
     <sys:String x:Key="ResetStr">Reset</sys:String>
-    <sys:String x:Key="ClearWaferStr">Clear Wafer</sys:String>
+    <sys:String x:Key="RecoverStr">Recover</sys:String>
     <sys:String x:Key="ErrorStr">Error</sys:String>
     <sys:String x:Key="WarnStr">Warn</sys:String>
     <sys:String x:Key="NoticeStr">Notice</sys:String>
@@ -37,4 +37,12 @@
     <sys:String x:Key="LoadPortStr">Load Port</sys:String>
     <sys:String x:Key="SlotsStr">Slots</sys:String>
     <sys:String x:Key="StateStr">State</sys:String>
+    <sys:String x:Key="LotStr">Lot</sys:String>
+    <sys:String x:Key="LoadStr">Load</sys:String>
+    <sys:String x:Key="UnloadStr">Unload</sys:String>
+    <sys:String x:Key="SelectRecipeStr">Please select recipe</sys:String>
+    <sys:String x:Key="SelectSlotStr">Please select slot</sys:String>
+    <sys:String x:Key="StartStr">Start</sys:String>
+    <sys:String x:Key="EndStr">End</sys:String>
+
 </ResourceDictionary>

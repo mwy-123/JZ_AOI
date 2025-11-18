@@ -1,4 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using JZNB.AOI.Common;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Base;
@@ -10,6 +12,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Controls;
 
 namespace JZNB.AOI.Controls.ViewModels.Recipe
 {
@@ -20,6 +23,20 @@ namespace JZNB.AOI.Controls.ViewModels.Recipe
         [ObservableProperty]
         private ObservableCollection<RecipeItem>? _Recipes;
 
+        [ObservableProperty]
+        private RecipeItem? _SelectedRecipe;
+
+        [RelayCommand]
+        private void Select(object obj)
+        {
+            TreeView tree = (TreeView)obj;
+            var item = tree!.SelectedItem as RecipeItem;
+            if (item != null)
+            {
+                SelectedRecipe = item;               
+            }
+
+        }
         public RecipeViewModel()
         {
             Recipes = new ObservableCollection<RecipeItem>();
@@ -30,6 +47,8 @@ namespace JZNB.AOI.Controls.ViewModels.Recipe
             PopulateRecipe(Commons.RecipeDir);
 
         }
+
+
         public void PopulateRecipe(string dir)
         {
             if (!Directory.Exists(dir))
