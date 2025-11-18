@@ -1,0 +1,30 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"                    
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="CompanyStr">JIU ZONG Intelligence</sys:String>
+    <sys:String x:Key="ProductStr">Hawkeye-WAM12005IR</sys:String>
+    <sys:String x:Key="DateTimeStr">Time</sys:String>
+    <sys:String x:Key="TypeStr">Type</sys:String>
+    <sys:String x:Key="SourceStr">Source</sys:String>
+    <sys:String x:Key="LogStr">Log</sys:String>
+    <sys:String x:Key="ResetStr">Reset</sys:String>
+    <sys:String x:Key="ClearWaferStr">Clear Wafer</sys:String>
+    <sys:String x:Key="ErrorStr">Error</sys:String>
+    <sys:String x:Key="WarnStr">Warn</sys:String>
+    <sys:String x:Key="NoticeStr">Notice</sys:String>
+    <sys:String x:Key="UnhandledExceptionStr">Unhandled Exception</sys:String>
+    <sys:String x:Key="QuitStr">Quit</sys:String>
+    <sys:String x:Key="UserNameStr">UserName</sys:String>
+    <sys:String x:Key="PasswordStr">Password</sys:String>
+    <sys:String x:Key="CloseStr">Close</sys:String>
+    <sys:String x:Key="LoginStr">Login</sys:String>
+    <sys:String x:Key="CreateDBFailedStr">Create Database Failed</sys:String>
+    <sys:String x:Key="TruncateTableFailedStr">Truncate Table Failed</sys:String>
+    <sys:String x:Key="InsertDataFailedStr">Insert Data Failed</sys:String>
+    <sys:String x:Key="CreateTableFailedStr">Create Table Failed</sys:String>
+    <sys:String x:Key="CannotFindUserStr">Can not find User</sys:String>
+    <sys:String x:Key="PasswordErrorStr">Password is Error</sys:String>
+    <sys:String x:Key="AppStartStr">Application started</sys:String>
+    <sys:String x:Key="CannotFindDirStr">Can not find directory</sys:String>
+    <sys:String x:Key="SelectRecipeStr">Please Select Recipe</sys:String>
+</ResourceDictionary>
