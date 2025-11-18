@@ -48,7 +48,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         private void LoadRecipeDirectory()
         {
             RecipeDirectoryTreeItems.Clear();
-            var rootDirectoryInfo = new DirectoryInfo(_recipeDirectoryRootPath);
+            var rootDirectoryInfo = new DirectoryInfo(_temporaryRecipeDirectoryRootPath);
             foreach (var dir in rootDirectoryInfo.GetDirectories())
             {
                 var rootTreeItem = new RecipeDiretoryTreeItem(0, dir.Name, dir.FullName, false);
@@ -97,7 +97,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         private void RecipeDirectorySelectionChanged(RecipeDiretoryTreeItem selectedItem)
         {
             // 发送用户登录消息
-            Messenger.Send(new RecipeSelectionChangedMessage(selectedItem));
+            WeakReferenceMessenger.Default.Send(new RecipeSelectionChangedMessage(selectedItem));
         }
         public void AddTreeNode(RecipeDiretoryTreeItem chlidItem, RecipeDiretoryTreeItem parentItem)
         {
