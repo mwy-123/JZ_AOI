@@ -1,4 +1,5 @@
-﻿using System;
+﻿using JZNB.AOI.Common;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -118,5 +119,57 @@ namespace JZNB.AOI.Service.Dialog
             window.Show();
         }
 
+        /// <summary>
+        /// 显示自定义Dialog
+        /// </summary>
+        public bool? ShowCustomDialog<T>(T dialog) where T : DialogBase
+        {
+            var owner = GetActiveWindow();
+
+            if (owner != null)
+            {
+                dialog.Owner = owner;
+            }
+
+            return dialog.ShowDialog();
+        }
+        /// <summary>
+        /// 异步显示自定义Dialog
+        /// </summary>
+        public async Task<bool?> ShowCustomDialogAsync<T>(T dialog) where T : DialogBase
+        {
+            var owner = GetActiveWindow();
+
+            if (owner != null)
+            {
+                dialog.Owner = owner;
+            }
+
+            // 在UI线程上显示Dialog
+            return await Application.Current.Dispatcher.InvokeAsync(() => dialog.ShowDialog());
+        }
+
+        /// <summary>
+        /// 获取当前活动窗口
+        /// </summary>
+        public Window GetActiveWindow()
+        {
+            return Application.Current.Windows.OfType<Window>().FirstOrDefault(x => x.IsActive) ??
+                   Application.Current.MainWindow;
+        }
+        /// <summary>
+        /// 在UI线程上执行操作
+        /// </summary>
+        private void InvokeOnUIThread(Action action)
+        {
+            if (Application.Current?.Dispatcher != null)
+            {
+                Application.Current.Dispatcher.Invoke(action);
+            }
+            else
+            {
+                action();
+            }
+        }
     }
 }

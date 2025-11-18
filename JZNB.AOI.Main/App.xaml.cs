@@ -16,6 +16,7 @@ using System.Windows;
 using System.Windows.Ink;
 using System.Windows.Media;
 using System.Windows.Threading;
+using JZNB.AOI.Recipe;
 
 namespace JZNB.AOI.Main
 {
@@ -34,7 +35,7 @@ namespace JZNB.AOI.Main
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
             DispatcherUnhandledException += App_DispatcherUnhandledException;
             Exit += App_Exit;
-            
+            ModuleInit();
             RegisterServices();
             NavService.Build();
 
@@ -56,6 +57,10 @@ namespace JZNB.AOI.Main
 
             NavService.Container.AddSingleton<IDialogService, DialogService>();
 
+        }
+        void ModuleInit()
+        {
+            RecipeModule.RegisterModule();
         }
         private void InitDatabase()
         {

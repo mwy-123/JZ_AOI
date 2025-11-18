@@ -1,3 +1,6 @@
+using JZNB.AOI.NavContainer;
+using JZNB.AOI.Recipe.ViewModel;
+using Microsoft.Extensions.DependencyInjection;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -19,6 +22,8 @@ namespace JZNB.AOI.Recipe.Views
         public RecipeMainUC()
         {
             InitializeComponent();
+            var vm = NavService.Services!.GetRequiredService<RecipeMainUCViewModel>();
+            this.DataContext = vm;
         }
     }
 

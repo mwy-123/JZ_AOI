@@ -3,10 +3,124 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:JZNB.AOI.Recipe.Views"
+             xmlns:conv="clr-namespace:JZNB.AOI.Recipe.Model"
+             xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:local="clr-namespace:JZNB.AOI.Recipe.Views" 
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
+             d:DesignHeight="450" d:DesignWidth="1000">
+    <UserControl.Resources>
+        <ImageSource x:Key="IconCheck">pack://application:,,,/JZNB.AOI.Recipe;component/Resources/Icons/check.png</ImageSource>
+        <ImageSource x:Key="IconCross">pack://application:,,,/JZNB.AOI.Recipe;component/Resources/Icons/Warning.png</ImageSource>
+        <ImageSource x:Key="IconAdd">pack://application:,,,/JZNB.AOI.Recipe;component/Resources/Icons/Add.png</ImageSource>
+        <ImageSource x:Key="IconEdit">pack://application:,,,/JZNB.AOI.Recipe;component/Resources/Icons/Edit.png</ImageSource>
+        <ImageSource x:Key="IconDelete">pack://application:,,,/JZNB.AOI.Recipe;component/Resources/Icons/Delete.png</ImageSource>
+        <ImageSource x:Key="IconCopy">pack://application:,,,/JZNB.AOI.Recipe;component/Resources/Icons/Copy.png</ImageSource>
+        <ImageSource x:Key="IconQuery">pack://application:,,,/JZNB.AOI.Recipe;component/Resources/Icons/Query.png</ImageSource>
+    </UserControl.Resources>
     <Grid>
-        <TextBlock Text="RecipeMainUC" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="60"/>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="3*"/>
+        </Grid.ColumnDefinitions>
+        <Grid Grid.Column="0">
+            <TabControl Background="LightGray">
+                <TabItem Header="Select recipe">
+                    <StackPanel>
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Width="auto"  Height="32" Padding="0" Margin="5" Command="{Binding AddRecipeCommand}">
+                                    <Image Source="{StaticResource IconAdd}" Width="32" Height="32"  VerticalAlignment="Center"/>
+                                </Button>
+                                <Button Width="auto"  Height="32" Padding="0" Margin="5" Command="{Binding DeleteRecipeCommand}">
+                                    <Image  Source="{StaticResource IconDelete}" Width="32" Height="32"  VerticalAlignment="Center"/>
+                                </Button>
+                                <Button Width="auto"  Height="32" Padding="0" Margin="5" Command="{Binding EditRecipeCommand}">
+                                    <Image  Source="{StaticResource IconEdit}" Width="32" Height="32"  VerticalAlignment="Center"/>
+                                </Button>
+                                <Button Width="auto"  Height="32" Padding="0" Margin="5" Command="{Binding CopyRecipeCommand}">
+                                    <Image  Source="{StaticResource IconCopy}" Width="32" Height="32"  VerticalAlignment="Center"/>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                        <Grid Margin="5">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="45*"/>
+                                <ColumnDefinition Width="74*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal" Grid.ColumnSpan="2">
+                                <TextBox Width="180" Text="{Binding QueryKey}" Height="32"></TextBox>
+                                <Button Width="auto"  Height="32" Padding="0" Margin="5" Command="{Binding QueryRecipeCommand}">
+                                    <Image  Source="{StaticResource IconQuery}" Width="32" Height="32"  VerticalAlignment="Center"/>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                        <Grid Margin="5">
+                            <ContentControl Content="{Binding SelectRecipeTreeView}"/>
+                        </Grid>
+                    </StackPanel>
+                </TabItem>
+                <TabItem Header="Edit recipe">
+                    <TreeView ItemsSource="{Binding RecipeEditTreeItems}" Name="RecipeEditTreeView" Margin="10">
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="SelectedItemChanged">
+                                <i:InvokeCommandAction Command="{Binding RecipeEditSelectionChangedCommand}" CommandParameter="{Binding SelectedItem, ElementName=RecipeEditTreeItems}"/>
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                        <TreeView.ItemTemplate>
+                            <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                                <StackPanel Orientation="Horizontal" Background="Transparent" Margin="2">
+                                    <Image x:Name="IconImage" Source="{StaticResource IconCross}" Width="32" Height="32" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding DisplayName}" ToolTip="{Binding ToolTip}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <HierarchicalDataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                        <Setter TargetName="IconImage" Property="Source" Value="{StaticResource IconCheck}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsCompleted}" Value="False">
+                                        <Setter TargetName="IconImage" Property="Source" Value="{StaticResource IconCross}"/>
+                                    </DataTrigger>
+                                </HierarchicalDataTemplate.Triggers>
+                            </HierarchicalDataTemplate>
+                        </TreeView.ItemTemplate>
+                        <TreeView.ItemContainerStyle>
+                            <Style TargetType="TreeViewItem">
+                                <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+                                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                                <Setter Property="ContextMenu" Value="{Binding ContextMenu}"/>
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="BorderThickness" Value="0"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="LightYellow"/>
+                                        <Setter Property="Foreground" Value="Black"/>
+                                    </Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#FFF5F5DC"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TreeView.ItemContainerStyle>
+                    </TreeView>
+                </TabItem>
+            </TabControl>
+
+        </Grid>
+        <Grid Grid.Column="1" Background="LightGray" Margin="5,0">
+            <Border BorderThickness="1" BorderBrush="Gray">
+                <StackPanel>
+                    <Grid>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Editting Recipe:" FontSize="16" FontWeight="Bold" Margin="10"/>
+                            <TextBlock Text="{Binding CurrentRecipeName}" FontSize="16" FontWeight="Bold" Margin="0,10"/>
+                        </StackPanel>
+                    </Grid>
+                    <Grid>
+                        <ContentControl Content="{Binding CurrentRecipeEditView}"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+        </Grid>
     </Grid>
-</UserControl>
+</UserControl>                               
+
