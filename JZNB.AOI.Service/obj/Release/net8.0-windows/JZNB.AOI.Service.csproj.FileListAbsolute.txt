@@ -1,0 +1,15 @@
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\bin\Release\net8.0-windows\JZNB.AOI.Service.deps.json
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\bin\Release\net8.0-windows\JZNB.AOI.Service.dll
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\bin\Release\net8.0-windows\JZNB.AOI.Service.pdb
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\bin\Release\net8.0-windows\JZNB.AOI.Common.dll
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\bin\Release\net8.0-windows\JZNB.AOI.Common.pdb
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\obj\Release\net8.0-windows\JZNB.AOI.Service.csproj.AssemblyReference.cache
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\obj\Release\net8.0-windows\JZNB.AOI.Service.GeneratedMSBuildEditorConfig.editorconfig
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\obj\Release\net8.0-windows\JZNB.AOI.Service.AssemblyInfoInputs.cache
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\obj\Release\net8.0-windows\JZNB.AOI.Service.AssemblyInfo.cs
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\obj\Release\net8.0-windows\JZNB.AOI.Service.csproj.CoreCompileInputs.cache
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\obj\Release\net8.0-windows\JZNB.AOI.FA337EF6.Up2Date
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\obj\Release\net8.0-windows\JZNB.AOI.Service.dll
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\obj\Release\net8.0-windows\refint\JZNB.AOI.Service.dll
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\obj\Release\net8.0-windows\JZNB.AOI.Service.pdb
+D:\Project\WPF\JZNB.AOI\JZNB.AOI.Service\obj\Release\net8.0-windows\ref\JZNB.AOI.Service.dll

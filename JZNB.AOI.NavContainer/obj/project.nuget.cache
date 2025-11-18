@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "NLXm4P15qyU=",
+  "success": true,
+  "projectFilePath": "D:\\git\\JZNB.AOI\\JZNB.AOI.NavContainer\\JZNB.AOI.NavContainer.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Administrator\\.nuget\\packages\\microsoft.extensions.dependencyinjection\\10.0.0\\microsoft.extensions.dependencyinjection.10.0.0.nupkg.sha512",
+    "C:\\Users\\Administrator\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\10.0.0\\microsoft.extensions.dependencyinjection.abstractions.10.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}
