@@ -1,11 +1,14 @@
 ﻿using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Recipe;
+using JZNB.AOI.Log.ViewModels;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Main.ViewModels;
 using JZNB.AOI.Main.Views;
 using JZNB.AOI.Model.DbModel;
 using JZNB.AOI.NavContainer;
+using JZNB.AOI.Recipe;
+using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.Dialog;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Logging;
@@ -59,6 +62,8 @@ namespace JZNB.AOI.Main
             NavService.Container.AddKeyedSingleton<LoadPortViewModel>("LP2");
 
             NavService.Container.AddSingleton<IDialogService, DialogService>();
+
+            NavService.Container.AddSingleton<LogViewModel>();
 
         }
         void ModuleInit()
@@ -166,6 +171,34 @@ namespace JZNB.AOI.Main
                 return;
             }
 
+
+            //CreateDatabase() : 创建日志数据库（不存在则创建，存在则返回成功）
+            var okLogDb = LogDBService<LogInfo>.Instance!.CreateDatabase();
+            if (!okLogDb)
+            {
+                var str = Application.Current.TryFindResource("CreateDbFailedStr") as string ?? "Create Database Failed";
+                LogService.Instance.Error($"{str}:LogInfo", ModuleName);
+                return;
+            }
+            // 获取数据库操作的上下文对象
+            var ctxLog = LogDBService<LogInfo>.Instance!.Context;
+            //获取当前月份的日志表名称
+            //SplitHelper<LogInfo>：获取 LogInfo 实体的分表辅助工具
+            var thisMonthTable = ctxLog.SplitHelper<LogInfo>().GetTableName(DateTime.Now);
+            //判断当前月份的日志表是否存在
+            if (!ctxLog.DbMaintenance.IsAnyTable(thisMonthTable, false))
+            {
+                //SplitTables()：指定对分表进行操作
+                //InitTables<LogInfo>()：根据 LogInfo 实体的结构，创建对应的分表
+                ctxLog.CodeFirst.SplitTables().InitTables<LogInfo>();
+                //再次判断当前月份的日志表是否创建成功
+                if (!ctxLog.DbMaintenance.IsAnyTable(thisMonthTable, false))
+                {
+                    var str = Application.Current.TryFindResource("CreateTableFailedStr") as string ?? "Create Table Failed";
+                    LogService.Instance.Error($"{str}:{thisMonthTable}", ModuleName);
+                    return;
+                }
+            }
         }
 
         private void App_Exit(object sender, ExitEventArgs e)

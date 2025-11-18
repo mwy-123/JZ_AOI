@@ -20,7 +20,8 @@ namespace JZNB.AOI.Logging
         Info,
         Warn,
         Error,
-        Debug
+        Debug,
+        All
     }
 
 }
