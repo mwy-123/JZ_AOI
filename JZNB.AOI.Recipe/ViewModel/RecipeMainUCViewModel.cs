@@ -35,6 +35,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         private UserControl _currentRecipeEditView;
         public RecipeMainUCViewModel()
         {
+
             Title = "Recipe Main ViewModel";
             Init();
         }
