@@ -3,10 +3,121 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+            xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:vm="clr-namespace:JZNB.AOI.Log.ViewModels"
+             xmlns:bh="clr-namespace:JZNB.AOI.Log.Behaviors"
+             d:DataContext="{d:DesignInstance vm:LogViewModel}"
              xmlns:local="clr-namespace:JZNB.AOI.Log.Views"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
+             d:DesignHeight="770" d:DesignWidth="1350">
+
+    <UserControl.Resources>
+
+    </UserControl.Resources>
     <Grid>
-        <TextBlock Text="LogMainUC" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="60"/>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="30*" />
+            <RowDefinition Height="350*"/>
+            <RowDefinition Height="25*"/>
+        </Grid.RowDefinitions>
+        <UniformGrid Columns="3" Grid.Row="0">
+            <StackPanel Width="Auto" Orientation="Horizontal" HorizontalAlignment="Center" >
+                <Button Content="{DynamicResource ALLLog}" Style="{DynamicResource LightBlueButton}"  Margin="0,5,0,5"  Grid.Column="0" Command="{Binding AllLogClickCommand}"/>
+                <TextBlock Text="{DynamicResource LogType}"  FontSize="15" TextAlignment="Center" Margin="0,5,0,5"  HorizontalAlignment="Center" VerticalAlignment="Center" Width="80"/>
+                <ComboBox
+                Width="120"
+                Margin="5,5,5,5"
+                Grid.Column="2"
+                ItemsSource="{Binding LogTypeOptions}"
+                SelectedItem="{Binding SelectLogType, Mode=TwoWay}">
+                    <i:Interaction.Triggers>
+                        <i:EventTrigger EventName="SelectionChanged">
+                            <i:InvokeCommandAction
+                            Command="{Binding SelectValueChangedCommand}" />
+                        </i:EventTrigger>
+                    </i:Interaction.Triggers>
+                </ComboBox>
+            </StackPanel>
+            <StackPanel Width="Auto" Orientation="Horizontal" HorizontalAlignment="Center">
+                <TextBlock Text="{DynamicResource LogStartTime}"   Margin="5,0,0,0" VerticalAlignment="Center"   FontSize="15"/>
+                <hc:DateTimePicker Width="150" Margin="5,5,5,5"  SelectedDateTime="{Binding  StartTime, Mode=TwoWay}"/>
+
+                <TextBlock Text="{DynamicResource LogEndTime}" Margin="5,0,0,0" VerticalAlignment="Center"  FontSize="15"/>
+                <hc:DateTimePicker Width="150" Margin="5,5,5,5" SelectedDateTime="{Binding  EndTime, Mode=TwoWay}"/>
+            </StackPanel>
+            <StackPanel Width="Auto" Orientation="Horizontal"  HorizontalAlignment="Center">
+                <Button Content="{DynamicResource QueryLog}" Style="{DynamicResource LightBlueButton}" Height="Auto"  Width="120" Margin="5,5,20,5"    Grid.Column="0" Command="{Binding QueryLogClickCommand}"/>
+
+                <Button Content="{DynamicResource ExportLog}" Style="{DynamicResource LightBlueButton}" Height="Auto"  Width="120" Margin="5"   Grid.Column="0" Command="{Binding ExportLogClickCommand}"/>
+            </StackPanel>
+        </UniformGrid>
+        <DataGrid  
+            ColumnHeaderHeight="35" 
+            Grid.Row="1" 
+            ItemsSource="{Binding LogsView}" 
+            AutoGenerateColumns="False" 
+            IsReadOnly="True" 
+            Margin="1,1,1,1" 
+            ColumnWidth="*" 
+            ScrollViewer.VerticalScrollBarVisibility="Disabled"
+            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+            VirtualizingPanel.IsVirtualizing="True" 
+            VirtualizingPanel.VirtualizationMode="Recycling" 
+            EnableRowVirtualization="True" >
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow">
+                    <Setter Property="SnapsToDevicePixels" Value="True"/>
+                    <Style.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Background" Value="LightSkyBlue"/>
+                            <Setter Property="Foreground" Value="White"/>
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsSelected" Value="True"/>
+                                <Condition Property="IsKeyboardFocusWithin" Value="False"/>
+                            </MultiTrigger.Conditions>
+                            <Setter Property="Background" Value="LightSkyBlue"/>
+                            <Setter Property="Foreground" Value="White"/>
+                        </MultiTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
+            <i:Interaction.Behaviors>
+                <bh:BlockScrollBehavior/>
+            </i:Interaction.Behaviors>
+            <i:Interaction.Triggers>
+                <i:EventTrigger EventName="PreviewMouseWheel">
+                    <i:InvokeCommandAction Command="{Binding SuppressMouseWheelCommand}" PassEventArgsToCommand="True"/>
+                </i:EventTrigger>
+
+                <i:EventTrigger EventName="PreviewKeyDown">
+                    <i:InvokeCommandAction Command="{Binding SuppressKeyScrollCommand}" PassEventArgsToCommand="True"/>
+                </i:EventTrigger>
+
+                <i:EventTrigger EventName="RequestBringIntoView">
+                    <i:InvokeCommandAction Command="{Binding SuppressBringIntoViewCommand}" PassEventArgsToCommand="True"/>
+                </i:EventTrigger>
+            </i:Interaction.Triggers>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="{DynamicResource DateTimeStr}"  Width="160" Binding="{Binding DateTime,StringFormat='yyyy-MM-dd HH:mm:ss:fff'}"/>
+                <DataGridTextColumn Header="{DynamicResource TypeStr}"  Width="80" Binding="{Binding LogType}"/>
+                <DataGridTextColumn Header="{DynamicResource LogMessage}" Width="*" Binding="{Binding Message}"/>
+            </DataGrid.Columns>
+        </DataGrid>
+        <Border Grid.Row="2">
+            <UniformGrid Columns="3">
+                <Button Content="{DynamicResource PreviousPage}" Height="30"  Width="120" Margin="40,5,5,5"   Grid.Column="0" Command="{Binding PreviousPageClickCommand}"/>
+                <StackPanel  Width="Auto" Orientation="Horizontal"  HorizontalAlignment="Center">
+                    <TextBlock Text="{DynamicResource CurrentPage}"  VerticalAlignment="Center" Margin="20,0,0,0" FontSize="15"/>
+                    <TextBox Width="50" Height="30" Margin="5" Text="{Binding CurrentPage, Mode=TwoWay}"/>
+                    <Button Width="80" Height="30" Margin="5,5,5,5" Content="{DynamicResource GoToPage}" Command="{Binding GoToPageClickCommand}"/>
+                    <TextBlock Text="{DynamicResource PageCount}" VerticalAlignment="Center" Margin="20,0,0,0" FontSize="15"/>
+                    <TextBox Width="50" Height="30"  Margin="5" Text="{Binding PageCount, Mode=TwoWay}" IsReadOnly="True" />
+                </StackPanel>
+                <Button Content="{DynamicResource NextPage}" Height="30"  Width="120" Margin="40,5,5,5"   Grid.Column="0" Command="{Binding NextPageClickCommand}"/>
+            </UniformGrid>
+        </Border>
     </Grid>
 </UserControl>

@@ -70,83 +70,96 @@ namespace JZNB.AOI.Main
         {
             RecipeModule.RegisterModule();
         }
+        /// <summary>
+        /// 数据库初始化
+        /// </summary>
         private void InitDatabase()
         {
-
+            //SqlSugar 的 BaseDB 数据库创建（不存在则创建，存在则返回成功）
             var res = BaseDBService<UserInfo>.Instance!.CreateDatabase();
             if (!res)
             {
-                var str = Utils.TryFindResource<string>("CreateDbFailedStr","Create Database Failed");
-                LogService.Instance.Error($"{str}:UserInfo",ModuleName);
+                var str = Application.Current.TryFindResource("CreateDbFailedStr") as string ?? "Create Database Failed";
+                LogService.Instance.Error($"{str}:UserInfo", ModuleName);
                 return;
             }
+
+            //IsAnyTable: 判断数据库中是否存在某张表
             if (BaseDBService<RoleInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(RoleInfo), false))
             {
+                //TruncateTable: 清空表数据
                 if (!BaseDBService<RoleInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(RoleInfo)))
                 {
-                    var str = Utils.TryFindResource<string>("TruncateTableFailedStr","Truncate Table Failed");
+                    var str = Application.Current.TryFindResource("TruncateTableFailedStr") as string ?? "Truncate Table Failed";
                     LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
                     return;
                 }
             }
+            //IsAnyTable: 判断数据库中是否存在某张表
             if (BaseDBService<UserInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(UserInfo), false))
             {
-
+                //TruncateTable: 清空表数据
                 if (!BaseDBService<UserInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(UserInfo)))
                 {
-                    var str = Utils.TryFindResource<string>("TruncateTableFailedStr","Truncate Table Failed");
+                    var str = Application.Current.TryFindResource("TruncateTableFailedStr") as string ?? "Truncate Table Failed";
                     LogService.Instance.Error($"{str}:UserInfo", ModuleName);
                     return;
                 }
             }
-
+            //根据 RoleInfo 模型特性创建对应表结构 
             BaseDBService<RoleInfo>.Instance!.Context.CodeFirst.InitTables<RoleInfo>();
             if (!BaseDBService<RoleInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(RoleInfo), false))
             {
-                var str = Utils.TryFindResource<string>("CreateTableFailedStr","Create Table Failed");
+                var str = Application.Current.TryFindResource("CreateTableFailedStr") as string ?? "Create Table Failed";
                 LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
                 return;
             }
+            //AsInsertable:插入初始数据
             int num = BaseDBService<RoleInfo>.Instance!.AsInsertable(new RoleInfo()
             {
-                RoleName = "admin",             
+                RoleName = "admin",
                 EnableRecipe = true,
                 EnableConfig = true,
                 EnableHistory = true,
                 EnableManual = true,
             }).ExecuteCommand();
+            //判断插入是否成功
             if (num == 0)
             {
-                var str = Utils.TryFindResource<string>("InsertDataFailedStr", "Insert Data Failed");
+                var str = Application.Current.TryFindResource("InsertDataFailedStr") as string ?? "Insert Data Failed";
                 LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
                 return;
             }
+
+            //插入初始数据
             num = BaseDBService<RoleInfo>.Instance!.AsInsertable(new RoleInfo()
             {
-                RoleName = "operator",               
+                RoleName = "operator",
                 EnableHistory = false,
                 EnableRecipe = false,
                 EnableConfig = false,
                 EnableManual = true,
             }).ExecuteCommand();
+            //判断插入是否成功
             if (num == 0)
             {
-                var str = Utils.TryFindResource<string>("InsertDataFailedStr", "Insert Data Failed");
+                var str = Application.Current.TryFindResource("InsertDataFailedStr") as string ?? "Insert Data Failed";
                 LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
                 return;
             }
 
 
-
+            //根据 UserInfo 模型特性创建对应表结构
             BaseDBService<UserInfo>.Instance!.Context.CodeFirst.InitTables<UserInfo>();
-
+            //判断表是否创建成功
             res = BaseDBService<UserInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(UserInfo), false);
             if (!res)
             {
-                var str = Utils.TryFindResource<string>("CreateTableFailedStr", "Create Table Failed");
+                var str = Application.Current.TryFindResource("CreateTableFailedStr") as string ?? "Create Table Failed";
                 LogService.Instance.Error($"{str}:UserInfo", ModuleName);
                 return;
             }
+            //插入初始数据
             num = BaseDBService<UserInfo>.Instance!.AsInsertable(new UserInfo()
             {
                 UserName = "admin",
@@ -158,6 +171,7 @@ namespace JZNB.AOI.Main
                 LogService.Instance.Error($"insert user failed");
                 return;
             }
+            //插入初始数据
             num = BaseDBService<UserInfo>.Instance!.AsInsertable(new UserInfo()
             {
                 UserName = "operator",
@@ -166,11 +180,10 @@ namespace JZNB.AOI.Main
             }).ExecuteCommand();
             if (num == 0)
             {
-                var str = Utils.TryFindResource<string>("InsertDataFailedStr","Insert Data Failed");
+                var str = Application.Current.TryFindResource("InsertDataFailedStr") as string ?? "Insert Data Failed";
                 LogService.Instance.Error($"{str}:UserInfo", ModuleName);
                 return;
             }
-
 
             //CreateDatabase() : 创建日志数据库（不存在则创建，存在则返回成功）
             var okLogDb = LogDBService<LogInfo>.Instance!.CreateDatabase();
@@ -199,6 +212,8 @@ namespace JZNB.AOI.Main
                     return;
                 }
             }
+
+
         }
 
         private void App_Exit(object sender, ExitEventArgs e)

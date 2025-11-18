@@ -37,6 +37,30 @@
     <sys:String x:Key="LoadPortStr">上料盒</sys:String>
     <sys:String x:Key="SlotsStr">槽位号</sys:String>
     <sys:String x:Key="StateStr">状态</sys:String>
+
+
+    <!--                                              日志模块部分                                                 -->
+    <sys:String x:Key="ALLLog">全部日志</sys:String>
+    <sys:String x:Key="InfoLog">运行日志</sys:String>
+    <sys:String x:Key="ErrorLog">报警日志</sys:String>
+    <sys:String x:Key="DebugLog">调试日志</sys:String>
+    <sys:String x:Key="WarnLog">提示日志</sys:String>
+    <sys:String x:Key="AuditLog">操作日志</sys:String>
+    <sys:String x:Key="LogStartTime">起始时间</sys:String>
+    <sys:String x:Key="LogEndTime">结束时间</sys:String>
+    <sys:String x:Key="LogMessage">日志内容</sys:String>
+    <sys:String x:Key="UserName">操作人</sys:String>
+    <sys:String x:Key="LogType">日志类型</sys:String>
+    <sys:String x:Key="QueryLog">查询日志</sys:String>
+    <sys:String x:Key="ExportLog">导出日志</sys:String>
+    <sys:String x:Key="NextPage">下一页</sys:String>
+    <sys:String x:Key="PreviousPage">上一页</sys:String>
+    <sys:String x:Key="CurrentPage">当前页</sys:String>
+    <sys:String x:Key="PageCount">总页数</sys:String>
+    <sys:String x:Key="GoToPage">跳转</sys:String>
+    <!--                                              日志模块部分                                                 -->
+
+
     <sys:String x:Key="LotStr">批号</sys:String>
     <sys:String x:Key="LoadStr">上料</sys:String>
     <sys:String x:Key="UnloadStr">下料</sys:String>
