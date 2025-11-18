@@ -1,8 +1,0 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <SolidColorBrush x:Key="DefaultColor" Color="Gray"/>
-    <SolidColorBrush x:Key="NoWaferColor" Color="White"/>
-    <SolidColorBrush x:Key="WaferInProcessColor" Color="Yellow"/>
-    <SolidColorBrush x:Key="WaferProcessedColor" Color="Green"/>
-    <SolidColorBrush x:Key="WaferInCarrierColor" Color="Gray"/>
-</ResourceDictionary>
