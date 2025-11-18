@@ -1,4 +1,7 @@
-﻿using JZNB.AOI.Logging;
+﻿using JZNB.AOI.Common;
+using JZNB.AOI.Controls.ViewModels.EFEM;
+using JZNB.AOI.Controls.ViewModels.Recipe;
+using JZNB.AOI.Logging;
 using JZNB.AOI.Main.ViewModels;
 using JZNB.AOI.Main.Views;
 using JZNB.AOI.Model.DbModel;
@@ -25,7 +28,7 @@ namespace JZNB.AOI.Main
         protected override void OnStartup(StartupEventArgs e)
         {
             LogService.Instance.Init();
-            var str = Application.Current.TryFindResource("AppStartStr") as string ?? "Application started";
+            var str = Utils.TryFindResource<string>("AppStartStr","Application started");
             LogService.Instance.Info(str, ModuleName);
             //InitDatabase();
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
@@ -40,14 +43,27 @@ namespace JZNB.AOI.Main
                 new MainWindow().ShowDialog();
             }
         }
+        void RegisterServices()
+        {
+            NavService.Container.AddSingleton<MainWindowViewModel>();
+            NavService.Container.AddSingleton<MainWindow>();
 
+            NavService.Container.AddSingleton<LoginWindowViewModel>();
+            NavService.Container.AddSingleton<RecipeViewModel>();
+
+            NavService.Container.AddKeyedSingleton<LoadPortViewModel>("LP1");
+            NavService.Container.AddKeyedSingleton<LoadPortViewModel>("LP2");
+
+            NavService.Container.AddSingleton<IDialogService, DialogService>();
+
+        }
         private void InitDatabase()
         {
 
             var res = BaseDBService<UserInfo>.Instance!.CreateDatabase();
             if (!res)
             {
-                var str = Application.Current.TryFindResource("CreateDbFailedStr") as string ?? "Create Database Failed";
+                var str = Utils.TryFindResource<string>("CreateDbFailedStr","Create Database Failed");
                 LogService.Instance.Error($"{str}:UserInfo",ModuleName);
                 return;
             }
@@ -55,7 +71,7 @@ namespace JZNB.AOI.Main
             {
                 if (!BaseDBService<RoleInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(RoleInfo)))
                 {
-                    var str = Application.Current.TryFindResource("TruncateTableFailedStr") as string ?? "Truncate Table Failed";
+                    var str = Utils.TryFindResource<string>("TruncateTableFailedStr","Truncate Table Failed");
                     LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
                     return;
                 }
@@ -65,7 +81,7 @@ namespace JZNB.AOI.Main
 
                 if (!BaseDBService<UserInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(UserInfo)))
                 {
-                    var str = Application.Current.TryFindResource("TruncateTableFailedStr") as string ?? "Truncate Table Failed";
+                    var str = Utils.TryFindResource<string>("TruncateTableFailedStr","Truncate Table Failed");
                     LogService.Instance.Error($"{str}:UserInfo", ModuleName);
                     return;
                 }
@@ -74,7 +90,7 @@ namespace JZNB.AOI.Main
             BaseDBService<RoleInfo>.Instance!.Context.CodeFirst.InitTables<RoleInfo>();
             if (!BaseDBService<RoleInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(RoleInfo), false))
             {
-                var str = Application.Current.TryFindResource("CreateTableFailedStr") as string ?? "Create Table Failed";
+                var str = Utils.TryFindResource<string>("CreateTableFailedStr","Create Table Failed");
                 LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
                 return;
             }
@@ -88,7 +104,7 @@ namespace JZNB.AOI.Main
             }).ExecuteCommand();
             if (num == 0)
             {
-                var str = Application.Current.TryFindResource("InsertDataFailedStr") as string ?? "Insert Data Failed";
+                var str = Utils.TryFindResource<string>("InsertDataFailedStr", "Insert Data Failed");
                 LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
                 return;
             }
@@ -102,7 +118,7 @@ namespace JZNB.AOI.Main
             }).ExecuteCommand();
             if (num == 0)
             {
-                var str = Application.Current.TryFindResource("InsertDataFailedStr") as string ?? "Insert Data Failed";
+                var str = Utils.TryFindResource<string>("InsertDataFailedStr", "Insert Data Failed");
                 LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
                 return;
             }
@@ -114,7 +130,7 @@ namespace JZNB.AOI.Main
             res = BaseDBService<UserInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(UserInfo), false);
             if (!res)
             {
-                var str = Application.Current.TryFindResource("CreateTableFailedStr") as string ?? "Create Table Failed";
+                var str = Utils.TryFindResource<string>("CreateTableFailedStr", "Create Table Failed");
                 LogService.Instance.Error($"{str}:UserInfo", ModuleName);
                 return;
             }
@@ -137,7 +153,7 @@ namespace JZNB.AOI.Main
             }).ExecuteCommand();
             if (num == 0)
             {
-                var str = Application.Current.TryFindResource("InsertDataFailedStr") as string ?? "Insert Data Failed";
+                var str = Utils.TryFindResource<string>("InsertDataFailedStr","Insert Data Failed");
                 LogService.Instance.Error($"{str}:UserInfo", ModuleName);
                 return;
             }
@@ -146,7 +162,7 @@ namespace JZNB.AOI.Main
 
         private void App_Exit(object sender, ExitEventArgs e)
         {
-            var str = Application.Current.TryFindResource("UnhandledExceptionStr") as string ?? "Unhandled Exception";
+            var str = Utils.TryFindResource<string>("UnhandledExceptionStr","Unhandled Exception");
             LogService.Instance.Info(str, "App");
         }
 
@@ -154,7 +170,7 @@ namespace JZNB.AOI.Main
         {
             e.Handled = true;
             Exception ex = e.Exception;
-            var str = Application.Current.TryFindResource("UnhandledExceptionStr") as string ?? "Unhandled Exception";
+            var str = Utils.TryFindResource<string>("UnhandledExceptionStr","Unhandled Exception");
             string errorMsg = $"{str} : \r\n" + ex.Message + "\r\n" + ex.StackTrace;
             LogService.Instance.Error(errorMsg);
             this.Dispatcher.Invoke(new Action(() =>
@@ -162,7 +178,7 @@ namespace JZNB.AOI.Main
                 var service = NavService.Services?.GetRequiredService<IDialogService>();
                 if (service != null)
                 {
-                    str = Application.Current.TryFindResource("ErrorStr") as string ?? "Error";
+                    str = Utils.TryFindResource<string>("ErrorStr", "Error");
                     service.ShowDialog(str!, errorMsg);
                 }
             }));
@@ -172,7 +188,7 @@ namespace JZNB.AOI.Main
         {
 
             Exception exp = (Exception)e.ExceptionObject;
-            var str = Application.Current.TryFindResource("UnhandledExceptionStr1") as string ?? "Unhandled Exception";
+            var str = Utils.TryFindResource<string>("UnhandledExceptionStr","Unhandled Exception");
             string errorMsg = $"{str} : \r\n" + exp.Message + "\r\n" + exp.StackTrace;
             LogService.Instance.Error(errorMsg);
             this.Dispatcher.Invoke(new Action(() =>
@@ -180,23 +196,14 @@ namespace JZNB.AOI.Main
                 var service = NavService.Services?.GetRequiredService<IDialogService>();
                 if (service != null)
                 {
-                    str = Application.Current.TryFindResource("ErrorStr") as string ?? "Error";
+                    str = Utils.TryFindResource<string>("ErrorStr", "Error");
                     service.ShowDialog(str!, errorMsg);
                 }
             }));
 
         }
 
-        void RegisterServices()
-        {
-            NavService.Container.AddSingleton<MainWindowViewModel>();
-            NavService.Container.AddSingleton<MainWindow>();
-
-            NavService.Container.AddSingleton<LoginWindowViewModel>();
-
-            NavService.Container.AddSingleton<IDialogService, DialogService>();
-
-        }
+       
     }
 
 }

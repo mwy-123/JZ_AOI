@@ -1,3 +1,6 @@
+using JZNB.AOI.Controls.ViewModels.EFEM;
+using JZNB.AOI.NavContainer;
+using Microsoft.Extensions.DependencyInjection;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -19,6 +22,9 @@ namespace JZNB.AOI.Auto.Views
         public AutoMainUC()
         {
             InitializeComponent();
+            LP1.DataContext = NavService.Services?.GetKeyedService<LoadPortViewModel>("LP1");
+            LP2.DataContext = NavService.Services?.GetKeyedService<LoadPortViewModel>("LP2");
+
         }
     }
 

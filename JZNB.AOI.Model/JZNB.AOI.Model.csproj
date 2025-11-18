@@ -8,7 +8,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <PackageReference Include="SqlSugarCore" Version="5.1.4.207" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\JZNB.AOI.Common\JZNB.AOI.Common.csproj" />
   </ItemGroup>
 
 </Project>

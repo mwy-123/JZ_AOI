@@ -1,4 +1,5 @@
-﻿using System;
+﻿using JZNB.AOI.Logging;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -19,6 +20,17 @@ namespace JZNB.AOI.Common
                 return;
             }
             dispatcher.BeginInvoke(action, new object[0]);
+        }
+
+        public static T TryFindResource<T>(string key, T defaultValue)
+        {
+            var result = Application.Current?.TryFindResource(key);
+            if (result is T)
+                return (T)result;
+
+            LogService.Instance.Error($"Failed to find a resource named '{key}' of type {typeof(T)}. Using default value '{defaultValue}'");
+
+            return defaultValue;
         }
     }
 }

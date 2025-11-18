@@ -25,4 +25,7 @@
     <sys:String x:Key="CannotFindUserStr">找不到用户</sys:String>
     <sys:String x:Key="PasswordErrorStr">密码错误</sys:String>
     <sys:String x:Key="AppStartStr">程序启动</sys:String>
+    <sys:String x:Key="CannotFindDirStr">找不到目录</sys:String>
+    <sys:String x:Key="SelectRecipeStr">请选择配方</sys:String>
+ 
 </ResourceDictionary>
