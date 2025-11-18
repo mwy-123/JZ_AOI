@@ -9,10 +9,12 @@
 
   <ItemGroup>
     <PackageReference Include="SqlSugarCore" Version="5.1.4.207" />
+    <PackageReference Include="System.Data.SqlClient" Version="4.9.0" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\JZNB.AOI.Common\JZNB.AOI.Common.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.Logging\JZNB.AOI.Logging.csproj" />
   </ItemGroup>
 
 </Project>

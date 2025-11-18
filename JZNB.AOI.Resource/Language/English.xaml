@@ -37,4 +37,27 @@
     <sys:String x:Key="LoadPortStr">Load Port</sys:String>
     <sys:String x:Key="SlotsStr">Slots</sys:String>
     <sys:String x:Key="StateStr">State</sys:String>
+
+    <!--                                              日志模块部分                                                 -->
+    <sys:String x:Key="ALLLog">ALLLog</sys:String>
+    <sys:String x:Key="InfoLog">InfoLog</sys:String>
+    <sys:String x:Key="ErrorLog">ErrorLog</sys:String>
+    <sys:String x:Key="DebugLog">DebugLog</sys:String>
+    <sys:String x:Key="WarnLog">WarnLog</sys:String>
+    <sys:String x:Key="FatalLog">FatalLog</sys:String>
+    <sys:String x:Key="AuditLog">AuditLog</sys:String>
+    <sys:String x:Key="LogStartTime">LogStartTime</sys:String>
+    <sys:String x:Key="LogEndTime">LogEndTime</sys:String>
+    <sys:String x:Key="QueryLog">QueryLog</sys:String>
+    <sys:String x:Key="ExportLog">ExportLog</sys:String>
+    <sys:String x:Key="LogMessage">LogMessage</sys:String>
+
+    <sys:String x:Key="UserName">UserName</sys:String>
+    <sys:String x:Key="LogType">LogType</sys:String>
+    <sys:String x:Key="NextPage">NextPage</sys:String>
+    <sys:String x:Key="PreviousPage">PreviousPage</sys:String>
+    <sys:String x:Key="CurrentPage">CurrentPage</sys:String>
+    <sys:String x:Key="PageCount">PageCount</sys:String>
+    <sys:String x:Key="GoToPage">GoToPage</sys:String>
+    <!--                                              日志模块部分                                                 -->
 </ResourceDictionary>

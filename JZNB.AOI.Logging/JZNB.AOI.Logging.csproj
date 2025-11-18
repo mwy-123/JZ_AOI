@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="log4net" Version="3.2.0" />
+    <PackageReference Include="SqlSugar" Version="5.1.4.207" />
   </ItemGroup>
 
   <ItemGroup>
