@@ -19,6 +19,7 @@
     <Resource Include="Assets\Fonts\iconfont.ttf" />
     <Resource Include="Assets\Images\logo.png" />
     <Resource Include="Assets\Images\logo2.jpg" />
+    <Resource Include="Assets\Images\wafer.png" />
   </ItemGroup>
 
 </Project>

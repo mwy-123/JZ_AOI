@@ -12,34 +12,78 @@
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition />
-            <ColumnDefinition />
-            <ColumnDefinition />
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
+        <Border BorderBrush="Gray" BorderThickness="1" Grid.Column="0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition />
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+                <Border BorderBrush="Gray" BorderThickness="1">
+                    <Image Grid.Row="0"  Source="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/wafer.png"  Stretch="Uniform" Margin="5"/>
+                </Border>
+                
+                
+            </Grid>
+        </Border>
+
+        <Border BorderBrush="Gray" BorderThickness="1" Grid.Column="1">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition />
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+                <Border Grid.Row="0" BorderBrush="Gray" BorderThickness="1">
+
+                   
+
+                </Border>
+                <Border Grid.Row="1" BorderBrush="Gray" BorderThickness="1">
+                    <!--<Image Grid.Row="1"  Source="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/wafer.png"  Stretch="Uniform" Margin="5"/>-->
+                </Border>
+
+
+            </Grid>
+
+        </Border>
+
+        <!--LoadPort-->
+        <Border Grid.Column="2" Margin="5,0" MinWidth="260" BorderBrush="Gray" BorderThickness="1">
+            <TabControl Style="{StaticResource TabControlInLine}" >
+                <TabItem Header="LP1">
+                    <efem:LoadPortUC x:Name="LP1"/>
+                </TabItem>
+                <TabItem Header="LP2">
+                    <efem:LoadPortUC x:Name="LP2"/>
+                </TabItem>
+            </TabControl>
+        </Border>
+
         <!--Recipe-->
-        <Border>
+        <Border Grid.Column="3" BorderBrush="Gray" BorderThickness="1"  Margin="5,0" MinWidth="260">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition />
                 </Grid.RowDefinitions>
-                <TextBlock Text="{DynamicResource SelectRecipeStr}" Margin="5"/>
-                <rcp:RecipeView Width="180" Grid.Row="1"/>
+
+                <rcp:RecipeView Grid.Row="1"/>
             </Grid>
-            
+
         </Border>
-        
-        <!--LoadPort-->
-        <TabControl Style="{StaticResource TabControlInLine}" Grid.Column="1" Margin="5,0" MinWidth="200">
-            <TabItem Header="LP1">
-                <efem:LoadPortUC x:Name="LP1"/>
-            </TabItem>
-            <TabItem Header="LP2">
-                <efem:LoadPortUC x:Name="LP2"/>
-            </TabItem>
-        </TabControl>
-        
-        
+
+        <Border Grid.Column="4"  BorderBrush="Gray" BorderThickness="1" Padding="5">
+            <UniformGrid Columns="1">
+                <Button Content="{StaticResource AddStr}" Style="{StaticResource PrimaryMenuButton}" Command="{Binding AddJobCommand}"/>
+                <Button Content="{StaticResource RunStr}" Style="{StaticResource PrimaryMenuButton}" Command="{Binding RunJobCommand}"/>
+                <Button Content="{StaticResource PauseStr}" Style="{StaticResource PrimaryMenuButton}" Command="{Binding PauseJobCommand}"/>
+                <Button Content="{StaticResource ResumeStr}" Style="{StaticResource PrimaryMenuButton}" Command="{Binding ResumeJobCommand}"/>
+                <Button Content="{StaticResource AbortStr}" Style="{StaticResource PrimaryMenuButton}" Command="{Binding AbortJobCommand}"/>
+            </UniformGrid>
+        </Border>
     </Grid>
 </UserControl>
