@@ -37,6 +37,9 @@
     <sys:String x:Key="LoadPortStr">上料盒</sys:String>
     <sys:String x:Key="SlotsStr">槽位号</sys:String>
     <sys:String x:Key="StateStr">状态</sys:String>
-    
- 
+    <sys:String x:Key="LotStr">批号</sys:String>
+    <sys:String x:Key="LoadStr">上料</sys:String>
+    <sys:String x:Key="UnloadStr">下料</sys:String>
+
+
 </ResourceDictionary>

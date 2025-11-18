@@ -16,9 +16,15 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         [ObservableProperty]
         private ObservableCollection<SlotInfo>? _Slots;
 
+        [ObservableProperty]
+        private eLoadPort _LoadPort;
 
+        [ObservableProperty]
+        private string? _LotNo;
         public LoadPortViewModel()
         {
+            LotNo = "Lot_"+DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss");
+
             Slots = new ObservableCollection<SlotInfo>();
             for (int i = 1; i <= 25; i++)
             {

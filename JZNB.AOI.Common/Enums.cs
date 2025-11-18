@@ -43,4 +43,32 @@ namespace JZNB.AOI.Common
         Flat = 2
     }
 
+    public enum eControlJobState
+    {
+        QUEUED,
+        SELECTED,
+        EXECUTING,
+        WAITINGFORSTART,
+        PAUSED,
+        COMPLETED,
+        ABORTED,
+        STOPPED
+    }
+
+    public enum eProcessOrderMgmt
+    {
+        ARRIVAL = 1,
+        OPTIMIZE = 2,
+        LIST = 3
+    }
+
+    public enum eCommonState
+    {
+        Wait,
+        Start,
+        Failed,
+        Completed
+    }
+
+
 }

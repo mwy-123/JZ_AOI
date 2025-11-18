@@ -7,40 +7,65 @@
              xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="300">
-    
+
     <Border BorderThickness="1" BorderBrush="LightGray" CornerRadius="5">
-        <DataGrid Margin="5" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False"
-            EnableRowVirtualization="False" HeadersVisibility="None"  HorizontalScrollBarVisibility="Hidden" IsReadOnly="True" Background="White"
-            SelectionMode="Extended" ItemsSource="{Binding Slots}" >
-            <i:Interaction.Triggers>
-                <i:EventTrigger EventName="SelectionChanged">
-                    <i:InvokeCommandAction Command="{Binding SelectSlotCommand}"
-                        CommandParameter="{Binding RelativeSource= {RelativeSource AncestorType=DataGrid}}"/>
-                </i:EventTrigger>
-            </i:Interaction.Triggers>
-            <DataGrid.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <UniformGrid Columns="1" />
-                </ItemsPanelTemplate>
-            </DataGrid.ItemsPanel>
-            <DataGrid.Columns>
-                <DataGridTemplateColumn Width="200">
-                    <DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate>
-                            <Border x:Name="border" Background="{Binding WaferBackgroundBrush}" BorderBrush="LightGray" BorderThickness="1" MinHeight="32" CornerRadius="5">
-                                <TextBlock x:Name="txt"  Text="{Binding SlotNumber, StringFormat={}{0:d2}}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <DataTemplate.Triggers>
-                                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridCell}, Path=IsSelected}" Value="True">
-                                    <Setter TargetName="border" Property="Background" Value="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=Background}"/>
-                                    <Setter TargetName="txt" Property="Foreground" Value="Black"/>
-                                    <!--<Setter TargetName="txt" Property="Background" Value="{Binding WaferBackgroundBrush}"/>-->
-                                </DataTrigger>
-                            </DataTemplate.Triggers>
-                        </DataTemplate>
-                    </DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
-            </DataGrid.Columns>
-        </DataGrid>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition />
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+                <TextBlock  Grid.Row="0" Grid.Column="0" Text="{DynamicResource LotStr}" Margin="5" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                <TextBox Margin="5" Grid.Row="0" Grid.Column="1" Text="{Binding LotNo}" VerticalAlignment="Center"/>
+                <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Button Style="{StaticResource CommonButton}" Content="{DynamicResource LoadStr}" Command="{Binding LoadCommand}" Margin="10" MinWidth="100"/>
+                    <Button Style="{StaticResource CommonButton}" Content="{DynamicResource UnloadStr}" Command="{Binding UnloadCommand}"  Margin="10" MinWidth="100"/>
+                </StackPanel>
+               
+            </Grid>
+            
+            <DataGrid Grid.Row="1" Margin="5" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False"
+     EnableRowVirtualization="False" HeadersVisibility="None"  HorizontalScrollBarVisibility="Hidden" IsReadOnly="True" Background="White"
+     SelectionMode="Extended" ItemsSource="{Binding Slots}" >
+                <i:Interaction.Triggers>
+                    <i:EventTrigger EventName="SelectionChanged">
+                        <i:InvokeCommandAction Command="{Binding SelectSlotCommand}"
+                 CommandParameter="{Binding RelativeSource= {RelativeSource AncestorType=DataGrid}}"/>
+                    </i:EventTrigger>
+                </i:Interaction.Triggers>
+                <DataGrid.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="1" />
+                    </ItemsPanelTemplate>
+                </DataGrid.ItemsPanel>
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn MinWidth="200">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border x:Name="border" Background="{Binding WaferBackgroundBrush}" BorderBrush="LightGray" BorderThickness="1" MinHeight="32" CornerRadius="5">
+                                    <TextBlock x:Name="txt"  Text="{Binding SlotNumber, StringFormat={}{0:d2}}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridCell}, Path=IsSelected}" Value="True">
+                                        <Setter TargetName="border" Property="Background" Value="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=Background}"/>
+                                        <Setter TargetName="txt" Property="Foreground" Value="Black"/>
+                                        <!--<Setter TargetName="txt" Property="Background" Value="{Binding WaferBackgroundBrush}"/>-->
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+
     </Border>
 </UserControl>
