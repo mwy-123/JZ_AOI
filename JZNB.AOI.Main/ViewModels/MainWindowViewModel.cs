@@ -1,8 +1,8 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using JZNB.AOI.Common;
+using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
-using JZNB.AOI.Main.Global;
 using JZNB.AOI.Service.Dialog;
 using System;
 using System.Collections.Generic;
@@ -64,10 +64,11 @@ namespace JZNB.AOI.Main.ViewModels
             //Title = "JZNB MainWindow";
             //bool? result = service.ShowDialog("Notice", "Open pressure failed");
 
+            GoToModule("JZNB.AOI.Auto.Views.AutoMainUC");
 
             Task.Run(() =>
             {
-                while (!Globals.StopTimer)
+                while (!GlobalData.StopTimer)
                 {
                     CurrentDateTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
                     Task.Delay(1000).Wait();

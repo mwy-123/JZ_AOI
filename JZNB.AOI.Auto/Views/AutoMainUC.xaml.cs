@@ -1,5 +1,8 @@
+using Dm.util;
+using JZNB.AOI.Auto.ViewModel;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.EFEM;
+using JZNB.AOI.Logging;
 using JZNB.AOI.NavContainer;
 using Microsoft.Extensions.DependencyInjection;
 using System.Text;
@@ -23,12 +26,37 @@ namespace JZNB.AOI.Auto.Views
         public AutoMainUC()
         {
             InitializeComponent();
-            var LP1VM = NavService.Services?.GetKeyedService<LoadPortViewModel>("LP1");
+            LP1VM = NavService.Services?.GetKeyedService<LoadPortViewModel>("LP1")!;
             LP1VM!.LoadPort = eLoadPort.LP1;
             LP1.DataContext = LP1VM;
-            var LP2VM = NavService.Services?.GetKeyedService<LoadPortViewModel>("LP2");
+            LP2VM = NavService.Services?.GetKeyedService<LoadPortViewModel>("LP2")!;
             LP2VM!.LoadPort = eLoadPort.LP2;
             LP2.DataContext = LP2VM;
+
+            DataContext = NavService.Services?.GetRequiredService<AutoMainViewModel>();
+
+        }
+
+
+        public LoadPortViewModel LP1VM { get; set; }
+        public LoadPortViewModel LP2VM { get; set; }
+        private void tabLP_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var item = tabLP.SelectedItem as TabItem;
+            if (item != null)
+            {
+                LogService.Instance.Info(item.Header.toString(), "Auto.LoadPort");
+                AutoMainViewModel vm = (DataContext as AutoMainViewModel)!;
+                if (item.Header.toString()=="LP1")
+                {
+                    vm.LPVM = LP1VM;
+                }
+                else
+                {
+                    vm.LPVM = LP2VM;
+                }
+            }
+
 
         }
     }

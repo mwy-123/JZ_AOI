@@ -11,7 +11,7 @@ namespace JZNB.AOI.Model.DbModel
     public class ProcessJob
     {
         [SugarColumn(IsPrimaryKey = true)]
-        public Guid Guid { get; set; } = Guid.NewGuid();
+        public Guid PJGuid { get; set; } = Guid.NewGuid();
 
         [SugarColumn(IsPrimaryKey = true)]
         public Guid CJGuid { get; set; }

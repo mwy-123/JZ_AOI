@@ -12,7 +12,7 @@ namespace JZNB.AOI.Model.DbModel
     public class LotInfo
     {
         [SugarColumn(IsPrimaryKey = true)]
-        public Guid Guid { get; set; } = Guid.NewGuid();
+        public Guid LotGuid { get; set; } = Guid.NewGuid();
 
         public Guid PJGuid { get; set; }
 

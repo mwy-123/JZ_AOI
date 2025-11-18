@@ -1,8 +1,8 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using JZNB.AOI.Common;
+using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
-using JZNB.AOI.Main.Global;
 using JZNB.AOI.Main.Views;
 using JZNB.AOI.Model.DbModel;
 using JZNB.AOI.NavContainer;
@@ -55,7 +55,7 @@ namespace JZNB.AOI.Main.ViewModels
                 LogService.Instance.Error(str,ModuleName);
                 return;
             }
-            Globals.CurrentUser = user;
+            GlobalData.CurrentUser = user;
             var MainWindow = NavService.Services?.GetRequiredService<MainWindow>();
             MainWindow?.Show();
             Close(win);

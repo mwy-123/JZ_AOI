@@ -13,7 +13,7 @@
         <Setter Property="Background" Value="White"/>
         <Setter Property="Foreground" Value="Black"/>
         <Setter Property="BorderBrush" Value="LightBlue"/>
-        <Setter Property="Height" Value="40"/>
+        <Setter Property="Height" Value="60"/>
         <Setter Property="Width" Value="80"/>
     </Style>
 

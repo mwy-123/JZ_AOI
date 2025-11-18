@@ -1,12 +1,17 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using JZNB.AOI.Common;
+using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Base;
+using Microsoft.IdentityModel.Logging;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Controls;
 using static System.Reflection.Metadata.BlobBuilder;
 
 namespace JZNB.AOI.Controls.ViewModels.EFEM
@@ -32,6 +37,28 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 slot.WaferVisualState = eWaferVisualState.NoWafer;
                 Slots.Add(slot);
             }
+        }
+
+        [ObservableProperty]
+        private ObservableCollection<SlotInfo> _SelectedSlots = new ObservableCollection<SlotInfo>();
+
+        [RelayCommand]
+        public void SelectSlot(object obj)
+        {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}","Auto.LoadPort");
+            SelectedSlots.Clear();
+            DataGrid dg = (DataGrid)obj;
+            var items = dg.SelectedItems;
+
+            foreach (var item in items)
+            {
+                var slot = (SlotInfo)item;
+                SelectedSlots.Add(slot);
+            }
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", "Auto.LoadPort");
+
         }
     }
 }

@@ -12,11 +12,9 @@ namespace JZNB.AOI.Model.DbModel
     public partial class ControlJob
     {
         [SugarColumn(IsPrimaryKey = true)]
-        public Guid Guid { get; set; } = Guid.NewGuid();
+        public Guid CJGuid { get; set; } = Guid.NewGuid();
 
         public string CJName { get; set; } = "";
-
-        public string ProcessOrder { get; set; } = "List";
 
 
         public DateTime  StartTime { get; set; }

@@ -8,7 +8,7 @@
     <sys:String x:Key="SourceStr">来源</sys:String>
     <sys:String x:Key="LogStr">日志</sys:String>
     <sys:String x:Key="ResetStr">复位</sys:String>
-    <sys:String x:Key="ClearWaferStr">退回晶圆</sys:String>
+    <sys:String x:Key="RecoverStr">退回晶圆</sys:String>
     <sys:String x:Key="ErrorStr">错误</sys:String>
     <sys:String x:Key="WarnStr">警告</sys:String>
     <sys:String x:Key="NoticeStr">提醒</sys:String>
@@ -40,6 +40,10 @@
     <sys:String x:Key="LotStr">批号</sys:String>
     <sys:String x:Key="LoadStr">上料</sys:String>
     <sys:String x:Key="UnloadStr">下料</sys:String>
+    <sys:String x:Key="SelectRecipeStr">请选择配方</sys:String>
+    <sys:String x:Key="SelectSlotStr">请选择槽号</sys:String>
+    <sys:String x:Key="StartStr">开始</sys:String>
+    <sys:String x:Key="EndStr">结束</sys:String>
 
 
 </ResourceDictionary>

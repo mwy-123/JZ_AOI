@@ -11,7 +11,7 @@ namespace JZNB.AOI.Model.DbModel
     public class CycleInfo
     {
         [SugarColumn(IsPrimaryKey = true)]
-        public Guid Guid { get; set; } = Guid.NewGuid();
+        public Guid CycleGuid { get; set; } = Guid.NewGuid();
         
         public Guid LotGuid { get; set; }
 

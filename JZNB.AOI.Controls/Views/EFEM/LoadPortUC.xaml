@@ -34,7 +34,7 @@
             
             <DataGrid Grid.Row="1" Margin="5" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False"
      EnableRowVirtualization="False" HeadersVisibility="None"  HorizontalScrollBarVisibility="Hidden" IsReadOnly="True" Background="White"
-     SelectionMode="Extended" ItemsSource="{Binding Slots}" >
+     SelectionMode="Extended" ItemsSource="{Binding Slots}">
                 <i:Interaction.Triggers>
                     <i:EventTrigger EventName="SelectionChanged">
                         <i:InvokeCommandAction Command="{Binding SelectSlotCommand}"

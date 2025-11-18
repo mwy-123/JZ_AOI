@@ -17,6 +17,7 @@ using System.Windows.Ink;
 using System.Windows.Media;
 using System.Windows.Threading;
 using JZNB.AOI.Recipe;
+using JZNB.AOI.Auto.ViewModel;
 
 namespace JZNB.AOI.Main
 {
@@ -51,6 +52,8 @@ namespace JZNB.AOI.Main
 
             NavService.Container.AddSingleton<LoginWindowViewModel>();
             NavService.Container.AddSingleton<RecipeViewModel>();
+
+            NavService.Container.AddSingleton<AutoMainViewModel>();
 
             NavService.Container.AddKeyedSingleton<LoadPortViewModel>("LP1");
             NavService.Container.AddKeyedSingleton<LoadPortViewModel>("LP2");
