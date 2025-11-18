@@ -42,6 +42,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             else
             {
                 LoadRecipeDirectory();
+                  
             }
         }
 
