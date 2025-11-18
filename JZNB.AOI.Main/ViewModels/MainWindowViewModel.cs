@@ -4,6 +4,7 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Service.Dialog;
+using PHAI.SEMI.AOI.DAL.Batch;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -32,6 +33,8 @@ namespace JZNB.AOI.Main.ViewModels
         [ObservableProperty]
         private ObservableCollection<LogInfo> _LogInfos = new ObservableCollection<LogInfo>();
 
+        private QueueBatchWriter _logWriter;
+
         [RelayCommand]
         private void GoToModule(string viewName)
         {
@@ -59,6 +62,14 @@ namespace JZNB.AOI.Main.ViewModels
         public MainWindowViewModel(IDialogService service)
         {
             LogService.Instance.LogEvent += Instance_LogEvent;
+
+            var sinks = new List<ILogSink>
+            {
+                new DbLogSink(),
+                new FileLogSink (Globals.RootPath)
+            };
+            _logWriter = new QueueBatchWriter(sinks, maxQueueSize: 10000);
+            Application.Current.Exit += (_, __) => _logWriter?.Stop();
 
             //测试代码
             //Title = "JZNB MainWindow";
