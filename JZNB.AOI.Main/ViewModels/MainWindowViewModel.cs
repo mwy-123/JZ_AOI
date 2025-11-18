@@ -66,7 +66,7 @@ namespace JZNB.AOI.Main.ViewModels
             var sinks = new List<ILogSink>
             {
                 new DbLogSink(),
-                new FileLogSink (Globals.RootPath)
+                new FileLogSink (GlobalData.RootPath)
             };
             _logWriter = new QueueBatchWriter(sinks, maxQueueSize: 10000);
             Application.Current.Exit += (_, __) => _logWriter?.Stop();
