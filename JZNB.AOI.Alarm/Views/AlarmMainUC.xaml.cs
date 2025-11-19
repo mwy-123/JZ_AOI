@@ -1,3 +1,6 @@
+using JZNB.AOI.Alarm.ViewModels;
+using JZNB.AOI.NavContainer;
+using Microsoft.Extensions.DependencyInjection;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -19,6 +22,7 @@ namespace JZNB.AOI.Alarm.Views
         public AlarmMainUC()
         {
             InitializeComponent();
+            DataContext = NavService.Services!.GetRequiredService<AlarmViewModel>();
         }
     }
 

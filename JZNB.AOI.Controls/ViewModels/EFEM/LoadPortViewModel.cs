@@ -16,14 +16,28 @@ using static System.Reflection.Metadata.BlobBuilder;
 
 namespace JZNB.AOI.Controls.ViewModels.EFEM
 {
+    /// <summary>
+    /// 对应LoadPort的ViewModel
+    /// </summary>
     public partial class LoadPortViewModel : ViewModelBase
     {
+
+        public string ModuleName { get; set; } = "LoadPort";
+        /// <summary>
+        /// 显示出来的槽位信息
+        /// </summary>
         [ObservableProperty]
         private ObservableCollection<SlotInfo>? _Slots;
 
+        /// <summary>
+        /// LoadPort
+        /// </summary>
         [ObservableProperty]
         private eLoadPort _LoadPort;
 
+        /// <summary>
+        /// 批次号
+        /// </summary>
         [ObservableProperty]
         private string? _LotNo;
         public LoadPortViewModel()
@@ -39,14 +53,23 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             }
         }
 
+
+        /// <summary>
+        /// 选择的槽位号
+        /// </summary>
         [ObservableProperty]
         private ObservableCollection<SlotInfo> _SelectedSlots = new ObservableCollection<SlotInfo>();
 
+
+        /// <summary>
+        /// SelectCommand执行的动作
+        /// </summary>
+        /// <param name="obj"></param>
         [RelayCommand]
         public void SelectSlot(object obj)
         {
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}","Auto.LoadPort");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
             SelectedSlots.Clear();
             DataGrid dg = (DataGrid)obj;
             var items = dg.SelectedItems;
@@ -57,7 +80,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 SelectedSlots.Add(slot);
             }
             str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", "Auto.LoadPort");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
         }
     }

@@ -262,13 +262,13 @@ namespace JZNB.AOI.Log.ViewModels
         }
 
         [RelayCommand]
-        public void SuppressMouseWheel(System.Windows.Input.MouseWheelEventArgs e)
+        public void SuppressMouseWheel(MouseWheelEventArgs e)
         {
             if (e != null) e.Handled = true;
         }
 
         [RelayCommand]
-        public void SuppressKeyScroll(System.Windows.Input.KeyEventArgs e)
+        public void SuppressKeyScroll(KeyEventArgs e)
         {
             if (e == null) return;
             var k = e.Key;
@@ -283,7 +283,7 @@ namespace JZNB.AOI.Log.ViewModels
         }
 
         [RelayCommand]
-        public void SuppressBringIntoView(System.Windows.RequestBringIntoViewEventArgs e)
+        public void SuppressBringIntoView(RequestBringIntoViewEventArgs e)
         {
             if (e != null) e.Handled = true;
         }

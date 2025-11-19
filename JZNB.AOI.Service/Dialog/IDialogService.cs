@@ -8,10 +8,24 @@ using JZNB.AOI.Common;
 
 namespace JZNB.AOI.Service.Dialog
 {
+    /// <summary>
+    /// 弹窗服务接口
+    /// </summary>
     public interface IDialogService
     {
+        /// <summary>
+        /// 显示模态对话框
+        /// </summary>
+        /// <param name="title">对话框标题</param>
+        /// <param name="message">对话框内容</param>
+        /// <returns></returns>
         public bool? ShowDialog(string title, string message);
 
+        /// <summary>
+        /// 显示非模态对话框
+        /// </summary>
+        /// <param name="title">对话框标题</param>
+        /// <param name="message">对话框内容</param>
         public void ShowWindow(string title, string message);
 
         /// <summary>

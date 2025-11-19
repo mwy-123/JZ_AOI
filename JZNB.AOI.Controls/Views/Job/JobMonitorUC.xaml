@@ -4,15 +4,36 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Job"
+             xmlns:vm="clr-namespace:JZNB.AOI.Controls.ViewModels.Job"
+             d:DataContext="{d:DesignInstance vm:JobMonitorViewModel}"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
-    <DataGrid Style="{StaticResource LogDataGridStyle}" VerticalAlignment="Stretch">
+    <UserControl.Resources>
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        </Style>
+    </UserControl.Resources>
+
+    <DataGrid Style="{StaticResource LogDataGridStyle}" VerticalAlignment="Stretch" ItemsSource="{Binding MonitorJobs}" GridLinesVisibility="All"
+          HorizontalGridLinesBrush="LightGray" VerticalGridLinesBrush="LightGray"  HorizontalScrollBarVisibility="Visible" VerticalScrollBarVisibility="Visible"
+           >
         <DataGrid.Columns>
-            <DataGridTextColumn Header="{DynamicResource JobNameStr}" Binding="{Binding JobName}"/>
-            <DataGridTextColumn Header="{DynamicResource RecipeNameStr}" Binding="{Binding JobName}"/>
-            <DataGridTextColumn Header="{DynamicResource LoadPortStr}" Binding="{Binding JobName}"/>
-            <DataGridTextColumn Header="{DynamicResource SlotsStr}" Binding="{Binding JobName}"/>
-            <DataGridTextColumn Header="{DynamicResource StateStr}" Binding="{Binding JobName}"/>
+            <DataGridTextColumn Header="Control Job" Binding="{Binding ControlJobName}" MinWidth="200" 
+                                ElementStyle="{StaticResource TextBlockBaseStyle}"/>
+
+            <DataGridTextColumn Header="Process Job" Binding="{Binding ProcessJobName}" MinWidth="200" 
+                                ElementStyle="{StaticResource TextBlockBaseStyle}"/>
+
+            <DataGridTextColumn Header="{DynamicResource RecipeNameStr}" Binding="{Binding RecipeName}" MinWidth="200" 
+                                ElementStyle="{StaticResource TextBlockBaseStyle}"/>
+
+            <DataGridTextColumn Header="{DynamicResource LoadPortStr}" Binding="{Binding LoadPort}"  MinWidth="60" 
+                                ElementStyle="{StaticResource TextBlockBaseStyle}"/>
+            <DataGridTextColumn Header="{DynamicResource SlotsStr}" Binding="{Binding Slots}"  MinWidth="100" 
+                                ElementStyle="{StaticResource TextBlockBaseStyle}"/>
+            <DataGridTextColumn Header="{DynamicResource StateStr}" Binding="{Binding State}" MinWidth="100" 
+                                ElementStyle="{StaticResource TextBlockBaseStyle}"/>
         </DataGrid.Columns>
     </DataGrid>
 </UserControl>

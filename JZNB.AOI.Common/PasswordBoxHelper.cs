@@ -8,6 +8,9 @@ using System.Windows.Controls;
 
 namespace JZNB.AOI.Common
 {
+    /// <summary>
+    /// PasswordBox绑定帮助类
+    /// </summary>
     public class PasswordBoxHelper
     {
         public static readonly DependencyProperty PasswordProperty = DependencyProperty.RegisterAttached("Password", typeof(string), typeof(PasswordBoxHelper),

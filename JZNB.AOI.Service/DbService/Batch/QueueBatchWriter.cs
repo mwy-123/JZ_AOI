@@ -21,9 +21,9 @@ namespace PHAI.SEMI.AOI.DAL.Batch
         private readonly int writeSize = 500;
 
         /// <summary>
-        /// 刷新时间间隔  1分钟
+        /// 刷新时间间隔  20 s
         /// </summary>
-        private readonly TimeSpan timeDifference = TimeSpan.FromMinutes(1);
+        private readonly TimeSpan timeDifference = TimeSpan.FromSeconds(20);
 
         /// <summary>
         /// 日志的并发队列（带容量限制）；生产者入队，消费者轮询取出。

@@ -4,11 +4,14 @@ using SqlSugar;
 
 namespace PHAI.SEMI.AOI.DAL
 {
-    public class JobDBService<T> : BaseRepo<T> where T : class, new()
+    /// <summary>
+    /// 访问JOB数据库服务
+    /// </summary>
+    /// <typeparam name="T"></typeparam>
+    public class JobDBService<T> : Repo<T> where T : class, new()
     {
         private static readonly Lazy<JobDBService<T>> lazy =
             new Lazy<JobDBService<T>>(() => new JobDBService<T>(), System.Threading.LazyThreadSafetyMode.ExecutionAndPublication);
-
         public static JobDBService<T>? Instance => lazy.Value;
 
         private JobDBService() : base(new ConnectionConfig()
@@ -18,11 +21,7 @@ namespace PHAI.SEMI.AOI.DAL
             DbType = DbType.SqlServer
         })
         {
-        }
 
-        public bool CreateDatabase()
-        {
-            return this.Context.DbMaintenance.CreateDatabase();
         }
     }
 }

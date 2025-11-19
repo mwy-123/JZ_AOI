@@ -1,0 +1,87 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--  Color Resource  -->
+    <Color x:Key="GlyphBrushColor">#444</Color>
+    <Color x:Key="LightColorBrush1Color">#BBB</Color>
+    <Color x:Key="TransparentBrushColor">#01000000</Color>
+    <Color x:Key="RedColor">Red</Color>
+    <Color x:Key="WhiteColor">White</Color>
+    <Color x:Key="BlackColor">Black</Color>
+    <Color x:Key="AmbientLightColor">#404040</Color>
+    <Color x:Key="DirectionalLightColor">#C0C0C0</Color>
+    <!--  Control brush Resource  -->
+    <SolidColorBrush x:Key="GoodBrush" Color="Green" />
+    <SolidColorBrush x:Key="WarningForeground" Color="Red" />
+    <SolidColorBrush x:Key="WarningBackground" Color="Yellow" />
+    <!--  Color Brush Resource  -->
+    <SolidColorBrush x:Key="BlueBrush" Color="Blue" />
+    <SolidColorBrush x:Key="RedBrush" Color="Red" />
+    <SolidColorBrush x:Key="WhiteBrush" Color="White" />
+    <SolidColorBrush x:Key="BlackBrush" Color="Black" />
+    <SolidColorBrush x:Key="YellowBrush" Color="Yellow" />
+    <SolidColorBrush x:Key="BrownBrush" Color="Brown" />
+    <SolidColorBrush x:Key="DarkGrayBrush" Color="DarkGray" />
+    <SolidColorBrush x:Key="SilverBrush" Color="Silver" />
+    <SolidColorBrush x:Key="LightGrayBrush" Color="LightGray" />
+    <SolidColorBrush x:Key="YellowBorder" Color="#FFFFC400" />
+    <SolidColorBrush x:Key="TransparentBrush" Color="#01000000" />
+    <!--  BackGround Brush Resource  -->
+    <SolidColorBrush x:Key="BorderBackground" Color="#D1EBFF" />
+    <SolidColorBrush x:Key="ReportViewBackground" Color="DimGray" />
+    <SolidColorBrush x:Key="MouseOverBackground" Color="Yellow" />
+    <SolidColorBrush x:Key="SelectedItemBackground" Color="LightSkyBlue" />
+    <SolidColorBrush x:Key="CanvasBackground" Color="White" />
+    <SolidColorBrush x:Key="PopupBackground" Color="White" />
+    <SolidColorBrush x:Key="DefaultBackground" Color="#AAFFFFFF" />
+    <SolidColorBrush x:Key="ChartLegendBackground" Color="#2F000000" />
+    <SolidColorBrush x:Key="ChartSubNotesBackground" Color="#20000000" />
+    <SolidColorBrush x:Key="LicenseViewerBackground" Color="#D9E7F5" />
+    <SolidColorBrush x:Key="UserControl_Reader_Background" Color="Lavender" />
+    <SolidColorBrush x:Key="DateTimePickerDisplayAreaBackground" Color="#FFF" />
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#FFF" />
+    <SolidColorBrush x:Key="PDFBackgroundBrush" Color="#D5968585" />
+    <SolidColorBrush x:Key="ButtonStrokeBrush" Color="#ffff2f23" />
+    <SolidColorBrush x:Key="ImageButtonBackgroundBrush" Color=" #ADADAD" />
+    <SolidColorBrush x:Key="ExpanderBackgroundBrush" Color="#FF595959" />
+    <SolidColorBrush x:Key="DisabledBackgroundBrush" Color="#EEE" />
+    <SolidColorBrush x:Key="WelcomeListBoxBackgroundBrush" Color="#4B412D2D" />
+    <!--  Border Brush Resource  -->
+    <SolidColorBrush x:Key="InformButtonBorderBrush" Color="#FF282828" />
+    <SolidColorBrush x:Key="OutLookTabBorderBrush" Color="#FF6593CF" />
+    <SolidColorBrush x:Key="ToolbarBorderBrush" Color="#ffc5d2df" />
+    <SolidColorBrush x:Key="ToolbarDarkBorderBrush" Color="#ffc1d9f1" />
+    <SolidColorBrush x:Key="ControlBorderBrush" Color="WhiteSmoke" />
+    <SolidColorBrush x:Key="DisabledControlBorderBrush" Color="#FF646464" />
+    <SolidColorBrush x:Key="DateTimePickerPopupBorderBrush" Color="#888" />
+    <SolidColorBrush x:Key="SolidBorderBrush" Color="#888" />
+    <SolidColorBrush x:Key="DisabledBorderBrush" Color="#AAA" />
+    <SolidColorBrush x:Key="LightBorderBrush" Color="#FF978585" />
+    <SolidColorBrush x:Key="ButtonNormalBorder" Color="#FF376206" />
+    <SolidColorBrush x:Key="LineBrush" Color="#FF7F9DB9" />
+    <!--  Text color Resource  -->
+    <SolidColorBrush x:Key="ToolbarTextBrush" Color="#ff15428b" />
+    <SolidColorBrush x:Key="HeaderForegroundBrush" Color="Blue" />
+    <SolidColorBrush x:Key="DisabledForegroundBrush" Color="#888" />
+    <SolidColorBrush x:Key="OutlookButtonForeground" Color="#FF204D89" />
+    <SolidColorBrush x:Key="DfxBackgroundTextBrush" Color="#4D655A5A" />
+    <SolidColorBrush x:Key="PropertiesForegroundBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="DefaultForegroundBrush" Color="#FFCCCCCC" />
+    <SolidColorBrush x:Key="MouseOverForeground" Color="Black" />
+    <SolidColorBrush x:Key="DataGageMeasurementPromptBrush" Color="Lime" />
+    <SolidColorBrush x:Key="TabForegroundBrush" Color="#FF000000" />
+    <SolidColorBrush x:Key="HighlightTextBrush" Color="#FF2763FB" />
+    <SolidColorBrush x:Key="ProductTitleBrush" Color="White" />
+    <SolidColorBrush x:Key="enabledMask" Color="#FF000000" />
+    <!--  Light Brush Resource  -->
+    <SolidColorBrush x:Key="GlyphBrush" Color="#444" />
+    <SolidColorBrush x:Key="DateTimePickerTrianglePathFill" Color="#444" />
+    <SolidColorBrush x:Key="LightColorBrush1" Color="#BBB" />
+    <SolidColorBrush x:Key="LightColorBrush" Color="#DDD" />
+    <!--  Stroke Brush Resource  -->
+    <SolidColorBrush x:Key="SectionCutPathStroke" Color="Blue" />
+    <SolidColorBrush x:Key="StrokeBrush" Color=" #60000000" />
+    <SolidColorBrush x:Key="ToggleButtonStrokeBrush" Color="#FFFFFF23" />
+    <!--  Fill Brush Resource  -->
+    <SolidColorBrush x:Key="UserControl_CircularProgressBar_EllipseFill" Color="Orange" />
+    <SolidColorBrush x:Key="UserControl_CircularProgressBar_EllipseLastFill" Color="Red" />
+    <SolidColorBrush x:Key="DropDownTrianglePathFill" Color="DimGray" />
+</ResourceDictionary>

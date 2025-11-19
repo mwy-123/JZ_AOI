@@ -5,6 +5,7 @@
         <ResourceDictionary Source="/JZNB.AOI.Resource;component/Language/English.xaml"/>
         <ResourceDictionary Source="/JZNB.AOI.Resource;component/Style/Color.xaml"/>
         <ResourceDictionary Source="/JZNB.AOI.Resource;component/Style/Button.xaml"/>
+        <ResourceDictionary Source="/JZNB.AOI.Resource;component/Style/TabItem.xaml"/>
         <ResourceDictionary Source="/JZNB.AOI.Resource;component/Style/DataGrid.xaml"/>
     </ResourceDictionary.MergedDictionaries>   
 </ResourceDictionary>

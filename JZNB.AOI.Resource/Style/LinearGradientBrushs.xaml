@@ -1,0 +1,305 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <LinearGradientBrush x:Key="disabledMask" StartPoint="0, 0.5" EndPoint="1, .5">
+        <LinearGradientBrush.GradientStops>
+            <GradientStop Offset="0" Color="#00000000" />
+            <GradientStop Offset=".4" Color="#88000000" />
+            <GradientStop Offset=".6" Color="#88000000" />
+            <GradientStop Offset="1" Color="#00000000" />
+        </LinearGradientBrush.GradientStops>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="HeaderBackgroundBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+        <GradientStop Offset="0.3" Color="LightSkyBlue" />
+        <GradientStop Offset="1" Color="LightYellow" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SeparatorBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+        <GradientStop Offset="0" Color="LightYellow" />
+        <GradientStop Offset="0.4" Color="Silver" />
+        <GradientStop Offset="0.6" Color="Silver" />
+        <GradientStop Offset="1" Color="LightYellow" />
+
+    </LinearGradientBrush>
+    <RadialGradientBrush x:Key="ChartElement_Background">
+        <GradientStop Offset="0.59999999999999942" Color="#FFFFFFFF" />
+        <GradientStop Offset="1" Color="sc#0, 1, 1, 1" />
+    </RadialGradientBrush>
+
+    <LinearGradientBrush x:Key="BookPage_PageReflection" StartPoint="0 0" EndPoint="0 0">
+        <GradientStop Offset="0" Color="Black" />
+        <GradientStop Offset="0.35" Color="White" />
+        <GradientStop Offset="1" Color="Transparent" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="BookPage_PageShadow" StartPoint="0 0" EndPoint="0 0">
+        <GradientStop Offset="0" Color="Transparent" />
+        <GradientStop Offset="0" Color="Black" />
+        <GradientStop Offset="1" Color="Transparent" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="BookPage_NextPageShadow" StartPoint="0 0" EndPoint="0 0">
+        <GradientStop Offset="0" Color="Transparent" />
+        <GradientStop x:Name="nextPageShadowCanvasOffset1" Offset="0" Color="Black" />
+        <GradientStop x:Name="nextPageShadowCanvasOffset2" Offset="1" Color="Transparent" />
+        <GradientStop Offset="1" Color="Transparent" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="DialogSpecialBackground" StartPoint="0,0" EndPoint="2,1">
+        <GradientStop Offset="0" Color="Navy" />
+        <GradientStop Offset="0.08" Color="#99FFFFFF" />
+        <GradientStop Offset="0.45" Color="#99FFFFFF" />
+        <GradientStop Offset="1" Color="Navy" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="HeaderMouseOverBackgroundBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+        <GradientStop Offset="0.3" Color="Pink" />
+        <GradientStop Offset="1" Color="Red" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="ListBoxGroupHeaderTemplateBackground" Opacity="0.7" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Offset="0" Color="DimGray" />
+        <GradientStop Offset="0.5" Color="DarkGray" />
+        <GradientStop Offset="1" Color="Transparent" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="DateTimePickerNormalBorderBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientBrush.GradientStops>
+            <GradientStopCollection>
+                <GradientStop Offset="0.0" Color="#CCC" />
+                <GradientStop Offset="1.0" Color="#444" />
+            </GradientStopCollection>
+        </GradientBrush.GradientStops>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="DateTimePickerDropDownBackground" StartPoint="0,0" EndPoint="0,1">
+        <GradientBrush.GradientStops>
+            <GradientStopCollection>
+                <GradientStop Offset="0.0" Color="#FFF" />
+                <GradientStop Offset="1.0" Color="#CCC" />
+            </GradientStopCollection>
+        </GradientBrush.GradientStops>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="DateTimePickerIsMouseOverBackground" StartPoint="0,0" EndPoint="0,1">
+        <GradientBrush.GradientStops>
+            <GradientStopCollection>
+                <GradientStop Offset="0.0" Color="#FFF" />
+                <GradientStop Offset="1.0" Color="#AAA" />
+            </GradientStopCollection>
+        </GradientBrush.GradientStops>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="DateTimePickerIsCheckedBackground" StartPoint="0,0" EndPoint="0,1">
+        <GradientBrush.GradientStops>
+            <GradientStopCollection>
+                <GradientStop Offset="0.0" Color="#BBB" />
+                <GradientStop Offset="0.1" Color="#EEE" />
+                <GradientStop Offset="0.9" Color="#EEE" />
+                <GradientStop Offset="1.0" Color="#FFF" />
+            </GradientStopCollection>
+        </GradientBrush.GradientStops>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="DataPageTitleBar" StartPoint="0.115,1.203" EndPoint="0.115,0.063">
+        <GradientStop Offset="1" Color="#FF4E8FD0" />
+        <GradientStop Offset="0" Color="#FFFFFFFF" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="backGroundBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+        <GradientStop Offset="0" Color="#FF808080" />
+        <GradientStop Offset="1" Color="#FFD0D0D0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="titleBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#FF85B2DF" />
+        <GradientStop Offset="1" Color="#FFDEEAF6" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="NormalBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0.0" Color="#EEE" />
+        <GradientStop Offset="1.0" Color="#CCC" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="NormalBorderBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0.0" Color="#CCC" />
+        <GradientStop Offset="1.0" Color="#444" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="MouseOverBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0.0" Color="#FFF" />
+        <GradientStop Offset="1.0" Color="#AAA" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="PressedBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0.0" Color="#BBB" />
+        <GradientStop Offset="0.1" Color="#EEE" />
+        <GradientStop Offset="0.9" Color="#EEE" />
+        <GradientStop Offset="1.0" Color="#FFF" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="PressedBorderBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0.0" Color="#444" />
+        <GradientStop Offset="1.0" Color="#888" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="InformButtonBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0.2" Color="#FFFFD190" />
+        <GradientStop Offset="0.85" Color="DarkGray" />
+        <GradientStop Offset="1" Color="#FFFFD190" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="ContentBackgroundBrush" StartPoint="0.5,0" EndPoint="0.5,1.0">
+        <GradientStop Offset="0" Color="#FF232323" />
+        <GradientStop Offset="1" Color="#FF000000" />
+        <GradientStop Offset="0.48" Color="#FF393939" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="GlassBrush" Opacity="0.75" StartPoint="0,0" EndPoint="1,1">
+        <LinearGradientBrush.GradientStops>
+            <GradientStop Offset="0.2" Color="WhiteSmoke" />
+            <GradientStop Offset="0.4" Color="Transparent" />
+            <GradientStop Offset="0.5" Color="WhiteSmoke" />
+            <GradientStop Offset="0.75" Color="Transparent" />
+            <GradientStop Offset="0.9" Color="WhiteSmoke" />
+            <GradientStop Offset="1" Color="Transparent" />
+        </LinearGradientBrush.GradientStops>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="ButtonBorderBrush" StartPoint="0.0,0.0" EndPoint="1.0,1.0">
+        <GradientStop Offset="0" Color="#BBB" />
+        <GradientStop Offset="0.15" Color="#444" />
+        <GradientStop Offset="0.25" Color="#FFF" />
+        <GradientStop Offset="0.35" Color="#444" />
+        <GradientStop Offset="0.5" Color="#BBB" />
+        <GradientStop Offset="1" Color="#444" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="ButtonBackgroundBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+        <GradientStop Offset="0" Color="#FFFFFFFF" />
+        <GradientStop Offset="1" Color="Transparent" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="ButtonMouseOverBackgroundBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+        <GradientStop Offset="0" Color="#AABFBFBF" />
+        <GradientStop Offset="1" Color="Transparent" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="DefaultBackgroundBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+        <GradientStop Offset="0" Color="#FFD0D0D0" />
+        <GradientStop Offset="0.4" Color="Transparent" />
+        <GradientStop Offset="0.6" Color="Transparent" />
+        <GradientStop Offset="1" Color="#FFD0D0D0" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="FocusBackgroundBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+        <GradientStop Offset="0" Color="#D1EBFF" />
+        <GradientStop Offset="0.4" Color="Transparent" />
+        <GradientStop Offset="0.6" Color="Transparent" />
+        <GradientStop Offset="1" Color="#D1EBFF" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SelectBackgroundBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+        <GradientStop Offset="0" Color="#FFFB8C3C" />
+        <GradientStop Offset="0.4" Color="Transparent" />
+        <GradientStop Offset="0.6" Color="Transparent" />
+        <GradientStop Offset="1" Color="#FFFB8C3C" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="LightBlueSelectBackgroundBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+        <GradientStop Offset="0" Color="#FF99CCFF" />
+        <GradientStop Offset="0.4" Color="Transparent" />
+        <GradientStop Offset="0.6" Color="Transparent" />
+        <GradientStop Offset="1" Color="#FF77AAFF" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="LightBlueHoverBackgroundBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+        <GradientStop Offset="0" Color="#FF78B8FF"/>
+        <GradientStop Offset="0.4" Color="Transparent"/>
+        <GradientStop Offset="0.6" Color="Transparent"/>
+        <GradientStop Offset="1" Color="#FF5FA0FF"/>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="PassBackgroundBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+        <GradientStop Offset="0" Color="#b8f1cc" />
+        <GradientStop Offset="0.4" Color="Transparent" />
+        <GradientStop Offset="0.6" Color="Transparent" />
+        <GradientStop Offset="1" Color="#b8f1cc" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="FailBackgroundBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+        <GradientStop Offset="0" Color="#f20c00" />
+        <!--  石榴红  -->
+        <GradientStop Offset="0.4" Color="Transparent" />
+        <GradientStop Offset="0.6" Color="Transparent" />
+        <GradientStop Offset="1" Color="#f20c00" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="HintBackgroundBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+        <GradientStop Offset="0" Color="Khaki" />
+        <GradientStop Offset="0.4" Color="Transparent" />
+        <GradientStop Offset="0.6" Color="Transparent" />
+        <GradientStop Offset="1" Color="Khaki" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ToolbarBrush" ColorInterpolationMode="ScRgbLinearInterpolation" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0.1" Color="#D7E3F2" />
+        <GradientStop Offset="1" Color="#E3F4FF" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="ToolbarSelectedBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientBrush.GradientStops>
+            <GradientStopCollection>
+                <GradientStop Offset="0.0" Color="#FFFEE3" />
+                <GradientStop Offset="0.4" Color="#FFE797" />
+                <GradientStop Offset="0.4" Color="#FFD750" />
+                <GradientStop Offset="1.0" Color="#FFE796" />
+            </GradientStopCollection>
+        </GradientBrush.GradientStops>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="ToolbarPressedBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientBrush.GradientStops>
+            <GradientStopCollection>
+                <GradientStop Offset="0.0" Color="#FED8AA" />
+                <GradientStop Offset="0.4" Color="#FBB565" />
+                <GradientStop Offset="0.4" Color="#FA9D34" />
+                <GradientStop Offset="1.0" Color="#FDEEAA" />
+            </GradientStopCollection>
+        </GradientBrush.GradientStops>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="OutlookButtonBackground" StartPoint="0.5,0" EndPoint="0.5,1">
+        <GradientStop Offset="0" Color="#FFD9EDFF" />
+        <GradientStop Offset="0.445" Color="#FFC0DEFF" />
+        <GradientStop Offset="1" Color="#FFC0D9FB" />
+        <GradientStop Offset="0.53" Color="#FFAFD1F8" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="OutlookButtonHighlight" StartPoint="0.5,0" EndPoint="0.5,1">
+        <GradientStop Offset="0" Color="#FFFFBD69" />
+        <GradientStop Offset="0.0967" Color="#FFFFB75A" />
+        <GradientStop Offset="0.2580" Color="#FFFFB14C" />
+        <GradientStop Offset="0.3870" Color="#FFFB8C3C" />
+        <GradientStop Offset="0.9677" Color="#FFFEB461" />
+        <GradientStop Offset="1" Color="#FFFEBB67" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="ProgressBarBackGround" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="Yellow" />
+        <GradientStop Offset="1" Color="Brown" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="ProgressBarEnable" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="Gray" />
+        <GradientStop Offset="1" Color="White" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="StackPanelBackGround" StartPoint="0.5,0" EndPoint="0.5,1">
+        <GradientStop Offset="0.1" Color="DarkGray" />
+        <GradientStop Offset="1" Color="Black" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="MonitorBackground" StartPoint="0.5,0" EndPoint="0.5,1">
+        <GradientStop Offset="0.986" Color="#FFFFC704" />
+        <GradientStop Offset="0.5" Color="#FFF4E057" />
+        <GradientStop Offset="0.51" Color="#FFF4E057" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="ButtonNormalBackground" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#FFFFFFFF" />
+        <GradientStop Offset="0.9" Color="#FFF3EEDB" />
+    </LinearGradientBrush>
+</ResourceDictionary>

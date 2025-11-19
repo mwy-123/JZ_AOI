@@ -32,7 +32,6 @@
     <sys:String x:Key="PauseStr">Pause</sys:String>
     <sys:String x:Key="ResumeStr">Resume</sys:String>
     <sys:String x:Key="AbortStr">Abort</sys:String>
-    <sys:String x:Key="JobNameStr">Job Name</sys:String>
     <sys:String x:Key="RecipeNameStr">Recipe Name</sys:String>
     <sys:String x:Key="LoadPortStr">Load Port</sys:String>
     <sys:String x:Key="SlotsStr">Slots</sys:String>
@@ -60,6 +59,23 @@
     <sys:String x:Key="PageCount">PageCount</sys:String>
     <sys:String x:Key="GoToPage">GoToPage</sys:String>
     <!--                                              日志模块部分                                                 -->
+
+    <!--                                              报警模块部分                                                 -->
+    <sys:String x:Key="RealTimeAlarm">RealTimeAlarm</sys:String>
+    <sys:String x:Key="HistoryAlarm">HistoryAlarm</sys:String>
+    <sys:String x:Key="AlarmStatistics">AlarmStatistics</sys:String>
+    <sys:String x:Key="AllAlarm">AllAlarm</sys:String>
+    <sys:String x:Key="AlarmType">AlarmType</sys:String>
+    <sys:String x:Key="AlarmSource">AlarmSource</sys:String>
+    <sys:String x:Key="AlarmLevel">AlarmLevel</sys:String>
+    <sys:String x:Key="AlarmSearchType">AlarmSearchType</sys:String>
+    <sys:String x:Key="AlarmFilterType">AlarmFilterType</sys:String>
+    <sys:String x:Key="QueryAlarm">QueryAlarm</sys:String>
+    <sys:String x:Key="ExportAlarm">ExportAlarm</sys:String>
+    <sys:String x:Key="AlarmMessage">AlarmMessage</sys:String>
+    <sys:String x:Key="AlarmClearSelection">AlarmClearSelection</sys:String>
+    <sys:String x:Key="AlarmClearAll">AlarmClearAll</sys:String>
+    <!--                                              报警模块部分                                                 -->
     <sys:String x:Key="LotStr">Lot</sys:String>
     <sys:String x:Key="LoadStr">Load</sys:String>
     <sys:String x:Key="UnloadStr">Unload</sys:String>

@@ -6,6 +6,7 @@
              xmlns:local="clr-namespace:JZNB.AOI.Auto.Views"
              xmlns:efem="clr-namespace:JZNB.AOI.Controls.Views.EFEM;assembly=JZNB.AOI.Controls"
              xmlns:rcp="clr-namespace:JZNB.AOI.Controls.Views.Recipe;assembly=JZNB.AOI.Controls"
+             xmlns:job="clr-namespace:JZNB.AOI.Controls.Views.Job;assembly=JZNB.AOI.Controls"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="1400">
 
@@ -38,9 +39,7 @@
                     <RowDefinition />
                 </Grid.RowDefinitions>
                 <Border Grid.Row="0" BorderBrush="Gray" BorderThickness="1">
-
-                   
-
+                    <job:JobMonitorUC />
                 </Border>
                 <Border Grid.Row="1" BorderBrush="Gray" BorderThickness="1">
                     <!--<Image Grid.Row="1"  Source="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/wafer.png"  Stretch="Uniform" Margin="5"/>-->

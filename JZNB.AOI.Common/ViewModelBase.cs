@@ -8,11 +8,18 @@ using System.Windows.Input;
 
 namespace JZNB.AOI.Common
 {
-    public partial class ViewModelBase:ObservableObject
+    public partial class ViewModelBase:ObservableRecipient
     {
+        /// <summary>
+        /// 备用
+        /// </summary>
         [ObservableProperty]
         private string? _Title;
 
+
+        /// <summary>
+        /// 此属性会触发按键Disable
+        /// </summary>
         private bool _IsBusy;
         public bool IsBusy
         {
@@ -20,17 +27,10 @@ namespace JZNB.AOI.Common
             set {SetProperty(ref _IsBusy, value);CommandManager.InvalidateRequerySuggested(); }
         }
 
-
-        //[ObservableProperty]
-        //[NotifyCanExecuteChangedFor(nameof(TestCommand))]
-        //private bool _IsBusy;
-
-        //[RelayCommand(CanExecute = nameof(IsBusy))]
-        //private void Test()
-        //{
-        //    Debug.WriteLine("Click");
-        //}
-
+        /// <summary>
+        /// CloseCommand 关闭窗体
+        /// </summary>
+        /// <param name="win"></param>
         [RelayCommand]
         public void Close(Window win)
         {
@@ -40,6 +40,7 @@ namespace JZNB.AOI.Common
 
         public ViewModelBase()
         {
+            //重新执行各个命令的CanExecute
             CommandManager.RequerySuggested += (s, e) =>
             {
                 this.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)

@@ -1,4 +1,6 @@
-﻿using System;
+﻿using JZNB.AOI.Common;
+using SqlSugar;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection.Emit;
@@ -7,7 +9,11 @@ using System.Threading.Tasks;
 
 namespace PHAI.SEMI.AOI.DAL
 {
-    public class BaseDBService<T> : BaseRepo<T> where T : class, new()
+    /// <summary>
+    /// 访问Base数据库服务
+    /// </summary>
+    /// <typeparam name="T"></typeparam>
+    public class BaseDBService<T> : Repo<T> where T : class, new()
     {
         private static object _locker = new object();
         private static BaseDBService<T>? instance;
@@ -21,22 +27,23 @@ namespace PHAI.SEMI.AOI.DAL
                     {
                         if (instance == null)
                         {
-                            instance = new BaseDBService<T>();
+                            instance = new BaseDBService<T>(new ConnectionConfig()
+                            {
+                                ConnectionString = Commons.BaseDBConnStr,
+                                IsAutoCloseConnection = true,
+                                DbType = DbType.SqlServer
+                            });
                         }
                     }
                 }
                 return instance;
             }
         }
-        private BaseDBService()
+        private BaseDBService(ConnectionConfig cfg) : base(cfg)
         {
 
         }
 
-        public bool CreateDatabase()
-        {
-            return this.Context.DbMaintenance.CreateDatabase();
-        }
 
     }
 }
