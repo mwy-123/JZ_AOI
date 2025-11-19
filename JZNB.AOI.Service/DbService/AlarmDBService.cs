@@ -11,7 +11,7 @@ using JZNB.AOI.Model;
 
 namespace JZNB.AOI.Service.DbService
 {
-    public class AlarmDBService<T> : BaseRepo<T> where T : class, new()
+    public class AlarmDBService<T> : Repo<T> where T : class, new()
     {
         private static readonly Lazy<AlarmDBService<T>> lazy = new Lazy<AlarmDBService<T>>(() => new AlarmDBService<T>(), LazyThreadSafetyMode.ExecutionAndPublication);
 
@@ -24,25 +24,6 @@ namespace JZNB.AOI.Service.DbService
             DbType = DbType.SqlServer
         })
         {
-        }
-
-        /// <summary>
-        /// 创建数据库
-        /// </summary>
-        /// <returns></returns>
-        public bool CreateDatabase()
-        {
-            try
-            {
-                var ok = this.Context.DbMaintenance.CreateDatabase();
-                LogService.Instance.Info("CreateDatabase executed");
-                return ok;
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance.Error($"CreateDatabase failed: {ex}");
-                return false;
-            }
         }
 
 

@@ -437,22 +437,6 @@ namespace JZNB.AOI.Common
         LensOrPolarISES
     }
 
-    /// <summary>
-    /// ProcessJob状态枚举
-    /// </summary>
-    public enum eProcessJobState
-    {
-        QUEUED,
-        SETTINGUP,
-        PROCESSING,
-        PROCESSCOMPLETE,
-        PAUSING,
-        PAUSED,
-        STOPPING,
-        STOPPED,
-        ABORTED,
-        COMPLETED
-    }
 
     /// <summary>
     /// 报警级别
