@@ -9,76 +9,64 @@ using System.Threading.Tasks;
 
 namespace JZNB.AOI.Model.DbModel
 {
-    public partial class ControlJob:ObservableObject
+    /// <summary>
+    /// Control Job类
+    /// </summary>
+    public partial class ControlJob
     {
-
-        private Guid _CJGuid;
-
+        /// <summary>
+        /// GUID主键
+        /// </summary>
         [SugarColumn(IsPrimaryKey = true)]
-        public Guid CJGuid
-        {
-            get { return _CJGuid; }
-            set { SetProperty(ref _CJGuid, value);OnPropertyChanged(); }
-        }
+        public Guid CJGuid { get; set; } = Guid.NewGuid();
 
+        /// <summary>
+        /// Control Job 名字
+        /// </summary>
+        [SugarColumn(IsNullable = false)]
+        public string CJName { get; set; } = "";
 
-        private string _CJName="";
+        /// <summary>
+        /// 操作的料盒
+        /// </summary>
+        public string LoadPort { get; set; } = eLoadPort.LP1.ToString();
 
-        [SugarColumn(IsNullable =false)]
-        public string CJName
-        {
-            get { return _CJName; }
-            set { SetProperty(ref _CJName, value);OnPropertyChanged(); }
-        }
+        /// <summary>
+        /// 开始时间
+        /// </summary>
+        public DateTime StartTime { get; set; } = DateTime.Now;
 
+        /// <summary>
+        /// 结束时间
+        /// </summary>
+        public DateTime EndTime { get; set; } = DateTime.Now;
 
-        private DateTime _StartTime;
+        /// <summary>
+        /// 对应EAP的AutoStart
+        /// </summary>
+        public bool AutoStart { get; set; } = true;
 
-        public DateTime StartTime
-        {
-            get { return _StartTime; }
-            set { SetProperty(ref _StartTime, value);OnPropertyChanged(); }
-        }
-
-
-
-        private DateTime _EndTime;
-
-        public DateTime EndTime
-        {
-            get { return _EndTime; }
-            set { SetProperty(ref _EndTime, value); OnPropertyChanged(); }
-        }
-
-        private bool _AutoStart ;
-
-        public bool AutoStart
-        {
-            get { return _AutoStart; }
-            set { SetProperty(ref _AutoStart, value);OnPropertyChanged(); }
-        }
-
-        private string _State = eCommonState.Wait.ToString();//eControlJobState
-
+        /// <summary>
+        /// 状态
+        /// </summary>
         [SugarColumn(IsNullable = false, DefaultValue = "")]
-        public string State
-        {
-            get { return _State; }
-            set { SetProperty(ref _State, value);OnPropertyChanged(); }
-        }
+        public string State { get; set; } = eControlJobState.QUEUED.ToString();
 
-        private string _Creator="";
-
+        /// <summary>
+        /// 创建者，本地跑货用登录用户名 EAP时候写入EAP
+        /// </summary>
         [SugarColumn(IsNullable = false, DefaultValue = "")]
-        public string Creator
-        {
-            get { return _Creator; }
-            set { SetProperty(ref _Creator, value);OnPropertyChanged(); }
-        }
+        public string Creator { get; set; } = "";
 
+        /// <summary>
+        /// Process Job列表
+        /// </summary>
         [SugarColumn(IsIgnore = true)]
         [Navigate(NavigateType.OneToMany, nameof(ProcessJob.PJGuid))]
         public List<ProcessJob>? PJList { get; set; }
+
+
+
 
     }
 }

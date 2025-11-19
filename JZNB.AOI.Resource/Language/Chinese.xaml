@@ -32,7 +32,6 @@
     <sys:String x:Key="PauseStr">暂停</sys:String>
     <sys:String x:Key="ResumeStr">继续</sys:String>
     <sys:String x:Key="AbortStr">取消</sys:String>
-    <sys:String x:Key="JobNameStr">Job名称</sys:String>
     <sys:String x:Key="RecipeNameStr">配方名称</sys:String>
     <sys:String x:Key="LoadPortStr">上料盒</sys:String>
     <sys:String x:Key="SlotsStr">槽位号</sys:String>

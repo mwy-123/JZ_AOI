@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\JZNB.AOI.Common\JZNB.AOI.Common.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.Globals\JZNB.AOI.Globals.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Model\JZNB.AOI.Model.csproj" />
     <ProjectReference Include="..\JZNB.AOI.NavContainer\JZNB.AOI.NavContainer.csproj" />
   </ItemGroup>

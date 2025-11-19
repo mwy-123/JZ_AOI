@@ -1,5 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
+using CommunityToolkit.Mvvm.Messaging.Messages;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Recipe;
@@ -24,34 +26,46 @@ namespace JZNB.AOI.Auto.ViewModel
 {
     public partial class AutoMainViewModel : ViewModelBase
     {
+        /// <summary>
+        /// 当前模块名字，打印log用
+        /// </summary>
         public string ModuleName { get; set; } = "Auto";
 
-        private BlockingCollection<ControlJob> CJList = new BlockingCollection<ControlJob>();
 
+        /// <summary>
+        /// 对应Recipe选择ViewModel
+        /// </summary>
         [ObservableProperty]
         private RecipeViewModel? _RecipeVM;
 
+
+        /// <summary>
+        /// LoadPort的ViewModel
+        /// </summary>
         [ObservableProperty]
         private LoadPortViewModel? _LPVM;
         public AutoMainViewModel()
         {
             RecipeVM = NavService.Services?.GetRequiredService<RecipeViewModel>()!;
-
-
         }
 
+        /// <summary>
+        /// 运行Control JOB
+        /// </summary>
+        /// <param name="cj">Control Job</param>
+        /// <returns></returns>
         private bool RunControlJob(ControlJob cj)
         {
             try
             {
-                
+
                 var str = Utils.TryFindResource("StartStr", "Start");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", "JOB");
-               
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+
 
 
                 str = Utils.TryFindResource("EndStr", "End");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", "JOB");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 return true;
             }
             catch (Exception ex)
@@ -59,57 +73,75 @@ namespace JZNB.AOI.Auto.ViewModel
                 LogService.Instance.Error($"Exception:{ex}", "Auto");
                 return false;
             }
-            
+
         }
+
+
+
+        /// <summary>
+        /// RunJobCommand
+        /// </summary>
         [RelayCommand]
         private void RunJob()
         {
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", "JOB");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
             Task.Run(() =>
             {
                 while (!GlobalData.StopJob)
                 {
-                    if (CJList.TryTake(out ControlJob cj))
+                    if (GlobalData.CJList.TryTake(out ControlJob cj))
                     {
                         RunControlJob(cj);
                     }
                 }
             });
         }
+
+
+        /// <summary>
+        /// AddJobCommand
+        /// </summary>
         [RelayCommand]
         private void AddJob()
         {
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", "JOB");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 if (RecipeVM!.SelectedRecipe == null || !RecipeVM!.SelectedRecipe!.FullPath!.EndsWith("rcp"))
                 {
                     str = Utils.TryFindResource("SelectRecipeStr", "Please select recipe");
-                    LogService.Instance.Info($"{str}", "JOB");
+                    LogService.Instance.Warn($"{str}", ModuleName);
                     return;
                 }
                 if (LPVM!.SelectedSlots.Count == 0)
                 {
                     str = Utils.TryFindResource("SelectSlotStr", "Please select slot");
-                    LogService.Instance.Info($"{str}", "JOB");
+                    LogService.Instance.Warn($"{str}", ModuleName);
                     return;
                 }
 
                 PrepareJob();
                 str = Utils.TryFindResource("EndStr", "End");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", "JOB");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             }
             catch (Exception ex)
             {
                 LogService.Instance.Error($"Exception:{ex}", "Auto");
             }
-            
+
         }
+
+        /// <summary>
+        /// 将输入信息存到ControlJOb中
+        /// </summary>
+        /// <returns></returns>
         private bool PrepareJob()
         {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             CycleInfo cycle = new CycleInfo()
             {
                 StartTime = DateTime.Now,
@@ -124,6 +156,7 @@ namespace JZNB.AOI.Auto.ViewModel
                 StartTime = DateTime.Now,
                 LotGuid = Guid.NewGuid(),
                 State = eCommonState.Wait.ToString(),
+                Slots = string.Join(",", LPVM!.SelectedSlots.ToList().Select(m => m.SlotNumber).ToList())
 
             };
             cycle.LotGuid = lot.LotGuid;
@@ -138,6 +171,7 @@ namespace JZNB.AOI.Auto.ViewModel
                 PJName = "PJ_" + DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss"),
                 RecipeName = RecipeVM!.SelectedRecipe!.FullPath!,
                 Creator = "LOCAL",
+
             };
             lot.PJGuid = pj.PJGuid;
             ControlJob cj = new ControlJob()
@@ -148,28 +182,42 @@ namespace JZNB.AOI.Auto.ViewModel
                 Creator = GlobalData.CurrentUser!.UserName,
                 CJGuid = Guid.NewGuid(),
                 State = eControlJobState.QUEUED.ToString(),
+                LoadPort = LPVM!.LoadPort.ToString(),
             };
             cj.PJList = new List<ProcessJob>();
             cj.PJList.Add(pj);
             pj.CJGuid = cj.CJGuid;
-            CJList.Add(cj);
-            if(!InsertControlJobToDb())
+
+            if (!InsertControlJobToDb(cj))
             {
-                var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                 LogService.Instance.Error($"{str}:ControlJob", ModuleName);
                 return false;
             }
+            GlobalData.CJList.Add(cj);
+            WeakReferenceMessenger.Default.Send("", "MonitorJobs");
+
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             return true;
 
         }
 
-        private bool InsertControlJobToDb()
+        /// <summary>
+        /// 将ControlJob相关信息存到数据库中
+        /// </summary>
+        /// <param name="cj">Control Job</param>
+        /// <returns></returns>
+        private bool InsertControlJobToDb(ControlJob cj)
         {
-            foreach (var cj in CJList)
+            try
             {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                JobDBService<ControlJob>.Instance!.Context.Ado.BeginTran();
                 if (JobDBService<ControlJob>.Instance!.AsInsertable(cj).ExecuteCommand() == 0)
                 {
-                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                     LogService.Instance.Error($"{str}:ControlJob", ModuleName);
                     return false;
                 }
@@ -177,14 +225,14 @@ namespace JZNB.AOI.Auto.ViewModel
                 {
                     if (JobDBService<ProcessJob>.Instance!.AsInsertable(pj).ExecuteCommand() == 0)
                     {
-                        var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                        str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                         LogService.Instance.Error($"{str}:ProcessJob", ModuleName);
                         return false;
                     }
 
                     if (JobDBService<LotInfo>.Instance!.AsInsertable(pj.Lot!).ExecuteCommand() == 0)
                     {
-                        var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                        str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                         LogService.Instance.Error($"{str}:LotInfo", ModuleName);
                         return false;
                     }
@@ -193,12 +241,21 @@ namespace JZNB.AOI.Auto.ViewModel
                     {
                         if (JobDBService<CycleInfo>.Instance!.AsInsertable(cycle!).ExecuteCommand() == 0)
                         {
-                            var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                            str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                             LogService.Instance.Error($"{str}:Cycle", ModuleName);
                             return false;
                         }
                     }
                 }
+                JobDBService<ControlJob>.Instance!.Context.Ado.CommitTran();
+                str = Utils.TryFindResource("EndStr", "End");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+
+            }
+            catch (Exception ex)
+            {               
+                JobDBService<ControlJob>.Instance!.Context.Ado.RollbackTran();
+                LogService.Instance.Error($"Exception:{ex}", ModuleName);
             }
 
             return true;

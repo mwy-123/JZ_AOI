@@ -9,72 +9,50 @@ using System.Threading.Tasks;
 
 namespace JZNB.AOI.Model.DbModel
 {
-    public class CycleInfo : ObservableObject
+    /// <summary>
+    /// Cycle信息类
+    /// </summary>
+    public class CycleInfo 
     {
-
-        private Guid _CycleGuid;
-
+        /// <summary>
+        /// 主键
+        /// </summary>
         [SugarColumn(IsPrimaryKey = true)]
-        public Guid CycleGuid
-        {
-            get { return _CycleGuid; }
-            set { SetProperty(ref _CycleGuid, value); OnPropertyChanged(); }
-        }
+        public Guid CycleGuid { get; set; } = Guid.NewGuid();
 
-        private Guid _LotGuid;
-
-        [SugarColumn(IsPrimaryKey = true)]
-        public Guid LotGuid
-        {
-            get { return _LotGuid; }
-            set { SetProperty(ref _LotGuid, value); OnPropertyChanged(); }
-        }
-
-
-        private string _CycleName = "";
-
+        /// <summary>
+        /// 对应的Lot主键
+        /// </summary>
         [SugarColumn(IsNullable = false)]
-        public string CycleName
-        {
-            get { return _CycleName; }
-            set { SetProperty(ref _CycleName, value); OnPropertyChanged(); }
-        }
+        public Guid LotGuid { get; set; } = Guid.NewGuid();
 
-        private int _CycleTime;
-
+        /// <summary>
+        /// Cycle 名称
+        /// </summary>
         [SugarColumn(IsNullable = false)]
-        public int CycleTime
-        {
-            get { return _CycleTime; }
-            set { SetProperty(ref _CycleTime, value); OnPropertyChanged(); }
-        }
+        public string? CycleName { get; set; }
 
+        /// <summary>
+        /// 当前cycle次数
+        /// </summary>
+        [SugarColumn(IsNullable = false)]
+        public int CycleTime { get; set; }
 
-        private DateTime _StartTime;
+        /// <summary>
+        /// 开始时间
+        /// </summary>
+        public DateTime StartTime { get; set; } = DateTime.Now;
 
-        public DateTime StartTime
-        {
-            get { return _StartTime; }
-            set { SetProperty(ref _StartTime, value); OnPropertyChanged(); }
-        }
+        /// <summary>
+        /// 结束时间
+        /// </summary>
+        public DateTime EndTime { get; set; } = DateTime.Now;
 
-
-
-        private DateTime _EndTime;
-
-        public DateTime EndTime
-        {
-            get { return _EndTime; }
-            set { SetProperty(ref _EndTime, value); OnPropertyChanged(); }
-        }
-
-        private string _State = eCommonState.Wait.ToString();
+        /// <summary>
+        /// 状态
+        /// </summary>
         [SugarColumn(IsNullable = false, DefaultValue = "")]
-        public string State
-        {
-            get { return _State; }
-            set { SetProperty(ref _State, value); OnPropertyChanged(); }
-        }
-        
+        public string State { get; set; } = eCommonState.Wait.ToString();
+
     }
 }

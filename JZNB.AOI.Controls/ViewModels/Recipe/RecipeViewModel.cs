@@ -16,16 +16,34 @@ using System.Windows.Controls;
 
 namespace JZNB.AOI.Controls.ViewModels.Recipe
 {
+    /// <summary>
+    /// 主界面Recipe ViewModel
+    /// </summary>
     public partial class RecipeViewModel : ViewModelBase
     {
+        /// <summary>
+        /// 模块名，打印Log用
+        /// </summary>
         public string ModuleName { get; set; } = "Recipe";
 
+
+        /// <summary>
+        /// 绑定到UI的配方显示
+        /// </summary>
         [ObservableProperty]
         private ObservableCollection<RecipeItem>? _Recipes;
 
+
+        /// <summary>
+        /// 选择的配方
+        /// </summary>
         [ObservableProperty]
         private RecipeItem? _SelectedRecipe;
 
+        /// <summary>
+        /// SelectCommand执行的动作
+        /// </summary>
+        /// <param name="obj"></param>
         [RelayCommand]
         private void Select(object obj)
         {
@@ -48,7 +66,10 @@ namespace JZNB.AOI.Controls.ViewModels.Recipe
 
         }
 
-
+        /// <summary>
+        /// 遍历Recipe目录获取所有配方目录结构
+        /// </summary>
+        /// <param name="dir"></param>
         public void PopulateRecipe(string dir)
         {
             if (!Directory.Exists(dir))

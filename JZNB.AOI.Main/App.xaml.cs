@@ -20,6 +20,7 @@ using System.Windows.Ink;
 using System.Windows.Media;
 using System.Windows.Threading;
 using JZNB.AOI.Auto.ViewModel;
+using JZNB.AOI.Controls.ViewModels.Job;
 
 namespace JZNB.AOI.Main
 {
@@ -34,7 +35,7 @@ namespace JZNB.AOI.Main
             LogService.Instance.Init();
             var str = Utils.TryFindResource<string>("AppStartStr","Application started");
             LogService.Instance.Info(str, ModuleName);
-            InitDatabase();
+            //InitDatabase();
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
             DispatcherUnhandledException += App_DispatcherUnhandledException;
             Exit += App_Exit;
@@ -63,6 +64,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<IDialogService, DialogService>();
 
             NavService.Container.AddSingleton<LogViewModel>();
+            NavService.Container.AddSingleton<JobMonitorViewModel>();
 
         }
         void ModuleInit()
@@ -78,7 +80,7 @@ namespace JZNB.AOI.Main
             var res = BaseDBService<UserInfo>.Instance!.CreateDatabase();
             if (!res)
             {
-                var str = Utils.TryFindResource("CreateDbFailedStr","Create Database Failed");
+                var str = Utils.TryFindResource("CreateDbFailedStr", "Create Database Failed");
                 LogService.Instance.Error($"{str}:UserInfo", ModuleName);
                 return;
             }
@@ -89,7 +91,7 @@ namespace JZNB.AOI.Main
                 //TruncateTable: 清空表数据
                 if (!BaseDBService<RoleInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(RoleInfo)))
                 {
-                    var str = Utils.TryFindResource("TruncateTableFailedStr","Truncate Table Failed");
+                    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
                     LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
                     return;
                 }
@@ -100,7 +102,7 @@ namespace JZNB.AOI.Main
                 //TruncateTable: 清空表数据
                 if (!BaseDBService<UserInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(UserInfo)))
                 {
-                    var str = Utils.TryFindResource("TruncateTableFailedStr","Truncate Table Failed");
+                    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
                     LogService.Instance.Error($"{str}:UserInfo", ModuleName);
                     return;
                 }
@@ -109,7 +111,7 @@ namespace JZNB.AOI.Main
             BaseDBService<RoleInfo>.Instance!.Context.CodeFirst.InitTables<RoleInfo>();
             if (!BaseDBService<RoleInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(RoleInfo), false))
             {
-                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
                 LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
                 return;
             }
@@ -125,7 +127,7 @@ namespace JZNB.AOI.Main
             //判断插入是否成功
             if (num == 0)
             {
-                var str = Utils.TryFindResource("InsertDataFailedStr","Insert Data Failed");
+                var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                 LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
                 return;
             }
@@ -142,7 +144,7 @@ namespace JZNB.AOI.Main
             //判断插入是否成功
             if (num == 0)
             {
-                var str = Utils.TryFindResource("InsertDataFailedStr","Insert Data Failed");
+                var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                 LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
                 return;
             }
@@ -179,7 +181,7 @@ namespace JZNB.AOI.Main
             }).ExecuteCommand();
             if (num == 0)
             {
-                var str = Utils.TryFindResource("InsertDataFailedStr","Insert Data Failed");
+                var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                 LogService.Instance.Error($"{str}:UserInfo", ModuleName);
                 return;
             }

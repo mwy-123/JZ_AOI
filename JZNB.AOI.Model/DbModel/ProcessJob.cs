@@ -9,91 +9,66 @@ using System.Threading.Tasks;
 
 namespace JZNB.AOI.Model.DbModel
 {
-    public class ProcessJob: ObservableObject
+    /// <summary>
+    /// ProcessJob类
+    /// </summary>
+    public class ProcessJob
     {
-
-        private Guid _PJGuid;
-
+        /// <summary>
+        /// 主键
+        /// </summary>
         [SugarColumn(IsPrimaryKey = true)]
-        public Guid PJGuid
-        {
-            get { return _PJGuid; }
-            set { SetProperty(ref _PJGuid, value); OnPropertyChanged(); }
-        }
+        public Guid PJGuid { get; set; } = Guid.NewGuid();
 
-        private Guid _CJGuid;
-
-        [SugarColumn(IsPrimaryKey = true)]
-        public Guid CJGuid
-        {
-            get { return _CJGuid; }
-            set { SetProperty(ref _PJGuid, value); OnPropertyChanged(); }
-        }
-
-
-        private string _PJName;
-
+        /// <summary>
+        /// 对应的ControlJob主键
+        /// </summary>
         [SugarColumn(IsNullable = false)]
-        public string PJName
-        {
-            get { return _PJName; }
-            set { SetProperty(ref _PJName, value); OnPropertyChanged(); }
-        }
+        public Guid? CJGuid { get; set; }
 
-
-        private DateTime _StartTime;
-
-        public DateTime StartTime
-        {
-            get { return _StartTime; }
-            set { SetProperty(ref _StartTime, value); OnPropertyChanged(); }
-        }
-
-
-        private DateTime _EndTime;
-
-        public DateTime EndTime
-        {
-            get { return _EndTime; }
-            set { SetProperty(ref _EndTime, value); OnPropertyChanged(); }
-        }
-
-        private string _RecipeName = "";
-
+        /// <summary>
+        /// ProcessJob名称
+        /// </summary>
         [SugarColumn(IsNullable = false)]
-        public string RecipeName
-        {
-            get { return _RecipeName; }
-            set { SetProperty(ref _RecipeName, value); OnPropertyChanged(); }
-        }
-       
+        public string PJName { get; set; } = "";
 
-        private string _State = ePJState.QUEUED.ToString();
+        /// <summary>
+        /// 开始时间
+        /// </summary>
+        public DateTime StartTime { get; set; } = DateTime.Now;
 
-        [SugarColumn(IsNullable = false,DefaultValue ="")]
-        public string State
-        {
-            get { return _State; }
-            set { SetProperty(ref _State, value); OnPropertyChanged(); }
-        }
+        /// <summary>
+        /// 结束时间
+        /// </summary>
+        public DateTime EndTime { get; set; } = DateTime.Now;
 
-        private string _Creator = "";
+        /// <summary>
+        /// 配方名称
+        /// </summary>
+        [SugarColumn(IsNullable = false)]
+        public string RecipeName { get; set; } = "";
+
+        /// <summary>
+        /// 状态
+        /// </summary>
+        [SugarColumn(IsNullable = false, DefaultValue = "")]
+        public string State { get; set; } = eProcessJobState.QUEUED.ToString();
+
+        /// <summary>
+        /// 创建人，本地跑货是登录用户 EAP时候写入EAP
+        /// </summary>
 
         [SugarColumn(IsNullable = false, DefaultValue = "")]
-        public string Creator
-        {
-            get { return _Creator; }
-            set { SetProperty(ref _Creator, value); OnPropertyChanged(); }
-        }
+        public string Creator { get; set; } = "";
 
-        private string _MaterialOrder = eProcessOrderMgmt.ARRIVAL.ToString();
+        /// <summary>
+        /// 对应EAP的材料顺序
+        /// </summary>
+        public string MaterialOrder { get; set; } = eProcessOrderMgmt.ARRIVAL.ToString();
 
-        public string MaterialOrder
-        {
-            get { return _MaterialOrder; }
-            set { SetProperty(ref _MaterialOrder, value); OnPropertyChanged(); }
-        }
-
+        /// <summary>
+        /// 批次信息
+        /// </summary>
         [SugarColumn(IsIgnore = true)]
         public LotInfo? Lot { get; set; }
 

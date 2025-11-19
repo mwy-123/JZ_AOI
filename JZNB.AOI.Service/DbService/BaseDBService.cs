@@ -9,6 +9,10 @@ using System.Threading.Tasks;
 
 namespace PHAI.SEMI.AOI.DAL
 {
+    /// <summary>
+    /// 访问Base数据库服务
+    /// </summary>
+    /// <typeparam name="T"></typeparam>
     public class BaseDBService<T> : Repo<T> where T : class, new()
     {
         private static object _locker = new object();
@@ -40,10 +44,6 @@ namespace PHAI.SEMI.AOI.DAL
 
         }
 
-        //public bool CreateDatabase()
-        //{
-        //    return this.Context.DbMaintenance.CreateDatabase();
-        //}
 
     }
 }

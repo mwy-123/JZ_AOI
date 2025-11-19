@@ -1,5 +1,6 @@
 ﻿using JZNB.AOI.Model.DbModel;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -9,9 +10,19 @@ namespace JZNB.AOI.Globals
 {
     public static class GlobalData
     {
+        /// <summary>
+        /// 停止更新时间显示
+        /// </summary>
         public static bool StopTimer { get; set; } = false;
+
+        /// <summary>
+        /// 停止Job运行
+        /// </summary>
         public static bool StopJob { get; set; } = false;
 
+        /// <summary>
+        /// 登录用户信息
+        /// </summary>
         public static UserInfo? CurrentUser { get; set; }
 
         /// <summary>
@@ -19,5 +30,11 @@ namespace JZNB.AOI.Globals
         /// <para>默认值："D:\\Logs"</para>
         /// </summary>
         public static string RootPath { get; set; } = "D:\\Logs";
+
+
+        /// <summary>
+        /// Control Job列表
+        /// </summary>
+        public static BlockingCollection<ControlJob> CJList = new BlockingCollection<ControlJob>();
     }
 }

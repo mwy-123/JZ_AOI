@@ -10,8 +10,17 @@ using System.Windows.Media;
 
 namespace JZNB.AOI.Service.Dialog
 {
+    /// <summary>
+    /// 弹窗服务
+    /// </summary>
     public class DialogService:IDialogService
     {  
+        /// <summary>
+        /// 显示模态对话框
+        /// </summary>
+        /// <param name="title">标题</param>
+        /// <param name="message">内容</param>
+        /// <returns></returns>
         public bool? ShowDialog(string title, string message)
         {
             var textBlock = new TextBlock
@@ -65,7 +74,11 @@ namespace JZNB.AOI.Service.Dialog
             return window.ShowDialog();
         }
 
-
+        /// <summary>
+        /// 显示非模态对话框
+        /// </summary>
+        /// <param name="title">标题</param>
+        /// <param name="message">内容</param>
         public void ShowWindow(string title, string message)
         {
             var textBlock = new TextBlock

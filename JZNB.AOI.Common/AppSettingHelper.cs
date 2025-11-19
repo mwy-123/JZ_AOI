@@ -7,8 +7,16 @@ using System.Threading.Tasks;
 
 namespace JZNB.AOI.Common
 {
+    /// <summary>
+    /// App.config帮助类
+    /// </summary>
     public class AppSettingHelper
     {
+        /// <summary>
+        /// 取App.config内的配置
+        /// </summary>
+        /// <param name="key"></param>
+        /// <returns></returns>
         public static string? GetAppSettingByKey(string key)
         {
             if (ConfigurationManager.AppSettings.AllKeys.Contains(key))

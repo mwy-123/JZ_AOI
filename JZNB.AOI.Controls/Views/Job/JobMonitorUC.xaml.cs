@@ -1,4 +1,7 @@
-﻿using System;
+﻿using JZNB.AOI.Controls.ViewModels.Job;
+using JZNB.AOI.NavContainer;
+using Microsoft.Extensions.DependencyInjection;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -23,6 +26,7 @@ namespace JZNB.AOI.Controls.Views.Job
         public JobMonitorUC()
         {
             InitializeComponent();
+           DataContext= NavService.Services!.GetRequiredService<JobMonitorViewModel>();
         }
     }
 }

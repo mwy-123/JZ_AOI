@@ -27,11 +27,6 @@ namespace JZNB.AOI.Service.DbService
         {
         }
 
-        //public bool CreateDatabase()
-        //{
-        //    return this.Context.DbMaintenance.CreateDatabase();
-        //}
-
         public List<LogInfo> QueryLogs(DateTime start, DateTime end)
         {
             if (start > end) return new List<LogInfo>();

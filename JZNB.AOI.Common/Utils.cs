@@ -11,6 +11,10 @@ namespace JZNB.AOI.Common
 {
     public class Utils
     {
+        /// <summary>
+        /// UI线程执行委托
+        /// </summary>
+        /// <param name="action"></param>
         public static void InvokeOnUIThread(Action action)
         {
             Dispatcher dispatcher = (Application.Current != null && Application.Current.Dispatcher != null) ? Application.Current.Dispatcher : Dispatcher.CurrentDispatcher;
@@ -22,6 +26,13 @@ namespace JZNB.AOI.Common
             dispatcher.BeginInvoke(action, new object[0]);
         }
 
+        /// <summary>
+        /// 获取资源
+        /// </summary>
+        /// <typeparam name="T">泛型</typeparam>
+        /// <param name="key">资源Key</param>
+        /// <param name="defaultValue">找不到资源后返回的默认值</param>
+        /// <returns></returns>
         public static T TryFindResource<T>(string key, T defaultValue)
         {
             var result = Application.Current?.TryFindResource(key);

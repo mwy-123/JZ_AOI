@@ -4,6 +4,10 @@ using SqlSugar;
 
 namespace PHAI.SEMI.AOI.DAL
 {
+    /// <summary>
+    /// 访问JOB数据库服务
+    /// </summary>
+    /// <typeparam name="T"></typeparam>
     public class JobDBService<T> : Repo<T> where T : class, new()
     {
         private static readonly Lazy<JobDBService<T>> lazy =
@@ -19,11 +23,5 @@ namespace PHAI.SEMI.AOI.DAL
         {
 
         }
-        
-
-        //public bool CreateDatabase()
-        //{
-        //    return this.Context.DbMaintenance.CreateDatabase();
-        //}
     }
 }

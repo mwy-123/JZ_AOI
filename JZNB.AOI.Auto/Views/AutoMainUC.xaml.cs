@@ -23,6 +23,7 @@ namespace JZNB.AOI.Auto.Views
     /// </summary>
     public partial class AutoMainUC : UserControl
     {
+        public string ModuleName { get; set; } = "Auto";
         public AutoMainUC()
         {
             InitializeComponent();
@@ -40,12 +41,13 @@ namespace JZNB.AOI.Auto.Views
 
         public LoadPortViewModel LP1VM { get; set; }
         public LoadPortViewModel LP2VM { get; set; }
+
         private void tabLP_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             var item = tabLP.SelectedItem as TabItem;
             if (item != null)
             {
-                LogService.Instance.Info(item.Header.toString(), "Auto.LoadPort");
+                LogService.Instance.Info(item.Header.toString(), ModuleName);
                 AutoMainViewModel vm = (DataContext as AutoMainViewModel)!;
                 if (item.Header.toString()=="LP1")
                 {
@@ -55,6 +57,7 @@ namespace JZNB.AOI.Auto.Views
                 {
                     vm.LPVM = LP2VM;
                 }
+                vm.LPVM.LotNo = "Lot_" + DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss");
             }
 
 

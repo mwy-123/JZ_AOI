@@ -19,22 +19,42 @@ using System.Xml;
 
 namespace JZNB.AOI.Main.ViewModels
 {
+    /// <summary>
+    /// 主窗体ViewModel
+    /// </summary>
     public partial class MainWindowViewModel : ViewModelBase
     {
+        /// <summary>
+        /// EAP状态
+        /// </summary>
         [ObservableProperty]
         private eEAPState _EAPState = eEAPState.OFFLINE;
 
+        /// <summary>
+        /// 当前的时间
+        /// </summary>
         [ObservableProperty]
         private string _CurrentDateTime = "";
 
+        /// <summary>
+        /// 主区域内容
+        /// </summary>
         [ObservableProperty]
         private UserControl? _MainContent;
 
+        /// <summary>
+        /// Log信息
+        /// </summary>
         [ObservableProperty]
         private ObservableCollection<LogInfo> _LogInfos = new ObservableCollection<LogInfo>();
 
         private QueueBatchWriter _logWriter;
 
+
+        /// <summary>
+        /// 切换模块显示
+        /// </summary>
+        /// <param name="viewName"></param>
         [RelayCommand]
         private void GoToModule(string viewName)
         {
@@ -55,6 +75,9 @@ namespace JZNB.AOI.Main.ViewModels
 
         }
 
+        /// <summary>
+        /// 滚动Log到最下面委托
+        /// </summary>
         public Action? ScrollToBottomRequested;
 
 
@@ -71,12 +94,10 @@ namespace JZNB.AOI.Main.ViewModels
             _logWriter = new QueueBatchWriter(sinks, maxQueueSize: 10000);
             Application.Current.Exit += (_, __) => _logWriter?.Stop();
 
-            //测试代码
-            //Title = "JZNB MainWindow";
-            //bool? result = service.ShowDialog("Notice", "Open pressure failed");
-
+            //默认显示Auto主窗体
             GoToModule("JZNB.AOI.Auto.Views.AutoMainUC");
 
+            //更新时间显示
             Task.Run(() =>
             {
                 while (!GlobalData.StopTimer)
@@ -87,6 +108,10 @@ namespace JZNB.AOI.Main.ViewModels
             });
         }
 
+        /// <summary>
+        /// 显示Log
+        /// </summary>
+        /// <param name="logInfo"></param>
         private void Instance_LogEvent(LogInfo logInfo)
         {
             Utils.InvokeOnUIThread(() =>

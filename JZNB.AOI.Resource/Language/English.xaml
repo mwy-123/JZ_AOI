@@ -32,7 +32,6 @@
     <sys:String x:Key="PauseStr">Pause</sys:String>
     <sys:String x:Key="ResumeStr">Resume</sys:String>
     <sys:String x:Key="AbortStr">Abort</sys:String>
-    <sys:String x:Key="JobNameStr">Job Name</sys:String>
     <sys:String x:Key="RecipeNameStr">Recipe Name</sys:String>
     <sys:String x:Key="LoadPortStr">Load Port</sys:String>
     <sys:String x:Key="SlotsStr">Slots</sys:String>

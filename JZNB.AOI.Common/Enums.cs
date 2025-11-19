@@ -4,12 +4,18 @@ using System.ComponentModel.DataAnnotations;
 
 namespace JZNB.AOI.Common
 {
+    /// <summary>
+    /// EAP状态枚举
+    /// </summary>
     public enum eEAPState
     {
         OFFLINE,
         REMOTE
     }
 
+    /// <summary>
+    /// Wafer显示状态枚举
+    /// </summary>
     public enum eWaferVisualState
     {
         NoWafer,
@@ -18,12 +24,18 @@ namespace JZNB.AOI.Common
         Processed,
     }
 
+    /// <summary>
+    /// LoadPort枚举
+    /// </summary>
     public enum eLoadPort
     {
         LP1,
         LP2
     }
 
+    /// <summary>
+    /// Wafer尺寸枚举
+    /// </summary>
     public enum WaferSize
     {
         [Display(Name = "4 inch")]
@@ -35,6 +47,10 @@ namespace JZNB.AOI.Common
         [Display(Name = "12 inch")]
         _12Inch
     }
+
+    /// <summary>
+    /// Notch类型枚举
+    /// </summary>
     public enum FiducialType
     {
         [Display(Name = "Notch")]
@@ -43,6 +59,9 @@ namespace JZNB.AOI.Common
         Flat = 2
     }
 
+    /// <summary>
+    /// Control Job状态枚举
+    /// </summary>
     public enum eControlJobState
     {
         QUEUED,
@@ -55,6 +74,9 @@ namespace JZNB.AOI.Common
         STOPPED
     }
 
+    /// <summary>
+    /// 对应EAP ProcessOrder
+    /// </summary>
     public enum eProcessOrderMgmt
     {
         ARRIVAL = 1,
@@ -62,6 +84,10 @@ namespace JZNB.AOI.Common
         LIST = 3
     }
 
+
+    /// <summary>
+    /// 通用状态枚举
+    /// </summary>
     public enum eCommonState
     {
         Wait,
@@ -70,7 +96,10 @@ namespace JZNB.AOI.Common
         Completed
     }
 
-    public enum ePJState
+    /// <summary>
+    /// ProcessJob状态枚举
+    /// </summary>
+    public enum eProcessJobState
     {
         QUEUED,
         SETTINGUP,
