@@ -12,7 +12,7 @@ using LogInfo = JZNB.AOI.Logging.LogInfo;
 
 namespace JZNB.AOI.Service.DbService
 {
-    public class LogDBService<T> : BaseRepo<T> where T : class, new()
+    public class LogDBService<T> : Repo<T> where T : class, new()
     {
         private static readonly Lazy<LogDBService<T>> lazy =new Lazy<LogDBService<T>>(() => new LogDBService<T>(), System.Threading.LazyThreadSafetyMode.ExecutionAndPublication);
 
@@ -27,10 +27,10 @@ namespace JZNB.AOI.Service.DbService
         {
         }
 
-        public bool CreateDatabase()
-        {
-            return this.Context.DbMaintenance.CreateDatabase();
-        }
+        //public bool CreateDatabase()
+        //{
+        //    return this.Context.DbMaintenance.CreateDatabase();
+        //}
 
         public List<LogInfo> QueryLogs(DateTime start, DateTime end)
         {

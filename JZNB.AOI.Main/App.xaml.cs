@@ -19,7 +19,6 @@ using System.Windows;
 using System.Windows.Ink;
 using System.Windows.Media;
 using System.Windows.Threading;
-using JZNB.AOI.Recipe;
 using JZNB.AOI.Auto.ViewModel;
 
 namespace JZNB.AOI.Main
@@ -35,7 +34,7 @@ namespace JZNB.AOI.Main
             LogService.Instance.Init();
             var str = Utils.TryFindResource<string>("AppStartStr","Application started");
             LogService.Instance.Info(str, ModuleName);
-            //InitDatabase();
+            InitDatabase();
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
             DispatcherUnhandledException += App_DispatcherUnhandledException;
             Exit += App_Exit;
@@ -79,7 +78,7 @@ namespace JZNB.AOI.Main
             var res = BaseDBService<UserInfo>.Instance!.CreateDatabase();
             if (!res)
             {
-                var str = Application.Current.TryFindResource("CreateDbFailedStr") as string ?? "Create Database Failed";
+                var str = Utils.TryFindResource("CreateDbFailedStr","Create Database Failed");
                 LogService.Instance.Error($"{str}:UserInfo", ModuleName);
                 return;
             }
@@ -90,7 +89,7 @@ namespace JZNB.AOI.Main
                 //TruncateTable: 清空表数据
                 if (!BaseDBService<RoleInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(RoleInfo)))
                 {
-                    var str = Application.Current.TryFindResource("TruncateTableFailedStr") as string ?? "Truncate Table Failed";
+                    var str = Utils.TryFindResource("TruncateTableFailedStr","Truncate Table Failed");
                     LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
                     return;
                 }
@@ -101,7 +100,7 @@ namespace JZNB.AOI.Main
                 //TruncateTable: 清空表数据
                 if (!BaseDBService<UserInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(UserInfo)))
                 {
-                    var str = Application.Current.TryFindResource("TruncateTableFailedStr") as string ?? "Truncate Table Failed";
+                    var str = Utils.TryFindResource("TruncateTableFailedStr","Truncate Table Failed");
                     LogService.Instance.Error($"{str}:UserInfo", ModuleName);
                     return;
                 }
@@ -110,7 +109,7 @@ namespace JZNB.AOI.Main
             BaseDBService<RoleInfo>.Instance!.Context.CodeFirst.InitTables<RoleInfo>();
             if (!BaseDBService<RoleInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(RoleInfo), false))
             {
-                var str = Application.Current.TryFindResource("CreateTableFailedStr") as string ?? "Create Table Failed";
+                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
                 LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
                 return;
             }
@@ -126,7 +125,7 @@ namespace JZNB.AOI.Main
             //判断插入是否成功
             if (num == 0)
             {
-                var str = Application.Current.TryFindResource("InsertDataFailedStr") as string ?? "Insert Data Failed";
+                var str = Utils.TryFindResource("InsertDataFailedStr","Insert Data Failed");
                 LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
                 return;
             }
@@ -143,7 +142,7 @@ namespace JZNB.AOI.Main
             //判断插入是否成功
             if (num == 0)
             {
-                var str = Application.Current.TryFindResource("InsertDataFailedStr") as string ?? "Insert Data Failed";
+                var str = Utils.TryFindResource("InsertDataFailedStr","Insert Data Failed");
                 LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
                 return;
             }
@@ -155,7 +154,7 @@ namespace JZNB.AOI.Main
             res = BaseDBService<UserInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(UserInfo), false);
             if (!res)
             {
-                var str = Application.Current.TryFindResource("CreateTableFailedStr") as string ?? "Create Table Failed";
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
                 LogService.Instance.Error($"{str}:UserInfo", ModuleName);
                 return;
             }
@@ -180,7 +179,7 @@ namespace JZNB.AOI.Main
             }).ExecuteCommand();
             if (num == 0)
             {
-                var str = Application.Current.TryFindResource("InsertDataFailedStr") as string ?? "Insert Data Failed";
+                var str = Utils.TryFindResource("InsertDataFailedStr","Insert Data Failed");
                 LogService.Instance.Error($"{str}:UserInfo", ModuleName);
                 return;
             }
@@ -189,7 +188,7 @@ namespace JZNB.AOI.Main
             var okLogDb = LogDBService<LogInfo>.Instance!.CreateDatabase();
             if (!okLogDb)
             {
-                var str = Application.Current.TryFindResource("CreateDbFailedStr") as string ?? "Create Database Failed";
+                var str = Utils.TryFindResource("CreateDbFailedStr", "Create Database Failed");
                 LogService.Instance.Error($"{str}:LogInfo", ModuleName);
                 return;
             }
@@ -207,12 +206,103 @@ namespace JZNB.AOI.Main
                 //再次判断当前月份的日志表是否创建成功
                 if (!ctxLog.DbMaintenance.IsAnyTable(thisMonthTable, false))
                 {
-                    var str = Application.Current.TryFindResource("CreateTableFailedStr") as string ?? "Create Table Failed";
+                    var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
                     LogService.Instance.Error($"{str}:{thisMonthTable}", ModuleName);
                     return;
                 }
             }
 
+            //SqlSugar 的 JOB 数据库创建（不存在则创建，存在则返回成功）
+            if (!JobDBService<ControlJob>.Instance!.CreateDatabase())
+            {
+                var str = Utils.TryFindResource("CreateDbFailedStr", "Create Database Failed");
+                LogService.Instance.Error($"{str}:ControlJob", ModuleName);
+                return;
+            }
+            //IsAnyTable: 判断数据库中是否存在ControlJob表
+            if (JobDBService<ControlJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ControlJob), false))
+            {
+                //TruncateTable: 清空表数据
+                if (!JobDBService<ControlJob>.Instance!.Context.DbMaintenance.TruncateTable(nameof(ControlJob)))
+                {
+                    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
+                    LogService.Instance.Error($"{str}:ControlJob", ModuleName);
+                    return;
+                }
+            }
+
+            //根据 ControlJob 模型特性创建对应表结构 
+            JobDBService<ControlJob>.Instance!.Context.CodeFirst.InitTables<ControlJob>();
+            if (!JobDBService<ControlJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ControlJob), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
+                LogService.Instance.Error($"{str}:ControlJob", ModuleName);
+                return;
+            }
+
+           
+            //IsAnyTable: 判断数据库中是否存在ProcessJob表
+            if (JobDBService<ProcessJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ProcessJob), false))
+            {
+                //TruncateTable: 清空表数据
+                if (!JobDBService<ProcessJob>.Instance!.Context.DbMaintenance.TruncateTable(nameof(ProcessJob)))
+                {
+                    var str = Utils.TryFindResource("TruncateTableFailedStr","Truncate Table Failed");
+                    LogService.Instance.Error($"{str}:ProcessJob", ModuleName);
+                    return;
+                }
+            }
+
+            //根据 ProcessJob 模型特性创建对应表结构 
+            JobDBService<ProcessJob>.Instance!.Context.CodeFirst.InitTables<ProcessJob>();
+            if (!JobDBService<ProcessJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ProcessJob), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
+                LogService.Instance.Error($"{str}:ProcessJob", ModuleName);
+                return;
+            }
+
+            //IsAnyTable: 判断数据库中是否存在CycleInfo表
+            if (JobDBService<LotInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(LotInfo), false))
+            {
+                //TruncateTable: 清空表数据
+                if (!JobDBService<LotInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(LotInfo)))
+                {
+                    var str = Utils.TryFindResource("TruncateTableFailedStr","Truncate Table Failed");
+                    LogService.Instance.Error($"{str}:LotInfo", ModuleName);
+                    return;
+                }
+            }
+
+            //根据 LotInfo 模型特性创建对应表结构 
+            JobDBService<ProcessJob>.Instance!.Context.CodeFirst.InitTables<LotInfo>();
+            if (!JobDBService<ProcessJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(LotInfo), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
+                LogService.Instance.Error($"{str}:LotInfo", ModuleName);
+                return;
+            }
+
+            //IsAnyTable: 判断数据库中是否存在CycleInfo表
+            if (JobDBService<CycleInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CycleInfo), false))
+            {
+                //TruncateTable: 清空表数据
+                if (!JobDBService<CycleInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(CycleInfo)))
+                {
+                    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
+                    LogService.Instance.Error($"{str}:CycleInfo", ModuleName);
+                    return;
+                }
+            }
+
+            //根据 LotInfo 模型特性创建对应表结构 
+            JobDBService<CycleInfo>.Instance!.Context.CodeFirst.InitTables<CycleInfo>();
+            if (!JobDBService<CycleInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CycleInfo), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
+                LogService.Instance.Error($"{str}:CycleInfo", ModuleName);
+                return;
+            }
 
         }
 

@@ -1,4 +1,5 @@
-﻿using Dm.util;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using Dm.util;
 using JZNB.AOI.Common;
 using SqlSugar;
 using System;
@@ -9,23 +10,68 @@ using System.Threading.Tasks;
 
 namespace JZNB.AOI.Model.DbModel
 {
-    public class LotInfo
+    public class LotInfo : ObservableObject
     {
+
+        private Guid _LotGuid;
+
         [SugarColumn(IsPrimaryKey = true)]
-        public Guid LotGuid { get; set; } = Guid.NewGuid();
+        public Guid LotGuid
+        {
+            get { return _LotGuid; }
+            set { SetProperty(ref _LotGuid, value); OnPropertyChanged(); }
+        }
 
-        public Guid PJGuid { get; set; }
 
-        public string LotName { get; set; } = "";
+        private Guid _PJGuid;
 
-        public string RecipeName { get; set; } = "";
+        [SugarColumn(IsPrimaryKey = true)]
+        public Guid PJGuid
+        {
+            get { return _PJGuid; }
+            set { SetProperty(ref _PJGuid, value); OnPropertyChanged(); }
+        }
 
-        public DateTime StartTime { get; set; }
-        public DateTime EndTime { get; set; }
+        private string _LotName = "";
 
-        public string State { get; set; } = eCommonState.Wait.ToString();
+        [SugarColumn(IsNullable = false)]
+        public string LotName
+        {
+            get { return _LotName; }
+            set { SetProperty(ref _LotName, value); OnPropertyChanged(); }
+        }
+
+
+        private DateTime _StartTime;
+
+        public DateTime StartTime
+        {
+            get { return _StartTime; }
+            set { SetProperty(ref _StartTime, value); OnPropertyChanged(); }
+        }
+
+
+
+        private DateTime _EndTime;
+
+        public DateTime EndTime
+        {
+            get { return _EndTime; }
+            set { SetProperty(ref _EndTime, value); OnPropertyChanged(); }
+        }
+
+        private string _State = eCommonState.Wait.ToString();
+
+        [SugarColumn(IsNullable = false, DefaultValue = "")]
+        public string State
+        {
+            get { return _State; }
+            set { SetProperty(ref _State, value); OnPropertyChanged(); }
+        }
 
         [SugarColumn(IsIgnore = true)]
-        public CycleInfo? Cycle { get; set; }
+        [Navigate(NavigateType.OneToMany, nameof(CycleInfo.CycleGuid))]
+        public List<CycleInfo>? CycleList { get; set; }
+
     }
 }

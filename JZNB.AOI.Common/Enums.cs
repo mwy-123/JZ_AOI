@@ -70,5 +70,19 @@ namespace JZNB.AOI.Common
         Completed
     }
 
+    public enum ePJState
+    {
+        QUEUED,
+        SETTINGUP,
+        PROCESSING,
+        PROCESSCOMPLETE,
+        PAUSING,
+        PAUSED,
+        STOPPING,
+        STOPPED,
+        ABORTED,
+        COMPLETED
+    }
+
 
 }
