@@ -69,6 +69,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<LogViewModel>();
             NavService.Container.AddSingleton<JobMonitorViewModel>();
             NavService.Container.AddSingleton<AlarmViewModel>();
+            NavService.Container.AddSingleton<JobMonitorViewModel>();
 
         }
         void ModuleInit()
@@ -237,6 +238,97 @@ namespace JZNB.AOI.Main
                 }
             }
 
+            //SqlSugar 的 JOB 数据库创建（不存在则创建，存在则返回成功）
+            if (!JobDBService<ControlJob>.Instance!.CreateDatabase())
+            {
+                var str = Utils.TryFindResource("CreateDbFailedStr", "Create Database Failed");
+                LogService.Instance.Error($"{str}:ControlJob", ModuleName);
+                return;
+            }
+            //IsAnyTable: 判断数据库中是否存在ControlJob表
+            if (JobDBService<ControlJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ControlJob), false))
+            {
+                //TruncateTable: 清空表数据
+                if (!JobDBService<ControlJob>.Instance!.Context.DbMaintenance.TruncateTable(nameof(ControlJob)))
+                {
+                    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
+                    LogService.Instance.Error($"{str}:ControlJob", ModuleName);
+                    return;
+                }
+            }
+
+            //根据 ControlJob 模型特性创建对应表结构 
+            JobDBService<ControlJob>.Instance!.Context.CodeFirst.InitTables<ControlJob>();
+            if (!JobDBService<ControlJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ControlJob), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
+                LogService.Instance.Error($"{str}:ControlJob", ModuleName);
+                return;
+            }
+
+           
+            //IsAnyTable: 判断数据库中是否存在ProcessJob表
+            if (JobDBService<ProcessJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ProcessJob), false))
+            {
+                //TruncateTable: 清空表数据
+                if (!JobDBService<ProcessJob>.Instance!.Context.DbMaintenance.TruncateTable(nameof(ProcessJob)))
+                {
+                    var str = Utils.TryFindResource("TruncateTableFailedStr","Truncate Table Failed");
+                    LogService.Instance.Error($"{str}:ProcessJob", ModuleName);
+                    return;
+                }
+            }
+
+            //根据 ProcessJob 模型特性创建对应表结构 
+            JobDBService<ProcessJob>.Instance!.Context.CodeFirst.InitTables<ProcessJob>();
+            if (!JobDBService<ProcessJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ProcessJob), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
+                LogService.Instance.Error($"{str}:ProcessJob", ModuleName);
+                return;
+            }
+
+            //IsAnyTable: 判断数据库中是否存在CycleInfo表
+            if (JobDBService<LotInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(LotInfo), false))
+            {
+                //TruncateTable: 清空表数据
+                if (!JobDBService<LotInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(LotInfo)))
+                {
+                    var str = Utils.TryFindResource("TruncateTableFailedStr","Truncate Table Failed");
+                    LogService.Instance.Error($"{str}:LotInfo", ModuleName);
+                    return;
+                }
+            }
+
+            //根据 LotInfo 模型特性创建对应表结构 
+            JobDBService<ProcessJob>.Instance!.Context.CodeFirst.InitTables<LotInfo>();
+            if (!JobDBService<ProcessJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(LotInfo), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
+                LogService.Instance.Error($"{str}:LotInfo", ModuleName);
+                return;
+            }
+
+            //IsAnyTable: 判断数据库中是否存在CycleInfo表
+            if (JobDBService<CycleInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CycleInfo), false))
+            {
+                //TruncateTable: 清空表数据
+                if (!JobDBService<CycleInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(CycleInfo)))
+                {
+                    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
+                    LogService.Instance.Error($"{str}:CycleInfo", ModuleName);
+                    return;
+                }
+            }
+
+            //根据 LotInfo 模型特性创建对应表结构 
+            JobDBService<CycleInfo>.Instance!.Context.CodeFirst.InitTables<CycleInfo>();
+            if (!JobDBService<CycleInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CycleInfo), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
+                LogService.Instance.Error($"{str}:CycleInfo", ModuleName);
+                return;
+            }
             //根据 ControlJob 模型特性创建对应表结构 
             JobDBService<ControlJob>.Instance!.Context.CodeFirst.InitTables<ControlJob>();
             if (!JobDBService<ControlJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ControlJob), false))
