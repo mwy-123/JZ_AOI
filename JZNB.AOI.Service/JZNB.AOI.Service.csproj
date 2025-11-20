@@ -15,6 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="..\JZNB.AOI.Common\JZNB.AOI.Common.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Logging\JZNB.AOI.Logging.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.Model\JZNB.AOI.Model.csproj" />
   </ItemGroup>
 
 </Project>

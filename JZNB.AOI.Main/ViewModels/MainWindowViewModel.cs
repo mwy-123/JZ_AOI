@@ -114,6 +114,7 @@ namespace JZNB.AOI.Main.ViewModels
         /// <param name="logInfo"></param>
         private void Instance_LogEvent(LogInfo logInfo)
         {
+            _logWriter.Enqueue(logInfo);
             Utils.InvokeOnUIThread(() =>
             {
                 if (LogInfos.Count > 100)

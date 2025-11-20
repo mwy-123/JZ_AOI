@@ -17,7 +17,10 @@ namespace JZNB.AOI.Common
         //结果文件目录
         public static string ResultPath = Directory.GetCurrentDirectory() + @"\Result";
 
+        //结果文件目录
 
+
+        //配方目录
         //配方目录
         public static string RecipeDir = Directory.GetCurrentDirectory() + @"\Recipes";
 
@@ -33,7 +36,7 @@ namespace JZNB.AOI.Common
 
         //LOG数据库链接字符串
         public static string? LogDBConnStr { get; set; } = AppSettingHelper.GetAppSettingByKey("LogDBConnStr");
-
+        public static string? AlarmDBConnStr { get; set; } = AppSettingHelper.GetAppSettingByKey("AlarmDBConnStr");
 
     }
 }

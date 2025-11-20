@@ -14,7 +14,7 @@ namespace JZNB.AOI.Service.DbService
 {
     public class LogDBService<T> : Repo<T> where T : class, new()
     {
-        private static readonly Lazy<LogDBService<T>> lazy =new Lazy<LogDBService<T>>(() => new LogDBService<T>(), System.Threading.LazyThreadSafetyMode.ExecutionAndPublication);
+        private static readonly Lazy<LogDBService<T>> lazy =new Lazy<LogDBService<T>>(() => new LogDBService<T>(), LazyThreadSafetyMode.ExecutionAndPublication);
 
         public static LogDBService<T> ? Instance => lazy.Value;
 
@@ -42,8 +42,8 @@ namespace JZNB.AOI.Service.DbService
             if (start > end) return new List<LogInfo>();
             return await this.Context.Queryable<LogInfo>()
                 .SplitTable(start, end)
-                //.Where(li => li.DateTime >= start && li.DateTime <= end)
-                //.OrderBy(li => li.DateTime)
+                .Where(li => li.DateTime >= start && li.DateTime <= end)
+                .OrderBy(li => li.DateTime)
                 .ToListAsync();
         }
     }

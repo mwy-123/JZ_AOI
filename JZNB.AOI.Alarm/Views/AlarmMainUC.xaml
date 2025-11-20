@@ -3,10 +3,210 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:JZNB.AOI.Alarm"
+             
+             xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:local="clr-namespace:JZNB.AOI.Alarm.Views"
+                xmlns:vm="clr-namespace:JZNB.AOI.Alarm.ViewModels"
+                xmlns:bh="clr-namespace:JZNB.AOI.Alarm.Behaviors"
+                d:DataContext="{d:DesignInstance vm:AlarmViewModel}"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
-    <Grid>
-        <TextBlock Text="AlarmMainUC" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="60"/>
+             d:DesignHeight="770" d:DesignWidth="1350">
+    <Grid x:Name="LordGrid">
+        <TabControl  ItemContainerStyle="{StaticResource HorTab}">
+            <TabItem Header="{DynamicResource RealTimeAlarm}" Height="35">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="350*"/>
+                        <RowDefinition Height="25*"/>
+                    </Grid.RowDefinitions>
+
+                    <DataGrid  
+             x:Name="RealTimeAlarmDataGrid"
+            ColumnHeaderHeight="35" 
+            Grid.Row="0" 
+            ItemsSource="{Binding RealTimeAlarms}" 
+            SelectedItem="{Binding SelectedRealTimeAlarm, Mode=TwoWay}"
+            AutoGenerateColumns="False" 
+            IsReadOnly="True" 
+            Margin="1,1,1,1" 
+            ColumnWidth="*" 
+            ScrollViewer.VerticalScrollBarVisibility="Disabled"
+            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+            VirtualizingPanel.IsVirtualizing="True" 
+            VirtualizingPanel.VirtualizationMode="Recycling" 
+            EnableRowVirtualization="True" >
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow">
+                                <Setter Property="SnapsToDevicePixels" Value="True"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="LightSkyBlue"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </Trigger>
+                                    <MultiTrigger>
+                                        <MultiTrigger.Conditions>
+                                            <Condition Property="IsSelected" Value="True"/>
+                                            <Condition Property="IsKeyboardFocusWithin" Value="False"/>
+                                        </MultiTrigger.Conditions>
+                                        <Setter Property="Background" Value="LightSkyBlue"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </MultiTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.RowStyle>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{DynamicResource DateTimeStr}"  Width="150" Binding="{Binding OccurTime,StringFormat='yyyy-MM-dd HH:mm:ss:fff'}"/>
+                            <DataGridTextColumn Header="{DynamicResource AlarmType}"  Width="100" Binding="{Binding AlarmType}"/>
+                            <DataGridTextColumn Header="{DynamicResource AlarmSource}"  Width="100" Binding="{Binding AlarmSource}"/>
+                            <DataGridTextColumn Header="{DynamicResource AlarmLevel}"  Width="100" Binding="{Binding AlarmLevel}"/>
+                            <DataGridTextColumn Header="{DynamicResource AlarmMessage}" Width="*" Binding="{Binding Message}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <Border Grid.Row="2">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Width="Auto">
+                            <Button Content="{DynamicResource AlarmClearSelection}" Height="30"  Width="120" Margin="5,5,40,5"    Grid.Column="0" Command="{Binding AlarmClearSelectionClickCommand}"/>
+                            <Button Content="{DynamicResource AlarmClearAll}" Height="30"  Width="120" Margin="5,5,40,5"    Grid.Column="0" Command="{Binding AlarmClearAllClickCommand}"/>
+                            <Button Content="Test" Height="30"  Background="Pink" Width="120" Margin="5,5,40,5" Command="{Binding TestCommand}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+            <TabItem Header="{DynamicResource HistoryAlarm}" Height="35">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="30*" />
+                        <RowDefinition Height="350*"/>
+                        <RowDefinition Height="25*"/>
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="9*"/>
+                            <ColumnDefinition Width="35*"/>
+                            <ColumnDefinition Width="15*"/>
+                            <ColumnDefinition Width="15*"/>
+                            <ColumnDefinition Width="8*"/>
+                            <ColumnDefinition Width="8*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0"  Content="{DynamicResource AllAlarm}"  Style="{DynamicResource LightBlueButton}"  Margin="0,5,0,5"  Command="{Binding AllAlarmClickCommand}"/>
+                        <StackPanel Grid.Column="1" HorizontalAlignment="Center" Orientation="Horizontal">
+                            <TextBlock Text="{DynamicResource AlarmSearchType}"  FontSize="15" TextAlignment="Center" Margin="0,5,0,5"  VerticalAlignment="Center" Width="80"/>
+                            <ComboBox Width="120" Margin="5" ItemsSource="{Binding AlarmFilterType}" SelectedItem="{Binding SelectAlarmFilterType, Mode=TwoWay}">
+                                <i:Interaction.Triggers>
+                                    <i:EventTrigger EventName="SelectionChanged">
+                                        <i:InvokeCommandAction
+                                            Command="{Binding AlarmFilterSelChangedCommand}" />
+                                    </i:EventTrigger>
+                                </i:Interaction.Triggers>
+                            </ComboBox>
+                            <TextBlock Text="{DynamicResource AlarmFilterType}"  FontSize="15" TextAlignment="Center" Margin="0,5,0,5"  VerticalAlignment="Center" Width="80"/>
+                            <ComboBox
+                                Width="220"
+                                Margin="5,5,5,5"
+                                ItemsSource="{Binding CurrentAlarmOptions}"
+                                SelectedItem="{Binding SelectedAlarmItem, Mode=TwoWay}">
+                                <i:Interaction.Triggers>
+                                    <i:EventTrigger EventName="SelectionChanged">
+                                        <i:InvokeCommandAction
+                                            Command="{Binding SelectValueChangedCommand}" />
+                                    </i:EventTrigger>
+                                </i:Interaction.Triggers>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" HorizontalAlignment="Center" Orientation="Horizontal">
+                            <TextBlock   Text="{DynamicResource LogStartTime}"   Margin="5,0,0,0" VerticalAlignment="Center"   FontSize="15"/>
+                            <hc:DateTimePicker   Width="150" Margin="5,5,5,5"  SelectedDateTime="{Binding  StartTime, Mode=TwoWay}"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="3" HorizontalAlignment="Center" Orientation="Horizontal">
+                            <TextBlock  Text="{DynamicResource LogEndTime}" Margin="5,0,0,0" VerticalAlignment="Center"  FontSize="15"/>
+                            <hc:DateTimePicker   Width="150" Margin="5,5,5,5" SelectedDateTime="{Binding  EndTime, Mode=TwoWay}"/>
+                        </StackPanel>
+
+                        <Button Grid.Column="4"  Content="{DynamicResource QueryAlarm}" Style="{DynamicResource LightBlueButton}" Height="Auto"  Width="120" Margin="5"   Command="{Binding QueryAlarmClickCommand}"/>
+                        <Button Grid.Column="5" Content="{DynamicResource ExportAlarm}" Style="{DynamicResource LightBlueButton}" Height="Auto"  Width="120" Margin="5"    Command="{Binding ExportAlarmClickCommand}"/>
+                    </Grid>
+
+                    <DataGrid  
+            ColumnHeaderHeight="35" 
+            Grid.Row="1" 
+            ItemsSource="{Binding HistoricalAlarmView}" 
+            AutoGenerateColumns="False" 
+            IsReadOnly="True" 
+            Margin="1,1,1,1" 
+            ColumnWidth="*" 
+            ScrollViewer.VerticalScrollBarVisibility="Disabled"
+            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+            VirtualizingPanel.IsVirtualizing="True" 
+            VirtualizingPanel.VirtualizationMode="Recycling" 
+            EnableRowVirtualization="True" >
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow">
+                                <Setter Property="SnapsToDevicePixels" Value="True"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="LightSkyBlue"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </Trigger>
+                                    <MultiTrigger>
+                                        <MultiTrigger.Conditions>
+                                            <Condition Property="IsSelected" Value="True"/>
+                                            <Condition Property="IsKeyboardFocusWithin" Value="False"/>
+                                        </MultiTrigger.Conditions>
+                                        <Setter Property="Background" Value="LightSkyBlue"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </MultiTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.RowStyle>
+                        <i:Interaction.Behaviors>
+                            <bh:BlockScrollBehavior/>
+                        </i:Interaction.Behaviors>
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="PreviewMouseWheel">
+                                <i:InvokeCommandAction Command="{Binding SuppressMouseWheelCommand}" PassEventArgsToCommand="True"/>
+                            </i:EventTrigger>
+
+                            <i:EventTrigger EventName="PreviewKeyDown">
+                                <i:InvokeCommandAction Command="{Binding SuppressKeyScrollCommand}" PassEventArgsToCommand="True"/>
+                            </i:EventTrigger>
+
+                            <i:EventTrigger EventName="RequestBringIntoView">
+                                <i:InvokeCommandAction Command="{Binding SuppressBringIntoViewCommand}" PassEventArgsToCommand="True"/>
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{DynamicResource DateTimeStr}"  Width="150" Binding="{Binding DateTime,StringFormat='yyyy-MM-dd HH:mm:ss:fff'}"/>
+                            <DataGridTextColumn Header="{DynamicResource AlarmType}"  Width="100" Binding="{Binding LogType}"/>
+                            <DataGridTextColumn Header="{DynamicResource AlarmSource}"  Width="100" Binding="{Binding LogType}"/>
+                            <DataGridTextColumn Header="{DynamicResource AlarmLevel}"  Width="100" Binding="{Binding LogType}"/>
+
+
+                            <DataGridTextColumn Header="{DynamicResource AlarmMessage}" Width="*" Binding="{Binding Message}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <Border Grid.Row="2">
+                        <UniformGrid Columns="3">
+                            <Button Content="{DynamicResource PreviousPage}" Height="30"  Width="120" Margin="40,5,5,5"   Grid.Column="0" Command="{Binding PreviousPageClickCommand}"/>
+                            <StackPanel  Width="Auto" Orientation="Horizontal"  HorizontalAlignment="Center">
+                                <TextBlock Text="{DynamicResource CurrentPage}"  VerticalAlignment="Center" Margin="20,0,0,0" FontSize="15"/>
+                                <TextBox Width="50" Height="30" Margin="5" Text="{Binding CurrentPage, Mode=TwoWay}"/>
+                                <Button Width="80" Height="30" Margin="5,5,5,5" Content="{DynamicResource GoToPage}" Command="{Binding GoToPageClickCommand}"/>
+                                <TextBlock Text="{DynamicResource PageCount}" VerticalAlignment="Center" Margin="20,0,0,0" FontSize="15"/>
+                                <TextBox Width="50" Height="30"  Margin="5" Text="{Binding PageCount, Mode=TwoWay}" IsReadOnly="True" />
+                            </StackPanel>
+                            <Button Content="{DynamicResource NextPage}" Height="30"  Width="120" Margin="40,5,5,5"   Grid.Column="0" Command="{Binding NextPageClickCommand}"/>
+                        </UniformGrid>
+                    </Border>
+                </Grid>
+            </TabItem>
+            <TabItem Header="{DynamicResource AlarmStatistics}" Height="35">
+
+            </TabItem>
+        </TabControl>
+
+
+
     </Grid>
 </UserControl>
