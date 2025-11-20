@@ -7,30 +7,29 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JZNB.AOI.Model.DbModel
+namespace JZNB.AOI.Model.DbModel.Job
 {
     /// <summary>
-    /// ProcessJob类
+    /// Control Job类
     /// </summary>
-    public class ProcessJob
+    public partial class ControlJob
     {
         /// <summary>
-        /// 主键
+        /// GUID主键
         /// </summary>
         [SugarColumn(IsPrimaryKey = true)]
-        public Guid PJGuid { get; set; } = Guid.NewGuid();
+        public Guid CJGuid { get; set; } = Guid.NewGuid();
 
         /// <summary>
-        /// 对应的ControlJob主键
+        /// Control Job 名字
         /// </summary>
         [SugarColumn(IsNullable = false)]
-        public Guid? CJGuid { get; set; }
+        public string CJName { get; set; } = "";
 
         /// <summary>
-        /// ProcessJob名称
+        /// 操作的料盒
         /// </summary>
-        [SugarColumn(IsNullable = false)]
-        public string PJName { get; set; } = "";
+        public string LoadPort { get; set; } = eLoadPort.LP1.ToString();
 
         /// <summary>
         /// 开始时间
@@ -43,34 +42,31 @@ namespace JZNB.AOI.Model.DbModel
         public DateTime EndTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// 配方名称
+        /// 对应EAP的AutoStart
         /// </summary>
-        [SugarColumn(IsNullable = false)]
-        public string RecipeName { get; set; } = "";
+        public bool AutoStart { get; set; } = true;
 
         /// <summary>
         /// 状态
         /// </summary>
         [SugarColumn(IsNullable = false, DefaultValue = "")]
-        public string State { get; set; } = eProcessJobState.QUEUED.ToString();
+        public string State { get; set; } = eControlJobState.QUEUED.ToString();
 
         /// <summary>
-        /// 创建人，本地跑货是登录用户 EAP时候写入EAP
+        /// 创建者，本地跑货用登录用户名 EAP时候写入EAP
         /// </summary>
-
         [SugarColumn(IsNullable = false, DefaultValue = "")]
         public string Creator { get; set; } = "";
 
         /// <summary>
-        /// 对应EAP的材料顺序
-        /// </summary>
-        public string MaterialOrder { get; set; } = eProcessOrderMgmt.ARRIVAL.ToString();
-
-        /// <summary>
-        /// 批次信息
+        /// Process Job列表
         /// </summary>
         [SugarColumn(IsIgnore = true)]
-        public LotInfo? Lot { get; set; }
+        [Navigate(NavigateType.OneToMany, nameof(ProcessJob.PJGuid))]
+        public List<ProcessJob>? PJList { get; set; }
+
+
+
 
     }
 }

@@ -1,5 +1,4 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using Dm.util;
 using JZNB.AOI.Common;
 using SqlSugar;
 using System;
@@ -8,30 +7,30 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JZNB.AOI.Model.DbModel
+namespace JZNB.AOI.Model.DbModel.Job
 {
     /// <summary>
-    /// 批次信息类
+    /// ProcessJob类
     /// </summary>
-    public class LotInfo 
+    public class ProcessJob
     {
         /// <summary>
         /// 主键
         /// </summary>
         [SugarColumn(IsPrimaryKey = true)]
-        public Guid LotGuid { get; set; } = Guid.NewGuid();
-
-        /// <summary>
-        /// 对应的PJ主键
-        /// </summary>
-        [SugarColumn(IsNullable = false)]
         public Guid PJGuid { get; set; } = Guid.NewGuid();
 
         /// <summary>
-        /// 批次名称
+        /// 对应的ControlJob主键
         /// </summary>
         [SugarColumn(IsNullable = false)]
-        public string LotName { get; set; } = "";
+        public Guid? CJGuid { get; set; }
+
+        /// <summary>
+        /// ProcessJob名称
+        /// </summary>
+        [SugarColumn(IsNullable = false)]
+        public string PJName { get; set; } = "";
 
         /// <summary>
         /// 开始时间
@@ -44,22 +43,34 @@ namespace JZNB.AOI.Model.DbModel
         public DateTime EndTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// 对应的槽号
+        /// 配方名称
         /// </summary>
-        public string Slots { get; set; } = "";
+        [SugarColumn(IsNullable = false)]
+        public string RecipeName { get; set; } = "";
 
         /// <summary>
-        /// 状态信息
+        /// 状态
         /// </summary>
         [SugarColumn(IsNullable = false, DefaultValue = "")]
-        public string State { get; set; } = eCommonState.Wait.ToString();
+        public string State { get; set; } = eProcessJobState.QUEUED.ToString();
 
         /// <summary>
-        /// Cycle集合
+        /// 创建人，本地跑货是登录用户 EAP时候写入EAP
+        /// </summary>
+
+        [SugarColumn(IsNullable = false, DefaultValue = "")]
+        public string Creator { get; set; } = "";
+
+        /// <summary>
+        /// 对应EAP的材料顺序
+        /// </summary>
+        public string MaterialOrder { get; set; } = eProcessOrderMgmt.ARRIVAL.ToString();
+
+        /// <summary>
+        /// 批次信息
         /// </summary>
         [SugarColumn(IsIgnore = true)]
-        [Navigate(NavigateType.OneToMany, nameof(CycleInfo.CycleGuid))]
-        public List<CycleInfo>? CycleList { get; set; }
+        public LotInfo? Lot { get; set; }
 
     }
 }

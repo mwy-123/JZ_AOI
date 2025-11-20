@@ -1,6 +1,6 @@
 using SqlSugar;
 
-namespace JZNB.AOI.Model.DbModel
+namespace JZNB.AOI.Model.DbModel.Base
 {
     public class UserInfo
     {

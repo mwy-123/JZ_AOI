@@ -26,7 +26,7 @@ namespace JZNB.AOI.Controls.Views.Job
         public JobMonitorUC()
         {
             InitializeComponent();
-           DataContext= NavService.Services!.GetRequiredService<JobMonitorViewModel>();
+            DataContext = NavService.Services!.GetRequiredService<JobMonitorViewModel>();
         }
     }
 }

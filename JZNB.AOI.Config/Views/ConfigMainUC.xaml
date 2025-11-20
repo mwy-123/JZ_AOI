@@ -6,7 +6,20 @@
              xmlns:local="clr-namespace:JZNB.AOI.Config.Views"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
-    <Grid>
-        <TextBlock Text="ConfigMainUC" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="60"/>
-    </Grid>
+    
+    
+    <DockPanel LastChildFill="True">
+        <StackPanel DockPanel.Dock="Right">
+            <Button Content="{DynamicResource SaveConfigStr}" Command="{Binding SaveConfigCommand}" Style="{StaticResource PrimaryMenuButton}" Margin="10"/>
+            <Button Content="{DynamicResource ReadConfigStr}" Command="{Binding ReadConfigCommand}" Style="{StaticResource PrimaryMenuButton}" Margin="10"/>
+        </StackPanel>
+        <TabControl TabStripPlacement="Left">
+            <TabItem Header="EFEM">
+                
+            </TabItem>
+            <TabItem Header="ACS">
+
+            </TabItem>
+        </TabControl>
+    </DockPanel>
 </UserControl>

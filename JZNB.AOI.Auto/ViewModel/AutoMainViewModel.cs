@@ -7,7 +7,7 @@ using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Recipe;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
-using JZNB.AOI.Model.DbModel;
+using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.NavContainer;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Xaml.Behaviors.Media;

@@ -4,7 +4,7 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Main.Views;
-using JZNB.AOI.Model.DbModel;
+using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.NavContainer;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Logging;

@@ -5,7 +5,6 @@ using JZNB.AOI.Log.ViewModels;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Main.ViewModels;
 using JZNB.AOI.Main.Views;
-using JZNB.AOI.Model.DbModel;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
 using JZNB.AOI.Service.DbService;
@@ -21,6 +20,8 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using JZNB.AOI.Auto.ViewModel;
 using JZNB.AOI.Controls.ViewModels.Job;
+using JZNB.AOI.Model.DbModel.Job;
+using JZNB.AOI.Model.DbModel.Base;
 
 namespace JZNB.AOI.Main
 {
@@ -65,6 +66,7 @@ namespace JZNB.AOI.Main
 
             NavService.Container.AddSingleton<LogViewModel>();
             NavService.Container.AddSingleton<JobMonitorViewModel>();
+            NavService.Container.AddSingleton<EFEMConfigViewModel>();
 
         }
         void ModuleInit()

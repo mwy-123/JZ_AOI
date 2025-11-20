@@ -1,4 +1,5 @@
-﻿using JZNB.AOI.Model.DbModel;
+﻿using JZNB.AOI.Model.DbModel.Base;
+using JZNB.AOI.Model.DbModel.Job;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -36,5 +37,10 @@ namespace JZNB.AOI.Globals
         /// Control Job列表
         /// </summary>
         public static BlockingCollection<ControlJob> CJList = new BlockingCollection<ControlJob>();
+
+        /// <summary>
+        /// EFEM配置信息
+        /// </summary>
+        public static EFEMConfig EFEM { get; set; } = new EFEMConfig();
     }
 }

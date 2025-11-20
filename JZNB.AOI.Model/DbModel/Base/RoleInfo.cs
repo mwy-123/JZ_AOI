@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JZNB.AOI.Model.DbModel
+namespace JZNB.AOI.Model.DbModel.Base
 {
     /// <summary>
     /// 角色权限信息 类

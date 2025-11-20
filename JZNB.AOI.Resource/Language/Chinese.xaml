@@ -36,6 +36,11 @@
     <sys:String x:Key="LoadPortStr">上料盒</sys:String>
     <sys:String x:Key="SlotsStr">槽位号</sys:String>
     <sys:String x:Key="StateStr">状态</sys:String>
+    <sys:String x:Key="SaveConfigStr">保存配置</sys:String>
+    <sys:String x:Key="ReadConfigStr">读取配置</sys:String>
+    <sys:String x:Key="PortStr">端口</sys:String>
+    <sys:String x:Key="MoveTimeoutStr">搬运超时</sys:String>
+    <sys:String x:Key="NoMoveTimeoutStr">非搬运超时</sys:String>
 
 
     <!--                                              日志模块部分                                                 -->

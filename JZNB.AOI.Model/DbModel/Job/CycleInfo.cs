@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JZNB.AOI.Model.DbModel
+namespace JZNB.AOI.Model.DbModel.Job
 {
     /// <summary>
     /// Cycle信息类

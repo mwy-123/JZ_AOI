@@ -1,4 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using Dm.util;
 using JZNB.AOI.Common;
 using SqlSugar;
 using System;
@@ -7,29 +8,30 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JZNB.AOI.Model.DbModel
+namespace JZNB.AOI.Model.DbModel.Job
 {
     /// <summary>
-    /// Control Job类
+    /// 批次信息类
     /// </summary>
-    public partial class ControlJob
+    public class LotInfo 
     {
         /// <summary>
-        /// GUID主键
+        /// 主键
         /// </summary>
         [SugarColumn(IsPrimaryKey = true)]
-        public Guid CJGuid { get; set; } = Guid.NewGuid();
+        public Guid LotGuid { get; set; } = Guid.NewGuid();
 
         /// <summary>
-        /// Control Job 名字
+        /// 对应的PJ主键
         /// </summary>
         [SugarColumn(IsNullable = false)]
-        public string CJName { get; set; } = "";
+        public Guid PJGuid { get; set; } = Guid.NewGuid();
 
         /// <summary>
-        /// 操作的料盒
+        /// 批次名称
         /// </summary>
-        public string LoadPort { get; set; } = eLoadPort.LP1.ToString();
+        [SugarColumn(IsNullable = false)]
+        public string LotName { get; set; } = "";
 
         /// <summary>
         /// 开始时间
@@ -42,31 +44,22 @@ namespace JZNB.AOI.Model.DbModel
         public DateTime EndTime { get; set; } = DateTime.Now;
 
         /// <summary>
-        /// 对应EAP的AutoStart
+        /// 对应的槽号
         /// </summary>
-        public bool AutoStart { get; set; } = true;
+        public string Slots { get; set; } = "";
 
         /// <summary>
-        /// 状态
-        /// </summary>
-        [SugarColumn(IsNullable = false, DefaultValue = "")]
-        public string State { get; set; } = eControlJobState.QUEUED.ToString();
-
-        /// <summary>
-        /// 创建者，本地跑货用登录用户名 EAP时候写入EAP
+        /// 状态信息
         /// </summary>
         [SugarColumn(IsNullable = false, DefaultValue = "")]
-        public string Creator { get; set; } = "";
+        public string State { get; set; } = eCommonState.Wait.ToString();
 
         /// <summary>
-        /// Process Job列表
+        /// Cycle集合
         /// </summary>
         [SugarColumn(IsIgnore = true)]
-        [Navigate(NavigateType.OneToMany, nameof(ProcessJob.PJGuid))]
-        public List<ProcessJob>? PJList { get; set; }
-
-
-
+        [Navigate(NavigateType.OneToMany, nameof(CycleInfo.CycleGuid))]
+        public List<CycleInfo>? CycleList { get; set; }
 
     }
 }
