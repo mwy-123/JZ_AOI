@@ -7,4 +7,27 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+    <PackageReference Include="System.Drawing.Common" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\JZNB.AOI.Common\JZNB.AOI.Common.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.NavContainer\JZNB.AOI.NavContainer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="ACS.SPiiPlusNET">
+      <HintPath>..\..\JZNB.AOI\JZNB.AOI.Manual\bin\Debug\net8.0-windows\ACS.SPiiPlusNET.dll</HintPath>
+    </Reference>
+    <Reference Include="halcondotnet">
+      <HintPath>..\..\..\..\WPF\Wpf_Halcin\Wpf_Halcin\bin\Debug\halcondotnet.dll</HintPath>
+    </Reference>
+    <Reference Include="STILSensors">
+      <HintPath>bin\Debug\net8.0-windows\STILSensors.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
 </Project>

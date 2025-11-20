@@ -1,3 +1,6 @@
+using JZNB.AOI.Manual.ViesModels;
+using JZNB.AOI.NavContainer;
+using Microsoft.Extensions.DependencyInjection;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -19,6 +22,9 @@ namespace JZNB.AOI.Manual.Views
         public ManualMainUC()
         {
             InitializeComponent();
+            this.DataContext = new ManualMainUCModel();
+            //var vm = NavService.Services!.GetRequiredService<ManualMainUCModel>();
+            //this.DataContext = vm;
         }
     }
 

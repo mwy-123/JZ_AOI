@@ -1,0 +1,23 @@
+﻿<CameraParamConfig>
+	<CameraConfigList>
+		<CameraParam>
+			<Enable>true</Enable>
+			<CameraBrand>Euresys</CameraBrand>
+			<CameraID>InspectCamera</CameraID>
+			<DefaultWidth>3008</DefaultWidth>
+			<DefaultHeight>3072</DefaultHeight>
+			<MaxWidth>4096</MaxWidth>
+			<MaxHeight>3072</MaxHeight>
+			<OffsetX>544</OffsetX>
+			<OffsetY>0</OffsetY>
+			<MaxExposureTime>50</MaxExposureTime>
+			<MinExposureTime>1</MinExposureTime>
+			<MaxAcquisitionRate>187</MaxAcquisitionRate>
+			<MinAcquisitionRate>1</MinAcquisitionRate>
+			<GainAnalog>1</GainAnalog>
+			<GainDigital>1</GainDigital>
+			<CameraScanDirection>Forward</CameraScanDirection>
+			<ImagePixelFormat>GRAY8</ImagePixelFormat>
+		</CameraParam>
+	</CameraConfigList>
+</CameraParamConfig>
