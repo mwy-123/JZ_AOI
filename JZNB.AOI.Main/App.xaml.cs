@@ -20,10 +20,10 @@ using System.Windows;
 using System.Windows.Ink;
 using System.Windows.Media;
 using System.Windows.Threading;
-using JZNB.AOI.Auto.ViewModel;
 using JZNB.AOI.Controls.ViewModels.Job;
 using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.Model.DbModel.Base;
+using JZNB.AOI.Model;
 
 namespace JZNB.AOI.Main
 {
@@ -237,97 +237,6 @@ namespace JZNB.AOI.Main
                 }
             }
 
-            //SqlSugar 的 JOB 数据库创建（不存在则创建，存在则返回成功）
-            if (!JobDBService<ControlJob>.Instance!.CreateDatabase())
-            {
-                var str = Utils.TryFindResource("CreateDbFailedStr", "Create Database Failed");
-                LogService.Instance.Error($"{str}:ControlJob", ModuleName);
-                return;
-            }
-            //IsAnyTable: 判断数据库中是否存在ControlJob表
-            if (JobDBService<ControlJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ControlJob), false))
-            {
-                //TruncateTable: 清空表数据
-                if (!JobDBService<ControlJob>.Instance!.Context.DbMaintenance.TruncateTable(nameof(ControlJob)))
-                {
-                    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
-                    LogService.Instance.Error($"{str}:ControlJob", ModuleName);
-                    return;
-                }
-            }
-
-            //根据 ControlJob 模型特性创建对应表结构 
-            JobDBService<ControlJob>.Instance!.Context.CodeFirst.InitTables<ControlJob>();
-            if (!JobDBService<ControlJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ControlJob), false))
-            {
-                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
-                LogService.Instance.Error($"{str}:ControlJob", ModuleName);
-                return;
-            }
-
-           
-            //IsAnyTable: 判断数据库中是否存在ProcessJob表
-            if (JobDBService<ProcessJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ProcessJob), false))
-            {
-                //TruncateTable: 清空表数据
-                if (!JobDBService<ProcessJob>.Instance!.Context.DbMaintenance.TruncateTable(nameof(ProcessJob)))
-                {
-                    var str = Utils.TryFindResource("TruncateTableFailedStr","Truncate Table Failed");
-                    LogService.Instance.Error($"{str}:ProcessJob", ModuleName);
-                    return;
-                }
-            }
-
-            //根据 ProcessJob 模型特性创建对应表结构 
-            JobDBService<ProcessJob>.Instance!.Context.CodeFirst.InitTables<ProcessJob>();
-            if (!JobDBService<ProcessJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ProcessJob), false))
-            {
-                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
-                LogService.Instance.Error($"{str}:ProcessJob", ModuleName);
-                return;
-            }
-
-            //IsAnyTable: 判断数据库中是否存在CycleInfo表
-            if (JobDBService<LotInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(LotInfo), false))
-            {
-                //TruncateTable: 清空表数据
-                if (!JobDBService<LotInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(LotInfo)))
-                {
-                    var str = Utils.TryFindResource("TruncateTableFailedStr","Truncate Table Failed");
-                    LogService.Instance.Error($"{str}:LotInfo", ModuleName);
-                    return;
-                }
-            }
-
-            //根据 LotInfo 模型特性创建对应表结构 
-            JobDBService<ProcessJob>.Instance!.Context.CodeFirst.InitTables<LotInfo>();
-            if (!JobDBService<ProcessJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(LotInfo), false))
-            {
-                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
-                LogService.Instance.Error($"{str}:LotInfo", ModuleName);
-                return;
-            }
-
-            //IsAnyTable: 判断数据库中是否存在CycleInfo表
-            if (JobDBService<CycleInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CycleInfo), false))
-            {
-                //TruncateTable: 清空表数据
-                if (!JobDBService<CycleInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(CycleInfo)))
-                {
-                    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
-                    LogService.Instance.Error($"{str}:CycleInfo", ModuleName);
-                    return;
-                }
-            }
-
-            //根据 LotInfo 模型特性创建对应表结构 
-            JobDBService<CycleInfo>.Instance!.Context.CodeFirst.InitTables<CycleInfo>();
-            if (!JobDBService<CycleInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CycleInfo), false))
-            {
-                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
-                LogService.Instance.Error($"{str}:CycleInfo", ModuleName);
-                return;
-            }
             //根据 ControlJob 模型特性创建对应表结构 
             JobDBService<ControlJob>.Instance!.Context.CodeFirst.InitTables<ControlJob>();
             if (!JobDBService<ControlJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ControlJob), false))
@@ -401,33 +310,6 @@ namespace JZNB.AOI.Main
                 return;
             }
 
-            //CreateDatabase() : 创建报警数据库（不存在则创建，存在则返回成功）
-            var okAlarmDb = AlarmDBService<AlarmMode>.Instance!.CreateDatabase();
-            if (!okAlarmDb)
-            {
-                var str = Application.Current.TryFindResource("CreateDbFailedStr") as string ?? "Create Database Failed";
-                LogService.Instance.Error($"{str}:AlarmMode", ModuleName);
-                return;
-            }
-            // 获取数据库操作的上下文对象
-            var ctxAlarm = AlarmDBService<AlarmMode>.Instance!.Context;
-            //获取当前月份的报警表名称
-            //SplitHelper<AlarmMode>：获取 AlarmMode 实体的分表辅助工具
-            var thisMonth = ctxAlarm.SplitHelper<AlarmMode>().GetTableName(DateTime.Now);
-            //判断当前月份的报警表是否存在
-            if (!ctxAlarm.DbMaintenance.IsAnyTable(thisMonth, false))
-            {
-                //SplitTables()：指定对分表进行操作
-                //InitTables<AlarmMode>()：根据 AlarmMode 实体的结构，创建对应的分表
-                ctxAlarm.CodeFirst.SplitTables().InitTables<AlarmMode>();
-                //再次判断当前月份的报警表是否创建成功
-                if (!ctxAlarm.DbMaintenance.IsAnyTable(thisMonth, false))
-                {
-                    var str = Application.Current.TryFindResource("CreateTableFailedStr") as string ?? "Create Table Failed";
-                    LogService.Instance.Error($"{str}:{thisMonth}", ModuleName);
-                    return;
-                }
-            }
         }
 
         private void App_Exit(object sender, ExitEventArgs e)
