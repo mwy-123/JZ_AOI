@@ -4,19 +4,12 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:conv="clr-namespace:JZNB.AOI.Recipe.Model"
+             xmlns:sv="http://sharpvectors.codeplex.com/svgc/"
              xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.Views" 
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="1000">
-    <UserControl.Resources>
-        <ImageSource x:Key="IconCheck">pack://application:,,,/JZNB.AOI.Recipe;component/Resources/Icons/check.png</ImageSource>
-        <ImageSource x:Key="IconCross">pack://application:,,,/JZNB.AOI.Recipe;component/Resources/Icons/Warning.png</ImageSource>
-        <ImageSource x:Key="IconAdd">pack://application:,,,/JZNB.AOI.Recipe;component/Resources/Icons/Add.png</ImageSource>
-        <ImageSource x:Key="IconEdit">pack://application:,,,/JZNB.AOI.Recipe;component/Resources/Icons/Edit.png</ImageSource>
-        <ImageSource x:Key="IconDelete">pack://application:,,,/JZNB.AOI.Recipe;component/Resources/Icons/Delete.png</ImageSource>
-        <ImageSource x:Key="IconCopy">pack://application:,,,/JZNB.AOI.Recipe;component/Resources/Icons/Copy.png</ImageSource>
-        <ImageSource x:Key="IconQuery">pack://application:,,,/JZNB.AOI.Recipe;component/Resources/Icons/Query.png</ImageSource>
-    </UserControl.Resources>
+
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
@@ -28,17 +21,17 @@
                     <StackPanel>
                         <Grid>
                             <StackPanel Orientation="Horizontal">
-                                <Button Width="auto"  Height="32" Padding="0" Margin="5" Command="{Binding AddRecipeCommand}">
-                                    <Image Source="{StaticResource IconAdd}" Width="32" Height="32"  VerticalAlignment="Center"/>
+                                <Button Width="35" Height="35" Padding="2" Margin="5" Command="{Binding AddRecipeCommand}">
+                                    <sv:SvgIcon Fill="Black" UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/add.svg" />
                                 </Button>
-                                <Button Width="auto"  Height="32" Padding="0" Margin="5" Command="{Binding DeleteRecipeCommand}">
-                                    <Image  Source="{StaticResource IconDelete}" Width="32" Height="32"  VerticalAlignment="Center"/>
+                                <Button Width="35"  Height="35" Padding="2" Margin="5" Command="{Binding DeleteRecipeCommand}" IsEnabled="{Binding DeleteEnable}">
+                                    <sv:SvgIcon Fill="Black" UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/delete.svg" />
                                 </Button>
-                                <Button Width="auto"  Height="32" Padding="0" Margin="5" Command="{Binding EditRecipeCommand}">
-                                    <Image  Source="{StaticResource IconEdit}" Width="32" Height="32"  VerticalAlignment="Center"/>
+                                <Button Width="35"  Height="35" Padding="2" Margin="5" Command="{Binding EditRecipeCommand}">
+                                    <sv:SvgIcon IsHitTestVisible="False"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/edit.svg" />
                                 </Button>
-                                <Button Width="auto"  Height="32" Padding="0" Margin="5" Command="{Binding CopyRecipeCommand}">
-                                    <Image  Source="{StaticResource IconCopy}" Width="32" Height="32"  VerticalAlignment="Center"/>
+                                <Button Width="35"  Height="35" Padding="2" Margin="5" Command="{Binding CopyRecipeCommand}">
+                                    <sv:SvgIcon IsHitTestVisible="False"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/copy.svg" />
                                 </Button>
                             </StackPanel>
                         </Grid>
@@ -49,8 +42,8 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal" Grid.ColumnSpan="2">
                                 <TextBox Width="180" Text="{Binding QueryKey}" Height="32"></TextBox>
-                                <Button Width="auto"  Height="32" Padding="0" Margin="5" Command="{Binding QueryRecipeCommand}">
-                                    <Image  Source="{StaticResource IconQuery}" Width="32" Height="32"  VerticalAlignment="Center"/>
+                                <Button Width="auto"  Height="35" Padding="2" Margin="5" Command="{Binding QueryRecipeCommand}">
+                                    <sv:SvgIcon IsHitTestVisible="False"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/query.svg" />
                                 </Button>
                             </StackPanel>
                         </Grid>
@@ -66,18 +59,20 @@
                                 <i:InvokeCommandAction Command="{Binding RecipeEditSelectionChangedCommand}" CommandParameter="{Binding SelectedItem, ElementName=RecipeEditTreeItems}"/>
                             </i:EventTrigger>
                         </i:Interaction.Triggers>
-                        <TreeView.ItemTemplate>
+                        <TreeView.ItemTemplate> 
                             <HierarchicalDataTemplate ItemsSource="{Binding Children}">
-                                <StackPanel Orientation="Horizontal" Background="Transparent" Margin="2">
-                                    <Image x:Name="IconImage" Source="{StaticResource IconCross}" Width="32" Height="32" Margin="0,0,5,0" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{Binding DisplayName}" ToolTip="{Binding ToolTip}" VerticalAlignment="Center"/>
+                                <StackPanel Orientation="Horizontal" Background="Transparent" Margin="5,5">
+                                    <sv:SvgIcon Width="18" Margin="0,5,5,5" Name="RecipeEditIcon" IsHitTestVisible="False"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/cross.svg" />
+                                    <TextBlock Text="{Binding DisplayName}" Foreground="Black" FontSize="20" Height="30" ToolTip="{Binding ToolTip}" VerticalAlignment="Center"/>
                                 </StackPanel>
                                 <HierarchicalDataTemplate.Triggers>
-                                    <DataTrigger Binding="{Binding IsCompleted}" Value="True">
-                                        <Setter TargetName="IconImage" Property="Source" Value="{StaticResource IconCheck}"/>
+                                    <DataTrigger Binding="{Binding RecipeModule.IsCompleted}" Value="True">
+                                        <Setter TargetName="RecipeEditIcon" Property="Fill" Value="Green" />
+                                        <Setter TargetName="RecipeEditIcon" Property="UriSource" Value="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/check.svg"/>
                                     </DataTrigger>
-                                    <DataTrigger Binding="{Binding IsCompleted}" Value="False">
-                                        <Setter TargetName="IconImage" Property="Source" Value="{StaticResource IconCross}"/>
+                                    <DataTrigger Binding="{Binding RecipeModule.IsCompleted}" Value="False">
+                                        <Setter TargetName="RecipeEditIcon" Property="Fill" Value="Red" />
+                                        <Setter TargetName="RecipeEditIcon" Property="UriSource" Value="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/cross.svg"/>
                                     </DataTrigger>
                                 </HierarchicalDataTemplate.Triggers>
                             </HierarchicalDataTemplate>

@@ -1,7 +1,9 @@
 ﻿using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
@@ -23,29 +25,71 @@ namespace JZNB.AOI.Common
         public DialogBase()
         {
             InitializeComponent();
+    
             DataContext = this;
+            Loaded += DialogBase_Loaded;
+
         }
 
-        public static readonly DependencyProperty TitleProperty =
-            DependencyProperty.Register("Title", typeof(string), typeof(DialogBase),
-                new PropertyMetadata("对话框"));
+        private void DialogBase_Loaded(object sender, RoutedEventArgs e)
+        {
+            // 设置窗口位置为屏幕中央
+            WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        }
 
         public static readonly DependencyProperty DialogContentProperty =
             DependencyProperty.Register("DialogContent", typeof(object), typeof(DialogBase));
 
-        public string Title
-        {
-            get { return (string)GetValue(TitleProperty); }
-            set { SetValue(TitleProperty, value); }
-        }
+
+        public string Title { get; set; } = "AOI Dialog";
+
+
+
+        public ButtonResult ButtonResult { get; set; } = ButtonResult.None;
 
         public object DialogContent
         {
             get { return GetValue(DialogContentProperty); }
             set { SetValue(DialogContentProperty, value); }
         }
+        /// <summary>
+        /// Dialog结果改变事件处理
+        /// </summary>
+        private static void OnDialogResultChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is DialogBase window)
+            {
+                window.DialogResult = e.NewValue as bool?;
+            }
+        }
 
-        public ICommand ConfirmCommand => new RelayCommand(() => DialogResult = true);
-        public ICommand CancelCommand => new RelayCommand(() => DialogResult = false);
+        #region INotifyPropertyChanged实现
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        public Action<ButtonResult> DialogResultChangedAction { get; set; }
+        #endregion
+        public ICommand ConfirmCommand => new RelayCommand(() => 
+        {
+            ButtonResult = ButtonResult.OK;
+            try
+            {
+                Close();
+            }
+            catch { }
+        });
+        public ICommand CancelCommand => new RelayCommand(() =>
+        {
+            ButtonResult = ButtonResult.Cancel;
+            try
+            {
+                Close();
+            }
+            catch { }
+        });
     }
 }

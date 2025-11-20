@@ -1,0 +1,44 @@
+﻿<UserControl x:Class="JZNB.AOI.Recipe.Views.AddRecipeDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:JZNB.AOI.Recipe.Views"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <Border Background="LightGray">
+        <StackPanel Margin="10">
+            <ComboBox Width="auto">
+                <ComboBoxItem Content="{DynamicResource CreateRecipeFile}" IsSelected="{Binding IsCreateRecipeFile}" IsEnabled="{Binding CreateRecipeFileEnable}" />
+                <ComboBoxItem Content="{DynamicResource CreateRecipeDirectory}" IsSelected="{Binding IsCreateRecipeDirectory}" IsEnabled="{Binding CreateRecipeDirectoryEnable}"/>
+            </ComboBox>
+            <Grid>
+                <Border Visibility="{Binding CreateRecipeFileVisible}" Margin="5" IsEnabled="{Binding IsCreateRecipeFile}" >
+                    <StackPanel Orientation="Horizontal" Margin="0,5">
+                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource RecipeName}"/>
+                        <TextBlock VerticalAlignment="Center" Text=":" Margin="5,0"/>
+                        <TextBox  VerticalAlignment="Center" MinWidth="200" Text="{Binding RecipeName}"/>
+                        <TextBlock VerticalAlignment="Center" Text=".rcp" Margin="5,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Margin="5" Visibility="{Binding CreateRecipeDirectoryVisible}" IsEnabled="{Binding IsCreateRecipeDirectory}" >
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,5">
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource DirectoryName}"/>
+                            <TextBlock VerticalAlignment="Center" Text=":" Margin="5,0"/>
+                            <TextBox  VerticalAlignment="Center" MinWidth="200" Text="{Binding DirectoryName}"/>
+                        </StackPanel>
+                        <ComboBox Margin="0,5" >
+                            <ComboBoxItem Content="{DynamicResource CurrentDirectory}" IsSelected="{Binding IsCurrentDirectory}"/>
+                            <ComboBoxItem Content="{DynamicResource Subdirectory}" IsSelected="{Binding IsSubdirectory}" IsEnabled="{Binding SubdirectoryEnable }"/>
+                        </ComboBox>
+                    </StackPanel>
+                </Border>
+            
+            </Grid>
+            <StackPanel Margin="0,5" Orientation="Horizontal">
+                <TextBlock VerticalAlignment="Center" Text="{Binding TipsText}" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -10,7 +10,7 @@ using JZNB.AOI.Common;
 namespace JZNB.AOI.Recipe.Model
 {
     [Serializable]
-    public partial class WaferInfoModel : RecipeBase
+    public partial class WaferInfoModel : RecipeModuleBase
     {
         [ObservableProperty]
         private WaferSize _waferSize= WaferSize._8Inch;
@@ -29,6 +29,5 @@ namespace JZNB.AOI.Recipe.Model
 
         [ObservableProperty]
         private double _waferColCount = 0;
-
     }
 }

@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Input;
+using JZNB.AOI.Logging;
 
 namespace JZNB.AOI.Common
 {
@@ -27,10 +28,17 @@ namespace JZNB.AOI.Common
             set {SetProperty(ref _IsBusy, value);CommandManager.InvalidateRequerySuggested(); }
         }
 
-        /// <summary>
-        /// CloseCommand ¹Ø±Õ´°Ìå
-        /// </summary>
-        /// <param name="win"></param>
+        public LogService LogService = LogService.Instance;
+        //[ObservableProperty]
+        //[NotifyCanExecuteChangedFor(nameof(TestCommand))]
+        //private bool _IsBusy;
+
+        //[RelayCommand(CanExecute = nameof(IsBusy))]
+        //private void Test()
+        //{
+        //    Debug.WriteLine("Click");
+        //}
+
         [RelayCommand]
         public void Close(Window win)
         {

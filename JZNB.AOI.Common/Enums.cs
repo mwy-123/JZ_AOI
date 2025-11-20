@@ -516,4 +516,16 @@ namespace JZNB.AOI.Common
         AlarmSource,
         AlarmType
     }
+
+    /// <summary>
+    /// 弹窗按钮结果枚举
+    /// </summary>
+    public enum ButtonResult
+    {
+        None,
+        OK,
+        Cancel,
+        Yes,
+        No
+    }
 }

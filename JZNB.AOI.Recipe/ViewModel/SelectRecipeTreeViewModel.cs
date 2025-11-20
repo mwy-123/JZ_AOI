@@ -19,9 +19,8 @@ namespace JZNB.AOI.Recipe.ViewModel
     public partial class SelectRecipeTreeViewModel : ViewModelBase
     {
         private const string RecipeDirectoryRootFolderName = "Recipes";
-        private string _temporaryRecipeDirectoryRootPath = "D:\\AB1Config\\Recipes";
-
-        private string _recipeDirectoryRootPath = Path.Combine(AppContext.BaseDirectory, RecipeDirectoryRootFolderName);
+        private string _recipeDirectoryRootPath;
+        //private string _recipeDirectoryRootPath = Path.Combine(AppContext.BaseDirectory, RecipeDirectoryRootFolderName);
         [ObservableProperty]
         private ObservableCollection<RecipeDiretoryTreeItem> _recipeDirectoryTreeItems = new ObservableCollection<RecipeDiretoryTreeItem>();
 
@@ -30,14 +29,15 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         public SelectRecipeTreeViewModel()
         {
+            _recipeDirectoryRootPath = "D:\\AB1Config\\Recipes";
             Init();
         }
 
         private void Init()
         {
-            if(!Directory.Exists(_temporaryRecipeDirectoryRootPath))
+            if(!Directory.Exists(_recipeDirectoryRootPath))
             {
-                Directory.CreateDirectory(_temporaryRecipeDirectoryRootPath);
+                Directory.CreateDirectory(_recipeDirectoryRootPath);
             }
             else
             {
@@ -46,13 +46,18 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
         }
 
+        
+        public void RefreshTreeView()
+        {
+            Init();
+        }
         private void LoadRecipeDirectory()
         {
             RecipeDirectoryTreeItems.Clear();
-            var rootDirectoryInfo = new DirectoryInfo(_temporaryRecipeDirectoryRootPath);
+            var rootDirectoryInfo = new DirectoryInfo(_recipeDirectoryRootPath);
             foreach (var dir in rootDirectoryInfo.GetDirectories())
             {
-                var rootTreeItem = new RecipeDiretoryTreeItem(0, dir.Name, dir.FullName, false);
+                var rootTreeItem = new RecipeDiretoryTreeItem(0, dir.Name, dir.Parent.FullName, false,true);
                 LoadFiles(dir, rootTreeItem);
                 RecipeDirectoryTreeItems.Add(rootTreeItem);
                 LoadChildDirectories(dir, rootTreeItem);
@@ -65,7 +70,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             var subDirectories = parentDirectoryInfo.GetDirectories();
             foreach (var dir in subDirectories)
             {
-                var childTreeItem = new RecipeDiretoryTreeItem(index,dir.Name, dir.FullName, false);
+                var childTreeItem = new RecipeDiretoryTreeItem(index,dir.Name, dir.Parent.FullName, false);
                 LoadFiles(dir, childTreeItem);
                 childTreeItem.SetParent(parentTreeItem);
                 parentTreeItem.Children.Add(childTreeItem);
@@ -82,8 +87,18 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 if(file.Extension == ".rcp")
                 {
-                    var childTreeItem = new RecipeDiretoryTreeItem(index, file.Name + file.Extension, file.FullName, true);
+                    var childTreeItem = new RecipeDiretoryTreeItem(index, file.Name, file.DirectoryName, true);
                     childTreeItem.SetParent(parentTreeItem);
+                    try
+                    {
+                        RecipeModel recipe = RecipeModel.EditLoad(Path.Combine(childTreeItem.Path, childTreeItem.Name));
+                        childTreeItem.RecipeModel = recipe;
+                    }
+                    catch (Exception ex)
+                    {
+                        LogService.Error($"加载配方文件 {Path.Combine(childTreeItem.Path, childTreeItem.Name)} 失败，异常信息：{ex.Message}", "RecipeModule");
+                        continue;
+                    }
                     parentTreeItem.Children.Add(childTreeItem);
                     index++;
                 }

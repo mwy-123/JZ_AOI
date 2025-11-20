@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace JZ.AOI.Common
 {
-    public partial class TreeItemBase: ObservableObject
+    public  partial  class TreeItemBase: ObservableObject
     {
         [ObservableProperty]
         private string _name ="";
@@ -23,6 +23,9 @@ namespace JZ.AOI.Common
         private TreeItemBase _parent = null;
 
         [ObservableProperty]
+        private bool _isRoot = false;
+
+        [ObservableProperty]
         private ObservableCollection<TreeItemBase> _children = new ObservableCollection<TreeItemBase>();
 
         [ObservableProperty]
@@ -30,12 +33,6 @@ namespace JZ.AOI.Common
 
         [ObservableProperty]
         private bool _isSelected = false;
-
-        [ObservableProperty]
-        private object _parameter = null;
-
-        [ObservableProperty]
-        private object _itemObject = null;
 
         [ObservableProperty]
         private bool _isEnabled = true;

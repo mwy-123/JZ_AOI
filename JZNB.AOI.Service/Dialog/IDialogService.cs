@@ -1,10 +1,12 @@
-﻿using System;
+﻿using JZNB.AOI.Common;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
-using JZNB.AOI.Common;
+using System.Windows.Controls;
+using static JZNB.AOI.Service.Dialog.DialogService;
 
 namespace JZNB.AOI.Service.Dialog
 {
@@ -34,12 +36,15 @@ namespace JZNB.AOI.Service.Dialog
         /// <typeparam name="T">Dialog类型</typeparam>
         /// <param name="dialog">Dialog实例</param>
         /// <returns>Dialog结果</returns>
-        bool? ShowCustomDialog<T>(T dialog) where T : DialogBase;
+        bool? ShowCustomDialog<T>() where T : UserControl;
+        bool? ShowCustomDialog<T, T2>(object parameter);
+        bool? ShowCustomDialog<T, T2>(object parameter, DialogClosedDelegate callback = null);
+
 
         /// <summary>
         /// 异步显示自定义Dialog
         /// </summary>
-        Task<bool?> ShowCustomDialogAsync<T>(T dialog) where T : DialogBase;
+        Task<bool?> ShowCustomDialogAsync<T>() where T : UserControl;
 
         /// <summary>
         /// 获取当前活动窗口作为所有者

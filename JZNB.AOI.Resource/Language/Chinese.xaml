@@ -79,6 +79,9 @@
     <sys:String x:Key="AlarmMessage">报警内容</sys:String>
     <sys:String x:Key="AlarmClearSelection">清除选中</sys:String>
     <sys:String x:Key="AlarmClearAll">清除所有</sys:String>
+    <sys:String x:Key="SelectSlotStr">请选择槽号</sys:String>
+    <sys:String x:Key="StartStr">开始</sys:String>
+    <sys:String x:Key="EndStr">结束</sys:String>
 
     <!--                                              报警模块部分                                                 -->
 
@@ -87,9 +90,17 @@
     <sys:String x:Key="LoadStr">上料</sys:String>
     <sys:String x:Key="UnloadStr">下料</sys:String>
     <sys:String x:Key="SelectRecipeStr">请选择配方</sys:String>
-    <sys:String x:Key="SelectSlotStr">请选择槽号</sys:String>
-    <sys:String x:Key="StartStr">开始</sys:String>
-    <sys:String x:Key="EndStr">结束</sys:String>
+    <sys:String x:Key="CreateRecipeDirectory">创建配方文件夹</sys:String>
+    <sys:String x:Key="CreateRecipeFile">创建配方</sys:String>
+    <sys:String x:Key="RecipeName">配方名称</sys:String>
+    <sys:String x:Key="DirectoryName">文件夹名</sys:String>
+    <sys:String x:Key="OK">确定</sys:String>
+    <sys:String x:Key="Cancel">取消</sys:String>
+    <sys:String x:Key="CurrentDirectory">同一级目录</sys:String>
+    <sys:String x:Key="Subdirectory">子目录</sys:String>
+
+  
+
 
 
 </ResourceDictionary>

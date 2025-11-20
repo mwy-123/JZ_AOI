@@ -14,8 +14,8 @@
 
         <!-- Button Area -->
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Margin="5" Content="确定" Command="{Binding ConfirmCommand}" IsDefault="True"/>
-            <Button Margin="5" Content="取消" Command="{Binding CancelCommand}" IsCancel="True"/>
+            <Button Margin="5" Content="{DynamicResource OK}" Command="{Binding ConfirmCommand}" IsDefault="True"/>
+            <Button Margin="5" Content="{DynamicResource Cancel}" Command="{Binding CancelCommand}" IsCancel="True"/>
         </StackPanel>
     </DockPanel>
 </Window>

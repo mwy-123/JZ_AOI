@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:sv="http://sharpvectors.codeplex.com/svgc/"
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.Views"
              mc:Ignorable="d" 
              d:DesignHeight="600" d:DesignWidth="350">
@@ -22,15 +23,15 @@
             <TreeView.ItemTemplate>
                 <HierarchicalDataTemplate ItemsSource="{Binding Children}">
                     <StackPanel Orientation="Horizontal" Background="Transparent" Margin="2">
-                        <Image x:Name="IconImage" Source="{StaticResource IconCross}" Width="32" Height="32" Margin="0,0,5,0" VerticalAlignment="Center"/>
-                        <TextBlock Text="{Binding DisplayName}" ToolTip="{Binding ToolTip}" VerticalAlignment="Center"/>
+                        <sv:SvgIcon Margin="5" Name="NodeIcon" Fill="DarkBlue" Width="25" Height="25" IsHitTestVisible="False"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/dir.svg" />
+                        <TextBlock Text="{Binding DisplayName}" FontSize="25" ToolTip="{Binding ToolTip}" VerticalAlignment="Center"/>
                     </StackPanel>
                     <HierarchicalDataTemplate.Triggers>
                         <DataTrigger Binding="{Binding IsRecipeFile}" Value="True">
-                            <Setter TargetName="IconImage" Property="Source" Value="{StaticResource IconCheck}"/>
+                            <Setter TargetName="NodeIcon" Property="UriSource" Value="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/file.svg"/>
                         </DataTrigger>
                         <DataTrigger Binding="{Binding IsRecipeFile}" Value="False">
-                            <Setter TargetName="IconImage" Property="Source" Value="{StaticResource IconCross}"/>
+                            <Setter TargetName="NodeIcon" Property="UriSource" Value="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/dir.svg"/>
                         </DataTrigger>
                     </HierarchicalDataTemplate.Triggers>
                 </HierarchicalDataTemplate>

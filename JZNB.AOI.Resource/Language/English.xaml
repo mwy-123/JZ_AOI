@@ -89,4 +89,12 @@
     <sys:String x:Key="StartStr">Start</sys:String>
     <sys:String x:Key="EndStr">End</sys:String>
 
+    <sys:String x:Key="CreateRecipeFile">Create recipe</sys:String>
+    <sys:String x:Key="RecipeName">Recipe name</sys:String>
+    <sys:String x:Key="DirectoryName">Directory name</sys:String>
+    <sys:String x:Key="OK">OK</sys:String>
+    <sys:String x:Key="Cancel">Cancel</sys:String>
+    <sys:String x:Key="CurrentDirectory">Current directory</sys:String>
+    <sys:String x:Key="Subdirectory">Subdirectory</sys:String>
+
 </ResourceDictionary>

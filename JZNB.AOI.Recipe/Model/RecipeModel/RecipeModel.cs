@@ -1,8 +1,10 @@
-﻿using System;
+﻿using JZ.AOI.Common;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Serialization;
 
 namespace JZNB.AOI.Recipe.Model
 {
@@ -10,12 +12,21 @@ namespace JZNB.AOI.Recipe.Model
     {
 
         private string _recipeName = string.Empty;
+        public string RecipeName
+        {
+            get { return _recipeName; }
+            set { _recipeName = value; }
+        }
         private string _recipeDescription = string.Empty;
         private DateTime _createDate = DateTime.Now;
         private DateTime _updateDate = DateTime.Now;
-
         private WaferInfoModel _waferInfo = new WaferInfoModel();
-        
+        public WaferInfoModel WaferInfo
+        {
+            get { return _waferInfo; }
+            set { _waferInfo = value; }
+        }
+
         public static RecipeModel RunningLoad(string filePath)
         {
             return LoadReicipe(filePath);
@@ -27,8 +38,15 @@ namespace JZNB.AOI.Recipe.Model
         }
         private static RecipeModel LoadReicipe(string filePath)
         {
-            RecipeModel recipe = new RecipeModel();
-            return recipe;
+            try
+            {
+                return XmlSerializationHelper.DeserializeFromXml<RecipeModel>(filePath);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"反序列化XML文件到对象时发生错误: {ex.Message}", ex);
+            }
+
         }
 
         public static bool SaveRecipe(RecipeModel recipe, string filePath)

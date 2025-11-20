@@ -19,26 +19,33 @@ namespace JZNB.AOI.Recipe.Model
         [ObservableProperty]
         private RecipeModel _recipeModel = null;
 
-        public RecipeDiretoryTreeItem(uint index,string name,string path, bool isRecipeFile=false)
+        public RecipeDiretoryTreeItem(uint index,string name,string path, RecipeDiretoryTreeItem parent, bool isRecipeFile=false)
         {
             Index = index;
             Name = name;
             DisplayName = name;
-            _path = path;
+            Path = path;
             IsRecipeFile = isRecipeFile;
+            Parent = parent;
             RecipeModel = GetRecipe();
         }
-
+        public RecipeDiretoryTreeItem(uint index, string name, string path, bool isRecipeFile = false, bool isRoot = false)
+        {
+            Index = index;
+            Name = name;
+            DisplayName = name;
+            Path = path;
+            IsRecipeFile = isRecipeFile;
+            IsRoot = isRoot;
+        }
         private RecipeModel GetRecipe()
         {
-            if (IsRecipeFile && !string.IsNullOrEmpty(_path))
+            if (IsRecipeFile && !string.IsNullOrEmpty(Path))
             {
                 //这里添加加载配方文件的逻辑
-                return RecipeModel.EditLoad(_path);
+                return RecipeModel.EditLoad(Path);
             }
             return null;
         }
-        
-
     }
 }
