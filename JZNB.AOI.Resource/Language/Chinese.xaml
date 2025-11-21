@@ -1,6 +1,9 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/JZNB.AOI.Resource;component/Language/RecipeModuleChinese.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
     <sys:String x:Key="CompanyStr">九纵智能</sys:String>
     <sys:String x:Key="ProductStr">Hawkeye-WAM12005IR</sys:String>
     <sys:String x:Key="DateTimeStr">时间</sys:String>
@@ -84,22 +87,15 @@
     <sys:String x:Key="EndStr">结束</sys:String>
 
     <!--                                              报警模块部分                                                 -->
-
-
     <sys:String x:Key="LotStr">批号</sys:String>
     <sys:String x:Key="LoadStr">上料</sys:String>
     <sys:String x:Key="UnloadStr">下料</sys:String>
     <sys:String x:Key="SelectRecipeStr">请选择配方</sys:String>
-    <sys:String x:Key="CreateRecipeDirectory">创建配方文件夹</sys:String>
-    <sys:String x:Key="CreateRecipeFile">创建配方</sys:String>
-    <sys:String x:Key="RecipeName">配方名称</sys:String>
-    <sys:String x:Key="DirectoryName">文件夹名</sys:String>
     <sys:String x:Key="OK">确定</sys:String>
     <sys:String x:Key="Cancel">取消</sys:String>
-    <sys:String x:Key="CurrentDirectory">同一级目录</sys:String>
-    <sys:String x:Key="Subdirectory">子目录</sys:String>
+ 
 
-  
+
 
 
 

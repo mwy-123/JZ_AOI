@@ -91,7 +91,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                     childTreeItem.SetParent(parentTreeItem);
                     try
                     {
-                        RecipeModel recipe = RecipeModel.EditLoad(Path.Combine(childTreeItem.Path, childTreeItem.Name));
+                        Model.Recipe recipe = Model.Recipe.EditLoad(Path.Combine(childTreeItem.Path, childTreeItem.Name));
                         childTreeItem.RecipeModel = recipe;
                     }
                     catch (Exception ex)
@@ -132,7 +132,6 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
             _recipeDirectoryTreeItems?.Add(chlidItem);
         }
-
     }
 
     // recipe treeView 选择更改消息
@@ -140,6 +139,4 @@ namespace JZNB.AOI.Recipe.ViewModel
     {
         public RecipeSelectionChangedMessage(RecipeDiretoryTreeItem recipeNode) : base(recipeNode) { }
     }
-
-
 }

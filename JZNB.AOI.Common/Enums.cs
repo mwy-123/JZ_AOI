@@ -39,13 +39,13 @@ namespace JZNB.AOI.Common
     public enum WaferSize
     {
         [Display(Name = "4 inch")]
-        _4Inch,
+        Inch4,
         [Display(Name = "6 inch")]
-        _6Inch,
+        Inch6,
         [Display(Name = "8 inch")]
-        _8Inch,
+        Inch8,
         [Display(Name = "12 inch")]
-        _12Inch
+        Inch12
     }
 
     /// <summary>

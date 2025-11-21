@@ -43,26 +43,26 @@ namespace JZ.AOI.Common
 
     }
 
-    public class Size:ObservableObject
+    public class RectSize:ObservableObject
     {
         private double _Width;
         public double Width
         {
             get { return _Width; }
-            set { SetProperty(ref _Width, value); }
+            set { SetProperty(ref _Width, value); OnPropertyChanged(); }
         }
         private double _Height;
         public double Height
         {
             get { return _Height; }
-            set { SetProperty(ref _Height, value); }
+            set { SetProperty(ref _Height, value); OnPropertyChanged(); }
         }
-        public Size()
+        public RectSize()
         {
             Width = 0;
             Height = 0;
         }
-        public Size(double width, double height)
+        public RectSize(double width, double height)
         {
             Width = width;
             Height = height;

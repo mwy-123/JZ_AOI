@@ -1,4 +1,5 @@
-﻿using JZ.AOI.Common;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using JZ.AOI.Common;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,39 +9,48 @@ using System.Xml.Serialization;
 
 namespace JZNB.AOI.Recipe.Model
 {
-    public class RecipeModel
+    public class Recipe: ObservableObject
     {
 
         private string _recipeName = string.Empty;
         public string RecipeName
         {
             get { return _recipeName; }
-            set { _recipeName = value; }
+            set 
+            {
+                SetProperty(ref _recipeName, value);
+                OnPropertyChanged(nameof(RecipeName));
+            }
         }
+       
+
         private string _recipeDescription = string.Empty;
+
+
+        public string RecipeFullPath { get; set; } = string.Empty;
         private DateTime _createDate = DateTime.Now;
         private DateTime _updateDate = DateTime.Now;
-        private WaferInfoModel _waferInfo = new WaferInfoModel();
-        public WaferInfoModel WaferInfo
+        private WaferInfo _waferInfo = new WaferInfo();
+        public WaferInfo WaferInfo
         {
             get { return _waferInfo; }
             set { _waferInfo = value; }
         }
 
-        public static RecipeModel RunningLoad(string filePath)
+        public static Recipe RunningLoad(string filePath)
         {
             return LoadReicipe(filePath);
         }
 
-        public static RecipeModel EditLoad(string filePath)
+        public static Recipe EditLoad(string filePath)
         {
             return LoadReicipe(filePath);
         }
-        private static RecipeModel LoadReicipe(string filePath)
+        private static Recipe LoadReicipe(string filePath)
         {
             try
             {
-                return XmlSerializationHelper.DeserializeFromXml<RecipeModel>(filePath);
+                return XmlSerializationHelper.DeserializeFromXml<Recipe>(filePath);
             }
             catch (Exception ex)
             {
@@ -49,7 +59,7 @@ namespace JZNB.AOI.Recipe.Model
 
         }
 
-        public static bool SaveRecipe(RecipeModel recipe, string filePath)
+        public static bool SaveRecipe(Recipe recipe, string filePath)
         {
 
             return true;

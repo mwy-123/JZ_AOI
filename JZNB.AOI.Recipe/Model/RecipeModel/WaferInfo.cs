@@ -10,16 +10,19 @@ using JZNB.AOI.Common;
 namespace JZNB.AOI.Recipe.Model
 {
     [Serializable]
-    public partial class WaferInfoModel : RecipeModuleBase
+    public partial class WaferInfo : RecipeModuleBase
     {
         [ObservableProperty]
-        private WaferSize _waferSize= WaferSize._8Inch;
+        private WaferSize _waferSize= WaferSize.Inch8;
 
         [ObservableProperty]
         private FiducialType _fiducialType = FiducialType.Notch;
 
         [ObservableProperty]
-        private Size _dieSize = new Size();
+        private uint _cycleCount = 1;
+
+        [ObservableProperty]
+        private RectSize _dieSize = new RectSize();
 
         [ObservableProperty]
         private double _dieStep = 0;
@@ -29,5 +32,11 @@ namespace JZNB.AOI.Recipe.Model
 
         [ObservableProperty]
         private double _waferColCount = 0;
+
+        public WaferInfo ()
+        {
+            Name = "WaferInfo";
+            DisplayName = "Wafer Info";
+        }
     }
 }

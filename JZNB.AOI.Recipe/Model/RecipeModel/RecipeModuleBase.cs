@@ -22,8 +22,21 @@ namespace JZNB.AOI.Recipe.Model
             get { return _name; }
             set
             {
-                OnPropertyChanged();
                 SetProperty(ref _name, value);
+                OnPropertyChanged();
+            }
+        }
+
+        private string _displayName = "";
+
+        [XmlIgnore]
+        public string DisplayName
+        {
+            get { return _displayName; }
+            set
+            {
+                SetProperty(ref _displayName, value);
+                OnPropertyChanged();
             }
         }
 
@@ -35,8 +48,8 @@ namespace JZNB.AOI.Recipe.Model
             get { return _description; }
             set
             {
-                OnPropertyChanged();
                 SetProperty(ref _description, value);
+                OnPropertyChanged();
             }
         }
 
@@ -48,8 +61,8 @@ namespace JZNB.AOI.Recipe.Model
             get { return _editViewType; }
             set
             {
-                OnPropertyChanged();
                 SetProperty(ref _editViewType, value);
+                OnPropertyChanged();
             }
         }
 
@@ -61,8 +74,8 @@ namespace JZNB.AOI.Recipe.Model
             get { return _editViewModelType; }
             set
             {
-                OnPropertyChanged();
                 SetProperty(ref _editViewModelType, value);
+                OnPropertyChanged();
             }
         }
             
@@ -73,8 +86,8 @@ namespace JZNB.AOI.Recipe.Model
             get { return _isCompleted; }
             set
             {
-                OnPropertyChanged();
                 SetProperty(ref _isCompleted, value);
+                OnPropertyChanged();
             }
         }
 

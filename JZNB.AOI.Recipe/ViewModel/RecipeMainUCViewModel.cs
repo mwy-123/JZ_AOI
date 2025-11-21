@@ -82,22 +82,48 @@ namespace JZNB.AOI.Recipe.ViewModel
 
  
         }
-        private void LoadRecipeEditTree(RecipeModel recipeModel)
+        private void LoadRecipeEditTree(Model.Recipe recipe)
         {
-            PropertyInfo[] propertyInfos = recipeModel.GetType().GetProperties();
+            PropertyInfo[] propertyInfos = recipe.GetType().GetProperties();
             for(int i=0;i< propertyInfos.Length;i++)
             {
                 var prop = propertyInfos[i];
                 var baseType = prop.PropertyType.BaseType;
                 if(baseType == typeof(RecipeModuleBase))
                 {
-                    var recipeModule= prop.GetValue(recipeModel);
+
+                    var recipeModule= prop.GetValue(recipe) as RecipeModuleBase;
+                    if(recipeModule != null)
+                    {
+                        RecipeModuleTreeItem treeItem = new RecipeModuleTreeItem((uint)i, recipeModule.Name, recipeModule.DisplayName, recipeModule);
+                        RecipeEditTreeItems.Add(treeItem); 
+                        treeItem.IsRoot = true;
+                        //加载子节点
+                        LoadRecipeModuleItems(treeItem, recipeModule);
+                    }
                 }
             }
-
         }
-
-
+        //一般recipe的编辑就分两级节点
+        private void LoadRecipeModuleItems(RecipeModuleTreeItem parentItem, RecipeModuleBase recipeModule)
+        {
+            PropertyInfo[] propertyInfos = recipeModule.GetType().GetProperties();
+            for (int i = 0; i < propertyInfos.Length; i++)
+            {
+                var prop = propertyInfos[i];
+                var baseType = prop.PropertyType.BaseType;
+                if (baseType == typeof(RecipeModuleBase))
+                {
+                    var subRecipeModule = prop.GetValue(recipeModule);
+                    if (subRecipeModule != null)
+                    {
+                        RecipeModuleTreeItem treeItem = new RecipeModuleTreeItem((uint)i, prop.Name, subRecipeModule as RecipeModuleBase);
+                        parentItem.Children.Add(treeItem);
+                        treeItem.SetParent(parentItem);
+                    }
+                }
+            }
+        }
         /// <summary>
         /// recipe编辑界面选择变化
         /// </summary>
@@ -105,10 +131,31 @@ namespace JZNB.AOI.Recipe.ViewModel
         [RelayCommand()]
         private void RecipeEditSelectionChanged(RecipeModuleTreeItem selectedItem)
         {
-
-            
-
+            if(selectedItem == null)
+            {
+                return;
+            }
+            RecipeModuleBase recipeModule = selectedItem.RecipeModule;
+            Type viewType = recipeModule.EditViewModelType;
+            var viewModelType = recipeModule.EditViewType;
+            var editView = NavService.Services!.GetRequiredService(viewType) as UserControl;
+            var editViewModel = NavService.Services!.GetRequiredService(viewModelType) as IRecipeEditViewModel;
+            if(editView == null || editViewModel == null)
+            {
+                LogService.Error("Recipe edit view or viewmodel is null!", "RecipeMoudel");
+                return;
+            }
+            if(editView.DataContext!= editViewModel)
+            {
+                editView.DataContext = editViewModel;
+            }
+            editView.Unloaded += editViewModel.UnLoadedView;
+            CurrentRecipeEditView = editView;
+            editViewModel.LoadRecipeData(recipeModule);
         }
+
+
+
         string rootPath = "D:\\AB1Config\\Recipes\\";
 
         #region select recipe command
@@ -163,14 +210,14 @@ namespace JZNB.AOI.Recipe.ViewModel
                     string s = Path.Combine(_selectedRecipeTreeNode.Path, _selectedRecipeTreeNode.Name);
                     var treeItem = new RecipeDiretoryTreeItem((uint)_selectedRecipeTreeNode.Children.Count, createName+".rcp", Path.Combine( _selectedRecipeTreeNode.Path, _selectedRecipeTreeNode.Name), true);
                     treeItem.SetParent(_selectedRecipeTreeNode);
-                    treeItem.RecipeModel = new RecipeModel();
+                    treeItem.RecipeModel = new Model.Recipe();
                     treeItem.RecipeModel.RecipeName = createName;
                     _selectedRecipeTreeNode.Children.Add(treeItem);
                     //序列化
                     string filePath = Path.Combine(_selectedRecipeTreeNode.Path, _selectedRecipeTreeNode.Name, createName+".rcp");
-                    XmlSerializationHelper.SerializeToXml(treeItem.RecipeModel, filePath);
+                    XmlSerializationHelper.SerializeToXml((Model.Recipe)treeItem.RecipeModel, filePath);
 
-                    LogService.Info($"{createName}.rcp file has be created.", "RecipeMoudel");
+                    LogService.Info($"{createName}.rcp file has been created.", "RecipeMoudel");
                 }
                 else
                 {
@@ -212,7 +259,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                             RecipeDiretoryTreeItem recipeDiretoryTreeItem = new RecipeDiretoryTreeItem((uint)parentItem.Children.Count, createName, Path.Combine(parentItem.Path, parentItem.Name), false);
                             parentItem.Children.Add(recipeDiretoryTreeItem);
                             recipeDiretoryTreeItem.SetParent(parentItem);
-                            LogService.Info($"{createName} directory has be created!", "RecipeMoudel");
+                            LogService.Info($"{createName} directory has been created!", "RecipeMoudel");
                         }
                         else
                         {
@@ -265,7 +312,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 RecipeDiretoryTreeItem parentItem = _selectedRecipeTreeNode.Parent as RecipeDiretoryTreeItem;
                 if(parentItem == null && !isRoot)
                 {
-                    LogService.Error("The parent directory cannot be found when deleting the node", "RecipeMoudel");
+                    LogService.Error("The parent directory cannot be found when deleting the node!", "RecipeMoudel");
                     return;
                 }
                 if (isRoot)
@@ -275,6 +322,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                     string deletePath = Path.Combine(_deleteRootPath, "DeletedRecipes", $"{_selectedRecipeTreeNode.Name}_{DateTime.Now.ToString("yyyyMMddHHmmss")}");
                     dirInfo.MoveTo(deletePath);
                     treeVM.RecipeDirectoryTreeItems.Remove(_selectedRecipeTreeNode);
+                    LogService.Info($"Diretory {_selectedRecipeTreeNode.Name} has been remove","RecipeModule");
                 }
                 else
                 {
@@ -285,6 +333,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                         FileInfo fileInfo = new FileInfo(fullPath);
                         string deletePath = Path.Combine(_deleteRootPath, "DeletedRecipes", $"{_selectedRecipeTreeNode.Name}_{DateTime.Now.ToString("yyyyMMddHHmmss")}");
                         fileInfo.MoveTo(deletePath);
+                        LogService.Info($"Recipe {_selectedRecipeTreeNode.Name} has been remove", "RecipeModule");
                     }
                     else
                     {
@@ -293,6 +342,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                         DirectoryInfo dirInfo = new DirectoryInfo(fullPath);
                         string deletePath = Path.Combine(_deleteRootPath, "DeletedRecipes", $"{_selectedRecipeTreeNode.Name}_{DateTime.Now.ToString("yyyyMMddHHmmss")}");
                         dirInfo.MoveTo(deletePath);
+                        LogService.Info($"Diretory {_selectedRecipeTreeNode.Name} has been remove", "RecipeModule");
                     }
                     parentItem.Children.Remove(_selectedRecipeTreeNode);
                    
