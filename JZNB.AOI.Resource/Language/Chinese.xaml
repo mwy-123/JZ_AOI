@@ -57,6 +57,31 @@
     <sys:String x:Key="ADDUpperStr">添加</sys:String>
     <sys:String x:Key="IsStr">是</sys:String>
     <sys:String x:Key="CarrierIDFormatErrStr">CarrierID格式错误</sys:String>
+    <sys:String x:Key="EFEMPressureAbnormalStr">EFEM空压异常</sys:String>
+    <sys:String x:Key="EFEMVaccumAbnormalStr">EFEM真空异常</sys:String>
+    <sys:String x:Key="LP1FoupOnStr">LP1放上料盒</sys:String>
+    <sys:String x:Key="LP1FoupOffStr">LP1料盒移开</sys:String>
+    <sys:String x:Key="LP2FoupOnStr">LP2放上料盒</sys:String>
+    <sys:String x:Key="LP2FoupOffStr">LP2料盒移开</sys:String>
+    <sys:String x:Key="MappingFormatErrorStr">Mapping格式不正确</sys:String>
+    <sys:String x:Key="SuccessStr">成功</sys:String>
+    <sys:String x:Key="FailStr">失败</sys:String>
+    <sys:String x:Key="ReconnectEFEMStr">重新连接EFEM</sys:String>
+    <sys:String x:Key="SendStr">发送</sys:String>
+    <sys:String x:Key="AnimationStr">动画</sys:String>
+    <sys:String x:Key="UpdateOccupyInfoStr">更新Wafer位置信息</sys:String>
+    <sys:String x:Key="LockStr">锁住</sys:String>
+    <sys:String x:Key="DockStr">停靠</sys:String>
+    <sys:String x:Key="OpenStr">打开</sys:String>
+    <sys:String x:Key="GetMappingStr">获取Mapping</sys:String>
+    <sys:String x:Key="GetCarrierIDStr">获取料盒号</sys:String>
+    <sys:String x:Key="RulesAreEmptyStr">输入规则为空</sys:String>
+    <sys:String x:Key="WaferPresentOnStr">晶圆存在于</sys:String>
+    <sys:String x:Key="WaferNotPresentOnStr">晶圆不存在于</sys:String>
+    <sys:String x:Key="ClearQueueStr">清空队列</sys:String>
+    <sys:String x:Key="CannotFindStr">未找到</sys:String>
+    <sys:String x:Key="UndockStr">脱离</sys:String>
+    <sys:String x:Key="UnlockStr">松开</sys:String>
 
 
 

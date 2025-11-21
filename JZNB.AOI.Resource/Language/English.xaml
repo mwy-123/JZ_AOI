@@ -80,6 +80,8 @@
     <sys:String x:Key="WaferNotPresentOnStr">Wafer not present on</sys:String>
     <sys:String x:Key="ClearQueueStr">Clear queue</sys:String>
     <sys:String x:Key="CannotFindStr">Can not find</sys:String>
+    <sys:String x:Key="UndockStr">Undock</sys:String>
+    <sys:String x:Key="UnlockStr">Unlock</sys:String>
 
     <!--                                              日志模块部分                                                 -->
     <sys:String x:Key="ALLLog">ALLLog</sys:String>

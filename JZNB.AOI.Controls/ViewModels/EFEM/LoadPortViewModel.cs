@@ -17,6 +17,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Controls;
+using System.Windows.Input;
 using static System.Reflection.Metadata.BlobBuilder;
 
 namespace JZNB.AOI.Controls.ViewModels.EFEM
@@ -73,7 +74,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 Slots.Add(slot);
             }
 
-            WeakReferenceMessenger.Default.Register<WaferInfo, string>(this, GlobalData.TOKEN_UPDATE_SLOT, (sender, wafer) =>
+            WeakReferenceMessenger.Default.Register<WaferInfo, string>(this, Commons.TOKEN_UPDATE_SLOT, (sender, wafer) =>
             {
                 if (wafer.InLoadPort == LoadPort)
                 {
@@ -93,6 +94,11 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 }
 
             });
+
+           
+
+
+
         }
 
 
@@ -126,9 +132,19 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
 
         }
 
-        [RelayCommand]
-        private void Load(object obj)
+
+        protected override void NotifyCanExecute()
         {
+            LoadCommand.NotifyCanExecuteChanged();
+            UnloadCommand.NotifyCanExecuteChanged();
+        }
+
+      
+
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void Load()
+        {
+            Commons.IsBusy = true;
             Task.Run(() =>
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -176,8 +192,48 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 CarrierID = carrierID;
                 loadPortDevice.CarrierID = CarrierID;
                 str = Utils.TryFindResource("EndStr", "End");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod} {str}", ModuleName);
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
+            }).ContinueWith(t =>
+            {
+                Commons.IsBusy = false;
+            });
+
+        }
+
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void Unload()
+        {
+            Task.Run(() =>
+            {
+                Commons.IsBusy = true;
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                var loadPortDevice = LoadPort == eLoadPort.LP1 ? EFEMDevice.LP1 : EFEMDevice.LP2;
+                if (!efem.CloseLoadPort(LoadPort))
+                {
+                    var str1 = Utils.TryFindResource("CloseStr", "Close");
+                    var str2 = Utils.TryFindResource("FailStr", "Fail");
+                    LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
+                    return;
+                }
+                if (!efem.UnDock(LoadPort))
+                {
+                    var str1 = Utils.TryFindResource("UndockStr", "Dock");
+                    var str2 = Utils.TryFindResource("FailStr", "Fail");
+                    LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
+                    return;
+                }
+                if (!efem.UnLock(LoadPort))
+                {
+                    var str1 = Utils.TryFindResource("UnlockStr", "Unlock");
+                    var str2 = Utils.TryFindResource("FailStr", "Fail");
+                    LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
+                    return;
+                }
+            }).ContinueWith(t =>
+            {
+                Commons.IsBusy = false;
             });
 
         }

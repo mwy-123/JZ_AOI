@@ -1,4 +1,5 @@
-﻿using System;
+﻿using CommunityToolkit.Mvvm.Messaging;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.IO;
@@ -12,7 +13,41 @@ namespace JZNB.AOI.Common
     /// 通用类
     /// </summary>
     public class Commons
-    {
+    { 
+        private static bool _IsBusy;
+        public static bool IsBusy
+        {
+            get { return _IsBusy; }
+            set
+            {
+                _IsBusy = value;
+                //给所有的ViewModel发命令，触发命令状态改变
+                WeakReferenceMessenger.Default.Send<string, string>("", Commons.TOKEN_UPDATE_COMMAND);
+            }
+        }
+        /// <summary>
+        /// 更新EFEM Token
+        /// </summary>
+        public static string TOKEN_UPDATE_EFEM = "UPDATE_EFEM";
+
+        /// <summary>
+        /// 更新FOUP Token
+        /// </summary>
+        public static string TOKEN_UPDATE_FOUP = "UPDATE_FOUP";
+
+        /// <summary>
+        /// 更新SLOT Token
+        /// </summary>
+        public static string TOKEN_UPDATE_SLOT = "UPDATE_SLOT";
+
+        /// <summary>
+        /// 更新命令状态
+        /// </summary>
+        public static string TOKEN_UPDATE_COMMAND = "UPDATE_COMMAND";
+        /// <summary>
+        /// EAP连接状态
+        /// </summary>
+        public static bool EAPConnected { get; set; }
 
         //结果文件目录
         public static string ResultPath = Directory.GetCurrentDirectory() + @"\Result";

@@ -990,7 +990,7 @@ namespace JZNB.AOI.Service.EFEM
             LogService.Instance.Info($"{str}:{animation}",ModuleName);
             Utils.InvokeOnUIThread(new Action(() =>
             {
-                WeakReferenceMessenger.Default.Send(animation.ToString(), GlobalData.TOKEN_UPDATE_EFEM);
+                WeakReferenceMessenger.Default.Send(animation.ToString(), Commons.TOKEN_UPDATE_EFEM);
             }));
         }
 
@@ -1000,7 +1000,7 @@ namespace JZNB.AOI.Service.EFEM
             LogService.Instance.Info($"{str}:{info}",ModuleName);
            Utils.InvokeOnUIThread(new Action(() =>
             {
-                WeakReferenceMessenger.Default.Send(info, GlobalData.TOKEN_UPDATE_EFEM);
+                WeakReferenceMessenger.Default.Send(info, Commons.TOKEN_UPDATE_EFEM);
             }));
         }
 

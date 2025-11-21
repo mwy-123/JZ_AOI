@@ -100,29 +100,39 @@
         </Setter>
     </Style>
 
-    <Style TargetType="Button" x:Key="PrimaryMenuButton" BasedOn="{StaticResource ButtonPrimary}">
-        <Setter Property="Background" Value="White"/>
-        <Setter Property="Foreground" Value="Black"/>
-        <Setter Property="BorderBrush" Value="LightBlue"/>
-        <Setter Property="Height" Value="90"/>
-        <Setter Property="Width" Value="90"/>
-    </Style>
-
-    <Style TargetType="Button" x:Key="SubMenuButton" BasedOn="{StaticResource ButtonPrimary}">
-        <Setter Property="Background" Value="White"/>
-        <Setter Property="Foreground" Value="Black"/>
-        <Setter Property="BorderBrush" Value="LightBlue"/>
-        <Setter Property="Height" Value="60"/>
-        <Setter Property="Width" Value="80"/>
-    </Style>
-
     <Style TargetType="Button" x:Key="CommonButton" BasedOn="{StaticResource ButtonPrimary}">
         <Setter Property="Background" Value="White"/>
         <Setter Property="Foreground" Value="Black"/>
         <Setter Property="BorderBrush" Value="LightBlue"/>
         <Setter Property="Height" Value="30"/>
         <Setter Property="Width" Value="60"/>
+
+        <Style.Triggers>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+                <Setter Property="Background" Value="SteelBlue" />
+                <Setter Property="Foreground" Value="White" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="Blue" />
+                <Setter Property="Foreground" Value="White" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Background" Value="Gray" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
+
+    <Style TargetType="Button" x:Key="PrimaryMenuButton" BasedOn="{StaticResource CommonButton}">
+        <Setter Property="Height" Value="90"/>
+        <Setter Property="Width" Value="90"/>
+    </Style>
+
+    <Style TargetType="Button" x:Key="SubMenuButton" BasedOn="{StaticResource CommonButton}">
+        <Setter Property="Height" Value="60"/>
+        <Setter Property="Width" Value="80"/>
+    </Style>
+
+  
 
     <ControlTemplate TargetType="Button" x:Key="IconFontButtonTemplate">
         <Grid Background="Transparent" Height="30" Width="45" Name="back">

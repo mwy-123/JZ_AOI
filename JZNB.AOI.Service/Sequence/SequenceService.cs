@@ -295,7 +295,7 @@ namespace JZNB.AOI.Service.Sequence
                 wafer.IsUnloaded = false;
                 armDevice.Wafer = wafer;
                 lpDevice.Wafers.Remove(wafer);
-                WeakReferenceMessenger.Default.Send<WaferInfo, string>(wafer, GlobalData.TOKEN_UPDATE_SLOT);
+                WeakReferenceMessenger.Default.Send<WaferInfo, string>(wafer, Commons.TOKEN_UPDATE_SLOT);
 
             }
             str = Utils.TryFindResource("EndStr", "End");
@@ -334,7 +334,7 @@ namespace JZNB.AOI.Service.Sequence
             if (result)
             {
                 armDevice.Wafer.IsUnloaded = true;
-                WeakReferenceMessenger.Default.Send<WaferInfo, string>(armDevice.Wafer, GlobalData.TOKEN_UPDATE_SLOT);
+                WeakReferenceMessenger.Default.Send<WaferInfo, string>(armDevice.Wafer, Commons.TOKEN_UPDATE_SLOT);
                 lpDevice.Wafers.Add(armDevice.Wafer!);
                 armDevice.Wafer = null;
 

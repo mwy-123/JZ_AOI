@@ -1,15 +1,16 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
+using JZNB.AOI.Logging;
 using System.Diagnostics;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Input;
-using JZNB.AOI.Logging;
 
 namespace JZNB.AOI.Common
 {
-    public partial class ViewModelBase:ObservableRecipient
+    public partial class ViewModelBase : ObservableRecipient
     {
         /// <summary>
         /// 备用
@@ -17,27 +18,8 @@ namespace JZNB.AOI.Common
         [ObservableProperty]
         private string? _Title;
 
-
-        /// <summary>
-        /// 此属性会触发按键Disable
-        /// </summary>
-        private bool _IsBusy;
-        public bool IsBusy
-        {
-            get { return _IsBusy; }
-            set {SetProperty(ref _IsBusy, value);CommandManager.InvalidateRequerySuggested(); }
-        }
-
         public LogService LogService = LogService.Instance;
-        //[ObservableProperty]
-        //[NotifyCanExecuteChangedFor(nameof(TestCommand))]
-        //private bool _IsBusy;
 
-        //[RelayCommand(CanExecute = nameof(IsBusy))]
-        //private void Test()
-        //{
-        //    Debug.WriteLine("Click");
-        //}
 
         [RelayCommand]
         public void Close(Window win)
@@ -45,19 +27,30 @@ namespace JZNB.AOI.Common
             win?.Close();
         }
 
+        /// <summary>
+        /// 用于子类更新命令状态的接口
+        /// </summary>
+        protected virtual void NotifyCanExecute() { }
+
+        public bool CanExecute()
+        {
+            return !Commons.IsBusy && !Commons.EAPConnected;
+        }
+
+
+  
+
         public ViewModelBase()
         {
-            //重新执行各个命令的CanExecute
-            CommandManager.RequerySuggested += (s, e) =>
+            WeakReferenceMessenger.Default.Register<string, string>(this, Commons.TOKEN_UPDATE_COMMAND, (sender, wafer) =>
             {
-                this.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                  .Where(m => m.PropertyType == typeof(RelayCommand) && m.CanRead)
-                  .Select(m => m.GetValue(this) as RelayCommand)
-                  .Where(m => m != null)
-                  .Cast<RelayCommand>().ToList()
-                  .ForEach(m => m.NotifyCanExecuteChanged());
-            };
+                Utils.InvokeOnUIThread(() =>
+                {
+                    NotifyCanExecute();
+                });               
+            });
         }
+
     }
 
 }

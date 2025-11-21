@@ -35,6 +35,11 @@ namespace JZNB.AOI.Auto.ViewModel
         /// </summary>
         public string ModuleName { get; set; } = "Auto";
 
+        /// <summary>
+        /// 暂停标志
+        /// </summary>
+        public bool IsPaused { get; set; }
+
 
         /// <summary>
         /// 对应Recipe选择ViewModel
@@ -49,7 +54,13 @@ namespace JZNB.AOI.Auto.ViewModel
         [ObservableProperty]
         private LoadPortViewModel? _LPVM;
 
+        protected override void NotifyCanExecute()
+        {
+            AddJobCommand.NotifyCanExecuteChanged();
+            RunJobCommand.NotifyCanExecuteChanged();
+        }
 
+        //Sequence服务对象
         ISequenceService seq;
         public AutoMainViewModel(ISequenceService seq)
         {
@@ -72,7 +83,7 @@ namespace JZNB.AOI.Auto.ViewModel
                             RunControlJob(cj);
                         }).ContinueWith(t =>
                         {
-                            IsBusy = false;
+                            //IsBusy = false;
                             GlobalData.JobEvent.Reset();
                             var str = Utils.TryFindResource("ResetJobEventStr", "Set job event");
                             LogService.Instance.Info($"{str}", ModuleName);
@@ -130,14 +141,15 @@ namespace JZNB.AOI.Auto.ViewModel
 
         }
 
+    
 
         /// <summary>
         /// RunJobCommand
         /// </summary>
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(CanExecute))]
         private void RunJob()
         {
-            IsBusy = true;
+            Commons.IsBusy = true;           
             var str = "";
             if (GlobalData.CJList.Count == 0)
             {
@@ -148,41 +160,6 @@ namespace JZNB.AOI.Auto.ViewModel
             str = Utils.TryFindResource("SetJobEventStr", "Set job event");
             LogService.Instance.Info($"{str}", ModuleName);
             GlobalData.JobEvent.Set();
-        }
-
-
-        /// <summary>
-        /// AddJobCommand
-        /// </summary>
-        [RelayCommand]
-        private void AddJob()
-        {
-            try
-            {
-                var str = Utils.TryFindResource("StartStr", "Start");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-                if (RecipeVM!.SelectedRecipe == null || !RecipeVM!.SelectedRecipe!.FullPath!.EndsWith("rcp"))
-                {
-                    str = Utils.TryFindResource("SelectRecipeStr", "Please select recipe");
-                    LogService.Instance.Warn($"{str}", ModuleName);
-                    return;
-                }
-                if (LPVM!.SelectedSlots.Count == 0)
-                {
-                    str = Utils.TryFindResource("SelectSlotStr", "Please select slot");
-                    LogService.Instance.Warn($"{str}", ModuleName);
-                    return;
-                }
-
-                PrepareJob();
-                str = Utils.TryFindResource("EndStr", "End");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance.Error($"Exception:{ex}", ModuleName);
-            }
-
         }
 
         /// <summary>
@@ -311,6 +288,84 @@ namespace JZNB.AOI.Auto.ViewModel
 
             return true;
         }
+        public bool IsBusy
+        {
+            get { return Commons.IsBusy; }
+        }
+
+
+        /// <summary>
+        /// AddJobCommand
+        /// </summary>
+        [RelayCommand(CanExecute =nameof(CanExecute))]
+        private void AddJob()
+        {
+            try
+            {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                if (RecipeVM!.SelectedRecipe == null || !RecipeVM!.SelectedRecipe!.FullPath!.EndsWith("rcp"))
+                {
+                    str = Utils.TryFindResource("SelectRecipeStr", "Please select recipe");
+                    LogService.Instance.Warn($"{str}", ModuleName);
+                    return;
+                }
+                if (LPVM!.SelectedSlots.Count == 0)
+                {
+                    str = Utils.TryFindResource("SelectSlotStr", "Please select slot");
+                    LogService.Instance.Warn($"{str}", ModuleName);
+                    return;
+                }
+
+                PrepareJob();
+                str = Utils.TryFindResource("EndStr", "End");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"Exception:{ex}", ModuleName);
+            }
+
+        }
+
+        [RelayCommand(CanExecute = nameof(IsBusy))]
+        private void PauseJob()
+        {
+            IsPaused = true;
+        }
+
+        /// <summary>
+        /// 绑定到ResumeCommand
+        /// </summary>
+        /// <returns></returns>
+        private bool CanResume()
+        {
+            return IsPaused;
+        }
+
+        [RelayCommand(CanExecute = nameof(CanResume))]
+        private void ResumeJob()
+        {
+
+        }
+
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void AbortJob()
+        {
+
+        }
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void Recover()
+        {
+
+        }
+
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void Reset()
+        {
+
+        }
+
     }
 
 

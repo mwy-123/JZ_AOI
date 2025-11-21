@@ -32,12 +32,12 @@ namespace JZNB.AOI.Controls.Views.EFEM
             InitializeComponent();
 
 
-            WeakReferenceMessenger.Default.Register<string, string>(this, GlobalData.TOKEN_UPDATE_EFEM, (obj, message) =>
+            WeakReferenceMessenger.Default.Register<string, string>(this, Commons.TOKEN_UPDATE_EFEM, (obj, message) =>
             {
                 AddAnimation(message);
             });
 
-            WeakReferenceMessenger.Default.Register<WaferOccupyMessage, string>(this, GlobalData.TOKEN_UPDATE_EFEM, (obj, info) =>
+            WeakReferenceMessenger.Default.Register<WaferOccupyMessage, string>(this, Commons.TOKEN_UPDATE_EFEM, (obj, info) =>
             {
                 UpdateOccupyInfo(info);
             });

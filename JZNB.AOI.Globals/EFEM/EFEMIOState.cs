@@ -1,10 +1,11 @@
-﻿using System;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Messaging;
+using JZNB.AOI.Common;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Messaging;
 
 namespace JZNB.AOI.Globals.EFEM
 {
@@ -30,7 +31,7 @@ namespace JZNB.AOI.Globals.EFEM
             {
                 if (SetProperty(ref _LP1FoupOn, value))
                 {
-                    WeakReferenceMessenger.Default.Send<object, string>(value, GlobalData.TOKEN_UPDATE_FOUP);
+                    WeakReferenceMessenger.Default.Send<object, string>(value, Commons.TOKEN_UPDATE_FOUP);
                 }
             }
         }
@@ -43,7 +44,7 @@ namespace JZNB.AOI.Globals.EFEM
             {
                 if (SetProperty(ref _LP2FoupOn, value))
                 {
-                    WeakReferenceMessenger.Default.Send<object, string>(value, GlobalData.TOKEN_UPDATE_FOUP);
+                    WeakReferenceMessenger.Default.Send<object, string>(value, Commons.TOKEN_UPDATE_FOUP);
                 }
             }
         }

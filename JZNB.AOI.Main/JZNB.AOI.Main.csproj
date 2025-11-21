@@ -32,4 +32,10 @@
     <ProjectReference Include="..\JZNB.AOI.Service\JZNB.AOI.Service.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Config\Test.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>

@@ -25,20 +25,7 @@ namespace JZNB.AOI.Globals
         /// 控制Job运行
         /// </summary>
         public static ManualResetEvent JobEvent = new ManualResetEvent(false);
-        /// <summary>
-        /// 更新EFEM Token
-        /// </summary>
-        public static string TOKEN_UPDATE_EFEM = "UPDATE_EFEM";
 
-        /// <summary>
-        /// 更新FOUP Token
-        /// </summary>
-        public static string TOKEN_UPDATE_FOUP = "UPDATE_FOUP";
-
-        /// <summary>
-        /// 更新SLOT Token
-        /// </summary>
-        public static string TOKEN_UPDATE_SLOT = "UPDATE_SLOT";
         /// <summary>
         /// 停止更新时间显示
         /// </summary>
