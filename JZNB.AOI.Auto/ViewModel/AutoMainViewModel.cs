@@ -124,7 +124,7 @@ namespace JZNB.AOI.Auto.ViewModel
             }
             catch (Exception ex)
             {
-                LogService.Instance.Error($"Exception:{ex}", "Auto");
+                LogService.Instance.Error($"Exception:{ex}", ModuleName);
                 return false;
             }
 
@@ -180,7 +180,7 @@ namespace JZNB.AOI.Auto.ViewModel
             }
             catch (Exception ex)
             {
-                LogService.Instance.Error($"Exception:{ex}", "Auto");
+                LogService.Instance.Error($"Exception:{ex}", ModuleName);
             }
 
         }

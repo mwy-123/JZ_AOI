@@ -20,6 +20,10 @@ namespace JZNB.AOI.Controls.ViewModels.Job
     public partial class JobMonitorViewModel:ViewModelBase
     {
         /// <summary>
+        /// 模块名称，生成log用
+        /// </summary>
+        public string ModuleName { get; set; } = "MonitorJob";
+        /// <summary>
         /// 绑定到UI的数据源
         /// </summary>
         [ObservableProperty]
@@ -40,7 +44,7 @@ namespace JZNB.AOI.Controls.ViewModels.Job
         private void UpdateMonitorJobs()
         {
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", "Monitor Jobs");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
             var cjList = GlobalData.CJList;
 
@@ -61,7 +65,7 @@ namespace JZNB.AOI.Controls.ViewModels.Job
             }
 
             str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", "MonitorJobs");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             
         }
     }

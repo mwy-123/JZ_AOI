@@ -76,8 +76,10 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <StackPanel VerticalAlignment="Top" HorizontalAlignment="Right" Orientation="Horizontal">
-                            <Button Content="&#xe650;" Template="{StaticResource IconFontButtonTemplate}" Background="Transparent" Tag="#333"/>
-                            <Button Content="&#xe653;" Template="{StaticResource IconFontButtonTemplate}" Background="Transparent" Tag="#333"/>
+                            <Button Content="&#xe650;" Template="{StaticResource IconFontButtonTemplate}" Background="Transparent" Tag="#333" Command="{Binding MinimizeCommand}" 
+                                    CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            <Button Content="&#xe653;" Template="{StaticResource IconFontButtonTemplate}" Background="Transparent" Tag="#333" Command="{Binding MaximizeCommand}"
+                                    CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}"/>
                             <Button Content="&#xe71f;" Background="{StaticResource AccentBrush}" Template="{StaticResource IconFontButtonTemplate}" Tag="White"  Command="{Binding CloseCommand}"
                              CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}"/>
                         </StackPanel>

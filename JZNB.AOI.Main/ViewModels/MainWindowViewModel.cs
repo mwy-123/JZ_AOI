@@ -80,8 +80,6 @@ namespace JZNB.AOI.Main.ViewModels
         /// </summary>
         public Action? ScrollToBottomRequested;
 
-
-
         public MainWindowViewModel(IDialogService service)
         {
             LogService.Instance.LogEvent += Instance_LogEvent;
@@ -128,6 +126,18 @@ namespace JZNB.AOI.Main.ViewModels
                 });
             }  
 
+        }
+
+        [RelayCommand]
+        private void Minimize(Window win)
+        {
+            win.WindowState = WindowState.Minimized;
+        }
+
+        [RelayCommand]
+        private void Maximize(Window win)
+        {
+            win.WindowState = WindowState.Maximized;
         }
     }
 }

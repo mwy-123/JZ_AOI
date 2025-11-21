@@ -63,12 +63,14 @@ namespace JZNB.AOI.Main
         }
         private void InitHardware()
         {
-            LogService.Instance.Info("Start to init efem","EFEM");
+            var str = Utils.TryFindResource("StartInitEFEMStr", "Start to init efem");
+            LogService.Instance.Info(str,"EFEM");
             var efem = NavService.Services?.GetRequiredService<IEfemService>();         
             string ip = GlobalData.EFEM.IP;
             var port = GlobalData.EFEM.Port;
             efem!.Connect(ip, port);
-            LogService.Instance.Info("EFEM connected");
+            str = Utils.TryFindResource("EFEMConnectedStr", "EFEM connected");
+            LogService.Instance.Info(str,"EFEM");
         }
         void RegisterServices()
         {
@@ -421,7 +423,7 @@ namespace JZNB.AOI.Main
             Exception ex = e.Exception;
             var str = Utils.TryFindResource<string>("UnhandledExceptionStr","Unhandled Exception");
             string errorMsg = $"{str} : \r\n" + ex.Message + "\r\n" + ex.StackTrace;
-            LogService.Instance.Error(errorMsg);
+            LogService.Instance.Error(errorMsg,"App");
             this.Dispatcher.Invoke(new Action(() =>
             {
                 var service = NavService.Services?.GetRequiredService<IDialogService>();
@@ -439,7 +441,7 @@ namespace JZNB.AOI.Main
             Exception exp = (Exception)e.ExceptionObject;
             var str = Utils.TryFindResource<string>("UnhandledExceptionStr","Unhandled Exception");
             string errorMsg = $"{str} : \r\n" + exp.Message + "\r\n" + exp.StackTrace;
-            LogService.Instance.Error(errorMsg);
+            LogService.Instance.Error(errorMsg,"App");
             this.Dispatcher.Invoke(new Action(() =>
             {
                 var service = NavService.Services?.GetRequiredService<IDialogService>();

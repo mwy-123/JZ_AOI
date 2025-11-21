@@ -63,7 +63,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         public LoadPortViewModel(IEfemService efem)
         {
             this.efem = efem;
-            LotNo = "Lot_"+DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss");
+            LotNo = "Lot_" + DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss");
 
             Slots = new ObservableCollection<SlotInfo>();
             for (int i = 1; i <= 25; i++)
@@ -111,7 +111,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         public void SelectSlot(object obj)
         {
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             SelectedSlots.Clear();
             DataGrid dg = (DataGrid)obj;
             var items = dg.SelectedItems;
@@ -131,26 +131,35 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         {
             Task.Run(() =>
             {
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} Start");
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 var loadPortDevice = LoadPort == eLoadPort.LP1 ? EFEMDevice.LP1 : EFEMDevice.LP2;
                 if (!efem.Lock(LoadPort))
                 {
-                    LogService.Instance.Error($"Lock {LoadPort} failed");
+                    var str1 = Utils.TryFindResource("LockStr", "Lock");
+                    var str2 = Utils.TryFindResource("FailStr", "Fail");
+                    LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
                     return;
                 }
                 if (!efem.Dock(LoadPort))
                 {
-                    LogService.Instance.Error($"Dock {LoadPort} failed");
+                    var str1 = Utils.TryFindResource("DockStr", "Dock");
+                    var str2 = Utils.TryFindResource("FailStr", "Fail");
+                    LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
                     return;
                 }
                 if (!efem.OpenLoadPort(LoadPort))
                 {
-                    LogService.Instance.Error($"Open {LoadPort} failed");
+                    var str1 = Utils.TryFindResource("OpenStr", "Open");
+                    var str2 = Utils.TryFindResource("FailStr", "Fail");
+                    LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
                     return;
                 }
                 if (!efem.GetMapping(LoadPort, out string mapping))
                 {
-                    LogService.Instance.Error($"Get mapping for {LoadPort} failed");
+                    var str1 = Utils.TryFindResource("GetMappingStr", "Get mapping");
+                    var str2 = Utils.TryFindResource("FailStr", "Fail");
+                    LogService.Instance.Error($"{str1}: {LoadPort} {str2}", ModuleName);
                     return;
                 }
 
@@ -159,15 +168,18 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 UpdateSlotInfoByMapping();
                 if (!efem.GetCarrierID(LoadPort, out string carrierID))
                 {
-                    LogService.Instance.Error($"Get carrierID for {LoadPort} failed");
+                    var str1 = Utils.TryFindResource("GetCarrierIDStr", "Get carrierID");
+                    var str2 = Utils.TryFindResource("FailStr", "Fail");
+                    LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
                     return;
                 }
                 CarrierID = carrierID;
                 loadPortDevice.CarrierID = CarrierID;
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod} End");
+                str = Utils.TryFindResource("EndStr", "End");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod} {str}", ModuleName);
 
             });
-            
+
         }
 
         public void UpdateLoadPortDeviceByMapping()

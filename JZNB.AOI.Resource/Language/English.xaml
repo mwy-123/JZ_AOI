@@ -70,6 +70,16 @@
     <sys:String x:Key="SendStr">Send</sys:String>
     <sys:String x:Key="AnimationStr">Animation</sys:String>
     <sys:String x:Key="UpdateOccupyInfoStr">Update occupy info</sys:String>
+    <sys:String x:Key="LockStr">Lock</sys:String>
+    <sys:String x:Key="DockStr">Dock</sys:String>
+    <sys:String x:Key="OpenStr">Open</sys:String>
+    <sys:String x:Key="GetMappingStr">Get Mapping</sys:String>
+    <sys:String x:Key="GetCarrierIDStr">Get CarrierID</sys:String>
+    <sys:String x:Key="RulesAreEmptyStr">Input rules are empty</sys:String>
+    <sys:String x:Key="WaferPresentOnStr">Wafer present on</sys:String>
+    <sys:String x:Key="WaferNotPresentOnStr">Wafer not present on</sys:String>
+    <sys:String x:Key="ClearQueueStr">Clear queue</sys:String>
+    <sys:String x:Key="CannotFindStr">Can not find</sys:String>
 
     <!--                                              日志模块部分                                                 -->
     <sys:String x:Key="ALLLog">ALLLog</sys:String>
