@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             
+             xmlns:sv ="http://sharpvectors.codeplex.com/svgc/"
              xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
              xmlns:hc="https://handyorg.github.io/handycontrol"
              xmlns:local="clr-namespace:JZNB.AOI.Alarm.Views"
@@ -11,10 +11,10 @@
                 xmlns:bh="clr-namespace:JZNB.AOI.Alarm.Behaviors"
                 d:DataContext="{d:DesignInstance vm:AlarmViewModel}"
              mc:Ignorable="d" 
-             d:DesignHeight="770" d:DesignWidth="1350">
+             d:DesignHeight="770" d:DesignWidth="1600">
     <Grid x:Name="LordGrid">
         <TabControl  ItemContainerStyle="{StaticResource HorTab}">
-            <TabItem Header="{DynamicResource RealTimeAlarm}" Height="35">
+            <TabItem Header="{DynamicResource RealTimeAlarm}" Height="45">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="350*"/>
@@ -56,17 +56,17 @@
                             </Style>
                         </DataGrid.RowStyle>
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="{DynamicResource DateTimeStr}"  Width="150" Binding="{Binding OccurTime,StringFormat='yyyy-MM-dd HH:mm:ss:fff'}"/>
-                            <DataGridTextColumn Header="{DynamicResource AlarmType}"  Width="100" Binding="{Binding AlarmType}"/>
-                            <DataGridTextColumn Header="{DynamicResource AlarmSource}"  Width="100" Binding="{Binding AlarmSource}"/>
-                            <DataGridTextColumn Header="{DynamicResource AlarmLevel}"  Width="100" Binding="{Binding AlarmLevel}"/>
+                            <DataGridTextColumn Header="{DynamicResource DateTimeStr}"  Width="Auto" Binding="{Binding OccurTime,StringFormat='yyyy-MM-dd HH:mm:ss'}"/>
+                            <DataGridTextColumn Header="{DynamicResource AlarmType}"  Width="Auto" Binding="{Binding AlarmType}"/>
+                            <DataGridTextColumn Header="{DynamicResource AlarmSource}"  Width="Auto" Binding="{Binding AlarmSource}"/>
+                            <DataGridTextColumn Header="{DynamicResource AlarmLevel}"  Width="Auto" Binding="{Binding AlarmLevel}"/>
                             <DataGridTextColumn Header="{DynamicResource AlarmMessage}" Width="*" Binding="{Binding Message}"/>
                         </DataGrid.Columns>
                     </DataGrid>
                     <Border Grid.Row="2">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Width="Auto">
-                            <Button Content="{DynamicResource AlarmClearSelection}" Height="30"  Width="120" Margin="5,5,40,5"    Grid.Column="0" Command="{Binding AlarmClearSelectionClickCommand}"/>
-                            <Button Content="{DynamicResource AlarmClearAll}" Height="30"  Width="120" Margin="5,5,40,5"    Grid.Column="0" Command="{Binding AlarmClearAllClickCommand}"/>
+                            <Button Content="{DynamicResource AlarmClearSelection}" Height="30"  Width="Auto" Margin="5,5,40,5"    Grid.Column="0" Command="{Binding AlarmClearSelectionClickCommand}"/>
+                            <Button Content="{DynamicResource AlarmClearAll}" Height="30"  Width="Auto" Margin="5,5,40,5"    Grid.Column="0" Command="{Binding AlarmClearAllClickCommand}"/>
                             <Button Content="Test" Height="30"  Background="Pink" Width="120" Margin="5,5,40,5" Command="{Binding TestCommand}"/>
                         </StackPanel>
                     </Border>
@@ -81,17 +81,24 @@
                     </Grid.RowDefinitions>
                     <Grid Grid.Row="0">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="9*"/>
-                            <ColumnDefinition Width="35*"/>
-                            <ColumnDefinition Width="15*"/>
-                            <ColumnDefinition Width="15*"/>
-                            <ColumnDefinition Width="8*"/>
-                            <ColumnDefinition Width="8*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="5*"/>
+                            <ColumnDefinition Width="5*"/>
                         </Grid.ColumnDefinitions>
-                        <Button Grid.Column="0"  Content="{DynamicResource AllAlarm}"  Style="{DynamicResource LightBlueButton}"  Margin="0,5,0,5"  Command="{Binding AllAlarmClickCommand}"/>
+                        <Button Grid.Column="0" 
+                                Style="{DynamicResource LightBlueButton}"  
+                                Content="{DynamicResource AllAlarm}"
+                                FontSize ="17"
+                                Tag="pack://application:,,,/JZNB.AOI.Alarm;component/Images/baojing.svg"
+                                Margin="0,5,0,5"  
+                                Command="{Binding AllAlarmClickCommand}" >
+                        </Button>
                         <StackPanel Grid.Column="1" HorizontalAlignment="Center" Orientation="Horizontal">
-                            <TextBlock Text="{DynamicResource AlarmSearchType}"  FontSize="15" TextAlignment="Center" Margin="0,5,0,5"  VerticalAlignment="Center" Width="80"/>
-                            <ComboBox Width="120" Margin="5" ItemsSource="{Binding AlarmFilterType}" SelectedItem="{Binding SelectAlarmFilterType, Mode=TwoWay}">
+                            <TextBlock Text="{DynamicResource AlarmSearchType}"  FontSize="15" TextAlignment="Center" Margin="0,5,0,5"  VerticalAlignment="Center" Width="Auto"/>
+                            <ComboBox Width="180" Margin="0,5,0,5" ItemsSource="{Binding AlarmFilterType}" SelectedItem="{Binding SelectAlarmFilterType, Mode=TwoWay}">
                                 <i:Interaction.Triggers>
                                     <i:EventTrigger EventName="SelectionChanged">
                                         <i:InvokeCommandAction
@@ -99,10 +106,10 @@
                                     </i:EventTrigger>
                                 </i:Interaction.Triggers>
                             </ComboBox>
-                            <TextBlock Text="{DynamicResource AlarmFilterType}"  FontSize="15" TextAlignment="Center" Margin="0,5,0,5"  VerticalAlignment="Center" Width="80"/>
+                            <TextBlock Text="{DynamicResource AlarmFilterType}"  FontSize="15" TextAlignment="Center" Margin="5,5,0,5"  VerticalAlignment="Center" Width="Auto"/>
                             <ComboBox
-                                Width="220"
-                                Margin="5,5,5,5"
+                                Width="250"
+                                Margin="0,5,0,5"
                                 ItemsSource="{Binding CurrentAlarmOptions}"
                                 SelectedItem="{Binding SelectedAlarmItem, Mode=TwoWay}">
                                 <i:Interaction.Triggers>
@@ -115,17 +122,18 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" HorizontalAlignment="Center" Orientation="Horizontal">
-                            <TextBlock   Text="{DynamicResource LogStartTime}"   Margin="5,0,0,0" VerticalAlignment="Center"   FontSize="15"/>
+                            <TextBlock   Text="{DynamicResource LogStartTime}" Width="Auto"   Margin="5,5,0,5" VerticalAlignment="Center"   FontSize="15"/>
                             <hc:DateTimePicker   Width="150" Margin="5,5,5,5"  SelectedDateTime="{Binding  StartTime, Mode=TwoWay}"/>
                         </StackPanel>
 
                         <StackPanel Grid.Column="3" HorizontalAlignment="Center" Orientation="Horizontal">
-                            <TextBlock  Text="{DynamicResource LogEndTime}" Margin="5,0,0,0" VerticalAlignment="Center"  FontSize="15"/>
+                            <TextBlock  Text="{DynamicResource LogEndTime}" Width="Auto" Margin="5,0,0,0" VerticalAlignment="Center"  FontSize="15"/>
                             <hc:DateTimePicker   Width="150" Margin="5,5,5,5" SelectedDateTime="{Binding  EndTime, Mode=TwoWay}"/>
                         </StackPanel>
 
-                        <Button Grid.Column="4"  Content="{DynamicResource QueryAlarm}" Style="{DynamicResource LightBlueButton}" Height="Auto"  Width="120" Margin="5"   Command="{Binding QueryAlarmClickCommand}"/>
-                        <Button Grid.Column="5" Content="{DynamicResource ExportAlarm}" Style="{DynamicResource LightBlueButton}" Height="Auto"  Width="120" Margin="5"    Command="{Binding ExportAlarmClickCommand}"/>
+                        <Button Grid.Column="4" Content="{DynamicResource QueryAlarm}" Style="{DynamicResource LightBlueButton}" Height="Auto"  Width="120" Margin="5"   Command="{Binding QueryAlarmClickCommand}">
+                        </Button>
+                        <Button Grid.Column="5" Content="{DynamicResource ExportAlarm}"  Style="{DynamicResource LightBlueButton}" Height="Auto"  Width="120" Margin="5"    Command="{Binding ExportAlarmClickCommand}"/>
                     </Grid>
 
                     <DataGrid  
@@ -177,33 +185,34 @@
                             </i:EventTrigger>
                         </i:Interaction.Triggers>
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="{DynamicResource DateTimeStr}"  Width="150" Binding="{Binding DateTime,StringFormat='yyyy-MM-dd HH:mm:ss:fff'}"/>
-                            <DataGridTextColumn Header="{DynamicResource AlarmType}"  Width="100" Binding="{Binding LogType}"/>
-                            <DataGridTextColumn Header="{DynamicResource AlarmSource}"  Width="100" Binding="{Binding LogType}"/>
-                            <DataGridTextColumn Header="{DynamicResource AlarmLevel}"  Width="100" Binding="{Binding LogType}"/>
-
-
+                            <DataGridTextColumn Header="{DynamicResource DateTimeStr}"  Width="Auto" Binding="{Binding OccurTime,StringFormat='yyyy-MM-dd HH:mm:ss'}"/>
+                            <DataGridTextColumn Header="{DynamicResource AlarmType}"  Width="Auto" Binding="{Binding AlarmType}"/>
+                            <DataGridTextColumn Header="{DynamicResource AlarmSource}"  Width="Auto" Binding="{Binding AlarmSource}"/>
+                            <DataGridTextColumn Header="{DynamicResource AlarmLevel}"  Width="Auto" Binding="{Binding AlarmLevel}"/>
                             <DataGridTextColumn Header="{DynamicResource AlarmMessage}" Width="*" Binding="{Binding Message}"/>
                         </DataGrid.Columns>
                     </DataGrid>
-                    <Border Grid.Row="2">
-                        <UniformGrid Columns="3">
-                            <Button Content="{DynamicResource PreviousPage}" Height="30"  Width="120" Margin="40,5,5,5"   Grid.Column="0" Command="{Binding PreviousPageClickCommand}"/>
-                            <StackPanel  Width="Auto" Orientation="Horizontal"  HorizontalAlignment="Center">
-                                <TextBlock Text="{DynamicResource CurrentPage}"  VerticalAlignment="Center" Margin="20,0,0,0" FontSize="15"/>
-                                <TextBox Width="50" Height="30" Margin="5" Text="{Binding CurrentPage, Mode=TwoWay}"/>
-                                <Button Width="80" Height="30" Margin="5,5,5,5" Content="{DynamicResource GoToPage}" Command="{Binding GoToPageClickCommand}"/>
-                                <TextBlock Text="{DynamicResource PageCount}" VerticalAlignment="Center" Margin="20,0,0,0" FontSize="15"/>
-                                <TextBox Width="50" Height="30"  Margin="5" Text="{Binding PageCount, Mode=TwoWay}" IsReadOnly="True" />
-                            </StackPanel>
-                            <Button Content="{DynamicResource NextPage}" Height="30"  Width="120" Margin="40,5,5,5"   Grid.Column="0" Command="{Binding NextPageClickCommand}"/>
-                        </UniformGrid>
-                    </Border>
+                    <Grid Grid.Row="2" x:Name="PagedRow">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="20*"/>
+                            <ColumnDefinition Width="60*"/>
+                            <ColumnDefinition Width="20*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Style="{DynamicResource LightBlueButton}" Content="{DynamicResource PreviousPage}" Height="30"  Width="120" Margin="40,5,5,5"   Command="{Binding PreviousPageClickCommand}"/>
+                        <StackPanel Grid.Column="1" Width="Auto" Orientation="Horizontal"  HorizontalAlignment="Center">
+                            <TextBlock Text="{DynamicResource CurrentPage}"  VerticalAlignment="Center" Margin="20,0,0,0" FontSize="15"/>
+                            <TextBox Width="50" Height="30" Margin="5" Text="{Binding CurrentPage, Mode=TwoWay}"/>
+                            <Button Style="{DynamicResource LightBlueButton}"  Width="100" Height="30" Margin="5,5,5,5" Content="{DynamicResource GoToPage}" Command="{Binding GoToPageClickCommand}"/>
+                            <TextBlock Text="{DynamicResource PageCount}" VerticalAlignment="Center" Margin="20,0,0,0" FontSize="15"/>
+                            <TextBox Width="50" Height="30"  Margin="5" Text="{Binding PageCount, Mode=TwoWay}" IsReadOnly="True" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Style="{DynamicResource LightBlueButton}"  Content="{DynamicResource NextPage}" Height="30"  Width="120" Margin="40,5,5,5"    Command="{Binding NextPageClickCommand}"/>
+                    </Grid>
                 </Grid>
             </TabItem>
-            <TabItem Header="{DynamicResource AlarmStatistics}" Height="35">
+            <!--<TabItem Header="{DynamicResource AlarmStatistics}" Height="35">
 
-            </TabItem>
+            </TabItem>-->
         </TabControl>
 
 

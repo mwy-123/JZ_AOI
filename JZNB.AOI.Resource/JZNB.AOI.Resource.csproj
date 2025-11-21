@@ -22,8 +22,19 @@
     <None Remove="Assets\Images\Animation\robotdockii.png" />
     <None Remove="Assets\Images\Animation\robothandii.png" />
     <None Remove="Assets\Images\Animation\Thickness.png" />
+    <None Remove="Assets\Images\add.svg" />
+    <None Remove="Assets\Images\check.svg" />
+    <None Remove="Assets\Images\copy.svg" />
+    <None Remove="Assets\Images\cross.svg" />
+    <None Remove="Assets\Images\delete.svg" />
+    <None Remove="Assets\Images\dir.svg" />
+    <None Remove="Assets\Images\edit.svg" />
+    <None Remove="Assets\Images\file.svg" />
+    <None Remove="Assets\Images\load.svg" />
     <None Remove="Assets\Images\logo.png" />
     <None Remove="Assets\Images\logo2.jpg" />
+    <None Remove="Assets\Images\query.svg" />
+    <None Remove="Assets\Images\remove.svg" />
   </ItemGroup>
 
   <ItemGroup>
@@ -31,8 +42,21 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="SharpVectors" Version="1.8.5" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Resource Include="Assets\Fonts\digital_display.ttf" />
     <Resource Include="Assets\Fonts\iconfont.ttf" />
+    <Resource Include="Assets\Images\add.svg" />
+    <Resource Include="Assets\Images\check.svg" />
+    <Resource Include="Assets\Images\copy.svg" />
+    <Resource Include="Assets\Images\cross.svg" />
+    <Resource Include="Assets\Images\delete.svg" />
+    <Resource Include="Assets\Images\dir.svg" />
+    <Resource Include="Assets\Images\edit.svg" />
+    <Resource Include="Assets\Images\file.svg" />
+    <Resource Include="Assets\Images\load.svg" />
     <Resource Include="Assets\Images\Animation\aligner.png" />
     <Resource Include="Assets\Images\Animation\door.png" />
     <Resource Include="Assets\Images\Animation\Flipper.png" />
@@ -47,7 +71,8 @@
     <Resource Include="Assets\Images\Animation\Thickness.png" />
     <Resource Include="Assets\Images\logo.png" />
     <Resource Include="Assets\Images\logo2.jpg" />
-    <Resource Include="Assets\Images\wafer.png" />
+    <Resource Include="Assets\Images\query.svg" />
+    <Resource Include="Assets\Images\remove.svg" />
   </ItemGroup>
 
 </Project>

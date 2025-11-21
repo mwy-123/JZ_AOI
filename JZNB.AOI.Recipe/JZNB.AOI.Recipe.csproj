@@ -8,17 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Resources\Icons\Add.png" />
-    <None Remove="Resources\Icons\Check.png" />
-    <None Remove="Resources\Icons\Copy.png" />
-    <None Remove="Resources\Icons\Delete.png" />
-    <None Remove="Resources\Icons\Edit.png" />
-    <None Remove="Resources\Icons\Query.png" />
-    <None Remove="Resources\Icons\Warning.png" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+    <PackageReference Include="SharpVectors" Version="1.8.5" />
   </ItemGroup>
 
   <ItemGroup>
@@ -26,16 +17,6 @@
     <ProjectReference Include="..\JZNB.AOI.Common\JZNB.AOI.Common.csproj" />
     <ProjectReference Include="..\JZNB.AOI.NavContainer\JZNB.AOI.NavContainer.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Service\JZNB.AOI.Service.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Resource Include="Resources\Icons\Add.png" />
-    <Resource Include="Resources\Icons\Check.png" />
-    <Resource Include="Resources\Icons\Copy.png" />
-    <Resource Include="Resources\Icons\Delete.png" />
-    <Resource Include="Resources\Icons\Edit.png" />
-    <Resource Include="Resources\Icons\Query.png" />
-    <Resource Include="Resources\Icons\Warning.png" />
   </ItemGroup>
 
 </Project>

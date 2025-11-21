@@ -17,14 +17,18 @@ namespace JZNB.AOI.Recipe
             Register();
             Initialize();
         }
-
+            
         private static void Register()
         {
             //注册视图模型
             NavService.Container.AddSingleton<RecipeMainUCViewModel>();
-            NavService.Container.AddSingleton<RecipeMainUCViewModel>();
             NavService.Container.AddSingleton<SelectRecipeTreeViewModel>();
             NavService.Container.AddSingleton<SelectRecipeTreeView>();
+
+            NavService.Container.AddTransient<AddRecipeDialog>();
+            NavService.Container.AddTransient<AddRecipeDialogModel>();
+            NavService.Container.AddTransient<WaferInfoEditView>();
+            NavService.Container.AddTransient<WaferInfoEditViewModel>();
         }
 
         private static void Initialize()

@@ -40,13 +40,13 @@ namespace JZNB.AOI.Common
     public enum WaferSize
     {
         [Display(Name = "4 inch")]
-        _4Inch,
+        Inch4,
         [Display(Name = "6 inch")]
-        _6Inch,
+        Inch6,
         [Display(Name = "8 inch")]
-        _8Inch,
+        Inch8,
         [Display(Name = "12 inch")]
-        _12Inch
+        Inch12
     }
 
     /// <summary>
@@ -335,7 +335,6 @@ namespace JZNB.AOI.Common
     /// </summary>
     public enum AlarmSource
     {
-        All,
         /// <summary>
         /// 无特定来源
         /// </summary>
@@ -435,7 +434,8 @@ namespace JZNB.AOI.Common
         /// <summary>
         /// 镜头或偏振器（ISES 系统）
         /// </summary>
-        LensOrPolarISES
+        LensOrPolarISES,
+        All
     }
 
 
@@ -444,7 +444,7 @@ namespace JZNB.AOI.Common
     /// </summary>
     public enum AlarmLevel
     {
-        All,
+        All = 10,
         /// <summary>
         /// 没有使用该等级
         /// </summary>
@@ -627,4 +627,16 @@ namespace JZNB.AOI.Common
     }
 
  
+
+    /// <summary>
+    /// 弹窗按钮结果枚举
+    /// </summary>
+    public enum ButtonResult
+    {
+        None,
+        OK,
+        Cancel,
+        Yes,
+        No
+    }
 }

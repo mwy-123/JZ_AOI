@@ -9,7 +9,15 @@
                 <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/SkinDefault.xaml"/>
                 <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/Theme.xaml"/>
                 <ResourceDictionary Source="pack://application:,,,/JZNB.AOI.Resource;component/Themes/generic.xaml"/>
+                <ResourceDictionary>
+                    <ResourceDictionary.MergedDictionaries>
+                        <!--  中文资源  -->
+                        <ResourceDictionary Source="pack://application:,,,/JZNB.AOI.Manual;component/Language/Chinese.xaml" />
+
+                    </ResourceDictionary.MergedDictionaries>
+                </ResourceDictionary>
             </ResourceDictionary.MergedDictionaries>
+            <FontFamily x:Key="Iconfont">E:\AB1\JZ.AOI\JZ.AOI.Modules.Manual\Fonts\iconfont.ttf#iconfont</FontFamily>
         </ResourceDictionary>
         
     </Application.Resources>

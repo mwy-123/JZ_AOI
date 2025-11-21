@@ -36,7 +36,6 @@ namespace JZNB.AOI.Common
 
         //LOG数据库链接字符串
         public static string? LogDBConnStr { get; set; } = AppSettingHelper.GetAppSettingByKey("LogDBConnStr");
-        public static string? AlarmDBConnStr { get; set; } = AppSettingHelper.GetAppSettingByKey("AlarmDBConnStr");
 
     }
 }

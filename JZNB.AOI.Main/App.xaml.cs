@@ -1,4 +1,5 @@
-﻿using JZNB.AOI.Alarm.ViewModels;
+using JZNB.AOI.Alarm.ViewModels;
+using JZNB.AOI.Alarm.Service;
 using JZNB.AOI.Auto.ViewModel;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.EFEM;
@@ -12,6 +13,8 @@ using JZNB.AOI.Main.Views;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.DbModel.Job;
+using JZNB.AOI.Manual.MotionIO;
+using JZNB.AOI.Model.DbModel;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
 using JZNB.AOI.Service.DbService;
@@ -50,9 +53,12 @@ namespace JZNB.AOI.Main
             RegisterServices();
             NavService.Build();
             InitHardware();
+            MotionMgr.GetHandler().ReadCfgFromXml();
+            //ACSCommunicationCore.GetHandler().Connect("");
             if(new LoginWindow().ShowDialog()==true)
             {
                 new MainWindow().ShowDialog();
+                
             }
         }
         private void InitHardware()
@@ -79,7 +85,10 @@ namespace JZNB.AOI.Main
 
             NavService.Container.AddSingleton<IDialogService, DialogService>();
 
+            NavService.Container.AddSingleton<IAlarmService, AlarmService>();
+
             NavService.Container.AddSingleton<LogViewModel>();
+            NavService.Container.AddSingleton<AlarmViewModel>();
             NavService.Container.AddSingleton<JobMonitorViewModel>();
             NavService.Container.AddSingleton<EFEMConfigViewModel>();
             NavService.Container.AddSingleton<IEfemService,EFEMService>();
@@ -325,12 +334,85 @@ namespace JZNB.AOI.Main
                 return;
             }
 
+            //根据 ProcessJob 模型特性创建对应表结构 
+            JobDBService<ProcessJob>.Instance!.Context.CodeFirst.InitTables<ProcessJob>();
+            if (!JobDBService<ProcessJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ProcessJob), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
+                LogService.Instance.Error($"{str}:ProcessJob", ModuleName);
+                return;
+            }
+
+            //IsAnyTable: 判断数据库中是否存在CycleInfo表
+            if (JobDBService<LotInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(LotInfo), false))
+            {
+                //TruncateTable: 清空表数据
+                if (!JobDBService<LotInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(LotInfo)))
+                {
+                    var str = Utils.TryFindResource("TruncateTableFailedStr","Truncate Table Failed");
+                    LogService.Instance.Error($"{str}:LotInfo", ModuleName);
+                    return;
+                }
+            }
+
+            //根据 LotInfo 模型特性创建对应表结构 
+            JobDBService<ProcessJob>.Instance!.Context.CodeFirst.InitTables<LotInfo>();
+            if (!JobDBService<ProcessJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(LotInfo), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
+                LogService.Instance.Error($"{str}:LotInfo", ModuleName);
+                return;
+            }
+
+            //IsAnyTable: 判断数据库中是否存在CycleInfo表
+            if (JobDBService<CycleInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CycleInfo), false))
+            {
+                //TruncateTable: 清空表数据
+                if (!JobDBService<CycleInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(CycleInfo)))
+                {
+                    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
+                    LogService.Instance.Error($"{str}:CycleInfo", ModuleName);
+                    return;
+                }
+            }
+
+            //根据 LotInfo 模型特性创建对应表结构 
+            JobDBService<CycleInfo>.Instance!.Context.CodeFirst.InitTables<CycleInfo>();
+            if (!JobDBService<CycleInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CycleInfo), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
+                LogService.Instance.Error($"{str}:CycleInfo", ModuleName);
+                return;
+            }
+
+            // 获取数据库操作的上下文对象
+            var ctxAlarm = BaseDBService<AlarmMode>.Instance!.Context;
+            //获取当前月份的报警表名称
+            //SplitHelper<AlarmMode>：获取 AlarmMode 实体的分表辅助工具
+            var thisMonth = ctxAlarm.SplitHelper<AlarmMode>().GetTableName(DateTime.Now);
+            //判断当前月份的报警表是否存在
+            if (!ctxAlarm.DbMaintenance.IsAnyTable(thisMonth, false))
+            {
+                //SplitTables()：指定对分表进行操作
+                //InitTables<AlarmMode>()：根据 AlarmMode 实体的结构，创建对应的分表
+                ctxAlarm.CodeFirst.SplitTables().InitTables<AlarmMode>();
+                //再次判断当前月份的报警表是否创建成功
+                if (!ctxAlarm.DbMaintenance.IsAnyTable(thisMonth, false))
+                {
+                    var str = Application.Current.TryFindResource("CreateTableFailedStr") as string ?? "Create Table Failed";
+                    LogService.Instance.Error($"{str}:{thisMonth}", ModuleName);
+                    return;
+                }
+            }
         }
 
         private void App_Exit(object sender, ExitEventArgs e)
         {
             var str = Utils.TryFindResource<string>("UnhandledExceptionStr","Unhandled Exception");
             LogService.Instance.Info(str, "App");
+
+            //统一取消所有报警订阅
+            AlarmManager.Instance.UnsubscribeAll();
         }
 
         private void App_DispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

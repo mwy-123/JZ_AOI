@@ -16,16 +16,22 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Controls;
 using System.Xml.Linq;
+using JZNB.AOI.Service;
+using JZNB.AOI.Service.Dialog;
+using System.IO;
+using System.Windows;
+using JZ.AOI.Common;
+using System.Reflection;
 
 namespace JZNB.AOI.Recipe.ViewModel
 {
     public partial class RecipeMainUCViewModel : ViewModelBase
     {
         [ObservableProperty]
-        private ObservableCollection<RecipeTreeItem> _recipeEditTreeItems  = new ObservableCollection<RecipeTreeItem>();
+        private ObservableCollection<RecipeModuleTreeItem> _recipeEditTreeItems  = new ObservableCollection<RecipeModuleTreeItem>();
 
         [ObservableProperty]
-        private RecipeTreeItem _recipeEditSelectedItem;
+        private RecipeModuleTreeItem _recipeEditSelectedItem;
 
         public SelectRecipeTreeView SelectRecipeTreeView {  get; set; }
 
@@ -33,6 +39,11 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         [ObservableProperty]
         private UserControl _currentRecipeEditView;
+
+        [ObservableProperty]
+        private bool _deleteEnable = false;
+
+        private IDialogService _dialogService = NavService.Services!.GetRequiredService<IDialogService>();
         public RecipeMainUCViewModel()
         {
 
@@ -41,42 +52,116 @@ namespace JZNB.AOI.Recipe.ViewModel
         }
         private void Init()
         {
+            //从容器获取选择recipe的TreeView 
+            SelectRecipeTreeView = NavService.Services!.GetRequiredService<SelectRecipeTreeView>();
+            //注册接收选中节点变化的消息
             WeakReferenceMessenger.Default.Register<RecipeSelectionChangedMessage>(this,(obj, objitem) =>
             {
                 _selectedRecipeTreeNode = objitem.Value;
+                if(_selectedRecipeTreeNode!=null)
+                {
+                    DeleteEnable = true;
+                    if(_selectedRecipeTreeNode.IsRecipeFile)
+                    {
+                        if(_selectedRecipeTreeNode.RecipeModel == null)
+                        {
+                            LogService.Error($"{_selectedRecipeTreeNode.Name} model is null！", "RecipeModel");
+                            MessageBox.Show("Failed to load the selected recipe file, please check whether the file is valid!", "Load Recipe Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                            return;
+                        }
+                        //加载recipe编辑界面
+                        LoadRecipeEditTree(_selectedRecipeTreeNode.RecipeModel);
+                    }
+                }
+                else
+                {
+                    DeleteEnable = false;
+                }
             });
-            SelectRecipeTreeView = NavService.Services!.GetRequiredService<SelectRecipeTreeView>();
-            RecipeTreeItem recipeTreeItem = new RecipeTreeItem(0,"node1");
-            RecipeTreeItem recipeTreeItem1 = new RecipeTreeItem(1,"node2");
-            RecipeEditTreeItems.Add(recipeTreeItem);
-            RecipeEditTreeItems.Add(recipeTreeItem1);
-            RecipeEditSelectedItem = RecipeEditTreeItems.FirstOrDefault();
-        }
-        // private RelayCommand? submitCommand;
-        // public IRelayCommand SubmitCommand => submitCommand ??= new RelayCommand(new Action(Submit), CanSubmit);
-        private bool CanSubmit() => true;
 
-        [RelayCommand(CanExecute = nameof(CanSubmit))]
-        private void Submit()
+
+ 
+        }
+        private void LoadRecipeEditTree(Model.Recipe recipe)
         {
-           
+            PropertyInfo[] propertyInfos = recipe.GetType().GetProperties();
+            for(int i=0;i< propertyInfos.Length;i++)
+            {
+                var prop = propertyInfos[i];
+                var baseType = prop.PropertyType.BaseType;
+                if(baseType == typeof(RecipeModuleBase))
+                {
+
+                    var recipeModule= prop.GetValue(recipe) as RecipeModuleBase;
+                    if(recipeModule != null)
+                    {
+                        RecipeModuleTreeItem treeItem = new RecipeModuleTreeItem((uint)i, recipeModule.Name, recipeModule.DisplayName, recipeModule);
+                        RecipeEditTreeItems.Add(treeItem); 
+                        treeItem.IsRoot = true;
+                        //加载子节点
+                        LoadRecipeModuleItems(treeItem, recipeModule);
+                    }
+                }
+            }
         }
-
-
+        //一般recipe的编辑就分两级节点
+        private void LoadRecipeModuleItems(RecipeModuleTreeItem parentItem, RecipeModuleBase recipeModule)
+        {
+            PropertyInfo[] propertyInfos = recipeModule.GetType().GetProperties();
+            for (int i = 0; i < propertyInfos.Length; i++)
+            {
+                var prop = propertyInfos[i];
+                var baseType = prop.PropertyType.BaseType;
+                if (baseType == typeof(RecipeModuleBase))
+                {
+                    var subRecipeModule = prop.GetValue(recipeModule);
+                    if (subRecipeModule != null)
+                    {
+                        RecipeModuleTreeItem treeItem = new RecipeModuleTreeItem((uint)i, prop.Name, subRecipeModule as RecipeModuleBase);
+                        parentItem.Children.Add(treeItem);
+                        treeItem.SetParent(parentItem);
+                    }
+                }
+            }
+        }
         /// <summary>
         /// recipe编辑界面选择变化
         /// </summary>
         /// <param name="selectedItem"></param>
         [RelayCommand()]
-        private void RecipeEditSelectionChanged(RecipeTreeItem selectedItem)
+        private void RecipeEditSelectionChanged(RecipeModuleTreeItem selectedItem)
         {
-
-            
-
+            if(selectedItem == null)
+            {
+                return;
+            }
+            RecipeModuleBase recipeModule = selectedItem.RecipeModule;
+            Type viewType = recipeModule.EditViewModelType;
+            var viewModelType = recipeModule.EditViewType;
+            var editView = NavService.Services!.GetRequiredService(viewType) as UserControl;
+            var editViewModel = NavService.Services!.GetRequiredService(viewModelType) as IRecipeEditViewModel;
+            if(editView == null || editViewModel == null)
+            {
+                LogService.Error("Recipe edit view or viewmodel is null!", "RecipeMoudel");
+                return;
+            }
+            if(editView.DataContext!= editViewModel)
+            {
+                editView.DataContext = editViewModel;
+            }
+            editView.Unloaded += editViewModel.UnLoadedView;
+            CurrentRecipeEditView = editView;
+            editViewModel.LoadRecipeData(recipeModule);
         }
 
 
+
+        string rootPath = "D:\\AB1Config\\Recipes\\";
+
         #region select recipe command
+
+        // private RelayCommand? addRecipeCommand;
+        // public IRelayCommand AddRecipeCommand => AddRecipeCommand ??= new RelayCommand(new Action(AddRecipe), CanAddRecipe);
 
         bool CanAddRecipe() => true;
         [RelayCommand(CanExecute =nameof(CanAddRecipe))]
@@ -84,14 +169,185 @@ namespace JZNB.AOI.Recipe.ViewModel
         {
             if(_selectedRecipeTreeNode == null)
             {
+                _dialogService.ShowCustomDialog<AddRecipeDialog, AddRecipeDialogModel>(rootPath, (buttonResult, parameter) =>
+                {
+                    //没有选中节点，添加到根目录
+                    AddRecipeDialogCallback(buttonResult, parameter);
+                });
+            }
+            else
+            {
+                _dialogService.ShowCustomDialog<AddRecipeDialog, AddRecipeDialogModel>(_selectedRecipeTreeNode, (buttonResult,parameter) => 
+                {
+                    //根据节点信息创建目录或者文件
+                    AddRecipeDialogCallback(buttonResult, parameter);
+                } );
+            }
+        }
+        private void AddRecipeDialogCallback(ButtonResult dialogResult, object param)
+        {
+            
+            if (dialogResult == ButtonResult.OK )
+            {
+                //添加节点逻辑
+                DialogResultParameter dialogResultParameter = param as DialogResultParameter;
+                bool isCreateRecipeFile = (bool)dialogResultParameter.Parameters["IsCreateRecipeFile"];
+                if(isCreateRecipeFile)
+                {
+                    //创建recipe文件
+                    string createName = (string)dialogResultParameter.Parameters["CreateName"];
+                    if (_selectedRecipeTreeNode == null)
+                    {
+                        LogService.Error("The parent directory cannot be found when creating the file", "RecipeMoudel");
+                        return;
+                    }
+                    if(!CanCreate(_selectedRecipeTreeNode, createName, true))
+                    {
+                        //todo弹窗
+                        LogService.Error("Existing recipe file cannot be created!", "RecipeMoudel");
+                        return;
+                    }
+                    string s = Path.Combine(_selectedRecipeTreeNode.Path, _selectedRecipeTreeNode.Name);
+                    var treeItem = new RecipeDiretoryTreeItem((uint)_selectedRecipeTreeNode.Children.Count, createName+".rcp", Path.Combine( _selectedRecipeTreeNode.Path, _selectedRecipeTreeNode.Name), true);
+                    treeItem.SetParent(_selectedRecipeTreeNode);
+                    treeItem.RecipeModel = new Model.Recipe();
+                    treeItem.RecipeModel.RecipeName = createName;
+                    _selectedRecipeTreeNode.Children.Add(treeItem);
+                    //序列化
+                    string filePath = Path.Combine(_selectedRecipeTreeNode.Path, _selectedRecipeTreeNode.Name, createName+".rcp");
+                    XmlSerializationHelper.SerializeToXml((Model.Recipe)treeItem.RecipeModel, filePath);
 
+                    LogService.Info($"{createName}.rcp file has been created.", "RecipeMoudel");
+                }
+                else
+                {
+                    //创建recipe文件目录
+                    string createName = (string)dialogResultParameter.Parameters["CreateName"];
+                    bool isSubdirectory = (bool)dialogResultParameter.Parameters["IsSubdirectory"];
+                    if(_selectedRecipeTreeNode == null || _selectedRecipeTreeNode.IsRoot == !isSubdirectory)
+                    {
+                        var treeVM = SelectRecipeTreeView.DataContext as SelectRecipeTreeViewModel;
+                        foreach (var item in treeVM.RecipeDirectoryTreeItems)
+                        {
+                            if(item.Name == createName)
+                            {
+                                //todo弹窗
+                                LogService.Error("Existing directory cannot be created!", "RecipeMoudel");
+                                return;
+                            }
+                        }
+                        string fullPath = Path.Combine(rootPath, createName);
+                        Directory.CreateDirectory(fullPath);
+                        RecipeDiretoryTreeItem recipeDiretoryTreeItem = new RecipeDiretoryTreeItem((uint)treeVM.RecipeDirectoryTreeItems.Count, createName, rootPath, false);
+                        treeVM.RecipeDirectoryTreeItems.Add(recipeDiretoryTreeItem);
+                        LogService.Info($"{createName} directory has be created.", "RecipeMoudel");
+
+                    }
+                    else
+                    {
+                        var parentItem = _selectedRecipeTreeNode.Parent as RecipeDiretoryTreeItem;
+                        if (_selectedRecipeTreeNode.IsRecipeFile || !isSubdirectory)
+                        {
+                            if (!CanCreate(parentItem, createName, false))
+                            {
+                                //todo弹窗
+                                LogService.Error("Existing directory cannot be created!", "RecipeMoudel");
+                                return;
+                            }
+                            string fullPath = Path.Combine(parentItem.Path, parentItem.Name, createName);
+                            Directory.CreateDirectory(fullPath);
+                            RecipeDiretoryTreeItem recipeDiretoryTreeItem = new RecipeDiretoryTreeItem((uint)parentItem.Children.Count, createName, Path.Combine(parentItem.Path, parentItem.Name), false);
+                            parentItem.Children.Add(recipeDiretoryTreeItem);
+                            recipeDiretoryTreeItem.SetParent(parentItem);
+                            LogService.Info($"{createName} directory has been created!", "RecipeMoudel");
+                        }
+                        else
+                        {
+                            if (!CanCreate(_selectedRecipeTreeNode, createName, false))
+                            {
+                                //todo弹窗
+                                LogService.Error("Existing directory cannot be created!", "RecipeMoudel");
+                                return;
+                            }
+                            string fullPath = Path.Combine(_selectedRecipeTreeNode.Path, _selectedRecipeTreeNode.Name, createName);
+                            Directory.CreateDirectory(fullPath);
+                            RecipeDiretoryTreeItem recipeDiretoryTreeItem = new RecipeDiretoryTreeItem((uint)_selectedRecipeTreeNode.Children.Count, createName, Path.Combine(_selectedRecipeTreeNode.Path, _selectedRecipeTreeNode.Name), false);
+                            recipeDiretoryTreeItem.SetParent(_selectedRecipeTreeNode);
+                            _selectedRecipeTreeNode.Children.Add(recipeDiretoryTreeItem);
+                            LogService.Info($"{createName} directory has be created.", "RecipeMoudel");
+
+                        }
+                    }
+                }
             }
         }
 
+        private static bool CanCreate(RecipeDiretoryTreeItem parentItem,string createName,bool isRecpeFile)
+        {
+            foreach (var item in parentItem.Children)
+            {
+                RecipeDiretoryTreeItem child = item as RecipeDiretoryTreeItem;
+
+                if (child.IsRecipeFile != isRecpeFile)
+                {
+                    continue;
+                }
+                if (child.Name == createName)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private string _deleteRootPath = "D:\\AB1Config\\";
         [RelayCommand()]
         private void DeleteRecipe()
         {
-
+            var result = MessageBox.Show("Are you sure to delete the selected recipe?", "Delete Recipe", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            var treeVM = SelectRecipeTreeView.DataContext as SelectRecipeTreeViewModel;
+            bool isRoot = treeVM.RecipeDirectoryTreeItems.Where(n => n == _selectedRecipeTreeNode).ToList().Count == 1;
+            if (result == MessageBoxResult.Yes)
+            {
+                RecipeDiretoryTreeItem parentItem = _selectedRecipeTreeNode.Parent as RecipeDiretoryTreeItem;
+                if(parentItem == null && !isRoot)
+                {
+                    LogService.Error("The parent directory cannot be found when deleting the node!", "RecipeMoudel");
+                    return;
+                }
+                if (isRoot)
+                {
+                    string fullPath = Path.Combine(_selectedRecipeTreeNode.Path, _selectedRecipeTreeNode.Name);
+                    DirectoryInfo dirInfo = new DirectoryInfo(fullPath);
+                    string deletePath = Path.Combine(_deleteRootPath, "DeletedRecipes", $"{_selectedRecipeTreeNode.Name}_{DateTime.Now.ToString("yyyyMMddHHmmss")}");
+                    dirInfo.MoveTo(deletePath);
+                    treeVM.RecipeDirectoryTreeItems.Remove(_selectedRecipeTreeNode);
+                    LogService.Info($"Diretory {_selectedRecipeTreeNode.Name} has been remove","RecipeModule");
+                }
+                else
+                {
+                    if(_selectedRecipeTreeNode.IsRecipeFile)
+                    {
+                        //删除文件
+                        string fullPath = Path.Combine(_selectedRecipeTreeNode.Path, _selectedRecipeTreeNode.Name);
+                        FileInfo fileInfo = new FileInfo(fullPath);
+                        string deletePath = Path.Combine(_deleteRootPath, "DeletedRecipes", $"{_selectedRecipeTreeNode.Name}_{DateTime.Now.ToString("yyyyMMddHHmmss")}");
+                        fileInfo.MoveTo(deletePath);
+                        LogService.Info($"Recipe {_selectedRecipeTreeNode.Name} has been remove", "RecipeModule");
+                    }
+                    else
+                    {
+                        //删除目录
+                        string fullPath = Path.Combine(parentItem.Path, _selectedRecipeTreeNode.Name);
+                        DirectoryInfo dirInfo = new DirectoryInfo(fullPath);
+                        string deletePath = Path.Combine(_deleteRootPath, "DeletedRecipes", $"{_selectedRecipeTreeNode.Name}_{DateTime.Now.ToString("yyyyMMddHHmmss")}");
+                        dirInfo.MoveTo(deletePath);
+                        LogService.Info($"Diretory {_selectedRecipeTreeNode.Name} has been remove", "RecipeModule");
+                    }
+                    parentItem.Children.Remove(_selectedRecipeTreeNode);
+                   
+                }
+            }
         }
         [RelayCommand()]
         private void EditRecipe()

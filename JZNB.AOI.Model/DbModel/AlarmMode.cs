@@ -55,16 +55,6 @@ namespace JZNB.AOI.Model
         public string? UserName { get; set; } = "admin";
 
         /// <summary>
-        /// 是否弹窗显示
-        /// </summary>
-        public bool IsShowAlarmUI { get; set; } = true;
-
-        /// <summary>
-        /// 是否可以手动清除
-        /// </summary>
-        public bool EnableManualClear { get; set; }= true;
-
-        /// <summary>
         /// 报警内容
         /// </summary>
         public string Message { get; set; } = "";
