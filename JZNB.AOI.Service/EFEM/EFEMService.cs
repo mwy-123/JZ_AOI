@@ -194,11 +194,14 @@ namespace JZNB.AOI.Service.EFEM
             try
             {
                 string message = Encoding.ASCII.GetString(data);
-                LogService.Instance.Info($"RECV:{message.Trim()}",ModuleName);
-                var messages = message.Split(new char[] { '\r' }, StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()).ToList();
+                var str = Utils.TryFindResource("ReceiveStr", "RECV");  
+                LogService.Instance.Info($"{str}:{message.Trim()}",ModuleName);
+
+                str = Utils.TryFindResource("ADDUpperStr", "ADD");
+                var messages = message.Split(new char[] { '\r','\n' }, StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()).ToList();
                 foreach (var msg in messages)
                 {
-                    LogService.Instance.Info($"ADD:{msg}", ModuleName);
+                    LogService.Instance.Info($"{str}:{msg}", ModuleName);
                     MessageList.Add(msg);
                 }
             }
@@ -966,7 +969,7 @@ namespace JZNB.AOI.Service.EFEM
                 if (IsConnected)
                 {
                     str = Utils.TryFindResource("SendStr", "SEND");
-                    LogService.Instance.Info($"{str}:{cmd}",ModuleName);
+                    LogService.Instance.Info($"{str}:{cmd.Trim()}",ModuleName);
                     Client!.SendString(cmd);
                     str = Utils.TryFindResource("EndStr", "End");
                     LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);

@@ -53,7 +53,7 @@ namespace JZNB.AOI.Main
             RegisterServices();
             NavService.Build();
             InitHardware();
-            MotionMgr.GetHandler().ReadCfgFromXml();
+            //MotionMgr.GetHandler().ReadCfgFromXml();
             //ACSCommunicationCore.GetHandler().Connect("");
             if(new LoginWindow().ShowDialog()==true)
             {
