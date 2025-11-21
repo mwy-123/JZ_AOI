@@ -45,7 +45,6 @@ namespace JZNB.AOI.Common
             win?.Close();
         }
 
-
         public ViewModelBase()
         {
             //重新执行各个命令的CanExecute

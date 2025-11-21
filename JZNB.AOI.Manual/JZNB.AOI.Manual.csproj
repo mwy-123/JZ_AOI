@@ -20,13 +20,13 @@
 
   <ItemGroup>
     <Reference Include="ACS.SPiiPlusNET">
-      <HintPath>..\..\JZNB.AOI\JZNB.AOI.Manual\bin\Debug\net8.0-windows\ACS.SPiiPlusNET.dll</HintPath>
+      <HintPath>..\JZNB.AOI.Resource\DLL\ACS.SPiiPlusNET.dll</HintPath>
     </Reference>
     <Reference Include="halcondotnet">
-      <HintPath>..\..\..\..\WPF\Wpf_Halcin\Wpf_Halcin\bin\Debug\halcondotnet.dll</HintPath>
+      <HintPath>..\JZNB.AOI.Resource\DLL\halcondotnet.dll</HintPath>
     </Reference>
     <Reference Include="STILSensors">
-      <HintPath>bin\Debug\net8.0-windows\STILSensors.dll</HintPath>
+      <HintPath>..\JZNB.AOI.Resource\DLL\STILSensors.dll</HintPath>
     </Reference>
   </ItemGroup>
 

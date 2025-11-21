@@ -2,6 +2,7 @@
 using JZ.AOI.Modules.Manual.MotionIO;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
@@ -95,8 +96,11 @@ namespace JZNB.AOI.Manual.MotionIO
         /// <param name="doc"></param>
         public void ReadCfgFromXml()
         {
+            string baseDirectory = AppDomain.CurrentDomain.BaseDirectory; // 程序运行目录
+            string relativePath = @"config/AxisConfig.xml";
+            string configFullPath = Path.GetFullPath(Path.Combine(baseDirectory, relativePath));
             XmlDocument doc = new XmlDocument();
-            doc.Load(@"E:\AB1\JZNB.AOI\JZNB.AOI.Manual\MotionIO\AxisConfig.xml");
+            doc.Load(configFullPath);
             m_listCard.Clear();
             XmlNodeList xnl = doc.SelectNodes("/Motion/" + "IoCard");
             if (xnl.Count > 0)

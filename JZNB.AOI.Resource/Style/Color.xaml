@@ -5,4 +5,31 @@
     <SolidColorBrush x:Key="WaferInProcessColor" Color="Yellow"/>
     <SolidColorBrush x:Key="WaferProcessedColor" Color="Green"/>
     <SolidColorBrush x:Key="WaferInCarrierColor" Color="Gray"/>
+
+    <SolidColorBrush x:Key="PrimaryBlue_Darkest" Color="#0062eb"/>
+    <!-- 最深主蓝（核心强调/标题） -->
+    <SolidColorBrush x:Key="PrimaryBlue_Dark" Color="#3a8ff2"/>
+    <!-- 深色主蓝（重要按钮/选中态） -->
+    <SolidColorBrush x:Key="PrimaryBlue_Medium" Color="#309dfd"/>
+    <!-- 中色主蓝（常规按钮/交互元素） -->
+    <SolidColorBrush x:Key="PrimaryBlue_SemiMedium" Color="#57adfc"/>
+    <!-- 半中主蓝（次要交互/边框） -->
+    <SolidColorBrush x:Key="PrimaryBlue_Light" Color="#97cbfa"/>
+    <!-- 浅色主蓝（背景高亮/弱强调） -->
+    <SolidColorBrush x:Key="PrimaryBlueExtraLight" Color="#d1e6f8"/>
+    <!-- 极浅主蓝（大面积背景/分隔） -->
+    <SolidColorBrush x:Key="CyanBlue_Light" Color="#bbd7ef"/>
+    <!-- 浅青蓝（辅助背景/渐变过渡） -->
+    <SolidColorBrush x:Key="CyanBlue_MediumLight" Color="#a1d4f0"/>
+    <!-- 中浅青蓝（辅助元素/hover态） -->
+    <SolidColorBrush x:Key="TealLight_1" Color="#cceff4"/>
+    <!-- 浅青绿1（功能区背景/信息栏） -->
+    <SolidColorBrush x:Key="TealLight_2" Color="#d1f1f2"/>
+    <!-- 浅青绿2（次要功能区/提示背景） -->
+    <SolidColorBrush x:Key="TealMediumLight" Color="#a0ece9"/>
+    <!-- 中浅青绿（强调提示/特殊状态） -->
+
+
+
+
 </ResourceDictionary>

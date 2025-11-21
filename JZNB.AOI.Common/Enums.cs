@@ -334,7 +334,6 @@ namespace JZNB.AOI.Common
     /// </summary>
     public enum AlarmSource
     {
-        All,
         /// <summary>
         /// 无特定来源
         /// </summary>
@@ -434,7 +433,8 @@ namespace JZNB.AOI.Common
         /// <summary>
         /// 镜头或偏振器（ISES 系统）
         /// </summary>
-        LensOrPolarISES
+        LensOrPolarISES,
+        All
     }
 
 
@@ -443,7 +443,7 @@ namespace JZNB.AOI.Common
     /// </summary>
     public enum AlarmLevel
     {
-        All,
+        All = 10,
         /// <summary>
         /// 没有使用该等级
         /// </summary>

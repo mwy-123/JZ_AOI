@@ -1,7 +1,7 @@
 ﻿using JZNB.AOI.Common;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model;
-using JZNB.AOI.Service.DbService;
+using JZNB.AOI.NavContainer;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -19,21 +19,6 @@ namespace JZNB.AOI.Alarm.Service
         private static readonly Lazy<AlarmManager> _instance = new(() => new AlarmManager(), LazyThreadSafetyMode.ExecutionAndPublication);
         public static AlarmManager Instance => _instance.Value;
 
-        /// <summary>
-        /// 上一次上报同一类报警”的时间戳
-        /// string :是一个组合字符串
-        /// DateTime: 上次报警时间
-        /// </summary>
-        private readonly ConcurrentDictionary<string, DateTime> _lastRaiseTimes = new();
-
-        /// <summary>
-        /// 实时未清除报警的内存映射集合。
-        /// </summary>
-        private readonly ConcurrentDictionary<Guid, AlarmMode> _active = new();
-        /// <summary>
-        /// 去重窗口时长，用于抑制短时间重复报警。
-        /// </summary>
-        private  TimeSpan _dedupeWindow { get; set; } = TimeSpan.FromSeconds(10);
 
         /// <summary>
         /// 新增报警事件 -> 其他模块
@@ -45,33 +30,14 @@ namespace JZNB.AOI.Alarm.Service
         /// </summary>
         public event Action<AlarmMode> AlarmCleared;
 
-        /// <summary>
-        /// 新增报警事件 -> UI界面
-        /// </summary>
-        public event Action<AlarmMode> AlarmAddUI;
 
-        /// <summary>
-        /// 清除报警事件 -> UI界面
-        /// </summary>
-        public event Action<AlarmMode> AlarmClearUI;
+        private readonly IAlarmService _svc = (IAlarmService)(NavService.Services?.GetService(typeof(IAlarmService)) ?? new AlarmService());
 
-        /// <summary>
-        /// 触发弹窗事件（满足弹窗策略时触发，由 UI 层展现）。
-        /// </summary>
-        public event Action<AlarmMode> PopupRequested;
-
-        /// <summary>
-        /// 弹窗策略委托：返回 true 则触发弹窗。
-        /// </summary>
-        public Func<AlarmMode, bool> ShouldPopup { get; set; } = a => a.IsShowAlarmUI || a.AlarmLevel >= AlarmLevel.EquipmentSafety;
 
         private AlarmManager(TimeSpan? dedupeWindow = null)
         {
-            if (dedupeWindow != null)
-            {
-                _dedupeWindow = (TimeSpan)dedupeWindow;
-            }
-
+            _svc.AlarmAdded += e => { AlarmAdded?.Invoke(e.Alarm); AlarmAdded?.Invoke(e.Alarm); };
+            _svc.AlarmCleared += e => { AlarmCleared?.Invoke(e.Alarm); AlarmCleared?.Invoke(e.Alarm); };
         }
 
         #region 报警加入队列
@@ -82,7 +48,7 @@ namespace JZNB.AOI.Alarm.Service
         /// <returns>加入成功返回 true</returns>
         public bool AddAlarm(AlarmMode alarmMode)
         {
-            return AddAlarmAsync(alarmMode).GetAwaiter().GetResult();
+            return _svc.AddAlarm(alarmMode);
         }
 
 
@@ -97,7 +63,7 @@ namespace JZNB.AOI.Alarm.Service
         /// <returns>加入成功返回 true</returns>
         public bool AddAlarm(AlarmType alarmType, AlarmSource alarmSource, AlarmLevel alarmLevel, AlarmState alarmState)
         {
-            return AddAlarmAsync(alarmType, alarmSource, alarmLevel, alarmState).GetAwaiter().GetResult();
+            return _svc.AddAlarm(alarmType, alarmSource, alarmLevel, alarmState);
         }
 
 
@@ -106,32 +72,9 @@ namespace JZNB.AOI.Alarm.Service
         /// </summary>
         /// <param name="alarm">报警实体</param>
         /// <returns>成功返回 true</returns>
-        public async Task<bool> AddAlarmAsync(AlarmMode alarm)
+        public Task<bool> AddAlarmAsync(AlarmMode alarm)
         {
-            if (alarm.AlarmId == Guid.Empty) alarm.AlarmId = Guid.NewGuid();
-            if (alarm.OccurTime == default) alarm.OccurTime = DateTime.Now;
-            alarm.AlarmState = AlarmState.Set;
-
-            if (IsDuplicate(alarm))
-            {
-                LogService.Instance.Info($"有重复报警: {alarm.Message} | {alarm.SourceInfo}");
-                return true;
-            }
-
-            _active[alarm.AlarmId] = alarm;
-            AlarmAdded?.Invoke(alarm);
-            AlarmAddUI?.Invoke(alarm);
-            // 判断是否需要弹窗  需要则触发弹窗事件
-            if (ShouldPopup(alarm)) PopupRequested?.Invoke(alarm);
-
-            //写入数据库
-            var ctx = AlarmDBService<AlarmMode>.Instance;
-            if (ctx != null)
-            {
-                await ctx.WriteSingleAsync(alarm);
-            }
-            LogService.Instance.Info($"报警已触发: {alarm.Message} | {alarm.SourceInfo}");
-            return true;
+            return _svc.AddAlarmAsync(alarm);
         }
 
         /// <summary>
@@ -144,15 +87,7 @@ namespace JZNB.AOI.Alarm.Service
         /// <returns>成功返回 true</returns>
         public Task<bool> AddAlarmAsync(AlarmType type, AlarmSource source, AlarmLevel level, AlarmState state)
         {
-            var alarm = new AlarmMode
-            {
-                AlarmType = type,
-                AlarmSource = source,
-                AlarmLevel = level,
-                AlarmState = state,
-                OccurTime = DateTime.Now
-            };
-            return AddAlarmAsync(alarm);
+            return _svc.AddAlarmAsync(type, source, level, state);
         }
         #endregion
 
@@ -161,19 +96,9 @@ namespace JZNB.AOI.Alarm.Service
         /// </summary>
         /// <param name="alarmId">报警ID</param>
         /// <returns>成功返回 true</returns>
-        public async Task<bool> ClearAsync(AlarmMode alarmMode)
+        public Task<bool> ClearAsync(AlarmMode alarmMode)
         {
-            if (!_active.TryRemove(alarmMode.AlarmId, out var alarm)) return false;
-            var now = DateTime.Now;
-            alarm.ClearTime = now;
-            alarm.AlarmState = AlarmState.Cleared;
-            AlarmCleared?.Invoke(alarmMode);
-            AlarmClearUI?.Invoke(alarmMode);
-            var ctx = AlarmDBService<AlarmMode>.Instance;
-            if (ctx == null) return false;
-            var ok = await ctx.UpdateStateAsync(alarmMode.AlarmId, AlarmState.Cleared, now);
-            LogService.Instance.Info($"报警已清除: {alarm.Message} | {alarm.SourceInfo}");
-            return ok;
+            return _svc.ClearAsync(alarmMode);
         }
 
         /// <summary>
@@ -181,23 +106,9 @@ namespace JZNB.AOI.Alarm.Service
         /// </summary>
         /// <param name="alarmIds"></param>
         /// <returns></returns>
-        public async Task<bool> ClearAsync(IEnumerable<AlarmMode> alarmIds)
+        public Task<bool> ClearAsync(IEnumerable<AlarmMode> alarmIds)
         {
-            var list = alarmIds?.ToList() ?? new List<AlarmMode>();
-            var now = DateTime.Now;
-            foreach (var item in list)
-            {
-                if (_active.TryRemove(item.AlarmId, out var alarm))
-                {
-                    alarm.ClearTime = now;
-                    alarm.AlarmState = AlarmState.Cleared;
-                    AlarmCleared?.Invoke(alarm);
-                    AlarmClearUI?.Invoke(alarm);
-                }
-            }
-            var ctx = AlarmDBService<AlarmMode>.Instance;
-            if (ctx == null) return false;
-            return await ctx.UpdateStateBatchAsync(list, AlarmState.Cleared, now);
+            return _svc.ClearAsync(alarmIds);
         }
 
         /// <summary>
@@ -207,27 +118,31 @@ namespace JZNB.AOI.Alarm.Service
         /// <returns>移除成功返回 true</returns>
         public bool RemoveRealtimeOnly(Guid alarmId)
         {
-            return _active.TryRemove(alarmId, out _);
+            return _svc.RemoveRealtimeOnly(alarmId);
         }
-
-
 
         /// <summary>
-        /// 判断是否短时间重复报警，避免频繁弹窗与入队。
+        /// 同步查询指定时间范围内的报警记录。
         /// </summary>
-        /// <param name="alarm"></param>
-        /// <returns>True：重复  false：不重复</returns>
-        private bool IsDuplicate(AlarmMode alarm)
+        /// <param name="startTime">起始时间</param>
+        /// <param name="endTime">结束时间</param>
+        /// <returns></returns>
+        public List<AlarmMode> QueryAlarms(DateTime startTime,DateTime endTime)
         {
-            var now = DateTime.Now;
-            var key = $"{alarm.Message}|{alarm.AlarmType}|{alarm.AlarmSource}|{alarm.AlarmLevel}";
-            if (_lastRaiseTimes.TryGetValue(key, out var last))
-            {
-                if ((now - last) <= _dedupeWindow) return true;
-            }
-            _lastRaiseTimes[key] = now;
-            return false;
+            return _svc.QueryAlarms(startTime, endTime);
         }
+
+        /// <summary>
+        /// 异步查询指定时间范围内的报警记录。
+        /// </summary>
+        /// <param name="startTime">起始时间</param>
+        /// <param name="endTime">结束时间</param>
+        /// <returns></returns>
+        public Task<List<AlarmMode>> QueryAlarmsAsync(DateTime startTime, DateTime endTime)
+        {
+            return _svc.QueryAlarmsAsync(startTime, endTime);
+        }
+
 
         /// <summary>
         /// 根据报警ID获取报警信息。
@@ -237,11 +152,79 @@ namespace JZNB.AOI.Alarm.Service
         /// <exception cref="NotImplementedException"></exception>
         public AlarmMode GetAlarmInfo(Guid alarmId)
         {
-            if (_active.TryGetValue(alarmId, out var alarm))
-            {
-                return alarm;
-            }
-            return null;
+            return _svc.GetAlarmInfo(alarmId);
         }
+
+        //***************************************报警订阅相关****************************************//
+        /*
+         Action<AlarmEventArgs>： 报警事件处理函数的委托类型，接受一个 AlarmEventArgs 参数，包含报警的详细信息。
+         AlarmSubscription： 报警订阅选项的类，允许订阅者指定过滤条件和调度选项。
+                    options.MinLevel： 指定要接收的最低报警级别。为null不过滤
+                    options.Source： 指定要接收的报警来源。为null不过滤
+                    options.Predicate： 一个委托函数，用于根据自定义条件过滤报警 报警符合条件返回true 执行处理函数
+                    options.DispatchOnUI： 指示是否在UI线程上调度报警事件处理函数。
+                    options.IsShowAlarmUI： 指示是否显示报警弹窗。
+                    options.EnableManualClear： 指示是否允许手动清除报警。=> 暂时未用
+                    options.Dispatcher： WPF的调度器，用于在在特定 UI 线程调度事件处理函数。
+                    options.SyncContext： 返回到订阅时指定的 SynchronizationContext中调度事件处理函数。
+                    options.Scheduler：用 TaskScheduler 控制并发与顺序（串行、限并发、指定队列），也可绑定 UI 调度器
+                    options.IncludeCleared： 标志 是否接收“清除报警”的事件
+            订阅方法返回一个 Guid 令牌，表示订阅的唯一标识符。取消订阅时需要使用该令牌。
+
+         使用示例：
+        1、UI线程订阅
+        Guid = AlarmManager.Instance.Subscribe(e => AddQuickAlarm(e.Alarm),new AlarmSubscription
+        {
+        其他根据自己需求来设置
+        DispatchOnUI = true
+        });
+
+        2、回到订阅者上下文 -> 在订阅时显式声明一个支持回到自身线程的 SynchronizationContext ，后续触发就会通过它回到那个上下文执行
+        UI线程用示例1   示例2可能会死锁
+        // 在线程上先捕获上下文
+        var ctx = SynchronizationContext.Current; // UI 上是 DispatcherSynchronizationContext
+        AlarmGuid = AlarmManager.Instance.Subscribe(
+        e => ProcessOnMyContext(e.Alarm),
+        new AlarmSubscription { SyncContext = ctx });
+
+        3、使用 TaskScheduler 控制并发与顺序
+        var serial = new ConcurrentExclusiveSchedulerPair().ExclusiveScheduler;
+        AlarmGuid = AlarmManager.Instance.Subscribe(
+        e => ProcessSerial(e.Alarm), // 不做 UI 操作
+        new AlarmSubscription { Scheduler = serial, IncludeCleared = true });
+
+        4、不使用任何调度选项，直接在线程池线程上执行（适用于不涉及 UI 操作的场景）
+        AlarmGuid = AlarmManager.Instance.Subscribe(
+    e => WriteLog(e.Alarm),           不做 UI 操作
+    new AlarmSubscription  });        不指定上下文则走线程池 
+         */
+        //***************************************报警订阅相关****************************************//
+
+        /// <summary>
+        /// 订阅报警事件。
+        /// </summary>
+        /// <param name="handler">报警事件处理函数</param>
+        /// <param name="options">报警订阅选项</param>
+        /// <returns></returns>
+        public Guid Subscribe(Action<AlarmEventArgs> handler, AlarmSubscription options)
+        {
+            return _svc.Subscribe(handler, options);
+        }
+
+        /// <summary>
+        /// 取消订阅报警事件
+        /// </summary>
+        /// <param name="token">订阅令牌</param>
+        /// <returns>是否成功</returns>
+        public bool Unsubscribe(Guid token)
+        {
+            return _svc.Unsubscribe(token);
+        }
+
+        public int UnsubscribeAll()
+        {
+            return _svc.UnsubscribeAll();
+        }
+
     }
 }

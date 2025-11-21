@@ -1,20 +1,25 @@
 using CommunityToolkit.Mvvm.Input;
+using JZNB.AOI.Alarm.Service;
 using JZNB.AOI.Common;
 using JZNB.AOI.Logging;
-using JZNB.AOI.Alarm.Service;
+using JZNB.AOI.Model;
+using JZNB.AOI.NavContainer;
+using JZNB.AOI.Service.Dialog;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Win32;
 using System;
-using System.Windows;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Timers;
+using System.Windows;
 using System.Windows.Data;
 using System.Windows.Input;
-using JZNB.AOI.Model;
 
 namespace JZNB.AOI.Alarm.ViewModels
 {
@@ -50,6 +55,7 @@ namespace JZNB.AOI.Alarm.ViewModels
         /// </summary>
         public ObservableCollection<AlarmLevel> AlarmLevels { get; } = new ObservableCollection<AlarmLevel>()
         {
+            AlarmLevel.All,
             AlarmLevel.NotUsed,
 
             AlarmLevel.PersonalSafety,
@@ -207,6 +213,8 @@ namespace JZNB.AOI.Alarm.ViewModels
         #endregion
 
 
+        public Guid AlarmGuid { get; set; }
+
         /// <summary>
         /// 可选择的筛选维度集合（级别/来源/类型）。
         /// </summary>
@@ -246,6 +254,7 @@ namespace JZNB.AOI.Alarm.ViewModels
             set { selectedRealTimeAlarm = value; OnPropertyChanged(); }
         }
 
+        public Uri AlarmIconUri { get; } = new Uri("pack://application:,,,/JZNB.AOI.Alarm;component/Images/baojing.svg", UriKind.Absolute);
 
         /// <summary>
         /// 当前筛选维度下的具体选项字段。
@@ -254,7 +263,7 @@ namespace JZNB.AOI.Alarm.ViewModels
         /// <summary>
         /// 当前选择的具体筛选项（级别/来源/类型之一）。
         /// </summary>
-        public object ?SelectedAlarmItem
+        public object? SelectedAlarmItem
         {
             get { return selectedAlarmItem; }
             set
@@ -270,7 +279,12 @@ namespace JZNB.AOI.Alarm.ViewModels
         public ObservableCollection<AlarmMode> RealTimeAlarms { get; } = new();
 
         /// <summary>
-        /// 历史报警集合（数据库查询结果）。
+        /// 历史报警总集合 数据库查询到的所有结果。
+        /// </summary>
+        public ObservableCollection<AlarmMode> HistoricalAllAlarms { get; } = new();
+
+        /// <summary>
+        /// 需要显示的历史报警集合（分页与筛选后）
         /// </summary>
         public ObservableCollection<AlarmMode> HistoricalAlarms { get; } = new();
 
@@ -387,8 +401,15 @@ namespace JZNB.AOI.Alarm.ViewModels
             HistoricalAlarmView = CollectionViewSource.GetDefaultView(HistoricalAlarms);
             HistoricalAlarmView.Filter = null;
 
-            AlarmManager.Instance.AlarmAddUI += AddQuickAlarm;
-            AlarmManager.Instance.AlarmClearUI += ClearQuickAlarm;
+            Guid guid = AlarmManager.Instance.Subscribe(e => AddQuickAlarm(e.Alarm),new AlarmSubscription());
+            //AlarmGuid = AlarmManager.Instance.Subscribe(e => AddQuickAlarm(e.Alarm), new AlarmSubscription
+            //{
+            //    MinLevel = null,
+            //    IncludeCleared = false,
+            //    IsShowAlarmUI = true,
+            //    DispatchOnUI = true,
+            //});
+
         }
 
         public void AddQuickAlarm(AlarmMode alarm)
@@ -401,7 +422,82 @@ namespace JZNB.AOI.Alarm.ViewModels
             RealTimeAlarms.Remove(alarm);
         }
 
+        private void ApplyFilterAndPaginate(bool resetPage)
+        {
+            var query = HistoricalAllAlarms.Where(MatchesFilter);
+            TotalCount = query.Count();
+            PageCount = (TotalCount + PageSize - 1) / PageSize;
+            if (resetPage) CurrentPage = 1;
+            CurrentPage = Math.Max(1, Math.Min(CurrentPage, Math.Max(PageCount, 1)));
+            var start = (CurrentPage - 1) * PageSize;
+            var pageItems = query.Skip(start).Take(PageSize).ToList();
+            HistoricalAlarms.Clear();
+            foreach (var item in pageItems) HistoricalAlarms.Add(item);
+            NextPage = PageCount;
+        }
+
+        private bool MatchesFilter(AlarmMode mode)
+        {
+            if (mode == null) return false;
+            var selected = SelectedAlarmItem;
+            switch (SelectAlarmFilterType)
+            {
+                case alarmFilterType.AlarmLevel:
+                    if (selected is AlarmLevel level)
+                    {
+                        if (level == AlarmLevel.All) return true;
+                        return mode.AlarmLevel == level;
+                    }
+                    return true;
+                case alarmFilterType.AlarmSource:
+                    if (selected is AlarmSource src)
+                    {
+                        if (src == AlarmSource.All) return true;
+                        return mode.AlarmSource == src;
+                    }
+                    return true;
+                case alarmFilterType.AlarmType:
+                    if (selected is AlarmType type)
+                    {
+                        if (type == AlarmType.All) return true;
+                        return mode.AlarmType == type;
+                    }
+                    return true;
+                default:
+                    return true;
+            }
+        }
+
+
         #region Command 事件
+        [RelayCommand]
+        public void PreviousPageClick()
+        {
+            if (CurrentPage > 1)
+            {
+                CurrentPage--;
+                ApplyFilterAndPaginate(false);
+            }
+        }
+
+        [RelayCommand]
+        public void NextPageClick()
+        {
+            if (CurrentPage < PageCount)
+            {
+                CurrentPage++;
+                ApplyFilterAndPaginate(false);
+            }
+        }
+
+        [RelayCommand]
+        public void GoToPageClick()
+        {
+            CurrentPage = Math.Max(1, Math.Min(CurrentPage, Math.Max(PageCount, 1)));
+            ApplyFilterAndPaginate(false);
+        }
+
+
         /// <summary>
         /// 选择“全部”的筛选快捷命令，重置为全选项。
         /// </summary>
@@ -424,18 +520,17 @@ namespace JZNB.AOI.Alarm.ViewModels
 
         [RelayCommand]
         public async Task Test()
-        { 
-           bool res =  await AlarmManager.Instance.AddAlarmAsync(new AlarmMode
+        {
+                bool res = await AlarmManager.Instance.AddAlarmAsync(new AlarmMode
                 {
-                AlarmId = Guid.NewGuid(),
-                AlarmType = AlarmType.CalibrationAlarm,
-                AlarmSource = AlarmSource.EFEM,
-                AlarmLevel = AlarmLevel.EquipmentSafety,
-                AlarmState = AlarmState.Set,
-                Message = "测试报警",
-                OccurTime = DateTime.Now
-            });
-            LogService.Instance.Info($"添加报警测试结果：{res}");
+                    AlarmId = Guid.NewGuid(),
+                    AlarmType = AlarmType.CheckRecipeNameUniqueFailed,
+                    AlarmSource = AlarmSource.RecognizeWaferID,
+                    AlarmLevel = AlarmLevel.ParameterControlWarning,
+                    AlarmState = AlarmState.Set,
+                    Message = "测试报警..............................................................................................................................",
+                    OccurTime = DateTime.Now
+                });
         }
 
         [RelayCommand]
@@ -450,6 +545,77 @@ namespace JZNB.AOI.Alarm.ViewModels
                 bool res = await AlarmManager.Instance.ClearAsync(SelectedRealTimeAlarm);
                 LogService.Instance.Info($"清除报警测试结果：{res}");
             }
+        }
+
+        [RelayCommand]
+        public async Task<bool> AlarmClearAllClick()
+        {
+            if (RealTimeAlarms.Count <= 0)
+            {
+                MessageBox.Show("当前没有报警", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            if (RealTimeAlarms != null)
+            {
+                return await AlarmManager.Instance.ClearAsync(RealTimeAlarms);
+            }
+            return false;
+        }
+
+        [RelayCommand]
+        public async Task QueryAlarmClick()
+        {
+            var ctx = AlarmManager.Instance;
+            List<AlarmMode> alarms = await ctx.QueryAlarmsAsync(StartTime, EndTime);
+            HistoricalAllAlarms.Clear();
+            foreach (var alarm in alarms)
+            {
+                HistoricalAllAlarms.Add(alarm);
+            }
+            ApplyFilterAndPaginate(true);
+        }
+
+        [RelayCommand]
+        public async Task ExportAlarmClick()
+        {
+            var list = HistoricalAllAlarms.Where(MatchesFilter).ToList();
+            if (list.Count == 0)
+            {
+                LogService.Instance.Warn("No data to export");
+                NavService.Services?.GetRequiredService<IDialogService>().ShowDialog("Export Alarms", "No data to export.");
+                return;
+            }
+
+            var sfd = new SaveFileDialog
+            {
+                Filter = "Log files|*.log|CSV files|*.csv|All files|*.*",
+                FileName = $"{SelectedAlarmItem?.ToString()}报警_{StartTime:yyyyMMdd_HH-mm}至{EndTime:yyyyMMdd_HH-mm}",
+                RestoreDirectory = true
+            };
+            if (sfd.ShowDialog() != true) return;
+
+            var lines = list.Select(li => $"[{li.OccurTime:yyyyMMdd-HH:mm:ss}]  - [{li.AlarmType}] - [{li.AlarmSource}]- [{li.AlarmLevel}]  - {li.Message}");
+            try
+            {
+                await File.WriteAllLinesAsync(sfd.FileName, lines, Encoding.UTF8);
+                LogService.Instance.Info($"Exported {list.Count} logs to {sfd.FileName}");
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"Export failed: {ex.Message}");
+                NavService.Services?.GetRequiredService<IDialogService>().ShowDialog($"Export failed", $"{ex.Message}");
+            }
+        }
+
+        [RelayCommand]
+        public void AlarmFilterSelChanged()
+        {
+            ApplyFilterAndPaginate(true);
+        }
+
+        [RelayCommand]
+        public void SelectValueChanged()
+        {
+            ApplyFilterAndPaginate(true);
         }
 
 
@@ -489,5 +655,11 @@ namespace JZNB.AOI.Alarm.ViewModels
             if (e != null) e.Handled = true;
         }
         #endregion
+
+        public void Dispose()
+        {
+            AlarmManager.Instance.Unsubscribe(AlarmGuid);
+        }
+
     }
 }

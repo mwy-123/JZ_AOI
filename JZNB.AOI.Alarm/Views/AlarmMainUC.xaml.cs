@@ -24,6 +24,7 @@ namespace JZNB.AOI.Alarm.Views
             InitializeComponent();
             DataContext = NavService.Services!.GetRequiredService<AlarmViewModel>();
         }
+
     }
 
 }
