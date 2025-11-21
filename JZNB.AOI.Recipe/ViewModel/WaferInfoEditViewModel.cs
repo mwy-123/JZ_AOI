@@ -13,12 +13,11 @@ namespace JZNB.AOI.Recipe.ViewModel
 {
     public partial class WaferInfoEditViewModel:ViewModelBase,IRecipeEditViewModel
     {
-        private string recipeFilePath = string.Empty;
-
-        private WaferInfo waferInfo;
+        private WaferInfo _waferInfo;
+        private MeasureRecipe _currentRecipe;
 
         [ObservableProperty]
-        private WaferSize _waferSize = WaferSize.Inch8;
+        private WaferSize _waferSize;
 
         [ObservableProperty]
         private FiducialType _fiducialType;
@@ -38,6 +37,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         [ObservableProperty]
         private double _waferColCount = 0;
 
+        public event Action<MeasureRecipe> SaveRecipeDataEvent;
 
         public WaferInfoEditViewModel()
         {
@@ -45,29 +45,55 @@ namespace JZNB.AOI.Recipe.ViewModel
        
             Init();
         }
+
         private void Init()
         {
       
         }
 
-
-
-        public void LoadRecipeData(RecipeModuleBase recipeModule)
+        public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe)
         {
-            waferInfo = recipeModule as WaferInfo;
-            if (waferInfo == null)
+            _waferInfo = recipeModule as WaferInfo;
+            if (_waferInfo == null || recipe == null)
                 return;
-            WaferSize = waferInfo.WaferSize;
-            FiducialType = waferInfo.FiducialType;
-            CycleCount = waferInfo.CycleCount;
-            DieSize = waferInfo.DieSize;
-            DieStep = waferInfo.DieStep;
-            WaferRowCount = waferInfo.WaferRowCount;
-            WaferColCount = waferInfo.WaferColCount;
+
+            if(recipe.WaferInfo == _waferInfo)
+            {
+                _currentRecipe = recipe;
+            }
+            else
+            {
+                LogService.Error("WaferInfoEditViewModel LoadRecipeData Error: wafer info dose not match recipe");
+                return;
+            }
+            WaferSize = _waferInfo.WaferSize;
+            FiducialType = _waferInfo.FiducialType;
+            CycleCount = _waferInfo.CycleCount;
+            DieSize = _waferInfo.DieSize;
+            DieStep = _waferInfo.DieStep;
+            WaferRowCount = _waferInfo.WaferRowCount;
+            WaferColCount = _waferInfo.WaferColCount;
         }
 
         public bool SaveRecipeData()
         {
+            try
+            {
+                _waferInfo.WaferSize = WaferSize;
+                _waferInfo.FiducialType = FiducialType;
+                _waferInfo.CycleCount = CycleCount;
+            }
+            catch (Exception ex)
+            {
+                LogService.Error("WaferInfoEditViewModel SaveRecipeData Error:" + ex.ToString());
+                return false;
+            }
+            if(_currentRecipe==null)
+            {
+                LogService.Error("WaferInfoEditViewModel SaveRecipeData Error: current recipe is null");
+                return false;
+            }
+            SaveRecipeDataEvent?.Invoke(_currentRecipe);
             return true;
         }
 
@@ -79,6 +105,9 @@ namespace JZNB.AOI.Recipe.ViewModel
         public void UnLoadedView(object sender, RoutedEventArgs e)
         {
             //当页面被卸载时保存recipe数据
+            SaveRecipeData();
         }
+
+   
     }
 }

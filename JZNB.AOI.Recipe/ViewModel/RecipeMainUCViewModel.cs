@@ -22,6 +22,7 @@ using System.IO;
 using System.Windows;
 using JZ.AOI.Common;
 using System.Reflection;
+using JZNB.AOI.Logging;
 
 namespace JZNB.AOI.Recipe.ViewModel
 {
@@ -43,6 +44,15 @@ namespace JZNB.AOI.Recipe.ViewModel
         [ObservableProperty]
         private bool _deleteEnable = false;
 
+        [ObservableProperty]
+        private string _currentRecipeName = string.Empty;
+
+        [ObservableProperty]
+        private bool _saveEnable = false;
+
+        [ObservableProperty]
+        private bool _runEnable = false;
+
         private IDialogService _dialogService = NavService.Services!.GetRequiredService<IDialogService>();
         public RecipeMainUCViewModel()
         {
@@ -57,6 +67,12 @@ namespace JZNB.AOI.Recipe.ViewModel
             //注册接收选中节点变化的消息
             WeakReferenceMessenger.Default.Register<RecipeSelectionChangedMessage>(this,(obj, objitem) =>
             {
+                CurrentRecipeName = string.Empty;
+                CurrentRecipeEditView = null;
+                RecipeEditTreeItems.Clear();
+                SaveEnable = false;
+                RunEnable = false;
+                RecipeEditSelectedItem = null;
                 _selectedRecipeTreeNode = objitem.Value;
                 if(_selectedRecipeTreeNode!=null)
                 {
@@ -69,6 +85,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                             MessageBox.Show("Failed to load the selected recipe file, please check whether the file is valid!", "Load Recipe Error", MessageBoxButton.OK, MessageBoxImage.Error);
                             return;
                         }
+                        CurrentRecipeName = _selectedRecipeTreeNode.RecipeModel.RecipeName;
                         //加载recipe编辑界面
                         LoadRecipeEditTree(_selectedRecipeTreeNode.RecipeModel);
                     }
@@ -78,12 +95,10 @@ namespace JZNB.AOI.Recipe.ViewModel
                     DeleteEnable = false;
                 }
             });
-
-
- 
         }
-        private void LoadRecipeEditTree(Model.Recipe recipe)
+        private void LoadRecipeEditTree(Model.MeasureRecipe recipe)
         {
+            RecipeEditTreeItems.Clear(); 
             PropertyInfo[] propertyInfos = recipe.GetType().GetProperties();
             for(int i=0;i< propertyInfos.Length;i++)
             {
@@ -91,7 +106,6 @@ namespace JZNB.AOI.Recipe.ViewModel
                 var baseType = prop.PropertyType.BaseType;
                 if(baseType == typeof(RecipeModuleBase))
                 {
-
                     var recipeModule= prop.GetValue(recipe) as RecipeModuleBase;
                     if(recipeModule != null)
                     {
@@ -104,6 +118,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 }
             }
         }
+        
         //一般recipe的编辑就分两级节点
         private void LoadRecipeModuleItems(RecipeModuleTreeItem parentItem, RecipeModuleBase recipeModule)
         {
@@ -128,16 +143,18 @@ namespace JZNB.AOI.Recipe.ViewModel
         /// recipe编辑界面选择变化
         /// </summary>
         /// <param name="selectedItem"></param>
-        [RelayCommand()]
-        private void RecipeEditSelectionChanged(RecipeModuleTreeItem selectedItem)
+        [RelayCommand]
+        public void RecipeEditSelectionChanged(RecipeModuleTreeItem selectedItem)
         {
-            if(selectedItem == null)
+            RecipeEditSelectedItem = selectedItem;
+            _runRecipeFunc = null;
+            if (selectedItem == null)
             {
                 return;
             }
             RecipeModuleBase recipeModule = selectedItem.RecipeModule;
-            Type viewType = recipeModule.EditViewModelType;
-            var viewModelType = recipeModule.EditViewType;
+            Type viewType = recipeModule.EditViewType; 
+            var viewModelType = recipeModule.EditViewModelType;
             var editView = NavService.Services!.GetRequiredService(viewType) as UserControl;
             var editViewModel = NavService.Services!.GetRequiredService(viewModelType) as IRecipeEditViewModel;
             if(editView == null || editViewModel == null)
@@ -151,10 +168,55 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
             editView.Unloaded += editViewModel.UnLoadedView;
             CurrentRecipeEditView = editView;
-            editViewModel.LoadRecipeData(recipeModule);
+            editViewModel.LoadRecipeData(recipeModule, _selectedRecipeTreeNode.RecipeModel);
+            editViewModel.SaveRecipeDataEvent += (recipe) =>
+            {
+                //保存recipe数据事件
+                recipe.SaveRecipe() ;
+            };
+            SaveEnable = true;
+            RunEnable = true;
+            _runRecipeFunc = editViewModel.RunTeach;
+
+        }
+        Func<bool> _runRecipeFunc = null;
+
+        [RelayCommand]
+        private void SaveRecipeData()
+        {
+            try
+            {
+                _selectedRecipeTreeNode.RecipeModel.SaveRecipe();
+            }
+            catch (Exception ex)
+            {
+                LogService.Error("RecipeMainUCViewModel SaveRecipeData Error:" + ex.ToString(), "RecipeMoudel");
+            }
         }
 
-
+        [RelayCommand]
+        public async Task<bool> RunRecipe()
+        {
+            bool result = false;
+            try
+            {
+                RecipeEditSelectedItem.RecipeModule.IsCompleted = false;
+                RunEnable = false;
+                SaveEnable = false;
+                await Task.Run(() =>
+                {
+                    result = _runRecipeFunc();
+                    RecipeEditSelectedItem.RecipeModule.IsCompleted = result;
+                });
+            }
+            catch (Exception ex)
+            {
+                LogService.Error("RecipeMainUCViewModel RunRecipe Error:" + ex.ToString(), "RecipeMoudel");
+            }
+            RunEnable = true;
+            SaveEnable = true;
+            return result;
+        }
 
         string rootPath = "D:\\AB1Config\\Recipes\\";
 
@@ -210,12 +272,12 @@ namespace JZNB.AOI.Recipe.ViewModel
                     string s = Path.Combine(_selectedRecipeTreeNode.Path, _selectedRecipeTreeNode.Name);
                     var treeItem = new RecipeDiretoryTreeItem((uint)_selectedRecipeTreeNode.Children.Count, createName+".rcp", Path.Combine( _selectedRecipeTreeNode.Path, _selectedRecipeTreeNode.Name), true);
                     treeItem.SetParent(_selectedRecipeTreeNode);
-                    treeItem.RecipeModel = new Model.Recipe();
+                    treeItem.RecipeModel = new Model.MeasureRecipe();
                     treeItem.RecipeModel.RecipeName = createName;
                     _selectedRecipeTreeNode.Children.Add(treeItem);
                     //序列化
                     string filePath = Path.Combine(_selectedRecipeTreeNode.Path, _selectedRecipeTreeNode.Name, createName+".rcp");
-                    XmlSerializationHelper.SerializeToXml((Model.Recipe)treeItem.RecipeModel, filePath);
+                    XmlSerializationHelper.SerializeToXml((Model.MeasureRecipe)treeItem.RecipeModel, filePath);
 
                     LogService.Info($"{createName}.rcp file has been created.", "RecipeMoudel");
                 }

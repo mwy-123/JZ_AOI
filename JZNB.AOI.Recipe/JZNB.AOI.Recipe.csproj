@@ -15,6 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="..\JZNB.AOI.Alarm\JZNB.AOI.Alarm.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Common\JZNB.AOI.Common.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.Controls\JZNB.AOI.Controls.csproj" />
     <ProjectReference Include="..\JZNB.AOI.NavContainer\JZNB.AOI.NavContainer.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Service\JZNB.AOI.Service.csproj" />
   </ItemGroup>

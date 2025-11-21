@@ -8,13 +8,8 @@
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.Views"
              mc:Ignorable="d" 
              d:DesignHeight="600" d:DesignWidth="350">
-    <UserControl.Resources>
-        <ImageSource x:Key="IconCheck">pack://application:,,,/JZNB.AOI.Recipe;component/Resources/Icons/check.png</ImageSource>
-        <ImageSource x:Key="IconCross">pack://application:,,,/JZNB.AOI.Recipe;component/Resources/Icons/Warning.png</ImageSource>
-    
-    </UserControl.Resources>
-    <Grid>
-        <TreeView ItemsSource="{Binding RecipeDirectoryTreeItems}" Name="RecipeDirectoryTreeView" Margin="10">
+    <Grid Background="{DynamicResource UserControlDefaultBackground}">
+        <TreeView ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" ItemsSource="{Binding RecipeDirectoryTreeItems}" Name="RecipeDirectoryTreeView" Margin="10">
             <i:Interaction.Triggers>
                 <i:EventTrigger EventName="SelectedItemChanged">
                     <i:InvokeCommandAction Command="{Binding RecipeDirectorySelectionChangedCommand}" CommandParameter="{Binding SelectedItem, ElementName=RecipeDirectoryTreeView}"/>

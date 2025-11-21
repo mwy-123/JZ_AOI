@@ -6,7 +6,7 @@
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.Views"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
-    <Border Background="LightGray">
+    <Border Background="{DynamicResource UserControlDefaultBackground}">
         <StackPanel Margin="10">
             <ComboBox Width="auto">
                 <ComboBoxItem Content="{DynamicResource CreateRecipeFile}" IsSelected="{Binding IsCreateRecipeFile}" IsEnabled="{Binding CreateRecipeFileEnable}" />

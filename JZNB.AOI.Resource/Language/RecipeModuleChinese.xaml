@@ -7,4 +7,14 @@
     <sys:String x:Key="CreateRecipeFile">创建配方</sys:String>
     <sys:String x:Key="RecipeName">配方名称</sys:String>
     <sys:String x:Key="DirectoryName">文件夹名</sys:String>
+    <sys:String x:Key="WaferInfo">晶圆信息</sys:String>
+    <sys:String x:Key="WaferSize">晶圆尺寸</sys:String>
+    <sys:String x:Key="WaferFiducialType">晶圆缺口类型</sys:String>
+    <sys:String x:Key="MeasureCycleCount">检测次数</sys:String>
+    <sys:String x:Key="Remove">移除</sys:String>
+    <sys:String x:Key="Copy">复制</sys:String>
+    <sys:String x:Key="Edit">编辑</sys:String>
+    <sys:String x:Key="Query">关键字查询</sys:String>
+    <sys:String x:Key="Run">运行</sys:String>
+    <sys:String x:Key="Save">保存</sys:String>
 </ResourceDictionary>

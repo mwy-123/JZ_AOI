@@ -6,6 +6,8 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using JZ.AOI.Common;
 using JZNB.AOI.Common;
+using JZNB.AOI.Recipe.ViewModel;
+using JZNB.AOI.Recipe.Views;
 
 namespace JZNB.AOI.Recipe.Model
 {
@@ -37,6 +39,8 @@ namespace JZNB.AOI.Recipe.Model
         {
             Name = "WaferInfo";
             DisplayName = "Wafer Info";
+            EditViewType = typeof(WaferInfoEditView);
+            EditViewModelType = typeof(WaferInfoEditViewModel); 
         }
     }
 }

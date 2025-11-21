@@ -17,7 +17,7 @@ namespace JZNB.AOI.Recipe.Model
         private string _path = string.Empty;
 
         [ObservableProperty]
-        private Recipe _recipeModel = null;
+        private MeasureRecipe _recipeModel = null;
 
         public RecipeDiretoryTreeItem(uint index,string name,string path, RecipeDiretoryTreeItem parent, bool isRecipeFile=false)
         {
@@ -38,12 +38,12 @@ namespace JZNB.AOI.Recipe.Model
             IsRecipeFile = isRecipeFile;
             IsRoot = isRoot;
         }
-        private Recipe GetRecipe()
+        private MeasureRecipe GetRecipe()
         {
             if (IsRecipeFile && !string.IsNullOrEmpty(Path))
             {
                 //这里添加加载配方文件的逻辑
-                return Recipe.EditLoad(Path);
+                return MeasureRecipe.EditLoad(Path);
             }
             return null;
         }

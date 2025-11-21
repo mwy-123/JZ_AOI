@@ -2,11 +2,34 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls ="clr-namespace:JZNB.AOI.Controls;assembly=JZNB.AOI.Controls"
+             xmlns:common="clr-namespace:JZNB.AOI.Common;assembly=JZNB.AOI.Common"
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.Views"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
-    <Grid>
-        
+    <Grid Background="{DynamicResource UserControlDefaultBackground}">
+        <StackPanel Margin="10,20">
+            <GroupBox Style="{DynamicResource GroupBoxTab}" Header="{DynamicResource WaferInfo}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource WaferSize}"/>
+                        <TextBlock VerticalAlignment="Center" Text=":" Margin="5"/>
+                        <controls:EnumComboBox Margin="5" Style="{DynamicResource ComboBoxBaseStyle}" Height="30"  EnumType="{x:Type common:WaferSize}"  SelectedEnum="{Binding WaferSize}" Width="200"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource WaferFiducialType}"/>
+                        <TextBlock VerticalAlignment="Center" Text=":" Margin="5"/>
+                        <controls:EnumComboBox Margin="5" Style="{DynamicResource ComboBoxBaseStyle}" Height="30"  EnumType="{x:Type common:FiducialType}"  SelectedEnum="{Binding FiducialType}" Width="200"/>
+                    </StackPanel>
+                </StackPanel>
+            </GroupBox>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,10,0,0">
+                <TextBlock Text="{DynamicResource MeasureCycleCount}"  Margin="0,5"/>
+                <TextBlock Text=":" Margin="5"/>
+                <TextBox Text="{Binding CycleCount}" Width="150"/>
+            </StackPanel>
+        </StackPanel>
+           
     </Grid>
 </UserControl>

@@ -20,12 +20,18 @@ namespace JZNB.AOI.Recipe.ViewModel
     {
         private const string RecipeDirectoryRootFolderName = "Recipes";
         private string _recipeDirectoryRootPath;
+
+        public event Action<MeasureRecipe> RecipeSelectionChanged;
         //private string _recipeDirectoryRootPath = Path.Combine(AppContext.BaseDirectory, RecipeDirectoryRootFolderName);
         [ObservableProperty]
         private ObservableCollection<RecipeDiretoryTreeItem> _recipeDirectoryTreeItems = new ObservableCollection<RecipeDiretoryTreeItem>();
 
         [ObservableProperty]
-        private RecipeDiretoryTreeItem _recipeDirectorySelectedItem;
+        private RecipeDiretoryTreeItem _treeSelectedItem;
+
+        [ObservableProperty]
+        private MeasureRecipe _selectedRecipe = null;
+
 
         public SelectRecipeTreeViewModel()
         {
@@ -35,18 +41,18 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         private void Init()
         {
-            if(!Directory.Exists(_recipeDirectoryRootPath))
+            if (!Directory.Exists(_recipeDirectoryRootPath))
             {
                 Directory.CreateDirectory(_recipeDirectoryRootPath);
             }
             else
             {
                 LoadRecipeDirectory();
-                  
+
             }
         }
 
-        
+
         public void RefreshTreeView()
         {
             Init();
@@ -57,7 +63,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             var rootDirectoryInfo = new DirectoryInfo(_recipeDirectoryRootPath);
             foreach (var dir in rootDirectoryInfo.GetDirectories())
             {
-                var rootTreeItem = new RecipeDiretoryTreeItem(0, dir.Name, dir.Parent.FullName, false,true);
+                var rootTreeItem = new RecipeDiretoryTreeItem(0, dir.Name, dir.Parent.FullName, false, true);
                 LoadFiles(dir, rootTreeItem);
                 RecipeDirectoryTreeItems.Add(rootTreeItem);
                 LoadChildDirectories(dir, rootTreeItem);
@@ -70,7 +76,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             var subDirectories = parentDirectoryInfo.GetDirectories();
             foreach (var dir in subDirectories)
             {
-                var childTreeItem = new RecipeDiretoryTreeItem(index,dir.Name, dir.Parent.FullName, false);
+                var childTreeItem = new RecipeDiretoryTreeItem(index, dir.Name, dir.Parent.FullName, false);
                 LoadFiles(dir, childTreeItem);
                 childTreeItem.SetParent(parentTreeItem);
                 parentTreeItem.Children.Add(childTreeItem);
@@ -85,13 +91,13 @@ namespace JZNB.AOI.Recipe.ViewModel
             FileInfo[] files = parentDirectoryInfo.GetFiles();
             foreach (var file in files)
             {
-                if(file.Extension == ".rcp")
+                if (file.Extension == ".rcp")
                 {
                     var childTreeItem = new RecipeDiretoryTreeItem(index, file.Name, file.DirectoryName, true);
                     childTreeItem.SetParent(parentTreeItem);
                     try
                     {
-                        Model.Recipe recipe = Model.Recipe.EditLoad(Path.Combine(childTreeItem.Path, childTreeItem.Name));
+                        MeasureRecipe recipe = MeasureRecipe.EditLoad(Path.Combine(childTreeItem.Path, childTreeItem.Name));
                         childTreeItem.RecipeModel = recipe;
                     }
                     catch (Exception ex)
@@ -112,12 +118,29 @@ namespace JZNB.AOI.Recipe.ViewModel
         [RelayCommand()]
         private void RecipeDirectorySelectionChanged(RecipeDiretoryTreeItem selectedItem)
         {
+            if (selectedItem == null)
+            {
+                SelectedRecipe = null;
+                TreeSelectedItem = null;
+                return;
+            }
+            if (selectedItem.IsRecipeFile)
+            {
+                SelectedRecipe = selectedItem.RecipeModel;
+                RecipeSelectionChanged?.Invoke(SelectedRecipe);
+            }
+            else
+            {
+                SelectedRecipe = null;
+            }
+            TreeSelectedItem = selectedItem;
             // 发送用户登录消息
             WeakReferenceMessenger.Default.Send(new RecipeSelectionChangedMessage(selectedItem));
         }
+
         public void AddTreeNode(RecipeDiretoryTreeItem chlidItem, RecipeDiretoryTreeItem parentItem)
         {
-            if(chlidItem == null || parentItem == null)
+            if (chlidItem == null || parentItem == null)
             {
                 return;
             }
@@ -126,7 +149,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         }
         public void AddTreeNode(RecipeDiretoryTreeItem chlidItem)
         {
-            if (chlidItem == null )
+            if (chlidItem == null)
             {
                 return;
             }

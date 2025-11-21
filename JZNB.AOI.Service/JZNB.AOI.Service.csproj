@@ -20,4 +20,8 @@
     <ProjectReference Include="..\JZNB.AOI.NavContainer\JZNB.AOI.NavContainer.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Camera\" />
+  </ItemGroup>
+
 </Project>

@@ -9,7 +9,8 @@ namespace JZNB.AOI.Recipe.Model
 {
     internal interface  IRecipeEditViewModel
     {
-        public void LoadRecipeData(RecipeModuleBase recipeModule);
+        public event Action<MeasureRecipe> SaveRecipeDataEvent;
+        public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe);
         public bool SaveRecipeData();
         public bool RunTeach();
 

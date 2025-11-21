@@ -5,6 +5,7 @@
     <SolidColorBrush x:Key="WaferInProcessColor" Color="Yellow"/>
     <SolidColorBrush x:Key="WaferProcessedColor" Color="Green"/>
     <SolidColorBrush x:Key="WaferInCarrierColor" Color="Gray"/>
+    <SolidColorBrush x:Key="UserControlDefaultBackground" Color="White"/>
 
     <SolidColorBrush x:Key="PrimaryBlue_Darkest" Color="#0062eb"/>
     <!-- 最深主蓝（核心强调/标题） -->

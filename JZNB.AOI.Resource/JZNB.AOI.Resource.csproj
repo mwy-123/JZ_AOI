@@ -35,6 +35,9 @@
     <None Remove="Assets\Images\logo2.jpg" />
     <None Remove="Assets\Images\query.svg" />
     <None Remove="Assets\Images\remove.svg" />
+    <None Remove="Assets\Images\run.svg" />
+    <None Remove="Assets\Images\save.svg" />
+    <None Remove="Assets\Images\wafer.png" />
     <None Remove="Assets\Images\wafer.png" />
   </ItemGroup>
 
@@ -74,6 +77,9 @@
     <Resource Include="Assets\Images\logo2.jpg" />
     <Resource Include="Assets\Images\query.svg" />
     <Resource Include="Assets\Images\remove.svg" />
+    <Resource Include="Assets\Images\run.svg" />
+    <Resource Include="Assets\Images\save.svg" />
+    <Resource Include="Assets\Images\wafer.png" />
     <Resource Include="Assets\Images\wafer.png" />
   </ItemGroup>
 

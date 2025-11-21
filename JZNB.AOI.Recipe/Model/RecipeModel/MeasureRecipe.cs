@@ -2,6 +2,7 @@
 using JZ.AOI.Common;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -9,10 +10,11 @@ using System.Xml.Serialization;
 
 namespace JZNB.AOI.Recipe.Model
 {
-    public class Recipe: ObservableObject
+    public class MeasureRecipe: ObservableObject
     {
 
         private string _recipeName = string.Empty;
+
         public string RecipeName
         {
             get { return _recipeName; }
@@ -37,32 +39,49 @@ namespace JZNB.AOI.Recipe.Model
             set { _waferInfo = value; }
         }
 
-        public static Recipe RunningLoad(string filePath)
+        public static MeasureRecipe RunningLoad(string filePath)
         {
             return LoadReicipe(filePath);
         }
 
-        public static Recipe EditLoad(string filePath)
+        public static MeasureRecipe EditLoad(string filePath)
         {
+            if(!File.Exists(filePath))
+            {
+                Logging.LogService.Instance.Error("Recipe file not exists");
+                return null;
+            }
             return LoadReicipe(filePath);
         }
-        private static Recipe LoadReicipe(string filePath)
+        private static MeasureRecipe LoadReicipe(string filePath)
         {
             try
             {
-                return XmlSerializationHelper.DeserializeFromXml<Recipe>(filePath);
+                MeasureRecipe recipe = XmlSerializationHelper.DeserializeFromXml<MeasureRecipe>(filePath);
+                recipe.RecipeFullPath = filePath;
+                return recipe;
             }
             catch (Exception ex)
             {
                 throw new Exception($"反序列化XML文件到对象时发生错误: {ex.Message}", ex);
             }
-
         }
 
-        public static bool SaveRecipe(Recipe recipe, string filePath)
+        public bool SaveRecipe()
         {
-
-            return true;
+            if(RecipeFullPath == string.Empty)
+            {
+                return false;
+            }
+            try
+            {
+                XmlSerializationHelper.SerializeToXml<MeasureRecipe>(this, RecipeFullPath);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"序列化对象到XML文件时发生错误: {ex.Message}", ex);
+            }
         }
     }
 }
