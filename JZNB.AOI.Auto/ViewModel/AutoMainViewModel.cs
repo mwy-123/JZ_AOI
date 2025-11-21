@@ -7,14 +7,18 @@ using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Recipe;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
+using JZNB.AOI.Model;
+using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.NavContainer;
+using JZNB.AOI.Service.Sequence;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Xaml.Behaviors.Media;
 using PHAI.SEMI.AOI.DAL;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reflection;
 using System.Security.Cryptography.Xml;
@@ -44,9 +48,39 @@ namespace JZNB.AOI.Auto.ViewModel
         /// </summary>
         [ObservableProperty]
         private LoadPortViewModel? _LPVM;
-        public AutoMainViewModel()
+
+
+        ISequenceService seq;
+        public AutoMainViewModel(ISequenceService seq)
         {
             RecipeVM = NavService.Services?.GetRequiredService<RecipeViewModel>()!;
+            this.seq = seq;
+            StartRunJobQueueTask();
+        }
+
+        private void StartRunJobQueueTask()
+        {
+            Task.Run(() =>
+            {
+                GlobalData.JobEvent.WaitOne();
+                while (!GlobalData.StopJob)
+                {
+                    if (GlobalData.CJList.TryTake(out ControlJob cj))
+                    {
+                        Task.Run(() =>
+                        {
+                            RunControlJob(cj);
+                        }).ContinueWith(t =>
+                        {
+                            IsBusy = false;
+                            GlobalData.JobEvent.Reset();
+                            var str = Utils.TryFindResource("ResetJobEventStr", "Set job event");
+                            LogService.Instance.Info($"{str}", ModuleName);
+                        });
+
+                    }
+                }
+            });
         }
 
         /// <summary>
@@ -58,11 +92,31 @@ namespace JZNB.AOI.Auto.ViewModel
         {
             try
             {
-
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
+                var rules = new List<RuleInfo>();
 
+                //添加到规则中
+                LPVM!.SelectedSlots.ForEach(slot =>
+                {
+                    rules.Add(new RuleInfo
+                    {
+                        InSlot = slot.SlotNumber.ToString(),
+                        OutSlot = slot.SlotNumber.ToString(),
+                        InLoadPort = LPVM.LoadPort,
+                        OutLoadPort = LPVM.LoadPort,
+                        //recipe待定
+                    });
+                });
+
+
+                str = Utils.TryFindResource("StartRunSequenceStr", "Start to run sequence");
+                LogService.Instance.Info($"{str}", ModuleName);
+                seq.RunSequence(rules);
+
+                str = Utils.TryFindResource("RunSequenceCompletedStr", "Run sequence completed");
+                LogService.Instance.Info($"{str}", ModuleName);
 
                 str = Utils.TryFindResource("EndStr", "End");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
@@ -77,26 +131,23 @@ namespace JZNB.AOI.Auto.ViewModel
         }
 
 
-
         /// <summary>
         /// RunJobCommand
         /// </summary>
         [RelayCommand]
         private void RunJob()
         {
-            var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-
-            Task.Run(() =>
+            IsBusy = true;
+            var str = "";
+            if (GlobalData.CJList.Count == 0)
             {
-                while (!GlobalData.StopJob)
-                {
-                    if (GlobalData.CJList.TryTake(out ControlJob cj))
-                    {
-                        RunControlJob(cj);
-                    }
-                }
-            });
+                str = Utils.TryFindResource("CannotFindJobStr", "Start");
+                LogService.Instance.Warn($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                return;
+            }
+            str = Utils.TryFindResource("SetJobEventStr", "Set job event");
+            LogService.Instance.Info($"{str}", ModuleName);
+            GlobalData.JobEvent.Set();
         }
 
 
@@ -253,7 +304,7 @@ namespace JZNB.AOI.Auto.ViewModel
 
             }
             catch (Exception ex)
-            {               
+            {
                 JobDBService<ControlJob>.Instance!.Context.Ado.RollbackTran();
                 LogService.Instance.Error($"Exception:{ex}", ModuleName);
             }

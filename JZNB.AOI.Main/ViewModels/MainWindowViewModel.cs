@@ -114,17 +114,19 @@ namespace JZNB.AOI.Main.ViewModels
         /// <param name="logInfo"></param>
         private void Instance_LogEvent(LogInfo logInfo)
         {
-            _logWriter.Enqueue(logInfo);
-            Utils.InvokeOnUIThread(() =>
+            if(logInfo.LogType!= eLogType.Simu)
             {
-                if (LogInfos.Count > 100)
+                _logWriter.Enqueue(logInfo);
+                Utils.InvokeOnUIThread(() =>
                 {
-                    LogInfos.Clear();
-                }
-                LogInfos.Add(logInfo);
-                ScrollToBottomRequested?.Invoke();
-            });
-
+                    if (LogInfos.Count > 100)
+                    {
+                        LogInfos.Clear();
+                    }
+                    LogInfos.Add(logInfo);
+                    ScrollToBottomRequested?.Invoke();
+                });
+            }  
 
         }
     }

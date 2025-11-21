@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JZNB.AOI.Controls.Model
+namespace JZNB.AOI.Model.Base
 {
     /// <summary>
     /// 对应显示Job信息的MonitorJob类型

@@ -1,0 +1,12 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:cvt="clr-namespace:JZNB.AOI.Resource.Converters">
+    
+    <cvt:LoadportCassetteStateConverter x:Key="LoadportCassetteStateConverter" />
+    <cvt:FoupDoorStateConverter x:Key="FoupDoorStateConverter" />
+    <cvt:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+    <cvt:VisibleConverter x:Key="VisibleConverter" />
+    <cvt:EnumToStringConverter x:Key="EnumToStringConverter" />
+    <cvt:DateTimeToStringConverter x:Key="DateTimeToStringConverter" />
+
+</ResourceDictionary>

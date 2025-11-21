@@ -41,6 +41,20 @@
     <sys:String x:Key="PortStr">端口</sys:String>
     <sys:String x:Key="MoveTimeoutStr">搬运超时</sys:String>
     <sys:String x:Key="NoMoveTimeoutStr">非搬运超时</sys:String>
+    <sys:String x:Key="StartRunSequenceStr">开始晶圆作业</sys:String>
+    <sys:String x:Key="RunSequenceCompletedStr">晶圆作业完成</sys:String>
+    <sys:String x:Key="CannotFindJobStr">没有作业</sys:String>
+    <sys:String x:Key="SetJobEventStr">设置作业开始事件</sys:String>
+    <sys:String x:Key="ResetJobEventStr">重置作业事件</sys:String>
+    <sys:String x:Key="StartInitEFEMStr">开始初始化EFEM</sys:String>
+    <sys:String x:Key="EFEMConnectedStr">EFEM已经连接</sys:String>
+    <sys:String x:Key="EFEMDoorOpenStr">EFEM门已开</sys:String>
+
+    <sys:String x:Key="ReceiveStr">接收</sys:String>
+    <sys:String x:Key="ADDUpperStr">添加</sys:String>
+    <sys:String x:Key="IsStr">是</sys:String>
+    <sys:String x:Key="CarrierIDFormatErrStr">CarrierID格式错误</sys:String>
+
 
 
     <!--                                              日志模块部分                                                 -->
@@ -90,6 +104,7 @@
     <sys:String x:Key="SelectSlotStr">请选择槽号</sys:String>
     <sys:String x:Key="StartStr">开始</sys:String>
     <sys:String x:Key="EndStr">结束</sys:String>
+    <sys:String x:Key="CarrierIDStr">料盒号</sys:String>
 
 
 </ResourceDictionary>

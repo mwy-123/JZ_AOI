@@ -42,7 +42,10 @@
                     <job:JobMonitorUC />
                 </Border>
                 <Border Grid.Row="1" BorderBrush="Gray" BorderThickness="1">
-                    <!--<Image Grid.Row="1"  Source="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/wafer.png"  Stretch="Uniform" Margin="5"/>-->
+                    <Viewbox>
+                        <efem:AnimationEFEMUC />
+                    </Viewbox>
+                   
                 </Border>
 
 

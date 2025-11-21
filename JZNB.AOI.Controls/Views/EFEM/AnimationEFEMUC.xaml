@@ -1,0 +1,1845 @@
+﻿<UserControl x:Class="JZNB.AOI.Controls.Views.EFEM.AnimationEFEMUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.EFEM"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+         
+                <ResourceDictionary>
+
+                    
+                    <Storyboard x:Key="SB_ARM1_LP1_GOTO">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="56.151"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="200.146"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-5.799"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-11.598"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-18.175"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-23.585"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-28.996"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-33.907"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-37.54"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-41.577"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-45.28"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-48.132"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-1.887"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-3.064"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-6.075"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-8.836"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-12.276"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-15.872"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-20.421"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-24.72"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-29.667"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+                    <Storyboard x:Key="SB_ARM1_LP1_BACK">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="56.151"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="200.146"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-47.8"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-45.28"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-41.577"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-37.54"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-33.407"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-28.496"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-23.085"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-17.675"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-12.098"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-5.549"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-29.5"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-24.72"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-20.421"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-16.372"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-12.276"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-8.836"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-6.075"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-3.564"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-1.387"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-0.46"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0.467"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+
+                    <Storyboard x:Key="SB_ARM1_LP2_GOTO">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-64.371"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="165.085"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="7.224"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="13.076"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="19.512"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="25.09"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="30.557"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="36.558"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="40.891"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="45.891"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="49.89"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="53.39"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0.467"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-0.372"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-0.841"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-2.977"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-6.066"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-9.488"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-13.177"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-17.866"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-23.445"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-28.356"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-34.101"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+                    <Storyboard x:Key="SB_ARM1_LP2_BACK">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-64.371"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="165.085"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="53.89"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="49.89"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="45.891"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="40.891"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="36.558"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="30.557"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="25.09"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="19.512"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="13.076"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="7.224"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-34.601"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-28.356"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-23.445"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-17.866"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-13.177"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-9.488"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-6.066"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-2.977"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-0.841"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-0.372"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0.467"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+
+                    <Storyboard x:Key="SB_ARM1_LP3_GOTO">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-57.347"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="165"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="6.824"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="11.71"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="16.513"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="21.887"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="27.817"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="32.947"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="37.242"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="42.205"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="46.834"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="50.005"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-0.372"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-1.434"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-2.746"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-4.343"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-7.608"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-10.339"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-14.738"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-18.47"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-22.535"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-27.933"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="151"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+                    <Storyboard x:Key="SB_ARM1_LP3_BACK">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-57.347"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="165"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="50"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="46.167"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="42.205"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="37.909"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="32.947"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-27.933"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-22.535"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-18.47"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-14.738"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-10.339"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-7.608"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-4.343"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-2.746"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-1.434"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-0.372"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="151"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="151"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+
+                    <Storyboard x:Key="SB_ARM1_TurnOver_GOTO">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-57.347"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="22.647"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="6.824"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="11.71"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="16.513"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="21.887"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="27.817"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="32.947"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="37.242"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="42.205"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="46.834"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="50.005"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-0.372"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-1.434"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-2.746"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-4.343"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-7.608"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-10.339"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-14.738"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-18.47"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-22.535"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-27.933"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="151"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+                    <Storyboard x:Key="SB_ARM1_TurnOver_BACK">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-57.347"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="24.944"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="50"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="46.167"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="42.205"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="37.909"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="32.947"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-27.933"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-22.535"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-18.47"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-14.738"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-10.339"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-7.608"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-4.343"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-2.746"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-1.434"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-0.372"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="151"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="151"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+
+                    <Storyboard x:Key="SB_ARM1_STAGE_GOTO">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-156.132"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-27.467"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="16.05"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="31.228"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="43.821"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="54.103"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="59.605"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="61.105"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="58.604"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="51.434"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="40.595"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="27.089"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-2.196"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-7.823"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-18.286"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-30.464"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-45.532"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-61.667"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-77.135"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-91.714"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-104.292"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-112.867"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+                    <Storyboard x:Key="SB_ARM1_STAGE_BACK">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-156.132"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-23.777"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="27.089"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="40.595"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="51.434"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="58.604"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="61.105"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="59.605"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="54.103"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="43.821"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="31.728"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="16.55"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-112.867"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-104.292"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-91.714"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-77.135"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-61.667"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-45.532"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-30.464"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-18.286"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-7.823"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-2.196"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+
+                    <Storyboard x:Key="SB_ARM1_ALIGNER_GOTO">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="44.522"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="264.922"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-5.405"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-10.524"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-14.393"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-18.929"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-23.187"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-26.612"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-30.203"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-33.878"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-37.052"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-39.977"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-0.186"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-0.987"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-2.621"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-4.684"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-6.135"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-8.72"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-10.972"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-13.779"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-16.587"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-19.395"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-89"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+                    <Storyboard x:Key="SB_ARM1_ALIGNER_BACK">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="44.522"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="264.922"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-39.895"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-37.087"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-33.779"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-30.472"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-26.72"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-23.135"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-19.184"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-15.121"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-9.987"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-5.686"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-19.395"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-16.754"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-14.113"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-10.972"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-8.72"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-6.635"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-4.684"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-2.454"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-1.487"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-0.186"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-89"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-89"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+
+                    <Storyboard x:Key="SB_ARM1_FLIPPER_GOTO">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="90.93"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-51.357"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-9.405"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-18.024"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-26.393"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-33.929"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-40.687"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-46.612"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-51.203"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-54.378"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-56.052"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-56.477"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-0.769"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-3.061"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-7.415"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-12.198"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-18.981"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-25.564"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-34.147"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-42.896"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-52.395"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-61.895"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-89"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+                    <Storyboard x:Key="SB_ARM1_FLIPPER_BACK">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="90.93"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-49"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-56.895"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-56.087"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-54.779"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-51.472"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-46.72"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-41.135"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-34.184"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-26.621"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-17.987"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-9.686"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-61.895"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-52.395"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-43.396"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-34.147"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-25.564"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-18.981"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-12.198"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-7.415"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-3.061"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-0.769"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-89"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-89"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+
+                    <Storyboard x:Key="SB_ARM1_Left_GOTO">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-89"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+
+                    <Storyboard x:Key="SB_ARM1_Left_BACK">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-89"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+
+                    <Storyboard x:Key="SB_ARM1_Right_GOTO">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="151"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+                    <Storyboard x:Key="SB_ARM1_Right_BACK">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="151"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+
+                    <Storyboard x:Key="SB_ARM2_LP1_GOTO">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="56.151"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="200.146"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-5.799"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-11.598"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-18.175"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-23.585"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-28.996"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-33.907"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-37.54"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-41.577"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-45.28"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-48.132"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-1.887"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-3.064"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-6.075"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-8.836"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-12.276"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-15.872"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-20.421"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-24.72"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-29.667"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+                    <Storyboard x:Key="SB_ARM2_LP1_BACK">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="56.151"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="200.146"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-47.8"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-45.28"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-41.577"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-37.54"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-33.407"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-28.496"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-23.085"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-17.675"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-12.098"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-5.549"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-29.5"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-24.72"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-20.421"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-16.372"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-12.276"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-8.836"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-6.075"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-3.564"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-1.387"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-0.46"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0.467"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+
+                    <Storyboard x:Key="SB_ARM2_LP2_GOTO">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-64.371"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="165.085"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="7.224"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="13.076"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="19.512"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="25.09"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="30.557"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="36.558"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="40.891"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="45.891"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="49.89"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="53.39"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0.467"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-0.372"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-0.841"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-2.977"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-6.066"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-9.488"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-13.177"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-17.866"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-23.445"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-28.356"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-34.101"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+                    <Storyboard x:Key="SB_ARM2_LP2_BACK">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-64.371"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="165.085"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="53.89"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="49.89"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="45.891"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="40.891"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="36.558"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="30.557"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="25.09"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="19.512"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="13.076"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="7.224"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-34.601"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-28.356"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-23.445"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-17.866"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-13.177"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-9.488"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-6.066"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-2.977"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-0.841"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-0.372"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0.467"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+
+                    <Storyboard x:Key="SB_ARM2_LP3_GOTO">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-57.347"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="165"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="6.824"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="11.71"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="16.513"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="21.887"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="27.817"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="32.947"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="37.242"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="42.205"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="46.834"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="50.005"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-0.372"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-1.434"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-2.746"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-4.343"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-7.608"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-10.339"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-14.738"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-18.47"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-22.535"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-27.933"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="151"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+                    <Storyboard x:Key="SB_ARM2_LP3_BACK">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-57.347"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="165"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="50"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="46.167"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="42.205"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="37.909"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="32.947"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-27.933"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-22.535"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-18.47"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-14.738"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-10.339"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-7.608"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-4.343"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-2.746"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-1.434"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-0.372"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="151"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="151"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+
+                    <Storyboard x:Key="SB_ARM2_TurnOver_GOTO">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-57.347"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="22.463"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="6.824"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="11.71"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="16.513"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="21.887"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="27.817"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="32.947"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="37.242"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="42.205"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="46.834"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="50.005"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-0.372"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-1.434"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-2.746"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-4.343"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-7.608"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-10.339"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-14.738"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-18.47"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-22.535"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-27.933"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="151"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+
+                    <Storyboard x:Key="SB_ARM2_TurnOver_BACK">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-57.347"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="25.887"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="50"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="46.167"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="42.205"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="37.909"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="32.947"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-27.933"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-22.535"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-18.47"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-14.738"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-10.339"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-7.608"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-4.343"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-2.746"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-1.434"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-0.372"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="151"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="151"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+
+                    <Storyboard x:Key="SB_ARM2_STAGE_GOTO">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-156.132"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-27.467"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="16.05"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="31.228"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="43.821"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="54.103"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="59.605"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="61.105"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="58.604"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="51.434"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="40.595"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="27.089"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-2.196"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-7.823"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-18.286"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-30.464"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-45.532"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-61.667"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-77.135"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-91.714"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-104.292"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-112.867"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+                    <Storyboard x:Key="SB_ARM2_STAGE_BACK">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-156.132"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-23.777"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="27.089"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="40.595"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="51.434"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="58.604"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="61.105"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="59.605"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="54.103"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="43.821"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="31.728"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="16.55"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-112.867"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-104.292"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-91.714"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-77.135"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-61.667"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-45.532"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-30.464"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-18.286"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-7.823"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-2.196"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+
+                    <Storyboard x:Key="SB_ARM2_ALIGNER_GOTO">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="44.522"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="264.922"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-5.405"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-10.524"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-14.393"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-18.929"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-23.187"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-26.612"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-30.203"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-33.878"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-37.052"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-39.977"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-0.186"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-0.987"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-2.621"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-4.684"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-6.135"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-8.72"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-10.972"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-13.779"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-16.587"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-19.395"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-89"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+                    <Storyboard x:Key="SB_ARM2_ALIGNER_BACK">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="44.522"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="264.922"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-39.895"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-37.087"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-33.779"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-30.472"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-26.72"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-23.135"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-19.184"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-15.121"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-9.987"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-5.686"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-19.395"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-16.754"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-14.113"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-10.972"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-8.72"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-6.635"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-4.684"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-2.454"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-1.487"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-0.186"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-89"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-89"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+
+                    <Storyboard x:Key="SB_ARM2_FLIPPER_GOTO">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="90.93"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-51.357"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-9.405"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-18.024"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-26.393"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-33.929"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-40.687"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-46.612"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-51.203"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-54.378"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-56.052"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-56.477"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-0.769"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-3.061"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-7.415"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-12.198"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-18.981"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-25.564"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-34.147"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-42.896"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-52.395"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-61.895"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-89"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+                    <Storyboard x:Key="SB_ARM2_FLIPPER_BACK">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="90.93"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-49"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-56.895"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-56.087"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-54.779"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-51.472"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-46.72"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-41.135"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-34.184"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-26.621"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-17.987"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-9.686"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-61.895"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.1000000" Value="-52.395"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.2000000" Value="-43.396"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.3000000" Value="-34.147"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.4000000" Value="-25.564"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.5000000" Value="-18.981"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.6000000" Value="-12.198"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.7000000" Value="-7.415"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.8000000" Value="-3.061"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:00.9000000" Value="-0.769"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-89"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-89"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+
+                    <!-- -89  0  151-->
+                    <Storyboard x:Key="SB_ARM2_Left_GOTO">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="-89"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+
+                    <Storyboard x:Key="SB_ARM2_Left_BACK">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-89"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+
+                    <Storyboard x:Key="SB_ARM2_Right_GOTO">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="151"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+                    <Storyboard x:Key="SB_ARM2_Right_BACK">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="151"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+
+
+                    <Storyboard x:Key="SB_Robot_Right_BACK">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="151"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+
+                    <Storyboard x:Key="SB_Robot_Left_BACK">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="-89"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+
+                    <Storyboard x:Key="SB_Robot_Home_BACK">
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm1Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.584,0.109"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Bottom" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.Y)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                        <PointAnimationUsingKeyFrames Storyboard.TargetName="BArm2Hander" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)">
+                            <EasingPointKeyFrame KeyTime="00:00:00" Value="0.518,0.899"/>
+                        </PointAnimationUsingKeyFrames>
+                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BRobot" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)">
+                            <EasingDoubleKeyFrame KeyTime="00:00:00" Value="0"/>
+                            <EasingDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                        </DoubleAnimationUsingKeyFrames>
+                    </Storyboard>
+                </ResourceDictionary>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+
+
+    </UserControl.Resources>
+    <DockPanel LastChildFill="True">
+        <!--<Button Content="Test" Click="Button_Click"  DockPanel.Dock="Top" Margin="10" Visibility="Visible"/>-->
+        <Grid Height="400" Width="600">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition/>
+                <ColumnDefinition/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition/>
+                <RowDefinition/>
+                <RowDefinition/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+            <StackPanel VerticalAlignment="Stretch" Grid.Column="1" Grid.ColumnSpan="2" Grid.RowSpan="2" ToolTip="PM" Panel.ZIndex="9999"
+                 >
+                <TextBlock Text="PM" HorizontalAlignment="Center" RenderTransformOrigin="0.5,-1.05"/>
+                <Border Height="80" Width="80"  CornerRadius="5">
+                    <Border.Background>
+                        <ImageBrush ImageSource="{DynamicResource PM}"/>
+                    </Border.Background>
+                    <Border Height="40" Width="40"  Background="Gray" CornerRadius="25"  x:Name="BPMWafer" Panel.ZIndex="999" Opacity="0.8" Visibility="Hidden" ToolTip="{Binding ElementName=TBPMSlotNum,Path=Text}" Margin="20,30,20,10">
+                        <TextBlock  x:Name="TBPMSlotNum" Text="0" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16"/>
+                    </Border>
+                </Border>
+                <local:AnimationDoor x:Name="door" Width="80" Panel.ZIndex="9999"/>
+            </StackPanel>
+
+            <Border x:Name="BFrame" Grid.Row="0" Grid.ColumnSpan="4" Grid.RowSpan="4" Height="300">
+                <Border.Background >
+                    <ImageBrush ImageSource="{DynamicResource FPFrame}" Stretch="Fill"/>
+                </Border.Background>
+            </Border>
+
+            <StackPanel Grid.Row="1" Grid.Column="0" Margin="-20,0,0,0" Orientation="Horizontal" ToolTip="Flipper">
+                <TextBlock Text="Flipper"  Height="25" Margin="60,0,0,0">
+                    <TextBlock.RenderTransform>
+                        <RotateTransform Angle="90"/>
+                    </TextBlock.RenderTransform>
+                </TextBlock>
+                <Border  CornerRadius="5" Height="75" Width="75" ToolTip="Flipper"  Margin="-40,0,0,0">
+                    <Border.Background>
+                        <ImageBrush ImageSource="{DynamicResource Flipper}"/>
+                    </Border.Background>
+                    <Border Height="40" Width="40" Background="Gray" CornerRadius="25"  x:Name="BFlipperWafer" Panel.ZIndex="999" Opacity="0.8" Visibility="Hidden"  ToolTip="{Binding ElementName=TBFlipperSlotNum,Path=Text}">
+                        <TextBlock  x:Name="TBFlipperSlotNum" Text="0" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16"/>
+                    </Border>
+                </Border>
+            </StackPanel>
+
+            <!--<StackPanel Grid.Row="1" Grid.Column="0" Margin="-20,0,0,0" Orientation="Horizontal" ToolTip="Thickness"
+                 >
+                <TextBlock Text="Thickness"  Height="25" Margin="50,-50,0,0">
+                    <TextBlock.RenderTransform>
+                        <RotateTransform Angle="90"/>
+                    </TextBlock.RenderTransform>
+                </TextBlock>
+                <Border  CornerRadius="5" Height="75" Width="75" ToolTip="Thickness"  Margin="-65,0,0,0">
+                    <Border.Background>
+                        <ImageBrush ImageSource="{DynamicResource Thickness}"/>
+                    </Border.Background>
+                    <Border Height="40" Width="40" Background="Gray" CornerRadius="25"  x:Name="BThicknessWafer" Panel.ZIndex="999" Opacity="0.8" Visibility="Hidden"  ToolTip="{Binding ElementName=TBThicknessSlotNum,Path=Text}">
+                        <TextBlock  x:Name="TBThicknessSlotNum" Text="0" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="9"/>
+                    </Border>
+                </Border>
+            </StackPanel>-->
+
+            <!--<StackPanel   Grid.Row="2" Grid.Column="0" Orientation="Horizontal"  Margin="-40,0,0,40" ToolTip="IDReader"
+             >
+                <TextBlock Text="IDReader"  Height="25" Margin="50,-80,0,0">
+                    <TextBlock.RenderTransform>
+                        <RotateTransform Angle="90"/>
+                    </TextBlock.RenderTransform>
+                </TextBlock>
+                <Border  CornerRadius="5" ToolTip="IDReader" Margin="-110,0,0,30" Height="35" Width="30">
+                    <Border.Background>
+                        <ImageBrush ImageSource="{DynamicResource Aligner}"/>
+                    </Border.Background>
+                    <Border Height="40" Width="40" Background="Gray" CornerRadius="25"  x:Name="BIDWafer" Panel.ZIndex="999" Opacity="0.8" Visibility="Hidden"  ToolTip="{Binding ElementName=TBIDSlotNum,Path=Text}">
+                        <TextBlock  x:Name="TBIDSlotNum" Text="0" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="9"/>
+                    </Border>
+                </Border>
+            </StackPanel>-->
+            <StackPanel   Grid.Row="2" Grid.Column="0" Orientation="Horizontal"  Margin="-20,0,0,0" ToolTip="Aligner">
+                <TextBlock Text="Aligner"  Height="25" Margin="60,-10,0,0">
+                    <TextBlock.RenderTransform>
+                        <RotateTransform Angle="90"/>
+                    </TextBlock.RenderTransform>
+                </TextBlock>
+                <Border  CornerRadius="5" ToolTip="Aligner" Margin="-40,0,0,0" Height="85" Width="75">
+                    <Border.Background>
+                        <ImageBrush ImageSource="{DynamicResource Aligner}"/>
+                    </Border.Background>
+                    <Border Height="40" Width="40" Background="Gray" CornerRadius="25"  x:Name="BAlignerWafer" Panel.ZIndex="999" Opacity="0.8" Visibility="Hidden"  ToolTip="{Binding ElementName=TBAlignerSlotNum,Path=Text}" Margin="19,18,16,27">
+                        <TextBlock  x:Name="TBAlignerSlotNum" Text="0" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16"/>
+                    </Border>
+                </Border>
+            </StackPanel>
+            <!--<StackPanel Grid.Row="1" Grid.Column="3" Margin="-20,0,0,0" Orientation="Horizontal" ToolTip="TurnOver"
+                 >
+
+                <Border  CornerRadius="5" Height="75" Width="75" ToolTip="TurnOver"  Margin="65,0,-20,0">
+                    <Border.Background>
+                        <ImageBrush ImageSource="{DynamicResource Thickness}"/>
+                    </Border.Background>
+                    <Border Height="40" Width="40" Background="Gray" CornerRadius="25"  x:Name="BTurnOverWafer" Panel.ZIndex="999" Opacity="0.8" Visibility="Hidden"  ToolTip="{Binding ElementName=TBTurnOverSlotNum,Path=Text}">
+                        <TextBlock  x:Name="TBTurnOverSlotNum" Text="0" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="9"/>
+                    </Border>
+                </Border>
+                <TextBlock Text="Turn Over"  Height="25" Margin="50,-50,0,0">
+                    <TextBlock.RenderTransform>
+                        <RotateTransform Angle="90"/>
+                    </TextBlock.RenderTransform>
+                </TextBlock>
+            </StackPanel>-->
+            <Border x:Name="BRobot" Grid.Row="1" Grid.Column="1" Grid.RowSpan="2" Grid.ColumnSpan="2" Height="80" Width="80" CornerRadius="5" RenderTransformOrigin="0.5,0.5" ToolTip="Robot">
+                <Border.Background>
+                    <ImageBrush ImageSource="{DynamicResource RobotDock}"/>
+                </Border.Background>
+                <Border.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform/>
+                        <SkewTransform/>
+                        <RotateTransform/>
+                        <TranslateTransform/>
+                    </TransformGroup>
+                </Border.RenderTransform>
+                <Grid Margin="-35">
+                    <Grid x:Name="GArm1" Grid.Row="1" Grid.Column="1" Grid.RowSpan="2" Grid.ColumnSpan="2" ToolTip="Arm1">
+                        <Border Grid.Row="0" x:Name="BArm1Bottom" VerticalAlignment="Center"  Width="18" Height="76" Margin="1,62,0,0" RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform/>
+                                    <SkewTransform/>
+                                    <RotateTransform/>
+                                    <TranslateTransform/>
+                                </TransformGroup>
+                            </Border.RenderTransform>
+                            <Border.Background>
+                                <ImageBrush ImageSource="{DynamicResource RobotArmBottom}"/>
+                            </Border.Background>
+                        </Border>
+                        <Border Grid.Row="1" x:Name="BArm1Hander"  VerticalAlignment="Center"  Width="28" Height="70" Margin="0,67,0,0">
+                            <Border.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform/>
+                                    <SkewTransform/>
+                                    <RotateTransform/>
+                                    <TranslateTransform/>
+                                </TransformGroup>
+                            </Border.RenderTransform>
+                            <Border.Background>
+                                <ImageBrush ImageSource="{DynamicResource RobotArm}"/>
+                            </Border.Background>
+                            <Border Height="40" Width="40" Background="Gray" CornerRadius="25" Margin="-30,-20,-30,-30" x:Name="BArm1Wafer" Panel.ZIndex="999999" VerticalAlignment="Top" Opacity="0.8" Visibility="Hidden" ToolTip="{Binding ElementName=TBArm1SlotNum,Path=Text}">
+                                <TextBlock  x:Name="TBArm1SlotNum" Text="0" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16"/>
+                            </Border>
+                        </Border>
+                    </Grid>
+
+                    <Grid x:Name="GArm2" Grid.Row="1" Grid.Column="1" Grid.RowSpan="2" Grid.ColumnSpan="2" ToolTip="Arm2" Panel.ZIndex="99999">
+                        <Border Grid.Row="0" x:Name="BArm2Bottom" VerticalAlignment="Center"  Width="18" Height="76" Margin="1,62,0,0" RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform/>
+                                    <SkewTransform/>
+                                    <RotateTransform/>
+                                    <TranslateTransform/>
+                                </TransformGroup>
+                            </Border.RenderTransform>
+                            <Border.Background>
+                                <ImageBrush ImageSource="{DynamicResource RobotArmBottom}"/>
+                            </Border.Background>
+                        </Border>
+                        <Border Grid.Row="1" x:Name="BArm2Hander"  VerticalAlignment="Center"  Width="28" Height="70" Margin="0,67,0,0">
+                            <Border.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform/>
+                                    <SkewTransform/>
+                                    <RotateTransform/>
+                                    <TranslateTransform/>
+                                </TransformGroup>
+                            </Border.RenderTransform>
+                            <Border.Background>
+                                <ImageBrush ImageSource="{DynamicResource RobotArm}"/>
+                            </Border.Background>
+                            <Border Height="40" Width="40" Background="Gray" CornerRadius="25" Margin="-30,-20,-30,-30" x:Name="BArm2Wafer" Panel.ZIndex="999999" VerticalAlignment="Top" Opacity="0.8" Visibility="Hidden" ToolTip="{Binding ElementName=TBArm2SlotNum,Path=Text}">
+                                <TextBlock  x:Name="TBArm2SlotNum" Text="0" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16"/>
+                            </Border>
+                        </Border>
+                    </Grid>
+
+                </Grid>
+            </Border>
+
+            <local:AnimationLoadPortUC x:Name="LP1" Grid.Row="3" Grid.Column="1" Title="LP1" Margin="0,-15,0,0" />
+            <local:AnimationLoadPortUC x:Name="LP2" Grid.Row="3" Grid.Column="2" Title="LP2" Margin="0,-15,0,0" />
+            <!--<controls:LoadPort x:Name="LP3" Grid.Row="3" Grid.Column="3" Title="LP3" Margin="0,-15,0,0" />-->
+        </Grid>
+    </DockPanel>
+</UserControl>

@@ -7,5 +7,7 @@
         <ResourceDictionary Source="/JZNB.AOI.Resource;component/Style/Button.xaml"/>
         <ResourceDictionary Source="/JZNB.AOI.Resource;component/Style/TabItem.xaml"/>
         <ResourceDictionary Source="/JZNB.AOI.Resource;component/Style/DataGrid.xaml"/>
+        <ResourceDictionary Source="/JZNB.AOI.Resource;component/Style/Converter.xaml"/>
+        <ResourceDictionary Source="/JZNB.AOI.Resource;component/Style/Bitmap.xaml"/>
     </ResourceDictionary.MergedDictionaries>   
 </ResourceDictionary>

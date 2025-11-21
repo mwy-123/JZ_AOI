@@ -74,7 +74,7 @@ namespace JZNB.AOI.Logging
         /// </summary>
         /// <param name="message">信息</param>
         /// <param name="module">模块</param>
-        public void Info(string message, string module="")
+        public void Info(string message, string module = "")
         {
             var tmp = string.IsNullOrEmpty(module) ? message : $"[{module}]:{message}";
             log.Info(tmp);
@@ -115,6 +115,18 @@ namespace JZNB.AOI.Logging
             var tmp = string.IsNullOrEmpty(module) ? message : $"[{module}]:{message}";
             log.Debug(tmp);
             AddLog(new LogInfo() { DateTime = DateTime.Now, LogType = eLogType.Debug, Message = tmp });
+        }
+
+        /// <summary>
+        /// 模拟器信息
+        /// </summary>
+        /// <param name="message">信息</param>
+        /// <param name="module">模块</param>
+        public void Simu(string message, string module = "")
+        {
+            var tmp = string.IsNullOrEmpty(module) ? message : $"[{module}]:{message}";
+            log.Debug(tmp);
+            AddLog(new LogInfo() { DateTime = DateTime.Now, LogType = eLogType.Simu, Message = tmp });
         }
     }
 }

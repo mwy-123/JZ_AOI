@@ -1,0 +1,42 @@
+﻿<Window x:Class="JZNB.AOI.EFEMSimulator.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:JZNB.AOI.EFEMSimulator"
+        mc:Ignorable="d"
+               Title="{Binding Title}" Height="900" Width="1000">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="5*"/>
+            <RowDefinition Height="5*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Margin="10">
+            <!--<Button Content="Reset" Command="{Binding ResetCommand}" Style="{StaticResource ButtonPrimary}" Width="100"/>-->
+            <CheckBox x:Name="chkDoorOpen" Content="DOOR OPEN" Checked="chkDoorOpen_Checked" Unchecked="chk_Unchecked" Margin="10"/>
+            <CheckBox x:Name="chkPressureAbnormal" Content="Pressure Abnormal" Checked="chkPressureAbnormal_Checked" Unchecked="chk_Unchecked" Margin="10"/>
+            <CheckBox x:Name="chkVaccumAbnormal" Content="Vaccum Abnormal" Checked="chkVaccumAbnormal_Checked" Unchecked="chk_Unchecked"  Margin="10"/>
+            <CheckBox x:Name="chkLP1FoupOn" Content="LP1 Foup On" Checked="chkLP1FoupOn_Checked" Unchecked="chk_Unchecked"  Margin="10"/>
+            <CheckBox x:Name="chkLP2FoupOn" Content="LP2 Foup On" Checked="chkLP2FoupOn_Checked" Unchecked="chk_Unchecked"  Margin="10"/>
+        </StackPanel>
+        <DataGrid x:Name="logDG" ItemsSource="{Binding Logs}" AutoGenerateColumns="False" CanUserReorderColumns="False" Margin="10" Style="{StaticResource DataGridBaseStyle}"
+        CanUserDeleteRows="False" CanUserAddRows="False" CanUserResizeRows="False" Grid.Row="1" IsReadOnly="True">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Time" Binding="{Binding DateTime, Converter={StaticResource DateTimeToStringConverter}}" Width="200" />
+                <DataGridTextColumn Header="Type" Binding="{Binding LogType, Converter={StaticResource EnumToStringConverter}}"  Width="100" />
+                <DataGridTextColumn Header="Message" Binding="{Binding Message}" Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <DataGrid x:Name="cmdDG" ItemsSource="{Binding Commands}" AutoGenerateColumns="False" CanUserReorderColumns="False" Margin="10" Style="{StaticResource DataGridBaseStyle}"
+            CanUserDeleteRows="False" CanUserAddRows="False" CanUserResizeRows="False" Grid.Row="2" IsReadOnly="True">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Time" Binding="{Binding DateTime, Converter={StaticResource DateTimeToStringConverter}}" Width="200" />
+                <DataGridTextColumn Header="Type" Binding="{Binding Direction, Converter={StaticResource EnumToStringConverter}}"  Width="100" />
+                <DataGridTextColumn Header="Command" Binding="{Binding Command}" Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</Window>

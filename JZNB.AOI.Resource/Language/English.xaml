@@ -41,6 +41,32 @@
     <sys:String x:Key="PortStr">Port</sys:String>
     <sys:String x:Key="MoveTimeoutStr">Move Timeout</sys:String>
     <sys:String x:Key="NoMoveTimeoutStr">No Move Timeout</sys:String>
+    <sys:String x:Key="StartRunSequenceStr">Start to run sequence</sys:String>
+    <sys:String x:Key="RunSequenceCompletedStr">Run sequence completed</sys:String>
+    <sys:String x:Key="CannotFindJobStr">Can not find job</sys:String>
+    <sys:String x:Key="SetJobEventStr">Set job event</sys:String>
+    <sys:String x:Key="ResetJobEventStr">Reset job event</sys:String>
+    <sys:String x:Key="StartInitEFEMStr">Start to init efem</sys:String>
+    <sys:String x:Key="EFEMConnectedStr">EFEM connected</sys:String>
+    <sys:String x:Key="EFEMDisConnectedStr">EFEM disconnected</sys:String>
+    <sys:String x:Key="EFEMDoorOpenStr">EFEM door is open</sys:String>
+    <sys:String x:Key="ReceiveStr">RECV</sys:String>
+    <sys:String x:Key="ADDUpperStr">ADD</sys:String>
+    <sys:String x:Key="IsStr">is</sys:String>
+    <sys:String x:Key="CarrierIDFormatErrStr">Carrier Id format is not correct</sys:String>
+    <sys:String x:Key="EFEMPressureAbnormalStr">EFEM pressure is abnormal</sys:String>
+    <sys:String x:Key="EFEMVaccumAbnormalStr">EFEM vaccum is abnormal</sys:String>
+    <sys:String x:Key="LP1FoupOnStr">LP1 Foup on</sys:String>
+    <sys:String x:Key="LP1FoupOffStr">LP1 Foup off</sys:String>
+    <sys:String x:Key="LP2FoupOnStr">LP2 Foup on</sys:String>
+    <sys:String x:Key="LP2FoupOffStr">LP2 Foup off</sys:String>
+    <sys:String x:Key="MappingFormatErrorStr">Mapping format is not correct</sys:String>
+    <sys:String x:Key="SuccessStr">Success</sys:String>
+    <sys:String x:Key="FailStr">Fail</sys:String>
+    <sys:String x:Key="ReconnectEFEMStr">Reconnect to EFEM</sys:String>
+    <sys:String x:Key="SendStr">Send</sys:String>
+    <sys:String x:Key="AnimationStr">Animation</sys:String>
+    <sys:String x:Key="UpdateOccupyInfoStr">Update occupy info</sys:String>
 
     <!--                                              日志模块部分                                                 -->
     <sys:String x:Key="ALLLog">ALLLog</sys:String>
@@ -88,5 +114,7 @@
     <sys:String x:Key="SelectSlotStr">Please select slot</sys:String>
     <sys:String x:Key="StartStr">Start</sys:String>
     <sys:String x:Key="EndStr">End</sys:String>
+    <sys:String x:Key="CarrierIDStr">Carrier ID</sys:String>
+  
 
 </ResourceDictionary>

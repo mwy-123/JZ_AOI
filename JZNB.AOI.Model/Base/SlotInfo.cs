@@ -39,9 +39,6 @@ namespace JZNB.AOI.Model.Base
         private string? waferText;
 
         [ObservableProperty]
-        private int cycle = 1;
-
-        [ObservableProperty]
         private string? toolTip;
 
         private bool isAtCarrier;

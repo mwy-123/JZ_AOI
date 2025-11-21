@@ -1,0 +1,19 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <BitmapImage x:Key="robothandii" UriSource="../Assets/Images/Animation/robothandii.png" Rotation="Rotate270"/>
+    <BitmapImage x:Key="RobotDock" UriSource="../Assets/Images/Animation/robotdockii.png"/>
+    <BitmapImage x:Key="Aligner" UriSource="../Assets/Images/Animation/aligner.png" Rotation="Rotate180"/>
+    <BitmapImage x:Key="Thickness" UriSource="../Assets/Images/Animation/thickness.png" Rotation="Rotate180"/>
+    <BitmapImage x:Key="Flipper" UriSource="../Assets/Images/Animation/Flipper.png" Rotation="Rotate180"/>
+    <BitmapImage x:Key="PM" UriSource="../Assets/Images/Animation/PM.png"/>
+    <BitmapImage x:Key="FPFrame" UriSource="../Assets/Images/Animation/FPFrame.png"/>
+
+    <BitmapImage x:Key="RobotArm" UriSource="../Assets/Images/Animation/RobotArm.png"/>
+    <BitmapImage x:Key="RobotArmBottom" UriSource="../Assets/Images/Animation/RobotArmBottom.png" Rotation="Rotate180"/>
+
+    <BitmapImage x:Key="Door" UriSource="../Assets/Images/Animation/door.png"/>
+    <BitmapImage x:Key="LoadPort" UriSource="../Assets/Images/Animation/lp.png"/>
+    <BitmapImage x:Key="Foup" UriSource="../Assets/Images/Animation/foup.png"/>
+
+</ResourceDictionary>

@@ -2,10 +2,10 @@
 using CommunityToolkit.Mvvm.Messaging;
 using CommunityToolkit.Mvvm.Messaging.Messages;
 using JZNB.AOI.Common;
-using JZNB.AOI.Controls.Model;
 using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
+using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.DbModel;
 using System;
 using System.Collections.Generic;
@@ -23,7 +23,7 @@ namespace JZNB.AOI.Controls.ViewModels.Job
         /// 绑定到UI的数据源
         /// </summary>
         [ObservableProperty]
-        private ObservableCollection<MonitorJob>? monitorJobs;
+        private ObservableCollection<MonitorJob> monitorJobs = new ObservableCollection<MonitorJob>();
 
         public JobMonitorViewModel()
         {
@@ -42,23 +42,20 @@ namespace JZNB.AOI.Controls.ViewModels.Job
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", "Monitor Jobs");
 
-            MonitorJobs = new ObservableCollection<MonitorJob>();
-
             var cjList = GlobalData.CJList;
 
             foreach (var cj in cjList)
             {
                 foreach (var pj in cj.PJList!)
                 {
-                    MonitorJobs.Add(new MonitorJob()
+                    MonitorJobs!.Add(new MonitorJob()
                     {
                         ControlJobName = cj.CJName,
                         ProcessJobName = pj.PJName,
                         LoadPort = cj.LoadPort,
                         RecipeName = pj.RecipeName,
                         Slots = pj!.Lot!.Slots,
-                        State = pj!.State,
-                       
+                        State = pj!.State,                       
                     });
                 }
             }

@@ -23,7 +23,7 @@ namespace JZNB.AOI.Model.DbModel.Base
         /// <summary>
         /// IP
         /// </summary>
-        private string _IP = "192.168.0.102";
+        private string _IP = "127.0.0.1";
 
         [SugarColumn(IsNullable = false)]
         public string IP

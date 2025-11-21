@@ -22,6 +22,7 @@ namespace JZNB.AOI.Common
         InCarrier,
         InProcess,
         Processed,
+        Error
     }
 
     /// <summary>
@@ -516,4 +517,114 @@ namespace JZNB.AOI.Common
         AlarmSource,
         AlarmType
     }
+
+    #region AnimationUse
+    /// <summary>
+    /// Foup Dock状态
+    /// </summary>
+    public enum FoupDockState
+    {
+        Dock,
+        Undock,
+        Unknown
+    }
+
+    /// <summary>
+    /// Foup Door状态
+    /// </summary>
+    public enum FoupDoorState
+    {
+        Open,
+        Close,
+        Unknown
+    }
+    /// <summary>
+    /// 模块
+    /// </summary>
+    public enum ModuleName
+    {
+        ROBOT,
+        LP1,
+        LP2,
+        Aligner,
+        Buffer,
+        PM,
+        LP3,
+        TurnOver,
+        ID,
+        PLC,
+        SYSTEM,
+        LLA,
+        Cassette,
+        LoadLock,
+        Cooling
+
+    }
+    #endregion
+
+    /// <summary>
+    /// 手臂枚举
+    /// </summary>
+    public enum eARM
+    {
+        ARM1,
+        ARM2
+    }
+
+    /// <summary>
+    /// EFEM部件枚举
+    /// </summary>
+    public enum eDevice
+    {
+        ARM1,
+        ARM2,
+        LP1,
+        LP2,
+        ALIGNER,
+        FLIPPER,
+        STAGE
+    }
+
+
+    /// <summary>
+    /// 动画枚举
+    /// </summary>
+    public enum eAnimation
+    {
+        SB_ARM1_LP1_GOTO,
+        SB_ARM1_LP1_BACK,
+        SB_ARM1_LP2_GOTO,
+        SB_ARM1_LP2_BACK,
+        SB_ARM2_LP1_GOTO,
+        SB_ARM2_LP1_BACK,
+        SB_ARM2_LP2_GOTO,
+        SB_ARM2_LP2_BACK,
+
+        SB_ARM1_ALIGNER_GOTO,
+        SB_ARM1_ALIGNER_BACK,
+        SB_ARM2_ALIGNER_GOTO,
+        SB_ARM2_ALIGNER_BACK,
+
+        SB_ARM1_FLIPPER_GOTO,
+        SB_ARM1_FLIPPER_BACK,
+        SB_ARM2_FLIPPER_GOTO,
+        SB_ARM2_FLIPPER_BACK,
+
+        SB_ARM1_STAGE_GOTO,
+        SB_ARM1_STAGE_BACK,
+        SB_ARM2_STAGE_GOTO,
+        SB_ARM2_STAGE_BACK
+
+    }
+
+    /// <summary>
+    /// Wafer类型
+    /// </summary>
+    public enum eWaferType
+    {
+        NoPattern,
+        Pattern
+    }
+
+ 
 }

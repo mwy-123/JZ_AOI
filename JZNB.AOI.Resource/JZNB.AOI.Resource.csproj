@@ -10,13 +10,41 @@
   <ItemGroup>
     <None Remove="Assets\Fonts\digital_display.ttf" />
     <None Remove="Assets\Fonts\iconfont.ttf" />
+    <None Remove="Assets\Images\Animation\aligner.png" />
+    <None Remove="Assets\Images\Animation\door.png" />
+    <None Remove="Assets\Images\Animation\Flipper.png" />
+    <None Remove="Assets\Images\Animation\foup.png" />
+    <None Remove="Assets\Images\Animation\FPFrame.png" />
+    <None Remove="Assets\Images\Animation\lp.png" />
+    <None Remove="Assets\Images\Animation\PM.png" />
+    <None Remove="Assets\Images\Animation\robotarm.png" />
+    <None Remove="Assets\Images\Animation\RobotArmBottom.png" />
+    <None Remove="Assets\Images\Animation\robotdockii.png" />
+    <None Remove="Assets\Images\Animation\robothandii.png" />
+    <None Remove="Assets\Images\Animation\Thickness.png" />
     <None Remove="Assets\Images\logo.png" />
     <None Remove="Assets\Images\logo2.jpg" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\JZNB.AOI.Common\JZNB.AOI.Common.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Resource Include="Assets\Fonts\digital_display.ttf" />
     <Resource Include="Assets\Fonts\iconfont.ttf" />
+    <Resource Include="Assets\Images\Animation\aligner.png" />
+    <Resource Include="Assets\Images\Animation\door.png" />
+    <Resource Include="Assets\Images\Animation\Flipper.png" />
+    <Resource Include="Assets\Images\Animation\foup.png" />
+    <Resource Include="Assets\Images\Animation\FPFrame.png" />
+    <Resource Include="Assets\Images\Animation\lp.png" />
+    <Resource Include="Assets\Images\Animation\PM.png" />
+    <Resource Include="Assets\Images\Animation\robotarm.png" />
+    <Resource Include="Assets\Images\Animation\RobotArmBottom.png" />
+    <Resource Include="Assets\Images\Animation\robotdockii.png" />
+    <Resource Include="Assets\Images\Animation\robothandii.png" />
+    <Resource Include="Assets\Images\Animation\Thickness.png" />
     <Resource Include="Assets\Images\logo.png" />
     <Resource Include="Assets\Images\logo2.jpg" />
     <Resource Include="Assets\Images\wafer.png" />

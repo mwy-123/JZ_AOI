@@ -2,28 +2,32 @@
 using JZNB.AOI.Auto.ViewModel;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.EFEM;
+using JZNB.AOI.Controls.ViewModels.Job;
 using JZNB.AOI.Controls.ViewModels.Recipe;
+using JZNB.AOI.Globals;
 using JZNB.AOI.Log.ViewModels;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Main.ViewModels;
 using JZNB.AOI.Main.Views;
+using JZNB.AOI.Model;
+using JZNB.AOI.Model.DbModel.Base;
+using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.Dialog;
+using JZNB.AOI.Service.EFEM;
+using JZNB.AOI.Service.Sequence;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Logging;
 using PHAI.SEMI.AOI.DAL;
 using System.Configuration;
+using System.Configuration.Internal;
 using System.Data;
 using System.Windows;
 using System.Windows.Ink;
 using System.Windows.Media;
 using System.Windows.Threading;
-using JZNB.AOI.Controls.ViewModels.Job;
-using JZNB.AOI.Model.DbModel.Job;
-using JZNB.AOI.Model.DbModel.Base;
-using JZNB.AOI.Model;
 
 namespace JZNB.AOI.Main
 {
@@ -38,18 +42,27 @@ namespace JZNB.AOI.Main
             LogService.Instance.Init();
             var str = Utils.TryFindResource<string>("AppStartStr","Application started");
             LogService.Instance.Info(str, ModuleName);
-            InitDatabase();
+            //InitDatabase();
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
             DispatcherUnhandledException += App_DispatcherUnhandledException;
             Exit += App_Exit;
             ModuleInit();
             RegisterServices();
             NavService.Build();
-
+            InitHardware();
             if(new LoginWindow().ShowDialog()==true)
             {
                 new MainWindow().ShowDialog();
             }
+        }
+        private void InitHardware()
+        {
+            LogService.Instance.Info("Start to init efem","EFEM");
+            var efem = NavService.Services?.GetRequiredService<IEfemService>();         
+            string ip = GlobalData.EFEM.IP;
+            var port = GlobalData.EFEM.Port;
+            efem!.Connect(ip, port);
+            LogService.Instance.Info("EFEM connected");
         }
         void RegisterServices()
         {
@@ -69,6 +82,8 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<LogViewModel>();
             NavService.Container.AddSingleton<JobMonitorViewModel>();
             NavService.Container.AddSingleton<EFEMConfigViewModel>();
+            NavService.Container.AddSingleton<IEfemService,EFEMService>();
+            NavService.Container.AddSingleton<ISequenceService,SequenceService>();
 
         }
         void ModuleInit()
