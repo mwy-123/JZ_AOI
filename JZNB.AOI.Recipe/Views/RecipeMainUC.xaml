@@ -19,7 +19,7 @@
         <Grid Grid.Column="0">
             <TabControl >
                 <TabItem Header="Select recipe">
-                    <StackPanel>
+                    <StackPanel Margin="5">
                         <Grid>
                             <StackPanel Orientation="Horizontal">
                                 <controls:DescriptionButton Style="{DynamicResource ButtonBaseStyle}" Description="{DynamicResource AddStr}" Width="35" Height="35" Padding="2" Margin="5" Command="{Binding AddRecipeCommand}">
@@ -48,56 +48,59 @@
                                 </controls:DescriptionButton>
                             </StackPanel>
                         </Grid>
-                        <Grid Margin="5">
+                        <Grid Margin="5" >
                             <ContentControl Content="{Binding SelectRecipeTreeView}"/>
                         </Grid>
                     </StackPanel>
                 </TabItem>
                 <TabItem Header="Edit recipe">
-                    <TreeView  ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" ItemsSource="{Binding RecipeEditTreeItems}" Name="RecipeEditTreeView" Margin="10">
-                        <i:Interaction.Triggers>
-                            <i:EventTrigger EventName="SelectedItemChanged">
-                                <i:InvokeCommandAction Command="{Binding RecipeEditSelectionChangedCommand}" CommandParameter="{Binding SelectedItem, ElementName=RecipeEditTreeView}"/>
-                            </i:EventTrigger>
-                        </i:Interaction.Triggers>
-                      
-                        <TreeView.ItemTemplate> 
-                            <HierarchicalDataTemplate ItemsSource="{Binding Children}">
-                                <StackPanel Orientation="Horizontal" Background="Transparent" Margin="5,5">
-                                    <sv:SvgIcon Width="18" Margin="0,5,5,5" Name="RecipeEditIcon" IsHitTestVisible="False"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/cross.svg" />
-                                    <TextBlock Text="{Binding DisplayName}" Foreground="Black" FontSize="20" Height="30" ToolTip="{Binding ToolTip}" VerticalAlignment="Center"/>
-                                </StackPanel>
-                                <HierarchicalDataTemplate.Triggers>
-                                    <DataTrigger Binding="{Binding RecipeModule.IsCompleted}" Value="True">
-                                        <Setter TargetName="RecipeEditIcon" Property="Fill" Value="Green" />
-                                        <Setter TargetName="RecipeEditIcon" Property="UriSource" Value="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/check.svg"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding RecipeModule.IsCompleted}" Value="False">
-                                        <Setter TargetName="RecipeEditIcon" Property="Fill" Value="Red" />
-                                        <Setter TargetName="RecipeEditIcon" Property="UriSource" Value="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/cross.svg"/>
-                                    </DataTrigger>
-                                </HierarchicalDataTemplate.Triggers>
-                            </HierarchicalDataTemplate>
-                        </TreeView.ItemTemplate>
-                        <TreeView.ItemContainerStyle>
-                            <Style TargetType="TreeViewItem">
-                                <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
-                                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
-                                <Setter Property="ContextMenu" Value="{Binding ContextMenu}"/>
-                                <Setter Property="Background" Value="Transparent"/>
-                                <Setter Property="BorderThickness" Value="0"/>
-                                <Style.Triggers>
-                                    <Trigger Property="IsSelected" Value="True">
-                                        <Setter Property="Background" Value="LightYellow"/>
-                                        <Setter Property="Foreground" Value="Black"/>
-                                    </Trigger>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="Background" Value="#FFF5F5DC"/>
-                                    </Trigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TreeView.ItemContainerStyle>
-                    </TreeView>
+                    <Grid Margin="5">
+                        <TreeView  ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" ItemsSource="{Binding RecipeEditTreeItems}" Name="RecipeEditTreeView" >
+                            <i:Interaction.Triggers>
+                                <i:EventTrigger EventName="SelectedItemChanged">
+                                    <i:InvokeCommandAction Command="{Binding RecipeEditSelectionChangedCommand}" CommandParameter="{Binding SelectedItem, ElementName=RecipeEditTreeView}"/>
+                                </i:EventTrigger>
+                            </i:Interaction.Triggers>
+
+                            <TreeView.ItemTemplate>
+                                <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                                    <StackPanel Orientation="Horizontal" Background="Transparent" Margin="0,5">
+                                        <sv:SvgIcon Width="18" Margin="0,5,5,5" Name="RecipeEditIcon" IsHitTestVisible="False"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/cross.svg" />
+                                        <TextBlock Text="{Binding DisplayName}" Foreground="Black" FontSize="20" Height="30" ToolTip="{Binding ToolTip}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <HierarchicalDataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding RecipeModule.IsCompleted}" Value="True">
+                                            <Setter TargetName="RecipeEditIcon" Property="Fill" Value="Green" />
+                                            <Setter TargetName="RecipeEditIcon" Property="UriSource" Value="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/check.svg"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding RecipeModule.IsCompleted}" Value="False">
+                                            <Setter TargetName="RecipeEditIcon" Property="Fill" Value="Red" />
+                                            <Setter TargetName="RecipeEditIcon" Property="UriSource" Value="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/cross.svg"/>
+                                        </DataTrigger>
+                                    </HierarchicalDataTemplate.Triggers>
+                                </HierarchicalDataTemplate>
+                            </TreeView.ItemTemplate>
+                            <TreeView.ItemContainerStyle>
+                                <Style TargetType="TreeViewItem">
+                                    <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+                                    <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                                    <Setter Property="ContextMenu" Value="{Binding ContextMenu}"/>
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="Background" Value="LightYellow"/>
+                                            <Setter Property="Foreground" Value="Black"/>
+                                        </Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#FFF5F5DC"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TreeView.ItemContainerStyle>
+                        </TreeView>
+
+                    </Grid>
                 </TabItem>
             </TabControl>
         </Grid>

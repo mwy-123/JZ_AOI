@@ -109,7 +109,10 @@ namespace JZNB.AOI.Recipe.ViewModel
                     var recipeModule= prop.GetValue(recipe) as RecipeModuleBase;
                     if(recipeModule != null)
                     {
+                        var types = GetRecipeModuleEditViewType(recipeModule.Name);
                         RecipeModuleTreeItem treeItem = new RecipeModuleTreeItem((uint)i, recipeModule.Name, recipeModule.DisplayName, recipeModule);
+                        treeItem.EditViewType = types.Item1;
+                        treeItem.EditViewModelType = types.Item2;
                         RecipeEditTreeItems.Add(treeItem); 
                         treeItem.IsRoot = true;
                         //加载子节点
@@ -118,7 +121,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 }
             }
         }
-        
+
         //一般recipe的编辑就分两级节点
         private void LoadRecipeModuleItems(RecipeModuleTreeItem parentItem, RecipeModuleBase recipeModule)
         {
@@ -139,6 +142,22 @@ namespace JZNB.AOI.Recipe.ViewModel
                 }
             }
         }
+
+        private Tuple<Type, Type> GetRecipeModuleEditViewType(string recipeModuleName)
+        {
+            string viewNamespace = "JZNB.AOI.Recipe.Views";
+            string viewModelNamespace = "JZNB.AOI.Recipe.ViewModel";
+            Type[] viewTypes = Assembly.GetExecutingAssembly().GetTypes().Where(t => String.Equals(t.Namespace, viewNamespace, StringComparison.Ordinal)).ToArray();
+            Type[] viewModelTypes = Assembly.GetExecutingAssembly().GetTypes().Where(t => String.Equals(t.Namespace, viewModelNamespace, StringComparison.Ordinal)).ToArray();
+
+
+            foreach (Type type in viewTypes)
+            {
+                Console.WriteLine(type.Name);
+            }
+            return new Tuple<Type, Type>(null, null);
+        }
+
         /// <summary>
         /// recipe编辑界面选择变化
         /// </summary>
@@ -153,8 +172,8 @@ namespace JZNB.AOI.Recipe.ViewModel
                 return;
             }
             RecipeModuleBase recipeModule = selectedItem.RecipeModule;
-            Type viewType = recipeModule.EditViewType; 
-            var viewModelType = recipeModule.EditViewModelType;
+            Type viewType = selectedItem.EditViewType; 
+            var viewModelType = selectedItem.EditViewModelType;
             var editView = NavService.Services!.GetRequiredService(viewType) as UserControl;
             var editViewModel = NavService.Services!.GetRequiredService(viewModelType) as IRecipeEditViewModel;
             if(editView == null || editViewModel == null)

@@ -39,8 +39,6 @@ namespace JZNB.AOI.Recipe.Model
         {
             Name = "WaferInfo";
             DisplayName = "Wafer Info";
-            EditViewType = typeof(WaferInfoEditView);
-            EditViewModelType = typeof(WaferInfoEditViewModel); 
         }
     }
 }

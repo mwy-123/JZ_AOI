@@ -52,32 +52,6 @@ namespace JZNB.AOI.Recipe.Model
                 OnPropertyChanged();
             }
         }
-
-        private Type _editViewType = null;
-
-        [XmlIgnore]
-        public Type EditViewType
-        {
-            get { return _editViewType; }
-            set
-            {
-                SetProperty(ref _editViewType, value);
-                OnPropertyChanged();
-            }
-        }
-
-        private Type _editViewModelType = null;
-
-        [XmlIgnore]
-        public Type EditViewModelType
-        {
-            get { return _editViewModelType; }
-            set
-            {
-                SetProperty(ref _editViewModelType, value);
-                OnPropertyChanged();
-            }
-        }
             
         private bool _isCompleted = false;
 

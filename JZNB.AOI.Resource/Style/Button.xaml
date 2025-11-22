@@ -132,8 +132,6 @@
         <Setter Property="Width" Value="80"/>
     </Style>
 
-  
-
     <ControlTemplate TargetType="Button" x:Key="IconFontButtonTemplate">
         <Grid Background="Transparent" Height="30" Width="45" Name="back">
             <!--通过模板绑定到控件的background属性，从而通过触发器在同一个样式中显示不同的背景-->
