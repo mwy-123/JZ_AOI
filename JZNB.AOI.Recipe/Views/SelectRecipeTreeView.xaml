@@ -9,7 +9,7 @@
              mc:Ignorable="d" 
              d:DesignHeight="600" d:DesignWidth="350">
     <Grid Background="{DynamicResource UserControlDefaultBackground}">
-        <TreeView ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" ItemsSource="{Binding RecipeDirectoryTreeItems}" Name="RecipeDirectoryTreeView" Margin="10">
+        <TreeView ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" ItemsSource="{Binding RecipeDirectoryTreeItems}" Name="RecipeDirectoryTreeView">
             <i:Interaction.Triggers>
                 <i:EventTrigger EventName="SelectedItemChanged">
                     <i:InvokeCommandAction Command="{Binding RecipeDirectorySelectionChangedCommand}" CommandParameter="{Binding SelectedItem, ElementName=RecipeDirectoryTreeView}"/>
