@@ -7,6 +7,7 @@ using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.DbModel;
+using JZNB.AOI.Model.DbModel.Job;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -17,7 +18,7 @@ using System.Threading.Tasks;
 
 namespace JZNB.AOI.Controls.ViewModels.Job
 {
-    public partial class JobMonitorViewModel:ViewModelBase
+    public partial class JobMonitorViewModel : ViewModelBase
     {
         /// <summary>
         /// 模块名称，生成log用
@@ -32,9 +33,14 @@ namespace JZNB.AOI.Controls.ViewModels.Job
         public JobMonitorViewModel()
         {
             //接收消息更新UI
-            WeakReferenceMessenger.Default.Register<string,string>(this, Commons.TOKEN_ADD_MONITOR_JOB, (obj, message) =>
+            WeakReferenceMessenger.Default.Register<ControlJob, string>(this, Commons.TOKEN_ADD_MONITOR_JOB, (obj, message) =>
             {
-               AddMonitorJobs();
+                var cj = message as ControlJob;
+                if (cj != null)
+                {
+                    AddMonitorJob(cj);
+                }
+
             });
 
             WeakReferenceMessenger.Default.Register<Tuple<Guid, Guid, string>, string>(this, Commons.TOKEN_UPDATE_MONITOR_PROCESS_JOB, (obj, tuple) =>
@@ -71,49 +77,48 @@ namespace JZNB.AOI.Controls.ViewModels.Job
         /// <exception cref="NotImplementedException"></exception>
         private void UpdateProcessJob(Tuple<Guid, Guid, string> tuple)
         {
-           var list =  MonitorJobs.ToList();
+            var list = MonitorJobs.ToList();
             var cjGuid = tuple.Item1;
             var pjGuid = tuple.Item2;
             var state = tuple.Item3;
             var job = list.FirstOrDefault(m => m.CJGuid == cjGuid && m.PJGuid == pjGuid);
             if (job != null)
             {
-                job.ProcessJobState = state; 
+                job.ProcessJobState = state;
             }
         }
 
         /// <summary>
         /// 更新UI
         /// </summary>
-        private void AddMonitorJobs()
+        private void AddMonitorJob(ControlJob cj)
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
             var cjList = GlobalData.CJList;
 
-            foreach (var cj in cjList)
+
+            foreach (var pj in cj.PJList!)
             {
-                foreach (var pj in cj.PJList!)
+                MonitorJobs!.Add(new MonitorJob()
                 {
-                    MonitorJobs!.Add(new MonitorJob()
-                    {
-                        CJGuid = cj.CJGuid,
-                        PJGuid = pj.PJGuid,
-                        ControlJobName = cj.CJName,
-                        ProcessJobName = pj.PJName,
-                        LoadPort = cj.LoadPort,
-                        RecipeName = pj.RecipeName,
-                        Slots = pj!.Lot!.Slots,
-                        ControlJobState = cj.State,
-                        ProcessJobState = pj.State,
-                    });
-                }
+                    CJGuid = cj.CJGuid,
+                    PJGuid = pj.PJGuid,
+                    ControlJobName = cj.CJName,
+                    ProcessJobName = pj.PJName,
+                    LoadPort = cj.LoadPort,
+                    RecipeName = pj.RecipeName,
+                    Slots = pj!.Lot!.Slots,
+                    ControlJobState = cj.State,
+                    ProcessJobState = pj.State,
+                });
             }
+
 
             str = Utils.TryFindResource("EndStr", "End");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            
+
         }
     }
 }

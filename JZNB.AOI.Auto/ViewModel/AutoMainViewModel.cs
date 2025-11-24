@@ -348,7 +348,7 @@ namespace JZNB.AOI.Auto.ViewModel
             }
             str = Utils.TryFindResource("AddJobToMonitorStr", "Add Job To Monitor UI");
             LogService.Instance.Info($"{str}", ModuleName);
-            WeakReferenceMessenger.Default.Send("", Commons.TOKEN_ADD_MONITOR_JOB);
+            WeakReferenceMessenger.Default.Send<ControlJob,string>(cj, Commons.TOKEN_ADD_MONITOR_JOB);
 
 
             str = Utils.TryFindResource("EndStr", "End");
