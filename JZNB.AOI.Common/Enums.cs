@@ -14,9 +14,9 @@ namespace JZNB.AOI.Common
     }
 
     /// <summary>
-    /// Wafer显示状态枚举
+    /// Slot显示状态枚举
     /// </summary>
-    public enum eWaferVisualState
+    public enum eSlotState
     {
         NoWafer,
         InCarrier,

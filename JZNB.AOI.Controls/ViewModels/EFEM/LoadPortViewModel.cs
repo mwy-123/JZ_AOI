@@ -16,6 +16,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using static System.Reflection.Metadata.BlobBuilder;
@@ -27,7 +28,6 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
     /// </summary>
     public partial class LoadPortViewModel : ViewModelBase
     {
-
         public string ModuleName { get; set; } = "LoadPort";
         /// <summary>
         /// 显示出来的槽位信息
@@ -70,7 +70,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             for (int i = 1; i <= 25; i++)
             {
                 var slot = new SlotInfo(i);
-                slot.WaferVisualState = eWaferVisualState.NoWafer;
+                slot.SlotState = eSlotState.NoWafer;
                 Slots.Add(slot);
             }
 
@@ -83,21 +83,17 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                     {
                         if (wafer.IsUnloaded)
                         {
-                            slot.WaferVisualState = eWaferVisualState.Processed;
+                            slot.SlotState = eSlotState.Processed;
                         }
                         else if (wafer.IsLoaded)
                         {
-                            slot.WaferVisualState = eWaferVisualState.InProcess;
+                            slot.SlotState = eSlotState.InProcess;
                         }
 
                     }
                 }
 
             });
-
-           
-
-
 
         }
 
@@ -107,6 +103,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         /// </summary>
         [ObservableProperty]
         private List<SlotInfo> _SelectedSlots = new List<SlotInfo>();
+   
 
 
         /// <summary>
@@ -118,20 +115,25 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            SelectedSlots.Clear();
-            DataGrid dg = (DataGrid)obj;
+            SelectedSlots!.Clear();
+            var dg = (DataGrid)obj;
             var items = dg.SelectedItems;
 
             foreach (var item in items)
             {
                 var slot = (SlotInfo)item;
-                SelectedSlots.Add(slot);
+                if (slot.IsAtCarrier)
+                {
+                    SelectedSlots.Add(slot);
+                }
+               
             }
             str = Utils.TryFindResource("EndStr", "End");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
         }
 
+      
 
         protected override void NotifyCanExecute()
         {
@@ -257,16 +259,15 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 slot.OutLoadPort = LoadPort;
                 if (Mapping[i] == '0')
                 {
-                    slot.WaferVisualState = eWaferVisualState.NoWafer;
+                    slot.SlotState = eSlotState.NoWafer;
                 }
                 else if (Mapping[i] == '1')
                 {
-                    slot.WaferVisualState = eWaferVisualState.InCarrier;
-                    slot.IsAtCarrier = true;
+                    slot.SlotState = eSlotState.InCarrier;                  
                 }
                 else
                 {
-                    slot.WaferVisualState = eWaferVisualState.Error;
+                    slot.SlotState = eSlotState.Error;
                 }
             }
 

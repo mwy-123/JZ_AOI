@@ -5,12 +5,15 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.EFEM"
              xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:cmn="clr-namespace:JZNB.AOI.Common;assembly=JZNB.AOI.Common"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="300">
+   
 
     <Border BorderThickness="1" BorderBrush="LightGray" CornerRadius="5">
         <Grid>
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition/>
             </Grid.RowDefinitions>
@@ -35,14 +38,15 @@
                 </StackPanel>
                
             </Grid>
-            
-            <DataGrid Grid.Row="1" Margin="5" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False"
-     EnableRowVirtualization="False" HeadersVisibility="None"  HorizontalScrollBarVisibility="Hidden" IsReadOnly="True" Background="White"
-     SelectionMode="Extended" ItemsSource="{Binding Slots}">
+            <CheckBox x:Name="chk" Grid.Row="1" Content="{DynamicResource SelectAllStr}" Margin="5" />
+
+            <DataGrid x:Name="dg" Grid.Row="2" Margin="5" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False"
+                EnableRowVirtualization="False" HeadersVisibility="None"  HorizontalScrollBarVisibility="Hidden" IsReadOnly="True" Background="White"
+                SelectionMode="Extended" ItemsSource="{Binding Slots}" Style="{StaticResource SlotDataGridStyle}"
+                cmn:DataGridHelper.ToggleSelection="True"  cmn:DataGridHelper.SelectAll="{Binding ElementName=chk, Path=IsChecked}">
                 <i:Interaction.Triggers>
                     <i:EventTrigger EventName="SelectionChanged">
-                        <i:InvokeCommandAction Command="{Binding SelectSlotCommand}"
-                 CommandParameter="{Binding RelativeSource= {RelativeSource AncestorType=DataGrid}}"/>
+                        <i:InvokeCommandAction Command="{Binding SelectSlotCommand}"  CommandParameter="{Binding RelativeSource= {RelativeSource AncestorType=DataGrid}}"/>
                     </i:EventTrigger>
                 </i:Interaction.Triggers>
                 <DataGrid.ItemsPanel>
@@ -54,14 +58,15 @@
                     <DataGridTemplateColumn MinWidth="200">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <Border x:Name="border" Background="{Binding WaferBackgroundBrush}" BorderBrush="LightGray" BorderThickness="1" MinHeight="32" CornerRadius="5">
+                                <Border x:Name="border" Width="300" BorderBrush="LightGray" Background="{Binding SlotBackgroundBrush}" BorderThickness="1" CornerRadius="5"
+                                        HorizontalAlignment="Stretch" MinHeight="32" Margin="5">
                                     <TextBlock x:Name="txt"  Text="{Binding SlotNumber, StringFormat={}{0:d2}}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <DataTemplate.Triggers>
                                     <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridCell}, Path=IsSelected}" Value="True">
                                         <Setter TargetName="border" Property="Background" Value="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=Background}"/>
-                                        <Setter TargetName="txt" Property="Foreground" Value="Black"/>
-                                        <!--<Setter TargetName="txt" Property="Background" Value="{Binding WaferBackgroundBrush}"/>-->
+                                        <Setter TargetName="txt" Property="Foreground" Value="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=Foreground}"/>
+                                        
                                     </DataTrigger>
                                 </DataTemplate.Triggers>
                             </DataTemplate>

@@ -13,7 +13,7 @@ namespace JZNB.AOI.Model.DbModel.Job
     /// <summary>
     /// 批次信息类
     /// </summary>
-    public class LotInfo 
+    public class LotInfo
     {
         /// <summary>
         /// 主键
@@ -21,11 +21,10 @@ namespace JZNB.AOI.Model.DbModel.Job
         [SugarColumn(IsPrimaryKey = true)]
         public Guid LotGuid { get; set; } = Guid.NewGuid();
 
-        /// <summary>
-        /// 对应的PJ主键
-        /// </summary>
-        [SugarColumn(IsNullable = false)]
-        public Guid PJGuid { get; set; } = Guid.NewGuid();
+
+        [SugarColumn(IsIgnore = true)]
+        [Navigate(NavigateType.OneToOne, nameof(LotGuid))]
+        public ProcessJob? ProcessJob { get; set; }
 
         /// <summary>
         /// 批次名称

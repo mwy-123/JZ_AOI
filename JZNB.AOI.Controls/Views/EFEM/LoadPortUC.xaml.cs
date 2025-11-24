@@ -1,4 +1,6 @@
-﻿using JZNB.AOI.Controls.ViewModels.EFEM;
+﻿using CommunityToolkit.Mvvm.Messaging;
+using JZNB.AOI.Common;
+using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.NavContainer;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -25,7 +27,12 @@ namespace JZNB.AOI.Controls.Views.EFEM
     {
         public LoadPortUC()
         {
-            InitializeComponent();           
+            InitializeComponent();
+
+            WeakReferenceMessenger.Default.Register<string, string>(this, Commons.TOKEN_CLEAR_SELECT, (obj, str) =>
+            {
+                dg.SelectedItems.Clear();
+            });
         }
     }
 }

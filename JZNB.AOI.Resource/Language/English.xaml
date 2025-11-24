@@ -82,6 +82,26 @@
     <sys:String x:Key="CannotFindStr">Can not find</sys:String>
     <sys:String x:Key="UndockStr">Undock</sys:String>
     <sys:String x:Key="UnlockStr">Unlock</sys:String>
+    <sys:String x:Key="SelectAllStr">Select All</sys:String>
+    <sys:String x:Key="UpdateControlJobFailedStr">Update control job failed</sys:String>
+    <sys:String x:Key="UpdateProcessJobFailedStr">Update process job failed</sys:String>
+    <sys:String x:Key="ControlJobStateStr">Control Job State</sys:String>
+    <sys:String x:Key="ProcessJobStateStr">Process Job State</sys:String>
+    <sys:String x:Key="AllJobsCompleteStr">All jobs completed</sys:String>
+    <sys:String x:Key="CannotFindPJInDBStr">Can not find process job in DB</sys:String>
+    <sys:String x:Key="CannotFindLotInDBStr">Can not find lot information in DB</sys:String>
+    <sys:String x:Key="CannotFindSlotInDBStr">Can not find slot information in DB</sys:String>
+    <sys:String x:Key="ConvertLoadPortFailedStr">Convert LoadPort Failed</sys:String>
+    <sys:String x:Key="ProcessJobStr">Process Job</sys:String>
+    <sys:String x:Key="ControlJobStr">Control Job</sys:String>
+    <sys:String x:Key="NameStr">Name</sys:String>
+    <sys:String x:Key="GuidStr">Guid</sys:String>
+    <sys:String x:Key="AddJobToCollectionStr">Add Job To Collection</sys:String>
+    <sys:String x:Key="AddJobToDBStr">Add Job To DataBase</sys:String>
+    <sys:String x:Key="AddJobToMonitorStr">Add Job To Monitor UI</sys:String>
+    <sys:String x:Key="WaitJobEventStr">Wait Job Event</sys:String>
+
+
 
     <!--                                              日志模块部分                                                 -->
     <sys:String x:Key="ALLLog">ALLLog</sys:String>

@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net8.0-windows</TargetFramework>
@@ -6,40 +6,6 @@
     <UseWPF>true</UseWPF>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
-
-  <ItemGroup>
-    <None Remove="Assets\Fonts\digital_display.ttf" />
-    <None Remove="Assets\Fonts\iconfont.ttf" />
-    <None Remove="Assets\Images\Animation\aligner.png" />
-    <None Remove="Assets\Images\Animation\door.png" />
-    <None Remove="Assets\Images\Animation\Flipper.png" />
-    <None Remove="Assets\Images\Animation\foup.png" />
-    <None Remove="Assets\Images\Animation\FPFrame.png" />
-    <None Remove="Assets\Images\Animation\lp.png" />
-    <None Remove="Assets\Images\Animation\PM.png" />
-    <None Remove="Assets\Images\Animation\robotarm.png" />
-    <None Remove="Assets\Images\Animation\RobotArmBottom.png" />
-    <None Remove="Assets\Images\Animation\robotdockii.png" />
-    <None Remove="Assets\Images\Animation\robothandii.png" />
-    <None Remove="Assets\Images\Animation\Thickness.png" />
-    <None Remove="Assets\Images\add.svg" />
-    <None Remove="Assets\Images\check.svg" />
-    <None Remove="Assets\Images\copy.svg" />
-    <None Remove="Assets\Images\cross.svg" />
-    <None Remove="Assets\Images\delete.svg" />
-    <None Remove="Assets\Images\dir.svg" />
-    <None Remove="Assets\Images\edit.svg" />
-    <None Remove="Assets\Images\file.svg" />
-    <None Remove="Assets\Images\load.svg" />
-    <None Remove="Assets\Images\logo.png" />
-    <None Remove="Assets\Images\logo2.jpg" />
-    <None Remove="Assets\Images\query.svg" />
-    <None Remove="Assets\Images\remove.svg" />
-    <None Remove="Assets\Images\run.svg" />
-    <None Remove="Assets\Images\save.svg" />
-    <None Remove="Assets\Images\wafer.png" />
-    <None Remove="Assets\Images\wafer.png" />
-  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\JZNB.AOI.Common\JZNB.AOI.Common.csproj" />
@@ -79,7 +45,6 @@
     <Resource Include="Assets\Images\remove.svg" />
     <Resource Include="Assets\Images\run.svg" />
     <Resource Include="Assets\Images\save.svg" />
-    <Resource Include="Assets\Images\wafer.png" />
     <Resource Include="Assets\Images\wafer.png" />
   </ItemGroup>
 

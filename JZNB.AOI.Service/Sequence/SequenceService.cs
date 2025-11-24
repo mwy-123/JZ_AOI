@@ -327,7 +327,8 @@ namespace JZNB.AOI.Service.Sequence
             var wafer = lpDevice.Wafers.FirstOrDefault(m => m.InSlot == armDevice.Wafer.OutSlot);
             if (wafer != null)
             {
-                LogService.Instance.Error($"Wafer exists on {armDevice.Wafer.OutLoadPort}.{armDevice.Wafer.OutSlot}");
+                str = Utils.TryFindResource("WaferPresentOnStr", "Wafer present on");              
+                LogService.Instance.Error($"{str} {armDevice.Wafer.OutLoadPort}.{armDevice.Wafer.OutSlot}");
                 return false;
             }
             var result = efem!.PlaceToLoadPort(arm, armDevice.Wafer.OutLoadPort, armDevice.Wafer.OutSlot);
@@ -425,6 +426,7 @@ namespace JZNB.AOI.Service.Sequence
                 {
                     armDevice.Wafer.IsFliped = !armDevice.Wafer.IsFliped;
                     EFEMDevice.Flipper.Wafer = armDevice.Wafer;
+                    armDevice.Wafer = null;
                 }
                 var str1 = Utils.TryFindResource("SuccessStr", "Success");
                 var str2 = Utils.TryFindResource("FailStr", "Fail");

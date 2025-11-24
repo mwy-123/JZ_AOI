@@ -32,16 +32,60 @@ namespace JZNB.AOI.Controls.ViewModels.Job
         public JobMonitorViewModel()
         {
             //接收消息更新UI
-            WeakReferenceMessenger.Default.Register<string,string>(this, "MonitorJobs", (message, token) =>
+            WeakReferenceMessenger.Default.Register<string,string>(this, Commons.TOKEN_ADD_MONITOR_JOB, (obj, message) =>
             {
-                UpdateMonitorJobs();
+               AddMonitorJobs();
             });
+
+            WeakReferenceMessenger.Default.Register<Tuple<Guid, Guid, string>, string>(this, Commons.TOKEN_UPDATE_MONITOR_PROCESS_JOB, (obj, tuple) =>
+            {
+                UpdateProcessJob(tuple);
+            });
+
+            WeakReferenceMessenger.Default.Register<Tuple<Guid, string>, string>(this, Commons.TOKEN_UPDATE_MONITOR_CONTROL_JOB, (obj, tuple) =>
+            {
+                UpdateControlJob(tuple);
+            });
+        }
+
+        /// <summary>
+        /// 更新ControlJob状态
+        /// </summary>
+        /// <exception cref="NotImplementedException"></exception>
+        private void UpdateControlJob(Tuple<Guid, string> tuple)
+        {
+            var list = MonitorJobs.ToList();
+            var cjGuid = tuple.Item1;
+            var state = tuple.Item2;
+            var job = list.FirstOrDefault(m => m.CJGuid == cjGuid);
+            if (job != null)
+            {
+                job.ControlJobState = state;
+            }
+        }
+
+
+        /// <summary>
+        /// 更新ProcessJob状态
+        /// </summary>
+        /// <exception cref="NotImplementedException"></exception>
+        private void UpdateProcessJob(Tuple<Guid, Guid, string> tuple)
+        {
+           var list =  MonitorJobs.ToList();
+            var cjGuid = tuple.Item1;
+            var pjGuid = tuple.Item2;
+            var state = tuple.Item3;
+            var job = list.FirstOrDefault(m => m.CJGuid == cjGuid && m.PJGuid == pjGuid);
+            if (job != null)
+            {
+                job.ProcessJobState = state; 
+            }
         }
 
         /// <summary>
         /// 更新UI
         /// </summary>
-        private void UpdateMonitorJobs()
+        private void AddMonitorJobs()
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
@@ -54,12 +98,15 @@ namespace JZNB.AOI.Controls.ViewModels.Job
                 {
                     MonitorJobs!.Add(new MonitorJob()
                     {
+                        CJGuid = cj.CJGuid,
+                        PJGuid = pj.PJGuid,
                         ControlJobName = cj.CJName,
                         ProcessJobName = pj.PJName,
                         LoadPort = cj.LoadPort,
                         RecipeName = pj.RecipeName,
                         Slots = pj!.Lot!.Slots,
-                        State = pj!.State,                       
+                        ControlJobState = cj.State,
+                        ProcessJobState = pj.State,
                     });
                 }
             }

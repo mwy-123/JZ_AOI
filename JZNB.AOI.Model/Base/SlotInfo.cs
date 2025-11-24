@@ -41,53 +41,46 @@ namespace JZNB.AOI.Model.Base
         [ObservableProperty]
         private string? toolTip;
 
+        [ObservableProperty]
         private bool isAtCarrier;
 
-        public bool IsAtCarrier
-        {
-            get { return isAtCarrier; }
-            set
-            {
-                if (value == isAtCarrier)
-                {
-                    return;
-                }
-
-                isAtCarrier = value;
-                OnPropertyChanged();
-
-                WaferBackgroundBrush = GetWaferBackgroundBrushByState();
-            }
-        }
+       
 
         [ObservableProperty]
-        private Brush? waferBackgroundBrush = new SolidColorBrush(Colors.Yellow);
+        private Brush? _SlotBackgroundBrush = new SolidColorBrush(Colors.White);
 
-        private eWaferVisualState _WaferVisualState = eWaferVisualState.NoWafer;
 
-        public eWaferVisualState WaferVisualState
+
+        private eSlotState _SlotState = eSlotState.NoWafer;
+
+        public eSlotState SlotState
         {
-            get { return _WaferVisualState; }
+            get { return _SlotState; }
             set
             {
-                SetProperty(ref _WaferVisualState, value);
-                Application.Current.Dispatcher.Invoke(() =>
+                SetProperty(ref _SlotState, value);    
+                if(value == eSlotState.InCarrier)
                 {
-                    WaferBackgroundBrush = GetWaferBackgroundBrushByState();
+                    IsAtCarrier = true;
+                }
+                Utils.InvokeOnUIThread(() =>
+                {
+                    SlotBackgroundBrush = GetSlotBackgroundBrushByState();
                 });
 
             }
         }
 
-        private Brush GetWaferBackgroundBrushByState()
+        private Brush GetSlotBackgroundBrushByState()
         {
-            switch (WaferVisualState)
+
+            switch (SlotState)
             {
-                case eWaferVisualState.InCarrier:
+                case eSlotState.InCarrier:
                     return Utils.TryFindResource("WaferInCarrierColor", Brushes.Gray);
-                case eWaferVisualState.InProcess:
+                case eSlotState.InProcess:
                     return Utils.TryFindResource("WaferInProcessColor", Brushes.Yellow);
-                case eWaferVisualState.Processed:
+                case eSlotState.Processed:
                     return Utils.TryFindResource("WaferProcessedColor", Brushes.Green);
                 default:
                     return Utils.TryFindResource("NoWaferColor", Brushes.White);

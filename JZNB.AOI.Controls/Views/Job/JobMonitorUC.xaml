@@ -32,8 +32,10 @@
                                 ElementStyle="{StaticResource TextBlockBaseStyle}"/>
             <DataGridTextColumn Header="{DynamicResource SlotsStr}" Binding="{Binding Slots}"  MinWidth="100" 
                                 ElementStyle="{StaticResource TextBlockBaseStyle}"/>
-            <DataGridTextColumn Header="{DynamicResource StateStr}" Binding="{Binding State}" MinWidth="100" 
+            <DataGridTextColumn Header="{DynamicResource ProcessJobStateStr}" Binding="{Binding ProcessJobState}" MinWidth="100" 
                                 ElementStyle="{StaticResource TextBlockBaseStyle}"/>
+            <DataGridTextColumn Header="{DynamicResource ControlJobStateStr}" Binding="{Binding ControlJobState}" MinWidth="100" 
+                     ElementStyle="{StaticResource TextBlockBaseStyle}"/>
         </DataGrid.Columns>
     </DataGrid>
 </UserControl>

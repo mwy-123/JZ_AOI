@@ -44,6 +44,29 @@ namespace JZNB.AOI.Common
         /// 更新命令状态
         /// </summary>
         public static string TOKEN_UPDATE_COMMAND = "UPDATE_COMMAND";
+
+
+        /// <summary>
+        /// 更新Slot和Recipe选择状态
+        /// </summary>
+        public static string TOKEN_CLEAR_SELECT = "UPDATE_CLEAR_SELECT";
+
+        /// <summary>
+        /// 增加JOB信息到Job监控UI
+        /// </summary>
+        public static string TOKEN_ADD_MONITOR_JOB = "ADD_MONITOR_JOB";
+
+        /// <summary>
+        /// 更新ControlJOB监控状态
+        /// </summary>
+        public static string TOKEN_UPDATE_MONITOR_CONTROL_JOB = "UPDATE_MONITOR_CONTROL_JOB";
+
+        /// <summary>
+        /// 更新ProcessJOB监控状态
+        /// </summary>
+        public static string TOKEN_UPDATE_MONITOR_PROCESS_JOB = "UPDATE_MONITOR_PROCESS_JOB";
+
+
         /// <summary>
         /// EAP连接状态
         /// </summary>

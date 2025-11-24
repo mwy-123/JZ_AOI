@@ -12,7 +12,17 @@ namespace JZNB.AOI.Model.Base
     /// </summary>
     public partial class MonitorJob:ObservableObject
     {
+        /// <summary>
+        /// ControlJob Guid
+        /// </summary>
+        [ObservableProperty]
+        private Guid _CJGuid;
 
+        /// <summary>
+        /// ProcessJob Guid
+        /// </summary>
+        [ObservableProperty]
+        private Guid _PJGuid;
         /// <summary>
         /// ControlJob名称
         /// </summary>
@@ -47,9 +57,15 @@ namespace JZNB.AOI.Model.Base
 
 
         /// <summary>
-        /// 状态
+        /// ControlJob状态
         /// </summary>
         [ObservableProperty]
-        private string _State = "";
+        private string _ControlJobState = "";
+
+        /// <summary>
+        /// ProcessJob状态
+        /// </summary>
+        [ObservableProperty]
+        private string _ProcessJobState = "";
     }
 }
