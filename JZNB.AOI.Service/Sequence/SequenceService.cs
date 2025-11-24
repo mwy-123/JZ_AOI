@@ -17,7 +17,36 @@ using System.Threading.Tasks;
 
 namespace JZNB.AOI.Service.Sequence
 {
-    public class SequenceService:ISequenceService
+    public enum eStateFlow
+    {
+        Init,
+        CheckFlowState,
+        PickFromLoadPort_ARM1,
+        PickFromLoadPort_ARM2,
+        PlaceToAligner_ARM1,
+        PlaceToAligner_ARM2,
+        Align,
+        PickFromAligner_ARM1,
+        PickFromAligner_ARM2,
+        PickFromFlipper_ARM1,
+        PickFromFlipper_ARM2,
+        PlaceToFlipper_ARM1,
+        PlaceToFlipper_ARM2,
+        PlaceToStage_ARM1,
+        PlaceToStage_ARM2,
+        PickFromStage_ARM1,
+        PickFromStage_ARM2,
+        PlaceToLoadPort_ARM1,
+        PlaceToLoadPort_ARM2,
+        Quit,
+    }
+
+    public enum eSequenceStep
+    {
+        StepOne,
+        StepTwo
+    }
+    public class SequenceService : ISequenceService
     {
         /// <summary>
         /// 模块名称，打印log用
@@ -30,74 +59,276 @@ namespace JZNB.AOI.Service.Sequence
             this.efem = efem;
         }
 
-        public List<RuleInfo> Rules { get; set; }
+        public List<RuleInfo>? Rules { get; set; }
 
-        Queue<RuleInfo> runQueue = new Queue<RuleInfo>();
+        Queue<RuleInfo> ruleQueue = new Queue<RuleInfo>();
+
+        Queue<eStateFlow> stateQueue = new Queue<eStateFlow>();
+
+        private void FillStateQueue(eSequenceStep step)
+        {
+            if (step == eSequenceStep.StepOne)
+            {
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                stateQueue.Enqueue(eStateFlow.PickFromLoadPort_ARM1);       //1#
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                stateQueue.Enqueue(eStateFlow.PlaceToAligner_ARM1);         //1#
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                stateQueue.Enqueue(eStateFlow.Align);                       //1#
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                stateQueue.Enqueue(eStateFlow.PickFromLoadPort_ARM1);       //2#
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                stateQueue.Enqueue(eStateFlow.PickFromAligner_ARM2);        //1#
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                stateQueue.Enqueue(eStateFlow.PlaceToAligner_ARM1);         //2#
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                stateQueue.Enqueue(eStateFlow.Align);                       //2#
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                stateQueue.Enqueue(eStateFlow.PlaceToFlipper_ARM2);         //1#
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                stateQueue.Enqueue(eStateFlow.PickFromFlipper_ARM2);        //1#
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                stateQueue.Enqueue(eStateFlow.PlaceToStage_ARM2);           //1#
+                stateQueue.Enqueue(eStateFlow.Quit);          
+            }
+            else
+            {
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                stateQueue.Enqueue(eStateFlow.PickFromLoadPort_ARM1);       //3#
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                stateQueue.Enqueue(eStateFlow.PickFromAligner_ARM2);        //2#
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                stateQueue.Enqueue(eStateFlow.PlaceToAligner_ARM1);          //3#                 
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                stateQueue.Enqueue(eStateFlow.Align);                        //3#
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                stateQueue.Enqueue(eStateFlow.PlaceToFlipper_ARM2);         //2#
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                stateQueue.Enqueue(eStateFlow.PickFromFlipper_ARM2);        //2#
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                stateQueue.Enqueue(eStateFlow.PickFromStage_ARM1);          //1#
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                stateQueue.Enqueue(eStateFlow.PlaceToStage_ARM2);           //2#
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                stateQueue.Enqueue(eStateFlow.PlaceToFlipper_ARM1);         //1#                
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                stateQueue.Enqueue(eStateFlow.PickFromFlipper_ARM1);        //1#
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                stateQueue.Enqueue(eStateFlow.PlaceToLoadPort_ARM1);        //1#
+               
+            }
+            
+        }
         public bool RunSequence(List<RuleInfo> rules)
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             this.Rules = rules;
-            if (GlobalData.StopSequence)
+
+            stateQueue.Enqueue(eStateFlow.Init);
+            //第一步
+            while (true)
             {
-                return false;
-            }
-            Init();
-            if (!FillQueue())
-            {
-                return false;
-            }
-            if (!CheckHardware())
-            {
-                return false;
+                var state = stateQueue.Dequeue();
+                if (state == eStateFlow.Quit)
+                {
+                    break; 
+                }
+                switch (state)
+                {
+                    case eStateFlow.Init:
+                        InitDeviceState();
+                        FillStateQueue(eSequenceStep.StepOne);
+                        if (!FillRuleQueue())
+                        {
+                            return false;
+                        }
+                        if (!CheckHardware())
+                        {
+                            return false;
+                        }                        
+                        break;
+                    case eStateFlow.CheckFlowState:
+                        if (GlobalData.StopSequence)
+                        {
+                            return false;
+                        }                  
+                        GlobalData.JobEvent.WaitOne();
+                        break;
+                    case eStateFlow.PickFromLoadPort_ARM1:
+                        if (!PickFromLoadPortSequence(eARM.ARM1)) 
+                        {
+                            return false;
+                        }                        
+                        break;
+                    case eStateFlow.PlaceToAligner_ARM1:
+                        if (!PlaceToAlignerSequence(eARM.ARM1))
+                        {
+                            return false;
+                        }                      
+                        break;
+                    case eStateFlow.Align:                        //待补充
+
+                      
+                        break;
+                    case eStateFlow.PickFromAligner_ARM2:                    
+                        if (!PickFromAlignerSequence(eARM.ARM2))
+                        {
+                            return false;
+                        }
+                       
+                        break;
+                    case eStateFlow.PlaceToFlipper_ARM2:
+                        if (!PlaceToFlipperSequence(eARM.ARM2))
+                        {
+                            return false;
+                        }                       
+                        break;
+
+                    case eStateFlow.PickFromFlipper_ARM2:
+                        
+                        if (!PickFromFlipperSequence(eARM.ARM2))
+                        {
+                            return false;
+                        }                       
+                        break;                   
+                    case eStateFlow.PlaceToStage_ARM2:
+                        if (!PlaceToStageSequence(eARM.ARM2))
+                        {
+                            return false;
+                        }                       
+                        break;                  
+                }
+
             }
 
-            if (!RunSequencyStepOne())
+            stateQueue.Clear();
+            stateQueue.Enqueue(eStateFlow.Init);
+            while (true)
             {
-                return false;
-            }
-            bool exist = runQueue.Count > 0 ||
-                 EFEMDevice.ARM1.Wafer != null ||
-                 EFEMDevice.ARM2.Wafer != null ||
-                 EFEMDevice.Aligner.Wafer != null ||
-                 EFEMDevice.Flipper.Wafer != null ||
-                 EFEMDevice.Stage.Wafer != null;
-            if (GlobalData.StopSequence)
-            {
-                return false;
-            }
-            while (exist)
-            {
-                if (!RunSequencyStepTwo())
+                var state = stateQueue.Dequeue();
+                if (state == eStateFlow.Quit)
                 {
-                    return false;
+                    break;
                 }
-                exist = runQueue.Count > 0 ||
-                 EFEMDevice.ARM1.Wafer != null ||
-                 EFEMDevice.ARM2.Wafer != null ||
-                 EFEMDevice.Aligner.Wafer != null ||
-                 EFEMDevice.Flipper.Wafer != null ||
-                 EFEMDevice.Stage.Wafer != null;
+                switch (state)
+                {   
+                    case eStateFlow.Init:
+                        FillStateQueue(eSequenceStep.StepTwo);
+                        break; 
+                    case eStateFlow.CheckFlowState:
+                        if (GlobalData.StopSequence)
+                        {
+                            return false;
+                        }
+                        if(!HasWaferInFlow())
+                        {
+                            stateQueue.Clear();
+                            stateQueue.Enqueue(eStateFlow.Quit);
+                        }
+                        GlobalData.JobEvent.WaitOne();
+                        break;
+                    case eStateFlow.PickFromLoadPort_ARM1:
+                        if (!PickFromLoadPortSequence(eARM.ARM1))
+                        {
+                            return false;
+                        }                                  
+                        break;
+                    case eStateFlow.PickFromAligner_ARM2:
+                        if (!PickFromAlignerSequence(eARM.ARM2))
+                        {
+                            return false;
+                        }
+                        break;
+                    case eStateFlow.PlaceToAligner_ARM1:
+                        if (!PlaceToAlignerSequence(eARM.ARM1))
+                        {
+                            return false;
+                        }
+                        break;
+                    case eStateFlow.Align:
+                        //待补充3#
+
+                        break;
+                   
+                    case eStateFlow.PlaceToFlipper_ARM2:
+                        if (!PlaceToFlipperSequence(eARM.ARM2))
+                        {
+                            return false;
+                        }
+                        break;
+
+                    case eStateFlow.PickFromFlipper_ARM2:
+
+                        if (!PickFromFlipperSequence(eARM.ARM2))
+                        {
+                            return false;
+                        }
+                        break;
+                    case eStateFlow.PickFromStage_ARM1:
+                        if (!PickFromStageSequence(eARM.ARM1))
+                        {
+                            return false;
+                        }
+                        break;
+                    case eStateFlow.PlaceToStage_ARM2:
+                        if (!PlaceToStageSequence(eARM.ARM2))
+                        {
+                            return false;
+                        }
+                        break;
+                    case eStateFlow.PlaceToFlipper_ARM1:
+                        if (!PlaceToFlipperSequence(eARM.ARM1))
+                        {
+                            return false;
+                        }
+                        break;
+
+                    case eStateFlow.PickFromFlipper_ARM1:
+
+                        if (!PickFromFlipperSequence(eARM.ARM1))
+                        {
+                            return false;
+                        }
+                        break;
+                    case eStateFlow.PlaceToLoadPort_ARM1:
+                        if (!PlaceToLoadPortSequence(eARM.ARM1))
+                        {
+                            return false;
+                        }
+                        stateQueue.Enqueue(eStateFlow.Init);
+                        break;
+                }
             }
+
             str = Utils.TryFindResource("SuccessStr", "Success");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             return true;
         }
+        private bool HasWaferInFlow()
+        {
+           return ruleQueue.Count > 0 ||
+                 EFEMDevice.ARM1.Wafer != null ||
+                 EFEMDevice.ARM2.Wafer != null ||
+                 EFEMDevice.Aligner.Wafer != null ||
+                 EFEMDevice.Flipper.Wafer != null ||
+                 EFEMDevice.Stage.Wafer != null;
+        }
 
-        private bool FillQueue()
+        private bool FillRuleQueue()
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            runQueue.Clear();
+            ruleQueue.Clear();
             if (this.Rules!.Count == 0)
             {
                 str = Utils.TryFindResource("RulesAreEmptyStr", "Input Rules are empty");
-                LogService.Instance.Error(str,ModuleName);
+                LogService.Instance.Error(str, ModuleName);
                 return false;
             }
             foreach (var item in Rules)
             {
-                runQueue.Enqueue(new RuleInfo()
+                ruleQueue.Enqueue(new RuleInfo()
                 {
                     InSlot = item.InSlot,
                     OutSlot = item.OutSlot,
@@ -106,112 +337,13 @@ namespace JZNB.AOI.Service.Sequence
                 });
             }
             str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
-            return true;
-        }
-
-        private bool RunSequencyStepOne()
-        {
-
-            if (!PickFromLoadPortSequence(eARM.ARM1)) //1# ARM1
-            {
-                return false;
-            }
-            if (!PlaceToAlignerSequence(eARM.ARM1))//1# ALIGNER
-            {
-                return false;
-            }
-
-            //ALIGN HERE
-
-            if (!PickFromLoadPortSequence(eARM.ARM1))//2# ARM1
-            {
-                return false;
-            }
-            if (!PickFromAlignerSequence(eARM.ARM2))//1# ARM2
-            {
-                return false;
-            }
-            if (!PlaceToAlignerSequence(eARM.ARM1))//2# ALIGNER
-            {
-                return false;
-            }
-            //ALIGN HERE
-
-            if (!PlaceToFlipperSequence(eARM.ARM2))//1# FLIPPER
-            {
-                return false;
-            }
-            if (!PickFromFlipperSequence(eARM.ARM2))//1# ARM2
-            {
-                return false;
-            }
-
-            if (!PlaceToStageSequence(eARM.ARM2))//1# STAGE
-            {
-                return false;
-            }
-            var str = Utils.TryFindResource("EndStr", "End");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             return true;
         }
 
+  
 
-        private bool RunSequencyStepTwo()
-        {
-
-            if (!PickFromLoadPortSequence(eARM.ARM1)) //3# ARM1
-            {
-                return false;
-            }
-            if (!PickFromAlignerSequence(eARM.ARM2))//2# ARM2
-            {
-                return false;
-            }
-
-            if (!PlaceToAlignerSequence(eARM.ARM1))//3# ALIGNER
-            {
-                return false;
-            }
-
-            //ALIGN HERE
-
-            if (!PlaceToFlipperSequence(eARM.ARM2))//2# FLIPPER
-            {
-                return false;
-            }
-            if (!PickFromFlipperSequence(eARM.ARM2))//2# ARM2
-            {
-                return false;
-            }
-            if (!PickFromStageSequence(eARM.ARM1))//1# ARM1
-            {
-                return false;
-            }
-
-            if (!PlaceToStageSequence(eARM.ARM2))//2# ARM2
-            {
-                return false;
-            }
-            if (!PlaceToFlipperSequence(eARM.ARM1))//1# ARM1
-            {
-                return false;
-            }
-            if (!PickFromFlipperSequence(eARM.ARM1))//1# ARM1
-            {
-                return false;
-            }
-            if (!PlaceToLoadPortSequence(eARM.ARM1))//1# LOADPORT
-            {
-                return false;
-            }
-
-            var str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            return true;
-        }
-
-        private void Init()
+        private void InitDeviceState()
         {
             EFEMDevice.ARM1.Wafer = null;
             EFEMDevice.ARM2.Wafer = null;
@@ -226,13 +358,13 @@ namespace JZNB.AOI.Service.Sequence
         private bool CheckHardware()
         {
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);            
-                 str = Utils.TryFindResource("WaferPresentOnStr", "Wafer present on");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            str = Utils.TryFindResource("WaferPresentOnStr", "Wafer present on");
             if (!efem!.TrackState(out bool arm1Present, out bool arm2Present, out bool alignerPresent))
             {
                 if (arm1Present)
                 {
-                    LogService.Instance.Error($"{str} ARM1",ModuleName);
+                    LogService.Instance.Error($"{str} ARM1", ModuleName);
                 }
                 if (arm2Present)
                 {
@@ -248,7 +380,7 @@ namespace JZNB.AOI.Service.Sequence
                 }
             }
             str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             return true;
         }
 
@@ -256,21 +388,18 @@ namespace JZNB.AOI.Service.Sequence
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            if (GlobalData.StopSequence)
-            {
-                return false;
-            }
+          
             if (GlobalData.AbortCurrentSequence)
             {
                 str = Utils.TryFindResource("ClearQueueStr", "Clear queue");
-                LogService.Instance.Info(str,ModuleName);
-                runQueue.Clear();
+                LogService.Instance.Info(str, ModuleName);
+                ruleQueue.Clear();
             }
-            if (runQueue.Count == 0)
+            if (ruleQueue.Count == 0)
             {
                 return true;
             }
-            var tmp = runQueue.Dequeue();
+            var tmp = ruleQueue.Dequeue();
 
 
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
@@ -309,10 +438,7 @@ namespace JZNB.AOI.Service.Sequence
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            if (GlobalData.StopSequence)
-            {
-                return false;
-            }
+           
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
             if (armDevice.Wafer == null)
             {
@@ -327,7 +453,7 @@ namespace JZNB.AOI.Service.Sequence
             var wafer = lpDevice.Wafers.FirstOrDefault(m => m.InSlot == armDevice.Wafer.OutSlot);
             if (wafer != null)
             {
-                str = Utils.TryFindResource("WaferPresentOnStr", "Wafer present on");              
+                str = Utils.TryFindResource("WaferPresentOnStr", "Wafer present on");
                 LogService.Instance.Error($"{str} {armDevice.Wafer.OutLoadPort}.{armDevice.Wafer.OutSlot}");
                 return false;
             }
@@ -343,7 +469,7 @@ namespace JZNB.AOI.Service.Sequence
             }
 
             str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
             return result;
 
@@ -354,12 +480,8 @@ namespace JZNB.AOI.Service.Sequence
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            if (GlobalData.StopSequence)
-            {
-                return false;
-            }
+           
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
-
             if (armDevice.Wafer != null && !armDevice.Wafer.IsAligned && EFEMDevice.Aligner.Wafer == null)
             {
                 var result = efem.PlaceToAligner(arm, armDevice.Wafer.InSlot);
@@ -375,7 +497,7 @@ namespace JZNB.AOI.Service.Sequence
             }
 
             str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             return true;
 
         }
@@ -384,12 +506,8 @@ namespace JZNB.AOI.Service.Sequence
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            if (GlobalData.StopSequence)
-            {
-                return false;
-            }
+         
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
-
             if (armDevice.Wafer == null && EFEMDevice.Aligner.Wafer != null)
             {
                 var result = efem.PickFromAligner(arm, EFEMDevice.Aligner.Wafer.InSlot);
@@ -413,12 +531,8 @@ namespace JZNB.AOI.Service.Sequence
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            if (GlobalData.StopSequence)
-            {
-                return false;
-            }
-            ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
 
+            ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
             if (armDevice.Wafer != null && EFEMDevice.Flipper.Wafer == null)
             {
                 var result = efem!.PlaceToFlipper(arm, armDevice.Wafer.InSlot);
@@ -442,12 +556,8 @@ namespace JZNB.AOI.Service.Sequence
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            if (GlobalData.StopSequence)
-            {
-                return false;
-            }
+         
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
-
             if (armDevice.Wafer == null && EFEMDevice.Flipper.Wafer != null)
             {
                 var result = efem!.PickFromFlipper(arm, EFEMDevice.Flipper.Wafer.InSlot);
@@ -472,12 +582,8 @@ namespace JZNB.AOI.Service.Sequence
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            if (GlobalData.StopSequence)
-            {
-                return false;
-            }
+            
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
-
             if (armDevice.Wafer != null && !armDevice.Wafer.IsMeasured && EFEMDevice.Stage.Wafer == null)
             {
                 var result = efem!.PlaceToStage(arm, armDevice.Wafer.InSlot);
@@ -503,12 +609,8 @@ namespace JZNB.AOI.Service.Sequence
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            if (GlobalData.StopSequence)
-            {
-                return false;
-            }
+            
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
-
             if (armDevice.Wafer == null && EFEMDevice.Stage.Wafer != null)
             {
                 var result = efem.PickFromStage(arm, EFEMDevice.Stage.Wafer.InSlot);
