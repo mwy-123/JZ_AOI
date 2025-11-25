@@ -1676,7 +1676,7 @@
                 </Border.Background>
             </Border>
 
-            <StackPanel Grid.Row="1" Grid.Column="0" Margin="-20,0,0,0" Orientation="Horizontal" ToolTip="Flipper">
+            <StackPanel Grid.Row="1" Grid.Column="0" Margin="-20,0,0,0" Orientation="Horizontal" ToolTip="Flipper" Visibility="Hidden">
                 <TextBlock Text="Flipper"  Height="25" Margin="60,0,0,0">
                     <TextBlock.RenderTransform>
                         <RotateTransform Angle="90"/>

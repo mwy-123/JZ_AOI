@@ -84,10 +84,10 @@ namespace JZNB.AOI.Service.Sequence
                 stateQueue.Enqueue(eStateFlow.CheckFlowState);
                 stateQueue.Enqueue(eStateFlow.Align);                       //2#
                 stateQueue.Enqueue(eStateFlow.CheckFlowState);
-                stateQueue.Enqueue(eStateFlow.PlaceToFlipper_ARM2);         //1#
-                stateQueue.Enqueue(eStateFlow.CheckFlowState);
-                stateQueue.Enqueue(eStateFlow.PickFromFlipper_ARM2);        //1#
-                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                //stateQueue.Enqueue(eStateFlow.PlaceToFlipper_ARM2);         //1#
+                //stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                //stateQueue.Enqueue(eStateFlow.PickFromFlipper_ARM2);        //1#
+                //stateQueue.Enqueue(eStateFlow.CheckFlowState);
                 stateQueue.Enqueue(eStateFlow.PlaceToStage_ARM2);           //1#
                 stateQueue.Enqueue(eStateFlow.Quit);          
             }
@@ -102,18 +102,18 @@ namespace JZNB.AOI.Service.Sequence
                 stateQueue.Enqueue(eStateFlow.CheckFlowState);
                 stateQueue.Enqueue(eStateFlow.Align);                        //3#
                 stateQueue.Enqueue(eStateFlow.CheckFlowState);
-                stateQueue.Enqueue(eStateFlow.PlaceToFlipper_ARM2);         //2#
-                stateQueue.Enqueue(eStateFlow.CheckFlowState);
-                stateQueue.Enqueue(eStateFlow.PickFromFlipper_ARM2);        //2#
-                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                //stateQueue.Enqueue(eStateFlow.PlaceToFlipper_ARM2);         //2#
+                //stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                //stateQueue.Enqueue(eStateFlow.PickFromFlipper_ARM2);        //2#
+                //stateQueue.Enqueue(eStateFlow.CheckFlowState);
                 stateQueue.Enqueue(eStateFlow.PickFromStage_ARM1);          //1#
                 stateQueue.Enqueue(eStateFlow.CheckFlowState);
                 stateQueue.Enqueue(eStateFlow.PlaceToStage_ARM2);           //2#
                 stateQueue.Enqueue(eStateFlow.CheckFlowState);
-                stateQueue.Enqueue(eStateFlow.PlaceToFlipper_ARM1);         //1#                
-                stateQueue.Enqueue(eStateFlow.CheckFlowState);
-                stateQueue.Enqueue(eStateFlow.PickFromFlipper_ARM1);        //1#
-                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                //stateQueue.Enqueue(eStateFlow.PlaceToFlipper_ARM1);         //1#                
+                //stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                //stateQueue.Enqueue(eStateFlow.PickFromFlipper_ARM1);        //1#
+                //stateQueue.Enqueue(eStateFlow.CheckFlowState);
                 stateQueue.Enqueue(eStateFlow.PlaceToLoadPort_ARM1);        //1#
                
             }
