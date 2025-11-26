@@ -115,9 +115,11 @@ namespace JZNB.AOI.Main.ViewModels
                 {
                     case ConnectionState.Selected:
                         EAPState = eEAPState.REMOTE;
+                        Commons.EAPConnected = true;
                         break;
                     default:
                         EAPState = eEAPState.OFFLINE;
+                        Commons.EAPConnected = false;
                         break;
 
                 }

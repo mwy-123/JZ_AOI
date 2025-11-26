@@ -25,6 +25,25 @@ namespace JZNB.AOI.Common
                 WeakReferenceMessenger.Default.Send<string, string>("", Commons.TOKEN_UPDATE_COMMAND);
             }
         }
+
+
+        /// <summary>
+        /// EAP连接状态
+        /// </summary>
+        private static bool _EAPConnected;
+
+        public static bool EAPConnected
+        {
+            get { return _EAPConnected; }
+            set 
+            {
+                _EAPConnected = value;
+                //给所有的ViewModel发命令，触发命令状态改变
+                WeakReferenceMessenger.Default.Send<string, string>("", Commons.TOKEN_UPDATE_COMMAND);
+            }
+        }
+
+
         /// <summary>
         /// 更新EFEM Token
         /// </summary>
@@ -72,10 +91,6 @@ namespace JZNB.AOI.Common
         public static string TOKEN_UPDATE_HOST = "UPDATE_HOST";
 
 
-        /// <summary>
-        /// EAP连接状态
-        /// </summary>
-        public static bool EAPConnected { get; set; }
 
         //结果文件目录
         public static string ResultPath = Directory.GetCurrentDirectory() + @"\Result";

@@ -75,7 +75,7 @@ namespace JZNB.AOI.EAP
         {
             try
             {
-                LogService.Instance.Debug($"{MethodBase.GetCurrentMethod()?.Name} start");
+                LogService.Instance.Debug($"{MethodBase.GetCurrentMethod()?.Name} start",ModuleName);
                 await foreach (var primaryMessage in secsGem!.GetPrimaryMessageAsync(CTS.Token))
                 {
                     HandleMessage(primaryMessage);
@@ -83,7 +83,7 @@ namespace JZNB.AOI.EAP
             }
             catch (OperationCanceledException ex)
             {
-                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}");
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}",ModuleName);
             }
         }
 
@@ -92,8 +92,7 @@ namespace JZNB.AOI.EAP
         {
             try
             {
-
-                LogService.Instance.Debug($"{MethodBase.GetCurrentMethod()?.Name} start");
+                LogService.Instance.Debug($"{MethodBase.GetCurrentMethod()?.Name} start", ModuleName);
                 string sf = $"S{wrapper.PrimaryMessage.S}F{wrapper.PrimaryMessage.F}";
                 switch (sf)
                 {
@@ -107,7 +106,7 @@ namespace JZNB.AOI.EAP
             }
             catch (Exception ex)
             {
-                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}");
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
             }
         }
 
@@ -130,13 +129,13 @@ namespace JZNB.AOI.EAP
             }
             catch (Exception ex)
             {
-                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}");
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
             }
 
         }
         private void Connector_ConnectionChanged(object? sender, ConnectionState e)
         {
-            LogService.Instance.Debug($"{connector!.State.ToString()}");
+            LogService.Instance.Debug($"{connector!.State.ToString()}",ModuleName);
             WeakReferenceMessenger.Default.Send<object, string>(connector!.State, Commons.TOKEN_UPDATE_HOST);
         }
     }

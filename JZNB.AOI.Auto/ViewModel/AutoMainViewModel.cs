@@ -81,6 +81,7 @@ namespace JZNB.AOI.Auto.ViewModel
             ResumeJobCommand.NotifyCanExecuteChanged();
             RecoverCommand.NotifyCanExecuteChanged();
             ResetCommand.NotifyCanExecuteChanged() ;
+            AbortJobCommand.NotifyCanExecuteChanged();
         }
 
         /// <summary>
