@@ -29,6 +29,8 @@ namespace JZNB.AOI.Recipe
             NavService.Container.AddTransient<AddRecipeDialogModel>();
             NavService.Container.AddTransient<WaferInfoEditView>();
             NavService.Container.AddTransient<WaferInfoEditViewModel>();
+            NavService.Container.AddTransient<WaferThetaAlignmentEditView>();
+            NavService.Container.AddTransient<WaferThetaAlignmentEditViewModel>();
         }
 
         private static void Initialize()

@@ -1,14 +1,9 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using JZNB.AOI.Common;
-using JZNB.AOI.Recipe.Model;
 using JZNB.AOI.Service.Dialog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using JZNB.AOI.Logging;
+using JZNB.AOI.Recipe.Model;
 
 namespace JZNB.AOI.Recipe.ViewModel
 {

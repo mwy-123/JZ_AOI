@@ -2,17 +2,10 @@
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using CommunityToolkit.Mvvm.Messaging.Messages;
-using JZ.AOI.Common;
 using JZNB.AOI.Common;
 using JZNB.AOI.Recipe.Model;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Dynamic;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace JZNB.AOI.Recipe.ViewModel
 {

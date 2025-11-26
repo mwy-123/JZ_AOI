@@ -1,12 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using JZ.AOI.Common;
-using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Xml.Serialization;
 
 namespace JZNB.AOI.Recipe.Model
 {
@@ -38,6 +32,15 @@ namespace JZNB.AOI.Recipe.Model
             get { return _waferInfo; }
             set { _waferInfo = value; }
         }
+        private WaferThetaAlignment _waferThetaAlignment = new WaferThetaAlignment();
+
+        public WaferThetaAlignment WaferThetaAlignment
+        {
+            get { return _waferThetaAlignment; }
+            set { _waferThetaAlignment = value; }
+        }
+
+
 
         public static MeasureRecipe RunningLoad(string filePath)
         {

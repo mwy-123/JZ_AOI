@@ -17,4 +17,10 @@
     <sys:String x:Key="Query">关键字查询</sys:String>
     <sys:String x:Key="Run">运行</sys:String>
     <sys:String x:Key="Save">保存</sys:String>
+    <sys:String x:Key="Lens">镜头</sys:String>
+    <sys:String x:Key="Turret">转塔</sys:String>
+    <sys:String x:Key="Camera">相机</sys:String>
+    <sys:String x:Key="Set">设置</sys:String>
+    <sys:String x:Key="LightValue">光源值</sys:String>
+    <sys:String x:Key="BrightFieldValue">明场值</sys:String>
 </ResourceDictionary>

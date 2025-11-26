@@ -1,13 +1,4 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using JZ.AOI.Common;
-using JZNB.AOI.Common;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.Serialization;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Controls;
 using System.Xml.Serialization;
 
 namespace JZNB.AOI.Recipe.Model

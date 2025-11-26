@@ -119,6 +119,7 @@
                         </StackPanel>
                     </Grid>
                     <Grid Grid.Row="1">
+                       
                         <ContentControl Content="{Binding CurrentRecipeEditView}"/>
                     </Grid>
                     <StackPanel Grid.Row="2" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10" Orientation="Horizontal">

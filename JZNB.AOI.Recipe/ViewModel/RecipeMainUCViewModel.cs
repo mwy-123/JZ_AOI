@@ -3,26 +3,18 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using JZNB.AOI.Common;
 using JZNB.AOI.NavContainer;
-using JZNB.AOI.Recipe.Model;
 using JZNB.AOI.Recipe.Views;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Diagnostics;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Controls;
-using System.Xml.Linq;
-using JZNB.AOI.Service;
 using JZNB.AOI.Service.Dialog;
 using System.IO;
 using System.Windows;
 using JZ.AOI.Common;
 using System.Reflection;
 using JZNB.AOI.Logging;
+using JZNB.AOI.Recipe.Model;
+
 
 namespace JZNB.AOI.Recipe.ViewModel
 {
@@ -96,7 +88,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 }
             });
         }
-        private void LoadRecipeEditTree(Model.MeasureRecipe recipe)
+        private void LoadRecipeEditTree(MeasureRecipe recipe)
         {
             RecipeEditTreeItems.Clear(); 
             PropertyInfo[] propertyInfos = recipe.GetType().GetProperties();
@@ -149,13 +141,24 @@ namespace JZNB.AOI.Recipe.ViewModel
             string viewModelNamespace = "JZNB.AOI.Recipe.ViewModel";
             Type[] viewTypes = Assembly.GetExecutingAssembly().GetTypes().Where(t => String.Equals(t.Namespace, viewNamespace, StringComparison.Ordinal)).ToArray();
             Type[] viewModelTypes = Assembly.GetExecutingAssembly().GetTypes().Where(t => String.Equals(t.Namespace, viewModelNamespace, StringComparison.Ordinal)).ToArray();
-
+            Type viewType = null;
+            Type viewModelType = null;
 
             foreach (Type type in viewTypes)
             {
-                Console.WriteLine(type.Name);
+                if(type.Name == recipeModuleName+"EditView")
+                {
+                    viewType = type;
+                }
             }
-            return new Tuple<Type, Type>(null, null);
+            foreach (Type type in viewModelTypes)
+            {
+                if (type.Name == recipeModuleName + "EditViewModel")
+                {
+                    viewModelType = type;
+                }
+            }
+            return new Tuple<Type, Type>(viewType, viewModelType);
         }
 
         /// <summary>
@@ -291,12 +294,12 @@ namespace JZNB.AOI.Recipe.ViewModel
                     string s = Path.Combine(_selectedRecipeTreeNode.Path, _selectedRecipeTreeNode.Name);
                     var treeItem = new RecipeDiretoryTreeItem((uint)_selectedRecipeTreeNode.Children.Count, createName+".rcp", Path.Combine( _selectedRecipeTreeNode.Path, _selectedRecipeTreeNode.Name), true);
                     treeItem.SetParent(_selectedRecipeTreeNode);
-                    treeItem.RecipeModel = new Model.MeasureRecipe();
+                    treeItem.RecipeModel = new MeasureRecipe();
                     treeItem.RecipeModel.RecipeName = createName;
                     _selectedRecipeTreeNode.Children.Add(treeItem);
                     //序列化
                     string filePath = Path.Combine(_selectedRecipeTreeNode.Path, _selectedRecipeTreeNode.Name, createName+".rcp");
-                    XmlSerializationHelper.SerializeToXml((Model.MeasureRecipe)treeItem.RecipeModel, filePath);
+                    XmlSerializationHelper.SerializeToXml((MeasureRecipe)treeItem.RecipeModel, filePath);
 
                     LogService.Info($"{createName}.rcp file has been created.", "RecipeMoudel");
                 }

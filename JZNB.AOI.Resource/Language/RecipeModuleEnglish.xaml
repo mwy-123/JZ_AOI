@@ -17,4 +17,10 @@
     <sys:String x:Key="Query">Query</sys:String>
     <sys:String x:Key="Run">Run</sys:String>
     <sys:String x:Key="Save">Save</sys:String>
+    <sys:String x:Key="Lens">Lens</sys:String>
+    <sys:String x:Key="Turret">Turret</sys:String>
+    <sys:String x:Key="Camera">Camera</sys:String>
+    <sys:String x:Key="Set">Set</sys:String>
+    <sys:String x:Key="LightValue">Light value</sys:String>
+    <sys:String x:Key="BrightFieldValue">Bright field value</sys:String>
 </ResourceDictionary>
