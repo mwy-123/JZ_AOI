@@ -283,9 +283,77 @@ namespace JZNB.AOI.Service.Dialog
         }
 
         /// <summary>
-        /// 显示自定义Dialog
+        /// 显示自定义Dialog(有参传递) 且 显示 窗口按钮
         /// </summary>
         public bool? ShowCustomDialog<T, T2>(object parameter)
+        {
+            var owner = GetActiveWindow();
+            DialogBase dialogBase = new DialogBase();
+            if (owner != null)
+            {
+                dialogBase.Owner = owner;
+                var dialog = NavService.Services!.GetRequiredService<T>() as UserControl;
+                IDialogAware dialogVM = NavService.Services!.GetRequiredService<T2>() as IDialogAware;
+                dialog.DataContext = dialogVM;
+                dialogBase.Loaded += (s, e) =>
+                {
+                    dialogVM.OnDialogOpened(parameter);
+                };
+                dialogBase.Closing += (s, e) =>
+                {
+                    dialogVM.OnDialogClosing();
+                };
+                dialogBase.Closed += (s, e) =>
+                {
+                    dialogVM.OnDialogClosed();
+                };
+                dialogBase.DialogContent = dialog;
+            }
+
+            return dialogBase.ShowDialog();
+        }
+
+        /// <summary>
+        /// 显示自定义Dialog(有参传递) 且 不显示 窗口按钮
+        /// </summary>
+        /// <typeparam name="T">View</typeparam>
+        /// <typeparam name="T2">View Model</typeparam>
+        /// <param name="parameter">传入参数</param>
+        /// <param name="isShowBtn">是否显示 DialogBase 窗口按钮</param>
+        /// <returns></returns>
+        public bool? ShowCustomDialog<T, T2>(object parameter,bool isShowBtn)
+        {
+            var owner = GetActiveWindow();
+            DialogBase dialogBase = new DialogBase(isShowBtn);
+            if (owner != null)
+            {
+                dialogBase.Owner = owner;
+                var dialog = NavService.Services!.GetRequiredService<T>() as UserControl;
+                IDialogAware dialogVM = NavService.Services!.GetRequiredService<T2>() as IDialogAware;
+                dialogVM?.SetDialogWindow(dialogBase);
+                dialog.DataContext = dialogVM;
+                dialogBase.Loaded += (s, e) =>
+                {
+                    dialogVM.OnDialogOpened(parameter);
+                };
+                dialogBase.Closing += (s, e) =>
+                {
+                    dialogVM.OnDialogClosing();
+                };
+                dialogBase.Closed += (s, e) =>
+                {
+                    dialogVM.OnDialogClosed();
+                };
+                dialogBase.DialogContent = dialog;
+            }
+
+            return dialogBase.ShowDialog();
+        }
+
+        /// <summary>
+        /// 显示自定义Dialog(无参传递)
+        /// </summary>
+        public bool? ShowCustomDialog<T, T2>()
         {
             var owner = GetActiveWindow();
             DialogBase dialogBase = new DialogBase();
@@ -312,6 +380,8 @@ namespace JZNB.AOI.Service.Dialog
 
             return dialogBase.ShowDialog();
         }
+
+
         /// <summary>
         /// 异步显示自定义Dialog
         /// </summary>

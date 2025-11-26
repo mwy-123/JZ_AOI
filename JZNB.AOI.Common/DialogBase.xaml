@@ -13,7 +13,7 @@
         <ContentControl DockPanel.Dock="Top" Content="{Binding DialogContent}" Margin="0,0,0,15"/>
 
         <!-- Button Area -->
-        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Visibility="{Binding BtnPanelVisibility}">
             <Button Margin="5" Content="{DynamicResource OK}" Command="{Binding ConfirmCommand}" IsDefault="True"/>
             <Button Margin="5" Content="{DynamicResource Cancel}" Command="{Binding CancelCommand}" IsCancel="True"/>
         </StackPanel>

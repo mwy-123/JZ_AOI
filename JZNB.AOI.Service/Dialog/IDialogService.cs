@@ -37,7 +37,35 @@ namespace JZNB.AOI.Service.Dialog
         /// <param name="dialog">Dialog实例</param>
         /// <returns>Dialog结果</returns>
         bool? ShowCustomDialog<T>() where T : UserControl;
+
+        /// <summary>
+        /// 调用有参显示界面
+        /// </summary>
+        /// <typeparam name="T">View</typeparam>
+        /// <typeparam name="T2">ViewModel</typeparam>
+        /// <param name="parameter">传递的参数</param>
+        /// <returns></returns>
         bool? ShowCustomDialog<T, T2>(object parameter);
+
+        /// <summary>
+        /// 显示自定义Dialog(有参传递) 且 不显示 窗口按钮
+        /// </summary>
+        /// <typeparam name="T">View</typeparam>
+        /// <typeparam name="T2">View Model</typeparam>
+        /// <param name="parameter">传入参数</param>
+        /// <param name="isShowBtn">是否显示 DialogBase 窗口按钮</param>
+        /// <returns></returns>
+        bool? ShowCustomDialog<T, T2>(object parameter, bool isShowBtn);
+
+        /// <summary>
+        /// 调用无参显示界面
+        /// </summary>
+        /// <typeparam name="T">View</typeparam>
+        /// <typeparam name="T2">ViewModel</typeparam>
+        /// <returns></returns>
+        bool? ShowCustomDialog<T, T2>();
+
+
         bool? ShowCustomDialog<T, T2>(object parameter, DialogClosedDelegate callback = null);
 
 

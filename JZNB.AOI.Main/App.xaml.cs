@@ -1,8 +1,9 @@
-using JZNB.AOI.Alarm.Service;
+﻿using JZNB.AOI.Alarm.Service;
 using JZNB.AOI.Alarm.ViewModels;
 using JZNB.AOI.Auto.ViewModel;
 using JZNB.AOI.Common;
 using JZNB.AOI.Config.ViewModels;
+using JZNB.AOI.Config.Views;
 using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Job;
 using JZNB.AOI.Controls.ViewModels.Recipe;
@@ -103,7 +104,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<IDialogService, DialogService>();
 
             NavService.Container.AddSingleton<IAlarmService, AlarmService>();
-
+            NavService.Container.AddSingleton<ConfigMainViewModel>();
             NavService.Container.AddSingleton<LogViewModel>();
             NavService.Container.AddSingleton<AlarmViewModel>();
             NavService.Container.AddSingleton<JobMonitorViewModel>();
@@ -113,6 +114,12 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<EFEMConfigViewModel>();
             NavService.Container.AddSingleton<ConfigMainViewModel>();
             NavService.Container.AddSingleton<EFEMControlViewModel>();
+
+            NavService.Container.AddTransient<AddUserView>();
+            NavService.Container.AddTransient<AddUserViewModel>();
+
+            NavService.Container.AddTransient<EditUserView>();
+            NavService.Container.AddTransient<EditUserViewModel>();
 
         }
         void ModuleInit()
@@ -138,23 +145,23 @@ namespace JZNB.AOI.Main
             if (BaseDBService<RoleInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(RoleInfo), false))
             {
                 //TruncateTable: 清空表数据
-                if (!BaseDBService<RoleInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(RoleInfo)))
-                {
-                    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
-                    LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
-                    return;
-                }
+                //if (!BaseDBService<RoleInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(RoleInfo)))
+                //{
+                //    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
+                //    LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
+                //    return;
+                //}
             }
             //IsAnyTable: 判断数据库中是否存在某张表
             if (BaseDBService<UserInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(UserInfo), false))
             {
-                //TruncateTable: 清空表数据
-                if (!BaseDBService<UserInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(UserInfo)))
-                {
-                    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
-                    LogService.Instance.Error($"{str}:UserInfo", ModuleName);
-                    return;
-                }
+                ////TruncateTable: 清空表数据
+                //if (!BaseDBService<UserInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(UserInfo)))
+                //{
+                //    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
+                //    LogService.Instance.Error($"{str}:UserInfo", ModuleName);
+                //    return;
+                //}
             }
             //根据 RoleInfo 模型特性创建对应表结构 
             BaseDBService<RoleInfo>.Instance!.Context.CodeFirst.InitTables<RoleInfo>();
@@ -164,39 +171,71 @@ namespace JZNB.AOI.Main
                 LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
                 return;
             }
-            //AsInsertable:插入初始数据
-            int num = BaseDBService<RoleInfo>.Instance!.AsInsertable(new RoleInfo()
+            var isExistadmin = BaseDBService<RoleInfo>.Instance.Context.Queryable<RoleInfo>().Where(r => r.RoleName == "admin").First();
+            if (isExistadmin == null)
             {
-                RoleName = "admin",
-                EnableRecipe = true,
-                EnableConfig = true,
-                EnableHistory = true,
-                EnableManual = true,
-            }).ExecuteCommand();
-            //判断插入是否成功
-            if (num == 0)
-            {
-                var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
-                return;
+                //AsInsertable:插入初始数据
+                int num = BaseDBService<RoleInfo>.Instance!.AsInsertable(new RoleInfo()
+                {
+                    RoleName = "admin",
+                    EnableRecipe = true,
+                    EnableConfig = true,
+                    EnableHistory = true,
+                    EnableManual = true,
+                }).ExecuteCommand();
+                //判断插入是否成功
+                if (num == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
+                    return;
+                }
             }
 
-            //插入初始数据
-            num = BaseDBService<RoleInfo>.Instance!.AsInsertable(new RoleInfo()
+            //判断数据库里面是否有 Engineer
+            var isExistEngineer = BaseDBService<RoleInfo>.Instance.Context.Queryable<RoleInfo>().Where(r => r.RoleName == "Engineer").First();
+            if (isExistEngineer == null)
             {
-                RoleName = "operator",
-                EnableHistory = false,
-                EnableRecipe = false,
-                EnableConfig = false,
-                EnableManual = true,
-            }).ExecuteCommand();
-            //判断插入是否成功
-            if (num == 0)
-            {
-                var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
-                return;
+                //AsInsertable:插入初始数据
+                int num = BaseDBService<RoleInfo>.Instance!.AsInsertable(new RoleInfo()
+                {
+                    RoleName = "Engineer",
+                    EnableRecipe = true,
+                    EnableConfig = true,
+                    EnableHistory = true,
+                    EnableManual = true,
+                }).ExecuteCommand();
+                //判断插入是否成功
+                if (num == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
+                    return;
+                }
             }
+
+            //判断数据库里面是否有 operator
+            var isExistoperator = BaseDBService<RoleInfo>.Instance.Context.Queryable<RoleInfo>().Where(r => r.RoleName == "operator").First();
+            if (isExistoperator == null)
+            {
+                //插入初始数据
+                int num = BaseDBService<RoleInfo>.Instance!.AsInsertable(new RoleInfo()
+                {
+                    RoleName = "operator",
+                    EnableHistory = false,
+                    EnableRecipe = false,
+                    EnableConfig = false,
+                    EnableManual = true,
+                }).ExecuteCommand();
+                //判断插入是否成功
+                if (num == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
+                    return;
+                }
+            }
+
 
 
             //根据 UserInfo 模型特性创建对应表结构
@@ -209,33 +248,61 @@ namespace JZNB.AOI.Main
                 LogService.Instance.Error($"{str}:UserInfo", ModuleName);
                 return;
             }
-            //插入初始数据
-            num = BaseDBService<UserInfo>.Instance!.AsInsertable(new UserInfo()
+
+
+             var isuseradmin = BaseDBService<UserInfo>.Instance.Context.Queryable<UserInfo>().Where(s => s.UserName == "admin").First();
+            if (isuseradmin == null)
             {
-                UserName = "admin",
-                Password = "123",
-                RoleId = 1
-            }).ExecuteCommand();
-            if (num == 0)
-            {
-                LogService.Instance.Error($"insert user failed");
-                return;
+                int num = BaseDBService<UserInfo>.Instance!.AsInsertable(new UserInfo()
+                {
+                    UserName = "admin",
+                    Password = "123",
+                    UserLevel = UserLevel.Admin,
+                    RoleId = 1
+                }).ExecuteCommand();
+                if (num == 0)
+                {
+                    LogService.Instance.Error($"insert user failed");
+                    return;
+                }
             }
-            //插入初始数据
-            num = BaseDBService<UserInfo>.Instance!.AsInsertable(new UserInfo()
+
+            var isuserEngineer = BaseDBService<UserInfo>.Instance.Context.Queryable<UserInfo>().Where(s => s.UserName == "Engineer").First();
+            if (isuserEngineer == null)
             {
-                UserName = "operator",
-                Password = "123",
-                RoleId = 2
-            }).ExecuteCommand();
-            if (num == 0)
+                int num = BaseDBService<UserInfo>.Instance!.AsInsertable(new UserInfo()
+                {
+                    UserName = "Engineer",
+                    Password = "123",
+                    UserLevel = UserLevel.Engineer,
+                    RoleId = 2
+                }).ExecuteCommand();
+                if (num == 0)
+                {
+                    LogService.Instance.Error($"insert user failed");
+                    return;
+                }
+            }
+
+            var isuseroperator = BaseDBService<UserInfo>.Instance.Context.Queryable<UserInfo>().Where(s => s.UserName == "operator").First();
+            if (isuseroperator == null)
             {
-                var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                LogService.Instance.Error($"{str}:UserInfo", ModuleName);
-                return;
+                //插入初始数据
+                int num = BaseDBService<UserInfo>.Instance!.AsInsertable(new UserInfo()
+                {
+                    UserName = "operator",
+                    Password = "123",
+                    UserLevel = UserLevel.Operator,
+                    RoleId = 3
+                }).ExecuteCommand();
+                if (num == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:UserInfo", ModuleName);
+                    return;
+                }
             }
             #endregion
-
 
             #region EFEMConfigInfo
             //IsAnyTable: 判断数据库中是否存在某张表

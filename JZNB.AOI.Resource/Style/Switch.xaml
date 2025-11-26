@@ -1,0 +1,153 @@
+﻿<UserControl x:Class="JZNB.AOI.Resource.Style.Switch"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:JZNB.AOI.Resource.Style"
+             mc:Ignorable="d" 
+             d:DesignHeight="40"
+             d:DesignWidth="200"
+             x:Name="Root">
+    <UserControl.Resources>
+        <!--  Custom Switch Style  -->
+        <Style x:Key="CustomSwitchStyle" TargetType="{x:Type ToggleButton}">
+            <Setter Property="Background" Value="Red" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryTextColor}" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Width" Value="40" />
+            <Setter Property="MaxHeight" Value="20" />
+            <Setter Property="MaxWidth" Value="40" />
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                        <Grid>
+                            <Border
+                                x:Name="Border"
+                                Width="40"
+                                Height="20"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="10" />
+
+                            <Ellipse
+                                x:Name="Ellipse"
+                                Width="20"
+                                Height="20"
+                                Margin="-3,0,0,0"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"
+                                Fill="White"
+                                Stroke="White"
+                                StrokeThickness="0" />
+                        </Grid>
+
+                        <!--  Triggers  -->
+                        <ControlTemplate.Triggers>
+                            <!--  Checked Event Trigger  -->
+                            <EventTrigger RoutedEvent="Checked">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <ColorAnimation
+                                            Storyboard.TargetName="Border"
+                                            Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                            To="Green"
+                                            Duration="0:0:0.2" />
+                                        <ThicknessAnimation
+                                            Storyboard.TargetName="Ellipse"
+                                            Storyboard.TargetProperty="Margin"
+                                            To="20,0,0,0"
+                                            Duration="0:0:0.2" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+
+                            <!--  Unchecked Event Trigger  -->
+                            <EventTrigger RoutedEvent="Unchecked">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <ColorAnimation
+                                            Storyboard.TargetName="Border"
+                                            Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                            To="Red"
+                                            Duration="0:0:0.2" />
+                                        <ThicknessAnimation
+                                            Storyboard.TargetName="Ellipse"
+                                            Storyboard.TargetProperty="Margin"
+                                            To="-3,0,0,0"
+                                            Duration="0:0:0.2" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Ellipse" Property="Fill" Value="White" />
+                            </Trigger>
+
+                            <Trigger Property="IsChecked" Value="False">
+                                <Setter TargetName="Ellipse" Property="Fill" Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  Style for TextBlocks based on the ToggleButton state  -->
+        <Style x:Key="LeftTextStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontFamily" Value="Time New Roman" />
+            <Setter Property="Foreground" Value="{DynamicResource SecundaryTextColor}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsChecked, ElementName=SwitchButton}" Value="False">
+                    <Setter Property="Foreground" Value="Red" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="RightTextStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontFamily" Value="Time New Roman" />
+            <Setter Property="Foreground" Value="{DynamicResource SecundaryTextColor}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsChecked, ElementName=SwitchButton}" Value="True">
+                    <Setter Property="Foreground" Value="Green" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+    </UserControl.Resources>
+
+    <Grid>
+        <StackPanel
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Orientation="Horizontal">
+            <TextBlock
+                x:Name="LeftText"
+                Margin="10,0,0,0"
+                VerticalAlignment="Center"
+                Style="{StaticResource LeftTextStyle}"
+                Text="Close" />
+
+            <ToggleButton
+                x:Name="SwitchButton"
+                Margin="10,0,10,0"
+                HorizontalAlignment="Center"
+                IsChecked="{Binding IsOn, ElementName=Root}"
+                Style="{DynamicResource CustomSwitchStyle}" />
+
+            <TextBlock
+                x:Name="RightText"
+                Margin="0,0,10,0"
+                VerticalAlignment="Center"
+                Style="{StaticResource RightTextStyle}"
+                Text="Open" />
+        </StackPanel>
+    </Grid>
+</UserControl>

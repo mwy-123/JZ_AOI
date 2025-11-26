@@ -1,3 +1,4 @@
+using JZNB.AOI.Common;
 using SqlSugar;
 
 namespace JZNB.AOI.Model.DbModel.Base
@@ -22,6 +23,8 @@ namespace JZNB.AOI.Model.DbModel.Base
         /// 密码
         /// </summary>
         public string Password { get; set; } = "";
+
+        public UserLevel UserLevel { get; set; }
 
         /// <summary>
         /// 用于关联 RoleInfo 表的 RoleId（即 “外键”），表示当前用户所属的角色

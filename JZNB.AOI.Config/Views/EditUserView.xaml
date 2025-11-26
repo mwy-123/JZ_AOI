@@ -1,0 +1,219 @@
+﻿<!-- Views/EditUserView.xaml -->
+<UserControl x:Class="JZNB.AOI.Config.Views.EditUserView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             mc:Ignorable="d" 
+             d:DesignHeight="430" 
+             d:DesignWidth="400"
+             MinWidth="380"
+             MinHeight="430"
+             Background="{DynamicResource MahApps.Brushes.ThemeBackground}">
+
+    <UserControl.Resources>
+        <Style x:Key="GroupBoxStyle" TargetType="GroupBox" BasedOn="{StaticResource MahApps.Styles.GroupBox}">
+            <Setter Property="Margin" Value="0,0,0,15"/>
+            <Setter Property="Padding" Value="12"/>
+            <Setter Property="mah:HeaderedControlHelper.HeaderFontSize" Value="14"/>
+            <Setter Property="mah:HeaderedControlHelper.HeaderFontWeight" Value="SemiBold"/>
+        </Style>
+
+        <Style x:Key="PermissionCheckBoxStyle" TargetType="CheckBox" BasedOn="{StaticResource MahApps.Styles.CheckBox}">
+            <Setter Property="Margin" Value="5,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="FlatButtonStyle" TargetType="Button" BasedOn="{StaticResource MahApps.Styles.Button}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="8,2"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.Accent}"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#15000000"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="AccentButtonStyle" TargetType="Button" BasedOn="{StaticResource MahApps.Styles.Button}">
+            <Setter Property="Background" Value="{DynamicResource MahApps.Brushes.Accent}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="mah:ControlsHelper.ContentCharacterCasing" Value="Normal"/>
+        </Style>
+
+        <Style x:Key="NormalButtonStyle" TargetType="Button" BasedOn="{StaticResource MahApps.Styles.Button}">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="mah:ControlsHelper.ContentCharacterCasing" Value="Normal"/>
+        </Style>
+
+        <Style x:Key="InputTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource MahApps.Styles.TextBox}">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="mah:TextBoxHelper.ClearTextButton" Value="True"/>
+            <Setter Property="mah:TextBoxHelper.UseFloatingWatermark" Value="True"/>
+        </Style>
+
+        <Style x:Key="InputPasswordBoxStyle" TargetType="PasswordBox" BasedOn="{StaticResource MahApps.Styles.PasswordBox}">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="mah:TextBoxHelper.UseFloatingWatermark" Value="True"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 主内容区 -->
+        <ScrollViewer Grid.Row="0" 
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      Padding="15">
+            <StackPanel>
+
+                <!-- 用户信息 -->
+                <GroupBox Header="👤 用户信息" Style="{StaticResource GroupBoxStyle}">
+                    <StackPanel>
+                        <TextBox Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged}"
+                                 mah:TextBoxHelper.Watermark="用户名"
+                                 Style="{StaticResource InputTextBoxStyle}"/>
+
+                        <PasswordBox mah:TextBoxHelper.Watermark="密码"
+                                     mah:PasswordBoxBindingBehavior.Password="{Binding Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource InputPasswordBoxStyle}"/>
+
+                        <PasswordBox mah:TextBoxHelper.Watermark="确认密码"
+                                     mah:PasswordBoxBindingBehavior.Password="{Binding ConfirmPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource InputPasswordBoxStyle}"
+                                     Margin="0"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- 角色权限 -->
+                <GroupBox Style="{StaticResource GroupBoxStyle}" Margin="0">
+                    <GroupBox.Header>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            
+                            <TextBlock Text="🔐 角色权限" 
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"/>
+                            
+                            <StackPanel Grid.Column="1" 
+                                        Orientation="Horizontal"
+                                        VerticalAlignment="Center">
+                                <Button Content="全选"
+                                        Command="{Binding GrantAllPermissionsCommand}"
+                                        Background="White"
+                                        Style="{StaticResource FlatButtonStyle}"/>
+                                <Button Content="重置"
+                                        Command="{Binding ResetPermissionsCommand}"
+                                        Background="White"
+                                        Style="{StaticResource FlatButtonStyle}"
+                                        Margin="5,0,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </GroupBox.Header>
+
+                    <!-- 权限勾选 -->
+                    <UniformGrid Rows="2" Columns="2" Margin="0,5,0,0">
+                        <CheckBox IsChecked="{Binding EnableRecipe}"
+                                  Style="{StaticResource PermissionCheckBoxStyle}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="FileDocument" 
+                                                             Width="18" Height="18"
+                                                             Foreground="#2196F3"
+                                                             VerticalAlignment="Center"
+                                                             Margin="0,0,6,0"/>
+                                <TextBlock Text="Recipe 管理" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </CheckBox>
+
+                        <CheckBox IsChecked="{Binding EnableHistory}"
+                                  Style="{StaticResource PermissionCheckBoxStyle}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="History" 
+                                                             Width="18" Height="18"
+                                                             Foreground="#4CAF50"
+                                                             VerticalAlignment="Center"
+                                                             Margin="0,0,6,0"/>
+                                <TextBlock Text="历史记录" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </CheckBox>
+
+                        <CheckBox IsChecked="{Binding EnableManual}"
+                                  Style="{StaticResource PermissionCheckBoxStyle}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="HandBackRight" 
+                                                             Width="18" Height="18"
+                                                             Foreground="#FF9800"
+                                                             VerticalAlignment="Center"
+                                                             Margin="0,0,6,0"/>
+                                <TextBlock Text="手动操作" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </CheckBox>
+
+                        <CheckBox IsChecked="{Binding EnableConfig}"
+                                  Style="{StaticResource PermissionCheckBoxStyle}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="Cog" 
+                                                             Width="18" Height="18"
+                                                             Foreground="#9C27B0"
+                                                             VerticalAlignment="Center"
+                                                             Margin="0,0,6,0"/>
+                                <TextBlock Text="系统配置" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </CheckBox>
+                    </UniformGrid>
+                </GroupBox>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- 底部按钮 -->
+        <Border Grid.Row="1" 
+                Background="{DynamicResource MahApps.Brushes.ThemeBackground}"
+                BorderBrush="{DynamicResource MahApps.Brushes.Control.Border}"
+                BorderThickness="0,1,0,0"
+                Padding="15,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="50*"/>
+                    <ColumnDefinition Width="50*"/>
+                </Grid.ColumnDefinitions>
+
+
+                <Button Grid.Column="1"
+                        Content="取消"
+                        Command="{Binding CancelCommand}"
+                        Width="80"
+                        Margin="0,0,10,0"
+                        Style="{StaticResource NormalButtonStyle}"/>
+
+                <Button Grid.Column="0"
+                        Content="保存"
+                        Command="{Binding SaveCommand}"
+                        Width="80"
+                        Style="{StaticResource AccentButtonStyle}"/>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

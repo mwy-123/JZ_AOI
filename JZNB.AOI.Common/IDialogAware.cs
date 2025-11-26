@@ -12,6 +12,11 @@ namespace JZNB.AOI.Common
 {
     public interface IDialogAware
     {
+        /// <summary>
+        /// 设置Dialog窗口引用
+        /// </summary>
+        /// <param name="window"></param>
+        void SetDialogWindow(DialogBase window);
 
         /// <summary>
         /// Dialog打开时调用

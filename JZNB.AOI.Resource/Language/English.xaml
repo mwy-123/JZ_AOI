@@ -137,6 +137,28 @@
     <sys:String x:Key="ConnectSucceedStr">Connect Succeed</sys:String>
 
 
+    <sys:String x:Key="UserManager">UserManager</sys:String>
+    <sys:String x:Key="AddUser">AddUser</sys:String>
+    <sys:String x:Key="Search">Search</sys:String>
+    <sys:String x:Key="StartSearch">StartSearch</sys:String>
+    <sys:String x:Key="Filter">Filter</sys:String>
+    <sys:String x:Key="Edit">Edit</sys:String>
+    <sys:String x:Key="SaveEdit">SaveEdit</sys:String>
+    <sys:String x:Key="Delete">Delete</sys:String>
+    <sys:String x:Key="UserLeve">UserLeve</sys:String>
+    <sys:String x:Key="ConfirmPassword">ConfirmPassword</sys:String>
+    <sys:String x:Key="IsDeleted">IsDeleted</sys:String>
+    <sys:String x:Key="IsEnableRecipe">IsEnableRecipe</sys:String>
+    <sys:String x:Key="IsEnableHistory">IsEnableHistory</sys:String>
+    <sys:String x:Key="IsEnableManual">IsEnableManual</sys:String>
+    <sys:String x:Key="IsEnableConfig">IsEnableConfig</sys:String>
+    <sys:String x:Key="CreateUser">CreateUser</sys:String>
+    <sys:String x:Key="CurrentUserNameStr">CurrentUserName</sys:String>
+    <sys:String x:Key="EditUserNameStr">EditUserName</sys:String>
+    <sys:String x:Key="CurrentPassWord">CurrentPassWord</sys:String>
+    <sys:String x:Key="NewPassWord">NewPassWord</sys:String>
+    <sys:String x:Key="ConfirmNewPassword">ConfirmNewPassword</sys:String>
+
 
     <!--                                              日志模块部分                                                 -->
     <sys:String x:Key="ALLLog">ALLLog</sys:String>

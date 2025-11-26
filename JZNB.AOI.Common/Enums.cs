@@ -1,11 +1,11 @@
-
+ï»¿
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 
 namespace JZNB.AOI.Common
 {
     /// <summary>
-    /// EAP×´Ì¬Ã¶¾Ù
+    /// EAPçŠ¶æ€æšä¸¾
     /// </summary>
     public enum eEAPState
     {
@@ -14,7 +14,7 @@ namespace JZNB.AOI.Common
     }
 
     /// <summary>
-    /// SlotÏÔÊ¾×´Ì¬Ã¶¾Ù
+    /// Slotæ˜¾ç¤ºçŠ¶æ€æšä¸¾
     /// </summary>
     public enum eSlotState
     {
@@ -26,7 +26,7 @@ namespace JZNB.AOI.Common
     }
 
     /// <summary>
-    /// LoadPortÃ¶¾Ù
+    /// LoadPortæšä¸¾
     /// </summary>
     public enum eLoadPort
     {
@@ -35,7 +35,7 @@ namespace JZNB.AOI.Common
     }
 
     /// <summary>
-    /// Wafer³ß´çÃ¶¾Ù
+    /// Waferå°ºå¯¸æšä¸¾
     /// </summary>
     public enum WaferSize
     {
@@ -50,7 +50,7 @@ namespace JZNB.AOI.Common
     }
 
     /// <summary>
-    /// NotchÀàĞÍÃ¶¾Ù
+    /// Notchç±»å‹æšä¸¾
     /// </summary>
     public enum FiducialType
     {
@@ -61,7 +61,7 @@ namespace JZNB.AOI.Common
     }
 
     /// <summary>
-    /// Control Job×´Ì¬Ã¶¾Ù
+    /// Control JobçŠ¶æ€æšä¸¾
     /// </summary>
     public enum eControlJobState
     {
@@ -76,7 +76,7 @@ namespace JZNB.AOI.Common
     }
 
     /// <summary>
-    /// ¶ÔÓ¦EAP ProcessOrder
+    /// å¯¹åº”EAP ProcessOrder
     /// </summary>
     public enum eProcessOrderMgmt
     {
@@ -87,7 +87,7 @@ namespace JZNB.AOI.Common
 
 
     /// <summary>
-    /// Í¨ÓÃ×´Ì¬Ã¶¾Ù
+    /// é€šç”¨çŠ¶æ€æšä¸¾
     /// </summary>
     public enum eCommonState
     {
@@ -98,7 +98,7 @@ namespace JZNB.AOI.Common
     }
 
     /// <summary>
-    /// ProcessJob×´Ì¬Ã¶¾Ù
+    /// ProcessJobçŠ¶æ€æšä¸¾
     /// </summary>
     public enum eProcessJobState
     {
@@ -115,187 +115,187 @@ namespace JZNB.AOI.Common
     }
 
     /// <summary>
-    /// ±¨¾¯ÀàĞÍ
+    /// æŠ¥è­¦ç±»å‹
     /// </summary>
     public enum AlarmType
     {
         All,
         /// <summary>
-        /// Ñ¹Á¦±¨¾¯
+        /// å‹åŠ›æŠ¥è­¦
         /// </summary>
         FactoryCDAPresure = 1,
         /// <summary>
-        /// Õæ¿ÕÏµÍ³±¨¾¯
+        /// çœŸç©ºç³»ç»ŸæŠ¥è­¦
         /// </summary>
         FactoryVACVacuum = 2,
 
         /// <summary>
-        /// ÎüÅÌÕæ¿Õ±¨¾¯
+        /// å¸ç›˜çœŸç©ºæŠ¥è­¦
         /// </summary>
         ChuckVacuum = 3,
 
         /// <summary>
-        /// ÎüÅÌ CDA Ñ¹Á¦±¨¾¯
+        /// å¸ç›˜ CDA å‹åŠ›æŠ¥è­¦
         /// </summary>
         ChuckCDAPressure = 4,
 
         /// <summary>
-        /// EFEM Ä£¿éµÄÕæ¿ÕÒì³£±¨¾¯
+        /// EFEM æ¨¡å—çš„çœŸç©ºå¼‚å¸¸æŠ¥è­¦
         /// </summary>
         EFEMVacuum = 28,
 
         /// <summary>
-        /// EFEM Ä£¿éµÄ Ñ¹Á¦±¨¾¯
+        /// EFEM æ¨¡å—çš„ å‹åŠ›æŠ¥è­¦
         /// </summary>
         EFEMCDAPressure = 29,
 
         /// <summary>
-        /// ÔØÎïÌ¨°²È«ÃÅĞÅºÅ 1 ±¨¾¯
+        /// è½½ç‰©å°å®‰å…¨é—¨ä¿¡å· 1 æŠ¥è­¦
         /// </summary>
         StageSafetyDoorSignal_1 = 5,
 
         /// <summary>
-        /// ÔØÎïÌ¨°²È«ÃÅĞÅºÅ 2 ±¨¾¯
+        /// è½½ç‰©å°å®‰å…¨é—¨ä¿¡å· 2 æŠ¥è­¦
         /// </summary>
         StageSafetyDoorSignal_2 = 6,
 
         /// <summary>
-        /// EFEM °²È«ÃÅĞÅºÅ 1 ±¨¾¯
+        /// EFEM å®‰å…¨é—¨ä¿¡å· 1 æŠ¥è­¦
         /// </summary>
         EFEMSafetyDoorSignal_1 = 7,
 
         /// <summary>
-        /// EFEM °²È«ÃÅĞÅºÅ 2 ±¨¾¯
+        /// EFEM å®‰å…¨é—¨ä¿¡å· 2 æŠ¥è­¦
         /// </summary>
         EFEMSafetyDoorSignal_2 = 8,
 
         /// <summary>
-        /// ¼¤¹â¹¦ÂÊÖµÒì³££¨Ê§Ğ§£©±¨¾¯
+        /// æ¿€å…‰åŠŸç‡å€¼å¼‚å¸¸ï¼ˆå¤±æ•ˆï¼‰æŠ¥è­¦
         /// </summary>
         LaserPowerValFailed = 9,
 
         /// <summary>
-        /// ISES ²ÎÊı¼ì²é±¨¾¯
+        /// ISES å‚æ•°æ£€æŸ¥æŠ¥è­¦
         /// </summary>
         CheckSomeParematerISES = 10,
 
         /// <summary>
-        /// ÈÎÎñµ÷¶ÈÖ´ĞĞ´íÎó±¨¾¯
+        /// ä»»åŠ¡è°ƒåº¦æ‰§è¡Œé”™è¯¯æŠ¥è­¦
         /// </summary>
         JobScheduleExecuteError = 11,
 
         /// <summary>
-        /// ÔØ¾ßÊÍ·ÅÊ§°Ü±¨¾¯
+        /// è½½å…·é‡Šæ”¾å¤±è´¥æŠ¥è­¦
         /// </summary>
         CarrierReleaseFailed = 12,
 
         /// <summary>
-        /// ¾§Ô² ID Ê¶±ğ£¨OCR£©´íÎó±¨¾¯
+        /// æ™¶åœ† ID è¯†åˆ«ï¼ˆOCRï¼‰é”™è¯¯æŠ¥è­¦
         /// </summary>
         WaferIDOCRError = 26,
 
         /// <summary>
-        /// ½á¹û¹ıÔØ±¨¾¯
+        /// ç»“æœè¿‡è½½æŠ¥è­¦
         /// </summary>
         ResultOverload = 27,
 
         /// <summary>
-        /// ÔØ¾ß²ÛÎ»Ó³ÉäÊ§°Ü±¨¾¯
+        /// è½½å…·æ§½ä½æ˜ å°„å¤±è´¥æŠ¥è­¦
         /// </summary>
         CarrierSlotMapFailed = 13,
 
         /// <summary>
-        /// È¡ÏûÔØ¾ß²Ù×÷Ê§°Ü±¨¾¯
+        /// å–æ¶ˆè½½å…·æ“ä½œå¤±è´¥æŠ¥è­¦
         /// </summary>
         CancelCarrierFailed = 14,
 
         /// <summary>
-        /// ¼ÌĞø´¦ÀíÔØ¾ßÊ§°Ü±¨¾¯
+        /// ç»§ç»­å¤„ç†è½½å…·å¤±è´¥æŠ¥è­¦
         /// </summary>
         ProceedWithCarrierFailed = 15,
 
         /// <summary>
-        /// ´ò¿ªÔØ¾ßÊ§°Ü±¨¾¯
+        /// æ‰“å¼€è½½å…·å¤±è´¥æŠ¥è­¦
         /// </summary>
         OpenCarrierFailed = 16,
 
         /// <summary>
-        /// ¼ì²éÅä·½Ãû³ÆÎ¨Ò»ĞÔÊ§°Ü±¨¾¯
+        /// æ£€æŸ¥é…æ–¹åç§°å”¯ä¸€æ€§å¤±è´¥æŠ¥è­¦
         /// </summary>
         CheckRecipeNameUniqueFailed = 17,
 
         /// <summary>
-        /// ÅäÖÃ´íÎó±¨¾¯
+        /// é…ç½®é”™è¯¯æŠ¥è­¦
         /// </summary>
         ConfigError = 18,
 
         /// <summary>
-        /// ¼ì²éÉè±¸ÊÇ·ñÓĞ¾§Ô²±¨¾¯
+        /// æ£€æŸ¥è®¾å¤‡æ˜¯å¦æœ‰æ™¶åœ†æŠ¥è­¦
         /// </summary>
         CheckToolHaveWafer = 19,
 
         /// <summary>
-        /// »úĞµ±Û´«Êä´íÎó±¨¾¯
+        /// æœºæ¢°è‡‚ä¼ è¾“é”™è¯¯æŠ¥è­¦
         /// </summary>
         RobotArmTransferError = 20,
 
         /// <summary>
-        /// ÔØÎïÌ¨¼ÓÔØ¾§Ô²´íÎó±¨¾¯
+        /// è½½ç‰©å°åŠ è½½æ™¶åœ†é”™è¯¯æŠ¥è­¦
         /// </summary>
         StageLoadWaferError = 21,
 
         /// <summary>
-        /// ÔØÎïÌ¨Ğ¶ÔØ¾§Ô²´íÎó±¨¾¯
+        /// è½½ç‰©å°å¸è½½æ™¶åœ†é”™è¯¯æŠ¥è­¦
         /// </summary>
         StageUnloadWaferError = 22,
 
         /// <summary>
-        /// EFEM µÄ FFU ´íÎó±¨¾¯
+        /// EFEM çš„ FFU é”™è¯¯æŠ¥è­¦
         /// </summary>
         EFEMFFUError = 23,
 
         /// <summary>
-        /// ×¼±¸ÔØ¾ß²ÛÎ»Ó³Éä´íÎó±¨¾¯
+        /// å‡†å¤‡è½½å…·æ§½ä½æ˜ å°„é”™è¯¯æŠ¥è­¦
         /// </summary>
         PrepareCarrierSlotMapError = 24,
 
         /// <summary>
-        /// ¹Ø±ÕÔØ¾ßÊ§°Ü±¨¾¯
+        /// å…³é—­è½½å…·å¤±è´¥æŠ¥è­¦
         /// </summary>
         CloseCarrierFailed = 25,
 
         /// <summary>
-        /// ÔØÎïÌ¨¾§Ô²Õæ¿Õ´íÎó±¨¾¯
+        /// è½½ç‰©å°æ™¶åœ†çœŸç©ºé”™è¯¯æŠ¥è­¦
         /// </summary>
         StageWaferVacError = 26,
 
         /// <summary>
-        /// ²âÁ¿Ê±¼ÓÔØÓ³Éä£¨Í¼£©Òì³£±¨¾¯
+        /// æµ‹é‡æ—¶åŠ è½½æ˜ å°„ï¼ˆå›¾ï¼‰å¼‚å¸¸æŠ¥è­¦
         /// </summary>
         LoadMapAbnormalWhenMeasure = 27,
 
         /// <summary>
-        /// ÔØÎïÌ¨ÊäÈëÊä³ö£¨IO£©´íÎó±¨¾¯
+        /// è½½ç‰©å°è¾“å…¥è¾“å‡ºï¼ˆIOï¼‰é”™è¯¯æŠ¥è­¦
         /// </summary>
         StageInIOError,
 
         /// <summary>
-        /// EFEM µÄ E84 Ğ­Òé´íÎó±¨¾¯
+        /// EFEM çš„ E84 åè®®é”™è¯¯æŠ¥è­¦
         /// </summary>
         EFEME84Error,
 
         /// <summary>
-        /// ÎÂ¶È±¨¾¯
+        /// æ¸©åº¦æŠ¥è­¦
         /// </summary>
         TemperatureAlarm,
 
         /// <summary>
-        /// EFEM ÊäÈëÊä³ö£¨IO£©´íÎó±¨¾¯
+        /// EFEM è¾“å…¥è¾“å‡ºï¼ˆIOï¼‰é”™è¯¯æŠ¥è­¦
         /// </summary>
         EFEMInIOError,
 
         /// <summary>
-        /// Ïà»ú±¨¾¯
+        /// ç›¸æœºæŠ¥è­¦
         /// </summary>
         CameraAlarm,
 
@@ -305,134 +305,134 @@ namespace JZNB.AOI.Common
         StageAlarm,
 
         /// <summary>
-        /// ÔØÎïÌ¨×¢Ë®±¨¾¯
+        /// è½½ç‰©å°æ³¨æ°´æŠ¥è­¦
         /// </summary>
         WaterInjectionStageAlarm,
 
         /// <summary>
-        /// EFEM Ä£¿é±¨¾¯
+        /// EFEM æ¨¡å—æŠ¥è­¦
         /// </summary>
         EFEMAlarm,
 
         /// <summary>
-        /// Ğ£×¼±¨¾¯
+        /// æ ¡å‡†æŠ¥è­¦
         /// </summary>
         CalibrationAlarm,
 
         /// <summary>
-        /// Åä·½²ÎÊı±¨¾¯
+        /// é…æ–¹å‚æ•°æŠ¥è­¦
         /// </summary>
         RecipeParamAlarm,
 
         /// <summary>
-        /// ÈÎÎñ±¨¾¯
+        /// ä»»åŠ¡æŠ¥è­¦
         /// </summary>
         JobAlarm,
     }
 
     /// <summary>
-    /// ±¨¾¯À´Ô´
+    /// æŠ¥è­¦æ¥æº
     /// </summary>
     public enum AlarmSource
     {
         /// <summary>
-        /// ÎŞÌØ¶¨À´Ô´
+        /// æ— ç‰¹å®šæ¥æº
         /// </summary>
         None,
 
         /// <summary>
-        /// Éè±¸Ç°¶ËÄ£¿é£¨EFEM£©
+        /// è®¾å¤‡å‰ç«¯æ¨¡å—ï¼ˆEFEMï¼‰
         /// </summary>
         EFEM,
 
         /// <summary>
-        /// ´«¸ĞÆ÷
+        /// ä¼ æ„Ÿå™¨
         /// </summary>
         Sensor,
 
         /// <summary>
-        /// Éè±¸ÃÅ
+        /// è®¾å¤‡é—¨
         /// </summary>
         ToolDoor,
 
         /// <summary>
-        /// ²»¼ä¶ÏµçÔ´
+        /// ä¸é—´æ–­ç”µæº
         /// </summary>
         UPS,
 
         /// <summary>
-        /// ÏµÍ³²Ù×÷
+        /// ç³»ç»Ÿæ“ä½œ
         /// </summary>
         SystemOperation,
 
         /// <summary>
-        /// ²âÁ¿ÈÎÎñ
+        /// æµ‹é‡ä»»åŠ¡
         /// </summary>
         MeasureJob,
 
         /// <summary>
-        /// ¹¤ÒÕÈÎÎñ
+        /// å·¥è‰ºä»»åŠ¡
         /// </summary>
         ProcessJob,
 
         /// <summary>
-        /// ¿ØÖÆÈÎÎñ
+        /// æ§åˆ¶ä»»åŠ¡
         /// </summary>
         ControlJob,
 
         /// <summary>
-        /// ÔØ¾ß£¨Èç¾§Ô²ºĞ£©
+        /// è½½å…·ï¼ˆå¦‚æ™¶åœ†ç›’ï¼‰
         /// </summary>
         Carrier,
 
         /// <summary>
-        /// ¼ÓÔØ¾§Ô²
+        /// åŠ è½½æ™¶åœ†
         /// </summary>
         LoadWafer,
 
         /// <summary>
-        /// Ğ¶ÔØ¾§Ô²
+        /// å¸è½½æ™¶åœ†
         /// </summary>
         UnLoadWafer,
 
         /// <summary>
-        /// ¾§Ô² ID Ê¶±ğ
+        /// æ™¶åœ† ID è¯†åˆ«
         /// </summary>
         RecognizeWaferID,
 
         /// <summary>
-        /// IO ±äÁ¿
+        /// IO å˜é‡
         /// </summary>
         IOVariable,
 
 
         /// <summary>
-        /// Ó²¼ş
+        /// ç¡¬ä»¶
         /// </summary>
         Hardware,
 
         /// <summary>
-        /// ÏµÍ³´ÅÅÌ¿Õ¼ä
+        /// ç³»ç»Ÿç£ç›˜ç©ºé—´
         /// </summary>
         SystemDiskSpace,
 
         /// <summary>
-        /// Èí¼ş°æ±¾
+        /// è½¯ä»¶ç‰ˆæœ¬
         /// </summary>
         SoftwareVersion,
 
         /// <summary>
-        /// Åä·½Ãû³ÆÎ¨Ò»ĞÔ
+        /// é…æ–¹åç§°å”¯ä¸€æ€§
         /// </summary>
         RecipeNameUnique,
 
         /// <summary>
-        /// ISES Ïà¹Ø²ÎÊı
+        /// ISES ç›¸å…³å‚æ•°
         /// </summary>
         SomeParematerISES,
 
         /// <summary>
-        /// ¾µÍ·»òÆ«ÕñÆ÷£¨ISES ÏµÍ³£©
+        /// é•œå¤´æˆ–åæŒ¯å™¨ï¼ˆISES ç³»ç»Ÿï¼‰
         /// </summary>
         LensOrPolarISES,
         All
@@ -440,76 +440,76 @@ namespace JZNB.AOI.Common
 
 
     /// <summary>
-    /// ±¨¾¯¼¶±ğ
+    /// æŠ¥è­¦çº§åˆ«
     /// </summary>
     public enum AlarmLevel
     {
         All = 10,
         /// <summary>
-        /// Ã»ÓĞÊ¹ÓÃ¸ÃµÈ¼¶
+        /// æ²¡æœ‰ä½¿ç”¨è¯¥ç­‰çº§
         /// </summary>
         NotUsed = 0,
 
         /// <summary>
-        /// ¿ÉÄÜ¶ÔÈËÌåÎ£ÏÕµÄÇé¿ö£¬JobÁ¢¼´Í£Ö¹
+        /// å¯èƒ½å¯¹äººä½“å±é™©çš„æƒ…å†µï¼ŒJobç«‹å³åœæ­¢
         /// </summary>
         PersonalSafety = 1,
 
         /// <summary>
-        /// ¿ÉÄÜ¶ÔÉè±¸Î£ÏÕµÄÇé¿ö£¬JobÁ¢¼´Í£Ö¹
+        /// å¯èƒ½å¯¹è®¾å¤‡å±é™©çš„æƒ…å†µï¼ŒJobç«‹å³åœæ­¢
         /// </summary>
         EquipmentSafety = 2,
 
         /// <summary>
-        /// ²ÎÊı±ä»¯³¬³öÔ¤¶¨ÒåÏŞÖÆ£¬¿ÉÄÜËğ»µ²úÆ·£¬JobÖ´ĞĞAbort
+        /// å‚æ•°å˜åŒ–è¶…å‡ºé¢„å®šä¹‰é™åˆ¶ï¼Œå¯èƒ½æŸåäº§å“ï¼ŒJobæ‰§è¡ŒAbort
         /// </summary>
         ParameterControlWarning = 3,
 
         /// <summary>
-        /// ²ÎÊı±ä»¯³¬³öºÏÀíµÄ¿ØÖÆÏŞÖÆ - ¿ÉÄÜ±íÊ¾Éè±¸¹ÊÕÏ£¬JobÖ´ĞĞAbort
+        /// å‚æ•°å˜åŒ–è¶…å‡ºåˆç†çš„æ§åˆ¶é™åˆ¶ - å¯èƒ½è¡¨ç¤ºè®¾å¤‡æ•…éšœï¼ŒJobæ‰§è¡ŒAbort
         /// </summary>
         ParamterControlError = 4,
 
         /// <summary>
-        /// ÎŞ·¨»Ö¸´µÄ´íÎó,ÔÚ»Ö¸´Õı³£Ê¹ÓÃÉè±¸Ö®Ç°ĞèÒª²ÉÈ¡¸ÉÔ¤´ëÊ©¡£JobÖ´ĞĞAbort
+        /// æ— æ³•æ¢å¤çš„é”™è¯¯,åœ¨æ¢å¤æ­£å¸¸ä½¿ç”¨è®¾å¤‡ä¹‹å‰éœ€è¦é‡‡å–å¹²é¢„æªæ–½ã€‚Jobæ‰§è¡ŒAbort
         /// </summary>
         IrrecoverableError = 5,
 
         /// <summary>
-        /// ·¢ÉúÒâÍâÇé¿ö£¬µ«²Ù×÷¿ÉÒÔ¼ÌĞø£¬Job¼ÌĞø
+        /// å‘ç”Ÿæ„å¤–æƒ…å†µï¼Œä½†æ“ä½œå¯ä»¥ç»§ç»­ï¼ŒJobç»§ç»­
         /// </summary>
         EquipmentStatusWarning = 6,
 
         /// <summary>
-        /// ×¢Òâ±ê¼Ç - À´×Ô¹ı³Ì³ÌĞòµÄĞÅºÅ£¬±íÃ÷ÒÑ¾­´ïµ½ÌØ¶¨µÄ²½Öè£¬Job¼ÌĞø
+        /// æ³¨æ„æ ‡è®° - æ¥è‡ªè¿‡ç¨‹ç¨‹åºçš„ä¿¡å·ï¼Œè¡¨æ˜å·²ç»è¾¾åˆ°ç‰¹å®šçš„æ­¥éª¤ï¼ŒJobç»§ç»­
         /// </summary>
         AttentionFlags = 7,
 
         /// <summary>
-        /// Êı¾İÍêÕûĞÔ - ¿ÉÄÜµ¼ÖÂÊı¾İ¶ªÊ§µÄÇé¿ö; Í¨³£ÓëStream 6ÓĞ¹Ø£¬Job¼ÌĞø
+        /// æ•°æ®å®Œæ•´æ€§ - å¯èƒ½å¯¼è‡´æ•°æ®ä¸¢å¤±çš„æƒ…å†µ; é€šå¸¸ä¸Stream 6æœ‰å…³ï¼ŒJobç»§ç»­
         /// </summary>
         DataIntegories = 8,
     }
 
 
     /// <summary>
-    /// ±¨¾¯×´Ì¬
+    /// æŠ¥è­¦çŠ¶æ€
     /// </summary>
     public enum AlarmState
     {
         /// <summary>
-        /// ±¨¾¯ÒÑ´¥·¢
+        /// æŠ¥è­¦å·²è§¦å‘
         /// </summary>
         Set = 1,
 
         /// <summary>
-        /// ±¨¾¯ÒÑÇå³ı
+        /// æŠ¥è­¦å·²æ¸…é™¤
         /// </summary>
         Cleared = 0
     }
 
     /// <summary>
-    /// ±¨¾¯¹ıÂËÀàĞÍ
+    /// æŠ¥è­¦è¿‡æ»¤ç±»å‹
     /// </summary>
     public enum alarmFilterType
     {
@@ -520,7 +520,7 @@ namespace JZNB.AOI.Common
 
     #region AnimationUse
     /// <summary>
-    /// Foup Dock×´Ì¬
+    /// Foup DockçŠ¶æ€
     /// </summary>
     public enum FoupDockState
     {
@@ -530,7 +530,7 @@ namespace JZNB.AOI.Common
     }
 
     /// <summary>
-    /// Foup Door×´Ì¬
+    /// Foup DoorçŠ¶æ€
     /// </summary>
     public enum FoupDoorState
     {
@@ -539,7 +539,7 @@ namespace JZNB.AOI.Common
         Unknown
     }
     /// <summary>
-    /// Ä£¿é
+    /// æ¨¡å—
     /// </summary>
     public enum ModuleName
     {
@@ -563,7 +563,7 @@ namespace JZNB.AOI.Common
     #endregion
 
     /// <summary>
-    /// ÊÖ±ÛÃ¶¾Ù
+    /// æ‰‹è‡‚æšä¸¾
     /// </summary>
     public enum eARM
     {
@@ -572,7 +572,7 @@ namespace JZNB.AOI.Common
     }
 
     /// <summary>
-    /// EFEM²¿¼şÃ¶¾Ù
+    /// EFEMéƒ¨ä»¶æšä¸¾
     /// </summary>
     public enum eDevice
     {
@@ -586,7 +586,7 @@ namespace JZNB.AOI.Common
     }
 
     /// <summary>
-    /// EFEMÀïÃæ¿ÉÒÔÈ¡·ÅÁÏµÄÎ»ÖÃ
+    /// EFEMï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½ï¿½Ïµï¿½Î»ï¿½ï¿½
     /// </summary>
     public enum ePickPlacePostion
     {
@@ -598,7 +598,7 @@ namespace JZNB.AOI.Common
 
 
     /// <summary>
-    /// ¶¯»­Ã¶¾Ù
+    /// åŠ¨ç”»æšä¸¾
     /// </summary>
     public enum eAnimation
     {
@@ -629,7 +629,7 @@ namespace JZNB.AOI.Common
     }
 
     /// <summary>
-    /// WaferÀàĞÍ
+    /// Waferç±»å‹
     /// </summary>
     public enum eWaferType
     {
@@ -640,7 +640,7 @@ namespace JZNB.AOI.Common
  
 
     /// <summary>
-    /// µ¯´°°´Å¥½á¹ûÃ¶¾Ù
+    /// å¼¹çª—æŒ‰é’®ç»“æœæšä¸¾
     /// </summary>
     public enum ButtonResult
     {
@@ -649,5 +649,32 @@ namespace JZNB.AOI.Common
         Cancel,
         Yes,
         No
+    }
+
+    public enum UserLevel
+    {
+        /// <summary>
+        /// ç®¡ç†å‘˜
+        /// </summary>
+        Admin,
+        /// <summary>
+        /// å·¥ç¨‹å¸ˆ
+        /// </summary>
+        Engineer,
+        /// <summary>
+        /// æ“ä½œå‘˜
+        /// </summary>
+        Operator
+    }
+
+    /// <summary>
+    /// æƒé™ç±»å‹æšä¸¾
+    /// </summary>
+    public enum PermissionType
+    {
+        Recipe,
+        History,
+        Manual,
+        Config
     }
 }

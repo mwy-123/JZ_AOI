@@ -10,6 +10,7 @@
   <ItemGroup>
     <None Remove="Assets\Fonts\digital_display.ttf" />
     <None Remove="Assets\Fonts\iconfont.ttf" />
+    <None Remove="Assets\Images\Admin.svg" />
     <None Remove="Assets\Images\Animation\aligner.png" />
     <None Remove="Assets\Images\Animation\door.png" />
     <None Remove="Assets\Images\Animation\Flipper.png" />
@@ -29,14 +30,17 @@
     <None Remove="Assets\Images\delete.svg" />
     <None Remove="Assets\Images\dir.svg" />
     <None Remove="Assets\Images\edit.svg" />
+    <None Remove="Assets\Images\Engineer.svg" />
     <None Remove="Assets\Images\file.svg" />
     <None Remove="Assets\Images\load.svg" />
     <None Remove="Assets\Images\logo.png" />
     <None Remove="Assets\Images\logo2.jpg" />
+    <None Remove="Assets\Images\Operator.svg" />
     <None Remove="Assets\Images\query.svg" />
     <None Remove="Assets\Images\remove.svg" />
     <None Remove="Assets\Images\run.svg" />
     <None Remove="Assets\Images\save.svg" />
+    <None Remove="Assets\Images\UserAdd.svg" />
     <None Remove="Assets\Images\wafer.png" />
   </ItemGroup>
 
@@ -45,6 +49,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="LiveCharts.Wpf.Core" Version="0.9.8" />
     <PackageReference Include="SharpVectors" Version="1.8.5" />
   </ItemGroup>
 
@@ -52,12 +57,14 @@
     <Resource Include="Assets\Fonts\digital_display.ttf" />
     <Resource Include="Assets\Fonts\iconfont.ttf" />
     <Resource Include="Assets\Images\add.svg" />
+    <Resource Include="Assets\Images\Admin.svg" />
     <Resource Include="Assets\Images\check.svg" />
     <Resource Include="Assets\Images\copy.svg" />
     <Resource Include="Assets\Images\cross.svg" />
     <Resource Include="Assets\Images\delete.svg" />
     <Resource Include="Assets\Images\dir.svg" />
     <Resource Include="Assets\Images\edit.svg" />
+    <Resource Include="Assets\Images\Engineer.svg" />
     <Resource Include="Assets\Images\file.svg" />
     <Resource Include="Assets\Images\load.svg" />
     <Resource Include="Assets\Images\Animation\aligner.png" />
@@ -74,10 +81,12 @@
     <Resource Include="Assets\Images\Animation\Thickness.png" />
     <Resource Include="Assets\Images\logo.png" />
     <Resource Include="Assets\Images\logo2.jpg" />
+    <Resource Include="Assets\Images\Operator.svg" />
     <Resource Include="Assets\Images\query.svg" />
     <Resource Include="Assets\Images\remove.svg" />
     <Resource Include="Assets\Images\run.svg" />
     <Resource Include="Assets\Images\save.svg" />
+    <Resource Include="Assets\Images\UserAdd.svg" />
     <Resource Include="Assets\Images\wafer.png" />
   </ItemGroup>
 

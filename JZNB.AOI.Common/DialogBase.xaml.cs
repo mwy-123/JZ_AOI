@@ -22,13 +22,25 @@ namespace JZNB.AOI.Common
     /// </summary>
     public partial class DialogBase : Window
     {
-        public DialogBase()
+        /// <summary>
+        /// 是否需要显示按钮
+        /// </summary>
+        private bool isShowBtn;
+
+        public bool IsShowBtn
+        {
+            get { return isShowBtn; }
+            set { isShowBtn = value; OnPropertyChanged(); OnPropertyChanged(nameof(isShowBtn)); }
+        }
+
+        public Visibility BtnPanelVisibility => IsShowBtn ? Visibility.Visible : Visibility.Collapsed;
+
+        public DialogBase(bool isShowBtn = true)
         {
             InitializeComponent();
-    
             DataContext = this;
             Loaded += DialogBase_Loaded;
-
+            IsShowBtn = isShowBtn;
         }
 
         private void DialogBase_Loaded(object sender, RoutedEventArgs e)
