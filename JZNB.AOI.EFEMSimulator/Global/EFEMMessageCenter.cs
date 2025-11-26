@@ -56,12 +56,12 @@ namespace JZNB.AOI.EFEMSimulator.Global
 
         private void HandleException(Exception exception)
         {
-            LogService.Instance.Simu($"{exception}", ModuleName);
+            LogService.Instance.SimuError($"{exception}", ModuleName);
         }
 
         private void HandleSendMessage(byte[] bytes, SocketServerHelper helper)
         {
-            LogService.Instance.Simu("Write finished", ModuleName);
+            LogService.Instance.SimuInfo("Write finished", ModuleName);
         }
 
         private void HandleReceiveMessage(byte[] bytes, SocketServerHelper helper)
@@ -72,7 +72,7 @@ namespace JZNB.AOI.EFEMSimulator.Global
 
         private void HandleAcceptMessage(SocketServerHelper helper)
         {
-            LogService.Instance.Simu("Client connected: " + helper.ClientSocket!.RemoteEndPoint, ModuleName);
+            LogService.Instance.SimuInfo("Client connected: " + helper.ClientSocket!.RemoteEndPoint, ModuleName);
             string str = "INF:READY/COMM;\r";
 
             WeakReferenceMessenger.Default.Send(new CommandInfo()
@@ -91,14 +91,14 @@ namespace JZNB.AOI.EFEMSimulator.Global
         {
             try
             {
-                LogService.Instance.Simu($"{MethodBase.GetCurrentMethod()?.Name} start", ModuleName);
+                LogService.Instance.SimuInfo($"{MethodBase.GetCurrentMethod()?.Name} start", ModuleName);
                 Server?.SendString(message);
             }
             catch (Exception ex)
             {
-                LogService.Instance.Simu($"{ex}", ModuleName);
+                LogService.Instance.SimuError($"{ex}", ModuleName);
             }
-            LogService.Instance.Simu($"{MethodBase.GetCurrentMethod()?.Name} finished", ModuleName);
+            LogService.Instance.SimuInfo($"{MethodBase.GetCurrentMethod()?.Name} finished", ModuleName);
         }
 
 
@@ -139,7 +139,7 @@ namespace JZNB.AOI.EFEMSimulator.Global
             }
             else if (msg.StartsWith("SET:"))
             {
-                var response = msg.Replace("SET:", "INF:");
+                var response = msg.Replace("SET:", "ACK:");
                 WeakReferenceMessenger.Default.Send(new CommandInfo()
                 {
                     DateTime = DateTime.Now,
@@ -172,7 +172,7 @@ namespace JZNB.AOI.EFEMSimulator.Global
             }
             else if (msg.StartsWith("GET:MAPDT/P2"))
             {
-                var response = msg.Replace("GET:", "INF:").Trim(new char[] { '\r', '\n', ';' }) + "/1111111111111111111111111;\r";
+                var response = msg.Replace("GET:", "INF:").Trim(new char[] { '\r', '\n', ';' }) + "/0000111111111111111111111;\r";
                 WeakReferenceMessenger.Default.Send(new CommandInfo()
                 {
                     DateTime = DateTime.Now,
@@ -181,7 +181,7 @@ namespace JZNB.AOI.EFEMSimulator.Global
                 });
                 Write(response);
 
-                response = msg.Replace("GET:", "EVT:").Trim(new char[] { '\r', '\n', ';' }) + "/0011111111111111111111111;\r";
+                response = msg.Replace("GET:", "EVT:").Trim(new char[] { '\r', '\n', ';' }) + "/0000111111111111111111111;\r";
                 WeakReferenceMessenger.Default.Send(new CommandInfo()
                 {
                     DateTime = DateTime.Now,

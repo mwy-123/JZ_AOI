@@ -12,14 +12,19 @@ namespace JZNB.AOI.Globals
     public static class GlobalData
     {
         /// <summary>
-        /// 停止Sequence标志
+        /// 异常停止标志
         /// </summary>
-        public static bool StopSequence { get; set; }
+        public static bool EmergencyStop { get; set; }
 
         /// <summary>
-        /// 停止当前Sequence
+        /// 停止当前Job
         /// </summary>
-        public static bool AbortCurrentSequence = false;
+        public static bool AbortCurrentJob = false;
+
+        /// <summary>
+        /// 停止所有Job
+        /// </summary>
+        public static bool AbortAllJob = false;
 
         /// <summary>
         /// 控制Job运行

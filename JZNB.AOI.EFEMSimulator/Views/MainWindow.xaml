@@ -4,8 +4,8 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:JZNB.AOI.EFEMSimulator"
-        mc:Ignorable="d"
-               Title="{Binding Title}" Height="900" Width="1000">
+        mc:Ignorable="d" WindowState="Minimized"
+        Title="{Binding Title}" Height="900" Width="1000">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>

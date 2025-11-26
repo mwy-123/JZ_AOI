@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Secs4Net" Version="2.4.4" />
+    <PackageReference Include="Secs4Net.Json" Version="2.4.2" />
+    <PackageReference Include="Secs4Net.Sml" Version="2.4.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\JZNB.AOI.Common\JZNB.AOI.Common.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.Logging\JZNB.AOI.Logging.csproj" />
+  </ItemGroup>
+
+</Project>

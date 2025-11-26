@@ -180,5 +180,6 @@ namespace JZNB.AOI.Service.EFEM
         bool SetAlignAngle(double angle);
 
         bool ClearError();
+
     }
 }

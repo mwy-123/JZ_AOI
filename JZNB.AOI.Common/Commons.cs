@@ -66,6 +66,11 @@ namespace JZNB.AOI.Common
         /// </summary>
         public static string TOKEN_UPDATE_MONITOR_PROCESS_JOB = "UPDATE_MONITOR_PROCESS_JOB";
 
+        /// <summary>
+        /// 更新HOST状态
+        /// </summary>
+        public static string TOKEN_UPDATE_HOST = "UPDATE_HOST";
+
 
         /// <summary>
         /// EAP连接状态

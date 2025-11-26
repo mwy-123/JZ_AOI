@@ -211,7 +211,7 @@ namespace JZNB.AOI.Service.EFEM
                     Flag.IsAlign = true;
                     LogService.Instance.Debug($"Flag.IsAlign {isStr} {Flag.IsAlign}", ModuleName);
                 }
-                else if (message.StartsWith("ACK:ALIGN/ALIGN1/D\""))
+                else if (message.StartsWith("ACK:ALIGN/ALIGN1/D"))
                 {
                     Flag.IsSetAlignAngle = true;
                     LogService.Instance.Debug($"Flag.IsSetAlignAngle {isStr} {Flag.IsSetAlignAngle}", ModuleName);
@@ -466,7 +466,7 @@ namespace JZNB.AOI.Service.EFEM
 
                     if (EFEMDevice.EFEMIOState.DoorOpen || EFEMDevice.EFEMIOState.VaccumAbnormal || EFEMDevice.EFEMIOState.PressureAbnormal)
                     {
-                        GlobalData.StopSequence = true;
+                        GlobalData.EmergencyStop = true;
                     }
 
                 }

@@ -151,7 +151,7 @@ namespace JZNB.AOI.Service.Sequence
                         }
                         break;
                     case eStateFlow.CheckFlowState:
-                        if (GlobalData.StopSequence)
+                        if (GlobalData.EmergencyStop)
                         {
                             return false;
                         }
@@ -222,7 +222,7 @@ namespace JZNB.AOI.Service.Sequence
                         FillStateQueue(eSequenceStep.StepTwo);
                         break;
                     case eStateFlow.CheckFlowState:
-                        if (GlobalData.StopSequence)
+                        if (GlobalData.EmergencyStop)
                         {
                             return false;
                         }
@@ -417,7 +417,7 @@ namespace JZNB.AOI.Service.Sequence
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
-            if (GlobalData.AbortCurrentSequence)
+            if (GlobalData.AbortCurrentJob||GlobalData.AbortAllJob)
             {
                 str = Utils.TryFindResource("ClearQueueStr", "Clear queue");
                 LogService.Instance.Info(str, ModuleName);

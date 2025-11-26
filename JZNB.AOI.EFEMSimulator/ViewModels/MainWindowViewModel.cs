@@ -75,7 +75,7 @@ namespace JZNB.AOI.EFEMSimulator.ViewModels
        
         private void Instance_LogEvent(LogInfo logInfo)
         {
-            if (logInfo.LogType== eLogType.Simu)
+            if (logInfo.LogType== eLogType.SimuInfo || logInfo.LogType==eLogType.SimuError)
             {
                 Utils.InvokeOnUIThread(() =>
                 {

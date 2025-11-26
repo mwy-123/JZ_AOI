@@ -1,10 +1,13 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using JZNB.AOI.Common;
+using JZNB.AOI.EAP;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Service.Dialog;
 using PHAI.SEMI.AOI.DAL.Batch;
+using Secs4Net;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -104,6 +107,22 @@ namespace JZNB.AOI.Main.ViewModels
                     Task.Delay(1000).Wait();
                 }
             });
+
+            WeakReferenceMessenger.Default.Register<object, string>(this, Commons.TOKEN_UPDATE_HOST, (sender, data) =>
+            {
+                var state = (ConnectionState)data;
+                switch (state)
+                {
+                    case ConnectionState.Selected:
+                        EAPState = eEAPState.REMOTE;
+                        break;
+                    default:
+                        EAPState = eEAPState.OFFLINE;
+                        break;
+
+                }
+            });
+            EAPEntry.Instance.StartAsync();
         }
 
         /// <summary>
@@ -112,7 +131,7 @@ namespace JZNB.AOI.Main.ViewModels
         /// <param name="logInfo"></param>
         private void Instance_LogEvent(LogInfo logInfo)
         {
-            if(logInfo.LogType!= eLogType.Simu)
+            if (logInfo.LogType== eLogType.Info || logInfo.LogType==eLogType.Error||logInfo.LogType== eLogType.Warn)
             {
                 _logWriter.Enqueue(logInfo);
                 Utils.InvokeOnUIThread(() =>
@@ -124,8 +143,8 @@ namespace JZNB.AOI.Main.ViewModels
                     LogInfos.Add(logInfo);
                     ScrollToBottomRequested?.Invoke();
                 });
-            }  
 
+            };
         }
 
         [RelayCommand]

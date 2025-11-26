@@ -42,7 +42,14 @@ namespace JZNB.AOI.Auto.ViewModel
         /// <summary>
         /// 暂停标志
         /// </summary>
-        public bool IsPaused { get; set; }
+        private bool _IsPaused;
+
+        public bool IsPaused
+        {
+            get { return _IsPaused; }
+            set { SetProperty(ref _IsPaused, value); NotifyCanExecute(); }
+        }
+
 
         /// <summary>
         /// 存储跑货槽位信息
@@ -63,15 +70,45 @@ namespace JZNB.AOI.Auto.ViewModel
         [ObservableProperty]
         private LoadPortViewModel? _LPVM;
 
+        /// <summary>
+        /// 更新命令状态
+        /// </summary>
         protected override void NotifyCanExecute()
         {
             AddJobCommand.NotifyCanExecuteChanged();
             RunJobCommand.NotifyCanExecuteChanged();
+            PauseJobCommand.NotifyCanExecuteChanged();
+            ResumeJobCommand.NotifyCanExecuteChanged();
+            RecoverCommand.NotifyCanExecuteChanged();
+            ResetCommand.NotifyCanExecuteChanged() ;
         }
 
+        /// <summary>
+        /// 普通的判断是否可以执行
+        /// </summary>
+        /// <returns></returns>
         private bool CanExecute()
         {
             return !Commons.IsBusy && !Commons.EAPConnected;
+        }
+
+        /// <summary>
+        /// Pause是否可以执行
+        /// </summary>
+        /// <returns></returns>
+        private bool PauseCanExecute()
+        {
+            return Commons.IsBusy && !Commons.EAPConnected;
+        }
+
+
+        /// <summary>
+        /// Resume是否可以执行
+        /// </summary>
+        /// <returns></returns>
+        private bool ResumeCanExecute()
+        {
+            return IsPaused;
         }
 
         //Sequence服务对象
@@ -262,7 +299,6 @@ namespace JZNB.AOI.Auto.ViewModel
         }
 
 
-
         /// <summary>
         /// RunJobCommand
         /// </summary>
@@ -419,11 +455,7 @@ namespace JZNB.AOI.Auto.ViewModel
 
             return true;
         }
-        public bool IsBusy
-        {
-            get { return Commons.IsBusy; }
-        }
-
+     
 
         /// <summary>
         /// AddJobCommand
@@ -461,42 +493,64 @@ namespace JZNB.AOI.Auto.ViewModel
 
         }
 
-        [RelayCommand(CanExecute = nameof(IsBusy))]
+
+        /// <summary>
+        /// PauseJobCommand执行逻辑
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(PauseCanExecute))]
         private void PauseJob()
         {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             IsPaused = true;
+            GlobalData.JobEvent.Reset();
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
         }
 
         /// <summary>
-        /// 绑定到ResumeCommand
+        /// ResumeCommand执行逻辑
         /// </summary>
-        /// <returns></returns>
-        private bool CanResume()
-        {
-            return IsPaused;
-        }
-
-        [RelayCommand(CanExecute = nameof(CanResume))]
+        /// <returns></returns>     
+        [RelayCommand(CanExecute = nameof(ResumeCanExecute))]
         private void ResumeJob()
         {
-
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            IsPaused = false;
+            GlobalData.JobEvent.Set();
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
         }
 
+        /// <summary>
+        /// AbortJobCommand执行逻辑
+        /// </summary>
         [RelayCommand(CanExecute = nameof(CanExecute))]
         private void AbortJob()
         {
-
+            GlobalData.AbortCurrentJob = true;
+            GlobalData.AbortAllJob = true;
         }
+
+        /// <summary>
+        /// RecoverCommand执行逻辑，恢复所有的wafer到原位置
+        /// </summary>
         [RelayCommand(CanExecute = nameof(CanExecute))]
         private void Recover()
         {
 
         }
 
+
+        /// <summary>
+        /// ResetCommand的执行逻辑，清掉EFEM报警，恢复标志位等
+        /// </summary>
         [RelayCommand(CanExecute = nameof(CanExecute))]
         private void Reset()
         {
-
+            GlobalData.AbortCurrentJob = false;
+            GlobalData.AbortAllJob = false;
         }
 
     }

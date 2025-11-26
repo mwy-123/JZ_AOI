@@ -1837,7 +1837,7 @@
                 </Grid>
             </Border>
 
-            <local:AnimationLoadPortUC x:Name="LP1" Grid.Row="3" Grid.Column="1" Title="LP1" Margin="0,-15,0,0" />
+            <local:AnimationLoadPortUC x:Name="LP1" Grid.Row="3" Grid.Column="1" Title="LP1" Margin="0,-15,0,0"/>
             <local:AnimationLoadPortUC x:Name="LP2" Grid.Row="3" Grid.Column="2" Title="LP2" Margin="0,-15,0,0" />
             <!--<controls:LoadPort x:Name="LP3" Grid.Row="3" Grid.Column="3" Title="LP3" Margin="0,-15,0,0" />-->
         </Grid>

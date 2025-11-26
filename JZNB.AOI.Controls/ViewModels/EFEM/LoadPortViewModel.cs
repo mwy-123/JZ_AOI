@@ -28,6 +28,9 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
     /// </summary>
     public partial class LoadPortViewModel : ViewModelBase
     {
+        /// <summary>
+        /// 模块名称，打印log用
+        /// </summary>
         public string ModuleName { get; set; } = "LoadPort";
         /// <summary>
         /// 显示出来的槽位信息
@@ -133,12 +136,18 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
 
         }
 
+        /// <summary>
+        /// 一般判断命令是否可以执行的逻辑
+        /// </summary>
+        /// <returns></returns>
         private bool CanExecute()
         {
             return !Commons.IsBusy && !Commons.EAPConnected && efem.IsConnected;
         }
 
-
+        /// <summary>
+        /// 更新命令的状态
+        /// </summary>
         protected override void NotifyCanExecute()
         {
             LoadCommand.NotifyCanExecuteChanged();
@@ -146,7 +155,9 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         }
 
       
-
+        /// <summary>
+        /// 上料命令的逻辑
+        /// </summary>
         [RelayCommand(CanExecute = nameof(CanExecute))]
         private void Load()
         {
@@ -154,8 +165,19 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             Task.Run(() =>
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-                var loadPortDevice = LoadPort == eLoadPort.LP1 ? EFEMDevice.LP1 : EFEMDevice.LP2;
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);               
+                if (LoadPort == eLoadPort.LP1 && !EFEMDevice.EFEMIOState.LP1FoupOn)
+                {
+                    str = Utils.TryFindResource("CannotFindFoupOnLP1Str", "Can not Find Foup on LP1");
+                    LogService.Instance.Warn($"{str}", ModuleName);
+                    return;
+                }
+                else if (LoadPort == eLoadPort.LP2 && !EFEMDevice.EFEMIOState.LP2FoupOn)
+                {
+                    str = Utils.TryFindResource("CannotFindFoupOnLP2Str", "Can not Find Foup on LP2");
+                    LogService.Instance.Warn($"{str}", ModuleName);
+                    return;
+                }
                 if (!efem.Lock(LoadPort))
                 {
                     var str1 = Utils.TryFindResource("LockStr", "Lock");
@@ -196,6 +218,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                     return;
                 }
                 CarrierID = carrierID;
+                var loadPortDevice = LoadPort == eLoadPort.LP1 ? EFEMDevice.LP1 : EFEMDevice.LP2;
                 loadPortDevice.CarrierID = CarrierID;
                 str = Utils.TryFindResource("EndStr", "End");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
@@ -207,15 +230,32 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
 
         }
 
+
+        /// <summary>
+        /// 下料的逻辑
+        /// </summary>
         [RelayCommand(CanExecute = nameof(CanExecute))]
         private void Unload()
         {
             Task.Run(() =>
             {
+               
                 Commons.IsBusy = true;
                 var str = Utils.TryFindResource("StartStr", "Start");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-                var loadPortDevice = LoadPort == eLoadPort.LP1 ? EFEMDevice.LP1 : EFEMDevice.LP2;
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);                
+                if (LoadPort== eLoadPort.LP1 && !EFEMDevice.EFEMIOState.LP1FoupOn)
+                {
+                    str = Utils.TryFindResource("CannotFindFoupOnLP1Str", "Can not Find Foup on LP1");
+                    LogService.Instance.Warn($"{str}", ModuleName);
+                    return;
+                }
+                else if (LoadPort == eLoadPort.LP2 && !EFEMDevice.EFEMIOState.LP2FoupOn)
+                {
+                    str = Utils.TryFindResource("CannotFindFoupOnLP2Str", "Can not Find Foup on LP2");
+                    LogService.Instance.Warn($"{str}", ModuleName);
+                    return;
+                }
+
                 if (!efem.CloseLoadPort(LoadPort))
                 {
                     var str1 = Utils.TryFindResource("CloseStr", "Close");
@@ -237,6 +277,14 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                     LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
                     return;
                 }
+                CarrierID = "";
+                Mapping = "";
+                for (int i = 0; i < 25; i++)
+                {
+                    Mapping += "0";
+                }               
+                UpdateLoadPortDeviceByMapping();
+                UpdateSlotInfoByMapping();
             }).ContinueWith(t =>
             {
                 Commons.IsBusy = false;
@@ -244,12 +292,20 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
 
         }
 
+
+        /// <summary>
+        /// 更新设备的Mapping信息
+        /// </summary>
         public void UpdateLoadPortDeviceByMapping()
         {
             var device = LoadPort == eLoadPort.LP1 ? EFEMDevice.LP1 : EFEMDevice.LP2;
             device.Mapping = Mapping!;
             device.UpdateWaferInfo();
         }
+
+        /// <summary>
+        /// 更新界面上显示的Slot Mapping信息
+        /// </summary>
         public void UpdateSlotInfoByMapping()
         {
             if (Mapping!.Length < 25)

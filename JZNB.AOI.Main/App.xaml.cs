@@ -439,7 +439,7 @@ namespace JZNB.AOI.Main
                 LogService.Instance.Error($"{str}:LotInfo", ModuleName);
                 return;
             }
-            #endregion
+            #endregion 
 
             #region CycleInfo
             //IsAnyTable: 判断数据库中是否存在CycleInfo表

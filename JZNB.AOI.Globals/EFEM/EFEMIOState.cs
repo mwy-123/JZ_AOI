@@ -31,7 +31,7 @@ namespace JZNB.AOI.Globals.EFEM
             {
                 if (SetProperty(ref _LP1FoupOn, value))
                 {
-                    WeakReferenceMessenger.Default.Send<object, string>(value, Commons.TOKEN_UPDATE_FOUP);
+                    WeakReferenceMessenger.Default.Send<Tuple<int,bool>, string>(new Tuple<int, bool>(1,value), Commons.TOKEN_UPDATE_FOUP);
                 }
             }
         }
@@ -44,7 +44,7 @@ namespace JZNB.AOI.Globals.EFEM
             {
                 if (SetProperty(ref _LP2FoupOn, value))
                 {
-                    WeakReferenceMessenger.Default.Send<object, string>(value, Commons.TOKEN_UPDATE_FOUP);
+                    WeakReferenceMessenger.Default.Send<Tuple<int, bool>, string>(new Tuple<int, bool>(2, value), Commons.TOKEN_UPDATE_FOUP);
                 }
             }
         }

@@ -12,6 +12,7 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <PackageReference Include="HalconDotNet" Version="19.11.0" />
     <PackageReference Include="HandyControl" Version="3.5.1" />
+    <PackageReference Include="Secs4Net" Version="2.4.4" />
   </ItemGroup>
 
   <ItemGroup>
@@ -21,6 +22,7 @@
     <ProjectReference Include="..\JZNB.AOI.Common\JZNB.AOI.Common.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Config\JZNB.AOI.Config.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Controls\JZNB.AOI.Controls.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.EAP\JZNB.AOI.EAP.csproj" />
     <ProjectReference Include="..\JZNB.AOI.EFEMSimulator\JZNB.AOI.EFEMSimulator.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Globals\JZNB.AOI.Globals.csproj" />
     <ProjectReference Include="..\JZNB.AOI.History\JZNB.AOI.History.csproj" />

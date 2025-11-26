@@ -118,15 +118,27 @@ namespace JZNB.AOI.Logging
         }
 
         /// <summary>
-        /// 模拟器信息
+        /// 模拟器Errorlog
         /// </summary>
         /// <param name="message">信息</param>
         /// <param name="module">模块</param>
-        public void Simu(string message, string module = "")
+        public void SimuError(string message, string module = "")
         {
             var tmp = string.IsNullOrEmpty(module) ? message : $"[{module}]:{message}";
             log.Debug(tmp);
-            AddLog(new LogInfo() { DateTime = DateTime.Now, LogType = eLogType.Simu, Message = tmp });
+            AddLog(new LogInfo() { DateTime = DateTime.Now, LogType = eLogType.SimuError, Message = tmp });
+        }
+
+        /// <summary>
+        /// 模拟器Info log
+        /// </summary>
+        /// <param name="message">信息</param>
+        /// <param name="module">模块</param>
+        public void SimuInfo(string message, string module = "")
+        {
+            var tmp = string.IsNullOrEmpty(module) ? message : $"[{module}]:{message}";
+            log.Debug(tmp);
+            AddLog(new LogInfo() { DateTime = DateTime.Now, LogType = eLogType.SimuInfo, Message = tmp });
         }
     }
 }

@@ -43,7 +43,8 @@ namespace JZNB.AOI.Logging
         Warn,
         Error,
         Debug,
-        Simu
+        SimuError,
+        SimuInfo
     }
 
 }

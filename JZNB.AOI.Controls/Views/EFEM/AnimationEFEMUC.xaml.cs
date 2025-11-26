@@ -30,7 +30,7 @@ namespace JZNB.AOI.Controls.Views.EFEM
         public AnimationEFEMUC()
         {
             InitializeComponent();
-
+          
 
             WeakReferenceMessenger.Default.Register<string, string>(this, Commons.TOKEN_UPDATE_EFEM, (obj, message) =>
             {
@@ -40,6 +40,24 @@ namespace JZNB.AOI.Controls.Views.EFEM
             WeakReferenceMessenger.Default.Register<WaferOccupyMessage, string>(this, Commons.TOKEN_UPDATE_EFEM, (obj, info) =>
             {
                 UpdateOccupyInfo(info);
+            });
+
+            WeakReferenceMessenger.Default.Register<Tuple<int,bool>, string>(this, Commons.TOKEN_UPDATE_FOUP, (obj, info) =>
+            {
+                Utils.InvokeOnUIThread(() =>
+                {
+                    var lpNum = info.Item1;
+                    var state = info.Item2;
+                    if (lpNum == 1)
+                    {
+                        LP1.IsPlaced = state;
+                    }
+                    else
+                    {
+                        LP2.IsPlaced = state;
+                    }
+                });
+                
             });
 
 
