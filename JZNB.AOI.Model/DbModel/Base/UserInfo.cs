@@ -24,6 +24,7 @@ namespace JZNB.AOI.Model.DbModel.Base
         /// </summary>
         public string Password { get; set; } = "";
 
+        [SugarColumn(IsIgnore =true)]
         public UserLevel UserLevel { get; set; }
 
         /// <summary>
