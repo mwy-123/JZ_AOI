@@ -129,8 +129,8 @@ namespace JZNB.AOI.Manual.Camera
                     }
                     else
                     {
-                        //ConnectStatusInfo.Add(new Tuple<string, string, string>(Application.Current?.FindResource($"{camera.Key.ToString()}").ToString(), Application.Current?.FindResource("Connected").ToString(), Application.Current?.FindResource("Success").ToString()));
-                        ConnectStatusInfo.Add(new Tuple<string, string, string>($"{camera.Key.ToString()}", "Connected", "Success"));
+                        //ConnectStatusInfo.Add(new Tuple<string, string, string>(Application.Current?.FindResource($"{camera.Key.ToString()}").ToString(), Application.Current?.FindResource("Connected").ToString(), Application.Current?.FindResource("Succeed").ToString()));
+                        ConnectStatusInfo.Add(new Tuple<string, string, string>($"{camera.Key.ToString()}", "Connected", "Succeed"));
                         //一开始都把它的曝光设置为5，防止过曝
                         camera.Value.SetExposure(5);
                     }
@@ -147,7 +147,7 @@ namespace JZNB.AOI.Manual.Camera
         public CameraParamConfig GlobalConfigManager()
         {
             string baseDirectory = AppDomain.CurrentDomain.BaseDirectory; // 程序运行目录
-            string relativePath = @"config/CameraParamConfig.xml";
+            string relativePath = @"Config/CameraParamConfig.xml";
             string configFullPath = Path.GetFullPath(Path.Combine(baseDirectory, relativePath));
             if (!System.IO.File.Exists(configFullPath))
             {

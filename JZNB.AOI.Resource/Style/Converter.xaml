@@ -8,5 +8,6 @@
     <cvt:VisibleConverter x:Key="VisibleConverter" />
     <cvt:EnumToStringConverter x:Key="EnumToStringConverter" />
     <cvt:DateTimeToStringConverter x:Key="DateTimeToStringConverter" />
+    <cvt:BoolToEFEMIOStateConverter x:Key="BoolToEFEMIOStateConverter" />
 
 </ResourceDictionary>

@@ -1,20 +1,22 @@
-using JZNB.AOI.Alarm.ViewModels;
 using JZNB.AOI.Alarm.Service;
+using JZNB.AOI.Alarm.ViewModels;
 using JZNB.AOI.Auto.ViewModel;
 using JZNB.AOI.Common;
+using JZNB.AOI.Config.ViewModels;
 using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Job;
 using JZNB.AOI.Controls.ViewModels.Recipe;
+using JZNB.AOI.Controls.Views.EFEM;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Log.ViewModels;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Main.ViewModels;
 using JZNB.AOI.Main.Views;
+using JZNB.AOI.Manual.MotionIO;
 using JZNB.AOI.Model;
+using JZNB.AOI.Model.DbModel;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.DbModel.Job;
-using JZNB.AOI.Manual.MotionIO;
-using JZNB.AOI.Model.DbModel;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
 using JZNB.AOI.Service.DbService;
@@ -43,7 +45,7 @@ namespace JZNB.AOI.Main
         protected override void OnStartup(StartupEventArgs e)
         {
             LogService.Instance.Init();
-            var str = Utils.TryFindResource<string>("AppStartStr","Application started");
+            var str = Utils.TryFindResource<string>("AppStartStr", "Application started");
             LogService.Instance.Info(str, ModuleName);
             InitDatabase();
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
@@ -53,24 +55,37 @@ namespace JZNB.AOI.Main
             RegisterServices();
             NavService.Build();
             InitHardware();
-            //MotionMgr.GetHandler().ReadCfgFromXml();
+            MotionMgr.GetHandler().ReadCfgFromXml();
             //ACSCommunicationCore.GetHandler().Connect("");
-            if(new LoginWindow().ShowDialog()==true)
+            if (new LoginWindow().ShowDialog() == true)
             {
                 new MainWindow().ShowDialog();
-                
+
             }
         }
         private void InitHardware()
         {
-            var str = Utils.TryFindResource("StartInitEFEMStr", "Start to init efem");
-            LogService.Instance.Info(str,"EFEM");
-            var efem = NavService.Services?.GetRequiredService<IEfemService>();         
+            var str = "";
+
+            #region efem
+            var configInfo = BaseDBService<EFEMConfigInfo>.Instance!.AsQueryable().First();
+            if (configInfo == null)
+            {
+                str = Utils.TryFindResource("ReadEFEMConfigFailedStr", "Read EFEM Config Failed");
+                LogService.Instance.Error(str, ModuleName);
+                return;
+            }
+
+            GlobalData.EFEM = configInfo;
+            str = Utils.TryFindResource("StartInitEFEMStr", "Start to init efem");
+            LogService.Instance.Info(str, "EFEM");
+            var efem = NavService.Services?.GetRequiredService<IEfemService>();
             string ip = GlobalData.EFEM.IP;
             var port = GlobalData.EFEM.Port;
             efem!.Connect(ip, port);
             str = Utils.TryFindResource("EFEMConnectedStr", "EFEM connected");
-            LogService.Instance.Info(str,"EFEM");
+            LogService.Instance.Info(str, "EFEM");
+            #endregion
         }
         void RegisterServices()
         {
@@ -93,8 +108,11 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<AlarmViewModel>();
             NavService.Container.AddSingleton<JobMonitorViewModel>();
             NavService.Container.AddSingleton<EFEMConfigViewModel>();
-            NavService.Container.AddSingleton<IEfemService,EFEMService>();
-            NavService.Container.AddSingleton<ISequenceService,SequenceService>();
+            NavService.Container.AddSingleton<IEfemService, EFEMService>();
+            NavService.Container.AddSingleton<ISequenceService, SequenceService>();
+            NavService.Container.AddSingleton<EFEMConfigViewModel>();
+            NavService.Container.AddSingleton<ConfigMainViewModel>();
+            NavService.Container.AddSingleton<EFEMControlViewModel>();
 
         }
         void ModuleInit()
@@ -115,6 +133,7 @@ namespace JZNB.AOI.Main
                 return;
             }
 
+            #region RoleInfo_UserInfo
             //IsAnyTable: 判断数据库中是否存在某张表
             if (BaseDBService<RoleInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(RoleInfo), false))
             {
@@ -215,7 +234,39 @@ namespace JZNB.AOI.Main
                 LogService.Instance.Error($"{str}:UserInfo", ModuleName);
                 return;
             }
+            #endregion
 
+
+            #region EFEMConfigInfo
+            //IsAnyTable: 判断数据库中是否存在某张表
+            if (BaseDBService<EFEMConfigInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(EFEMConfigInfo), false))
+            {
+                //TruncateTable: 清空表数据
+                if (!BaseDBService<EFEMConfigInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(EFEMConfigInfo)))
+                {
+                    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
+                    LogService.Instance.Error($"{str}:EFEMConfigInfo", ModuleName);
+                    return;
+                }
+            }
+            //根据 EFEMConfigInfo 模型特性创建对应表结构
+            BaseDBService<EFEMConfigInfo>.Instance!.Context.CodeFirst.InitTables<EFEMConfigInfo>();
+            if (!BaseDBService<EFEMConfigInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(EFEMConfigInfo), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                LogService.Instance.Error($"{str}:EFEMConfigInfo", ModuleName);
+                return;
+            }
+            if(BaseDBService<EFEMConfigInfo>.Instance!.AsInsertable(new EFEMConfigInfo()).ExecuteCommand()==0)            
+            {
+                var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                LogService.Instance.Error($"{str}:UserInfo", ModuleName);
+                return;
+            }
+            #endregion
+
+
+            #region LogInfo
             //CreateDatabase() : 创建日志数据库（不存在则创建，存在则返回成功）
             var okLogDb = LogDBService<LogInfo>.Instance!.CreateDatabase();
             if (!okLogDb)
@@ -243,7 +294,9 @@ namespace JZNB.AOI.Main
                     return;
                 }
             }
+            #endregion
 
+            #region ControlJob
             //SqlSugar 的 JOB 数据库创建（不存在则创建，存在则返回成功）
             if (!JobDBService<ControlJob>.Instance!.CreateDatabase())
             {
@@ -251,6 +304,7 @@ namespace JZNB.AOI.Main
                 LogService.Instance.Error($"{str}:ControlJob", ModuleName);
                 return;
             }
+           
             //IsAnyTable: 判断数据库中是否存在ControlJob表
             if (JobDBService<ControlJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ControlJob), false))
             {
@@ -267,19 +321,21 @@ namespace JZNB.AOI.Main
             JobDBService<ControlJob>.Instance!.Context.CodeFirst.InitTables<ControlJob>();
             if (!JobDBService<ControlJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ControlJob), false))
             {
-                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
                 LogService.Instance.Error($"{str}:ControlJob", ModuleName);
                 return;
             }
 
-           
+            #endregion
+
+            #region ProcessJob
             //IsAnyTable: 判断数据库中是否存在ProcessJob表
             if (JobDBService<ProcessJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ProcessJob), false))
             {
                 //TruncateTable: 清空表数据
                 if (!JobDBService<ProcessJob>.Instance!.Context.DbMaintenance.TruncateTable(nameof(ProcessJob)))
                 {
-                    var str = Utils.TryFindResource("TruncateTableFailedStr","Truncate Table Failed");
+                    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
                     LogService.Instance.Error($"{str}:ProcessJob", ModuleName);
                     return;
                 }
@@ -289,18 +345,20 @@ namespace JZNB.AOI.Main
             JobDBService<ProcessJob>.Instance!.Context.CodeFirst.InitTables<ProcessJob>();
             if (!JobDBService<ProcessJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ProcessJob), false))
             {
-                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
                 LogService.Instance.Error($"{str}:ProcessJob", ModuleName);
                 return;
             }
+            #endregion
 
+            #region LotInfo
             //IsAnyTable: 判断数据库中是否存在CycleInfo表
             if (JobDBService<LotInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(LotInfo), false))
             {
                 //TruncateTable: 清空表数据
                 if (!JobDBService<LotInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(LotInfo)))
                 {
-                    var str = Utils.TryFindResource("TruncateTableFailedStr","Truncate Table Failed");
+                    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
                     LogService.Instance.Error($"{str}:LotInfo", ModuleName);
                     return;
                 }
@@ -310,11 +368,13 @@ namespace JZNB.AOI.Main
             JobDBService<ProcessJob>.Instance!.Context.CodeFirst.InitTables<LotInfo>();
             if (!JobDBService<ProcessJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(LotInfo), false))
             {
-                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
                 LogService.Instance.Error($"{str}:LotInfo", ModuleName);
                 return;
             }
+            #endregion
 
+            #region CycleInfo
             //IsAnyTable: 判断数据库中是否存在CycleInfo表
             if (JobDBService<CycleInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CycleInfo), false))
             {
@@ -331,61 +391,13 @@ namespace JZNB.AOI.Main
             JobDBService<CycleInfo>.Instance!.Context.CodeFirst.InitTables<CycleInfo>();
             if (!JobDBService<CycleInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CycleInfo), false))
             {
-                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
                 LogService.Instance.Error($"{str}:CycleInfo", ModuleName);
                 return;
             }
+            #endregion
 
-            //根据 ProcessJob 模型特性创建对应表结构 
-            JobDBService<ProcessJob>.Instance!.Context.CodeFirst.InitTables<ProcessJob>();
-            if (!JobDBService<ProcessJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ProcessJob), false))
-            {
-                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
-                LogService.Instance.Error($"{str}:ProcessJob", ModuleName);
-                return;
-            }
 
-            //IsAnyTable: 判断数据库中是否存在CycleInfo表
-            if (JobDBService<LotInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(LotInfo), false))
-            {
-                //TruncateTable: 清空表数据
-                if (!JobDBService<LotInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(LotInfo)))
-                {
-                    var str = Utils.TryFindResource("TruncateTableFailedStr","Truncate Table Failed");
-                    LogService.Instance.Error($"{str}:LotInfo", ModuleName);
-                    return;
-                }
-            }
-
-            //根据 LotInfo 模型特性创建对应表结构 
-            JobDBService<ProcessJob>.Instance!.Context.CodeFirst.InitTables<LotInfo>();
-            if (!JobDBService<ProcessJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(LotInfo), false))
-            {
-                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
-                LogService.Instance.Error($"{str}:LotInfo", ModuleName);
-                return;
-            }
-
-            //IsAnyTable: 判断数据库中是否存在CycleInfo表
-            if (JobDBService<CycleInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CycleInfo), false))
-            {
-                //TruncateTable: 清空表数据
-                if (!JobDBService<CycleInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(CycleInfo)))
-                {
-                    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
-                    LogService.Instance.Error($"{str}:CycleInfo", ModuleName);
-                    return;
-                }
-            }
-
-            //根据 LotInfo 模型特性创建对应表结构 
-            JobDBService<CycleInfo>.Instance!.Context.CodeFirst.InitTables<CycleInfo>();
-            if (!JobDBService<CycleInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CycleInfo), false))
-            {
-                var str = Utils.TryFindResource("CreateTableFailedStr","Create Table Failed");
-                LogService.Instance.Error($"{str}:CycleInfo", ModuleName);
-                return;
-            }
 
             // 获取数据库操作的上下文对象
             var ctxAlarm = BaseDBService<AlarmMode>.Instance!.Context;
@@ -406,11 +418,13 @@ namespace JZNB.AOI.Main
                     return;
                 }
             }
+
+
         }
 
         private void App_Exit(object sender, ExitEventArgs e)
         {
-            var str = Utils.TryFindResource<string>("UnhandledExceptionStr","Unhandled Exception");
+            var str = Utils.TryFindResource<string>("UnhandledExceptionStr", "Unhandled Exception");
             LogService.Instance.Info(str, "App");
 
             //统一取消所有报警订阅
@@ -421,9 +435,9 @@ namespace JZNB.AOI.Main
         {
             e.Handled = true;
             Exception ex = e.Exception;
-            var str = Utils.TryFindResource<string>("UnhandledExceptionStr","Unhandled Exception");
+            var str = Utils.TryFindResource<string>("UnhandledExceptionStr", "Unhandled Exception");
             string errorMsg = $"{str} : \r\n" + ex.Message + "\r\n" + ex.StackTrace;
-            LogService.Instance.Error(errorMsg,"App");
+            LogService.Instance.Error(errorMsg, "App");
             this.Dispatcher.Invoke(new Action(() =>
             {
                 var service = NavService.Services?.GetRequiredService<IDialogService>();
@@ -439,9 +453,9 @@ namespace JZNB.AOI.Main
         {
 
             Exception exp = (Exception)e.ExceptionObject;
-            var str = Utils.TryFindResource<string>("UnhandledExceptionStr","Unhandled Exception");
+            var str = Utils.TryFindResource<string>("UnhandledExceptionStr", "Unhandled Exception");
             string errorMsg = $"{str} : \r\n" + exp.Message + "\r\n" + exp.StackTrace;
-            LogService.Instance.Error(errorMsg,"App");
+            LogService.Instance.Error(errorMsg, "App");
             this.Dispatcher.Invoke(new Action(() =>
             {
                 var service = NavService.Services?.GetRequiredService<IDialogService>();
@@ -454,7 +468,7 @@ namespace JZNB.AOI.Main
 
         }
 
-       
+
     }
 
 }

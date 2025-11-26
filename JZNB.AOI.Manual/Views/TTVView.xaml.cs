@@ -23,7 +23,7 @@ namespace JZNB.AOI.Manual.Views
         public TTVView()
         {
             InitializeComponent();
-            this.DataContext = new ViesModels.TTVViewModels();
+            this.DataContext = new ViewModels.TTVViewModels();
         }
     }
 }

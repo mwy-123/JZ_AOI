@@ -133,7 +133,11 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
 
         }
 
-      
+        private bool CanExecute()
+        {
+            return !Commons.IsBusy && !Commons.EAPConnected && efem.IsConnected;
+        }
+
 
         protected override void NotifyCanExecute()
         {
@@ -155,28 +159,28 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 if (!efem.Lock(LoadPort))
                 {
                     var str1 = Utils.TryFindResource("LockStr", "Lock");
-                    var str2 = Utils.TryFindResource("FailStr", "Fail");
+                    var str2 = Utils.TryFindResource("FailedStr", "Failed");
                     LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
                     return;
                 }
                 if (!efem.Dock(LoadPort))
                 {
                     var str1 = Utils.TryFindResource("DockStr", "Dock");
-                    var str2 = Utils.TryFindResource("FailStr", "Fail");
+                    var str2 = Utils.TryFindResource("FailedStr", "Failed");
                     LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
                     return;
                 }
                 if (!efem.OpenLoadPort(LoadPort))
                 {
                     var str1 = Utils.TryFindResource("OpenStr", "Open");
-                    var str2 = Utils.TryFindResource("FailStr", "Fail");
+                    var str2 = Utils.TryFindResource("FailedStr", "Failed");
                     LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
                     return;
                 }
                 if (!efem.GetMapping(LoadPort, out string mapping))
                 {
                     var str1 = Utils.TryFindResource("GetMappingStr", "Get mapping");
-                    var str2 = Utils.TryFindResource("FailStr", "Fail");
+                    var str2 = Utils.TryFindResource("FailedStr", "Failed");
                     LogService.Instance.Error($"{str1}: {LoadPort} {str2}", ModuleName);
                     return;
                 }
@@ -187,7 +191,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 if (!efem.GetCarrierID(LoadPort, out string carrierID))
                 {
                     var str1 = Utils.TryFindResource("GetCarrierIDStr", "Get carrierID");
-                    var str2 = Utils.TryFindResource("FailStr", "Fail");
+                    var str2 = Utils.TryFindResource("FailedStr", "Failed");
                     LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
                     return;
                 }
@@ -215,21 +219,21 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 if (!efem.CloseLoadPort(LoadPort))
                 {
                     var str1 = Utils.TryFindResource("CloseStr", "Close");
-                    var str2 = Utils.TryFindResource("FailStr", "Fail");
+                    var str2 = Utils.TryFindResource("FailedStr", "Failed");
                     LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
                     return;
                 }
                 if (!efem.UnDock(LoadPort))
                 {
                     var str1 = Utils.TryFindResource("UndockStr", "Dock");
-                    var str2 = Utils.TryFindResource("FailStr", "Fail");
+                    var str2 = Utils.TryFindResource("FailedStr", "Failed");
                     LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
                     return;
                 }
                 if (!efem.UnLock(LoadPort))
                 {
                     var str1 = Utils.TryFindResource("UnlockStr", "Unlock");
-                    var str2 = Utils.TryFindResource("FailStr", "Fail");
+                    var str2 = Utils.TryFindResource("FailedStr", "Failed");
                     LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
                     return;
                 }

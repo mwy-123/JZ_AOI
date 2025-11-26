@@ -16,7 +16,7 @@ using System.Windows.Threading;
 using WindowsFormsApp1;
 using WpfApp1;
 
-namespace JZNB.AOI.Manual.ViesModels
+namespace JZNB.AOI.Manual.ViewModels
 {
     public partial class UCCameraViewModel : ViewModelBase, INotifyPropertyChanged
     {

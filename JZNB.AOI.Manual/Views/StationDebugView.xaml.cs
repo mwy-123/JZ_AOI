@@ -1,4 +1,4 @@
-﻿using JZNB.AOI.Manual.ViesModels;
+﻿using JZNB.AOI.Manual.ViewModels;
 using System;
 using System.Linq;
 using System.Text;

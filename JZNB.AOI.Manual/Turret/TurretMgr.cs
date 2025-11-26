@@ -36,7 +36,7 @@ namespace JZNB.AOI.Manual.Turret
         public TurretParamConfig TurretParam()
         {
             string baseDirectory = AppDomain.CurrentDomain.BaseDirectory; // 程序运行目录
-            string relativePath = @"config/TurretParamConfig.xml";
+            string relativePath = @"Config/TurretParamConfig.xml";
             string configFullPath = Path.GetFullPath(Path.Combine(baseDirectory, relativePath));
             if (!System.IO.File.Exists(configFullPath))
             {

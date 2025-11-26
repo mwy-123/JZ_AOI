@@ -13,6 +13,7 @@ namespace JZNB.AOI.Service.Sequence
     /// </summary>
     public interface ISequenceService
     {
+        double AlignAngle { get; set; }
         /// <summary>
         /// 实施作业
         /// </summary>

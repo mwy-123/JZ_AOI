@@ -3,6 +3,7 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.EFEM;
 using JZNB.AOI.Logging;
+using JZNB.AOI.Model.Base;
 using Microsoft.IdentityModel.Logging;
 using System;
 using System.Collections.Concurrent;
@@ -23,53 +24,7 @@ namespace JZNB.AOI.Service.EFEM
 
         private SocketClientHelper? Client { get; set; }
 
-        #region bool_flag
-        public bool IsLockLP1 { get; set; }
-        public bool IsLockLP2 { get; set; }
-        public bool IsUnLockLP1 { get; set; }
-        public bool IsUnLockLP2 { get; set; }
-        public bool IsDockLP1 { get; set; }
-        public bool IsDockLP2 { get; set; }
-        public bool IsUnDockLP1 { get; set; }
-        public bool IsUnDockLP2 { get; set; }
-
-        public bool IsGoToStage { get; set; }
-        public bool IsSetAlignAngle { get; set; }
-        public bool IsAckReady { get; set; }
-        public bool IsOpenLP1 { get; set; }
-        public bool IsCloseLP1 { get; set; }
-        public bool IsOpenLP2 { get; set; }
-        public bool IsCloseLP2 { get; set; }
-        public bool IsHomeAll { get; set; }
-        public bool IsPickFromLP1 { get; set; }
-        public bool IsPickFromLP2 { get; set; }
-        public bool IsPickFromAligner { get; set; }
-        public bool IsPickFromStage { get; set; }
-        public bool IsPickFromFlipper { get; set; }
-        public bool IsPlaceToLP1 { get; set; }
-        public bool IsPlaceToLP2 { get; set; }
-        public bool IsPlaceToAligner { get; set; }
-
-        public bool IsPlaceToStage { get; set; }
-        public bool IsPlaceToFlipper { get; set; }
-
-        public bool IsAlign { get; set; }
-        public bool IsClearError { get; set; }
-
-        public bool IsGetLP1Mapping { get; set; }
-        public bool IsGetLP2Mapping { get; set; }
-
-
-        public bool IsTrackState { get; set; }
-
-        public bool IsGetLP1CarrierID { get; set; }
-        public bool IsGetLP2CarrierID { get; set; }
-        public bool IsSetEFEMMode { get; set; }
-        public bool IsGetEFEMMode { get; set; }
-        public bool IsSetFFUSpeed { get; set; }
-        public bool IsARM1_Present { get; set; }
-        public bool IsARM2_Present { get; set; }
-        public bool IsAligner_Present { get; set; }
+        public EFEMFlag Flag { get; set; } = new EFEMFlag();
 
         public string LP1Mapping { get; set; } = "";
         public string LP2Mapping { get; set; } = "";
@@ -77,7 +32,6 @@ namespace JZNB.AOI.Service.EFEM
         public string LP1CarrierID { get; set; } = "";
         public string LP2CarrierID { get; set; } = "";
 
-        #endregion
 
         CancellationTokenSource cts = new CancellationTokenSource();
         BlockingCollection<string> MessageList = new BlockingCollection<string>();
@@ -88,12 +42,14 @@ namespace JZNB.AOI.Service.EFEM
         {
             return Task.Run(() =>
             {
-
                 DateTime start = DateTime.Now;
                 while (true)
                 {
-                    PropertyInfo pi = GetType().GetProperty(propName)!;
-                    bool value = (bool)pi.GetValue(this)!;
+                    PropertyInfo flagProp = GetType().GetProperty(nameof(Flag))!;
+                    EFEMFlag flagValue = (EFEMFlag)flagProp.GetValue(this)!;
+
+                    PropertyInfo pi = flagValue.GetType().GetProperty(propName)!;
+                    bool value = (bool)pi.GetValue(flagValue)!;
                     if (value)
                     {
                         return true;
@@ -114,6 +70,7 @@ namespace JZNB.AOI.Service.EFEM
         {
             return Task.Run(() =>
             {
+               
                 DateTime start = DateTime.Now;
                 bool result1 = false;
                 bool result2 = false;
@@ -121,7 +78,9 @@ namespace JZNB.AOI.Service.EFEM
                 {
                     if (!result1)
                     {
-                        PropertyInfo pi1 = GetType().GetProperty(propName1)!;
+                        PropertyInfo flagProp = GetType().GetProperty(nameof(Flag))!;
+                        EFEMFlag flagValue = (EFEMFlag)flagProp.GetValue(this)!;
+                        PropertyInfo pi1 = flagValue.GetType().GetProperty(propName1)!;
                         bool value1 = (bool)pi1.GetValue(this)!;
                         if (value1)
                         {
@@ -131,7 +90,9 @@ namespace JZNB.AOI.Service.EFEM
 
                     if (!result2)
                     {
-                        PropertyInfo pi2 = GetType().GetProperty(propName2)!;
+                        PropertyInfo flagProp = GetType().GetProperty(nameof(Flag))!;
+                        EFEMFlag flagValue = (EFEMFlag)flagProp.GetValue(this)!;
+                        PropertyInfo pi2 = flagValue.GetType().GetProperty(propName2)!;
                         bool value2 = (bool)pi2.GetValue(this)!;
                         if (value2)
                         {
@@ -241,8 +202,24 @@ namespace JZNB.AOI.Service.EFEM
                 var isStr = Utils.TryFindResource("IsStr", "is");
                 if (message.StartsWith("INF:INIT/ALL"))
                 {
-                    IsHomeAll = true;                    
-                    LogService.Instance.Info($"IsHomeAll {isStr} {IsHomeAll}",ModuleName);
+                    Flag.IsHomeAll = true;                    
+                    LogService.Instance.Debug($"Flag.IsHomeAll {isStr} {Flag.IsHomeAll}",ModuleName);
+                }
+                else if (message.StartsWith("INF:ALIGN"))
+                {
+                    SendCommand(message.Replace("INF", "ACK"));
+                    Flag.IsAlign = true;
+                    LogService.Instance.Debug($"Flag.IsAlign {isStr} {Flag.IsAlign}", ModuleName);
+                }
+                else if (message.StartsWith("ACK:ALIGN/ALIGN1/D\""))
+                {
+                    Flag.IsSetAlignAngle = true;
+                    LogService.Instance.Debug($"Flag.IsSetAlignAngle {isStr} {Flag.IsSetAlignAngle}", ModuleName);
+                }
+                else if (message.StartsWith("ACK:ERROR/CLEAR"))
+                {
+                    Flag.IsClearError = true;
+                    LogService.Instance.Debug($"Flag.IsClearError {isStr} {Flag.IsClearError}", ModuleName);
                 }
                 else if (message.StartsWith("INF:CSTID/P1"))
                 {
@@ -251,13 +228,13 @@ namespace JZNB.AOI.Service.EFEM
                     if (strs.Length < 3)
                     {
                         var tmp = Utils.TryFindResource("CarrierIDFormatErrStr", "Carrier Id format is not correct");
-                        LogService.Instance.Info("{tmp}", ModuleName);
+                        LogService.Instance.Debug("{tmp}", ModuleName);
                     }
                     else
                     {
                         LP1CarrierID = message.Substring(index + 1).Trim(';').Trim();
-                        IsGetLP1CarrierID = true;                      
-                        LogService.Instance.Info($"IsGetLP1CarrierID {isStr} {IsGetLP1CarrierID}", ModuleName);
+                        Flag.IsGetLP1CarrierID = true;                      
+                        LogService.Instance.Debug($"Flag.IsGetLP1CarrierID {isStr} {Flag.IsGetLP1CarrierID}", ModuleName);
                     }
                 }
                 else if (message.StartsWith("INF:CSTID/P2"))
@@ -267,13 +244,13 @@ namespace JZNB.AOI.Service.EFEM
                     if (strs.Length < 3)
                     {
                         var tmp = Utils.TryFindResource("CarrierIDFormatErrStr", "Carrier Id format is not correct");
-                        LogService.Instance.Info("{tmp}", ModuleName);
+                        LogService.Instance.Debug("{tmp}", ModuleName);
                     }
                     else
                     {
                         LP2CarrierID = message.Substring(index + 1).Trim(';').Trim();
-                        IsGetLP2CarrierID = true;                        
-                        LogService.Instance.Info($"IsGetLP2CarrierID {isStr} {IsGetLP2CarrierID}", ModuleName);
+                        Flag.IsGetLP2CarrierID = true;                        
+                        LogService.Instance.Debug($"Flag.IsGetLP2CarrierID {isStr} {Flag.IsGetLP2CarrierID}", ModuleName);
                     }
                 }
                 else if (message.StartsWith("INF:MAPDT/P1"))
@@ -282,8 +259,8 @@ namespace JZNB.AOI.Service.EFEM
                     if (GetMappingFromMessage(eLoadPort.LP1, message, out string mapping))
                     {
                         LP1Mapping = mapping;
-                        IsGetLP1Mapping = true;                        
-                        LogService.Instance.Info($"IsGetLP1Mapping {isStr} {IsGetLP1Mapping}", ModuleName);
+                        Flag.IsGetLP1Mapping = true;                        
+                        LogService.Instance.Debug($"Flag.IsGetLP1Mapping {isStr} {Flag.IsGetLP1Mapping}", ModuleName);
                     }
 
                 }
@@ -293,8 +270,8 @@ namespace JZNB.AOI.Service.EFEM
                     if (GetMappingFromMessage(eLoadPort.LP2, message, out string mapping))
                     {
                         LP2Mapping = mapping;
-                        IsGetLP2Mapping = true;                       
-                        LogService.Instance.Info($"IsGetLP2Mapping {isStr} {IsGetLP2Mapping}", ModuleName);
+                        Flag.IsGetLP2Mapping = true;                       
+                        LogService.Instance.Debug($"Flag.IsGetLP2Mapping {isStr} {Flag.IsGetLP2Mapping}", ModuleName);
                     }
 
                 }
@@ -302,140 +279,140 @@ namespace JZNB.AOI.Service.EFEM
                 {
                     if (GetPresentState(message, out bool arm1Present, out bool arm2Present, out bool alignPresent))
                     {
-                        IsARM1_Present = arm1Present;
-                        IsARM2_Present = arm2Present;
-                        IsAligner_Present = alignPresent;
-                        IsTrackState = true;                      
-                        LogService.Instance.Info($"IsTrackState {isStr} {IsTrackState}", ModuleName);
+                        Flag.IsARM1_Present = arm1Present;
+                        Flag.IsARM2_Present = arm2Present;
+                        Flag.IsAligner_Present = alignPresent;
+                        Flag.IsTrackState = true;                      
+                        LogService.Instance.Debug($"Flag.IsTrackState {isStr} {Flag.IsTrackState}", ModuleName);
                     }
 
                 }
                 else if (message.StartsWith("INF:CLOSE/P1"))
                 {
-                    IsCloseLP1 = true;
-                    LogService.Instance.Info($"IsCloseLP1 {isStr} {IsCloseLP1}", ModuleName);
+                    Flag.IsCloseLP1 = true;
+                    LogService.Instance.Debug($"Flag.IsCloseLP1 {isStr} {Flag.IsCloseLP1}", ModuleName);
                 }
                 else if (message.StartsWith("INF:CLOSE/P2"))
                 {
-                    IsCloseLP2 = true;
-                    LogService.Instance.Info($"IsCloseLP2 {isStr} {IsCloseLP2}", ModuleName);
+                    Flag.IsCloseLP2 = true;
+                    LogService.Instance.Debug($"Flag.IsCloseLP2 {isStr} {Flag.IsCloseLP2}", ModuleName);
                 }
                 else if (message.StartsWith("INF:OPEN/P1"))
                 {
-                    IsOpenLP1 = true;
-                    LogService.Instance.Info($"IsOpenLP1 {isStr} {IsOpenLP1}", ModuleName);
+                    Flag.IsOpenLP1 = true;
+                    LogService.Instance.Debug($"Flag.IsOpenLP1 {isStr} {Flag.IsOpenLP1}", ModuleName);
                 }
                 else if (message.StartsWith("INF:OPEN/P2"))
                 {
-                    IsOpenLP2 = true;
-                    LogService.Instance.Info($"IsOpenLP2 {isStr} {IsOpenLP2}", ModuleName);
+                    Flag.IsOpenLP2 = true;
+                    LogService.Instance.Debug($"Flag.IsOpenLP2 {isStr} {Flag.IsOpenLP2}", ModuleName);
                 }
                 else if (message.StartsWith("INF:CLOSE/P1"))
                 {
-                    IsCloseLP1 = true;
-                    LogService.Instance.Info($"IsCloseLP1 {isStr} {IsCloseLP1}", ModuleName);
+                    Flag.IsCloseLP1 = true;
+                    LogService.Instance.Debug($"Flag.IsCloseLP1 {isStr} {Flag.IsCloseLP1}", ModuleName);
                 }
                 else if (message.StartsWith("INF:CLOSE/P2"))
                 {
-                    IsCloseLP2 = true;
-                    LogService.Instance.Info($"IsCloseLP2 {isStr} {IsCloseLP2}", ModuleName);
+                    Flag.IsCloseLP2 = true;
+                    LogService.Instance.Debug($"Flag.IsCloseLP2 {isStr} {Flag.IsCloseLP2}", ModuleName);
                 }
                 else if (message.StartsWith("INF:LOCK/P1"))
                 {
-                    IsLockLP1 = true;
-                    LogService.Instance.Info($"IsLockLP1 {isStr} {IsLockLP1}", ModuleName);
+                    Flag.IsLockLP1 = true;
+                    LogService.Instance.Debug($"Flag.IsLockLP1 {isStr} {Flag.IsLockLP1}", ModuleName);
                 }
                 else if (message.StartsWith("INF:LOCK/P2"))
                 {
-                    IsLockLP2 = true;
-                    LogService.Instance.Info($"IsLockLP2 {isStr} {IsLockLP2}", ModuleName);
+                    Flag.IsLockLP2 = true;
+                    LogService.Instance.Debug($"Flag.IsLockLP2 {isStr} {Flag.IsLockLP2}", ModuleName);
                 }
                 else if (message.StartsWith("INF:UNLOCK/P1"))
                 {
-                    IsUnLockLP1 = true;
-                    LogService.Instance.Info($"IsUnLockLP1 {isStr} {IsUnLockLP1}", ModuleName);
+                    Flag.IsUnLockLP1 = true;
+                    LogService.Instance.Debug($"Flag.IsUnLockLP1 {isStr} {Flag.IsUnLockLP1}", ModuleName);
                 }
                 else if (message.StartsWith("INF:UNLOCK/P2"))
                 {
-                    IsUnLockLP2 = true;
-                    LogService.Instance.Info($"IsUnLockLP2 {isStr} {IsUnLockLP2}", ModuleName);
+                    Flag.IsUnLockLP2 = true;
+                    LogService.Instance.Debug($"Flag.IsUnLockLP2 {isStr} {Flag.IsUnLockLP2}", ModuleName);
                 }
                 else if (message.StartsWith("INF:DOCK/P1"))
                 {
-                    IsDockLP1 = true;
-                    LogService.Instance.Info($"IsDockLP1 {isStr} {IsDockLP1}", ModuleName);
+                    Flag.IsDockLP1 = true;
+                    LogService.Instance.Debug($"Flag.IsDockLP1 {isStr} {Flag.IsDockLP1}", ModuleName);
                 }
                 else if (message.StartsWith("INF:DOCK/P2"))
                 {
-                    IsDockLP2 = true;
-                    LogService.Instance.Info($"IsDockLP2 {isStr} {IsDockLP2}", ModuleName);
+                    Flag.IsDockLP2 = true;
+                    LogService.Instance.Debug($"Flag.IsDockLP2 {isStr} {Flag.IsDockLP2}", ModuleName);
                 }
 
                 else if (message.StartsWith("INF:UNDOCK/P1"))
                 {
-                    IsUnDockLP1 = true;
-                    LogService.Instance.Info($"IsUnDockLP1 {isStr} {IsUnDockLP1}", ModuleName);
+                    Flag.IsUnDockLP1 = true;
+                    LogService.Instance.Debug($"Flag.IsUnDockLP1 {isStr} {Flag.IsUnDockLP1}", ModuleName);
                 }
                 else if (message.StartsWith("INF:UNDOCK/P2"))
                 {
-                    IsUnDockLP2 = true;
-                    LogService.Instance.Info($"IsUnDockLP2 {isStr} {IsUnDockLP2}", ModuleName);
+                    Flag.IsUnDockLP2 = true;
+                    LogService.Instance.Debug($"Flag.IsUnDockLP2 {isStr} {Flag.IsUnDockLP2}", ModuleName);
                 }
-                else if (message.StartsWith("INF:LOAD/ARM"))
+                else if (message.StartsWith("INF:LOAD/ROB"))
                 {
                     if (message.Contains("P1"))
                     {
-                        IsPickFromLP1 = true;
-                        LogService.Instance.Info($"IsPickFromLP1 {isStr} {IsPickFromLP1}", ModuleName);
+                        Flag.IsPickFromLP1 = true;
+                        LogService.Instance.Debug($"Flag.IsPickFromLP1 {isStr} {Flag.IsPickFromLP1}", ModuleName);
                     }
                     else if (message.Contains("P2"))
                     {
-                        IsPickFromLP2 = true;
-                        LogService.Instance.Info($"IsPickFromLP2 {isStr} {IsPickFromLP2}", ModuleName);
+                        Flag.IsPickFromLP2 = true;
+                        LogService.Instance.Debug($"Flag.IsPickFromLP2 {isStr} {Flag.IsPickFromLP2}", ModuleName);
                     }
                     else if (message.Contains("ALIGN"))
                     {
-                        IsPickFromAligner = true;
-                        LogService.Instance.Info($"IsPickFromAligner {isStr} {IsPickFromAligner}", ModuleName);
+                        Flag.IsPickFromAligner = true;
+                        LogService.Instance.Debug($"Flag.IsPickFromAligner {isStr} {Flag.IsPickFromAligner}", ModuleName);
                     }
                     else if (message.Contains("TRN"))
                     {
-                        IsPickFromFlipper = true;
-                        LogService.Instance.Info($"IsPickFromFlipper {isStr} {IsPickFromFlipper}", ModuleName);
+                        Flag.IsPickFromFlipper = true;
+                        LogService.Instance.Debug($"Flag.IsPickFromFlipper {isStr} {Flag.IsPickFromFlipper}", ModuleName);
                     }
                     else if (message.Contains("LL"))
                     {
-                        IsPickFromStage = true;
-                        LogService.Instance.Info($"IsPickFromStage {isStr} {IsPickFromStage}", ModuleName);
+                        Flag.IsPickFromStage = true;
+                        LogService.Instance.Debug($"Flag.IsPickFromStage {isStr} {Flag.IsPickFromStage}", ModuleName);
                     }
 
                 }
-                else if (message.StartsWith("INF:UNLOAD/ARM"))
+                else if (message.StartsWith("INF:UNLOAD/ROB"))
                 {
                     if (message.Contains("P1"))
                     {
-                        IsPlaceToLP1 = true;
-                        LogService.Instance.Info($"IsPlaceToLP1 {isStr} {IsPlaceToLP1}", ModuleName);
+                        Flag.IsPlaceToLP1 = true;
+                        LogService.Instance.Debug($"Flag.IsPlaceToLP1 {isStr} {Flag.IsPlaceToLP1}", ModuleName);
                     }
                     else if (message.Contains("P2"))
                     {
-                        IsPlaceToLP2 = true;
-                        LogService.Instance.Info($"IsPlaceToLP2 {isStr} {IsPlaceToLP2}", ModuleName);
+                        Flag.IsPlaceToLP2 = true;
+                        LogService.Instance.Debug($"Flag.IsPlaceToLP2 {isStr} {Flag.IsPlaceToLP2}", ModuleName);
                     }
                     else if (message.Contains("ALIGN"))
                     {
-                        IsPlaceToAligner = true;
-                        LogService.Instance.Info($"IsPlaceToAligner {isStr} {IsPlaceToAligner}", ModuleName);
+                        Flag.IsPlaceToAligner = true;
+                        LogService.Instance.Debug($"Flag.IsPlaceToAligner {isStr} {Flag.IsPlaceToAligner}", ModuleName);
                     }
                     else if (message.Contains("TRN"))
                     {
-                        IsPlaceToFlipper = true;
-                        LogService.Instance.Info($"IsPlaceToFlipper {isStr} {IsPlaceToFlipper}", ModuleName);
+                        Flag.IsPlaceToFlipper = true;
+                        LogService.Instance.Debug($"Flag.IsPlaceToFlipper {isStr} {Flag.IsPlaceToFlipper}", ModuleName);
                     }
                     else if (message.Contains("LL"))
                     {
-                        IsPlaceToStage = true;
-                        LogService.Instance.Info($"IsPlaceToStage {isStr} {IsPlaceToStage}", ModuleName);
+                        Flag.IsPlaceToStage = true;
+                        LogService.Instance.Debug($"Flag.IsPlaceToStage {isStr} {Flag.IsPlaceToStage}", ModuleName);
                     }
 
                 }
@@ -446,19 +423,19 @@ namespace JZNB.AOI.Service.EFEM
                     EFEMDevice.EFEMIOState.DoorOpen = (num >> 0 & 0x00000001) == 1;
                     if (EFEMDevice.EFEMIOState.DoorOpen)
                     {
-                        var tmp = Utils.TryFindResource("EFEMDoorOpenStr", "EFEM door is open");
+                        var tmp = Utils.TryFindResource("DoorOpenStr", "Door is open");
                         LogService.Instance.Error(tmp,ModuleName);
                     }
                     EFEMDevice.EFEMIOState.PressureAbnormal = (num >> 1 & 0x00000001) == 1;
                     if (EFEMDevice.EFEMIOState.PressureAbnormal)
                     {
-                        var tmp = Utils.TryFindResource("EFEMPressureAbnormalStr", "EFEM pressure is abnormal");
+                        var tmp = Utils.TryFindResource("PressureAbnormalStr", "Pressure is abnormal");
                         LogService.Instance.Error(tmp,ModuleName);
                     }
                     EFEMDevice.EFEMIOState.VaccumAbnormal = (num >> 2 & 0x00000001) == 1;
                     if (EFEMDevice.EFEMIOState.VaccumAbnormal)
                     {
-                        var tmp    = Utils.TryFindResource("EFEMPressureAbnormalStr", "EFEM vaccum is abnormal");
+                        var tmp    = Utils.TryFindResource("VaccumAbnormalStr", "Pressure is abnormal");
                         LogService.Instance.Error(tmp, ModuleName);
                     }
                     EFEMDevice.EFEMIOState.LP1FoupOn = (num >> 3 & 0x00000001) == 1;
@@ -569,8 +546,9 @@ namespace JZNB.AOI.Service.EFEM
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-                IsPickFromAligner = false;
-                string cmd = $"MOV:LOAD/{arm}/ALIGN1;\r";
+                LogService.Instance.Debug($"ARM:{arm}", ModuleName);
+                Flag.IsPickFromAligner = false;
+                string cmd = $"MOV:LOAD/ROB1/ALIGN1/{arm};\r";
 
                 if (!SendCommand(cmd))
                 {
@@ -579,7 +557,7 @@ namespace JZNB.AOI.Service.EFEM
                 string tmp = $"SB_{arm}_ALIGNER_GOTO";
                 eAnimation animation = (eAnimation)Enum.Parse(typeof(eAnimation), tmp);
                 RunAnimation(animation);
-                if (!CheckOneProperty(nameof(IsPickFromAligner), GlobalData.EFEM.MoveTimeout))
+                if (!CheckOneProperty(nameof(Flag.IsPickFromAligner), GlobalData.EFEM.MoveTimeout))
                 {
                     return false;
                 }
@@ -595,7 +573,7 @@ namespace JZNB.AOI.Service.EFEM
                 tmp = tmp.Replace("GOTO", "BACK");
                 animation = (eAnimation)Enum.Parse(typeof(eAnimation), tmp);
                 RunAnimation(animation);
-                var str1 = Utils.TryFindResource("SuccessStr", "Success");
+                var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str1}", ModuleName);
                 return true;
             }
@@ -612,9 +590,9 @@ namespace JZNB.AOI.Service.EFEM
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-
-                IsPickFromFlipper = false;
-                string cmd = $"MOV:LOAD/{arm}/TRN;\r";
+                LogService.Instance.Debug($"ARM:{arm}", ModuleName);
+                Flag.IsPickFromFlipper = false;
+                string cmd = $"MOV:LOAD/ROB1/TRN/{arm};\r";
 
                 if (!SendCommand(cmd))
                 {
@@ -624,7 +602,7 @@ namespace JZNB.AOI.Service.EFEM
                 string tmp = $"SB_{arm}_FLIPPER_GOTO";
                 eAnimation animation = (eAnimation)Enum.Parse(typeof(eAnimation), tmp);
                 RunAnimation(animation);
-                if (!CheckOneProperty(nameof(IsPickFromFlipper), GlobalData.EFEM.MoveTimeout))
+                if (!CheckOneProperty(nameof(Flag.IsPickFromFlipper), GlobalData.EFEM.MoveTimeout))
                 {
                     return false;
                 }
@@ -640,7 +618,7 @@ namespace JZNB.AOI.Service.EFEM
                 tmp = tmp.Replace("GOTO", "BACK");
                 animation = (eAnimation)Enum.Parse(typeof(eAnimation), tmp);
                 RunAnimation(animation);
-                str = Utils.TryFindResource("SuccessStr", "Success");
+                str = Utils.TryFindResource("SucceedStr", "Succeed");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
                 return true;
             }
@@ -657,16 +635,17 @@ namespace JZNB.AOI.Service.EFEM
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
+                LogService.Instance.Debug($"ARM:{arm} LoadPort:{loadPort},Slot:{slot}",ModuleName);
                 if (loadPort == eLoadPort.LP1)
                 {
-                    IsPickFromLP1 = false;
+                    Flag.IsPickFromLP1 = false;
                 }
                 else
                 {
-                    IsPickFromLP2 = false;
+                    Flag.IsPickFromLP2 = false;
                 }
 
-                string cmd = $"MOV:LOAD/{arm}/{loadPort.ToString().Trim('L')}{slot.PadLeft(2, '0')};\r";
+                string cmd = $"MOV:LOAD/ROB1/{loadPort.ToString().Trim('L')}{slot.PadLeft(2, '0')}/{arm};\r";
 
                 if (!SendCommand(cmd))
                 {
@@ -679,11 +658,11 @@ namespace JZNB.AOI.Service.EFEM
                 var result = false;
                 if (loadPort == eLoadPort.LP1)
                 {
-                    result = CheckOneProperty(nameof(IsPickFromLP1), GlobalData.EFEM.MoveTimeout);
+                    result = CheckOneProperty(nameof(Flag.IsPickFromLP1), GlobalData.EFEM.MoveTimeout);
                 }
                 else
                 {
-                    result = CheckOneProperty(nameof(IsPickFromLP2), GlobalData.EFEM.MoveTimeout);
+                    result = CheckOneProperty(nameof(Flag.IsPickFromLP2), GlobalData.EFEM.MoveTimeout);
                 }
                 if (!result)
                 {
@@ -701,7 +680,7 @@ namespace JZNB.AOI.Service.EFEM
                 tmp = tmp.Replace("GOTO", "BACK");
                 animation = (eAnimation)Enum.Parse(typeof(eAnimation), tmp);
                 RunAnimation(animation);
-                var str1 = Utils.TryFindResource("SuccessStr", "Success");
+                var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str1}",ModuleName);
                 return true;
             }
@@ -718,8 +697,9 @@ namespace JZNB.AOI.Service.EFEM
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
-                IsPickFromStage = false;
-                string cmd = $"MOV:LOAD/{arm}/LL1;\r";
+                LogService.Instance.Debug($"ARM:{arm}", ModuleName);
+                Flag.IsPickFromStage = false;
+                string cmd = $"MOV:LOAD/ROB1/LL1/{arm};\r";
 
                 if (!SendCommand(cmd))
                 {
@@ -729,7 +709,7 @@ namespace JZNB.AOI.Service.EFEM
                 string tmp = $"SB_{arm}_STAGE_GOTO";
                 eAnimation animation = (eAnimation)Enum.Parse(typeof(eAnimation), tmp);
                 RunAnimation(animation);
-                if (!CheckOneProperty(nameof(IsPickFromStage), GlobalData.EFEM.MoveTimeout))
+                if (!CheckOneProperty(nameof(Flag.IsPickFromStage), GlobalData.EFEM.MoveTimeout))
                 {
                     return false;
                 }
@@ -745,7 +725,7 @@ namespace JZNB.AOI.Service.EFEM
                 tmp = tmp.Replace("GOTO", "BACK");
                 animation = (eAnimation)Enum.Parse(typeof(eAnimation), tmp);
                 RunAnimation(animation);
-                str = Utils.TryFindResource("SuccessStr", "Success");
+                str = Utils.TryFindResource("SucceedStr", "Succeed");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
                 return true;
             }
@@ -762,8 +742,9 @@ namespace JZNB.AOI.Service.EFEM
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
-                IsPlaceToAligner = false;
-                string cmd = $"MOV:UNLOAD/{arm}/ALIGN1;\r";
+                LogService.Instance.Debug($"ARM:{arm}", ModuleName);
+                Flag.IsPlaceToAligner = false;
+                string cmd = $"MOV:UNLOAD/ROB1/ALIGN1/{arm};\r";
 
                 if (!SendCommand(cmd))
                 {
@@ -773,7 +754,7 @@ namespace JZNB.AOI.Service.EFEM
                 string tmp = $"SB_{arm}_ALIGNER_GOTO";
                 eAnimation animation = (eAnimation)Enum.Parse(typeof(eAnimation), tmp);
                 RunAnimation(animation);
-                if (!CheckOneProperty(nameof(IsPlaceToAligner), GlobalData.EFEM.MoveTimeout))
+                if (!CheckOneProperty(nameof(Flag.IsPlaceToAligner), GlobalData.EFEM.MoveTimeout))
                 {
                     return false;
                 }
@@ -789,7 +770,7 @@ namespace JZNB.AOI.Service.EFEM
                 tmp = tmp.Replace("GOTO", "BACK");
                 animation = (eAnimation)Enum.Parse(typeof(eAnimation), tmp);
                 RunAnimation(animation);
-                var str1 = Utils.TryFindResource("SuccessStr", "Success");
+                var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str1}", ModuleName);
                 return true;
             }
@@ -806,8 +787,9 @@ namespace JZNB.AOI.Service.EFEM
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
-                IsPlaceToFlipper = false;
-                string cmd = $"MOV:UNLOAD/{arm}/TRN1;\r";
+                LogService.Instance.Debug($"ARM:{arm}", ModuleName);
+                Flag.IsPlaceToFlipper = false;
+                string cmd = $"MOV:UNLOAD/ROB1/TRN1/{arm};\r";
                 if (!SendCommand(cmd))
                 {
                     return false;
@@ -815,7 +797,7 @@ namespace JZNB.AOI.Service.EFEM
                 string tmp = $"SB_{arm}_FLIPPER_GOTO";
                 eAnimation animation = (eAnimation)Enum.Parse(typeof(eAnimation), tmp);
                 RunAnimation(animation);
-                if (!CheckOneProperty(nameof(IsPlaceToFlipper), GlobalData.EFEM.MoveTimeout))
+                if (!CheckOneProperty(nameof(Flag.IsPlaceToFlipper), GlobalData.EFEM.MoveTimeout))
                 {
                     return false;
                 }
@@ -831,7 +813,7 @@ namespace JZNB.AOI.Service.EFEM
                 tmp = tmp.Replace("GOTO", "BACK");
                 animation = (eAnimation)Enum.Parse(typeof(eAnimation), tmp);
                 RunAnimation(animation);
-                var str1 = Utils.TryFindResource("SuccessStr", "Success");
+                var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str1}",ModuleName);
                 return true;
             }
@@ -848,16 +830,17 @@ namespace JZNB.AOI.Service.EFEM
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
+                LogService.Instance.Debug($"ARM:{arm} LoadPort:{loadPort},Slot:{slot}", ModuleName);
                 if (loadPort == eLoadPort.LP1)
                 {
-                    IsPlaceToLP1 = false;
+                    Flag.IsPlaceToLP1 = false;
                 }
                 else
                 {
-                    IsPlaceToLP2 = false;
+                    Flag.IsPlaceToLP2 = false;
                 }
 
-                string cmd = $"MOV:UNLOAD/{arm}/{loadPort.ToString().Trim('L')}/{slot.PadLeft(2, '0')};\r";
+                string cmd = $"MOV:UNLOAD/ROB1/{loadPort.ToString().Trim('L')}{slot.PadLeft(2, '0')}/{arm};\r";
                 if (!SendCommand(cmd))
                 {
                     return false;
@@ -869,11 +852,11 @@ namespace JZNB.AOI.Service.EFEM
                 var result = false;
                 if (loadPort == eLoadPort.LP1)
                 {
-                    result = CheckOneProperty(nameof(IsPlaceToLP1), GlobalData.EFEM.MoveTimeout);
+                    result = CheckOneProperty(nameof(Flag.IsPlaceToLP1), GlobalData.EFEM.MoveTimeout);
                 }
                 else
                 {
-                    result = CheckOneProperty(nameof(IsPlaceToLP2), GlobalData.EFEM.MoveTimeout);
+                    result = CheckOneProperty(nameof(Flag.IsPlaceToLP2), GlobalData.EFEM.MoveTimeout);
                 }
                 if (!result)
                 {
@@ -891,7 +874,7 @@ namespace JZNB.AOI.Service.EFEM
                 tmp = tmp.Replace("GOTO", "BACK");
                 animation = (eAnimation)Enum.Parse(typeof(eAnimation), tmp);
                 RunAnimation(animation);
-                str = Utils.TryFindResource("SuccessStr", "Success");
+                str = Utils.TryFindResource("SucceedStr", "Succeed");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
                 return true;
             }
@@ -908,8 +891,9 @@ namespace JZNB.AOI.Service.EFEM
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
-                IsPlaceToStage = false;
-                string cmd = $"MOV:UNLOAD/{arm}/LL1;\r";
+                LogService.Instance.Debug($"ARM:{arm}", ModuleName);
+                Flag.IsPlaceToStage = false;
+                string cmd = $"MOV:UNLOAD/ROB1/LL1/{arm};\r";
                 if (!SendCommand(cmd))
                 {
                     return false;
@@ -918,7 +902,7 @@ namespace JZNB.AOI.Service.EFEM
                 string tmp = $"SB_{arm}_STAGE_GOTO";
                 eAnimation animation = (eAnimation)Enum.Parse(typeof(eAnimation), tmp);
                 RunAnimation(animation);
-                if (!CheckOneProperty(nameof(IsPlaceToStage), GlobalData.EFEM.MoveTimeout))
+                if (!CheckOneProperty(nameof(Flag.IsPlaceToStage), GlobalData.EFEM.MoveTimeout))
                 {
                     return false;
                 }
@@ -934,7 +918,7 @@ namespace JZNB.AOI.Service.EFEM
                 tmp = tmp.Replace("GOTO", "BACK");
                 animation = (eAnimation)Enum.Parse(typeof(eAnimation), tmp);
                 RunAnimation(animation);
-                var str1 = Utils.TryFindResource("SuccessStr", "Success");
+                var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str1}",ModuleName);
                 return true;
             }
@@ -1012,13 +996,14 @@ namespace JZNB.AOI.Service.EFEM
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                LogService.Instance.Debug($"LoadPort:{loadPort}", ModuleName);
                 if (loadPort == eLoadPort.LP1)
                 {
-                    IsGetLP1Mapping = false;
+                    Flag.IsGetLP1Mapping = false;
                 }
                 else
                 {
-                    IsGetLP2Mapping = false;
+                    Flag.IsGetLP2Mapping = false;
                 }
                 string cmd = $"GET:MAPDT/{loadPort.ToString().Trim('L')};\r";
                 if (!SendCommand(cmd))
@@ -1029,18 +1014,18 @@ namespace JZNB.AOI.Service.EFEM
                 var result = false;
                 if (loadPort == eLoadPort.LP1)
                 {
-                    result = CheckOneProperty(nameof(IsGetLP1Mapping), GlobalData.EFEM.MoveTimeout);
+                    result = CheckOneProperty(nameof(Flag.IsGetLP1Mapping), GlobalData.EFEM.MoveTimeout);
                 }
                 else
                 {
-                    result = CheckOneProperty(nameof(IsGetLP2Mapping), GlobalData.EFEM.MoveTimeout);
+                    result = CheckOneProperty(nameof(Flag.IsGetLP2Mapping), GlobalData.EFEM.MoveTimeout);
                 }
                 if (result)
                 {
                     mapping = loadPort == eLoadPort.LP1 ? LP1Mapping : LP2Mapping;
                 }
-                var str1 = Utils.TryFindResource("SuccessStr", "Success");
-                var str2 = Utils.TryFindResource("FailStr", "Fail");
+                var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
+                var str2 = Utils.TryFindResource("FailedStr", "Failed");
                 string msg = result ? str1 : str2;
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}", ModuleName);
                 return result;
@@ -1058,13 +1043,14 @@ namespace JZNB.AOI.Service.EFEM
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
+                LogService.Instance.Debug($"LoadPort:{loadPort}", ModuleName);
                 if (loadPort == eLoadPort.LP1)
                 {
-                    IsLockLP1 = false;
+                    Flag.IsLockLP1 = false;
                 }
                 else
                 {
-                    IsLockLP2 = false;
+                    Flag.IsLockLP2 = false;
                 }
                 string cmd = $"MOV:LOCK/{loadPort.ToString().Trim('L')};\r";
                 if (!SendCommand(cmd))
@@ -1075,14 +1061,14 @@ namespace JZNB.AOI.Service.EFEM
                 var result = false;
                 if (loadPort == eLoadPort.LP1)
                 {
-                    result = CheckOneProperty(nameof(IsLockLP1), GlobalData.EFEM.MoveTimeout);
+                    result = CheckOneProperty(nameof(Flag.IsLockLP1), GlobalData.EFEM.MoveTimeout);
                 }
                 else
                 {
-                    result = CheckOneProperty(nameof(IsLockLP2), GlobalData.EFEM.MoveTimeout);
+                    result = CheckOneProperty(nameof(Flag.IsLockLP2), GlobalData.EFEM.MoveTimeout);
                 }
-                var str1 = Utils.TryFindResource("SuccessStr", "Success");
-                var str2 = Utils.TryFindResource("FailStr", "Fail");
+                var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
+                var str2 = Utils.TryFindResource("FailedStr", "Failed");
                 string msg = result ? str1 : str2;
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}", ModuleName);
                 return result;
@@ -1094,19 +1080,20 @@ namespace JZNB.AOI.Service.EFEM
             }
         }
 
-        public bool UnLock(eLoadPort loadPort)
+        public bool Unlock(eLoadPort loadPort)
         {
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
+                LogService.Instance.Debug($"LoadPort:{loadPort}", ModuleName);
                 if (loadPort == eLoadPort.LP1)
                 {
-                    IsUnLockLP1 = false;
+                    Flag.IsUnLockLP1 = false;
                 }
                 else
                 {
-                    IsUnLockLP2 = false;
+                    Flag.IsUnLockLP2 = false;
                 }
                 string cmd = $"MOV:UNLOCK/{loadPort.ToString().Trim('L')};\r";
                 if (!SendCommand(cmd))
@@ -1117,14 +1104,14 @@ namespace JZNB.AOI.Service.EFEM
                 var result = false;
                 if (loadPort == eLoadPort.LP1)
                 {
-                    result = CheckOneProperty(nameof(IsUnLockLP1), GlobalData.EFEM.MoveTimeout);
+                    result = CheckOneProperty(nameof(Flag.IsUnLockLP1), GlobalData.EFEM.MoveTimeout);
                 }
                 else
                 {
-                    result = CheckOneProperty(nameof(IsUnLockLP2), GlobalData.EFEM.MoveTimeout);
+                    result = CheckOneProperty(nameof(Flag.IsUnLockLP2), GlobalData.EFEM.MoveTimeout);
                 }
-                var str1 = Utils.TryFindResource("SuccessStr", "Success");
-                var str2 = Utils.TryFindResource("FailStr", "Fail");
+                var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
+                var str2 = Utils.TryFindResource("FailedStr", "Failed");
                 string msg = result ? str1: str2;
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}",ModuleName);
                 return result;
@@ -1142,13 +1129,14 @@ namespace JZNB.AOI.Service.EFEM
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
+                LogService.Instance.Debug($"LoadPort:{loadPort}", ModuleName);
                 if (loadPort == eLoadPort.LP1)
                 {
-                    IsDockLP1 = false;
+                    Flag.IsDockLP1 = false;
                 }
                 else
                 {
-                    IsDockLP2 = false;
+                    Flag.IsDockLP2 = false;
                 }
                 string cmd = $"MOV:DOCK/{loadPort.ToString().Trim('L')};\r";
                 if (!SendCommand(cmd))
@@ -1158,14 +1146,14 @@ namespace JZNB.AOI.Service.EFEM
                 var result = false;
                 if (loadPort == eLoadPort.LP1)
                 {
-                    result = CheckOneProperty(nameof(IsDockLP1), GlobalData.EFEM.MoveTimeout);
+                    result = CheckOneProperty(nameof(Flag.IsDockLP1), GlobalData.EFEM.MoveTimeout);
                 }
                 else
                 {
-                    result = CheckOneProperty(nameof(IsDockLP2), GlobalData.EFEM.MoveTimeout);
+                    result = CheckOneProperty(nameof(Flag.IsDockLP2), GlobalData.EFEM.MoveTimeout);
                 }
-                var str1 = Utils.TryFindResource("SuccessStr", "Success");
-                var str2 = Utils.TryFindResource("FailStr", "Fail");
+                var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
+                var str2 = Utils.TryFindResource("FailedStr", "Failed");
                 string msg = result ? str1 : str2;
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}", ModuleName);
                 return result;
@@ -1177,19 +1165,20 @@ namespace JZNB.AOI.Service.EFEM
             }
         }
 
-        public bool UnDock(eLoadPort loadPort)
+        public bool Undock(eLoadPort loadPort)
         {
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                LogService.Instance.Debug($"LoadPort:{loadPort}", ModuleName);
                 if (loadPort == eLoadPort.LP1)
                 {
-                    IsUnDockLP1 = false;
+                    Flag.IsUnDockLP1 = false;
                 }
                 else
                 {
-                    IsUnDockLP2 = false;
+                    Flag.IsUnDockLP2 = false;
                 }
                 string cmd = $"MOV:UNDOCK/{loadPort.ToString().Trim('L')};\r";
                 if (!SendCommand(cmd))
@@ -1200,14 +1189,14 @@ namespace JZNB.AOI.Service.EFEM
                 var result = false;
                 if (loadPort == eLoadPort.LP1)
                 {
-                    result = CheckOneProperty(nameof(IsUnDockLP1), GlobalData.EFEM.MoveTimeout);
+                    result = CheckOneProperty(nameof(Flag.IsUnDockLP1), GlobalData.EFEM.MoveTimeout);
                 }
                 else
                 {
-                    result = CheckOneProperty(nameof(IsUnDockLP2), GlobalData.EFEM.MoveTimeout);
+                    result = CheckOneProperty(nameof(Flag.IsUnDockLP2), GlobalData.EFEM.MoveTimeout);
                 }
-                var str1 = Utils.TryFindResource("SuccessStr", "Success");
-                var str2 = Utils.TryFindResource("FailStr", "Fail");
+                var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
+                var str2 = Utils.TryFindResource("FailedStr", "Failed");
                 string msg = result ? str1 : str2;
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}",ModuleName);
                 return result;
@@ -1225,13 +1214,14 @@ namespace JZNB.AOI.Service.EFEM
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                LogService.Instance.Debug($"LoadPort:{loadPort}", ModuleName);
                 if (loadPort == eLoadPort.LP1)
                 {
-                    IsOpenLP1 = false;
+                    Flag.IsOpenLP1 = false;
                 }
                 else
                 {
-                    IsOpenLP2 = false;
+                    Flag.IsOpenLP2 = false;
                 }
                 string cmd = $"MOV:OPEN/{loadPort.ToString().Trim('L')};\r";
                 if (!SendCommand(cmd))
@@ -1242,14 +1232,14 @@ namespace JZNB.AOI.Service.EFEM
                 var result = false;
                 if (loadPort == eLoadPort.LP1)
                 {
-                    result = CheckOneProperty(nameof(IsOpenLP1), GlobalData.EFEM.MoveTimeout);
+                    result = CheckOneProperty(nameof(Flag.IsOpenLP1), GlobalData.EFEM.MoveTimeout);
                 }
                 else
                 {
-                    result = CheckOneProperty(nameof(IsOpenLP2), GlobalData.EFEM.MoveTimeout);
+                    result = CheckOneProperty(nameof(Flag.IsOpenLP2), GlobalData.EFEM.MoveTimeout);
                 }
-                var str1 = Utils.TryFindResource("SuccessStr", "Success");
-                var str2 = Utils.TryFindResource("FailStr", "Fail");
+                var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
+                var str2 = Utils.TryFindResource("FailedStr", "Failed");
                 string msg = result ? str1 : str2;
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}",ModuleName);
                 return result;
@@ -1267,13 +1257,14 @@ namespace JZNB.AOI.Service.EFEM
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                LogService.Instance.Debug($"LoadPort:{loadPort}", ModuleName);
                 if (loadPort == eLoadPort.LP1)
                 {
-                    IsCloseLP1 = false;
+                    Flag.IsCloseLP1 = false;
                 }
                 else
                 {
-                    IsCloseLP2 = false;
+                    Flag.IsCloseLP2 = false;
                 }
                 string cmd = $"MOV:CLOSE/{loadPort.ToString().Trim('L')};\r";
                 if (!SendCommand(cmd))
@@ -1284,14 +1275,14 @@ namespace JZNB.AOI.Service.EFEM
                 var result = false;
                 if (loadPort == eLoadPort.LP1)
                 {
-                    result = CheckOneProperty(nameof(IsUnDockLP1), GlobalData.EFEM.MoveTimeout);
+                    result = CheckOneProperty(nameof(Flag.IsCloseLP1), GlobalData.EFEM.MoveTimeout);
                 }
                 else
                 {
-                    result = CheckOneProperty(nameof(IsUnDockLP2), GlobalData.EFEM.MoveTimeout);
+                    result = CheckOneProperty(nameof(Flag.IsCloseLP2), GlobalData.EFEM.MoveTimeout);
                 }
-                var str1 = Utils.TryFindResource("SuccessStr", "Success");
-                var str2 = Utils.TryFindResource("FailStr", "Fail");
+                var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
+                var str2 = Utils.TryFindResource("FailedStr", "Failed");
                 string msg = result ? str1 : str2;
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}", ModuleName);
                 return result;
@@ -1309,18 +1300,18 @@ namespace JZNB.AOI.Service.EFEM
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-                IsHomeAll = false;
+                Flag.IsHomeAll = false;
                 string cmd = $"MOV:INIT/ALL;\r";
                 if (!SendCommand(cmd))
                 {
                     return false;
                 }
 
-                if (!CheckOneProperty(nameof(IsHomeAll), GlobalData.EFEM.MoveTimeout))
+                if (!CheckOneProperty(nameof(Flag.IsHomeAll), GlobalData.EFEM.MoveTimeout))
                 {
                     return false;
                 }
-                str = Utils.TryFindResource("SuccessStr", "Success");
+                str = Utils.TryFindResource("SucceedStr", "Succeed");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 return true;
             }
@@ -1340,18 +1331,18 @@ namespace JZNB.AOI.Service.EFEM
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-                IsTrackState = false;
+                Flag.IsTrackState = false;
                 string cmd = $"GET:STATE/TRACK;\r";
                 if (!SendCommand(cmd))
                 {
                     return false;
                 }
 
-                if (!CheckOneProperty(nameof(IsTrackState), GlobalData.EFEM.MoveTimeout))
+                if (!CheckOneProperty(nameof(Flag.IsTrackState), GlobalData.EFEM.MoveTimeout))
                 {
                     return false;
                 }
-                str = Utils.TryFindResource("SuccessStr", "Success");
+                str = Utils.TryFindResource("SucceedStr", "Succeed");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
                 return true;
             }
@@ -1369,13 +1360,14 @@ namespace JZNB.AOI.Service.EFEM
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                LogService.Instance.Debug($"LoadPort:{loadPort}", ModuleName);
                 if (loadPort == eLoadPort.LP1)
                 {
-                    IsGetLP1CarrierID = false;
+                    Flag.IsGetLP1CarrierID = false;
                 }
                 else
                 {
-                    IsGetLP2CarrierID = false;
+                    Flag.IsGetLP2CarrierID = false;
                 }
                 string cmd = $"GET:CSTID/{loadPort.ToString().Trim('L')};\r";
                 if (!SendCommand(cmd))
@@ -1386,19 +1378,19 @@ namespace JZNB.AOI.Service.EFEM
                 var result = false;
                 if (loadPort == eLoadPort.LP1)
                 {
-                    result = CheckOneProperty(nameof(IsGetLP1CarrierID), GlobalData.EFEM.MoveTimeout);
+                    result = CheckOneProperty(nameof(Flag.IsGetLP1CarrierID), GlobalData.EFEM.MoveTimeout);
                 }
                 else
                 {
-                    result = CheckOneProperty(nameof(IsGetLP2CarrierID), GlobalData.EFEM.MoveTimeout);
+                    result = CheckOneProperty(nameof(Flag.IsGetLP2CarrierID), GlobalData.EFEM.MoveTimeout);
                 }
                 if (result)
                 {
                     carrierID = loadPort == eLoadPort.LP1 ? LP1CarrierID : LP2CarrierID;
                 }
 
-                var str1 = Utils.TryFindResource("SuccessStr", "Success");
-                var str2 = Utils.TryFindResource("FailStr", "Fail");
+                var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
+                var str2 = Utils.TryFindResource("FailedStr", "Failed");
                 string msg = result ? str1 : str2;
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}", ModuleName);
                 return result;
@@ -1406,6 +1398,90 @@ namespace JZNB.AOI.Service.EFEM
             catch (Exception ex)
             {
                 LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}",ModuleName);
+                return false;
+            }
+        }
+
+        public bool Align()
+        {
+            try
+            {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                Flag.IsAlign = false;
+                string cmd = $"MOV:ALIGN/ALIGN1;\r";
+                if (!SendCommand(cmd))
+                {
+                    return false;
+                }
+
+                if (!CheckOneProperty(nameof(Flag.IsAlign), GlobalData.EFEM.MoveTimeout))
+                {
+                    return false;
+                }
+                str = Utils.TryFindResource("SucceedStr", "Succeed");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+                return false;
+            }
+        }
+
+        public bool SetAlignAngle(double angle)
+        {
+            try
+            {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                Flag.IsSetAlignAngle = false;
+                string cmd = $"SET:ALIGN/ALIGN1/D{angle.ToString("F2")};\r";
+                if (!SendCommand(cmd))
+                {
+                    return false;
+                }
+
+                if (!CheckOneProperty(nameof(Flag.IsSetAlignAngle), GlobalData.EFEM.NoMoveTimeout))
+                {
+                    return false;
+                }
+                str = Utils.TryFindResource("SucceedStr", "Succeed");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+                return false;
+            }
+        }
+
+        public bool ClearError()
+        {
+            try
+            {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                Flag.IsClearError = false;
+                string cmd = $"SET:ERROR/CLEAR;\r";
+                if (!SendCommand(cmd))
+                {
+                    return false;
+                }
+
+                if (!CheckOneProperty(nameof(Flag.IsClearError), GlobalData.EFEM.NoMoveTimeout))
+                {
+                    return false;
+                }
+                str = Utils.TryFindResource("SucceedStr", "Succeed");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
                 return false;
             }
         }

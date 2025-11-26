@@ -23,7 +23,7 @@ namespace JZNB.AOI.Manual.Views
         public InOutView()
         {
             InitializeComponent();
-            this.DataContext = new ViesModels.InOutViewModel();
+            this.DataContext = new ViewModels.InOutViewModel();
         }
     }
 }

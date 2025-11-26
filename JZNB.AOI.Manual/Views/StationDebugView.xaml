@@ -35,7 +35,7 @@
                                         HorizontalAlignment="Center">
                                 <TextBlock Text="{TemplateBinding Tag}"
                                            HorizontalAlignment="Center"
-                                           FontFamily="{StaticResource Iconfont}"
+                                           FontFamily="{StaticResource iconfont}"
                                            FontSize="40" />
                                 <ContentPresenter HorizontalAlignment="Center"
                                                   TextBlock.FontSize="20"
@@ -79,7 +79,7 @@
             <Setter Property="HorizontalAlignment"
                     Value="Center" />
             <Setter Property="FontFamily"
-                    Value="{StaticResource Iconfont}" />
+                    Value="{StaticResource iconfont}" />
             <Setter Property="Width"
                     Value="40" />
             <Setter Property="Height"
@@ -213,10 +213,10 @@
                                     Padding="0"
                                     Command="{Binding AxisStopCommand}"
                                     Background="Gray">
-                                <Image Source="E:\AB1\JZ.AOI\JZ.AOI.Modules.Manual\Fonts\STOP2.png"
+                                <!--<Image Source="E:\AB1\JZ.AOI\JZ.AOI.Modules.Manual\Fonts\STOP2.png"
                                        Stretch="Uniform"
                                        Width="65"
-                                       Height="70" />
+                                       Height="70" />-->
                             </Button>
                             <Button Content="X-"
                                     Tag="&#xe6a8;"

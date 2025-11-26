@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JZNB.AOI.Manual.ViesModels
+namespace JZNB.AOI.Manual.ViewModels
 {
     public class ManualMainUCModel
     {

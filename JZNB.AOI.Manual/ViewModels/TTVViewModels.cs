@@ -10,7 +10,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 
-namespace JZNB.AOI.Manual.ViesModels
+namespace JZNB.AOI.Manual.ViewModels
 {
     public partial class TTVViewModels : INotifyPropertyChanged
     {

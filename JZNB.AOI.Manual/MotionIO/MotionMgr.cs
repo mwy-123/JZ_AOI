@@ -396,7 +396,7 @@ namespace JZNB.AOI.Manual.MotionIO
         public void ReadCfgFromXml()
         {
             string baseDirectory = AppDomain.CurrentDomain.BaseDirectory; // 程序运行目录
-            string relativePath = @"config/AxisConfig.xml";
+            string relativePath = @"Config/AxisConfig.xml";
             string configFullPath = Path.GetFullPath(Path.Combine(baseDirectory, relativePath));
             XmlDocument doc = new XmlDocument();
             doc.Load(configFullPath);

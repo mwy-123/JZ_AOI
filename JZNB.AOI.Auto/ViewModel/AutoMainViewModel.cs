@@ -69,6 +69,11 @@ namespace JZNB.AOI.Auto.ViewModel
             RunJobCommand.NotifyCanExecuteChanged();
         }
 
+        private bool CanExecute()
+        {
+            return !Commons.IsBusy && !Commons.EAPConnected;
+        }
+
         //Sequence服务对象
         ISequenceService seq;
         public AutoMainViewModel(ISequenceService seq)

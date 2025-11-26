@@ -585,6 +585,17 @@ namespace JZNB.AOI.Common
         STAGE
     }
 
+    /// <summary>
+    /// EFEM里面可以取放料的位置
+    /// </summary>
+    public enum ePickPlacePostion
+    {
+        LP1,
+        LP2,
+        ALIGNER,
+        STAGE
+    }
+
 
     /// <summary>
     /// 动画枚举

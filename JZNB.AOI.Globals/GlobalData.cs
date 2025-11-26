@@ -56,6 +56,6 @@ namespace JZNB.AOI.Globals
         /// <summary>
         /// EFEM配置信息
         /// </summary>
-        public static EFEMConfig EFEM { get; set; } = new EFEMConfig();
+        public static EFEMConfigInfo EFEM { get; set; } = new EFEMConfigInfo();
     }
 }

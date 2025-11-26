@@ -37,13 +37,13 @@
     <sys:String x:Key="AbortStr">取消</sys:String>
     <sys:String x:Key="RecipeNameStr">配方名称</sys:String>
     <sys:String x:Key="LoadPortStr">上料盒</sys:String>
-    <sys:String x:Key="SlotsStr">槽位号</sys:String>
+    <sys:String x:Key="SlotStr">槽位号</sys:String>
     <sys:String x:Key="StateStr">状态</sys:String>
     <sys:String x:Key="SaveConfigStr">保存配置</sys:String>
     <sys:String x:Key="ReadConfigStr">读取配置</sys:String>
     <sys:String x:Key="PortStr">端口</sys:String>
-    <sys:String x:Key="MoveTimeoutStr">搬运超时</sys:String>
-    <sys:String x:Key="NoMoveTimeoutStr">非搬运超时</sys:String>
+    <sys:String x:Key="MoveTimeoutStr">移动超时(ms)</sys:String>
+    <sys:String x:Key="NoMoveTimeoutStr">非移动超时(ms)</sys:String>
     <sys:String x:Key="StartRunSequenceStr">开始晶圆作业</sys:String>
     <sys:String x:Key="RunSequenceCompletedStr">晶圆作业完成</sys:String>
     <sys:String x:Key="CannotFindJobStr">没有作业</sys:String>
@@ -51,21 +51,20 @@
     <sys:String x:Key="ResetJobEventStr">重置作业事件</sys:String>
     <sys:String x:Key="StartInitEFEMStr">开始初始化EFEM</sys:String>
     <sys:String x:Key="EFEMConnectedStr">EFEM已经连接</sys:String>
-    <sys:String x:Key="EFEMDoorOpenStr">EFEM门已开</sys:String>
-
+    <sys:String x:Key="DoorOpenStr">门已开</sys:String>
     <sys:String x:Key="ReceiveStr">接收</sys:String>
     <sys:String x:Key="ADDUpperStr">添加</sys:String>
     <sys:String x:Key="IsStr">是</sys:String>
     <sys:String x:Key="CarrierIDFormatErrStr">CarrierID格式错误</sys:String>
-    <sys:String x:Key="EFEMPressureAbnormalStr">EFEM空压异常</sys:String>
-    <sys:String x:Key="EFEMVaccumAbnormalStr">EFEM真空异常</sys:String>
+    <sys:String x:Key="PressureAbnormalStr">空压异常</sys:String>
+    <sys:String x:Key="VaccumAbnormalStr">真空异常</sys:String>
     <sys:String x:Key="LP1FoupOnStr">LP1放上料盒</sys:String>
     <sys:String x:Key="LP1FoupOffStr">LP1料盒移开</sys:String>
     <sys:String x:Key="LP2FoupOnStr">LP2放上料盒</sys:String>
     <sys:String x:Key="LP2FoupOffStr">LP2料盒移开</sys:String>
     <sys:String x:Key="MappingFormatErrorStr">Mapping格式不正确</sys:String>
-    <sys:String x:Key="SuccessStr">成功</sys:String>
-    <sys:String x:Key="FailStr">失败</sys:String>
+    <sys:String x:Key="SucceedStr">成功</sys:String>
+    <sys:String x:Key="FailedStr">失败</sys:String>
     <sys:String x:Key="ReconnectEFEMStr">重新连接EFEM</sys:String>
     <sys:String x:Key="SendStr">发送</sys:String>
     <sys:String x:Key="AnimationStr">动画</sys:String>
@@ -100,6 +99,17 @@
     <sys:String x:Key="AddJobToDBStr">添加作业到数据库中</sys:String>
     <sys:String x:Key="AddJobToMonitorStr">添加作业到监控窗体中</sys:String>
     <sys:String x:Key="WaitJobEventStr">等待作业事件</sys:String>
+    <sys:String x:Key="SaveEFEMConfigSucceedStr">保存EFEM配置信息成功</sys:String>
+    <sys:String x:Key="SaveEFEMConfigFailedStr">保存EFEM配置信息失败</sys:String>
+    <sys:String x:Key="ReadEFEMConfigSucceedStr">读取EFEM配置信息成功</sys:String>
+    <sys:String x:Key="ReadEFEMConfigFailedStr">读取EFEM配置信息失败</sys:String>
+    <sys:String x:Key="ConnectStr">连接</sys:String>
+    <sys:String x:Key="InitStr">初始化</sys:String>
+    <sys:String x:Key="PositionStr">位置</sys:String>
+    <sys:String x:Key="ARMStr">手臂</sys:String>
+    <sys:String x:Key="PickStr">取料</sys:String>
+    <sys:String x:Key="PlaceStr">放料</sys:String>
+    <sys:String x:Key="RobotStr">机器人</sys:String>
     <!--                                              日志模块部分                                                 -->
     <sys:String x:Key="ALLLog">全部日志</sys:String>
     <sys:String x:Key="InfoLog">运行日志</sys:String>
@@ -119,6 +129,28 @@
     <sys:String x:Key="CurrentPage">当前页</sys:String>
     <sys:String x:Key="PageCount">总页数</sys:String>
     <sys:String x:Key="GoToPage">跳转</sys:String>
+    <sys:String x:Key="PickFailedStr">取料失败</sys:String>
+    <sys:String x:Key="PickSucceedStr">取料成功</sys:String>
+    <sys:String x:Key="PlaceFailedStr">放料失败</sys:String>
+    <sys:String x:Key="PlaceSucceedStr">放料成功</sys:String>
+    <sys:String x:Key="LockFailedStr">上锁失败</sys:String>
+    <sys:String x:Key="LockSucceedStr">上锁成功</sys:String>
+    <sys:String x:Key="UnlockFailedStr">松锁失败</sys:String>
+    <sys:String x:Key="UnlockSucceedStr">松锁成功</sys:String>
+    <sys:String x:Key="DockFailedStr">停靠失败</sys:String>
+    <sys:String x:Key="DockSucceedStr">停靠成功</sys:String>
+    <sys:String x:Key="UndockFailedStr">脱离失败</sys:String>
+    <sys:String x:Key="UndockSucceedStr">脱离成功</sys:String>
+    <sys:String x:Key="OpenFailedStr">打开失败</sys:String>
+    <sys:String x:Key="OpenSucceedStr">打开成功</sys:String>
+    <sys:String x:Key="CloseFailedStr">关闭失败</sys:String>
+    <sys:String x:Key="CloseSucceedStr">关闭成功</sys:String>
+    <sys:String x:Key="LoadFailedStr">上料失败</sys:String>
+    <sys:String x:Key="LoadSucceedStr">上料成功</sys:String>
+    <sys:String x:Key="UnloadFailedStr">下料失败</sys:String>
+    <sys:String x:Key="UnloadSucceedStr">下料成功</sys:String>
+    <sys:String x:Key="InitFailedStr">初始化失败</sys:String>
+    <sys:String x:Key="InitSucceedStr">初始化成功</sys:String>
     <!--                                              日志模块部分                                                 -->
 
     <!--                                              报警模块部分                                                 -->

@@ -15,7 +15,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 
-namespace JZNB.AOI.Manual.ViesModels
+namespace JZNB.AOI.Manual.ViewModels
 {
     public partial class StationDebugViewModel : INotifyPropertyChanged
     {

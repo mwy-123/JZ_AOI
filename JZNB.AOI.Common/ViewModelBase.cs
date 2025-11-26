@@ -31,13 +31,6 @@ namespace JZNB.AOI.Common
         /// 用于子类更新命令状态的接口
         /// </summary>
         protected virtual void NotifyCanExecute() { }
-
-        public bool CanExecute()
-        {
-            return !Commons.IsBusy && !Commons.EAPConnected;
-        }
-
-
   
 
         public ViewModelBase()

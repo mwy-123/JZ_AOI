@@ -94,7 +94,7 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="loadPort">上料器</param>
         /// <returns>true:成功，false:失败</returns>
-        bool UnLock(eLoadPort loadPort);
+        bool Unlock(eLoadPort loadPort);
 
         /// <summary>
         /// 停靠上料器
@@ -108,7 +108,7 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="loadPort"></param>
         /// <returns></returns>
-        bool UnDock(eLoadPort loadPort);
+        bool Undock(eLoadPort loadPort);
 
         /// <summary>
         /// 开门
@@ -174,5 +174,11 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <returns></returns>
         bool HomeAll();
+
+        bool Align();
+
+        bool SetAlignAngle(double angle);
+
+        bool ClearError();
     }
 }

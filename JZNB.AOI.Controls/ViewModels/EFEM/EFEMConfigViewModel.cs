@@ -13,6 +13,6 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
     public partial class EFEMConfigViewModel:ViewModelBase
     {
         [ObservableProperty]
-        private EFEMConfig _EFEM = GlobalData.EFEM!;
+        private EFEMConfigInfo _EFEM = GlobalData.EFEM!;
     }
 }

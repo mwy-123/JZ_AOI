@@ -30,7 +30,7 @@
 
             <DataGridTextColumn Header="{DynamicResource LoadPortStr}" Binding="{Binding LoadPort}"  MinWidth="60" 
                                 ElementStyle="{StaticResource TextBlockBaseStyle}"/>
-            <DataGridTextColumn Header="{DynamicResource SlotsStr}" Binding="{Binding Slots}"  MinWidth="100" 
+            <DataGridTextColumn Header="{DynamicResource SlotStr}" Binding="{Binding Slots}"  MinWidth="100" 
                                 ElementStyle="{StaticResource TextBlockBaseStyle}"/>
             <DataGridTextColumn Header="{DynamicResource ProcessJobStateStr}" Binding="{Binding ProcessJobState}" MinWidth="100" 
                                 ElementStyle="{StaticResource TextBlockBaseStyle}"/>

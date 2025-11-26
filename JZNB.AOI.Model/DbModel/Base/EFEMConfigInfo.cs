@@ -11,7 +11,7 @@ namespace JZNB.AOI.Model.DbModel.Base
     /// <summary>
     /// EFEM Config信息
     /// </summary>
-    public class EFEMConfig : ObservableObject
+    public class EFEMConfigInfo : ObservableObject
     {
         /// <summary>
         /// 主键

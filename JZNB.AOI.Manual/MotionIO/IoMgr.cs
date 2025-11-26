@@ -96,35 +96,35 @@ namespace JZNB.AOI.Manual.MotionIO
         /// <param name="doc"></param>
         public void ReadCfgFromXml()
         {
-            string baseDirectory = AppDomain.CurrentDomain.BaseDirectory; // 程序运行目录
-            string relativePath = @"config/AxisConfig.xml";
-            string configFullPath = Path.GetFullPath(Path.Combine(baseDirectory, relativePath));
-            XmlDocument doc = new XmlDocument();
-            doc.Load(configFullPath);
-            m_listCard.Clear();
-            XmlNodeList xnl = doc.SelectNodes("/Motion/" + "IoCard");
-            if (xnl.Count > 0)
-            {
-                xnl = xnl.Item(0).ChildNodes;
-                if (xnl.Count > 0)
-                {
-                    foreach (XmlNode xn in xnl)
-                    {
-                        if (xn.NodeType == XmlNodeType.Element)
-                        {
-                            XmlElement xe = (XmlElement)xn;
+            //string baseDirectory = AppDomain.CurrentDomain.BaseDirectory; // 程序运行目录
+            //string relativePath = @"Config/AxisConfig.xml";
+            //string configFullPath = Path.GetFullPath(Path.Combine(baseDirectory, relativePath));
+            //XmlDocument doc = new XmlDocument();
+            //doc.Load(configFullPath);
+            //m_listCard.Clear();
+            //XmlNodeList xnl = doc.SelectNodes("/Motion/" + "IoCard");
+            //if (xnl.Count > 0)
+            //{
+            //    xnl = xnl.Item(0).ChildNodes;
+            //    if (xnl.Count > 0)
+            //    {
+            //        foreach (XmlNode xn in xnl)
+            //        {
+            //            if (xn.NodeType == XmlNodeType.Element)
+            //            {
+            //                XmlElement xe = (XmlElement)xn;
 
-                            string strIndex = xe.GetAttribute(m_strIoCard[0]).Trim();
-                            string strNo = xe.GetAttribute(m_strIoCard[1]).Trim();
-                            string strName = xe.GetAttribute(m_strIoCard[2]).Trim();
+            //                string strIndex = xe.GetAttribute(m_strIoCard[0]).Trim();
+            //                string strNo = xe.GetAttribute(m_strIoCard[1]).Trim();
+            //                string strName = xe.GetAttribute(m_strIoCard[2]).Trim();
 
-                            AddCard(strName, Convert.ToInt32(strIndex), Convert.ToInt32(strNo));
-                        }
-                    }
-                }
-            }
-            ReadIoCfgFromXml(doc, true);
-            ReadIoCfgFromXml(doc, false);
+            //                AddCard(strName, Convert.ToInt32(strIndex), Convert.ToInt32(strNo));
+            //            }
+            //        }
+            //    }
+            //}
+            //ReadIoCfgFromXml(doc, true);
+            //ReadIoCfgFromXml(doc, false);
             
         }
         /// <summary>

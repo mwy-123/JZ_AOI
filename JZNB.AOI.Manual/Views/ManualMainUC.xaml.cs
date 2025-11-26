@@ -1,4 +1,4 @@
-using JZNB.AOI.Manual.ViesModels;
+using JZNB.AOI.Manual.ViewModels;
 using JZNB.AOI.NavContainer;
 using Microsoft.Extensions.DependencyInjection;
 using System.Text;
