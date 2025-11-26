@@ -223,14 +223,14 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                     LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
                     return;
                 }
-                if (!efem.UnDock(LoadPort))
+                if (!efem.Undock(LoadPort))
                 {
                     var str1 = Utils.TryFindResource("UndockStr", "Dock");
                     var str2 = Utils.TryFindResource("FailedStr", "Failed");
                     LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
                     return;
                 }
-                if (!efem.UnLock(LoadPort))
+                if (!efem.Unlock(LoadPort))
                 {
                     var str1 = Utils.TryFindResource("UnlockStr", "Unlock");
                     var str2 = Utils.TryFindResource("FailedStr", "Failed");

@@ -270,7 +270,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             {
                 Commons.IsBusy = true;
                 var lp = (eLoadPort)Enum.Parse(typeof(eLoadPort), SelectedLoadPort!);
-                if (!efem!.UnLock(lp))
+                if (!efem!.Unlock(lp))
                 {
                     var str = Utils.TryFindResource("UnlockFailedStr", "Unlock Failed");
                     LogService.Error(str, ModuleName);
@@ -322,7 +322,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             {
                 Commons.IsBusy = true;
                 var lp = (eLoadPort)Enum.Parse(typeof(eLoadPort), SelectedLoadPort!);
-                if (!efem!.UnDock(lp))
+                if (!efem!.Undock(lp))
                 {
                     var str = Utils.TryFindResource("UndockFailedStr", "Undock Failed");
                     LogService.Error(str, ModuleName);
@@ -401,7 +401,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 Commons.IsBusy = true;
                 var str = "";
                 var lp = (eLoadPort)Enum.Parse(typeof(eLoadPort), SelectedLoadPort!);
-                if (!efem!.UnLock(lp))
+                if (!efem!.Unlock(lp))
                 {
                     str = Utils.TryFindResource("UnlockFailedStr", "Unlock Failed");
                     LogService.Error(str, ModuleName);
@@ -444,13 +444,13 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                     LogService.Error(str, ModuleName);
                     return;
                 }
-                if (!efem!.UnDock(lp))
+                if (!efem!.Undock(lp))
                 {
                     str = Utils.TryFindResource("UndockFailedStr", "Undock Failed");
                     LogService.Error(str, ModuleName);
                     return;
                 }
-                if (!efem!.UnLock(lp))
+                if (!efem!.Unlock(lp))
                 {
                     str = Utils.TryFindResource("UnlockFailedStr", "Unlock Failed");
                     LogService.Error(str, ModuleName);
