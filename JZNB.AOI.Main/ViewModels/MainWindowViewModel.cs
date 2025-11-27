@@ -5,7 +5,9 @@ using JZNB.AOI.Common;
 using JZNB.AOI.EAP;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
+using JZNB.AOI.Model.DbModel.Job.EAP;
 using JZNB.AOI.Service.Dialog;
+using PHAI.SEMI.AOI.DAL;
 using PHAI.SEMI.AOI.DAL.Batch;
 using Secs4Net;
 using System;
@@ -28,10 +30,10 @@ namespace JZNB.AOI.Main.ViewModels
     public partial class MainWindowViewModel : ViewModelBase
     {
         /// <summary>
-        /// EAP状态
+        /// ControlState状态
         /// </summary>
         [ObservableProperty]
-        private eEAPState _EAPState = eEAPState.OFFLINE;
+        private eControlState _ControlState = eControlState.OFFLINE;
 
         /// <summary>
         /// 当前的时间
@@ -110,21 +112,11 @@ namespace JZNB.AOI.Main.ViewModels
 
             WeakReferenceMessenger.Default.Register<object, string>(this, Commons.TOKEN_UPDATE_HOST, (sender, data) =>
             {
-                var state = (ConnectionState)data;
-                switch (state)
-                {
-                    case ConnectionState.Selected:
-                        EAPState = eEAPState.REMOTE;
-                        Commons.EAPConnected = true;
-                        break;
-                    default:
-                        EAPState = eEAPState.OFFLINE;
-                        Commons.EAPConnected = false;
-                        break;
-
-                }
+                ControlState = (eControlState)data;
+                LogService.Debug($"ControlState is {ControlState}");
             });
             EAPEntry.Instance.StartAsync();
+            GlobalData.EAPVariables = JobDBService<VariableInfo>.Instance!.AsQueryable().ToList();
         }
 
         /// <summary>

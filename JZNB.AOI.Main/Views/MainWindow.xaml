@@ -62,7 +62,7 @@
                                 <RowDefinition />
                             </Grid.RowDefinitions>
                             <TextBlock Text="EAP" Style="{StaticResource TextBlockTitle}" Margin="5,3"/>
-                            <TextBlock Grid.Row="1" Text="{Binding EAPState}" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="5"/>
+                            <TextBlock Grid.Row="1" Text="{Binding ControlState}" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="5"/>
                         </Grid>
 
                     </Border>

@@ -28,16 +28,16 @@ namespace JZNB.AOI.Common
 
 
         /// <summary>
-        /// EAP连接状态
+        /// EAP远程控制模式
         /// </summary>
-        private static bool _EAPConnected;
+        private static bool _EAPRemote;
 
-        public static bool EAPConnected
+        public static bool EAPRemote
         {
-            get { return _EAPConnected; }
+            get { return _EAPRemote; }
             set 
             {
-                _EAPConnected = value;
+                _EAPRemote = value;
                 //给所有的ViewModel发命令，触发命令状态改变
                 WeakReferenceMessenger.Default.Send<string, string>("", Commons.TOKEN_UPDATE_COMMAND);
             }

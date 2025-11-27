@@ -101,9 +101,9 @@ namespace JZNB.AOI.Config.ViewModels
         private void SaveConfig()
         {
             var efem = EFEMConfigVM.EFEM;
-            if (!BaseDBService<EFEMConfigInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(EFEMConfigInfo)))
+            if (!BaseDBService<EFEMConfigInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(EFEMConfigInfo)))
             {
-                var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
+                var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
                 LogService.Error($"{str}:EFEMConfigInfo", ModuleName);
                 return;
             }

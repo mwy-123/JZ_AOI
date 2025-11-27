@@ -18,6 +18,7 @@ using JZNB.AOI.Model;
 using JZNB.AOI.Model.DbModel;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.DbModel.Job;
+using JZNB.AOI.Model.DbModel.Job.EAP;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
 using JZNB.AOI.Service.DbService;
@@ -27,6 +28,7 @@ using JZNB.AOI.Service.Sequence;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Logging;
 using PHAI.SEMI.AOI.DAL;
+using Secs4Net;
 using System.Configuration;
 using System.Configuration.Internal;
 using System.Data;
@@ -144,24 +146,22 @@ namespace JZNB.AOI.Main
             //IsAnyTable: 判断数据库中是否存在某张表
             if (BaseDBService<RoleInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(RoleInfo), false))
             {
-                //TruncateTable: 清空表数据
-                //if (!BaseDBService<RoleInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(RoleInfo)))
-                //{
-                //    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
-                //    LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
-                //    return;
-                //}
+                if (!BaseDBService<RoleInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(RoleInfo)))
+                {
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
+                    return;
+                }
             }
             //IsAnyTable: 判断数据库中是否存在某张表
             if (BaseDBService<UserInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(UserInfo), false))
             {
-                ////TruncateTable: 清空表数据
-                //if (!BaseDBService<UserInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(UserInfo)))
-                //{
-                //    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
-                //    LogService.Instance.Error($"{str}:UserInfo", ModuleName);
-                //    return;
-                //}
+                if (!BaseDBService<UserInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(UserInfo)))
+                {
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    LogService.Instance.Error($"{str}:UserInfo", ModuleName);
+                    return;
+                }
             }
             //根据 RoleInfo 模型特性创建对应表结构 
             BaseDBService<RoleInfo>.Instance!.Context.CodeFirst.InitTables<RoleInfo>();
@@ -250,7 +250,7 @@ namespace JZNB.AOI.Main
             }
 
 
-             var isuseradmin = BaseDBService<UserInfo>.Instance.Context.Queryable<UserInfo>().Where(s => s.UserName == "admin").First();
+            var isuseradmin = BaseDBService<UserInfo>.Instance.Context.Queryable<UserInfo>().Where(s => s.UserName == "admin").First();
             if (isuseradmin == null)
             {
                 int num = BaseDBService<UserInfo>.Instance!.AsInsertable(new UserInfo()
@@ -308,10 +308,9 @@ namespace JZNB.AOI.Main
             //IsAnyTable: 判断数据库中是否存在某张表
             if (BaseDBService<EFEMConfigInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(EFEMConfigInfo), false))
             {
-                //TruncateTable: 清空表数据
-                if (!BaseDBService<EFEMConfigInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(EFEMConfigInfo)))
+                if (!BaseDBService<EFEMConfigInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(EFEMConfigInfo)))
                 {
-                    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
                     LogService.Instance.Error($"{str}:EFEMConfigInfo", ModuleName);
                     return;
                 }
@@ -324,7 +323,7 @@ namespace JZNB.AOI.Main
                 LogService.Instance.Error($"{str}:EFEMConfigInfo", ModuleName);
                 return;
             }
-            if(BaseDBService<EFEMConfigInfo>.Instance!.AsInsertable(new EFEMConfigInfo()).ExecuteCommand()==0)            
+            if (BaseDBService<EFEMConfigInfo>.Instance!.AsInsertable(new EFEMConfigInfo()).ExecuteCommand() == 0)
             {
                 var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                 LogService.Instance.Error($"{str}:UserInfo", ModuleName);
@@ -371,14 +370,13 @@ namespace JZNB.AOI.Main
                 LogService.Instance.Error($"{str}:ControlJob", ModuleName);
                 return;
             }
-           
+
             //IsAnyTable: 判断数据库中是否存在ControlJob表
             if (JobDBService<ControlJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ControlJob), false))
             {
-                //TruncateTable: 清空表数据
-                if (!JobDBService<ControlJob>.Instance!.Context.DbMaintenance.TruncateTable(nameof(ControlJob)))
+                if (!JobDBService<ControlJob>.Instance!.Context.DbMaintenance.DropTable(nameof(ControlJob)))
                 {
-                    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
                     LogService.Instance.Error($"{str}:ControlJob", ModuleName);
                     return;
                 }
@@ -399,10 +397,9 @@ namespace JZNB.AOI.Main
             //IsAnyTable: 判断数据库中是否存在ProcessJob表
             if (JobDBService<ProcessJob>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ProcessJob), false))
             {
-                //TruncateTable: 清空表数据
-                if (!JobDBService<ProcessJob>.Instance!.Context.DbMaintenance.TruncateTable(nameof(ProcessJob)))
+                if (!JobDBService<ProcessJob>.Instance!.Context.DbMaintenance.DropTable(nameof(ProcessJob)))
                 {
-                    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
                     LogService.Instance.Error($"{str}:ProcessJob", ModuleName);
                     return;
                 }
@@ -422,10 +419,9 @@ namespace JZNB.AOI.Main
             //IsAnyTable: 判断数据库中是否存在CycleInfo表
             if (JobDBService<LotInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(LotInfo), false))
             {
-                //TruncateTable: 清空表数据
-                if (!JobDBService<LotInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(LotInfo)))
+                if (!JobDBService<LotInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(LotInfo)))
                 {
-                    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
                     LogService.Instance.Error($"{str}:LotInfo", ModuleName);
                     return;
                 }
@@ -445,16 +441,15 @@ namespace JZNB.AOI.Main
             //IsAnyTable: 判断数据库中是否存在CycleInfo表
             if (JobDBService<CycleInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CycleInfo), false))
             {
-                //TruncateTable: 清空表数据
-                if (!JobDBService<CycleInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(CycleInfo)))
+                if (!JobDBService<CycleInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(CycleInfo)))
                 {
-                    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
                     LogService.Instance.Error($"{str}:CycleInfo", ModuleName);
                     return;
                 }
             }
 
-            //根据 LotInfo 模型特性创建对应表结构 
+            //根据 CycleInfo 模型特性创建对应表结构 
             JobDBService<CycleInfo>.Instance!.Context.CodeFirst.InitTables<CycleInfo>();
             if (!JobDBService<CycleInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CycleInfo), false))
             {
@@ -464,7 +459,86 @@ namespace JZNB.AOI.Main
             }
             #endregion
 
+            #region VariableInfo
+            InitVariables();
+            //IsAnyTable: 判断数据库中是否存在VariableInfo表
+            if (JobDBService<VariableInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(VariableInfo), false))
+            {
+                if (!JobDBService<VariableInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(VariableInfo)))
+                {
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    LogService.Instance.Error($"{str}:VariableInfo", ModuleName);
+                    return;
+                }
+            }
 
+            //根据 VariableInfo 模型特性创建对应表结构 
+            JobDBService<VariableInfo>.Instance!.Context.CodeFirst.InitTables<VariableInfo>();
+            if (!JobDBService<VariableInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(VariableInfo), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                LogService.Instance.Error($"{str}:VariableInfo", ModuleName);
+                return;
+            }
+            if (JobDBService<VariableInfo>.Instance.AsInsertable(GlobalData.EAPVariables).ExecuteCommand() == 0)
+            {
+                var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                LogService.Instance.Error($"{str}:VariableInfo", ModuleName);
+                return;
+            }
+            #endregion
+
+            #region ReportInfo          
+            //IsAnyTable: 判断数据库中是否存在ReportInfo表
+            if (JobDBService<ReportInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ReportInfo), false))
+            {
+                if (!JobDBService<ReportInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(ReportInfo)))
+                {
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    LogService.Instance.Error($"{str}:ReportInfo", ModuleName);
+                    return;
+                }
+            }
+
+            //根据 VariableInfo 模型特性创建对应表结构 
+            JobDBService<ReportInfo>.Instance!.Context.CodeFirst.InitTables<ReportInfo>();
+            if (!JobDBService<ReportInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(ReportInfo), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                LogService.Instance.Error($"{str}:ReportInfo", ModuleName);
+                return;
+            }
+           
+            #endregion
+
+            #region EventInfo
+            InitEvents();
+            //IsAnyTable: 判断数据库中是否存在VariableInfo表
+            if (JobDBService<EventInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(EventInfo), false))
+            {
+                if (!JobDBService<EventInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(EventInfo)))
+                {
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    LogService.Instance.Error($"{str}:EventInfo", ModuleName);
+                    return;
+                }
+            }
+
+            //根据 VariableInfo 模型特性创建对应表结构 
+            JobDBService<EventInfo>.Instance!.Context.CodeFirst.InitTables<EventInfo>();
+            if (!JobDBService<EventInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(EventInfo), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                LogService.Instance.Error($"{str}:EventInfo", ModuleName);
+                return;
+            }
+            if (JobDBService<EventInfo>.Instance.AsInsertable(GlobalData.EAPEvents).ExecuteCommand() == 0)
+            {
+                var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                LogService.Instance.Error($"{str}:EventInfo", ModuleName);
+                return;
+            }
+            #endregion
 
             // 获取数据库操作的上下文对象
             var ctxAlarm = BaseDBService<AlarmMode>.Instance!.Context;
@@ -487,6 +561,284 @@ namespace JZNB.AOI.Main
             }
 
 
+        }
+
+      
+        private void InitVariables()
+        {
+            GlobalData.EAPVariables.Clear();
+            var names = Enum.GetNames(typeof(eVariableName));
+
+            GlobalData.EAPVariables.Add(new VariableInfo()
+            {
+                VarID = (int)eVariableName.MachineState,
+                Name = eVariableName.MachineState.ToString(),
+                Type = "SV",
+                ValueFormat = SecsFormat.I1.ToString()
+            });
+            GlobalData.EAPVariables.Add(new VariableInfo()
+            {
+                VarID = (int)eVariableName.EquipmentModel,
+                Name = eVariableName.EquipmentModel.ToString(),
+                Type = "EC",
+                ValueFormat = SecsFormat.ASCII.ToString()
+            });
+            GlobalData.EAPVariables.Add(new VariableInfo()
+            {
+                VarID = (int)eVariableName.ControlState,
+                Name = eVariableName.ControlState.ToString(),
+                Type = "SV",
+                ValueFormat = SecsFormat.I1.ToString()
+            });
+            GlobalData.EAPVariables.Add(new VariableInfo()
+            {
+                VarID = (int)eVariableName.CurrentControlJob,
+                Name = eVariableName.CurrentControlJob.ToString(),
+                Type = "DV",
+                ValueFormat = SecsFormat.ASCII.ToString()
+            });
+            GlobalData.EAPVariables.Add(new VariableInfo()
+            {
+                VarID = (int)eVariableName.CurrentProcessJob,
+                Name = eVariableName.CurrentProcessJob.ToString(),
+                Type = "DV",
+                ValueFormat = SecsFormat.ASCII.ToString()
+            });
+            GlobalData.EAPVariables.Add(new VariableInfo()
+            {
+                VarID = (int)eVariableName.CurrentControlJobState,
+                Name = eVariableName.CurrentControlJobState.ToString(),
+                Type = "DV",
+                ValueFormat = SecsFormat.I1.ToString()
+            });
+            GlobalData.EAPVariables.Add(new VariableInfo()
+            {
+                VarID = (int)eVariableName.CurrentProcessJobState,
+                Name = eVariableName.CurrentProcessJobState.ToString(),
+                Type = "DV",
+                ValueFormat = SecsFormat.I1.ToString()
+            });
+            GlobalData.EAPVariables.Add(new VariableInfo()
+            {
+                VarID = (int)eVariableName.CurrentRecipe,
+                Name = eVariableName.CurrentRecipe.ToString(),
+                Type = "SV",
+                ValueFormat = SecsFormat.ASCII.ToString()
+            });
+            GlobalData.EAPVariables.Add(new VariableInfo()
+            {
+                VarID = (int)eVariableName.CurrentLot,
+                Name = eVariableName.CurrentLot.ToString(),
+                Type = "DV",
+                ValueFormat = SecsFormat.ASCII.ToString()
+            });
+            GlobalData.EAPVariables.Add(new VariableInfo()
+            {
+                VarID = (int)eVariableName.CurrentCarrierID,
+                Name = eVariableName.CurrentCarrierID.ToString(),
+                Type = "DV",
+                ValueFormat = SecsFormat.ASCII.ToString()
+            });
+            GlobalData.EAPVariables.Add(new VariableInfo()
+            {
+                VarID = (int)eVariableName.CurrentWaferID,
+                Name = eVariableName.CurrentWaferID.ToString(),
+                Type = "DV",
+                ValueFormat = SecsFormat.ASCII.ToString()
+            });
+            GlobalData.EAPVariables.Add(new VariableInfo()
+            {
+                VarID = (int)eVariableName.Rows,
+                Name = eVariableName.Rows.ToString(),
+                Type = "DV",
+                ValueFormat = SecsFormat.U4.ToString()
+            });
+            GlobalData.EAPVariables.Add(new VariableInfo()
+            {
+                VarID = (int)eVariableName.Columns,
+                Name = eVariableName.Columns.ToString(),
+                Type = "DV",
+                ValueFormat = SecsFormat.U4.ToString()
+            });
+            GlobalData.EAPVariables.Add(new VariableInfo()
+            {
+                VarID = (int)eVariableName.CurrentRow,
+                Name = eVariableName.CurrentRow.ToString(),
+                Type = "DV",
+                ValueFormat = SecsFormat.U4.ToString()
+            });
+            GlobalData.EAPVariables.Add(new VariableInfo()
+            {
+                VarID = (int)eVariableName.CurrentColumn,
+                Name = eVariableName.CurrentColumn.ToString(),
+                Type = "DV",
+                ValueFormat = SecsFormat.U4.ToString()
+            });
+            GlobalData.EAPVariables.Add(new VariableInfo()
+            {
+                VarID = (int)eVariableName.DieShift,
+                Name = eVariableName.DieShift.ToString(),
+                Type = "DV",
+                ValueFormat = SecsFormat.F8.ToString()
+            });
+            GlobalData.EAPVariables.Add(new VariableInfo()
+            {
+                VarID = (int)eVariableName.SOH,
+                Name = eVariableName.SOH.ToString(),
+                Type = "DV",
+                ValueFormat = SecsFormat.F8.ToString()
+            });
+            GlobalData.EAPVariables.Add(new VariableInfo()
+            {
+                VarID = (int)eVariableName.TTV,
+                Name = eVariableName.TTV.ToString(),
+                Type = "DV",
+                ValueFormat = SecsFormat.F8.ToString()
+            });
+            GlobalData.EAPVariables.Add(new VariableInfo()
+            {
+                VarID = (int)eVariableName.Warp,
+                Name = eVariableName.Warp.ToString(),
+                Type = "DV",
+                ValueFormat = SecsFormat.F8.ToString()
+            });
+        }
+
+        private void InitEvents()
+        {
+            GlobalData.EAPEvents.Clear();
+            var names = Enum.GetNames(typeof(eEventName));
+
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.MachineStateChanged,
+                Name = eEventName.MachineStateChanged.ToString()                 
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.ControlStateChenged,
+                Name = eEventName.ControlStateChenged.ToString()
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.ControlJobStateChanged,
+                Name = eEventName.ControlJobStateChanged.ToString()
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.ProcessJobStateChanged,
+                Name = eEventName.ProcessJobStateChanged.ToString()
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.MaterialArrived,
+                Name = eEventName.MaterialArrived.ToString()
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.MaterialRemoved,
+                Name = eEventName.MaterialRemoved.ToString()
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.ReadyToLoad,
+                Name = eEventName.ReadyToLoad.ToString()
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.ReadyToUnload,
+                Name = eEventName.ReadyToUnload.ToString()
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.CarrierIDAvailable,
+                Name = eEventName.CarrierIDAvailable.ToString()
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.CarrierIDReadFailed,
+                Name = eEventName.CarrierIDReadFailed.ToString()
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.CarrierClamped,
+                Name = eEventName.CarrierClamped.ToString()
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.CarrierUnclamped,
+                Name = eEventName.CarrierUnclamped.ToString()
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.CarrierDocked,
+                Name = eEventName.CarrierDocked.ToString()
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.CarrierUndocked,
+                Name = eEventName.CarrierUndocked.ToString()
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.CarrierDoorOpened,
+                Name = eEventName.CarrierDoorOpened.ToString()
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.CarrierDoorClosed,
+                Name = eEventName.CarrierDoorClosed.ToString()
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.CarrierMapAvailable,
+                Name = eEventName.CarrierMapAvailable.ToString()
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.CarrierMapFailed,
+                Name = eEventName.CarrierMapFailed.ToString()
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.AccessModeChanged,
+                Name = eEventName.AccessModeChanged.ToString()
+            });       
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.ResultSend,
+                Name = eEventName.ResultSend.ToString()
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.Occupied,
+                Name = eEventName.Occupied.ToString()
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.Unoccupied,
+                Name = eEventName.Unoccupied.ToString()
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.WaferProcessStart,
+                Name = eEventName.WaferProcessStart.ToString()
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.WaferProcessEnd,
+                Name = eEventName.WaferProcessEnd.ToString()
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.SlotmapVerifySuccess,
+                Name = eEventName.SlotmapVerifySuccess.ToString()
+            });
+            GlobalData.EAPEvents.Add(new EventInfo()
+            {
+                CEID = (int)eEventName.SlotmapVerifyFailed,
+                Name = eEventName.SlotmapVerifyFailed.ToString()
+            });
         }
 
         private void App_Exit(object sender, ExitEventArgs e)

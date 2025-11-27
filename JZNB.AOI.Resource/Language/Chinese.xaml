@@ -22,7 +22,7 @@
     <sys:String x:Key="CloseStr">关闭</sys:String>
     <sys:String x:Key="LoginStr">登录</sys:String>
     <sys:String x:Key="CreateDBFailedStr">创建数据库失败</sys:String>
-    <sys:String x:Key="TruncateTableFailedStr">删除表失败</sys:String>
+    <sys:String x:Key="DropTableFailedStr">删除表失败</sys:String>
     <sys:String x:Key="InsertDataFailedStr">插入数据失败</sys:String>
     <sys:String x:Key="CreateTableFailedStr">创建表失败</sys:String>
     <sys:String x:Key="CannotFindUserStr">找不到用户</sys:String>

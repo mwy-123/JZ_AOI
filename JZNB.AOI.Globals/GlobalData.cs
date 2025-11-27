@@ -1,5 +1,6 @@
 ﻿using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.DbModel.Job;
+using JZNB.AOI.Model.DbModel.Job.EAP;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -62,5 +63,10 @@ namespace JZNB.AOI.Globals
         /// EFEM配置信息
         /// </summary>
         public static EFEMConfigInfo EFEM { get; set; } = new EFEMConfigInfo();
+
+
+        public static List<VariableInfo> EAPVariables { get; set; } = new List<VariableInfo>();
+        public static List<EventInfo> EAPEvents { get; set; } = new List<EventInfo>();
+       
     }
 }

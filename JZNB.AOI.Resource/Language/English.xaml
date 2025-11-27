@@ -22,7 +22,7 @@
     <sys:String x:Key="CloseStr">Close</sys:String>
     <sys:String x:Key="LoginStr">Login</sys:String>
     <sys:String x:Key="CreateDBFailedStr">Create Database Failed</sys:String>
-    <sys:String x:Key="TruncateTableFailedStr">Truncate Table Failed</sys:String>
+    <sys:String x:Key="DropTableFailedStr"> Drop Table Failed</sys:String>
     <sys:String x:Key="InsertDataFailedStr">Insert Data Failed</sys:String>
     <sys:String x:Key="CreateTableFailedStr">Create Table Failed</sys:String>
     <sys:String x:Key="CannotFindUserStr">Can not find User</sys:String>

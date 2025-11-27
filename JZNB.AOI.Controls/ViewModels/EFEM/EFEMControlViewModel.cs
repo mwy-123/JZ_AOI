@@ -33,7 +33,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         }
         private bool CanExecute()
         {
-            return !Commons.IsBusy && !Commons.EAPConnected && efem.IsConnected;
+            return !Commons.IsBusy && !Commons.EAPRemote && efem.IsConnected;
         }
 
         private bool CanConnectExecute()

@@ -90,7 +90,7 @@ namespace JZNB.AOI.Auto.ViewModel
         /// <returns></returns>
         private bool CanExecute()
         {
-            return !Commons.IsBusy && !Commons.EAPConnected;
+            return !Commons.IsBusy && !Commons.EAPRemote;
         }
 
         /// <summary>
@@ -99,7 +99,7 @@ namespace JZNB.AOI.Auto.ViewModel
         /// <returns></returns>
         private bool PauseCanExecute()
         {
-            return Commons.IsBusy && !Commons.EAPConnected;
+            return Commons.IsBusy && !Commons.EAPRemote;
         }
 
 

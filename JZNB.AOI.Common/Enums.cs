@@ -5,12 +5,13 @@ using System.ComponentModel.DataAnnotations;
 namespace JZNB.AOI.Common
 {
     /// <summary>
-    /// EAP状态枚举
+    /// ControlState状态枚举
     /// </summary>
-    public enum eEAPState
+    public enum eControlState
     {
         OFFLINE,
-        REMOTE
+        ONLINELOCAL,
+        ONLINEREMOTE
     }
 
     /// <summary>
@@ -30,7 +31,7 @@ namespace JZNB.AOI.Common
     /// </summary>
     public enum eLoadPort
     {
-        LP1,
+        LP1=1,
         LP2
     }
 
@@ -65,7 +66,7 @@ namespace JZNB.AOI.Common
     /// </summary>
     public enum eControlJobState
     {
-        QUEUED,
+        QUEUED=1,
         SELECTED,
         EXECUTING,
         WAITINGFORSTART,
@@ -102,7 +103,7 @@ namespace JZNB.AOI.Common
     /// </summary>
     public enum eProcessJobState
     {
-        QUEUED,
+        QUEUED=1,
         SETTINGUP,
         PROCESSING,
         PROCESSCOMPLETE,
@@ -676,5 +677,92 @@ namespace JZNB.AOI.Common
         History,
         Manual,
         Config
+    }
+
+    public enum eVariableType
+    {
+        SV,
+        DV,
+        EC
+    }
+
+    public enum eMachineState
+    {
+        IDLE=1,
+        RUN,
+        ALARM
+    }
+
+    //public enum SecsFormat
+    //{
+    //    List = 0b_0000_00,
+    //    Binary = 0b_0010_00,
+    //    Boolean = 0b_0010_01,
+    //    ASCII = 0b_0100_00,
+    //    JIS8 = 0b_0100_01,
+    //    I8 = 0b_0110_00,
+    //    I1 = 0b_0110_01,
+    //    I2 = 0b_0110_10,
+    //    I4 = 0b_0111_00,
+    //    F8 = 0b_1000_00,
+    //    F4 = 0b_1001_00,
+    //    U8 = 0b_1010_00,
+    //    U1 = 0b_1010_01,
+    //    U2 = 0b_1010_10,
+    //    U4 = 0b_1011_00,
+    //}
+    public enum eVariableName
+    {
+        MachineState = 1001,       //SV I1 1:IDLE 2:RUN 3:ALARM 
+        EquipmentModel,         //EC ASCII
+        ControlState,           //SV I1 1:OFFLINE 2:ONLINELOCAL 3:ONLINEREMOTE
+        CurrentControlJob,      //DV ASCII
+        CurrentProcessJob,      //DV ASCII
+        CurrentControlJobState, //DV I1
+        CurrentProcessJobState, //DV I1
+        CurrentRecipe,          //SV ASCII
+        CurrentLot,          //DV ASCII
+        CurrentLoadPort,     //DV I1 1:LP1 2:ONLINELOCAL 3:ONLINEREMOTE
+        CurrentCarrierID,     //DV ASCII
+        CurrentWaferID,     //DV ASCII
+        Rows,                //DV U4
+        Columns,             //DV U4
+        CurrentRow,          //DV U4
+        CurrentColumn,       //DV U4
+        DieShift,            //DV F8
+        SOH,                 //DVF8
+        TTV,                 //DV F8
+        Warp,                //DV F8
+    }
+
+    public enum eEventName
+    {
+        MachineStateChanged = 2001,
+        ControlStateChenged,
+        ControlJobStateChanged,
+        ProcessJobStateChanged,
+        MaterialArrived,
+        MaterialRemoved,
+        ReadyToLoad,
+        ReadyToUnload,
+        CarrierIDAvailable,
+        CarrierIDReadFailed,
+        CarrierClamped,
+        CarrierUnclamped,
+        CarrierDocked,
+        CarrierUndocked,
+        CarrierDoorOpened,
+        CarrierDoorClosed,
+        CarrierMapAvailable,
+        CarrierMapFailed,
+        AccessModeChanged,
+        ResultSend,
+        Occupied,
+        Unoccupied,
+        WaferProcessStart,
+        WaferProcessEnd,
+        SlotmapVerifySuccess,
+        SlotmapVerifyFailed,
+
     }
 }
