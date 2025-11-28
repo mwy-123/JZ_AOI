@@ -765,4 +765,18 @@ namespace JZNB.AOI.Common
         SlotmapVerifyFailed,
 
     }
+
+    public enum eCarrierAction
+    { 
+        ProceedWithCarrier,
+        ProceedWithSlotMap,
+        CarrierRelease
+    }
+
+    public enum  eHostCommand
+    {
+        PP_SELECT,
+        START
+    }
+
 }

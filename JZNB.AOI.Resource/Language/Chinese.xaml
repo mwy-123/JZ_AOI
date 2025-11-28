@@ -133,6 +133,8 @@
     <sys:String x:Key="PickStr">取料</sys:String>
     <sys:String x:Key="PlaceStr">放料</sys:String>
     <sys:String x:Key="RobotStr">机器人</sys:String>
+    <sys:String x:Key="CarrierIDFromEAPErrorStr">从EAP获得的料盒号错误</sys:String>
+    <sys:String x:Key="CommandFromEAPErrorStr">从EAP获得的命令错误</sys:String>
     <!--                                              日志模块部分                                                 -->
     <sys:String x:Key="ALLLog">全部日志</sys:String>
     <sys:String x:Key="InfoLog">运行日志</sys:String>

@@ -90,8 +90,29 @@ namespace JZNB.AOI.Common
         /// </summary>
         public static string TOKEN_UPDATE_HOST = "UPDATE_HOST";
 
+        /// <summary>
+        /// 开盒
+        /// </summary>
+        public static string TOKEN_OPEN_CARRIER = "OPEN_CARRIER";
+
+        /// <summary>
+        /// 更新料盒号
+        /// </summary>
+        public static string TOKEN_UPDATE_CARRIER_ID = "UPDATE_CARRIER_ID";
+
+        /// <summary>
+        /// 更新待运行配方
+        /// </summary>
+        public static string TOKEN_UPDATE_PP_SELECT = "UPDATE_PP_SELECT";
 
 
+        /// <summary>
+        /// 运行JOB
+        /// </summary>
+        public static string TOKEN_RUN_JOB_S2F41 = "RUN_JOB_S2F41";
+
+    
+       
         //结果文件目录
         public static string ResultPath = Directory.GetCurrentDirectory() + @"\Result";
 

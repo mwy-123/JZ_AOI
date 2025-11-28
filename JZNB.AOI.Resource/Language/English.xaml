@@ -137,6 +137,8 @@
     <sys:String x:Key="ConnectSucceedStr">Connect Succeed</sys:String>
     <sys:String x:Key="CannotFindFoupOnLP1Str">Can not Find Foup on LP1</sys:String>
     <sys:String x:Key="CannotFindFoupOnLP2Str">Can not Find Foup on LP2</sys:String>
+    <sys:String x:Key="CarrierIDFromEAPErrorStr">CarrierID From EAP Error</sys:String>
+    <sys:String x:Key="CommandFromEAPErrorStr">Command From EAP Error</sys:String>
 
 
     <sys:String x:Key="UserManager">UserManager</sys:String>

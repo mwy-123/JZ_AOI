@@ -98,15 +98,57 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
 
             });
 
+
+            WeakReferenceMessenger.Default.Register<Tuple<string, string, byte>, string>(this, Commons.TOKEN_OPEN_CARRIER, (sender, data) =>
+            {
+                var cmd = data.Item1;
+                var eapCarrierID = data.Item2;
+                var loadPortNum = data.Item3;
+                var lp = loadPortNum == 1 ? eLoadPort.LP1 : eLoadPort.LP2;
+                LoadPort = lp;
+                GlobalData.EAPLoadPortNum = loadPortNum;
+                if (!efem.GetCarrierID(LoadPort, out string carrierID))
+                {
+                    var str1 = Utils.TryFindResource("GetCarrierIDStr", "Get carrierID");
+                    var str2 = Utils.TryFindResource("FailedStr", "Failed");
+                    LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
+                    return;
+                }
+                if (eapCarrierID != carrierID)
+                {
+
+                    var str = Utils.TryFindResource("CarrierIDFromEAPErrorStr", "CarrierID From EAP Error");
+                    LogService.Instance.Error($"{str}", ModuleName);
+                    return;
+                }
+                if (!Enum.TryParse<eCarrierAction>(cmd, out eCarrierAction action))
+                {
+                    var str = Utils.TryFindResource("CommandFromEAPErrorStr", "Command From EAP Error");
+                    LogService.Instance.Error($"{str}", ModuleName);
+                    return;
+                }
+                Load();
+
+            });
+
+            WeakReferenceMessenger.Default.Register<Tuple<eLoadPort, string>, string>(this, Commons.TOKEN_UPDATE_CARRIER_ID, (sender, data) =>
+            {
+                var lp = data.Item1;
+                if (lp == LoadPort)
+                {
+                    CarrierID = data.Item2;
+                }
+            });
         }
 
+       
 
         /// <summary>
         /// 选择的槽位号
         /// </summary>
         [ObservableProperty]
         private List<SlotInfo> _SelectedSlots = new List<SlotInfo>();
-   
+
 
 
         /// <summary>
@@ -129,7 +171,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 {
                     SelectedSlots.Add(slot);
                 }
-               
+
             }
             str = Utils.TryFindResource("EndStr", "End");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
@@ -154,7 +196,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             UnloadCommand.NotifyCanExecuteChanged();
         }
 
-      
+
         /// <summary>
         /// 上料命令的逻辑
         /// </summary>
@@ -165,7 +207,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             Task.Run(() =>
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);               
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 if (LoadPort == eLoadPort.LP1 && !EFEMDevice.EFEMIOState.LP1FoupOn)
                 {
                     str = Utils.TryFindResource("CannotFindFoupOnLP1Str", "Can not Find Foup on LP1");
@@ -210,16 +252,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 Mapping = mapping;
                 UpdateLoadPortDeviceByMapping();
                 UpdateSlotInfoByMapping();
-                if (!efem.GetCarrierID(LoadPort, out string carrierID))
-                {
-                    var str1 = Utils.TryFindResource("GetCarrierIDStr", "Get carrierID");
-                    var str2 = Utils.TryFindResource("FailedStr", "Failed");
-                    LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
-                    return;
-                }
-                CarrierID = carrierID;
-                var loadPortDevice = LoadPort == eLoadPort.LP1 ? EFEMDevice.LP1 : EFEMDevice.LP2;
-                loadPortDevice.CarrierID = CarrierID;
+
                 str = Utils.TryFindResource("EndStr", "End");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
@@ -239,11 +272,11 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         {
             Task.Run(() =>
             {
-               
+
                 Commons.IsBusy = true;
                 var str = Utils.TryFindResource("StartStr", "Start");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);                
-                if (LoadPort== eLoadPort.LP1 && !EFEMDevice.EFEMIOState.LP1FoupOn)
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                if (LoadPort == eLoadPort.LP1 && !EFEMDevice.EFEMIOState.LP1FoupOn)
                 {
                     str = Utils.TryFindResource("CannotFindFoupOnLP1Str", "Can not Find Foup on LP1");
                     LogService.Instance.Warn($"{str}", ModuleName);
@@ -282,7 +315,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 for (int i = 0; i < 25; i++)
                 {
                     Mapping += "0";
-                }               
+                }
                 UpdateLoadPortDeviceByMapping();
                 UpdateSlotInfoByMapping();
             }).ContinueWith(t =>
@@ -323,7 +356,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 }
                 else if (Mapping[i] == '1')
                 {
-                    slot.SlotState = eSlotState.InCarrier;                  
+                    slot.SlotState = eSlotState.InCarrier;
                 }
                 else
                 {

@@ -1,4 +1,5 @@
-﻿using JZNB.AOI.Model.DbModel.Base;
+﻿using JZNB.AOI.Model.Base;
+using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.Model.DbModel.Job.EAP;
 using System;
@@ -64,9 +65,38 @@ namespace JZNB.AOI.Globals
         /// </summary>
         public static EFEMConfigInfo EFEM { get; set; } = new EFEMConfigInfo();
 
-
+        /// <summary>
+        /// 存储所有的VID
+        /// </summary>
         public static List<VariableInfo> EAPVariables { get; set; } = new List<VariableInfo>();
+
+        /// <summary>
+        /// 存储所有的EVENT
+        /// </summary>
         public static List<EventInfo> EAPEvents { get; set; } = new List<EventInfo>();
-       
+
+        /// <summary>
+        /// EAP待运行料盒序号
+        /// </summary>
+        public static int EAPLoadPortNum = 1;
+
+
+        /// <summary>
+        /// EAP待运行料盒序号
+        /// </summary>
+        public static string EAPRecipe = "";
+
+
+        /// <summary>
+        /// EAP待运行批号
+        /// </summary>
+        public static string EAPLot = "";
+
+        /// <summary>
+        /// 存储第二次S3F17传过来的SlotMap
+        /// </summary>
+        public static List<SlotMap> EAPSlotMaps { get; set; }= new List<SlotMap>();
+
+
     }
 }

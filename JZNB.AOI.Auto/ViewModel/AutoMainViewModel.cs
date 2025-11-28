@@ -119,6 +119,12 @@ namespace JZNB.AOI.Auto.ViewModel
             RecipeVM = NavService.Services?.GetRequiredService<RecipeViewModel>()!;
             this.seq = seq;
             StartRunJobQueueTask();
+
+            WeakReferenceMessenger.Default.Register<string, string>(this, Commons.TOKEN_RUN_JOB_S2F41, (sender, lot) =>
+            {
+                PrepareJobByS2F41();
+                RunJob();
+            });
         }
 
         private void StartRunJobQueueTask()
@@ -321,7 +327,83 @@ namespace JZNB.AOI.Auto.ViewModel
             GlobalData.JobEvent.Set();
         }
 
+        /// <summary>
+        /// 将EAP S2F41输入信息存到ControlJOb中
+        /// </summary>
+        /// <returns></returns>
+        private bool PrepareJobByS2F41()
+        {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            CycleInfo cycle = new CycleInfo()
+            {
+                StartTime = DateTime.Now,
+                CycleGuid = Guid.NewGuid(),
+                CycleName = "CYCLE_" + DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss"),
+                CycleTime = 1,
+                State = eCommonState.Wait.ToString(),
+            };
+            var eapSlots = GlobalData.EAPSlotMaps.Where(m=>m.Presence && m.Lot == GlobalData.EAPLot)
+                .Select(m=>m.SlotNumber).ToList();
 
+            LotInfo lot = new LotInfo()
+            {
+                StartTime = DateTime.Now,
+                LotGuid = Guid.NewGuid(),//1aeab44d-5bc0-4a2d-868b-a670cdf9fa25
+                LotName = GlobalData.EAPLot,
+                State = eCommonState.Wait.ToString(),
+                Slots = string.Join(",", eapSlots)
+
+            };
+            cycle.LotGuid = lot.LotGuid;
+            lot.CycleList = new List<CycleInfo>();
+            lot.CycleList.Add(cycle);
+
+            ProcessJob pj = new ProcessJob
+            {
+                StartTime = DateTime.Now,
+                PJGuid = Guid.NewGuid(),//62c428dd-0f8c-493f-aec6-93a35fccd4a5
+                PJName = "PJ_" + DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss"),
+                RecipeName = GlobalData.EAPRecipe,
+                Creator = "EAP",
+                Lot = lot,
+                LotGuid = lot.LotGuid
+            };
+
+            ControlJob cj = new ControlJob()
+            {
+                StartTime = DateTime.Now,
+                AutoStart = true,
+                CJName = "CJ_" + DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss"),
+                Creator = "EAP",
+                CJGuid = Guid.NewGuid(),
+                State = eControlJobState.QUEUED.ToString(),
+                LoadPort = "LP"+GlobalData.EAPLoadPortNum.ToString(),
+            };
+            cj.PJList = new List<ProcessJob>();
+            cj.PJList.Add(pj);
+            pj.CJGuid = cj.CJGuid;
+            str = Utils.TryFindResource("AddJobToCollectionStr", "Add Job To Collection");
+            LogService.Instance.Info($"{str}", ModuleName);
+            GlobalData.CJList.Add(cj);
+            str = Utils.TryFindResource("AddJobToDBStr", "Add Job To DataBase");
+            LogService.Instance.Info($"{str}", ModuleName);
+            if (!InsertControlJobToDb(cj))
+            {
+                str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                LogService.Instance.Error($"{str}:ControlJob", ModuleName);
+                return false;
+            }
+            str = Utils.TryFindResource("AddJobToMonitorStr", "Add Job To Monitor UI");
+            LogService.Instance.Info($"{str}", ModuleName);
+            WeakReferenceMessenger.Default.Send<ControlJob, string>(cj, Commons.TOKEN_ADD_MONITOR_JOB);
+
+
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            return true;
+
+        }
 
         /// <summary>
         /// 将输入信息存到ControlJOb中

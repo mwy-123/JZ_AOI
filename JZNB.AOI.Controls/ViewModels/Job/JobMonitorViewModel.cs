@@ -93,31 +93,31 @@ namespace JZNB.AOI.Controls.ViewModels.Job
         /// </summary>
         private void AddMonitorJob(ControlJob cj)
         {
-            var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-
-            var cjList = GlobalData.CJList;
-
-
-            foreach (var pj in cj.PJList!)
+            Utils.InvokeOnUIThread(() =>
             {
-                MonitorJobs!.Add(new MonitorJob()
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                foreach (var pj in cj.PJList!)
                 {
-                    CJGuid = cj.CJGuid,
-                    PJGuid = pj.PJGuid,
-                    ControlJobName = cj.CJName,
-                    ProcessJobName = pj.PJName,
-                    LoadPort = cj.LoadPort,
-                    RecipeName = pj.RecipeName,
-                    Slots = pj!.Lot!.Slots,
-                    ControlJobState = cj.State,
-                    ProcessJobState = pj.State,
-                });
-            }
+                    MonitorJobs!.Add(new MonitorJob()
+                    {
+                        CJGuid = cj.CJGuid,
+                        PJGuid = pj.PJGuid,
+                        ControlJobName = cj.CJName,
+                        ProcessJobName = pj.PJName,
+                        LoadPort = cj.LoadPort,
+                        RecipeName = pj.RecipeName,
+                        Slots = pj!.Lot!.Slots,
+                        ControlJobState = cj.State,
+                        ProcessJobState = pj.State,
+                    });
+                }
 
 
-            str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                str = Utils.TryFindResource("EndStr", "End");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            });
+            
 
         }
     }

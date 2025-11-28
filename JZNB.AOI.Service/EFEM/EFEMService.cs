@@ -38,7 +38,7 @@ namespace JZNB.AOI.Service.EFEM
 
         public bool IsConnected { get => Client!.IsConnected; }
 
-        public bool  CheckOneProperty(string propName, int timeout)
+        public bool CheckOneProperty(string propName, int timeout)
         {
             return Task.Run(() =>
             {
@@ -62,7 +62,7 @@ namespace JZNB.AOI.Service.EFEM
                     Task.Delay(100).Wait();
                 }
             }).Result;
-            
+
         }
 
 
@@ -70,7 +70,7 @@ namespace JZNB.AOI.Service.EFEM
         {
             return Task.Run(() =>
             {
-               
+
                 DateTime start = DateTime.Now;
                 bool result1 = false;
                 bool result2 = false;
@@ -141,7 +141,7 @@ namespace JZNB.AOI.Service.EFEM
                         }
                         catch (Exception ex)
                         {
-                            LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}",ModuleName);
+                            LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
                         }
                     }
                 }
@@ -155,11 +155,11 @@ namespace JZNB.AOI.Service.EFEM
             try
             {
                 string message = Encoding.ASCII.GetString(data);
-                var str = Utils.TryFindResource("ReceiveStr", "RECV");  
-                LogService.Instance.Info($"{str}:{message.Trim()}",ModuleName);
+                var str = Utils.TryFindResource("ReceiveStr", "RECV");
+                LogService.Instance.Info($"{str}:{message.Trim()}", ModuleName);
 
                 str = Utils.TryFindResource("ADDUpperStr", "ADD");
-                var messages = message.Split(new char[] { '\r','\n' }, StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()).ToList();
+                var messages = message.Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()).ToList();
                 foreach (var msg in messages)
                 {
                     LogService.Instance.Info($"{str}:{msg}", ModuleName);
@@ -176,7 +176,7 @@ namespace JZNB.AOI.Service.EFEM
         private void HandleClientConnected(SocketClientHelper helper)
         {
             var str = Utils.TryFindResource("EFEMConnectedStr", "EFEM connected");
-            LogService.Instance.Info("{str}",ModuleName);
+            LogService.Instance.Info("{str}", ModuleName);
         }
 
         private void HandleClientClose(SocketClientHelper helper)
@@ -202,8 +202,8 @@ namespace JZNB.AOI.Service.EFEM
                 var isStr = Utils.TryFindResource("IsStr", "is");
                 if (message.StartsWith("INF:INIT/ALL"))
                 {
-                    Flag.IsHomeAll = true;                    
-                    LogService.Instance.Debug($"Flag.IsHomeAll {isStr} {Flag.IsHomeAll}",ModuleName);
+                    Flag.IsHomeAll = true;
+                    LogService.Instance.Debug($"Flag.IsHomeAll {isStr} {Flag.IsHomeAll}", ModuleName);
                 }
                 else if (message.StartsWith("INF:ALIGN"))
                 {
@@ -233,7 +233,7 @@ namespace JZNB.AOI.Service.EFEM
                     else
                     {
                         LP1CarrierID = message.Substring(index + 1).Trim(';').Trim();
-                        Flag.IsGetLP1CarrierID = true;                      
+                        Flag.IsGetLP1CarrierID = true;
                         LogService.Instance.Debug($"Flag.IsGetLP1CarrierID {isStr} {Flag.IsGetLP1CarrierID}", ModuleName);
                     }
                 }
@@ -249,7 +249,7 @@ namespace JZNB.AOI.Service.EFEM
                     else
                     {
                         LP2CarrierID = message.Substring(index + 1).Trim(';').Trim();
-                        Flag.IsGetLP2CarrierID = true;                        
+                        Flag.IsGetLP2CarrierID = true;
                         LogService.Instance.Debug($"Flag.IsGetLP2CarrierID {isStr} {Flag.IsGetLP2CarrierID}", ModuleName);
                     }
                 }
@@ -259,7 +259,7 @@ namespace JZNB.AOI.Service.EFEM
                     if (GetMappingFromMessage(eLoadPort.LP1, message, out string mapping))
                     {
                         LP1Mapping = mapping;
-                        Flag.IsGetLP1Mapping = true;                        
+                        Flag.IsGetLP1Mapping = true;
                         LogService.Instance.Debug($"Flag.IsGetLP1Mapping {isStr} {Flag.IsGetLP1Mapping}", ModuleName);
                     }
 
@@ -270,7 +270,7 @@ namespace JZNB.AOI.Service.EFEM
                     if (GetMappingFromMessage(eLoadPort.LP2, message, out string mapping))
                     {
                         LP2Mapping = mapping;
-                        Flag.IsGetLP2Mapping = true;                       
+                        Flag.IsGetLP2Mapping = true;
                         LogService.Instance.Debug($"Flag.IsGetLP2Mapping {isStr} {Flag.IsGetLP2Mapping}", ModuleName);
                     }
 
@@ -282,7 +282,7 @@ namespace JZNB.AOI.Service.EFEM
                         Flag.IsARM1_Present = arm1Present;
                         Flag.IsARM2_Present = arm2Present;
                         Flag.IsAligner_Present = alignPresent;
-                        Flag.IsTrackState = true;                      
+                        Flag.IsTrackState = true;
                         LogService.Instance.Debug($"Flag.IsTrackState {isStr} {Flag.IsTrackState}", ModuleName);
                     }
 
@@ -424,45 +424,34 @@ namespace JZNB.AOI.Service.EFEM
                     if (EFEMDevice.EFEMIOState.DoorOpen)
                     {
                         var tmp = Utils.TryFindResource("DoorOpenStr", "Door is open");
-                        LogService.Instance.Error(tmp,ModuleName);
+                        LogService.Instance.Error(tmp, ModuleName);
                     }
                     EFEMDevice.EFEMIOState.PressureAbnormal = (num >> 1 & 0x00000001) == 1;
                     if (EFEMDevice.EFEMIOState.PressureAbnormal)
                     {
                         var tmp = Utils.TryFindResource("PressureAbnormalStr", "Pressure is abnormal");
-                        LogService.Instance.Error(tmp,ModuleName);
+                        LogService.Instance.Error(tmp, ModuleName);
                     }
                     EFEMDevice.EFEMIOState.VaccumAbnormal = (num >> 2 & 0x00000001) == 1;
                     if (EFEMDevice.EFEMIOState.VaccumAbnormal)
                     {
-                        var tmp    = Utils.TryFindResource("VaccumAbnormalStr", "Pressure is abnormal");
+                        var tmp = Utils.TryFindResource("VaccumAbnormalStr", "Pressure is abnormal");
                         LogService.Instance.Error(tmp, ModuleName);
                     }
                     EFEMDevice.EFEMIOState.LP1FoupOn = (num >> 3 & 0x00000001) == 1;
 
-                    if (EFEMDevice.EFEMIOState.LP1FoupOn)
+                    if (EFEMDevice.EFEMIOState.LP1FoupOn != LP1OldState)
                     {
-                        var tmp = Utils.TryFindResource("LP1FoupOnStr", "LP1 Foup on");
-                        LogService.Instance.Info(tmp, ModuleName);
+                        ProcessLP1OnOff();
                     }
-                    else
-                    {
-                        var tmp = Utils.TryFindResource("LP1FoupOffStr", "LP1 Foup off");
-                        LogService.Instance.Info(tmp, ModuleName);
-                    }
+                    LP1OldState = EFEMDevice.EFEMIOState.LP1FoupOn;
 
                     EFEMDevice.EFEMIOState.LP2FoupOn = (num >> 4 & 0x00000001) == 1;
-                    if (EFEMDevice.EFEMIOState.LP2FoupOn)
+                    if (EFEMDevice.EFEMIOState.LP2FoupOn != LP2OldState)
                     {
-                        var tmp = Utils.TryFindResource("LP2FoupOnStr", "LP2 Foup on");
-                        LogService.Instance.Info(tmp, ModuleName);
+                        ProcessLP2OnOff();
                     }
-                    else
-                    {
-                        var tmp = Utils.TryFindResource("LP2FoupOffStr", "LP2 Foup off");
-                        LogService.Instance.Info(tmp, ModuleName);
-                    }
-
+                    LP2OldState = EFEMDevice.EFEMIOState.LP2FoupOn;
 
                     if (EFEMDevice.EFEMIOState.DoorOpen || EFEMDevice.EFEMIOState.VaccumAbnormal || EFEMDevice.EFEMIOState.PressureAbnormal)
                     {
@@ -483,7 +472,74 @@ namespace JZNB.AOI.Service.EFEM
 
 
         }
+        private bool LP1OldState = false;
+        private bool LP2OldState = false;
+        public void ProcessLP1OnOff()
+        {
+            Task.Run(() =>
+            {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
+                if (EFEMDevice.EFEMIOState.LP1FoupOn)
+                {
+                    var tmp = Utils.TryFindResource("LP1FoupOnStr", "LP1 Foup on");
+                    LogService.Instance.Info(tmp, ModuleName);
+                    if (!GetCarrierID(eLoadPort.LP1, out string carrierID))
+                    {
+                        var str1 = Utils.TryFindResource("GetCarrierIDStr", "Get carrierID");
+                        var str2 = Utils.TryFindResource("FailedStr", "Failed");
+                        LogService.Instance.Error($"{str1} {eLoadPort.LP1} {str2}", ModuleName);
+                        return;
+                    }
+
+                    LP1CarrierID = carrierID;
+                    EFEMDevice.LP1.CarrierID = carrierID;
+                    var tuple = new Tuple<eLoadPort, string>(eLoadPort.LP1, carrierID);
+                    WeakReferenceMessenger.Default.Send(tuple, Commons.TOKEN_UPDATE_CARRIER_ID);
+                }
+                else
+                {
+                    var tmp = Utils.TryFindResource("LP1FoupOffStr", "LP1 Foup off");
+                    LogService.Instance.Info(tmp, ModuleName);
+                }
+
+
+            });
+            
+        }
+
+        public void ProcessLP2OnOff()
+        {
+            Task.Run(() =>
+            {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+
+                if (EFEMDevice.EFEMIOState.LP2FoupOn)
+                {
+                    var tmp = Utils.TryFindResource("LP1FoupOnStr", "LP1 Foup on");
+                    LogService.Instance.Info(tmp, ModuleName);
+                    if (GetCarrierID(eLoadPort.LP2, out string carrierID))
+                    {
+                        var str1 = Utils.TryFindResource("GetCarrierIDStr", "Get carrierID");
+                        var str2 = Utils.TryFindResource("FailedStr", "Failed");
+                        LogService.Instance.Error($"{str1} {eLoadPort.LP2} {str2}", ModuleName);
+                        return;
+                    }
+                    LP2CarrierID = carrierID;
+                    EFEMDevice.LP2.CarrierID = carrierID;
+                    var tuple = new Tuple<eLoadPort, string>(eLoadPort.LP2, carrierID);
+                    WeakReferenceMessenger.Default.Send(tuple, Commons.TOKEN_UPDATE_CARRIER_ID);
+                }
+                else
+                {
+                    var tmp = Utils.TryFindResource("LP2FoupOffStr", "LP2 Foup off");
+                    LogService.Instance.Info(tmp, ModuleName);
+
+                }
+            });
+        }
         public bool GetMappingFromMessage(eLoadPort loadPort, string message, out string mapping)
         {
 
@@ -534,7 +590,7 @@ namespace JZNB.AOI.Service.EFEM
             }
             catch (Exception ex)
             {
-                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}",ModuleName);
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
             }
             return false;
 
@@ -619,7 +675,7 @@ namespace JZNB.AOI.Service.EFEM
                 animation = (eAnimation)Enum.Parse(typeof(eAnimation), tmp);
                 RunAnimation(animation);
                 str = Utils.TryFindResource("SucceedStr", "Succeed");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 return true;
             }
             catch (Exception ex)
@@ -634,8 +690,8 @@ namespace JZNB.AOI.Service.EFEM
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
-                LogService.Instance.Debug($"ARM:{arm} LoadPort:{loadPort},Slot:{slot}",ModuleName);
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                LogService.Instance.Debug($"ARM:{arm} LoadPort:{loadPort},Slot:{slot}", ModuleName);
                 if (loadPort == eLoadPort.LP1)
                 {
                     Flag.IsPickFromLP1 = false;
@@ -681,7 +737,7 @@ namespace JZNB.AOI.Service.EFEM
                 animation = (eAnimation)Enum.Parse(typeof(eAnimation), tmp);
                 RunAnimation(animation);
                 var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str1}",ModuleName);
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str1}", ModuleName);
                 return true;
             }
             catch (Exception ex)
@@ -696,7 +752,7 @@ namespace JZNB.AOI.Service.EFEM
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 LogService.Instance.Debug($"ARM:{arm}", ModuleName);
                 Flag.IsPickFromStage = false;
                 string cmd = $"MOV:LOAD/ROB1/LL1/{arm};\r";
@@ -726,7 +782,7 @@ namespace JZNB.AOI.Service.EFEM
                 animation = (eAnimation)Enum.Parse(typeof(eAnimation), tmp);
                 RunAnimation(animation);
                 str = Utils.TryFindResource("SucceedStr", "Succeed");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 return true;
             }
             catch (Exception ex)
@@ -741,7 +797,7 @@ namespace JZNB.AOI.Service.EFEM
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 LogService.Instance.Debug($"ARM:{arm}", ModuleName);
                 Flag.IsPlaceToAligner = false;
                 string cmd = $"MOV:UNLOAD/ROB1/ALIGN1/{arm};\r";
@@ -786,7 +842,7 @@ namespace JZNB.AOI.Service.EFEM
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 LogService.Instance.Debug($"ARM:{arm}", ModuleName);
                 Flag.IsPlaceToFlipper = false;
                 string cmd = $"MOV:UNLOAD/ROB1/TRN1/{arm};\r";
@@ -814,7 +870,7 @@ namespace JZNB.AOI.Service.EFEM
                 animation = (eAnimation)Enum.Parse(typeof(eAnimation), tmp);
                 RunAnimation(animation);
                 var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str1}",ModuleName);
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str1}", ModuleName);
                 return true;
             }
             catch (Exception ex)
@@ -829,7 +885,7 @@ namespace JZNB.AOI.Service.EFEM
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 LogService.Instance.Debug($"ARM:{arm} LoadPort:{loadPort},Slot:{slot}", ModuleName);
                 if (loadPort == eLoadPort.LP1)
                 {
@@ -875,7 +931,7 @@ namespace JZNB.AOI.Service.EFEM
                 animation = (eAnimation)Enum.Parse(typeof(eAnimation), tmp);
                 RunAnimation(animation);
                 str = Utils.TryFindResource("SucceedStr", "Succeed");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 return true;
             }
             catch (Exception ex)
@@ -890,7 +946,7 @@ namespace JZNB.AOI.Service.EFEM
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 LogService.Instance.Debug($"ARM:{arm}", ModuleName);
                 Flag.IsPlaceToStage = false;
                 string cmd = $"MOV:UNLOAD/ROB1/LL1/{arm};\r";
@@ -919,7 +975,7 @@ namespace JZNB.AOI.Service.EFEM
                 animation = (eAnimation)Enum.Parse(typeof(eAnimation), tmp);
                 RunAnimation(animation);
                 var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str1}",ModuleName);
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str1}", ModuleName);
                 return true;
             }
             catch (Exception ex)
@@ -942,7 +998,7 @@ namespace JZNB.AOI.Service.EFEM
                         if (!IsConnected)
                         {
                             str = Utils.TryFindResource("ReconnectEFEMStr", "Reconnect to EFEM");
-                            LogService.Instance.Info($"{str}: {i + 1}" ,ModuleName);
+                            LogService.Instance.Info($"{str}: {i + 1}", ModuleName);
                             Client?.Connect();
                             Thread.Sleep(1000);
                         }
@@ -953,7 +1009,7 @@ namespace JZNB.AOI.Service.EFEM
                 if (IsConnected)
                 {
                     str = Utils.TryFindResource("SendStr", "SEND");
-                    LogService.Instance.Info($"{str}:{cmd.Trim()}",ModuleName);
+                    LogService.Instance.Info($"{str}:{cmd.Trim()}", ModuleName);
                     Client!.SendString(cmd);
                     str = Utils.TryFindResource("EndStr", "End");
                     LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
@@ -971,7 +1027,7 @@ namespace JZNB.AOI.Service.EFEM
         public void RunAnimation(eAnimation animation)
         {
             var str = Utils.TryFindResource("AnimationStr", "Animation");
-            LogService.Instance.Info($"{str}:{animation}",ModuleName);
+            LogService.Instance.Info($"{str}:{animation}", ModuleName);
             Utils.InvokeOnUIThread(new Action(() =>
             {
                 WeakReferenceMessenger.Default.Send(animation.ToString(), Commons.TOKEN_UPDATE_EFEM);
@@ -981,11 +1037,11 @@ namespace JZNB.AOI.Service.EFEM
         public void UpdateOccupyInfo(WaferOccupyMessage info)
         {
             var str = Utils.TryFindResource("UpdateOccupyInfoStr", "Update occupy info");
-            LogService.Instance.Info($"{str}:{info}",ModuleName);
-           Utils.InvokeOnUIThread(new Action(() =>
-            {
-                WeakReferenceMessenger.Default.Send(info, Commons.TOKEN_UPDATE_EFEM);
-            }));
+            LogService.Instance.Info($"{str}:{info}", ModuleName);
+            Utils.InvokeOnUIThread(new Action(() =>
+             {
+                 WeakReferenceMessenger.Default.Send(info, Commons.TOKEN_UPDATE_EFEM);
+             }));
         }
 
 
@@ -1042,7 +1098,7 @@ namespace JZNB.AOI.Service.EFEM
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 LogService.Instance.Debug($"LoadPort:{loadPort}", ModuleName);
                 if (loadPort == eLoadPort.LP1)
                 {
@@ -1085,7 +1141,7 @@ namespace JZNB.AOI.Service.EFEM
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 LogService.Instance.Debug($"LoadPort:{loadPort}", ModuleName);
                 if (loadPort == eLoadPort.LP1)
                 {
@@ -1112,8 +1168,8 @@ namespace JZNB.AOI.Service.EFEM
                 }
                 var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
                 var str2 = Utils.TryFindResource("FailedStr", "Failed");
-                string msg = result ? str1: str2;
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}",ModuleName);
+                string msg = result ? str1 : str2;
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}", ModuleName);
                 return result;
             }
             catch (Exception ex)
@@ -1128,7 +1184,7 @@ namespace JZNB.AOI.Service.EFEM
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 LogService.Instance.Debug($"LoadPort:{loadPort}", ModuleName);
                 if (loadPort == eLoadPort.LP1)
                 {
@@ -1198,12 +1254,12 @@ namespace JZNB.AOI.Service.EFEM
                 var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
                 var str2 = Utils.TryFindResource("FailedStr", "Failed");
                 string msg = result ? str1 : str2;
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}",ModuleName);
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}", ModuleName);
                 return result;
             }
             catch (Exception ex)
             {
-                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}",ModuleName);
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
                 return false;
             }
         }
@@ -1241,7 +1297,7 @@ namespace JZNB.AOI.Service.EFEM
                 var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
                 var str2 = Utils.TryFindResource("FailedStr", "Failed");
                 string msg = result ? str1 : str2;
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}",ModuleName);
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}", ModuleName);
                 return result;
             }
             catch (Exception ex)
@@ -1289,7 +1345,7 @@ namespace JZNB.AOI.Service.EFEM
             }
             catch (Exception ex)
             {
-                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}",ModuleName);
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
                 return false;
             }
         }
@@ -1343,7 +1399,7 @@ namespace JZNB.AOI.Service.EFEM
                     return false;
                 }
                 str = Utils.TryFindResource("SucceedStr", "Succeed");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 return true;
             }
             catch (Exception ex)
@@ -1397,7 +1453,7 @@ namespace JZNB.AOI.Service.EFEM
             }
             catch (Exception ex)
             {
-                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}",ModuleName);
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
                 return false;
             }
         }

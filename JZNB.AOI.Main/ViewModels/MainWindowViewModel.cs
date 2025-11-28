@@ -117,6 +117,8 @@ namespace JZNB.AOI.Main.ViewModels
             });
             EAPEntry.Instance.StartAsync();
             GlobalData.EAPVariables = JobDBService<VariableInfo>.Instance!.AsQueryable().ToList();
+
+
         }
 
         /// <summary>

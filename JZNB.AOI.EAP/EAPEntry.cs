@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
+using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.DbModel.Job.EAP;
 using Microsoft.Extensions.Options;
 using Secs4Net;
@@ -11,6 +12,7 @@ using SqlSugar.Extensions;
 using System.Data;
 using System.Formats.Tar;
 using System.Reflection;
+using System.Text;
 using System.Windows;
 using ConnectionState = Secs4Net.ConnectionState;
 
@@ -51,16 +53,16 @@ namespace JZNB.AOI.EAP
 
         private CancellationTokenSource CTS = new();
 
-        private eControlState _EAPState;
+        private eControlState _ControlState;
 
-        public eControlState EAPState
+        public eControlState ControlState
         {
-            get { return _EAPState; }
+            get { return _ControlState; }
             set
             {
-                if (_EAPState != value)
+                if (_ControlState != value)
                 {
-                    _EAPState = value;
+                    _ControlState = value;
                     WeakReferenceMessenger.Default.Send<object, string>(value, Commons.TOKEN_UPDATE_HOST);
                     var vid = GlobalData.EAPVariables.Where(m => m.Name == eVariableName.ControlState.ToString()).First();
                     if (vid != null)
@@ -109,7 +111,7 @@ namespace JZNB.AOI.EAP
             {
                 LogService.Instance.Debug($"{MethodBase.GetCurrentMethod()?.Name} start", ModuleName);
                 await foreach (var primaryMessage in secsGem!.GetPrimaryMessageAsync(CTS.Token))
-                {                   
+                {
                     HandleMessage(primaryMessage);
                 }
             }
@@ -126,9 +128,8 @@ namespace JZNB.AOI.EAP
             {
                 LogService.Instance.Debug($"{MethodBase.GetCurrentMethod()?.Name} start", ModuleName);
                 byte stream = wrapper.PrimaryMessage.S;
-                if (EAPState == eControlState.OFFLINE)
+                if (ControlState == eControlState.OFFLINE)
                 {
-                    LogService.Instance.Warn($"EAPState is {EAPState}");
                     if (stream != 1)
                     {
                         return;
@@ -138,6 +139,12 @@ namespace JZNB.AOI.EAP
                 {
                     case 1:
                         await HandleStream1MessageAsync(wrapper);
+                        break;
+                    case 2:
+                        await HandleStream2MessageAsync(wrapper);
+                        break;
+                    case 3:
+                        await HandleStream3MessageAsync(wrapper);
                         break;
                     default:
                         break;
@@ -150,14 +157,237 @@ namespace JZNB.AOI.EAP
                 LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
             }
         }
+        private async Task HandleStream3MessageAsync(PrimaryMessageWrapper wrapper)
+        {
+            try
+            {
+                byte S = wrapper.PrimaryMessage.S;
+                byte F = wrapper.PrimaryMessage.F;
 
+                var response = new SecsMessage(S, (byte)(F + 1), false);
+                switch (F)
+                {
+                    case 17:
+
+                        CarrierAction(wrapper);                       
+                        break;
+                    default:
+                        break;
+                }
+                await wrapper.TryReplyAsync(response, CTS.Token);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+            }
+        }
+        private void CarrierAction(PrimaryMessageWrapper wrapper)
+        {
+            Task.Run(() =>
+            {
+                var count = wrapper.PrimaryMessage.SecsItem!.Items.Count();
+                if (count != 5)
+                {
+                    LogService.Instance.Error("Format is not correct", ModuleName);
+                    return;
+                }
+                var cmd = wrapper.PrimaryMessage.SecsItem!.Items[1].GetString();
+                var carrierID = wrapper.PrimaryMessage.SecsItem!.Items[2].GetString();
+                var loadPortNum = wrapper.PrimaryMessage.SecsItem!.Items[3].FirstValue<byte>();
+                var tuple = new Tuple<string, string, byte>(cmd, carrierID, loadPortNum);
+                count = wrapper.PrimaryMessage.SecsItem!.Items[4].Count;
+
+                if (count == 0)
+                {
+                    //未带有SlotMap
+                    WeakReferenceMessenger.Default.Send<Tuple<string, string, byte>, string>(tuple, Commons.TOKEN_OPEN_CARRIER);
+                    return;
+                }
+                else
+                {
+                    //带有SlotMap
+                    GetSlotMaps(wrapper);
+                }
+
+
+            });
+
+        }
+
+        private void GetSlotMaps(PrimaryMessageWrapper wrapper)
+        {
+            var count = wrapper.PrimaryMessage.SecsItem!.Items[4].Count;
+            if (count != 5)
+            {
+                LogService.Instance.Error("SlotMap Format is Error", ModuleName);
+                return;
+            }
+            var i = 1;
+            for (; i <= 25; i++)
+            {
+                GlobalData.EAPSlotMaps.Add(new SlotMap()
+                {
+                    SlotNumber = i,
+                });
+            }
+
+            Item item = null;
+            bool result = false;
+            for (i = 0; i < 25; i++)
+            {
+                item = wrapper.PrimaryMessage.SecsItem!.Items[4][i][0];
+                if (item.GetString().ToUpper() == "SLOTMAP")
+                {
+                    result = true;
+                    break;
+                }
+            }
+            if (!result)
+            {
+                LogService.Instance.Error("Can not find SlotMap", ModuleName);
+                return;
+            }
+            item = wrapper.PrimaryMessage.SecsItem!.Items[4][i][1];
+            for (i = 0; i < item.Count; i++)
+            {
+                var slotmap = GlobalData.EAPSlotMaps[i];
+                var subItem = item.Items[i];
+                var num = subItem.FirstValue<byte>();
+                if (num == 3)
+                {
+                    slotmap.Presence = true;
+                }
+            }
+            result = false;
+            for (i = 0; i < 25; i++)
+            {
+                item = wrapper.PrimaryMessage.SecsItem!.Items[4][i][0];
+                if (item.GetString().ToUpper() == "CONTENTMAP")
+                {
+                    result = true;
+                    break;
+                }
+            }
+            if (!result)
+            {
+                LogService.Instance.Error("Can not find CONTENTMAP", ModuleName);
+                return;
+            }
+            item = wrapper.PrimaryMessage.SecsItem!.Items[4][i][1];
+            for (i = 0; i < 25; i++)
+            {
+                var slotmap = GlobalData.EAPSlotMaps[i];
+                slotmap.Lot = item.Items[i][0].GetString();
+                slotmap.WaferID = item.Items[i][1].GetString();
+
+            }
+
+        }
+        private async Task HandleStream2MessageAsync(PrimaryMessageWrapper wrapper)
+        {
+            try
+            {
+                byte S = wrapper.PrimaryMessage.S;
+                byte F = wrapper.PrimaryMessage.F;
+
+                var response = new SecsMessage(S, (byte)(F + 1), false);
+                switch (F)
+                {
+                    case 41:
+                        //Host Command Send
+                        HostCommandSend(wrapper);
+                        break;
+                    default:
+                        break;
+                }
+
+                await wrapper.TryReplyAsync(response, CTS.Token);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+            }
+        }
+
+        private void HostCommandSend(PrimaryMessageWrapper wrapper)
+        {
+            Task.Run(() =>
+            {
+                var count = wrapper.PrimaryMessage.SecsItem!.Items.Count();
+                if (count != 2)
+                {
+                    LogService.Instance.Error("Format is not correct", ModuleName);
+                    return;
+                }
+
+                var cmd = wrapper.PrimaryMessage.SecsItem!.Items[0].GetString();
+                if (!Enum.TryParse<eHostCommand>(cmd, out eHostCommand hostCommand))
+                {
+                    LogService.Instance.Error("The Host Command is not correct", ModuleName);
+                    return;
+                }
+               
+                if (hostCommand == eHostCommand.PP_SELECT)
+                {
+                    Item item = wrapper.PrimaryMessage.SecsItem!.Items[1];
+                    bool result = false;
+                    int i = 0;
+
+                    for (; i < item.Count; i++)
+                    {
+                        var subItem = item[i][0];
+                        if (subItem.GetString().ToUpper() == "PPID")
+                        {
+                            result = true;
+                            break;
+                        }
+                    }
+                    if (!result)
+                    {
+                        LogService.Instance.Error("Can not find PPID", ModuleName);
+                        return;
+                    }
+                    item = wrapper.PrimaryMessage.SecsItem!.Items[1][i][1];
+                    GlobalData.EAPRecipe = item.GetString();
+                }
+                else if (hostCommand == eHostCommand.START)
+                {
+                    Item item = wrapper.PrimaryMessage.SecsItem!.Items[1];
+                    bool result = false;
+                    int i = 0;
+
+                    for (; i < item.Count; i++)
+                    {
+                        var subItem = item[i][0];
+                        if (subItem.GetString().ToUpper() == "LOTID")
+                        {
+                            result = true;
+                            break;
+                        }
+                    }
+                    if (!result)
+                    {
+                        LogService.Instance.Error("Can not find LOTID", ModuleName);
+                        return;
+                    }
+                    item = wrapper.PrimaryMessage.SecsItem!.Items[1][i][1];
+                    GlobalData.EAPLot = item.GetString();
+                    WeakReferenceMessenger.Default.Send<string, string>("", Commons.TOKEN_RUN_JOB_S2F41);
+
+                }
+
+
+
+
+            });
+        }
         private async Task HandleStream1MessageAsync(PrimaryMessageWrapper wrapper)
         {
             try
             {
                 byte S = wrapper.PrimaryMessage.S;
                 byte F = wrapper.PrimaryMessage.F;
-               
+
                 var response = new SecsMessage(S, (byte)(F + 1), false);
                 switch (F)
                 {
@@ -181,11 +411,11 @@ namespace JZNB.AOI.EAP
                         break;
                     case 15:
                         //Request OFF-LINE
-                        EAPState = eControlState.OFFLINE;
+                        ControlState = eControlState.OFFLINE;
                         break;
                     case 17:
                         //Request ON-LINE
-                        EAPState = eControlState.ONLINEREMOTE;
+                        ControlState = eControlState.ONLINEREMOTE;
                         break;
                     case 21:
                         //Data Variable Namelist Request
@@ -238,7 +468,7 @@ namespace JZNB.AOI.EAP
 
         private Item GetDVNames()
         {
-            var names = GlobalData.EAPVariables.Where(m=>m.Type == eVariableType.DV.ToString()).Select(m => m.Name).ToList();
+            var names = GlobalData.EAPVariables.Where(m => m.Type == eVariableType.DV.ToString()).Select(m => m.Name).ToList();
             List<Item> items = new List<Item>();
             foreach (var name in names)
             {
@@ -315,14 +545,14 @@ namespace JZNB.AOI.EAP
             switch (state)
             {
                 case ConnectionState.Selected:
-                    EAPState = eControlState.ONLINEREMOTE;
+                    ControlState = eControlState.ONLINEREMOTE;
                     Commons.EAPRemote = true;
                     break;
                 case ConnectionState.Connected:
-                    EAPState = eControlState.ONLINELOCAL;
+                    ControlState = eControlState.ONLINELOCAL;
                     break;
                 default:
-                    EAPState = eControlState.OFFLINE;
+                    ControlState = eControlState.OFFLINE;
                     Commons.EAPRemote = false;
                     break;
 
