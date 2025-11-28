@@ -1,6 +1,7 @@
 
 using Azure;
 using CommunityToolkit.Mvvm.Messaging;
+using Dm.util;
 using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
@@ -8,12 +9,17 @@ using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.DbModel.Job.EAP;
 using Microsoft.Extensions.Options;
 using Secs4Net;
+using Secs4Net.Json;
+using Secs4Net.Sml;
 using SqlSugar.Extensions;
+using System.CodeDom;
 using System.Data;
 using System.Formats.Tar;
 using System.Reflection;
 using System.Text;
+using System.Text.Json.Nodes;
 using System.Windows;
+using System.Windows.Controls;
 using ConnectionState = Secs4Net.ConnectionState;
 
 namespace JZNB.AOI.EAP
@@ -168,7 +174,11 @@ namespace JZNB.AOI.EAP
                 switch (F)
                 {
                     case 17:
-
+                        response.SecsItem = Item.L
+                            (
+                            Item.U1(0),
+                            Item.L()
+                            );
                         CarrierAction(wrapper);                       
                         break;
                     default:
@@ -198,7 +208,7 @@ namespace JZNB.AOI.EAP
                 count = wrapper.PrimaryMessage.SecsItem!.Items[4].Count;
 
                 if (count == 0)
-                {
+                {                  
                     //未带有SlotMap
                     WeakReferenceMessenger.Default.Send<Tuple<string, string, byte>, string>(tuple, Commons.TOKEN_OPEN_CARRIER);
                     return;
@@ -295,6 +305,10 @@ namespace JZNB.AOI.EAP
                 {
                     case 41:
                         //Host Command Send
+                        //相当于深拷贝一个Item
+                        var message = wrapper.PrimaryMessage.ToSml().ToSecsMessage();
+                        response.SecsItem = message.SecsItem;
+                        response.SecsItem!.Items[0] = Item.B(0);
                         HostCommandSend(wrapper);
                         break;
                     default:
@@ -407,7 +421,7 @@ namespace JZNB.AOI.EAP
                         break;
                     case 11:
                         //Status Variable Namelist Request
-                        response.SecsItem = GetSVNames();
+                        response.SecsItem = GetSVInfo();
                         break;
                     case 15:
                         //Request OFF-LINE
@@ -419,11 +433,11 @@ namespace JZNB.AOI.EAP
                         break;
                     case 21:
                         //Data Variable Namelist Request
-                        response.SecsItem = GetDVNames();
+                        response.SecsItem = GetDVInfo();
                         break;
                     case 23:
                         //Collection Event Namelist Request
-                        response.SecsItem = GetCENames();
+                        response.SecsItem = GetCEInfo();
                         break;
                     default:
                         break;
@@ -455,35 +469,67 @@ namespace JZNB.AOI.EAP
             return Item.L(items);
         }
 
-        private Item GetSVNames()
+        private Item GetSVInfo()
         {
-            var names = GlobalData.EAPVariables.Where(m => m.Type == eVariableType.SV.ToString()).Select(m => m.Name).ToList();
+            var svs = GlobalData.EAPVariables.Where(m => m.Type == eVariableType.SV.ToString()).ToList();
             List<Item> items = new List<Item>();
-            foreach (var name in names)
+            foreach (var sv in svs)
             {
-                items.Add(Item.A(name));
+                items.Add(Item.L
+                    (
+                        Item.U4((uint)sv.VarID),
+                        Item.A(sv.Name),
+                        Item.A(sv.Unit)
+                    ));
             }
             return Item.L(items);
         }
 
-        private Item GetDVNames()
+        private Item GetDVInfo()
         {
-            var names = GlobalData.EAPVariables.Where(m => m.Type == eVariableType.DV.ToString()).Select(m => m.Name).ToList();
+            var dvs = GlobalData.EAPVariables.Where(m => m.Type == eVariableType.DV.ToString()).ToList();
             List<Item> items = new List<Item>();
-            foreach (var name in names)
+            foreach (var dv in dvs)
             {
-                items.Add(Item.A(name));
+                items.Add(Item.L
+                    (
+                        Item.U4((uint)dv.VarID),
+                        Item.A(dv.Name),
+                        Item.A(dv.Unit)
+                    ));
             }
             return Item.L(items);
         }
 
-        private Item GetCENames()
+        private Item GetCEInfo()
         {
-            var names = GlobalData.EAPEvents.Where(m => m.Enable).Select(m => m.Name).ToList();
+            var events = GlobalData.EAPEvents.Where(m => m.Enable).ToList();
+            
             List<Item> items = new List<Item>();
-            foreach (var name in names)
+            List<Item> idItems = new List<Item>();
+            foreach (var ev in events)
             {
-                items.Add(Item.A(name));
+                var vids = new List<VariableInfo>();
+                if(ev.Reports!=null)
+                {
+                    ev.Reports!.ForEach(m =>
+                    {
+                        vids.AddRange(m.Variables!);
+                    });
+                    var ids = vids.Select(m => m.VarID).Distinct().ToList();
+                  
+                    ids.ForEach(m =>
+                    {
+                        idItems.add(Item.A(m.toString()));
+                    });
+                }
+                
+                items.Add(Item.L
+                    (
+                        Item.U4((uint)ev.CEID),
+                        Item.A(ev.Name),
+                        Item.L(idItems)
+                    ));
             }
             return Item.L(items);
         }
