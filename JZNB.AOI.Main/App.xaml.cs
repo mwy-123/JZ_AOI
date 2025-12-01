@@ -545,29 +545,30 @@ namespace JZNB.AOI.Main
 
             #region AlarmMode
             //IsAnyTable: 判断数据库中是否存在某张表
-            if (BaseDBService<AlarmMode>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(AlarmMode), false))
+            if (!BaseDBService<AlarmMode>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(AlarmMode), false))
             {
-                if (!BaseDBService<AlarmMode>.Instance!.Context.DbMaintenance.DropTable(nameof(AlarmMode)))
+                //若不存在AlarmMode表格  创建
+                //根据 AlarmMode 模型特性创建对应表结构
+                BaseDBService<AlarmMode>.Instance!.Context.CodeFirst.InitTables<AlarmMode>();
+                if (!BaseDBService<AlarmMode>.Instance.Context.DbMaintenance.IsAnyTable(nameof(AlarmMode), false))
                 {
-                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                    LogService.Instance.Error($"{str}:AlarmMode", ModuleName);
+                    return;
+                }
+                if (BaseDBService<AlarmMode>.Instance!.AsInsertable(new AlarmMode()).ExecuteCommand() == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                     LogService.Instance.Error($"{str}:AlarmMode", ModuleName);
                     return;
                 }
             }
-            //根据 EFEMConfigInfo 模型特性创建对应表结构
-            BaseDBService<AlarmMode>.Instance!.Context.CodeFirst.InitTables<AlarmMode>();
-            if (!BaseDBService<AlarmMode>.Instance.Context.DbMaintenance.IsAnyTable(nameof(AlarmMode), false))
+            else
             {
-                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
-                LogService.Instance.Error($"{str}:AlarmMode", ModuleName);
-                return;
+                // 表存在 → 手动同步结构变更（新增字段、修改字段属性）
+                BaseDBService<AlarmMode>.Instance.Context.Updateable<AlarmMode>().ExecuteCommand();
             }
-            if (BaseDBService<AlarmMode>.Instance!.AsInsertable(new AlarmMode()).ExecuteCommand() == 0)
-            {
-                var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                LogService.Instance.Error($"{str}:UserInfo", ModuleName);
-                return;
-            }
+
             #endregion
         }
 

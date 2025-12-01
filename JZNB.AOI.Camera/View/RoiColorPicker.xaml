@@ -12,6 +12,10 @@
 
     <UserControl.Resources>
         <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign3.Defaults.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
             <!-- 布尔值转可见性转换器 -->
             <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
