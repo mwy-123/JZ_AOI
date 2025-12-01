@@ -13,7 +13,7 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
     /// Bopixel SDK 资源管理器（单例）
     /// 负责：SDK初始化/释放、采集卡句柄管理、引用计数
     /// </summary>
-    public class BopixelSdkManager :IDisposable
+    public class BopixelSdkManager : IDisposable
     {
         #region 单例
 
@@ -33,19 +33,8 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
         /// </summary>
         private class CardHandle
         {
-            /// <summary>
-            /// 采集卡句柄
-            /// </summary>
             public nint Handle { get; set; }
-
-            /// <summary>
-            /// 采集卡引用计数
-            /// </summary>
             public int RefCount { get; set; }
-
-            /// <summary>
-            /// 采集卡句柄锁
-            /// </summary>
             public readonly object Lock = new();
         }
 
@@ -53,53 +42,25 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
 
         #region 字段
 
-        /// <summary>
-        /// SDK是否已初始化
-        /// </summary>
         private bool _sdkInitialized;
-
-        /// <summary>
-        /// SDK初始化锁
-        /// </summary>
         private readonly object _sdkLock = new();
-
-        /// <summary>
-        /// 采集卡句柄字典（卡ID -> 句柄封装）
-        /// </summary>
         private readonly ConcurrentDictionary<uint, CardHandle> _cards = new();
         private bool _disposed;
 
-        /// <summary>
-        /// 最大采集卡数量
-        /// </summary>
         public const uint MaxCardCount = 4;
-
-        /// <summary>
-        /// 每张卡最大相机数量
-        /// </summary>
         public const uint MaxCameraPerCard = 4;
 
         #endregion
 
         #region 属性
 
-        /// <summary>
-        /// SDK是否已初始化
-        /// </summary>
         public bool IsInitialized => _sdkInitialized;
-
-        /// <summary>
-        /// 已打开的采集卡数量
-        /// </summary>
         public int OpenedCardCount => _cards.Count;
 
         #endregion
 
         #region SDK 管理
 
-        /// <summary>
-        /// 确保SDK已初始化
-        /// </summary>
         public bool EnsureInitialized()
         {
             if (_sdkInitialized) return true;
@@ -129,9 +90,6 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
             }
         }
 
-        /// <summary>
-        /// 初始化SDK日志
-        /// </summary>
         public bool InitializeLog(string logFolder, Bopixel.scap_log_level level = Bopixel.scap_log_level.scap_info)
         {
             if (!EnsureInitialized()) return false;
@@ -145,7 +103,10 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
         /// <summary>
         /// 获取采集卡句柄（自动创建或复用，引用计数+1）
         /// </summary>
-        public nint AcquireCard(uint cardIndex)
+        /// <param name="cardIndex">采集卡索引</param>
+        /// <param name="firmwareMode">固件模式，如 "AAAA"（一卡一相机）、"AABB"等</param>
+        /// <param name="linkConfig">链路配置，如 "Auto"、"Default"等</param>
+        public nint AcquireCard(uint cardIndex, string firmwareMode = "AAAA", string linkConfig = "Auto")
         {
             if (!EnsureInitialized())
                 throw new InvalidOperationException("SDK 未初始化");
@@ -156,7 +117,7 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
             {
                 if (cardHandle.Handle == nint.Zero)
                 {
-                    // 首次创建
+                    // 首次创建采集卡句柄
                     cardHandle.Handle = Bopixel.scap_create_card(cardIndex);
                     if (cardHandle.Handle == nint.Zero)
                     {
@@ -164,11 +125,22 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
                         throw new InvalidOperationException($"创建采集卡 {cardIndex} 失败: {GetLastError()}");
                     }
 
-                    // 配置默认参数
-                    Bopixel.scap_set_string(cardHandle.Handle,
-                        Bopixel.scap_level.scap_interface, "CxpLinkConfiguration", "Auto");
+                    // 配置采集卡固件模式（参考 BoPixelSSW5M6X1）
+                    if (!string.IsNullOrEmpty(firmwareMode))
+                    {
+                        Bopixel.scap_set_string(cardHandle.Handle,
+                            Bopixel.scap_level.scap_interface, "FirmwareMode", firmwareMode);
+                    }
 
-                    LogService.Instance.Info($"[BopixelSdk] 创建采集卡 {cardIndex} 句柄成功", "Bopixel");
+                    // 设置设备选择器
+                    Bopixel.scap_set_integer(cardHandle.Handle,
+                        Bopixel.scap_level.scap_interface, "DeviceSelector", cardIndex);
+
+                    // 配置链路模式
+                    Bopixel.scap_set_string(cardHandle.Handle,
+                        Bopixel.scap_level.scap_interface, "CxpLinkConfiguration", linkConfig);
+
+                    LogService.Instance.Info($"[BopixelSdk] 创建采集卡 {cardIndex} 句柄成功 (FirmwareMode={firmwareMode}, LinkConfig={linkConfig})", "Bopixel");
                 }
 
                 cardHandle.RefCount++;
@@ -201,9 +173,6 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
             }
         }
 
-        /// <summary>
-        /// 获取采集卡当前引用计数
-        /// </summary>
         public int GetCardRefCount(uint cardIndex)
         {
             if (_cards.TryGetValue(cardIndex, out var card))
@@ -211,21 +180,25 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
             return 0;
         }
 
-        /// <summary>
-        /// 检查采集卡是否已打开
-        /// </summary>
         public bool IsCardOpened(uint cardIndex)
         {
             return _cards.TryGetValue(cardIndex, out var card) && card.Handle != nint.Zero;
+        }
+
+        /// <summary>
+        /// 获取已打开的采集卡句柄（不增加引用计数）
+        /// </summary>
+        public nint GetCardHandle(uint cardIndex)
+        {
+            if (_cards.TryGetValue(cardIndex, out var card))
+                return card.Handle;
+            return nint.Zero;
         }
 
         #endregion
 
         #region 设备枚举
 
-        /// <summary>
-        /// 获取可用采集卡数量
-        /// </summary>
         public int GetAvailableCardCount()
         {
             if (!EnsureInitialized()) return 0;
@@ -242,9 +215,6 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
             return count;
         }
 
-        /// <summary>
-        /// 预读取采集卡信息
-        /// </summary>
         public bool GetCardInfo(uint cardIndex, out Bopixel.gentl_if_info info)
         {
             info = new Bopixel.gentl_if_info();
@@ -252,9 +222,6 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
             return Bopixel.scap_preread_card_info(cardIndex, ref info);
         }
 
-        /// <summary>
-        /// 预读取设备信息（需要临时打开卡）
-        /// </summary>
         public bool GetDeviceInfo(uint cardIndex, uint deviceIndex, out Bopixel.gentl_dev_info info)
         {
             info = new Bopixel.gentl_dev_info();
@@ -263,14 +230,12 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
             nint hCard;
             bool needRelease = false;
 
-            // 尝试获取已存在的卡句柄
             if (_cards.TryGetValue(cardIndex, out var cardHandle) && cardHandle.Handle != nint.Zero)
             {
                 hCard = cardHandle.Handle;
             }
             else
             {
-                // 临时创建
                 hCard = AcquireCard(cardIndex);
                 needRelease = true;
             }
@@ -290,9 +255,6 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
 
         #region 错误处理
 
-        /// <summary>
-        /// 获取最后错误信息
-        /// </summary>
         public string GetLastError()
         {
             ulong size = 1024;
@@ -311,7 +273,6 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
 
             lock (_sdkLock)
             {
-                // 关闭所有采集卡
                 foreach (var kv in _cards)
                 {
                     if (kv.Value.Handle != nint.Zero)
@@ -322,7 +283,6 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
                 }
                 _cards.Clear();
 
-                // 关闭SDK
                 if (_sdkInitialized)
                 {
                     Bopixel.scap_done();

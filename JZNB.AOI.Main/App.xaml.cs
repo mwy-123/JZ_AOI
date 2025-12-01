@@ -542,27 +542,33 @@ namespace JZNB.AOI.Main
             }
             #endregion
 
-            // 获取数据库操作的上下文对象
-            var ctxAlarm = BaseDBService<AlarmMode>.Instance!.Context;
-            //获取当前月份的报警表名称
-            //SplitHelper<AlarmMode>：获取 AlarmMode 实体的分表辅助工具
-            var thisMonth = ctxAlarm.SplitHelper<AlarmMode>().GetTableName(DateTime.Now);
-            //判断当前月份的报警表是否存在
-            if (!ctxAlarm.DbMaintenance.IsAnyTable(thisMonth, false))
+
+            #region AlarmMode
+            //IsAnyTable: 判断数据库中是否存在某张表
+            if (BaseDBService<AlarmMode>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(AlarmMode), false))
             {
-                //SplitTables()：指定对分表进行操作
-                //InitTables<AlarmMode>()：根据 AlarmMode 实体的结构，创建对应的分表
-                ctxAlarm.CodeFirst.SplitTables().InitTables<AlarmMode>();
-                //再次判断当前月份的报警表是否创建成功
-                if (!ctxAlarm.DbMaintenance.IsAnyTable(thisMonth, false))
+                if (!BaseDBService<AlarmMode>.Instance!.Context.DbMaintenance.DropTable(nameof(AlarmMode)))
                 {
-                    var str = Application.Current.TryFindResource("CreateTableFailedStr") as string ?? "Create Table Failed";
-                    LogService.Instance.Error($"{str}:{thisMonth}", ModuleName);
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    LogService.Instance.Error($"{str}:AlarmMode", ModuleName);
                     return;
                 }
             }
-
-
+            //根据 EFEMConfigInfo 模型特性创建对应表结构
+            BaseDBService<AlarmMode>.Instance!.Context.CodeFirst.InitTables<AlarmMode>();
+            if (!BaseDBService<AlarmMode>.Instance.Context.DbMaintenance.IsAnyTable(nameof(AlarmMode), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                LogService.Instance.Error($"{str}:AlarmMode", ModuleName);
+                return;
+            }
+            if (BaseDBService<AlarmMode>.Instance!.AsInsertable(new AlarmMode()).ExecuteCommand() == 0)
+            {
+                var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                LogService.Instance.Error($"{str}:UserInfo", ModuleName);
+                return;
+            }
+            #endregion
         }
 
       

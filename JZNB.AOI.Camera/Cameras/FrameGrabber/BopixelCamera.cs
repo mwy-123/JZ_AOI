@@ -5,63 +5,89 @@ using JZNB.AOI.Camera.Parameters;
 using JZNB.AOI.Common;
 using JZNB.AOI.Logging;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace JZNB.AOI.Camera.Cameras.FrameGrabber
 {
     /// <summary>
-    /// Bopixel 采集卡相机
+    /// Bopixel 采集卡相机（参考 BoPixelSSW5M6X1 优化）
     /// </summary>
     public class BopixelCamera : ICamera
     {
         #region 私有字段
-        /// <summary>
-        /// Bopixel具体SDK实现
-        /// </summary>
+
         private readonly BopixelAdapter _adapter;
-
-        /// <summary>
-        /// 相机配置
-        /// </summary>
         private BopixelCameraConfig _config;
-
-        /// <summary>
-        /// 相机状态
-        /// </summary>
         private CameraStatus _status = CameraStatus.Disconnected;
-        /// <summary>
-        /// 是否已释放
-        /// </summary>
         private bool _disposed;
         private readonly object _lockObject = new();
+
+        /// <summary>
+        /// 图像索引计数器
+        /// </summary>
+        private ulong _imageIndex = 0;
+
+        /// <summary>
+        /// 丢帧计数器
+        /// </summary>
+        private ulong _lostImageIndex = 0;
+
+        /// <summary>
+        /// 软触发等待事件
+        /// </summary>
+        private readonly AutoResetEvent _grabWaitEvent = new(false);
+
+        /// <summary>
+        /// 软触发等待超时时间(毫秒)
+        /// </summary>
+        private int _waitTimeout = 3000;
+
+        /// <summary>
+        /// 当前帧（用于GrabOne）
+        /// </summary>
+        private FrameData? _currentFrame = null;
+
+        /// <summary>
+        /// 是否停止采集标志
+        /// </summary>
+        private bool _isGrabStopped = true;
+
+        /// <summary>
+        /// 帧处理队列（异步处理，避免回调阻塞）
+        /// </summary>
+        private readonly BlockingCollection<FrameData> _frameQueue = new();
+
+        /// <summary>
+        /// 帧处理任务
+        /// </summary>
+        private Task? _frameProcessTask;
+
+        /// <summary>
+        /// 帧处理取消令牌
+        /// </summary>
+        private CancellationTokenSource? _frameProcessCts;
 
         #endregion
 
         #region 属性
-        /// <summary>
-        /// 相机配置
-        /// </summary>
+
         public ICameraConfig Config
         {
             get => _config;
             set => _config = (BopixelCameraConfig)value;
         }
 
-        /// <summary>
-        /// Bopixel具体SDK实现
-        /// </summary>
         public ICameraAdapter Adapter
         {
             get => _adapter;
             set { }
         }
 
-        /// <summary>
-        /// 相机状态
-        /// </summary>
         public CameraStatus Status
         {
             get => _status;
@@ -76,82 +102,56 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
             }
         }
 
-
-        /// <summary>
-        /// 是否已连接相机
-        /// </summary>
         public bool IsConnected
         {
             get => _adapter.IsOpen;
             set { }
         }
 
-        /// <summary>
-        /// 是否已开始采集
-        /// </summary>
         public bool IsGrabbing
         {
             get => _adapter.IsCapturing;
             set { }
         }
 
-        /// <summary>
-        /// 相机唯一标识
-        /// </summary>
         public string Id => $"Bopixel_Card{_config.CardIndex}_Cam{_config.CameraIndex}";
-
-        /// <summary>
-        /// 采集卡索引
-        /// </summary>
         public uint CardIndex => _config.CardIndex;
-
-        /// <summary>
-        /// 相机索引
-        /// </summary>
         public uint CameraIndex => _config.CameraIndex;
+        public BopixelCameraConfig BopixelConfig => _config;
 
         /// <summary>
-        /// Bopixel专用配置
+        /// 获取触发计数
         /// </summary>
-        public BopixelCameraConfig BopixelConfig => _config;
+        public ulong TriggerCount => _imageIndex;
+
+        /// <summary>
+        /// 获取丢帧计数
+        /// </summary>
+        public ulong LostFrameCount => _lostImageIndex;
 
         #endregion
 
         #region 事件
-        /// <summary>
-        /// 采集到新帧事件
-        /// </summary>
+
         public event EventHandler<FrameData>? FrameArrived;
-
-        /// <summary>
-        /// 相机状态变更事件
-        /// </summary>
         public event EventHandler<CameraStatus>? StatusChanged;
+        public event EventHandler<CameraErrorEvents>? ErrorOccurred;
 
         /// <summary>
-        /// 错误事件
+        /// 带索引的帧到达事件（用于硬触发排序）
         /// </summary>
-        public event EventHandler<CameraErrorEvents>? ErrorOccurred;
+        public event EventHandler<KeyValuePair<int, FrameData>>? IndexedFrameArrived;
 
         #endregion
 
         #region 构造函数
 
-        /// <summary>
-        /// 创建 Bopixel 相机实例
-        /// </summary>
         public BopixelCamera(BopixelAdapter adapter, BopixelCameraConfig config)
         {
             _adapter = adapter ?? throw new ArgumentNullException(nameof(adapter));
             _config = config ?? throw new ArgumentNullException(nameof(config));
         }
 
-        /// <summary>
-        /// 创建 Bopixel 相机实例
-        /// </summary>
-        /// <param name="cardIndex">采集卡索引</param>
-        /// <param name="cameraIndex">相机索引</param>
-        /// <param name="name">相机名称</param>
         public BopixelCamera(uint cardIndex, uint cameraIndex, string? name = null)
         {
             _adapter = new BopixelAdapter(cardIndex, cameraIndex);
@@ -167,10 +167,7 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
         #endregion
 
         #region 连接控制
-        /// <summary>
-        /// 连接相机
-        /// </summary>
-        /// <returns>是否连接成功</returns>
+
         public bool Connect()
         {
             lock (_lockObject)
@@ -181,16 +178,15 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
                 {
                     Status = CameraStatus.Connecting;
 
-                    if (!_adapter.Open())
+                    // 使用配置的固件模式和链路配置打开
+                    if (!_adapter.Open(_config.FirmwareMode, _config.LinkConfiguration))
                     {
                         OnError(-1, $"打开设备失败: {_adapter.GetLastError()}");
                         Status = CameraStatus.Error;
                         return false;
                     }
 
-                    // 连接成功后读取相机信息
                     RefreshCameraInfo();
-
                     Status = CameraStatus.Connected;
                     LogService.Instance.Info($"[{Id}] 连接成功", "Bopixel");
                     return true;
@@ -204,10 +200,6 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
             }
         }
 
-        /// <summary>
-        /// 断开相机连接
-        /// </summary>
-        /// <returns>是否断开成功</returns>
         public bool Disconnect()
         {
             lock (_lockObject)
@@ -239,9 +231,6 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
             }
         }
 
-        /// <summary>
-        /// 刷新相机信息到配置
-        /// </summary>
         private void RefreshCameraInfo()
         {
             if (_adapter.GetCameraInfo(out var camInfo))
@@ -256,7 +245,7 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
             }
 
             // 读取曝光和增益
-            if (_adapter.GetFloat("ExposureTime", out double exposure))
+            if (_adapter.GetExposureTime(out double exposure))
                 _config.ExposureTime = exposure;
 
             if (_adapter.GetFloat("Gain", out double gain))
@@ -266,17 +255,9 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
         #endregion
 
         #region 采集控制
-        /// <summary>
-        /// 开始采集（默认 32 个缓冲区）
-        /// </summary>
-        /// <returns>是否开始采集成功</returns>
+
         public bool StartGrabbing() => StartGrabbing(32);
 
-        /// <summary>
-        /// 开始采集
-        /// </summary>
-        /// <param name="bufferCount">缓冲区数量</param>
-        /// <returns>是否开始采集成功</returns>
         public bool StartGrabbing(uint bufferCount)
         {
             lock (_lockObject)
@@ -291,27 +272,29 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
 
                 try
                 {
+                    // 启动帧处理任务
+                    StartFrameProcessing();
+
                     if (!_adapter.StartCapture(bufferCount, OnFrameArrived))
                     {
                         OnError(-1, $"启动采集失败: {_adapter.GetLastError()}");
+                        StopFrameProcessing();
                         return false;
                     }
 
+                    _isGrabStopped = false;
                     Status = CameraStatus.Grabbing;
                     return true;
                 }
                 catch (Exception ex)
                 {
                     OnError(-1, $"启动采集异常: {ex.Message}");
+                    StopFrameProcessing();
                     return false;
                 }
             }
         }
 
-        /// <summary>
-        /// 停止采集
-        /// </summary>
-        /// <returns>是否停止采集成功</returns>
         public bool StopGrabbing()
         {
             lock (_lockObject)
@@ -326,6 +309,15 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
                         return false;
                     }
 
+                    // 停止帧处理
+                    StopFrameProcessing();
+
+                    // 重置计数器
+                    _isGrabStopped = true;
+                    _imageIndex = 0;
+                    _lostImageIndex = 0;
+                    _grabWaitEvent.Reset();
+
                     Status = CameraStatus.Connected;
                     return true;
                 }
@@ -337,10 +329,6 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
             }
         }
 
-        /// <summary>
-        /// 触发一次采集
-        /// </summary>
-        /// <returns>是否触发成功</returns>
         public bool TriggerOnce()
         {
             if (!IsGrabbing)
@@ -350,6 +338,387 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
             }
 
             return _adapter.SoftwareTrigger();
+        }
+
+        /// <summary>
+        /// 软触发并等待获取一帧图像
+        /// </summary>
+        /// <param name="timeout">超时时间（毫秒），默认使用配置的超时时间</param>
+        /// <returns>采集到的图像帧，超时返回null</returns>
+        public FrameData? GrabOne(int timeout = -1)
+        {
+            if (!IsConnected)
+            {
+                OnError(-1, "相机未连接");
+                return null;
+            }
+
+            // 如果正在连续采集，需要先停止
+            if (IsGrabbing && !_isGrabStopped)
+            {
+                StopGrabbing();
+            }
+
+            // 配置为FreeRun模式
+            ConfigureFreeRunMode();
+
+            // 启动采集
+            if (!StartGrabbing(16))
+            {
+                return null;
+            }
+
+            _currentFrame = null;
+            _grabWaitEvent.Reset();
+
+            // 发送软触发
+            _adapter.SoftwareTrigger();
+
+            // 等待图像返回
+            int waitTime = timeout > 0 ? timeout : _waitTimeout;
+            if (_grabWaitEvent.WaitOne(waitTime))
+            {
+                return _currentFrame;
+            }
+
+            LogService.Instance.Warn($"[{Id}] GrabOne超时", "Bopixel");
+            return null;
+        }
+
+        #endregion
+
+        #region 帧处理
+
+        private void StartFrameProcessing()
+        {
+            _frameProcessCts = new CancellationTokenSource();
+            _frameProcessTask = Task.Run(() => ProcessFrames(_frameProcessCts.Token));
+        }
+
+        private void StopFrameProcessing()
+        {
+            _frameProcessCts?.Cancel();
+            try
+            {
+                _frameProcessTask?.Wait(1000);
+            }
+            catch { }
+            _frameProcessCts?.Dispose();
+            _frameProcessCts = null;
+            _frameProcessTask = null;
+
+            // 清空队列
+            while (_frameQueue.TryTake(out _)) { }
+        }
+
+        private void ProcessFrames(CancellationToken token)
+        {
+            while (!token.IsCancellationRequested)
+            {
+                try
+                {
+                    if (_frameQueue.TryTake(out var frame, 100, token))
+                    {
+                        // 更新当前帧（用于GrabOne）
+                        _currentFrame = frame;
+                        _grabWaitEvent.Set();
+
+                        // 触发事件
+                        FrameArrived?.Invoke(this, frame);
+                        IndexedFrameArrived?.Invoke(this, new KeyValuePair<int, FrameData>((int)frame.FrameId, frame));
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    LogService.Instance.Error($"[{Id}] 帧处理异常: {ex.Message}", "Bopixel");
+                }
+            }
+        }
+
+
+        private void OnFrameArrived(FrameData frame)
+        {
+            ulong index = Interlocked.Increment(ref _imageIndex);
+            frame.CameraId = Id;
+
+            // 放入队列异步处理
+            if (!_frameQueue.TryAdd(frame))
+            {
+                Interlocked.Increment(ref _lostImageIndex);
+                LogService.Instance.Warn($"[{Id}] 帧队列已满，丢弃帧 {index}", "Bopixel");
+            }
+        }
+
+        #endregion
+
+        #region 触发模式配置（参考 BoPixelSSW5M6X1）
+
+        /// <summary>
+        /// 配置为自由运行模式（FreeRun）
+        /// 参考 BoPixelSSW5M6X1.SetFreeRunMode()
+        /// </summary>
+        public bool ConfigureFreeRunMode()
+        {
+            if (!IsConnected) return false;
+
+            try
+            {
+                // 先加载基础配置文件
+                LoadBaseConfigIfExists();
+
+                bool success = true;
+                double framePeriod = _config.DeviceFramePeriod > 0 ? _config.DeviceFramePeriod : 10000.0; // 10ms = 100FPS
+                double exposurePeriod = _config.DeviceExposureTime > 0 ? _config.DeviceExposureTime : 1000.0;
+
+                // 1. 设备层：配置为软触发模式
+                success &= _adapter.SetString("DeviceTriggerMode", "Software", ParameterLevel.Device);
+                success &= _adapter.SetFloat("DeviceFramePeriod", framePeriod, ParameterLevel.Device);
+                success &= _adapter.SetFloat("DeviceExposureTime", exposurePeriod, ParameterLevel.Device);
+
+                // 2. 相机层：设置自曝光模式
+                success &= _adapter.SetString("ExposureMode", "Timed", ParameterLevel.Camera);
+                if (success)
+                {
+                    _adapter.ExposureCxpMode = false; // 使用相机自曝光
+                }
+
+                // 3. 相机层：关闭触发模式
+                success &= _adapter.SetString("TriggerMode", "Off", ParameterLevel.Camera);
+
+                // 4. 相机层：设置触发源（兼容不同相机）
+                if (!_adapter.SetString("TriggerSource", "LinkTrigger0", ParameterLevel.Camera))
+                {
+                    _adapter.SetString("TriggerSource", "CXPin", ParameterLevel.Camera);
+                }
+
+                if (success)
+                {
+                    _config.TriggerMode = TriggerMode.Off;
+                    _config.TriggerSource = TriggerSource.Software;
+                    LogService.Instance.Info($"[{Id}] 已配置为自由运行模式 (FramePeriod={framePeriod}us)", "Bopixel");
+                }
+
+                return success;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"[{Id}] 配置FreeRun模式异常: {ex.Message}", "Bopixel");
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 配置为软触发模式（单次触发）
+        /// </summary>
+        public bool ConfigureSoftwareTriggerMode(
+            double framePeriodUs = 10000,
+            double exposurePulseUs = 1000,
+            long pulseNumber = 1)
+        {
+            if (!IsConnected) return false;
+
+            try
+            {
+                LoadBaseConfigIfExists();
+                bool success = true;
+
+                // 相机层配置
+                success &= _adapter.SetString("TriggerMode", "On", ParameterLevel.Camera);
+
+                if (!_adapter.SetString("TriggerSource", "LinkTrigger0", ParameterLevel.Camera))
+                {
+                    success &= _adapter.SetString("TriggerSource", "CXPin", ParameterLevel.Camera);
+                }
+
+                _adapter.SetString("ExposureMode", "Timed", ParameterLevel.Camera);
+
+                // 设备层配置
+                success &= _adapter.SetString("DeviceTriggerMode", "Software", ParameterLevel.Device);
+                success &= _adapter.SetFloat("DeviceFramePeriod", framePeriodUs, ParameterLevel.Device);
+                success &= _adapter.SetFloat("DeviceExposureTime", exposurePulseUs, ParameterLevel.Device);
+                success &= _adapter.SetInteger("DevicePulseNumber", pulseNumber, ParameterLevel.Device);
+
+                if (success)
+                {
+                    _config.TriggerMode = TriggerMode.On;
+                    _config.TriggerSource = TriggerSource.Software;
+                    _config.DeviceFramePeriod = framePeriodUs;
+                    _config.DeviceExposureTime = exposurePulseUs;
+                    _config.DevicePulseNumber = pulseNumber;
+                    _adapter.ExposureCxpMode = false;
+                    LogService.Instance.Info($"[{Id}] 已配置为软触发模式 (周期={framePeriodUs}us, 脉宽={exposurePulseUs}us, 脉冲数={pulseNumber})", "Bopixel");
+                }
+
+                return success;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"[{Id}] 配置软触发模式异常: {ex.Message}", "Bopixel");
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 配置为CXP硬触发模式（采集卡IO触发）
+        /// </summary>
+        public bool ConfigureCxpHardwareTriggerMode(
+            string inputPort = "IIN11",
+            double framePeriodUs = 10000,
+            double exposurePulseUs = 1000,
+            long pulseNumber = 1,
+            double glitchFilterUs = 1.0)
+        {
+            if (!IsConnected) return false;
+
+            try
+            {
+                // 先停止采集
+                if (IsGrabbing)
+                {
+                    StopGrabbing();
+                }
+
+                LoadBaseConfigIfExists();
+                bool success = true;
+
+                // 相机层配置
+                success &= _adapter.SetString("TriggerMode", "On", ParameterLevel.Camera);
+
+                if (!_adapter.SetString("TriggerSource", "LinkTrigger0", ParameterLevel.Camera))
+                {
+                    success &= _adapter.SetString("TriggerSource", "CXPin", ParameterLevel.Camera);
+                }
+
+                // 设备层配置 - CXP硬触发
+                success &= _adapter.SetString("DeviceTriggerMode", "Hardware", ParameterLevel.Device);
+                success &= _adapter.SetString("CardioInMask", inputPort, ParameterLevel.Device);
+                success &= _adapter.SetFloat("CardioGlitchTime", glitchFilterUs, ParameterLevel.Device);
+                success &= _adapter.SetFloat("DeviceFramePeriod", framePeriodUs, ParameterLevel.Device);
+                success &= _adapter.SetFloat("DeviceExposureTime", exposurePulseUs, ParameterLevel.Device);
+                success &= _adapter.SetInteger("DevicePulseNumber", pulseNumber, ParameterLevel.Device);
+
+                if (success)
+                {
+                    _config.TriggerMode = TriggerMode.On;
+                    _config.TriggerSource = TriggerSource.Hardware;
+                    _config.HardwareTriggerInput = inputPort;
+                    _config.DeviceFramePeriod = framePeriodUs;
+                    _config.DeviceExposureTime = exposurePulseUs;
+                    _config.DevicePulseNumber = pulseNumber;
+                    _config.GlitchFilterTime = glitchFilterUs;
+                    LogService.Instance.Info($"[{Id}] 已配置为CXP硬触发模式 (端口={inputPort}, 脉冲数={pulseNumber})", "Bopixel");
+                }
+
+                return success;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"[{Id}] 配置CXP硬触发模式异常: {ex.Message}", "Bopixel");
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 配置为相机IO硬触发模式（相机Line0触发）
+        /// 参考 BoPixelSSW5M6X1.SetHardwareTriggeMode() mode==1
+        /// </summary>
+        public bool ConfigureCameraIoHardwareTriggerMode(string lineSource = "Line0")
+        {
+            if (!IsConnected) return false;
+
+            try
+            {
+                if (IsGrabbing)
+                {
+                    StopGrabbing();
+                }
+
+                LoadBaseConfigIfExists();
+                bool success = true;
+
+                // 相机层配置
+                success &= _adapter.SetString("TriggerMode", "On", ParameterLevel.Camera);
+                success &= _adapter.SetString("TriggerSource", lineSource, ParameterLevel.Camera);
+
+                // 设备层：关闭CXP触发
+                success &= _adapter.SetString("DeviceTriggerMode", "Null", ParameterLevel.Device);
+
+                if (success)
+                {
+                    _config.TriggerMode = TriggerMode.On;
+                    _config.TriggerSource = TriggerSource.Line0;
+                    LogService.Instance.Info($"[{Id}] 已配置为相机IO硬触发模式 (LineSource={lineSource})", "Bopixel");
+                }
+
+                return success;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"[{Id}] 配置相机IO硬触发模式异常: {ex.Message}", "Bopixel");
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 配置为硬触发模式（兼容原有接口，默认使用CXP硬触发）
+        /// </summary>
+        public bool ConfigureHardwareTriggerMode(
+            string inputPort = "IIN11",
+            double framePeriodUs = 10000,
+            double exposurePulseUs = 1000,
+            long pulseNumber = 1,
+            double glitchFilterUs = 1.0)
+        {
+            return ConfigureCxpHardwareTriggerMode(inputPort, framePeriodUs, exposurePulseUs, pulseNumber, glitchFilterUs);
+        }
+
+        /// <summary>
+        /// 加载基础配置文件（如果存在）
+        /// </summary>
+        private void LoadBaseConfigIfExists()
+        {
+            if (!string.IsNullOrEmpty(_config.BaseConfigFilePath) &&
+                System.IO.File.Exists(_config.BaseConfigFilePath))
+            {
+                bool result = _adapter.LoadParametersFromFile(_config.BaseConfigFilePath, ParameterLevel.Camera);
+                if (!result)
+                {
+                    LogService.Instance.Warn($"[{Id}] 加载基础配置文件失败: {_config.BaseConfigFilePath}", "Bopixel");
+                }
+                else
+                {
+                    LogService.Instance.Info($"[{Id}] 已加载基础配置文件: {_config.BaseConfigFilePath}", "Bopixel");
+                }
+            }
+        }
+
+        /// <summary>
+        /// 配置触发激活边沿
+        /// </summary>
+        public bool SetTriggerActivation(TriggerActivation activation)
+        {
+            if (!IsConnected) return false;
+
+            string activationStr = activation switch
+            {
+                TriggerActivation.RisingEdge => "RisingEdge",
+                TriggerActivation.FallingEdge => "FallingEdge",
+                TriggerActivation.AnyEdge => "AnyEdge",
+                TriggerActivation.LevelHigh => "LevelHigh",
+                TriggerActivation.LevelLow => "LevelLow",
+                _ => "RisingEdge"
+            };
+
+            if (_adapter.SetString("TriggerActivation", activationStr, ParameterLevel.Camera))
+            {
+                _config.TriggerActivation = activation;
+                return true;
+            }
+            return false;
         }
 
         #endregion
@@ -363,9 +732,14 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
         {
             if (!IsConnected) return false;
 
-            if (_adapter.SetFloat("ExposureTime", exposureUs, ParameterLevel.Camera))
+            // 限制范围
+            if (exposureUs < 24) exposureUs = 24;
+            if (exposureUs > 1000000) exposureUs = 1000000;
+
+            if (_adapter.SetExposureTime(exposureUs))
             {
                 _config.ExposureTime = exposureUs;
+                _waitTimeout = (int)(exposureUs / 1000) + 3000; // 更新超时时间
                 return true;
             }
             return false;
@@ -378,7 +752,7 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
         {
             if (!IsConnected) return _config.ExposureTime;
 
-            if (_adapter.GetFloat("ExposureTime", out double value))
+            if (_adapter.GetExposureTime(out double value))
             {
                 _config.ExposureTime = value;
             }
@@ -392,7 +766,11 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
         {
             if (!IsConnected) return false;
 
-            // 设置增益选择器
+            // 限制范围
+            if (gain < 0) gain = 0;
+            if (gain > 140) gain = 140;
+
+            // 设置增益选择器（参考BoPixelSSW5M6X1）
             _adapter.SetString("GainSelector", "AnalogAll", ParameterLevel.Camera);
 
             if (_adapter.SetFloat("Gain", gain, ParameterLevel.Camera))
@@ -416,6 +794,35 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
                 _config.Gain = value;
             }
             return _config.Gain;
+        }
+
+        /// <summary>
+        /// 设置帧率
+        /// </summary>
+        public bool SetFrameRate(double frameRate)
+        {
+            if (!IsConnected) return false;
+
+            if (_adapter.SetFloat("AcquisitionFrameRate", frameRate, ParameterLevel.Camera))
+            {
+                _config.AcquisitionFrameRate = frameRate;
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 获取帧率
+        /// </summary>
+        public double GetFrameRate()
+        {
+            if (!IsConnected) return _config.AcquisitionFrameRate;
+
+            if (_adapter.GetFloat("AcquisitionFrameRate", out double value))
+            {
+                _config.AcquisitionFrameRate = value;
+            }
+            return _config.AcquisitionFrameRate;
         }
 
         #endregion
@@ -462,277 +869,48 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
             return (_config.Width, _config.Height, _config.OffsetX, _config.OffsetY);
         }
 
-        #endregion
-
-        #region 触发模式配置
-
         /// <summary>
-        /// 配置为自由运行模式（FreeRun）
+        /// 设置缓冲数量
         /// </summary>
-        public bool ConfigureFreeRunMode()
+        public void SetBufferCount(uint count)
         {
-            if (!IsConnected) return false;
-
-            bool success = true;
-
-            // 关闭触发模式
-            success &= _adapter.SetString("TriggerMode", "Off", ParameterLevel.Camera);
-            // 设置自曝光模式
-            success &= _adapter.SetString("ExposureMode", "Timed", ParameterLevel.Camera);
-
-            if (success)
-            {
-                _config.TriggerMode = TriggerMode.Off;
-                _config.TriggerSource = TriggerSource.Software;
-                LogService.Instance.Info($"[{Id}] 已配置为自由运行模式", "Bopixel");
-            }
-
-            return success;
-        }
-
-        /// <summary>
-        /// 配置为软触发模式（单次触发）
-        /// </summary>
-        public bool ConfigureSoftwareTriggerMode(
-            double framePeriodUs = 10000,
-            double exposurePulseUs = 1000,
-            long pulseNumber = 1)
-        {
-            if (!IsConnected) return false;
-
-            bool success = true;
-
-            // 相机层配置
-            success &= _adapter.SetString("TriggerMode", "On", ParameterLevel.Camera);
-
-            // 尝试设置触发源
-            if (!_adapter.SetString("TriggerSource", "LinkTrigger0", ParameterLevel.Camera))
-            {
-                success &= _adapter.SetString("TriggerSource", "CXPin", ParameterLevel.Camera);
-            }
-
-            // 设置自曝光模式
-            _adapter.SetString("ExposureMode", "Timed", ParameterLevel.Camera);
-
-            // 设备层配置
-            success &= _adapter.SetString("DeviceTriggerMode", "Software", ParameterLevel.Device);
-            success &= _adapter.SetFloat("DeviceFramePeriod", framePeriodUs, ParameterLevel.Device);
-            success &= _adapter.SetFloat("DeviceExposureTime", exposurePulseUs, ParameterLevel.Device);
-            success &= _adapter.SetInteger("DevicePulseNumber", pulseNumber, ParameterLevel.Device);
-
-            if (success)
-            {
-                _config.TriggerMode = TriggerMode.On;
-                _config.TriggerSource = TriggerSource.Software;
-                _config.DeviceFramePeriod = framePeriodUs;
-                _config.DeviceExposureTime = exposurePulseUs;
-                _config.DevicePulseNumber = pulseNumber;
-                LogService.Instance.Info($"[{Id}] 已配置为软触发模式 (周期={framePeriodUs}us, 脉宽={exposurePulseUs}us, 脉冲数={pulseNumber})", "Bopixel");
-            }
-
-            return success;
-        }
-
-        /// <summary>
-        /// 配置为软触发连续模式（连续触发）
-        /// </summary>
-        public bool ConfigureContinuousSoftwareTriggerMode(
-            double framePeriodUs = 10000,
-            double exposurePulseUs = 1000)
-        {
-            return ConfigureSoftwareTriggerMode(framePeriodUs, exposurePulseUs, 0); // pulseNumber=0 表示连续
-        }
-
-        /// <summary>
-        /// 配置为硬触发模式
-        /// </summary>
-        public bool ConfigureHardwareTriggerMode(
-            string inputPort = "IIN11",
-            double framePeriodUs = 10000,
-            double exposurePulseUs = 1000,
-            long pulseNumber = 1,
-            double glitchFilterUs = 1.0)
-        {
-            if (!IsConnected) return false;
-
-            bool success = true;
-
-            // 相机层配置
-            success &= _adapter.SetString("TriggerMode", "On", ParameterLevel.Camera);
-
-            if (!_adapter.SetString("TriggerSource", "LinkTrigger0", ParameterLevel.Camera))
-            {
-                success &= _adapter.SetString("TriggerSource", "CXPin", ParameterLevel.Camera);
-            }
-
-            // 设备层配置 - 硬触发
-            success &= _adapter.SetString("DeviceTriggerMode", "Hardware", ParameterLevel.Device);
-            success &= _adapter.SetString("CardioInMask", inputPort, ParameterLevel.Device);
-            success &= _adapter.SetFloat("CardioGlitchTime", glitchFilterUs, ParameterLevel.Device);
-            success &= _adapter.SetFloat("DeviceFramePeriod", framePeriodUs, ParameterLevel.Device);
-            success &= _adapter.SetFloat("DeviceExposureTime", exposurePulseUs, ParameterLevel.Device);
-            success &= _adapter.SetInteger("DevicePulseNumber", pulseNumber, ParameterLevel.Device);
-
-            if (success)
-            {
-                _config.TriggerMode = TriggerMode.On;
-                _config.TriggerSource = TriggerSource.Hardware;
-                _config.HardwareTriggerInput = inputPort;
-                _config.DeviceFramePeriod = framePeriodUs;
-                _config.DeviceExposureTime = exposurePulseUs;
-                _config.DevicePulseNumber = pulseNumber;
-                _config.GlitchFilterTime = glitchFilterUs;
-                LogService.Instance.Info($"[{Id}] 已配置为硬触发模式 (端口={inputPort}, 脉冲数={pulseNumber})", "Bopixel");
-            }
-
-            return success;
-        }
-
-        /// <summary>
-        /// 配置触发激活边沿
-        /// </summary>
-        public bool SetTriggerActivation(TriggerActivation activation)
-        {
-            if (!IsConnected) return false;
-
-            string activationStr = activation switch
-            {
-                TriggerActivation.RisingEdge => "RisingEdge",
-                TriggerActivation.FallingEdge => "FallingEdge",
-                TriggerActivation.AnyEdge => "AnyEdge",
-                TriggerActivation.LevelHigh => "LevelHigh",
-                TriggerActivation.LevelLow => "LevelLow",
-                _ => "RisingEdge"
-            };
-
-            if (_adapter.SetString("TriggerActivation", activationStr, ParameterLevel.Camera))
-            {
-                _config.TriggerActivation = activation;
-                return true;
-            }
-            return false;
-        }
-
-        #endregion
-
-        #region 图像处理配置
-
-        /// <summary>
-        /// 启用Bayer到RGB转换
-        /// </summary>
-        public bool EnableBayerToRgb(string outputFormat = "BGR")
-        {
-            if (!IsConnected) return false;
-
-            bool success = _adapter.SetString("IspBayerEnable", "true", ParameterLevel.Device);
-            if (success)
-            {
-                success = _adapter.SetString("IspOutputFormat", outputFormat, ParameterLevel.Device);
-            }
-
-            if (success)
-            {
-                LogService.Instance.Info($"[{Id}] Bayer转换已启用 (输出格式={outputFormat})", "Bopixel");
-            }
-
-            return success;
-        }
-
-        /// <summary>
-        /// 禁用Bayer到RGB转换
-        /// </summary>
-        public bool DisableBayerToRgb()
-        {
-            if (!IsConnected) return false;
-            return _adapter.SetString("IspBayerEnable", "false", ParameterLevel.Device);
-        }
-
-        #endregion
-
-        #region 配置文件加载
-
-        /// <summary>
-        /// 从配置文件加载相机参数
-        /// </summary>
-        public bool LoadCameraConfigFile(string filePath)
-        {
-            if (!IsConnected) return false;
-            return _adapter.LoadParametersFromFile(filePath, ParameterLevel.Camera);
-        }
-
-        /// <summary>
-        /// 从配置文件加载设备参数
-        /// </summary>
-        public bool LoadDeviceConfigFile(string filePath)
-        {
-            if (!IsConnected) return false;
-            return _adapter.LoadParametersFromFile(filePath, ParameterLevel.Device);
-        }
-
-        /// <summary>
-        /// 从配置文件加载接口参数
-        /// </summary>
-        public bool LoadInterfaceConfigFile(string filePath)
-        {
-            if (!IsConnected) return false;
-            return _adapter.LoadParametersFromFile(filePath, ParameterLevel.Interface);
+            _config.BufferCount = count;
         }
 
         #endregion
 
         #region 高级参数访问
 
-        /// <summary>
-        /// 设置整型参数
-        /// </summary>
         public bool SetParameter(string feature, long value, ParameterLevel level = ParameterLevel.Camera)
         {
             return _adapter.SetInteger(feature, value, level);
         }
 
-        /// <summary>
-        /// 获取整型参数
-        /// </summary>
         public bool GetParameter(string feature, out long value, ParameterLevel level = ParameterLevel.Camera)
         {
             return _adapter.GetInteger(feature, out value, level);
         }
 
-        /// <summary>
-        /// 设置浮点参数
-        /// </summary>
         public bool SetParameter(string feature, double value, ParameterLevel level = ParameterLevel.Camera)
         {
             return _adapter.SetFloat(feature, value, level);
         }
 
-        /// <summary>
-        /// 获取浮点参数
-        /// </summary>
         public bool GetParameter(string feature, out double value, ParameterLevel level = ParameterLevel.Camera)
         {
             return _adapter.GetFloat(feature, out value, level);
         }
 
-        /// <summary>
-        /// 设置字符串参数
-        /// </summary>
         public bool SetParameter(string feature, string value, ParameterLevel level = ParameterLevel.Camera)
         {
             return _adapter.SetString(feature, value, level);
         }
 
-        /// <summary>
-        /// 获取字符串参数
-        /// </summary>
         public bool GetParameter(string feature, out string value, ParameterLevel level = ParameterLevel.Camera)
         {
             return _adapter.GetString(feature, out value, level);
         }
 
-        /// <summary>
-        /// 执行命令
-        /// </summary>
         public bool ExecuteCommand(string command, ParameterLevel level = ParameterLevel.Device)
         {
             return _adapter.ExecuteCommand(command, level);
@@ -740,19 +918,29 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
 
         #endregion
 
+        #region 配置文件
+
+        public bool LoadCameraConfigFile(string filePath)
+        {
+            if (!IsConnected) return false;
+            return _adapter.LoadParametersFromFile(filePath, ParameterLevel.Camera);
+        }
+
+        public bool LoadDeviceConfigFile(string filePath)
+        {
+            if (!IsConnected) return false;
+            return _adapter.LoadParametersFromFile(filePath, ParameterLevel.Device);
+        }
+
+        #endregion
+
         #region 信息获取
 
-        /// <summary>
-        /// 获取相机详细信息
-        /// </summary>
         public bool GetCameraDetails(out Bopixel.cxp_std_features details)
         {
             return _adapter.GetCameraInfo(out details);
         }
 
-        /// <summary>
-        /// 获取数据流信息
-        /// </summary>
         public bool GetStreamInfo(out Bopixel.cxp_ds_info streamInfo)
         {
             return _adapter.GetDataStreamInfo(out streamInfo);
@@ -761,12 +949,6 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
         #endregion
 
         #region 事件处理
-
-        private void OnFrameArrived(FrameData frame)
-        {
-            frame.CameraId = Id;
-            FrameArrived?.Invoke(this, frame);
-        }
 
         private void OnStatusChanged(CameraStatus oldStatus, CameraStatus newStatus)
         {
@@ -795,8 +977,11 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
 
             if (disposing)
             {
+                StopGrabbing();
                 Disconnect();
                 _adapter.Dispose();
+                _grabWaitEvent.Dispose();
+                _frameQueue.Dispose();
             }
 
             _disposed = true;
