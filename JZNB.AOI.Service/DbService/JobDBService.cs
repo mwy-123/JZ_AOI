@@ -18,7 +18,7 @@ namespace PHAI.SEMI.AOI.DAL
         {
             ConnectionString = Commons.JobDBConnStr,
             IsAutoCloseConnection = true,
-            DbType = DbType.SqlServer
+            DbType = DbType.MySql
         })
         {
 

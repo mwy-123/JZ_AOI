@@ -22,7 +22,7 @@ namespace JZNB.AOI.Service.DbService
         {
             ConnectionString = Commons.LogDBConnStr,
             IsAutoCloseConnection = true,
-            DbType = DbType.SqlServer
+            DbType = DbType.MySql
         })
         {
         }

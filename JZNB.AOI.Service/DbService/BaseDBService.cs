@@ -33,7 +33,7 @@ namespace PHAI.SEMI.AOI.DAL
                             {
                                 ConnectionString = Commons.BaseDBConnStr,
                                 IsAutoCloseConnection = true,
-                                DbType = DbType.SqlServer
+                                DbType = DbType.MySql
                             });
                         }
                     }
