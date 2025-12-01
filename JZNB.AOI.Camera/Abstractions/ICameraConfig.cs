@@ -1,84 +1,153 @@
-﻿using JZNB.AOI.Camera.Enums;
+﻿using JZNB.AOI.Camera.Models;
+using JZNB.AOI.Common;
+using SqlSugar;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Media;
+using PixelFormat = JZNB.AOI.Common.PixelFormat;
 
 namespace JZNB.AOI.Camera.Abstractions
 {
+    /// <summary>
+    /// 相机参数接口
+    /// </summary>
     public interface ICameraConfig
     {
+        #region 基本参数
         /// <summary>
-        /// 相机唯一标识（序列号/IP/设备ID），用于定位具体设备
+        /// 相机ID
         /// </summary>
-        string SN { get; set; }
+        public int Id { get; set; }
 
         /// <summary>
-        /// 相机型号（如系列与具体型号）
+        /// 用户自定义ID
         /// </summary>
-        string Model { get; set; }
+        public string Name { get; set; }
 
         /// <summary>
-        /// 是否启用该相机
+        /// 设备ID
         /// </summary>
-        bool Enable { get; set; }
+        public string DeviceId { get; set; }
+        /// <summary>
+        /// 厂商名称
+        /// </summary>
+        public string VendorName { get; set; }
 
         /// <summary>
-        /// 采集图像宽度（像素）
+        /// 型号名称
         /// </summary>
-        int Width { get; set; }
+        public string ModelName { get; set; }
 
         /// <summary>
-        /// 采集图像高度（像素）
+        /// 序列号
         /// </summary>
-        int Height { get; set; }
+        public string SerialNumber { get; set; }
 
         /// <summary>
-        /// 像素格式（如 Mono8/RGB24/BayerRG8 等），用于解码与显示
+        /// 设备版本
+        /// </summary>
+        public string DeviceVersion { get; set; }
+
+        /// <summary>
+        /// 显示名称
+        /// </summary>
+        public string DisplayName { get; set; }
+
+        /// <summary>
+        /// 连接类型
+        /// </summary>
+        public ConnectionType ConnectionType { get; set; }
+
+        /// <summary>
+        /// 传输层类型 (CXP/CL等)
+        /// </summary>
+        public string TransportLayerType { get; set; }
+
+        /// <summary>
+        /// 采集卡索引
+        /// </summary>
+        public uint CardIndex { get; set; }
+
+        /// <summary>
+        /// 相机索引
+        /// </summary>
+        public uint CameraIndex { get; set; }
+
+        /// <summary>
+        /// 是否可用
+        /// </summary>
+        public bool IsAvailable { get; set; }
+
+        /// <summary>
+        /// 访问状态
+        /// </summary>
+        public uint AccessStatus { get; set; }
+
+        #endregion
+
+        #region 图片参数
+
+        /// <summary>
+        /// 图像宽度
+        /// </summary>
+        long Width { get; set; }
+
+        /// <summary>
+        /// 图像高度
+        /// </summary>
+        long Height { get; set; }
+
+        /// <summary>
+        /// X偏移
+        /// </summary>
+        long OffsetX { get; set; }
+
+        /// <summary>
+        /// Y偏移
+        /// </summary>
+        long OffsetY { get; set; }
+
+        /// <summary>
+        /// 像素格式
         /// </summary>
         PixelFormat PixelFormat { get; set; }
 
-        /// <summary>
-        /// 采集帧率（帧/秒，fps）
-        /// </summary>
-        int AcquisitionFrameRate { get; set; }
+        #endregion
+
+        #region 曝光与增益
 
         /// <summary>
-        /// 采集模式（连续采集/单帧采集）
+        /// 曝光时间(微秒)
         /// </summary>
-        AcquisitionMode AcquisitionMode { get; set; }
+        double ExposureTime { get; set; }
 
         /// <summary>
-        /// 自动曝光模式（关闭/单次/持续）
+        /// 增益
         /// </summary>
-        ExposureAuto ExposureAuto { get; set; }
+        double Gain { get; set; }
+
+        #endregion
+
+        #region 触发设置
 
         /// <summary>
-        /// 增益值（单位视相机而定，如 dB/相对值）
-        /// </summary>
-        int Gain { get; set; }
-
-        /// <summary>
-        /// 自动增益模式（关闭/单次/持续）
-        /// </summary>
-        GainAuto GainAuto { get; set; }
-
-        /// <summary>
-        /// 触发模式（软触发/硬触发/连续）
+        /// 触发模式
         /// </summary>
         TriggerMode TriggerMode { get; set; }
 
         /// <summary>
-        /// 触发源（软件、或相机的外部触发线如 Line0/Line1）
+        /// 触发源
         /// </summary>
         TriggerSource TriggerSource { get; set; }
 
         /// <summary>
-        /// 曝光时间（微秒），在自动曝光关闭时生效
+        /// 触发激活方式
         /// </summary>
-        long ExposureTime { get; set; }
+        TriggerActivation TriggerActivation { get; set; }
 
-        CameraType CameraType { get; set; }
+        #endregion
     }
 }

@@ -10,9 +10,9 @@
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
-    <PackageReference Include="HalconDotNet" Version="19.11.0" />
     <PackageReference Include="HandyControl" Version="3.5.1" />
     <PackageReference Include="Secs4Net" Version="2.4.4" />
+    <PackageReference Include="MahApps.Metro" Version="2.4.11" />
   </ItemGroup>
 
   <ItemGroup>
@@ -34,6 +34,12 @@
     <ProjectReference Include="..\JZNB.AOI.Recipe\JZNB.AOI.Recipe.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Resource\JZNB.AOI.Resource.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Service\JZNB.AOI.Service.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="halcondotnet">
+      <HintPath>..\JZNB.AOI.Resource\DLL\halcondotnet.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
   <ItemGroup>

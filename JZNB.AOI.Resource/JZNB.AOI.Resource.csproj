@@ -29,6 +29,7 @@
     <None Remove="Assets\Images\cross.svg" />
     <None Remove="Assets\Images\delete.svg" />
     <None Remove="Assets\Images\dir.svg" />
+    <None Remove="Assets\Images\Disconnect.svg" />
     <None Remove="Assets\Images\edit.svg" />
     <None Remove="Assets\Images\Engineer.svg" />
     <None Remove="Assets\Images\file.svg" />
@@ -50,6 +51,7 @@
 
   <ItemGroup>
     <PackageReference Include="LiveCharts.Wpf.Core" Version="0.9.8" />
+    <PackageReference Include="MaterialDesignThemes" Version="5.3.0" />
     <PackageReference Include="SharpVectors" Version="1.8.5" />
   </ItemGroup>
 
@@ -63,6 +65,7 @@
     <Resource Include="Assets\Images\cross.svg" />
     <Resource Include="Assets\Images\delete.svg" />
     <Resource Include="Assets\Images\dir.svg" />
+    <Resource Include="Assets\Images\Disconnect.svg" />
     <Resource Include="Assets\Images\edit.svg" />
     <Resource Include="Assets\Images\Engineer.svg" />
     <Resource Include="Assets\Images\file.svg" />

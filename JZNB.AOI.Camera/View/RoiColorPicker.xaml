@@ -1,0 +1,214 @@
+﻿<UserControl x:Class="JZNB.AOI.Camera.View.RoiColorPicker"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:JZNB.AOI.Camera.View"
+             mc:Ignorable="d"
+             d:DesignWidth="320">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <!-- 布尔值转可见性转换器 -->
+            <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+            <!-- 颜色按钮样式 -->
+            <Style x:Key="ColorItemButtonStyle" TargetType="Button">
+                <Setter Property="Width" Value="32"/>
+                <Setter Property="Height" Value="32"/>
+                <Setter Property="Margin" Value="2"/>
+                <Setter Property="Padding" Value="0"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="ToolTip" Value="{Binding DisplayName}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Grid>
+                                <!-- 背景和边框容器 -->
+                                <Border x:Name="OuterBorder"
+                                        CornerRadius="4"
+                                        BorderThickness="2"
+                                        BorderBrush="Transparent"
+                                        Background="Transparent">
+                                    <Grid>
+                                        <!-- 颜色圆点 -->
+                                        <Ellipse x:Name="ColorEllipse"
+                                                 Width="22" Height="22"
+                                                 Fill="{Binding ColorBrush}"
+                                                 Stroke="#888888" 
+                                                 StrokeThickness="0.5"/>
+
+                                        <!-- 选中标记覆盖层 -->
+                                        <Border x:Name="CheckBorder"
+                                                Background="#80000000"
+                                                CornerRadius="11"
+                                                Width="22" Height="22"
+                                                Visibility="Collapsed">
+                                            <iconPacks:PackIconMaterial Kind="Check"
+                                                                        Width="14" Height="14"
+                                                                        Foreground="White"
+                                                                        HorizontalAlignment="Center"
+                                                                        VerticalAlignment="Center"/>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <ControlTemplate.Triggers>
+                                <!-- 鼠标悬停效果 -->
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="OuterBorder" Property="Background" Value="#20000000"/>
+                                    <Setter TargetName="ColorEllipse" Property="Width" Value="24"/>
+                                    <Setter TargetName="ColorEllipse" Property="Height" Value="24"/>
+                                </Trigger>
+
+                                <!-- 选中状态效果 -->
+                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                    <Setter TargetName="OuterBorder" Property="BorderBrush" 
+                                            Value="{DynamicResource PrimaryHueMidBrush}"/>
+                                    <Setter TargetName="OuterBorder" Property="Background" 
+                                            Value="{DynamicResource PrimaryHueLightBrush}"/>
+                                    <Setter TargetName="CheckBorder" Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+
+                                <!-- 按下效果 -->
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="ColorEllipse" Property="Width" Value="20"/>
+                                    <Setter TargetName="ColorEllipse" Property="Height" Value="20"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- 分隔线样式 -->
+            <Style x:Key="SectionSeparatorStyle" TargetType="Border">
+                <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesignDivider}"/>
+                <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                <Setter Property="Margin" Value="0,8,0,8"/>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid>
+        <StackPanel>
+            <!-- ===== 预设颜色区域 ===== -->
+            <TextBlock Text="预设颜色:" 
+                       FontSize="11" 
+                       Foreground="{DynamicResource MaterialDesignBodyLight}" 
+                       Margin="0,0,0,6"/>
+
+            <!-- 预设颜色网格 -->
+            <Border Background="{DynamicResource MaterialDesignCardBackground}"
+                    CornerRadius="4"
+                    Padding="4"
+                    BorderBrush="{DynamicResource MaterialDesignDivider}"
+                    BorderThickness="1">
+                <ItemsControl ItemsSource="{Binding PresetColors}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource ColorItemButtonStyle}"
+                                    Click="PresetColor_Click"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+
+            <!-- ===== 自定义颜色区域（可选显示） ===== -->
+            <StackPanel Visibility="{Binding ShowCustomColorPicker, 
+                                     Converter={StaticResource BoolToVis}, 
+                                     RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        Margin="0,12,0,0">
+
+                <!-- 分隔线 -->
+                <Border Style="{StaticResource SectionSeparatorStyle}"/>
+
+                <TextBlock Text="自定义颜色:" 
+                           FontSize="11" 
+                           Foreground="{DynamicResource MaterialDesignBodyLight}" 
+                           Margin="0,0,0,6"/>
+
+                <!-- 自定义颜色选择器和应用按钮 -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- MahApps 颜色选择器 -->
+                    <mah:ColorPicker Grid.Column="0"
+                                     Height="32"
+                                     SelectedColor="{Binding CustomColor, Mode=TwoWay}"
+                                     mah:ControlsHelper.CornerRadius="3"
+                                     BorderThickness="1"
+                                     BorderBrush="{DynamicResource MaterialDesignDivider}"/>
+
+                    <!-- 应用按钮 -->
+                    <Button Grid.Column="1"
+                            Content="应用"
+                            Click="ApplyCustomColor_Click"
+                            Margin="8,0,0,0"
+                            Padding="16,0"
+                            Height="32"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            ToolTip="应用自定义颜色"/>
+                </Grid>
+
+                <!-- 分隔线 -->
+                <Border Style="{StaticResource SectionSeparatorStyle}" Margin="0,10,0,6"/>
+
+                <!-- 当前选中颜色预览 -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 标签 -->
+                    <TextBlock Grid.Column="0"
+                               Text="当前颜色:" 
+                               FontSize="11" 
+                               Foreground="{DynamicResource MaterialDesignBodyLight}" 
+                               VerticalAlignment="Center" 
+                               Margin="0,0,10,0"/>
+
+                    <!-- 颜色预览块 -->
+                    <Border Grid.Column="1"
+                            Width="48" Height="24" 
+                            CornerRadius="3" 
+                            BorderBrush="{DynamicResource MaterialDesignDivider}" 
+                            BorderThickness="1"
+                            VerticalAlignment="Center"
+                            ToolTip="当前选中的颜色">
+                        <Border.Background>
+                            <!-- 使用 x:Name 以便在代码中更新 -->
+                            <SolidColorBrush x:Name="CurrentColorBrush" Color="Green"/>
+                        </Border.Background>
+                    </Border>
+
+                    <!-- 颜色名称/值显示 -->
+                    <TextBlock Grid.Column="2"
+                               Text="{Binding SelectedHalconColor, 
+                                      RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                               FontSize="11" 
+                               Foreground="{DynamicResource MaterialDesignBody}" 
+                               FontFamily="Consolas"
+                               VerticalAlignment="Center" 
+                               Margin="10,0,0,0"/>
+                </Grid>
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</UserControl>

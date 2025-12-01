@@ -638,7 +638,7 @@ namespace JZNB.AOI.Common
         Pattern
     }
 
- 
+
 
     /// <summary>
     /// 弹窗按钮结果枚举
@@ -779,4 +779,247 @@ namespace JZNB.AOI.Common
         START
     }
 
+
+    /// <summary>
+    /// 采集卡层级枚举
+    /// </summary>
+    public enum ParameterLevel
+    {
+        /// <summary>
+        /// 采集卡接口层级
+        /// </summary>
+        Interface,
+        /// <summary>
+        /// 设备层级
+        /// </summary>
+        Device,
+        /// <summary>
+        /// 相机层级
+        /// </summary>
+        Camera
+    }
+
+    /// <summary>
+    /// 连接类型
+    /// </summary>
+    public enum ConnectionType
+    {
+        /// <summary>
+        /// 直连相机（GigE/USB等）
+        /// </summary>
+        Direct,
+
+        /// <summary>
+        /// 采集卡相机
+        /// </summary>
+        FrameGrabber
+    }
+
+    /// <summary>
+    /// 相机状态
+    /// </summary>
+    public enum CameraStatus
+    {
+        /// <summary>
+        /// 未知
+        /// </summary>
+        Unknown,
+
+        /// <summary>
+        /// 已断开
+        /// </summary>
+        Disconnected,
+
+        /// <summary>
+        /// 连接中
+        /// </summary>
+        Connecting,
+
+        /// <summary>
+        /// 已连接
+        /// </summary>
+        Connected,
+
+        /// <summary>
+        /// 采集中
+        /// </summary>
+        Grabbing,
+
+        /// <summary>
+        /// 错误
+        /// </summary>
+        Error
+    }
+
+    /// <summary>
+    /// 触发模式
+    /// </summary>
+    public enum TriggerMode
+    {
+        /// <summary>
+        /// 关闭触发（自由运行）
+        /// </summary>
+        Off,
+
+        /// <summary>
+        /// 开启触发
+        /// </summary>
+        On
+    }
+
+
+    /// <summary>
+    /// 触发源
+    /// </summary>
+    public enum TriggerSource
+    {
+        /// <summary>
+        /// 软触发
+        /// </summary>
+        Software,
+
+        /// <summary>
+        /// CXP链路触发
+        /// </summary>
+        LinkTrigger0,
+
+        /// <summary>
+        /// CXP输入
+        /// </summary>
+        CXPin,
+
+        /// <summary>
+        /// 硬件IO Line0
+        /// </summary>
+        Line0,
+
+        /// <summary>
+        /// 硬件IO Line1
+        /// </summary>
+        Line1,
+
+        /// <summary>
+        /// 硬件触发
+        /// </summary>
+        Hardware
+    }
+
+    /// <summary>
+    /// 触发激活方式
+    /// </summary>
+    public enum TriggerActivation
+    {
+        /// <summary>
+        /// 上升沿
+        /// </summary>
+        RisingEdge,
+
+        /// <summary>
+        /// 下降沿
+        /// </summary>
+        FallingEdge,
+
+        /// <summary>
+        /// 任意边沿
+        /// </summary>
+        AnyEdge,
+
+        /// <summary>
+        /// 高电平
+        /// </summary>
+        LevelHigh,
+
+        /// <summary>
+        /// 低电平
+        /// </summary>
+        LevelLow
+    }
+
+    /// <summary>
+    /// 像素格式
+    /// </summary>
+    public enum PixelFormat
+    {
+        /// <summary>
+        /// 单通道灰度8位
+        /// </summary>
+        Mono8 = 0x01080001,
+
+        /// <summary>
+        /// 单通道灰度10位
+        /// </summary>
+        Mono10 = 0x01100003,
+
+        /// <summary>
+        /// 单通道灰度12位
+        /// </summary>
+        Mono12 = 0x01100005,
+
+        /// <summary>
+        /// Bayer RG 8位
+        /// </summary>
+        BayerRG8 = 0x01080009,
+
+        /// <summary>
+        /// Bayer RG 10位
+        /// </summary>
+        BayerRG10 = 0x0110000D,
+
+        /// <summary>
+        /// Bayer RG 12位
+        /// </summary>
+        BayerRG12 = 0x01100011,
+
+        /// <summary>
+        /// RGB8
+        /// </summary>
+        RGB8 = 0x02180014,
+
+        /// <summary>
+        /// BGR8
+        /// </summary>
+        BGR8 = 0x02180015
+
+    }
+
+    /// <summary>
+    /// ROI类型枚举
+    /// </summary>
+    public enum RoiType
+    {
+        /// <summary>
+        /// 无
+        /// </summary>
+        None,
+
+        /// <summary>
+        /// 矩形
+        /// </summary>
+        Rectangle,
+
+        /// <summary>
+        /// 旋转矩形
+        /// </summary>
+        RotatedRectangle,
+
+        /// <summary>
+        /// 圆形
+        /// </summary>
+        Circle,
+
+        /// <summary>
+        /// 椭圆
+        /// </summary>
+        Ellipse,
+
+        /// <summary>
+        /// 多边形
+        /// </summary>
+        Polygon,
+
+        /// <summary>
+        /// 自由区域
+        /// </summary>
+        FreeRegion
+    }
 }

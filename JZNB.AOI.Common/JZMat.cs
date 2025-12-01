@@ -2,6 +2,7 @@
 using System.Runtime.InteropServices;
 using System.Drawing;
 using System.Drawing.Imaging;
+using sPixelFormat = System.Drawing.Imaging.PixelFormat;
 
 namespace JZNB.AOI.Common
 {
@@ -48,9 +49,9 @@ namespace JZNB.AOI.Common
         public Bitmap ToBitmap()
         {
             if (IntPtr.Zero == RawData|| Width<=0||Height<=0) return null;
-            PixelFormat pixel = PixelFormat.Format8bppIndexed;
-            if (Depth == 2) pixel = PixelFormat.Format16bppGrayScale;
-            else if (Depth == 3) pixel = PixelFormat.Format24bppRgb;
+            sPixelFormat pixel = sPixelFormat.Format8bppIndexed;
+            if (Depth == 2) pixel = sPixelFormat.Format16bppGrayScale;
+            else if (Depth == 3) pixel = sPixelFormat.Format24bppRgb;
             Bitmap bmp = new Bitmap(Width, Height, pixel);
             BitmapData bmpData = bmp.LockBits(new Rectangle(0, 0, Width, Height), ImageLockMode.WriteOnly, bmp.PixelFormat);
             IntPtr ptrBmp = bmpData.Scan0;
@@ -89,11 +90,14 @@ namespace JZNB.AOI.Common
         public Bitmap ToBitmapWithPtr()
         {
             if (IntPtr.Zero == RawData || Width <= 0 || Height <= 0) return null;
-            PixelFormat pixel = PixelFormat.Format8bppIndexed;
-            if (Depth == 2) pixel = PixelFormat.Format16bppGrayScale;
-            else if (Depth == 3) pixel = PixelFormat.Format24bppRgb;
+            sPixelFormat pixel = sPixelFormat.Format8bppIndexed;
+            if (Depth == 2) pixel = sPixelFormat.Format16bppGrayScale;
+            else if (Depth == 3) pixel = sPixelFormat.Format24bppRgb;
             Bitmap bmp = new Bitmap(Width, Height,Stride, pixel, RawData);
             return bmp;
         }
+
+
+
     }
 }

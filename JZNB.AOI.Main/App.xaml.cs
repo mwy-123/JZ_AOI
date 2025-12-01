@@ -1,6 +1,7 @@
 ﻿using JZNB.AOI.Alarm.Service;
 using JZNB.AOI.Alarm.ViewModels;
 using JZNB.AOI.Auto.ViewModel;
+using JZNB.AOI.Camera.ViewModels;
 using JZNB.AOI.Common;
 using JZNB.AOI.Config.ViewModels;
 using JZNB.AOI.Config.Views;
@@ -109,6 +110,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<ConfigMainViewModel>();
             NavService.Container.AddSingleton<LogViewModel>();
             NavService.Container.AddSingleton<AlarmViewModel>();
+            NavService.Container.AddSingleton<CameraViewModel>();
             NavService.Container.AddSingleton<JobMonitorViewModel>();
             NavService.Container.AddSingleton<EFEMConfigViewModel>();
             NavService.Container.AddSingleton<IEfemService, EFEMService>();
