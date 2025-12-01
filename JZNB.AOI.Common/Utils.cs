@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
@@ -42,6 +43,50 @@ namespace JZNB.AOI.Common
             LogService.Instance.Error($"Failed to find a resource named '{key}' of type {typeof(T)}. Using default value '{defaultValue}'");
 
             return defaultValue;
+        }
+
+
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        public static extern bool SetSystemTime(ref SYSTEMTIME st);
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct SYSTEMTIME
+        {
+            public short wYear;
+            public short wMonth;
+            public short wDayOfWeek;
+            public short wDay;
+            public short wHour;
+            public short wMinute;
+            public short wSecond;
+            public short wMilliseconds;
+        }
+        /// <summary>
+        /// 设置本机时间
+        /// </summary>
+        /// <param name="timestr"></param>
+        /// <returns></returns>
+        public static bool SetLocalTimeByStr(string timestr)
+        {
+            bool flag = false;
+            try
+            {
+                SYSTEMTIME sysTime = new SYSTEMTIME();
+                sysTime.wYear = short.Parse(timestr.Substring(0, 4));       
+                sysTime.wMonth = short.Parse(timestr.Substring(4, 2));
+                sysTime.wDay = short.Parse(timestr.Substring(6, 2));
+                sysTime.wHour = short.Parse(timestr.Substring(8, 2));
+                sysTime.wMinute = short.Parse(timestr.Substring(10, 2));
+                sysTime.wSecond = short.Parse(timestr.Substring(12, 2));
+
+                flag = SetSystemTime(ref sysTime);
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+            return flag;
         }
     }
 }

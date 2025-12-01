@@ -1,29 +1,46 @@
 
 using Azure;
+using Azure.Core;
 using CommunityToolkit.Mvvm.Messaging;
+using Dm.util;
 using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Base;
+using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.Model.DbModel.Job.EAP;
 using Microsoft.Extensions.Options;
+using PHAI.SEMI.AOI.DAL;
+using PooledAwait;
 using Secs4Net;
+using Secs4Net.Json;
+using Secs4Net.Sml;
+using SqlSugar;
 using SqlSugar.Extensions;
+using System.CodeDom;
 using System.Data;
 using System.Formats.Tar;
 using System.Reflection;
+using System.Reflection.Metadata.Ecma335;
 using System.Text;
+using System.Text.Json.Nodes;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
 using ConnectionState = Secs4Net.ConnectionState;
+using EventInfo = JZNB.AOI.Model.DbModel.Job.EAP.EventInfo;
 
 namespace JZNB.AOI.EAP
 {
 
     public class EAPEntry
     {
+        /// <summary>
+        /// 模块名称，打印log用
+        /// </summary>
         public string ModuleName { get; set; } = "EAP";
 
-        private static EAPEntry instance;
+        private static EAPEntry? instance;
         private EAPEntry() { }
 
         private static object locker = new object();
@@ -47,14 +64,34 @@ namespace JZNB.AOI.EAP
             }
         }
 
+        /// <summary>
+        /// SecsGem实例
+        /// </summary>
         private SecsGem? secsGem;
+
+        /// <summary>
+        /// HSMS连接实例
+        /// </summary>
         private HsmsConnection? connector;
+
+        /// <summary>
+        /// SecsGEM log实例
+        /// </summary>
         private readonly ISecsGemLogger logger = new SecsLogger();
 
+
+        /// <summary>
+        /// 取消句柄源
+        /// </summary>
         private CancellationTokenSource CTS = new();
+
 
         private eControlState _ControlState;
 
+
+        /// <summary>
+        /// 控制状态，准备通过状态来控制命令的执行
+        /// </summary>
         public eControlState ControlState
         {
             get { return _ControlState; }
@@ -74,6 +111,10 @@ namespace JZNB.AOI.EAP
             }
         }
 
+        /// <summary>
+        /// 启动连接
+        /// </summary>
+        /// <returns></returns>
         public async Task StartAsync()
         {
             secsGem?.Dispose();
@@ -99,12 +140,15 @@ namespace JZNB.AOI.EAP
             connector.ConnectionChanged += Connector_ConnectionChanged;
             secsGem = new SecsGem(options, connector, logger);
             connector.Start(CTS.Token);
-            StartHandleMessageAsync();
+            await StartHandleMessageAsync();
 
         }
 
 
-
+        /// <summary>
+        /// 启动处理secs消息的任务
+        /// </summary>
+        /// <returns></returns>
         private async Task StartHandleMessageAsync()
         {
             try
@@ -121,7 +165,10 @@ namespace JZNB.AOI.EAP
             }
         }
 
-
+        /// <summary>
+        /// 处理消息方法
+        /// </summary>
+        /// <param name="wrapper"></param>
         private async void HandleMessage(PrimaryMessageWrapper wrapper)
         {
             try
@@ -157,6 +204,12 @@ namespace JZNB.AOI.EAP
                 LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
             }
         }
+
+        /// <summary>
+        /// 处理Stream3消息
+        /// </summary>
+        /// <param name="wrapper"></param>
+        /// <returns></returns>
         private async Task HandleStream3MessageAsync(PrimaryMessageWrapper wrapper)
         {
             try
@@ -168,8 +221,12 @@ namespace JZNB.AOI.EAP
                 switch (F)
                 {
                     case 17:
-
-                        CarrierAction(wrapper);                       
+                        response.SecsItem = Item.L
+                            (
+                            Item.U1(0),
+                            Item.L()
+                            );
+                        CarrierAction(wrapper);
                         break;
                     default:
                         break;
@@ -181,6 +238,385 @@ namespace JZNB.AOI.EAP
                 LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
             }
         }
+
+        /// <summary>
+        /// 处理Steam2消息
+        /// </summary>
+        /// <param name="wrapper"></param>
+        /// <returns></returns>
+        private async Task HandleStream2MessageAsync(PrimaryMessageWrapper wrapper)
+        {
+            try
+            {
+                byte S = wrapper.PrimaryMessage.S;
+                byte F = wrapper.PrimaryMessage.F;
+
+                var response = new SecsMessage(S, (byte)(F + 1), false);
+                switch (F)
+                {
+                    case 13:
+                        //Equipment Constant Request
+                        response.SecsItem = GetSelectedECItem(wrapper);
+                        break;
+                    case 17:
+                        //Date and Time Request
+                        response.SecsItem = Item.A(DateTime.Now.ToString("yyyyMMddHHmmss"));
+                        break;
+                    case 29:
+                        //Equipment Constant Namelist Request
+                        response.SecsItem = GetECNameList();
+                        break;
+                    case 31:
+                        //Date and Time Set Request
+                        var result = SetDateTime(wrapper);
+                        byte by = (byte)(result ? 0 : 1);
+                        response.SecsItem = Item.B(by);
+                        break;
+                    case 33:
+                        //Define Report
+                        var DRACK = DefineReport(wrapper);
+                        response.SecsItem = Item.B((byte)DRACK);
+                        break;
+                    case 35:
+                        //Link Event Report
+                        var LRACK = LinkReport(wrapper);
+                        response.SecsItem = Item.B((byte)LRACK);
+                        break;
+                    case 37:
+                        //Enable/Disable Event Report
+                        var ERACK = EnableDisableEvent(wrapper);
+                        response.SecsItem = Item.B((byte)ERACK);
+                        break;
+                    case 41:
+                        //Host Command Send
+                        //相当于深拷贝一个Item
+                        var message = wrapper.PrimaryMessage.ToSml().ToSecsMessage();
+                        response.SecsItem = message.SecsItem;
+                        response.SecsItem!.Items[0] = Item.B(0);
+                        HostCommandSend(wrapper);
+                        break;
+                    case 57:
+                        response.SecsItem = GetEnableEvent();
+                        break;
+                    default:
+                        break;
+                }
+
+                await wrapper.TryReplyAsync(response, CTS.Token);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+            }
+        }
+
+        /// <summary>
+        /// 获取使能的Event
+        /// </summary>
+        /// <returns></returns>
+        private Item GetEnableEvent()
+        {
+            var evs = GlobalData.EAPEvents.Where(m => m.Enable == true).ToList();
+            List<Item> items = new List<Item>();
+            foreach (var ev in evs)
+            {
+                items.Add(Item.U4(ev.CEID));  
+            }
+            return Item.L(items);
+        }
+
+        private eERACK EnableDisableEvent(PrimaryMessageWrapper wrapper)
+        {
+            try
+            {
+                var count = wrapper.PrimaryMessage.SecsItem!.Count;
+                if (count != 2)
+                {
+                    LogService.Instance.Error("EnableDisableEvent Format is Error", ModuleName);
+                    return eERACK.Denied;
+                }
+                var enable = wrapper.PrimaryMessage.SecsItem.Items[0].FirstValue<Boolean>();
+                count = wrapper.PrimaryMessage.SecsItem!.Items[1].Count;
+                if (count == 0)
+                {
+                    GlobalData.EAPEvents.ForEach(m => m.Enable = enable);
+                    if (JobDBService<EventInfo>.Instance!.AsUpdateable(GlobalData.EAPEvents).ExecuteCommand() == 0)
+                    {
+                        var str = Utils.TryFindResource("UpdateDataFailedStr", "Update Data Failed");
+                        LogService.Instance.Error($"{str}:EventInfo", ModuleName);
+                        return eERACK.Denied;
+                    }
+                    return eERACK.OK;
+                }
+                List<uint> evIDs = new List<uint>();
+                for (int i = 0; i < count; i++)
+                {
+                    var id = wrapper.PrimaryMessage.SecsItem!.Items[1][i].FirstValue<uint>();
+                    evIDs.Add(id);
+                }
+                var result = true;
+                evIDs.ForEach(id =>
+                {
+                    var ev = GlobalData.EAPEvents.FirstOrDefault(m => m.CEID == id);
+                    if (ev == null)
+                    {
+                        LogService.Instance.Error($"Can not find CEID={id}");
+                        result = false;
+                    }
+                    ev!.Enable = enable;
+                });
+                if (!result)
+                {
+                    return eERACK.Denied;
+                }
+                if (JobDBService<EventInfo>.Instance!.AsUpdateable(GlobalData.EAPEvents).ExecuteCommand() == 0)
+                {
+                    var str = Utils.TryFindResource("UpdateDataFailedStr", "Update Data Failed");
+                    LogService.Instance.Error($"{str}:EventInfo", ModuleName);
+                    return eERACK.Denied;
+                }
+                return eERACK.OK;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+                return eERACK.Denied;
+            }
+
+        }
+
+        private eLRACK LinkReport(PrimaryMessageWrapper wrapper)
+        {
+            try
+            {
+                GlobalData.EAPEventReport.clear();
+                if (JobDBService<EventReportInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(EventReportInfo), false))
+                {
+                    if (!JobDBService<EventReportInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(EventReportInfo)))
+                    {
+                        var str = Utils.TryFindResource("TruncateTableFailedStr", " Truncate Table Failed");
+                        LogService.Instance.Error($"{str}:EventReportInfo", ModuleName);
+                        return eLRACK.OutOfSpace;
+                    }
+                }
+                var count = wrapper.PrimaryMessage.SecsItem!.Count;
+                if (count != 2)
+                {
+                    LogService.Instance.Error("LinkReport Format is Error", ModuleName);
+                    return eLRACK.InvalidFormat;
+                }
+                count = wrapper.PrimaryMessage.SecsItem!.Items[1].Count;
+                if (count == 0)
+                {
+                    return eLRACK.OK;
+                }
+
+                for (int i = 0; i < count; i++)
+                {
+                    var eventID = wrapper.PrimaryMessage.SecsItem!.Items[1][i][0].FirstValue<uint>();
+                    var ev = GlobalData.EAPEvents.FirstOrDefault(m => m.CEID == eventID);
+                    if (ev == null)
+                    {
+                        return eLRACK.InvalidCEID;
+                    }
+
+                    var reportCount = wrapper.PrimaryMessage.SecsItem!.Items[1][i][1].Count;
+                    for (int j = 0; j < reportCount; j++)
+                    {
+                        var reportID = wrapper.PrimaryMessage.SecsItem!.Items[1][i][1][j].FirstValue<uint>();
+                        var rpt = GlobalData.EAPReports.FirstOrDefault(m => m.ReportID == reportID);
+                        if (rpt == null)
+                        {
+                            return eLRACK.InvalidRPTID;
+                        }
+                        GlobalData.EAPEventReport.add(new EventReportInfo() { EventID = eventID, ReportID = reportID });
+                    }
+                }
+
+                if (JobDBService<EventReportInfo>.Instance!.AsInsertable(GlobalData.EAPEventReport).ExecuteCommand() == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:EventReportInfo", ModuleName);
+                    return eLRACK.OutOfSpace;
+                }
+                return eLRACK.OK;
+            }
+
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+                return eLRACK.OutOfSpace;
+            }
+        }
+
+        private eDRACK DefineReport(PrimaryMessageWrapper wrapper)
+        {
+            try
+            {
+                var count = wrapper.PrimaryMessage.SecsItem!.Count;
+                if (count != 2)
+                {
+                    LogService.Instance.Error("DefineReport Format is Error", ModuleName);
+                    return eDRACK.InvalidFormat;
+                }
+                count = wrapper.PrimaryMessage.SecsItem!.Items[1].Count;
+                if (count == 0)
+                {
+                    GlobalData.EAPVariables.ForEach(m => m.ReportID = 0);
+                    return eDRACK.OK;
+                }
+                //pair report vid
+                Dictionary<uint, List<uint>> reportVIDDict = new Dictionary<uint, List<uint>>();
+                for (int i = 0; i < count; i++)
+                {
+                    var reportID = wrapper.PrimaryMessage.SecsItem!.Items[1][i][0].FirstValue<uint>();
+                    var vidCount = wrapper.PrimaryMessage.SecsItem!.Items[1][i][1].Count;
+                    List<uint> vids = new List<uint>();
+                    for (int j = 0; j < vidCount; j++)
+                    {
+                        var vid = wrapper.PrimaryMessage.SecsItem!.Items[1][i][1][j].FirstValue<uint>();
+                        vids.add(vid);
+                    }
+                    reportVIDDict.Add(reportID, vids);
+                }
+                LogService.Instance.Info("Add Report To Database And update vid", ModuleName);
+                var reportIDs = reportVIDDict.Keys.ToList();
+                GlobalData.EAPReports.clear();
+                reportIDs.ForEach(m =>
+                {
+                    GlobalData.EAPReports.add(new ReportInfo() { ReportID = m });
+                });
+                JobDBService<ReportInfo>.Instance!.Context.Ado.BeginTran();
+                if (JobDBService<ReportInfo>.Instance!.AsInsertable(GlobalData.EAPReports).ExecuteCommand() == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:ReportInfo", ModuleName);
+                    return eDRACK.OutOfSpace;
+                }
+                //更新VID对应的ReportID
+                var ack = eDRACK.OK;
+                reportVIDDict.ToList().ForEach(m =>
+                {
+                    m.Value.ForEach(n =>
+                    {
+                        var vid = GlobalData.EAPVariables.FirstOrDefault(s => s.VarID == n);
+                        if (vid == null)
+                        {
+                            LogService.Instance.Error($"Can not find VID={m}");
+                            ack = eDRACK.InvalidVID;
+                            return;
+                        }
+                        vid.ReportID = m.Key;
+                    });
+
+                });
+                if (ack != eDRACK.OK)
+                {
+                    return ack;
+                }
+                if (JobDBService<VariableInfo>.Instance!.AsUpdateable(GlobalData.EAPVariables!).ExecuteCommand() == 0)
+                {
+                    //添加资源
+                    var str = Utils.TryFindResource("UpdateDataFailedStr", "Update Data Failed");
+                    LogService.Instance.Error($"{str}:VariableInfo", ModuleName);
+                    return eDRACK.OutOfSpace;
+                }
+                JobDBService<ReportInfo>.Instance!.Context.Ado.CommitTran();
+
+                return eDRACK.OK;
+            }
+            catch (Exception ex)
+            {
+                JobDBService<ReportInfo>.Instance!.Context.Ado.RollbackTran();
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+                return eDRACK.OutOfSpace;
+            }
+
+
+        }
+
+
+        /// <summary>
+        /// 处理Stream1消息
+        /// </summary>
+        /// <param name="wrapper"></param>
+        /// <returns></returns>
+        private async Task HandleStream1MessageAsync(PrimaryMessageWrapper wrapper)
+        {
+            try
+            {
+                byte S = wrapper.PrimaryMessage.S;
+                byte F = wrapper.PrimaryMessage.F;
+
+                var response = new SecsMessage(S, (byte)(F + 1), false);
+                switch (F)
+                {
+                    case 1:
+                    //Are you Threre
+                    case 13:
+                        //Establish Communications Request
+                        var version = Assembly.GetExecutingAssembly().GetName()?.Version?.ToString();
+                        response.SecsItem = Item.L(
+                                        Item.A("JZNB EAP"),
+                                        Item.A($"V{version}")
+                                    );
+                        break;
+                    case 3:
+                        //Selected Equipment Status Request                       
+                        response.SecsItem = GetSelectedSVItem(wrapper);
+                        break;
+                    case 11:
+                        //Status Variable Namelist Request
+                        response.SecsItem = GetSVNameList();
+                        break;
+                    case 15:
+                        //Request OFF-LINE
+                        ControlState = eControlState.OFFLINE;
+                        break;
+                    case 17:
+                        //Request ON-LINE
+                        ControlState = eControlState.ONLINEREMOTE;
+                        break;
+                    case 21:
+                        //Data Variable Namelist Request
+                        response.SecsItem = GetDVNameList();
+                        break;
+                    case 23:
+                        //Collection Event Namelist Request
+                        response.SecsItem = GetCENameList();
+                        break;
+                    default:
+                        break;
+                }
+                await wrapper.TryReplyAsync(response, CTS.Token);
+
+
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+            }
+
+        }
+
+        private bool SetDateTime(PrimaryMessageWrapper wrapper)
+        {
+
+            string dateStr = wrapper.PrimaryMessage.SecsItem!.GetString();
+            bool result = Utils.SetLocalTimeByStr(dateStr);
+            if (!result)
+            {
+                LogService.Instance.Error("Set Date Time Failed", ModuleName);
+                return false;
+            }
+            return true;
+
+        }
+
+        /// <summary>
+        /// S3F17消息的处理
+        /// </summary>
+        /// <param name="wrapper"></param>
         private void CarrierAction(PrimaryMessageWrapper wrapper)
         {
             Task.Run(() =>
@@ -214,6 +650,10 @@ namespace JZNB.AOI.EAP
 
         }
 
+        /// <summary>
+        /// 从消息中解析出SlotMaps
+        /// </summary>
+        /// <param name="wrapper"></param>
         private void GetSlotMaps(PrimaryMessageWrapper wrapper)
         {
             var count = wrapper.PrimaryMessage.SecsItem!.Items[4].Count;
@@ -283,32 +723,11 @@ namespace JZNB.AOI.EAP
             }
 
         }
-        private async Task HandleStream2MessageAsync(PrimaryMessageWrapper wrapper)
-        {
-            try
-            {
-                byte S = wrapper.PrimaryMessage.S;
-                byte F = wrapper.PrimaryMessage.F;
 
-                var response = new SecsMessage(S, (byte)(F + 1), false);
-                switch (F)
-                {
-                    case 41:
-                        //Host Command Send
-                        HostCommandSend(wrapper);
-                        break;
-                    default:
-                        break;
-                }
-
-                await wrapper.TryReplyAsync(response, CTS.Token);
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
-            }
-        }
-
+        /// <summary>
+        /// 处理S2F41消息
+        /// </summary>
+        /// <param name="wrapper"></param>
         private void HostCommandSend(PrimaryMessageWrapper wrapper)
         {
             Task.Run(() =>
@@ -326,7 +745,7 @@ namespace JZNB.AOI.EAP
                     LogService.Instance.Error("The Host Command is not correct", ModuleName);
                     return;
                 }
-               
+
                 if (hostCommand == eHostCommand.PP_SELECT)
                 {
                     Item item = wrapper.PrimaryMessage.SecsItem!.Items[1];
@@ -381,64 +800,13 @@ namespace JZNB.AOI.EAP
 
             });
         }
-        private async Task HandleStream1MessageAsync(PrimaryMessageWrapper wrapper)
-        {
-            try
-            {
-                byte S = wrapper.PrimaryMessage.S;
-                byte F = wrapper.PrimaryMessage.F;
 
-                var response = new SecsMessage(S, (byte)(F + 1), false);
-                switch (F)
-                {
-                    case 1:
-                    //Are you Threre
-                    case 13:
-                        //Establish Communications Request
-                        var version = Assembly.GetExecutingAssembly().GetName()?.Version?.ToString();
-                        response.SecsItem = Item.L(
-                                        Item.A("JZNB EAP"),
-                                        Item.A($"V{version}")
-                                    );
-                        break;
-                    case 3:
-                        //Selected Equipment Status Request                       
-                        response.SecsItem = GetSVItem(wrapper);
-                        break;
-                    case 11:
-                        //Status Variable Namelist Request
-                        response.SecsItem = GetSVNames();
-                        break;
-                    case 15:
-                        //Request OFF-LINE
-                        ControlState = eControlState.OFFLINE;
-                        break;
-                    case 17:
-                        //Request ON-LINE
-                        ControlState = eControlState.ONLINEREMOTE;
-                        break;
-                    case 21:
-                        //Data Variable Namelist Request
-                        response.SecsItem = GetDVNames();
-                        break;
-                    case 23:
-                        //Collection Event Namelist Request
-                        response.SecsItem = GetCENames();
-                        break;
-                    default:
-                        break;
-                }
-                await wrapper.TryReplyAsync(response, CTS.Token);
-
-
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
-            }
-
-        }
-        private Item GetSVItem(PrimaryMessageWrapper wrapper)
+        /// <summary>
+        /// 获取指定的EC的值
+        /// </summary>
+        /// <param name="wrapper"></param>
+        /// <returns></returns>
+        private Item GetSelectedECItem(PrimaryMessageWrapper wrapper)
         {
             var ids = wrapper.PrimaryMessage.SecsItem!.Items.Select(m => m.FirstValue<UInt32>()).ToList();
             List<Item> items = new List<Item>();
@@ -455,38 +823,134 @@ namespace JZNB.AOI.EAP
             return Item.L(items);
         }
 
-        private Item GetSVNames()
+        /// <summary>
+        /// 获取指定的SV的值
+        /// </summary>
+        /// <param name="wrapper"></param>
+        /// <returns></returns>
+        private Item GetSelectedSVItem(PrimaryMessageWrapper wrapper)
         {
-            var names = GlobalData.EAPVariables.Where(m => m.Type == eVariableType.SV.ToString()).Select(m => m.Name).ToList();
+            var ids = wrapper.PrimaryMessage.SecsItem!.Items.Select(m => m.FirstValue<UInt32>()).ToList();
             List<Item> items = new List<Item>();
-            foreach (var name in names)
+            for (int i = 0; i < ids.Count; i++)
             {
-                items.Add(Item.A(name));
+                var tmp = GetVID((int)ids[i]);
+                if (tmp == null)
+                {
+                    LogService.Instance.Warn("Can not find ID:", ids[i].ToString());
+                    continue;
+                }
+                items.Add(tmp);
             }
             return Item.L(items);
         }
 
-        private Item GetDVNames()
+        /// <summary>
+        /// 获得所有的SV
+        /// </summary>
+        /// <returns></returns>
+        private Item GetSVNameList()
         {
-            var names = GlobalData.EAPVariables.Where(m => m.Type == eVariableType.DV.ToString()).Select(m => m.Name).ToList();
+            var svs = GlobalData.EAPVariables.Where(m => m.Type == eVariableType.SV.ToString()).ToList();
             List<Item> items = new List<Item>();
-            foreach (var name in names)
+            foreach (var sv in svs)
             {
-                items.Add(Item.A(name));
+                items.Add(Item.L
+                    (
+                        Item.U4(sv.VarID),
+                        Item.A(sv.Name),
+                        Item.A(sv.Unit)
+                    ));
             }
             return Item.L(items);
         }
 
-        private Item GetCENames()
+        /// <summary>
+        /// 获取所有EC
+        /// </summary>
+        /// <returns></returns>
+        private Item GetECNameList()
         {
-            var names = GlobalData.EAPEvents.Where(m => m.Enable).Select(m => m.Name).ToList();
+            var ecs = GlobalData.EAPVariables.Where(m => m.Type == eVariableType.EC.ToString()).ToList();
             List<Item> items = new List<Item>();
-            foreach (var name in names)
+            foreach (var ec in ecs)
             {
-                items.Add(Item.A(name));
+                items.Add(Item.L
+                    (
+                        Item.U4((uint)ec.VarID),
+                        Item.A(ec.Name),
+                        Item.A(ec.MinValue),
+                        Item.A(ec.MaxValue),
+                        Item.A(ec.DefValue),
+                        Item.A(ec.Unit)
+                    ));
             }
             return Item.L(items);
         }
+
+
+        /// <summary>
+        /// 获取所有DV
+        /// </summary>
+        /// <returns></returns>
+        private Item GetDVNameList()
+        {
+            var dvs = GlobalData.EAPVariables.Where(m => m.Type == eVariableType.DV.ToString()).ToList();
+            List<Item> items = new List<Item>();
+            foreach (var dv in dvs)
+            {
+                items.Add(Item.L
+                    (
+                        Item.U4((uint)dv.VarID),
+                        Item.A(dv.Name),
+                        Item.A(dv.Unit)
+                    ));
+            }
+            return Item.L(items);
+        }
+
+        /// <summary>
+        /// 获取所有的EVENT
+        /// </summary>
+        /// <returns></returns>
+        private Item GetCENameList()
+        {
+            var events = GlobalData.EAPEvents.Where(m => m.Enable).ToList();
+
+            List<Item> items = new List<Item>();
+            List<Item> idItems = new List<Item>();
+            foreach (var ev in events)
+            {
+                var vids = new List<VariableInfo>();
+                if (ev.Reports != null)
+                {
+                    ev.Reports!.ForEach(m =>
+                    {
+                        vids.AddRange(m.Variables!);
+                    });
+                    var ids = vids.Select(m => m.VarID).Distinct().ToList();
+
+                    ids.ForEach(m =>
+                    {
+                        idItems.add(Item.A(m.toString()));
+                    });
+                }
+
+                items.Add(Item.L
+                    (
+                        Item.U4((uint)ev.CEID),
+                        Item.A(ev.Name),
+                        Item.L(idItems)
+                    ));
+            }
+            return Item.L(items);
+        }
+
+        /// <summary>
+        /// 获取指定vid的值
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         private Item? GetVID(int id)
         {
             Item? item = null;
@@ -538,6 +1002,12 @@ namespace JZNB.AOI.EAP
             }
             return item;
         }
+
+        /// <summary>
+        /// 连接状态回调
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void Connector_ConnectionChanged(object? sender, ConnectionState e)
         {
             LogService.Instance.Debug($"{connector!.State.ToString()}", ModuleName);

@@ -11,10 +11,13 @@ namespace JZNB.AOI.Model.DbModel.Job.EAP
     public class VariableInfo
     {
         [SugarColumn(IsPrimaryKey = true)]
-        public int VarID { get; set; }
+        public uint VarID { get; set; }        
+        public uint ReportID { get; set; }
 
-        [Navigate(NavigateType.ManyToOne,nameof(ReportID))]
-        public int ReportID { get; set; }
+
+        [SugarColumn(IsIgnore = true)]
+        [Navigate(NavigateType.OneToOne, nameof(ReportID))]
+        public ReportInfo? Report { get; set; }
         public string Type { get; set; } = "SV";
         public string Name { get; set; } = "";
 
@@ -24,6 +27,7 @@ namespace JZNB.AOI.Model.DbModel.Job.EAP
         public string MinValue { get; set; } = "";
 
         public string MaxValue { get; set; } = "";
+        public string DefValue { get; set; } = "";
 
         public string Unit { get; set; } = "";
 

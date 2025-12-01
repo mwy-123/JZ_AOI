@@ -10,14 +10,14 @@ namespace JZNB.AOI.Model.DbModel.Job.EAP
     public class EventInfo
     {
         [SugarColumn(IsPrimaryKey = true)]
-        public int CEID { get; set; }
+        public uint CEID { get; set; }
 
         public string Name { get; set; } = "";
 
         public string Description { get; set; } = "";
 
         [SugarColumn(IsIgnore =true)]
-        [Navigate(NavigateType.OneToMany,nameof(ReportInfo.EventID))]
+        [Navigate(typeof(EventReportInfo), nameof(EventReportInfo.EventID), nameof(EventReportInfo.ReportID))]
         public List<ReportInfo>? Reports { get; set; }
 
         public bool Enable { get; set; } = true;

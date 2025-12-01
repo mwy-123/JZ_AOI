@@ -1022,4 +1022,38 @@ namespace JZNB.AOI.Common
         /// </summary>
         FreeRegion
     }
+
+    /// <summary>
+    /// Define Report 返回值
+    /// </summary>
+    public enum eDRACK
+    {
+        OK=0,
+        OutOfSpace,
+        InvalidFormat,
+        RPTIDAlreadyDefined,
+        InvalidVID
+    }
+
+    /// <summary>
+    /// Link Report 返回值
+    /// </summary>
+    public enum eLRACK
+    {
+        OK = 0,
+        OutOfSpace,
+        InvalidFormat,
+        CEIDAlreadyDefined,
+        InvalidCEID,
+        InvalidRPTID
+    }
+
+    /// <summary>
+    /// Enable Disable Event 返回值
+    /// </summary>
+    public enum eERACK
+    {
+        OK=0,
+        Denied
+    }
 }

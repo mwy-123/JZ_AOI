@@ -75,6 +75,19 @@ namespace JZNB.AOI.Globals
         /// </summary>
         public static List<EventInfo> EAPEvents { get; set; } = new List<EventInfo>();
 
+
+
+        /// <summary>
+        /// 存储所有的Report
+        /// </summary>
+        public static List<ReportInfo> EAPReports { get; set; } = new List<ReportInfo>();
+
+
+        /// <summary>
+        /// 存储所有的EventReport映射
+        /// </summary>
+        public static List<EventReportInfo> EAPEventReport { get; set; } = new List<EventReportInfo>();
+
         /// <summary>
         /// EAP待运行料盒序号
         /// </summary>
