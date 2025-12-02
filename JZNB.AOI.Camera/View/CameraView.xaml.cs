@@ -82,6 +82,7 @@ namespace JZNB.AOI.Camera.View
         private DateTime _lastPanRenderTime = DateTime.MinValue;
         private const int PanRenderIntervalMs = 16; // 约60fps
 
+
         #endregion
 
         /// <summary>
@@ -214,7 +215,7 @@ namespace JZNB.AOI.Camera.View
                 // 禁用自动刷新
                 _hWindow.SetWindowParam("flush", "false");
                 _hWindow.SetWindowParam("background_color", "gray");
-                _hWindow.SetColor("green");
+                _hWindow.SetColored(12);
                 _hWindow.SetLineWidth(1);
                 _hWindow.SetDraw("margin");
 
@@ -829,7 +830,7 @@ namespace JZNB.AOI.Camera.View
         /// <summary>
         /// 开始绘制ROI（带颜色参数）
         /// </summary>
-        public void StartDrawRoi(RoiType roiType, string color)
+        public void StartDrawRoi(RoiType roiType)
         {
             if (_hWindow == null || _currentDisplayImage == null)
             {
@@ -840,7 +841,6 @@ namespace JZNB.AOI.Camera.View
 
             _isDrawingRoi = true;
             _currentRoiType = roiType;
-            _currentDrawColor = color ?? "green";
             Mouse.OverrideCursor = Cursors.Cross;
 
             // 暂停渲染定时器，避免与Halcon绑制冲突
@@ -943,7 +943,7 @@ namespace JZNB.AOI.Camera.View
             // 使用 "true" 模式但配合预渲染的背景
             // Halcon的Draw系列函数需要flush=true才能看到交互效果
             _hWindow.SetWindowParam("flush", "true");
-            _hWindow.SetColor(_currentDrawColor);
+            _hWindow.SetColored(12);
             _hWindow.SetLineWidth(2);
             _hWindow.SetDraw("margin");
 
@@ -1187,7 +1187,7 @@ namespace JZNB.AOI.Camera.View
 
             try
             {
-                _hWindow.SetColor("white");
+                _hWindow.SetColor("red");
 
                 // 在ROI中心上方显示名称
                 double labelRow = roi.CenterRow - 20;
@@ -1310,8 +1310,9 @@ namespace JZNB.AOI.Camera.View
 
         private void SubscribeToViewModel(CameraViewModel vm)
         {
+            // 注册缓冲区写入方法（替代事件机制）
+            vm.RegisterImageBufferWriter(WriteImageToBuffer);
             // 图像和窗口事件
-            vm.OnImageUpdated += OnImageUpdated;
             vm.OnFitWindowRequested += OnFitWindowRequested;
             vm.OnSaveImageRequested += OnSaveImageRequested;
 
@@ -1328,8 +1329,9 @@ namespace JZNB.AOI.Camera.View
 
         private void UnsubscribeFromViewModel(CameraViewModel vm)
         {
+            // ★ 注销缓冲区写入方法 ★
+            vm.UnregisterImageBufferWriter();
             // 图像和窗口事件
-            vm.OnImageUpdated -= OnImageUpdated;
             vm.OnFitWindowRequested -= OnFitWindowRequested;
             vm.OnSaveImageRequested -= OnSaveImageRequested;
 
@@ -1356,39 +1358,17 @@ namespace JZNB.AOI.Camera.View
         #endregion
 
         #region ViewModel 事件处理方法
-
         /// <summary>
-        /// 颜色选择器颜色改变事件处理
+        /// 将图像写入环形缓冲区（线程安全，内部会复制图像）
         /// </summary>
-        private void RoiColorPicker_ColorChanged(object? sender, string colorName)
-        {
-            // 更新ViewModel的当前绘制颜色
-            if (_viewModel != null)
-            {
-                _viewModel.CurrentDrawColor = colorName;
-            }
-
-            // 同时更新本地的绘制颜色
-            _currentDrawColor = colorName;
-
-            // 刷新ROI显示
-            RefreshRoiDisplay();
-        }
-
-        private void OnImageUpdated(HObject image)
+        /// <param name="image">要写入的图像</param>
+        public void WriteImageToBuffer(HObject image)
         {
             if (image == null) return;
 
-            //Dispatcher.CheckAccess() → 检查当前调用这个方法的线程，是否是 Dispatcher 所在的 UI 线程
-            if (!Dispatcher.CheckAccess())
-            {
-                // 不是则 跨线程调度：将本方法委托投递给 UI 线程  需要在UI线程上执行SetImage
-                Dispatcher.BeginInvoke(new Action(() => OnImageUpdated(image)));
-                return;
-            }
-
-            //更新图像到 UI
-            SetImage(image);
+            // ImageRingBuffer.Write 内部会复制图像
+            // 调用返回后，缓冲区持有独立副本，与原图像解耦
+            _imageBuffer.Write(image);
         }
 
         /// <summary>
@@ -1409,9 +1389,9 @@ namespace JZNB.AOI.Camera.View
         /// </summary>
         /// <param name="roiType">ROI类型</param>
         /// <param name="color">绘制颜色</param>
-        private void OnDrawRoiRequested(RoiType roiType, string color)
+        private void OnDrawRoiRequested(RoiType roiType)
         {
-            Dispatcher.BeginInvoke(() => StartDrawRoi(roiType, color));
+            Dispatcher.BeginInvoke(() => StartDrawRoi(roiType));
         }
 
         private void OnCancelDrawRoiRequested()

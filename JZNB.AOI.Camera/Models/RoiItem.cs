@@ -64,7 +64,7 @@ namespace JZNB.AOI.Camera.Models
 
         #endregion
 
-        #region ★★★ 新增：颜色相关属性 ★★★
+        #region 颜色相关属性
 
         /// <summary>
         /// Halcon颜色名称到WPF颜色的映射字典

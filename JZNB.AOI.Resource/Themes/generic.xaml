@@ -9,21 +9,5 @@
         <ResourceDictionary Source="/JZNB.AOI.Resource;component/Style/DataGrid.xaml"/>
         <ResourceDictionary Source="/JZNB.AOI.Resource;component/Style/Converter.xaml"/>
         <ResourceDictionary Source="/JZNB.AOI.Resource;component/Style/Bitmap.xaml"/>
-
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <materialDesign:BundledTheme BaseTheme="Light" 
-                                                PrimaryColor="DeepPurple" 
-                                                SecondaryColor="Lime" />
-            </ResourceDictionary.MergedDictionaries>
-        </ResourceDictionary>
-        
-        <!-- 3. 控件样式（任选其一或全部） -->
-        <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.Button.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.TextBox.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.ComboBox.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.Card.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.PopupBox.xaml" />
-
     </ResourceDictionary.MergedDictionaries>   
 </ResourceDictionary>

@@ -1,19 +1,7 @@
 ﻿using JZNB.AOI.Main.ViewModels;
 using JZNB.AOI.NavContainer;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace JZNB.AOI.Main.Views
 {
@@ -22,10 +10,22 @@ namespace JZNB.AOI.Main.Views
     /// </summary>
     public partial class LoginWindow : Window
     {
+        private readonly LoginWindowViewModel _viewModel;
+
         public LoginWindow()
         {
             InitializeComponent();
-            DataContext =  NavService.Services!.GetRequiredService<LoginWindowViewModel>();
+            _viewModel = NavService.Services!.GetRequiredService<LoginWindowViewModel>();
+            DataContext = _viewModel;
+        }
+
+        /// <summary>
+        /// 用于切换用户时刷新用户列表
+        /// </summary>
+        public void RefreshForSwitchUser()
+        {
+            _viewModel.IsSwitchUserMode = true;
+            _viewModel.RefreshUserList();
         }
     }
 }

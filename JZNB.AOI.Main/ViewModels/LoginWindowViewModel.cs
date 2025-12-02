@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using JZNB.AOI.Common;
+using JZNB.AOI.Config.Service;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Main.Views;
@@ -11,6 +12,7 @@ using Microsoft.IdentityModel.Logging;
 using PHAI.SEMI.AOI.DAL;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -42,58 +44,142 @@ namespace JZNB.AOI.Main.ViewModels
 
 
         /// <summary>
+        /// 用户名列表（从数据库读取）
+        /// </summary>
+        [ObservableProperty]
+        private ObservableCollection<string> _UserNameList = new();
+
+        /// <summary>
+        /// 选中的用户名
+        /// </summary>
+        [ObservableProperty]
+        private string _SelectedUserName = "";
+
+        /// <summary>
+        /// 是否为切换用户模式（区分首次登录和切换登录）
+        /// </summary>
+        public bool IsSwitchUserMode { get; set; } = false;
+
+
+        /// <summary>
+        /// 当选中用户名变化时，同步更新UserModel
+        /// </summary>
+        partial void OnSelectedUserNameChanged(string value)
+        {
+            if (!string.IsNullOrEmpty(value))
+            {
+                UserModel.UserName = value;
+                // 切换用户时清空密码
+                UserModel.Password = "";
+                ErrorMessage = "";
+            }
+        }
+
+        /// <summary>
         /// LoginCommand
         /// </summary>
         /// <param name="win"></param>
         [RelayCommand]
         public void Login(Window win)
         {
-            var pwd = UserModel.Password.Trim();
-            var username = UserModel.UserName.Trim();
-            //查询所有的用户信息
-            var users = BaseDBService<UserInfo>.Instance!.AsQueryable().Includes(m => m.RoleInfo).ToList();
-            if (users == null)
-            {
-                var str = Utils.TryFindResource("CannotFindUserStr","Can not find User");
-                ErrorMessage = str;
-                LogService.Instance.Error(str,ModuleName);
-                return;
-            }
-            //检查用户名是否存在，不区分大小写
-            var user = users.FirstOrDefault(m => m.UserName.ToUpper() == username.ToUpper());
-            if (user == null)
-            {
-                var str = Utils.TryFindResource("CannotFindUserStr", "Can not find User");
-                ErrorMessage = str;
-                LogService.Instance.Error($"{str}: {username}",ModuleName);
-                return;
-            }
-            //检查密码是否一致，不区分大小写
-            if (pwd.ToUpper() != user.Password.ToUpper())
-            {
-                var str = Utils.TryFindResource("PasswordErrorStr", "Password is Error");
-                ErrorMessage = str;
-                LogService.Instance.Error(str,ModuleName);
-                return;
-            }
-            GlobalData.CurrentUser = user;
+            // 清空错误信息
+            ErrorMessage = "";
 
-            //登录成功，显示主窗体
-            var MainWindow = NavService.Services?.GetRequiredService<MainWindow>();
-            MainWindow?.Show();
+            // 验证输入
+            if (string.IsNullOrWhiteSpace(SelectedUserName))
+            {
+                ErrorMessage = Utils.TryFindResource("SelectUserStr", "Please select a user");
+                return;
+            }
 
-            //关闭登录窗体
-            Close(win);
+            if (string.IsNullOrWhiteSpace(UserModel.Password))
+            {
+                ErrorMessage = Utils.TryFindResource("EnterPasswordStr", "Please enter password");
+                return;
+            }
+
+
+            // 调用登录验证
+            var user = UserRoleManager.Instance.Login(SelectedUserName, UserModel.Password);
+
+            if (user != null)
+            {
+                // 登录成功
+                var str = Utils.TryFindResource("LoginSuccessStr", "Login successful");
+                LogService.Instance?.Info($"{str}: {user.UserName}", ModuleName);
+
+                win.DialogResult = true;
+            }
+            else
+            {
+                // 登录失败
+                ErrorMessage = Utils.TryFindResource("LoginFailedStr", "Invalid username or password");
+            }
         }
 
         public LoginWindowViewModel()
         {
-            //调试模式自动输入用户名密码
+            LoadUserNames();
+
 #if DEBUG
-            UserModel.UserName = "admin";
+            // 调试模式自动填充
+            SelectedUserName = "admin";
             UserModel.Password = "123";
 #endif
         }
 
+        /// <summary>
+        /// 从数据库加载用户名列表
+        /// </summary>
+        public void LoadUserNames()
+        {
+            try
+            {
+                UserNameList.Clear();
+
+                var users = UserRoleManager.Instance.GetAllUsers();
+
+                if (users != null && users.Count > 0)
+                {
+                    foreach (var user in users)
+                    {
+                        if (!string.IsNullOrEmpty(user.UserName))
+                        {
+                            UserNameList.Add(user.UserName);
+                        }
+                    }
+
+                    // 默认选择 admin，如果不存在则选择第一个
+                    if (UserNameList.Contains("admin"))
+                    {
+                        SelectedUserName = "admin";
+                    }
+                    else if (UserNameList.Count > 0)
+                    {
+                        SelectedUserName = UserNameList[0];
+                    }
+                }
+                else
+                {
+                    LogService.Instance?.Warn("No users found in database", ModuleName);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance?.Error($"LoadUserNames Error: {ex.Message}", ModuleName);
+                ErrorMessage = Utils.TryFindResource("LoadUserFailedStr", "Failed to load user list");
+            }
+        }
+
+        /// <summary>
+        /// 刷新用户列表（供外部调用）
+        /// </summary>
+        public void RefreshUserList()
+        {
+            LoadUserNames();
+            // 清空密码和错误信息
+            UserModel.Password = "";
+            ErrorMessage = "";
+        }
     }
 }

@@ -75,23 +75,56 @@
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
+
+                        <!-- 最小化、最大化、关闭按钮 -->
                         <StackPanel VerticalAlignment="Top" HorizontalAlignment="Right" Orientation="Horizontal">
-                            <Button Content="&#xe650;" Template="{StaticResource IconFontButtonTemplate}" Background="Transparent" Tag="#333" Command="{Binding MinimizeCommand}" 
-                                    CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}"/>
-                            <Button Content="&#xe653;" Template="{StaticResource IconFontButtonTemplate}" Background="Transparent" Tag="#333" Command="{Binding MaximizeCommand}"
-                                    CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}"/>
-                            <Button Content="&#xe71f;" Background="{StaticResource AccentBrush}" Template="{StaticResource IconFontButtonTemplate}" Tag="White"  Command="{Binding CloseCommand}"
-                             CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            <Button Content="&#xe650;" Template="{StaticResource IconFontButtonTemplate}" 
+                Background="Transparent" Tag="#333" 
+                Command="{Binding MinimizeCommand}" 
+                CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            <Button Content="&#xe653;" Template="{StaticResource IconFontButtonTemplate}" 
+                Background="Transparent" Tag="#333" 
+                Command="{Binding MaximizeCommand}"
+                CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            <Button Content="&#xe71f;" Background="{StaticResource AccentBrush}" 
+                Template="{StaticResource IconFontButtonTemplate}" Tag="White"  
+                Command="{Binding CloseWindowCommand}"
+                CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}"/>
                         </StackPanel>
+
+                        <!-- ★★★ 用户图标和切换用户 ★★★ -->
                         <Grid Grid.Row="1">
                             <Grid.RowDefinitions>
-                                <RowDefinition />
+                                <RowDefinition/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
-                            <Button Content="&#xe741;" Template="{StaticResource UserIconFontButtonTemplate}" FontSize="50" Background="Transparent" Tag="#333" Height="61"/>
-                            <TextBlock Grid.Row="1" Text="Administrator" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                            <!-- 用户图标按钮 - 点击切换用户 -->
+                            <Button Content="&#xe741;" 
+                Template="{StaticResource UserIconFontButtonTemplate}" 
+                FontSize="50" 
+                Background="Transparent" 
+                Tag="#333" 
+                Height="61"
+                ToolTip="{DynamicResource SwitchUserStr}"
+                Command="{Binding SwitchUserCommand}"
+                CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}"
+                Cursor="Hand"/>
+
+                            <!-- 当前用户名显示 -->
+                            <TextBlock Grid.Row="1" 
+                   Text="{Binding CurrentUserName}" 
+                   FontWeight="Bold" 
+                   HorizontalAlignment="Center" 
+                   VerticalAlignment="Center"/>
                         </Grid>
-                        <TextBlock Grid.Row="2" Text="{Binding CurrentDateTime}" HorizontalAlignment="Center" FontSize="14" Margin="3,3"/>
+
+                        <!-- 时间显示 -->
+                        <TextBlock Grid.Row="2" 
+               Text="{Binding CurrentDateTime}" 
+               HorizontalAlignment="Center" 
+               FontSize="14" 
+               Margin="3,3"/>
                     </Grid>
                 </Grid>
             </Border>
@@ -103,11 +136,11 @@
             <!--Footer部分-->
             <Border Grid.Row="2" Background="{StaticResource LightInfoBrush}">
                 <UniformGrid Columns="7">
-                    <Button Content="Auto" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Auto.Views.AutoMainUC"  />
-                    <Button Content="Manual" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Manual.Views.ManualMainUC"  />
-                    <Button Content="Recipe" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Recipe.Views.RecipeMainUC" />
-                    <Button Content="History" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.History.Views.HistoryMainUC" />
-                    <Button Content="Config" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Config.Views.ConfigMainUC" />
+                    <Button Content="Auto" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Auto.Views.AutoMainUC" />
+                    <Button Content="Manual" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Manual.Views.ManualMainUC"  IsEnabled="{Binding CanAccessManual}"/>
+                    <Button Content="Recipe" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Recipe.Views.RecipeMainUC" IsEnabled="{Binding CanAccessRecipe}" />
+                    <Button Content="History" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.History.Views.HistoryMainUC" IsEnabled="{Binding CanAccessHistory}"/>
+                    <Button Content="Config" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Config.Views.ConfigMainUC"  IsEnabled="{Binding CanAccessConfig}"/>
                     <Button Content="Alarm" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Alarm.Views.AlarmMainUC" />
                     <Button Content="Log" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Log.Views.LogMainUC" />
                 </UniformGrid>

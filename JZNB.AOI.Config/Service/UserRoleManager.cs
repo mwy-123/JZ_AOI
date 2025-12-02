@@ -162,27 +162,6 @@ namespace JZNB.AOI.Config.Service
         }
 
         /// <summary>
-        /// 根据用户等级获取用户列表
-        /// </summary>
-        public List<UserInfo> GetUsersByLevel(UserLevel userLevel)
-        {
-            try
-            {
-                if (_userDb == null) return new List<UserInfo>();
-
-                return _userDb.Context.Queryable<UserInfo>()
-                    .Includes(u => u.RoleInfo)
-                    .Where(u => u.UserLevel == userLevel)
-                    .ToList();
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance?.Error($"GetUsersByLevel Error: {ex.Message}", ModuleName);
-                return new List<UserInfo>();
-            }
-        }
-
-        /// <summary>
         /// 检查用户名是否存在
         /// </summary>
         public bool IsUserNameExists(string userName)
@@ -230,8 +209,11 @@ namespace JZNB.AOI.Config.Service
         #region 用户认证实现
 
         /// <summary>
-        /// 用户登录验证
+        /// 用户登录验证（账号和密码不区分大小写）
         /// </summary>
+        /// <param name="userName">用户名</param>
+        /// <param name="password">密码</param>
+        /// <returns>登录成功返回用户信息，失败返回 null</returns>
         public UserInfo? Login(string userName, string password)
         {
             try
@@ -240,22 +222,49 @@ namespace JZNB.AOI.Config.Service
                 {
                     if (_userDb == null) return null;
 
-                    var user = _userDb.Context.Queryable<UserInfo>()
-                        .Includes(u => u.RoleInfo)
-                        .Where(u => u.UserName == userName &&
-                                   u.Password == password) .First();
+                    // 去除首尾空格
+                    var inputUserName = userName?.Trim() ?? string.Empty;
+                    var inputPassword = password?.Trim() ?? string.Empty;
 
-                    if (user != null)
+                    // 参数验证
+                    if (string.IsNullOrEmpty(inputUserName) || string.IsNullOrEmpty(inputPassword))
                     {
-                        // 设置全局当前用户
-                        GlobalData.CurrentUser = user;
-                        LoginStatusChanged?.Invoke(this, GlobalData.CurrentUser);
-                        LogService.Instance?.Info($"User '{userName}' logged in successfully.", ModuleName);
+                        LogService.Instance?.Warn("Login failed: UserName or Password is empty.", ModuleName);
+                        return null;
                     }
-                    else
+
+                    // 查询所有用户信息（包含角色信息）
+                    var users = _userDb.Context.Queryable<UserInfo>()
+                        .Includes(u => u.RoleInfo)
+                        .ToList();
+
+                    if (users == null || users.Count == 0)
                     {
-                        LogService.Instance?.Warn($"Login failed for user '{userName}'.", ModuleName);
+                        LogService.Instance?.Warn("Login failed: No users found in database.", ModuleName);
+                        return null;
                     }
+
+                    // 检查用户名是否存在（不区分大小写）
+                    var user = users.FirstOrDefault(u =>
+                        u.UserName.Equals(inputUserName, StringComparison.OrdinalIgnoreCase));
+
+                    if (user == null)
+                    {
+                        LogService.Instance?.Warn($"Login failed: User '{inputUserName}' not found.", ModuleName);
+                        return null;
+                    }
+
+                    // 检查密码是否一致（不区分大小写）
+                    if (!user.Password.Equals(inputPassword, StringComparison.OrdinalIgnoreCase))
+                    {
+                        LogService.Instance?.Warn($"Login failed: Invalid password for user '{inputUserName}'.", ModuleName);
+                        return null;
+                    }
+
+                    // 登录成功，设置全局当前用户
+                    GlobalData.CurrentUser = user;
+                    LoginStatusChanged?.Invoke(this, GlobalData.CurrentUser);
+                    LogService.Instance?.Info($"User '{user.UserName}' logged in successfully.", ModuleName);
 
                     return user;
                 }
@@ -389,34 +398,7 @@ namespace JZNB.AOI.Config.Service
             }
         }
 
-        /// <summary>
-        /// 修改用户等级
-        /// </summary>
-        public bool ChangeUserLevel(int userId, UserLevel userLevel)
-        {
-            try
-            {
-                if (_userDb == null) return false;
 
-                var result = _userDb.Context.Updateable<UserInfo>()
-                    .SetColumns(u => u.UserLevel == userLevel)
-                    .Where(u => u.UserId == userId)
-                    .ExecuteCommand();
-
-                // 如果修改的是当前登录用户，更新GlobalData
-                if (result > 0 && GlobalData.CurrentUser?.UserId == userId)
-                {
-                    GlobalData.CurrentUser.UserLevel = userLevel;
-                }
-
-                return result > 0;
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance?.Error($"ChangeUserLevel Error: {ex.Message}", ModuleName);
-                return false;
-            }
-        }
 
         /// <summary>
         /// 获取用户的角色信息
@@ -882,6 +864,402 @@ namespace JZNB.AOI.Config.Service
 
         #endregion
 
+        #region 用户信息更新实现
+
+        /// <summary>
+        /// 更新用户信息（根据 UserInfo.UserId）
+        /// </summary>
+        public bool UpdateUser(UserInfo userInfo)
+        {
+            try
+            {
+                if (_userDb == null || _roleDb == null || userInfo == null) return false;
+
+                // 先声明 bool 变量
+                bool result = _userDb.Context.Updateable(userInfo)
+                    .IgnoreColumns(u => u.RoleInfo)
+                    .ExecuteCommand() > 0;
+
+                if (userInfo.RoleInfo != null)
+                {
+                    result &= _roleDb.Context.Updateable(userInfo.RoleInfo).ExecuteCommand() > 0;
+                }
+
+                // 如果修改的是当前登录用户，更新 GlobalData
+                if (result && GlobalData.CurrentUser?.UserId == userInfo.UserId)
+                {
+                    GlobalData.CurrentUser.UserName = userInfo.UserName;
+                    GlobalData.CurrentUser.Password = userInfo.Password;
+                    GlobalData.CurrentUser.RoleId = userInfo.RoleId;
+                    GlobalData.CurrentUser.RoleInfo = userInfo.RoleInfo;
+                }
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance?.Error($"UpdateUser Error: {ex.Message}", ModuleName);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 根据用户ID更新用户信息
+        /// </summary>
+        public bool UpdateUserById(int userId, Action<UserInfo> updateAction)
+        {
+            try
+            {
+                if (_userDb == null) return false;
+
+                var user = GetUser(userId);
+                if (user == null) return false;
+
+                updateAction(user);
+
+                return UpdateUser(user);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance?.Error($"UpdateUserById Error: {ex.Message}", ModuleName);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 根据用户名更新用户信息
+        /// </summary>
+        public bool UpdateUserByName(string userName, Action<UserInfo> updateAction)
+        {
+            try
+            {
+                if (_userDb == null) return false;
+
+                var user = GetUser(userName);
+                if (user == null) return false;
+
+                updateAction(user);
+
+                return UpdateUser(user);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance?.Error($"UpdateUserByName Error: {ex.Message}", ModuleName);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 更新用户的用户名和密码（根据用户ID）
+        /// </summary>
+        public bool UpdateUserCredentials(int userId, string newUserName, string newPassword)
+        {
+            try
+            {
+                if (_userDb == null) return false;
+
+                // 检查新用户名是否已被其他用户使用
+                var existingUser = GetUser(newUserName);
+                if (existingUser != null && existingUser.UserId != userId)
+                {
+                    LogService.Instance?.Warn($"Username '{newUserName}' already exists.", ModuleName);
+                    return false;
+                }
+
+                var result = _userDb.Context.Updateable<UserInfo>()
+                    .SetColumns(u => u.UserName == newUserName)
+                    .SetColumns(u => u.Password == newPassword)
+                    .Where(u => u.UserId == userId)
+                    .ExecuteCommand();
+
+                // 更新当前用户
+                if (result > 0 && GlobalData.CurrentUser?.UserId == userId)
+                {
+                    GlobalData.CurrentUser.UserName = newUserName;
+                    GlobalData.CurrentUser.Password = newPassword;
+                }
+
+                return result > 0;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance?.Error($"UpdateUserCredentials Error: {ex.Message}", ModuleName);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 更新用户的用户名和密码（根据用户名）
+        /// </summary>
+        public bool UpdateUserCredentialsByName(string currentUserName, string newUserName, string newPassword)
+        {
+            try
+            {
+                var user = GetUser(currentUserName);
+                if (user == null) return false;
+
+                return UpdateUserCredentials(user.UserId, newUserName, newPassword);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance?.Error($"UpdateUserCredentialsByName Error: {ex.Message}", ModuleName);
+                return false;
+            }
+        }
+
+        #endregion
+
+        #region 用户和角色同时更新实现
+
+        /// <summary>
+        /// 同时更新用户信息和角色信息（根据 UserInfo 对象）
+        /// </summary>
+        public bool UpdateUserWithRole(UserInfo userInfo)
+        {
+            try
+            {
+                if (_userDb == null || _roleDb == null || userInfo == null) return false;
+
+                // 开启事务
+                _userDb.Context.Ado.BeginTran();
+
+                try
+                {
+                    // 1. 更新 RoleInfo
+                    if (userInfo.RoleInfo != null)
+                    {
+                        var roleResult = _roleDb.Context.Updateable(userInfo.RoleInfo)
+                            .ExecuteCommand();
+
+                        if (roleResult <= 0)
+                        {
+                            _userDb.Context.Ado.RollbackTran();
+                            return false;
+                        }
+                    }
+
+                    // 2. 更新 UserInfo
+                    var userResult = _userDb.Context.Updateable(userInfo)
+                        .IgnoreColumns(u => u.RoleInfo)
+                        .ExecuteCommand();
+
+                    if (userResult <= 0)
+                    {
+                        _userDb.Context.Ado.RollbackTran();
+                        return false;
+                    }
+
+                    // 提交事务
+                    _userDb.Context.Ado.CommitTran();
+
+                    // 更新当前登录用户
+                    if (GlobalData.CurrentUser?.UserId == userInfo.UserId)
+                    {
+                        GlobalData.CurrentUser = userInfo;
+                    }
+
+                    LogService.Instance?.Info($"User '{userInfo.UserName}' and role updated successfully.", ModuleName);
+                    return true;
+                }
+                catch
+                {
+                    _userDb.Context.Ado.RollbackTran();
+                    throw;
+                }
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance?.Error($"UpdateUserWithRole Error: {ex.Message}", ModuleName);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 根据用户ID同时更新用户信息和角色信息
+        /// </summary>
+        public bool UpdateUserWithRoleById(int userId, Action<UserInfo> updateAction)
+        {
+            try
+            {
+                if (_userDb == null) return false;
+
+                // 获取用户（包含角色信息）
+                var user = _userDb.Context.Queryable<UserInfo>()
+                    .Includes(u => u.RoleInfo)
+                    .Where(u => u.UserId == userId)
+                    .First();
+
+                if (user == null) return false;
+
+                // 确保 RoleInfo 存在
+                if (user.RoleInfo == null)
+                {
+                    user.RoleInfo = new RoleInfo { RoleId = user.RoleId };
+                }
+
+                // 执行更新操作
+                updateAction(user);
+
+                return UpdateUserWithRole(user);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance?.Error($"UpdateUserWithRoleById Error: {ex.Message}", ModuleName);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 根据用户名同时更新用户信息和角色信息
+        /// </summary>
+        public bool UpdateUserWithRoleByName(string userName, Action<UserInfo> updateAction)
+        {
+            try
+            {
+                if (_userDb == null) return false;
+
+                // 获取用户（包含角色信息）
+                var user = _userDb.Context.Queryable<UserInfo>()
+                    .Includes(u => u.RoleInfo)
+                    .Where(u => u.UserName == userName)
+                    .First();
+
+                if (user == null) return false;
+
+                // 确保 RoleInfo 存在
+                if (user.RoleInfo == null)
+                {
+                    user.RoleInfo = new RoleInfo { RoleId = user.RoleId };
+                }
+
+                // 执行更新操作
+                updateAction(user);
+
+                return UpdateUserWithRole(user);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance?.Error($"UpdateUserWithRoleByName Error: {ex.Message}", ModuleName);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 更新用户的所有信息（用户名、密码、权限）- 根据用户ID
+        /// </summary>
+        public bool UpdateUserAllInfo(int userId, string userName, string password,
+            bool enableRecipe, bool enableHistory, bool enableManual, bool enableConfig)
+        {
+            try
+            {
+                if (_userDb == null || _roleDb == null) return false;
+
+                // 检查用户名是否已被其他用户使用
+                var existingUser = GetUser(userName);
+                if (existingUser != null && existingUser.UserId != userId)
+                {
+                    LogService.Instance?.Warn($"Username '{userName}' already exists.", ModuleName);
+                    return false;
+                }
+
+                // 获取用户
+                var user = _userDb.Context.Queryable<UserInfo>()
+                    .Includes(u => u.RoleInfo)
+                    .Where(u => u.UserId == userId)
+                    .First();
+
+                if (user == null) return false;
+
+                // 更新用户信息
+                user.UserName = userName;
+                user.Password = password;
+
+                // 更新角色信息
+                if (user.RoleInfo != null)
+                {
+                    user.RoleInfo.EnableRecipe = enableRecipe;
+                    user.RoleInfo.EnableHistory = enableHistory;
+                    user.RoleInfo.EnableManual = enableManual;
+                    user.RoleInfo.EnableConfig = enableConfig;
+                }
+
+                return UpdateUserWithRole(user);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance?.Error($"UpdateUserAllInfo Error: {ex.Message}", ModuleName);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 更新用户的所有信息（用户名、密码、权限）- 根据用户名
+        /// </summary>
+        public bool UpdateUserAllInfoByName(string currentUserName, string newUserName, string password,
+            bool enableRecipe, bool enableHistory, bool enableManual, bool enableConfig)
+        {
+            try
+            {
+                var user = GetUser(currentUserName);
+                if (user == null) return false;
+
+                return UpdateUserAllInfo(user.UserId, newUserName, password,
+                    enableRecipe, enableHistory, enableManual, enableConfig);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance?.Error($"UpdateUserAllInfoByName Error: {ex.Message}", ModuleName);
+                return false;
+            }
+        }
+
+        #endregion
+
+        #region 单独更新角色权限（根据用户）
+
+        /// <summary>
+        /// 更新指定用户的所有权限
+        /// </summary>
+        public bool UpdateUserPermissions(int userId, bool enableRecipe, bool enableHistory,
+            bool enableManual, bool enableConfig)
+        {
+            try
+            {
+                var user = GetUser(userId);
+                if (user == null || user.RoleInfo == null) return false;
+
+                return SetPermissions(user.RoleId, enableRecipe, enableHistory, enableManual, enableConfig);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance?.Error($"UpdateUserPermissions Error: {ex.Message}", ModuleName);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 更新指定用户名的所有权限
+        /// </summary>
+        public bool UpdateUserPermissionsByName(string userName, bool enableRecipe, bool enableHistory,
+            bool enableManual, bool enableConfig)
+        {
+            try
+            {
+                var user = GetUser(userName);
+                if (user == null || user.RoleInfo == null) return false;
+
+                return SetPermissions(user.RoleId, enableRecipe, enableHistory, enableManual, enableConfig);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance?.Error($"UpdateUserPermissionsByName Error: {ex.Message}", ModuleName);
+                return false;
+            }
+        }
+
+        #endregion
+
+
         #region 当前用户权限检查（快捷方法）
 
         /// <summary>
@@ -965,86 +1343,6 @@ namespace JZNB.AOI.Config.Service
 
         #endregion
 
-        #region 初始化
-
-        /// <summary>
-        /// 初始化默认数据
-        /// </summary>
-        public bool InitializeDefaultData()
-        {
-            try
-            {
-                // 创建默认角色
-                if (!IsRoleNameExists("Administrator"))
-                {
-                    var adminRole = new RoleInfo
-                    {
-                        RoleName = "Administrator",
-                        EnableRecipe = true,
-                        EnableHistory = true,
-                        EnableManual = true,
-                        EnableConfig = true,
-                        IsDeleted = false
-                    };
-                    AddRole(adminRole);
-                }
-
-                if (!IsRoleNameExists("Operator"))
-                {
-                    var operatorRole = new RoleInfo
-                    {
-                        RoleName = "Operator",
-                        EnableRecipe = true,
-                        EnableHistory = true,
-                        EnableManual = true,
-                        EnableConfig = false,
-                        IsDeleted = false
-                    };
-                    AddRole(operatorRole);
-                }
-
-                if (!IsRoleNameExists("Viewer"))
-                {
-                    var viewerRole = new RoleInfo
-                    {
-                        RoleName = "Viewer",
-                        EnableRecipe = false,
-                        EnableHistory = true,
-                        EnableManual = false,
-                        EnableConfig = false,
-                        IsDeleted = false
-                    };
-                    AddRole(viewerRole);
-                }
-
-                // 创建默认管理员账户
-                if (!IsUserNameExists("admin"))
-                {
-                    var adminRole = GetRoleByName("Administrator");
-                    if (adminRole != null)
-                    {
-                        var adminUser = new UserInfo
-                        {
-                            UserName = "admin",
-                            Password = "admin123", // 会在AddUser中加密
-                            UserLevel = UserLevel.Admin,
-                            RoleId = adminRole.RoleId,
-                            IsDeleted = false
-                        };
-                    }
-                }
-
-                LogService.Instance?.Info("Default data initialized successfully.", ModuleName);
-                return true;
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance?.Error($"InitializeDefaultData Error: {ex.Message}", ModuleName);
-                return false;
-            }
-        }
-
-        #endregion
 
         #region 私有方法
         /// <summary>

@@ -86,7 +86,7 @@ namespace JZNB.AOI.Camera.Parameters
 
         #endregion
 
-        #region 采集卡配置（新增）
+        #region 采集卡配置
 
         /// <summary>
         /// 固件模式
@@ -101,11 +101,6 @@ namespace JZNB.AOI.Camera.Parameters
         /// <para>"Default" - 默认模式，强连接根数检查</para>
         /// </summary>
         public string LinkConfiguration { get; set; } = "Auto";
-
-        /// <summary>
-        /// 基础配置文件路径（相机参数配置文件）
-        /// </summary>
-        public string BaseConfigFilePath { get; set; } = "";
 
         /// <summary>
         /// 采集缓冲区数量
@@ -248,7 +243,7 @@ namespace JZNB.AOI.Camera.Parameters
         /// 相机IO触发源
         /// <para>相机IO硬触发使用，如 "Line0"、"Line1"</para>
         /// </summary>
-        public string CameraLineSource { get; set; } = "Line0";
+        public TriggerSource CameraLineSource { get; set; } = TriggerSource.Line0;
 
         #endregion
 
@@ -283,7 +278,6 @@ namespace JZNB.AOI.Camera.Parameters
                 AccessStatus = this.AccessStatus,
                 FirmwareMode = this.FirmwareMode,
                 LinkConfiguration = this.LinkConfiguration,
-                BaseConfigFilePath = this.BaseConfigFilePath,
                 BufferCount = this.BufferCount,
                 Width = this.Width,
                 Height = this.Height,

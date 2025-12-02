@@ -681,19 +681,19 @@ namespace JZNB.AOI.Camera.Cameras.FrameGrabber
         /// </summary>
         private void LoadBaseConfigIfExists()
         {
-            if (!string.IsNullOrEmpty(_config.BaseConfigFilePath) &&
-                System.IO.File.Exists(_config.BaseConfigFilePath))
-            {
-                bool result = _adapter.LoadParametersFromFile(_config.BaseConfigFilePath, ParameterLevel.Camera);
-                if (!result)
-                {
-                    LogService.Instance.Warn($"[{Id}] 加载基础配置文件失败: {_config.BaseConfigFilePath}", "Bopixel");
-                }
-                else
-                {
-                    LogService.Instance.Info($"[{Id}] 已加载基础配置文件: {_config.BaseConfigFilePath}", "Bopixel");
-                }
-            }
+            //if (!string.IsNullOrEmpty(_config.BaseConfigFilePath) &&
+            //    System.IO.File.Exists(_config.BaseConfigFilePath))
+            //{
+            //    bool result = _adapter.LoadParametersFromFile(_config.BaseConfigFilePath, ParameterLevel.Camera);
+            //    if (!result)
+            //    {
+            //        LogService.Instance.Warn($"[{Id}] 加载基础配置文件失败: {_config.BaseConfigFilePath}", "Bopixel");
+            //    }
+            //    else
+            //    {
+            //        LogService.Instance.Info($"[{Id}] 已加载基础配置文件: {_config.BaseConfigFilePath}", "Bopixel");
+            //    }
+            //}
         }
 
         /// <summary>

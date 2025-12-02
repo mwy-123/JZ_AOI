@@ -2,9 +2,12 @@
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using JZNB.AOI.Common;
+using JZNB.AOI.Config.Service;
 using JZNB.AOI.EAP;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
+using JZNB.AOI.Main.Views;
+using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.DbModel.Job.EAP;
 using JZNB.AOI.Service.Dialog;
 using PHAI.SEMI.AOI.DAL;
@@ -13,6 +16,7 @@ using Secs4Net;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Configuration;
 using System.Linq;
 using System.Reflection;
 using System.Text;
@@ -47,6 +51,10 @@ namespace JZNB.AOI.Main.ViewModels
         [ObservableProperty]
         private UserControl? _MainContent;
 
+
+        public string CurrentUserName => GlobalData.CurrentUser?.UserName ?? "Unknown";
+
+
         /// <summary>
         /// Log信息
         /// </summary>
@@ -54,6 +62,33 @@ namespace JZNB.AOI.Main.ViewModels
         private ObservableCollection<LogInfo> _LogInfos = new ObservableCollection<LogInfo>();
 
         private QueueBatchWriter _logWriter;
+
+        #region 权限控制属性
+
+        /// <summary>
+        /// 是否可以访问 Manual 模块
+        /// </summary>
+        [ObservableProperty]
+        private bool canAccessManual;
+
+        /// <summary>
+        /// 是否可以访问 Recipe 模块
+        /// </summary>
+        [ObservableProperty]
+        private bool canAccessRecipe;
+
+        /// <summary>
+        /// 是否可以访问 History 模块
+        /// </summary>
+        [ObservableProperty]
+        private bool canAccessHistory;
+
+        /// <summary>
+        /// 是否可以访问 Config 模块
+        /// </summary>
+        [ObservableProperty]
+        private bool canAccessConfig;
+        #endregion
 
 
         /// <summary>
@@ -81,6 +116,62 @@ namespace JZNB.AOI.Main.ViewModels
         }
 
         /// <summary>
+        /// 切换用户命令
+        /// </summary>
+        [RelayCommand]
+        private void SwitchUser(Window currentWindow)
+        {
+            try
+            {
+                // 创建新的登录窗口
+                var loginWindow = new LoginWindow();
+                loginWindow.Owner = currentWindow;
+                loginWindow.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+                loginWindow.RefreshForSwitchUser();
+
+                if (loginWindow.ShowDialog() == true)
+                {
+                    // 事件会自动触发更新 
+                    LogService.Instance?.Info($"User switched to: {GlobalData.CurrentUser?.UserName}", "Main");
+                }
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance?.Error($"SwitchUser Error: {ex.Message}", "Main");
+            }
+        }
+
+        /// <summary>
+        /// 登出当前用户
+        /// </summary>
+        [RelayCommand]
+        private void Logout(Window currentWindow)
+        {
+            try
+            {
+                var currentUserName = GlobalData.CurrentUser?.UserName;
+
+                // 调用登出
+                UserRoleManager.Instance.Logout();
+
+                // 更新界面
+                OnPropertyChanged(nameof(CurrentUserName));
+                RefreshPermissions();
+
+                // 记录日志
+                LogService.Instance?.Info($"User '{currentUserName}' logged out", "Main");
+
+                // 弹出登录窗口
+                SwitchUser(currentWindow);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance?.Error($"Logout Error: {ex.Message}", "Main");
+            }
+        }
+
+
+        /// <summary>
         /// 滚动Log到最下面委托
         /// </summary>
         public Action? ScrollToBottomRequested;
@@ -97,8 +188,16 @@ namespace JZNB.AOI.Main.ViewModels
             _logWriter = new QueueBatchWriter(sinks, maxQueueSize: 10000);
             Application.Current.Exit += (_, __) => _logWriter?.Stop();
 
-            //默认显示Auto主窗体
-            GoToModule("JZNB.AOI.Auto.Views.AutoMainUC");
+            try
+            {
+                // 默认显示Auto主窗体
+                GoToModule("JZNB.AOI.Auto.Views.AutoMainUC");
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"Failed to load Auto module: {ex.Message}", "Main");
+                // 模块加载失败时不要崩溃，可以显示空白或错误提示
+            }
 
             //更新时间显示
             Task.Run(() =>
@@ -115,11 +214,62 @@ namespace JZNB.AOI.Main.ViewModels
                 ControlState = (eControlState)data;
                 LogService.Debug($"ControlState is {ControlState}");
             });
-            EAPEntry.Instance.StartAsync();
-            GlobalData.EAPVariables = JobDBService<VariableInfo>.Instance!.AsQueryable().ToList();
 
+            try
+            {
+                EAPEntry.Instance.StartAsync();
+                GlobalData.EAPVariables = JobDBService<VariableInfo>.Instance!.AsQueryable().ToList();
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"Failed to initialize EAP: {ex.Message}", "Main");
+            }
 
+            // 订阅登录状态变化事件
+            UserRoleManager.Instance.LoginStatusChanged += OnLoginStatusChanged;
+            Application.Current.Exit += (_, __) => UserRoleManager.Instance.LoginStatusChanged -= OnLoginStatusChanged;
+            // 初始化权限状态
+            UpdatePermissions();
+
+            OnPropertyChanged(nameof(CurrentUserName));
         }
+
+
+        /// <summary>
+        /// 登录状态变化事件处理
+        /// </summary>
+        private void OnLoginStatusChanged(object? sender, UserInfo? user)
+        {
+            // 确保在UI线程执行
+            Application.Current?.Dispatcher?.Invoke(() =>
+            {
+                OnPropertyChanged(nameof(CurrentUserName));
+                UpdatePermissions();
+            });
+        }
+
+
+        /// <summary>
+        /// 更新权限状态
+        /// </summary>
+        private void UpdatePermissions()
+        {
+            CanAccessManual = UserRoleManager.Instance.CanAccessManual();
+            CanAccessRecipe = UserRoleManager.Instance.CanAccessRecipe();
+            CanAccessHistory = UserRoleManager.Instance.CanAccessHistory();
+            CanAccessConfig = UserRoleManager.Instance.CanAccessConfig();
+        }
+
+
+        /// <summary>
+        /// 手动刷新权限（供外部调用）
+        /// </summary>
+        public void RefreshPermissions()
+        {
+            OnPropertyChanged(nameof(CurrentUserName));
+            UpdatePermissions();
+        }
+
 
         /// <summary>
         /// 显示Log
@@ -154,5 +304,14 @@ namespace JZNB.AOI.Main.ViewModels
         {
             win.WindowState = WindowState.Maximized;
         }
+
+
+        [RelayCommand]
+        private void CloseWindow()
+        {
+            // 关闭主窗口时退出应用
+            Application.Current.Shutdown();
+        }
+
     }
 }

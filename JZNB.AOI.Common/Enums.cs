@@ -372,6 +372,11 @@ namespace JZNB.AOI.Common
         MeasureJob,
 
         /// <summary>
+        /// 用户名相关参数
+        /// </summary>
+        UserSetParemater,
+
+        /// <summary>
         /// 工艺任务
         /// </summary>
         ProcessJob,
@@ -650,22 +655,6 @@ namespace JZNB.AOI.Common
         Cancel,
         Yes,
         No
-    }
-
-    public enum UserLevel
-    {
-        /// <summary>
-        /// 管理员
-        /// </summary>
-        Admin,
-        /// <summary>
-        /// 工程师
-        /// </summary>
-        Engineer,
-        /// <summary>
-        /// 操作员
-        /// </summary>
-        Operator
     }
 
     /// <summary>
@@ -1055,5 +1044,15 @@ namespace JZNB.AOI.Common
     {
         OK=0,
         Denied
+    }
+
+    /// <summary>
+    /// 相机调试界面的触发模式枚举
+    /// </summary>
+    public enum UITriggerMode
+    {
+        FreeRun,    // 自由运行
+        Software,   // 软触发
+        Hardware    // 硬触发
     }
 }

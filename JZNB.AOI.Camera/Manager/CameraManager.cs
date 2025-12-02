@@ -4,12 +4,15 @@ using JZNB.AOI.Camera.Cameras.FrameGrabber;
 using JZNB.AOI.Camera.Events;
 using JZNB.AOI.Camera.Factories;
 using JZNB.AOI.Camera.Models;
+using JZNB.AOI.Camera.Parameters;
 using JZNB.AOI.Common;
 using JZNB.AOI.Logging;
+using PHAI.SEMI.AOI.DAL;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -17,7 +20,7 @@ using System.Threading.Tasks;
 
 namespace JZNB.AOI.Camera.Manager
 {
-    public class CameraManager
+    public partial class CameraManager
     {
         #region 单例
 
@@ -83,6 +86,8 @@ namespace JZNB.AOI.Camera.Manager
         /// </summary>
         public bool IsInitialized => _factories.Count > 0;
 
+
+        public string LogSource { get; } = "CameraManager";
         #endregion
 
         #region 事件
@@ -126,6 +131,29 @@ namespace JZNB.AOI.Camera.Manager
             // 默认注册 Bopixel 工厂
             RegisterFactory("Bopixel", new BopixelCameraFactory());
             LogService.Instance.Info("[CameraManager] 相机管理器已初始化", "Camera");
+
+            //从数据库里加载相机数据  然后进行连接
+            InitializeConfigTypeRegistry();
+
+            InitCamera();
+        }
+
+        /// <summary>
+        /// 初始化  创建相机实例
+        /// </summary>
+        public void InitCamera()
+        {
+            List<BopixelCameraConfig> bopixelCameraConfigs = GetCameraConfig<BopixelCameraConfig>();
+            if (bopixelCameraConfigs != null)
+            {
+                foreach (var config in bopixelCameraConfigs)
+                {
+                    if (GetCamera(config.Name) == null)
+                    {
+                        ICamera bopixelCamera = CreateCamera(config);
+                    }
+                }
+            }
         }
 
         #endregion
@@ -206,109 +234,6 @@ namespace JZNB.AOI.Camera.Manager
         public ICameraFactory? GetFactoryByConnectionType(ConnectionType connectionType)
         {
             return _factories.Values.FirstOrDefault(f => f.ConnectionType == connectionType);
-        }
-
-        #endregion
-
-        #region 设备枚举
-
-        /// <summary>
-        /// 枚举所有可用设备
-        /// </summary>
-        /// <returns>可用设备列表</returns>
-        public IReadOnlyList<ICameraConfig> EnumerateAllDevices()
-        {
-            var allDevices = new List<ICameraConfig>();
-
-            lock (_lockObject)
-            {
-                _availableDevices.Clear();
-
-                foreach (var kv in _factories)
-                {
-                    try
-                    {
-                        var devices = kv.Value.EnumerateDevices();
-                        foreach (var device in devices)
-                        {
-                            allDevices.Add(device);
-                            _availableDevices.Add(device);
-                        }
-
-                        LogService.Instance.Info($"[CameraManager] 工厂 {kv.Key} 枚举到 {devices.Count} 个设备", "Camera");
-                    }
-                    catch (Exception ex)
-                    {
-                        LogService.Instance.Error($"[CameraManager] 工厂 {kv.Key} 枚举设备失败: {ex.Message}", "Camera");
-                    }
-                }
-            }
-
-            DevicesEnumerated?.Invoke(this, allDevices);
-            LogService.Instance.Info($"[CameraManager] 共枚举到 {allDevices.Count} 个设备", "Camera");
-            return allDevices;
-        }
-
-        /// <summary>
-        /// 异步枚举所有可用设备
-        /// </summary>
-        public async Task<IReadOnlyList<ICameraConfig>> EnumerateAllDevicesAsync(CancellationToken cancellationToken = default)
-        {
-            // 取消之前的枚举任务
-            _enumerateCts?.Cancel();
-            _enumerateCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-
-            return await Task.Run(() => EnumerateAllDevices(), _enumerateCts.Token);
-        }
-
-        /// <summary>
-        /// 枚举指定类型的设备
-        /// </summary>
-        /// <param name="connectionType">连接类型</param>
-        /// <returns>设备列表</returns>
-        public IReadOnlyList<ICameraConfig> EnumerateDevices(ConnectionType connectionType)
-        {
-            var factory = GetFactoryByConnectionType(connectionType);
-            if (factory == null)
-            {
-                LogService.Instance.Warn($"[CameraManager] 未找到连接类型 {connectionType} 的工厂", "Camera");
-                return Array.Empty<ICameraConfig>();
-            }
-
-            try
-            {
-                return factory.EnumerateDevices();
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance.Error($"[CameraManager] 枚举 {connectionType} 设备失败: {ex.Message}", "Camera");
-                return Array.Empty<ICameraConfig>();
-            }
-        }
-
-        /// <summary>
-        /// 枚举指定工厂的设备
-        /// </summary>
-        /// <param name="factoryName">工厂名称</param>
-        /// <returns>设备列表</returns>
-        public IReadOnlyList<ICameraConfig> EnumerateDevices(string factoryName)
-        {
-            var factory = GetFactory(factoryName);
-            if (factory == null)
-            {
-                LogService.Instance.Warn($"[CameraManager] 未找到工厂: {factoryName}", "Camera");
-                return Array.Empty<ICameraConfig>();
-            }
-
-            try
-            {
-                return factory.EnumerateDevices();
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance.Error($"[CameraManager] 枚举 {factoryName} 设备失败: {ex.Message}", "Camera");
-                return Array.Empty<ICameraConfig>();
-            }
         }
 
         #endregion

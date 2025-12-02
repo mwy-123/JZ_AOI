@@ -21,21 +21,6 @@ namespace JZNB.AOI.Config.ViewModels
 {
     public partial class AddUserViewModel : DialogViewModelBase
     {
-        public ObservableCollection<UserLevel> UserLevels { get; } = new()
-    {
-            UserLevel.Admin,
-            UserLevel.Engineer,
-            UserLevel.Operator
-    };
-
-        private UserLevel selectuserLevel;
-
-        public UserLevel SelectUserLevel
-        {
-            get { return selectuserLevel; }
-            set { selectuserLevel = value; OnPropertyChanged(); }
-        }
-
         private string userName;
 
         public string UserName
@@ -102,7 +87,6 @@ namespace JZNB.AOI.Config.ViewModels
             set { isEnableConfig = value; OnPropertyChanged(); }
         }
 
-
         [RelayCommand]
         public void CreateUser()
         {
@@ -167,7 +151,6 @@ namespace JZNB.AOI.Config.ViewModels
                 {
                     UserName = UserName,
                     Password = PassWord,
-                    UserLevel = SelectUserLevel,
                     RoleId = roleInfoID.RoleId,
                     IsDeleted = IsDeleted,
                     RoleInfo = roleInfo
@@ -190,30 +173,6 @@ namespace JZNB.AOI.Config.ViewModels
         }
 
         [RelayCommand]
-        public void UserLevelChanged()
-        {
-            switch (SelectUserLevel)
-            {
-                case UserLevel.Admin:
-
-                case UserLevel.Engineer:
-                    IsDeleted = true;
-                    IsEnableRecipe = true;
-                    IsEnableHistory = true;
-                    IsEnableManual = true;
-                    IsEnableConfig = true;
-                    break;
-                case UserLevel.Operator:
-                    IsDeleted = false;
-                    IsEnableRecipe = false;
-                    IsEnableHistory = false;
-                    IsEnableManual = false;
-                    IsEnableConfig = false;
-                    break;
-            }
-        }
-
-        [RelayCommand]
         public void Confirm()
         {
             CloseDialog(ButtonResult.OK);
@@ -226,10 +185,6 @@ namespace JZNB.AOI.Config.ViewModels
 
         public override void OnDialogOpened(object parameter)
         {
-            if (parameter is UserLevel level)
-            {
-                SelectUserLevel = level;
-            }
         }
     }
 }

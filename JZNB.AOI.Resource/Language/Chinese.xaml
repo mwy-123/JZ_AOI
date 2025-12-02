@@ -14,6 +14,7 @@
     <sys:String x:Key="RecoverStr">退回晶圆</sys:String>
     <sys:String x:Key="ErrorStr">错误</sys:String>
     <sys:String x:Key="WarnStr">警告</sys:String>
+    <sys:String x:Key="AxisIO">轴与IO</sys:String>
     <sys:String x:Key="NoticeStr">提醒</sys:String>
     <sys:String x:Key="UnhandledExceptionStr">未处理异常</sys:String>
     <sys:String x:Key="QuitStr">退出</sys:String>
@@ -74,6 +75,16 @@
     <sys:String x:Key="CurrentPassWord">当前密码</sys:String>
     <sys:String x:Key="NewPassWord">新密码</sys:String>
     <sys:String x:Key="ConfirmNewPassword">确认新密码</sys:String>
+    <sys:String x:Key="SwitchUserStr">切换用户</sys:String>
+    <sys:String x:Key="LogoutStr">登出</sys:String>
+    <sys:String x:Key="UserSwitchedStr">用户已切换</sys:String>
+    <sys:String x:Key="SelectUserStr">选择用户</sys:String>
+    <sys:String x:Key="EnterPasswordStr">确认密码</sys:String>
+    <sys:String x:Key="LoginFailedStr">登陆失败</sys:String>
+    <sys:String x:Key="LoginSuccessStr">登录成功</sys:String>
+    <sys:String x:Key="LoadUserFailedStr">加载用户失败</sys:String>
+    <sys:String x:Key="ClickToSwitchUserStr">点击切换用户</sys:String>
+    <sys:String x:Key="CurrentUserStr">当前用户</sys:String>
 
     <sys:String x:Key="ReceiveStr">接收</sys:String>
     <sys:String x:Key="ADDUpperStr">添加</sys:String>

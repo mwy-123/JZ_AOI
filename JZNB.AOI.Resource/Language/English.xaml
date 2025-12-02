@@ -11,6 +11,7 @@
     <sys:String x:Key="SourceStr">Source</sys:String>
     <sys:String x:Key="LogStr">Log</sys:String>
     <sys:String x:Key="ResetStr">Reset</sys:String>
+    <sys:String x:Key="AxisIO">AxisIO</sys:String>
     <sys:String x:Key="RecoverStr">Recover</sys:String>
     <sys:String x:Key="ErrorStr">Error</sys:String>
     <sys:String x:Key="WarnStr">Warn</sys:String>
@@ -139,7 +140,16 @@
     <sys:String x:Key="CannotFindFoupOnLP2Str">Can not Find Foup on LP2</sys:String>
     <sys:String x:Key="CarrierIDFromEAPErrorStr">CarrierID From EAP Error</sys:String>
     <sys:String x:Key="CommandFromEAPErrorStr">Command From EAP Error</sys:String>
-
+    <sys:String x:Key="SwitchUserStr">SwitchUser</sys:String>
+    <sys:String x:Key="LogoutStr">Logout</sys:String>
+    <sys:String x:Key="UserSwitchedStr">UserWwitched</sys:String>
+    <sys:String x:Key="SelectUserStr">SelectUser</sys:String>
+    <sys:String x:Key="EnterPasswordStr">EnterPassword</sys:String>
+    <sys:String x:Key="LoginFailedStr">LoginFailed</sys:String>
+    <sys:String x:Key="LoginSuccessStr">LoginSuccess</sys:String>
+    <sys:String x:Key="LoadUserFailedStr">LoadUserFailed</sys:String>
+    <sys:String x:Key="ClickToSwitchUserStr">ClickSwitchUser</sys:String>
+    <sys:String x:Key="CurrentUserStr">CurrentUser</sys:String>
 
     <sys:String x:Key="UserManager">UserManager</sys:String>
     <sys:String x:Key="AddUser">AddUser</sys:String>

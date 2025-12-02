@@ -321,7 +321,7 @@ namespace JZNB.AOI.Service.Dialog
         /// <param name="parameter">传入参数</param>
         /// <param name="isShowBtn">是否显示 DialogBase 窗口按钮</param>
         /// <returns></returns>
-        public bool? ShowCustomDialog<T, T2>(object parameter,bool isShowBtn)
+        public bool? ShowCustomDialog<T, T2>(object parameter = null,bool isShowBtn = true)
         {
             var owner = GetActiveWindow();
             DialogBase dialogBase = new DialogBase(isShowBtn);

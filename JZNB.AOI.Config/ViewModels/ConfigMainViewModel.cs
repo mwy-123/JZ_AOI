@@ -38,61 +38,15 @@ namespace JZNB.AOI.Config.ViewModels
         /// 用户列表集合
         /// </summary>
         public ObservableCollection<UserCardViewModel> UserCards { get; } = new();
-        /// <summary>
-        /// 分级视图：管理员
-        /// </summary>
-        public ICollectionView AdminUsersView { get; }
-
-        /// <summary>
-        /// 分级视图：工程师
-        /// </summary>
-        public ICollectionView EngineerUsersView { get; }
-
-        /// <summary>
-        /// 分级视图：操作员
-        /// </summary>
-        public ICollectionView OperatorUsersView { get; }
 
         [ObservableProperty]
         private string searchText;
 
-        [ObservableProperty]
-        private UserLevel? filterLevel;
-
-
-        public ObservableCollection<UserLevel> UserLevels { get; } = new ObservableCollection<UserLevel>
-        {
-            UserLevel.Admin,
-            UserLevel.Engineer,
-            UserLevel.Operator
-        };
 
         EFEMConfigViewModel EFEMConfigVM;
         public ConfigMainViewModel(EFEMConfigViewModel eFEMConfigViewModel)
         {
-            AdminUsersView = new ListCollectionView(UserCards);
-            EngineerUsersView = new ListCollectionView(UserCards);
-            OperatorUsersView = new ListCollectionView(UserCards);
-
-            AdminUsersView.Filter = o =>
-            {
-                var u = (UserCardViewModel)o;
-                return u.UserLevel == UserLevel.Admin;
-            };
-
-            EngineerUsersView.Filter = o =>
-            {
-                var u = (UserCardViewModel)o;
-                return u.UserLevel == UserLevel.Engineer;
-            };
-
-            OperatorUsersView.Filter = o =>
-            {
-                var u = (UserCardViewModel)o;
-                return u.UserLevel == UserLevel.Operator;
-            };
             ReadUserDB();
-
             EFEMConfigVM = eFEMConfigViewModel;
         }
 
@@ -128,15 +82,13 @@ namespace JZNB.AOI.Config.ViewModels
             {
                 var card = new UserCardViewModel
                 {
-                    UserName = user.UserName,
-                    SvgPathData = GetSvgPathByLevel(user.UserLevel),
-                    UserLevel = user.UserLevel,
+                    SvgPathData = GetSvgPath(),
+                    UserInfo = user,
                     EditUser = new RelayCommand(() => EditUser(user)),
                     DeldateUser = new RelayCommand(() => DeleteUser(user)),
                 };
                 UserCards.Add(card);
             }
-            RefreshAllUserViews();
         }
 
 
@@ -145,22 +97,9 @@ namespace JZNB.AOI.Config.ViewModels
         /// </summary>
         /// <param name="userLevel"></param>
         /// <returns></returns>
-        private string GetSvgPathByLevel(UserLevel userLevel)
+        private string GetSvgPath()
         {
-            string path = string.Empty;
-            switch (userLevel)
-            {
-                case UserLevel.Admin:
-                    path = "pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/Admin.svg";
-                    break;
-                case UserLevel.Engineer:
-                    path = "pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/Engineer.svg";
-                    break;
-                case UserLevel.Operator:
-                    path = "pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/Operator.svg";
-                    break;
-            }
-            return path;
+          return "pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/Admin.svg";
         }
 
 
@@ -176,10 +115,10 @@ namespace JZNB.AOI.Config.ViewModels
 
 
         [RelayCommand]
-        private void AddUser(UserLevel userLevel)
+        private void AddUser()
         {
             var dlg = NavService.Services!.GetRequiredService<IDialogService>();
-            dlg.ShowCustomDialog<AddUserView, AddUserViewModel>(userLevel, false);
+            dlg.ShowCustomDialog<AddUserView, AddUserViewModel>(null, false);
             ReadUserDB();
         }
 
@@ -222,21 +161,32 @@ namespace JZNB.AOI.Config.ViewModels
         }
 
         [RelayCommand]
-        private void DeleteUser(UserInfo u)
+        private void DeleteUser(UserInfo userinfo)
         {
             var res = MessageBox.Show("确认删除该用户？", "删除用户", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (res == MessageBoxResult.Yes)
             {
-                UserRoleManager.Instance.DeleteUser(u);
+                //前面三个定义用户不让删除
+                if (userinfo.UserId <= 3)
+                {
+                    LogService.Error("不能删除默认用户！", ModuleName);
+                    return;
+                }
+
+                //确认删除的是否是当前用户
+                if (GlobalData.CurrentUser?.UserId == userinfo.UserId)
+                {
+                    UserInfo? user = UserRoleManager.Instance.GetUser(1);
+                    if (user != null)
+                    {
+                        //切换用户  默认登录admin用户
+                        UserRoleManager.Instance.Login(user.UserName, user.Password);
+                    }
+                }
+
+                UserRoleManager.Instance.DeleteUser(userinfo);
                 ReadUserDB();
             }
-        }
-
-        private void RefreshAllUserViews()
-        {
-            AdminUsersView.Refresh();
-            EngineerUsersView.Refresh();
-            OperatorUsersView.Refresh();
         }
 
     }

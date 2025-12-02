@@ -1,4 +1,5 @@
 ﻿using JZNB.AOI.Common;
+using JZNB.AOI.Model.DbModel.Base;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,30 +13,37 @@ namespace JZNB.AOI.Config.ViewModels
     {
 		public bool IsAddCard { get; set; } = false;
 
-        private string userName;
-
-		public string UserName
+        public string UserName
         {
-			get { return userName; }
-			set { userName = value; OnPropertyChanged(); }
-		}
+            get { return userInfo?.UserName ?? string.Empty; }  // 添加空值检查
+            set
+            {
+                if (userInfo != null)
+                {
+                    userInfo.UserName = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
 
-		private UserLevel userLevel;
 
-		public UserLevel UserLevel
+
+        private UserInfo userInfo;
+
+		public UserInfo UserInfo
         {
-			get { return userLevel; }
-			set { userLevel = value; }
-		}
+			get { return userInfo; }
+			set { userInfo = value; OnPropertyChanged(); }
+        }
 
 
 		private string svgPathData;
 
 		public string SvgPathData
         {
-			get { return svgPathData; }
-			set { svgPathData = value; OnPropertyChanged(); }
-		}
+            get { return svgPathData ?? string.Empty; }  // 添加空值检查
+            set { svgPathData = value; OnPropertyChanged(); }
+        }
 
 		private ICommand editUser;
 		/// <summary>

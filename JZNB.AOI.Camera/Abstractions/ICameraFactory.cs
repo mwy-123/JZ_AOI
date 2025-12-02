@@ -19,11 +19,6 @@ namespace JZNB.AOI.Camera.Abstractions
         ConnectionType ConnectionType { get; }
 
         /// <summary>
-        /// 枚举所有可用设备
-        /// </summary>
-        IReadOnlyList<ICameraConfig> EnumerateDevices();
-
-        /// <summary>
         /// 创建相机实例
         /// </summary>
         ICamera CreateCamera(ICameraConfig info);

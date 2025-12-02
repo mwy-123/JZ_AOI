@@ -8,10 +8,6 @@ using System.Threading.Tasks;
 
 namespace JZNB.AOI.Model
 {
-    //SplitTable：SqlSugar 的分表特性标记，指定当前实体类对应的表采用 按月分表 的策略
-    //SugarTable：SqlSugar 的表名映射特性，定义了分表后的 表名格式
-    [SqlSugar.SplitTable(SqlSugar.SplitType.Month)]
-    [SugarTable("AlarmInfo_{year}{month}{day}")]
     public class AlarmMode
     {
         [SugarColumn(IsPrimaryKey = true, IsIdentity = false)]
@@ -20,7 +16,6 @@ namespace JZNB.AOI.Model
         /// <summary>
         /// 报警发生时间
         /// </summary>
-        [SplitField]
         public DateTime OccurTime { get; set; } = DateTime.Now;
 
         /// <summary>

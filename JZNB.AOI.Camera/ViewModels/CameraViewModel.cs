@@ -5,8 +5,10 @@ using JZNB.AOI.Camera.Abstractions;
 using JZNB.AOI.Camera.Cameras.FrameGrabber;
 using JZNB.AOI.Camera.Manager;
 using JZNB.AOI.Camera.Models;
+using JZNB.AOI.Camera.Parameters;
 using JZNB.AOI.Common;
 using JZNB.AOI.Logging;
+using PHAI.SEMI.AOI.DAL;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -102,7 +104,7 @@ namespace JZNB.AOI.Camera.ViewModels
         /// 可用相机列表
         /// </summary>
         [ObservableProperty]
-        private ObservableCollection<ICamera> _cameras = new();
+        private ObservableCollection<ICamera> cameras = new();
 
         /// <summary>
         /// 当前选中的相机
@@ -164,6 +166,12 @@ namespace JZNB.AOI.Camera.ViewModels
         [ObservableProperty]
         private bool _isBusy;
 
+
+        [ObservableProperty]
+        private string modelName;
+
+        [ObservableProperty]
+        private string serialNumber;
         #endregion
 
         #region 可观察属性 - 曝光增益
@@ -260,12 +268,6 @@ namespace JZNB.AOI.Camera.ViewModels
         [ObservableProperty]
         private string _templateSavePath = "";
 
-        /// <summary>
-        /// 当前绘制ROI的颜色（用于新绘制的ROI）
-        /// </summary>
-        [ObservableProperty]
-        private string _currentDrawColor = "green";
-
         #endregion
 
         #region 枚举源
@@ -303,9 +305,9 @@ namespace JZNB.AOI.Camera.ViewModels
         #region 事件 - 图像和窗口
 
         /// <summary>
-        /// 图像更新事件 - View订阅此事件将图像写入环形缓冲区
+        /// 图像缓冲区写入委托（由View注册）
         /// </summary>
-        public event Action<HObject>? OnImageUpdated;
+        private Action<HObject>? _writeImageToBuffer;
 
         /// <summary>
         /// 请求自适应窗口事件
@@ -324,7 +326,7 @@ namespace JZNB.AOI.Camera.ViewModels
         /// <summary>
         /// 请求绘制ROI事件（带颜色参数）
         /// </summary>
-        public event Action<RoiType, string>? OnDrawRoiRequested;
+        public event Action<RoiType>? OnDrawRoiRequested;
 
         /// <summary>
         /// 请求取消绘制ROI事件
@@ -399,6 +401,22 @@ namespace JZNB.AOI.Camera.ViewModels
             CameraManager.Instance.CameraRemoved += OnCameraRemoved;
             CameraManager.Instance.GlobalFrameArrived += OnGlobalFrameArrived;
             CameraManager.Instance.GlobalErrorOccurred += OnGlobalErrorOccurred;
+
+
+            _dispatcher.Invoke(() =>
+            {
+                Cameras.Clear();
+                foreach (var camera in CameraManager.Instance.GetAllCameras())
+                {
+                    Cameras.Add(camera);
+                }
+
+                if (Cameras.Count > 0 && SelectedCamera == null)
+                {
+                    SelectedCamera = Cameras[0];
+                }
+            });
+
         }
 
         #endregion
@@ -443,18 +461,6 @@ namespace JZNB.AOI.Camera.ViewModels
             OnRefreshRoiDisplayRequested?.Invoke();
         }
 
-        /// <summary>
-        /// 当前绘制颜色变更时的处理
-        /// </summary>
-        partial void OnCurrentDrawColorChanged(string value)
-        {
-            // 如果选中了ROI，同步更新选中ROI的颜色
-            if (SelectedRoi != null)
-            {
-                SelectedRoi.Color = value;
-                OnRefreshRoiDisplayRequested?.Invoke();
-            }
-        }
 
         /// <summary>
         /// 加载相机参数
@@ -471,6 +477,8 @@ namespace JZNB.AOI.Camera.ViewModels
             TriggerActivation = config.TriggerActivation;
             ImageWidth = config.Width;
             ImageHeight = config.Height;
+            ModelName = config.ModelName;
+            SerialNumber = config.SerialNumber;
 
             // 如果是博视像相机，加载额外参数
             if (camera is BopixelCamera bopixelCamera)
@@ -501,7 +509,7 @@ namespace JZNB.AOI.Camera.ViewModels
 
                 await Task.Run(() =>
                 {
-                    CameraManager.Instance.EnumerateAllDevices();
+                    //CameraManager.Instance.EnumerateAllDevices();
                 });
 
                 _dispatcher.Invoke(() =>
@@ -783,6 +791,22 @@ namespace JZNB.AOI.Camera.ViewModels
             }
         }
 
+        /// <summary>
+        /// 保存参数
+        /// </summary>
+        [RelayCommand]
+        private void SaveParameters()
+        {
+            if (!IsConnected) return;
+
+            switch (SelectedCamera)
+            {
+                case BopixelCamera bopixelCamera:
+                    CameraManager.Instance.SaveCameraConfig(SelectedCamera.Config);
+                    break;
+            }
+        }
+
         #endregion
 
         #region 图像显示命令
@@ -852,7 +876,8 @@ namespace JZNB.AOI.Camera.ViewModels
                     ImageWidth = width.I;
                     ImageHeight = height.I;
 
-                    OnImageUpdated?.Invoke(image);
+                    //使用缓冲区写入方法
+                    _writeImageToBuffer?.Invoke(image);
                 }
                 catch (Exception ex)
                 {
@@ -940,7 +965,7 @@ namespace JZNB.AOI.Camera.ViewModels
             IsDrawingRoi = true;
 
             // 触发事件时传递当前绘制颜色
-            OnDrawRoiRequested?.Invoke(roiType, CurrentDrawColor);
+            OnDrawRoiRequested?.Invoke(roiType);
         }
 
         /// <summary>
@@ -1265,14 +1290,6 @@ namespace JZNB.AOI.Camera.ViewModels
         public RoiItem? FindRoiByName(string name)
         {
             return RoiList.FirstOrDefault(r => r.Name == name);
-        }
-
-        /// <summary>
-        /// 获取当前绘制颜色（供View层调用）
-        /// </summary>
-        public string GetCurrentDrawColor()
-        {
-            return CurrentDrawColor ?? "green";
         }
 
         #endregion
@@ -1616,34 +1633,19 @@ namespace JZNB.AOI.Camera.ViewModels
                 MessageBox.Show("请先绘制ROI区域", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
-
-            // 使用选中的ROI，如果没有选中则使用第一个
-            var templateRoi = SelectedRoi ?? RoiList[0];
-
-            if (!templateRoi.IsVisible)
-            {
-                MessageBox.Show("选中的ROI已隐藏，请先显示", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
-                return;
-            }
-
-            if (templateRoi.Region == null)
-            {
-                MessageBox.Show("ROI区域无效", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
-
             var dialog = new Microsoft.Win32.SaveFileDialog
             {
                 Filter = "Shape Model|*.shm|所有文件|*.*",
                 DefaultExt = ".shm",
-                FileName = $"Template_{templateRoi.Name}_{DateTime.Now:yyyyMMdd_HHmmss}"
+                FileName = $"Template_{RoiList.ToString()}_{DateTime.Now:yyyyMMdd_HHmmss}"
             };
 
             if (dialog.ShowDialog() == true)
             {
                 try
                 {
-                    SaveTemplateToFile(dialog.FileName, templateRoi);
+                    List<RoiItem> roiItems = RoiList.ToList();
+                    SaveTemplateToFile(dialog.FileName, roiItems);
                     TemplateSavePath = dialog.FileName;
                     MessageBox.Show("模板保存成功", "成功", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
@@ -1656,28 +1658,74 @@ namespace JZNB.AOI.Camera.ViewModels
         }
 
         /// <summary>
-        /// 保存模板到文件
+        /// 保存模板到文件（一次性合并所有ROI区域，无需循环）
         /// </summary>
-        private void SaveTemplateToFile(string filePath, RoiItem roi)
+        /// <param name="filePath">保存路径</param>
+        /// <param name="roiList">所有需要合并的ROI列表</param>
+        private void SaveTemplateToFile(string filePath, List<RoiItem> roiList)
         {
-            if (CurrentImage == null || roi.Region == null) return;
+            if (CurrentImage == null || roiList == null || roiList.Count == 0)
+            {
+                LogService.Instance.Warn("保存模板失败：图像为空或ROI列表为空", LogSource);
+                return;
+            }
+
+            // 1. 过滤有效ROI（关键修改：用CountObj判断区域是否为空）
+            var validRoiRegions = roiList
+                .Where(roi => roi.IsVisible && roi.Region != null) // 先判断Region非空
+                .Select(roi => new { Roi = roi, Region = roi.Region })
+                .Where(x =>
+                {
+                    // 用Halcon的CountObj算子判断区域是否为空：对象数量>0则非空
+                    HOperatorSet.CountObj(x.Region, out HTuple objCount);
+                    return objCount > 0; // objCount=0 → 区域为空，过滤掉
+                })
+                .Select(x => x.Region)
+                .ToList();
+
+            if (validRoiRegions.Count == 0)
+            {
+                throw new Exception("无有效可见的ROI区域，无法合并创建模板");
+            }
 
             lock (_imageLock)
             {
-                HOperatorSet.ReduceDomain(CurrentImage, roi.Region, out HObject reducedImage);
+                HObject mergedRegion = null;
+                HObject reducedImage = null;
 
                 try
                 {
+                    // 2. 一次性合并所有区域（空区域初始化 + 批量合并）
+                    HOperatorSet.GenEmptyRegion(out mergedRegion);
+                    foreach (var region in validRoiRegions)
+                    {
+                        HOperatorSet.Union1(region, out mergedRegion);
+                    }
+
+                    // 3. 检查合并后的区域是否为空（关键修改：用CountObj判断）
+                    HOperatorSet.CountObj(mergedRegion, out HTuple mergedObjCount);
+                    if (mergedObjCount == 0)
+                    {
+                        throw new Exception("ROI区域合并后为空，无法创建模板");
+                    }
+
+                    // 4. 缩小区域 + 创建模板（原有逻辑不变）
+                    HOperatorSet.ReduceDomain(CurrentImage, mergedRegion, out reducedImage);
+
                     HOperatorSet.CreateShapeModel(reducedImage, "auto",
                         -0.39, 0.79, "auto", "auto", "use_polarity",
                         "auto", "auto", out HTuple modelId);
 
                     HOperatorSet.WriteShapeModel(modelId, filePath);
+                    LogService.Instance.Info($"模板保存成功，一次性合并 {validRoiRegions.Count} 个ROI区域", LogSource);
+
                     HOperatorSet.ClearShapeModel(modelId);
                 }
                 finally
                 {
-                    reducedImage.Dispose();
+                    // 释放Halcon对象，避免内存泄漏
+                    mergedRegion?.Dispose();
+                    reducedImage?.Dispose();
                 }
             }
         }
@@ -1757,17 +1805,23 @@ namespace JZNB.AOI.Camera.ViewModels
 
             try
             {
-                //将相机原始数据转换为Halcon图像对象
+                _isProcessingFrame = true;
+
+                // 1. 转换为Halcon图像
                 HObject newImage = ConvertToHObject(frame);
 
-                // 线程安全地更新当前图像
+                // 直接写入View的缓冲区（同步调用，内部会复制）
+                //    Write返回时，缓冲区已持有独立副本，与newImage解耦
+                _writeImageToBuffer?.Invoke(newImage);
+
+                // 3. 更新CurrentImage（用于保存图像等功能）
                 lock (_imageLock)
                 {
-                    var oldImage = CurrentImage; // 保存旧图像引用
-                    CurrentImage = newImage;     // 设置新图像
-                    oldImage?.Dispose();                // 释放旧图像内存
+                    CurrentImage?.Dispose();  // 释放旧图像
+                    CurrentImage = newImage;   // 保留新图像引用
                 }
 
+                // 4. 更新统计信息（线程安全）
                 Interlocked.Exchange(ref _pendingFrameCount, (long)frame.FrameId);
                 Interlocked.Exchange(ref _pendingImageWidth, frame.Width);
                 Interlocked.Exchange(ref _pendingImageHeight, frame.Height);
@@ -1775,11 +1829,16 @@ namespace JZNB.AOI.Camera.ViewModels
 
                 Interlocked.Increment(ref _frameCountForFps);
 
-                OnImageUpdated?.Invoke(newImage);
+                // 5. ★ 不再触发异步事件！★
+                // OnImageUpdated?.Invoke(newImage);  // 删除或注释掉
             }
             catch (Exception ex)
             {
                 LogService.Instance.Error($"转换图像异常: {ex.Message}", LogSource);
+            }
+            finally
+            {
+                _isProcessingFrame = false;
             }
         }
 
@@ -1896,6 +1955,28 @@ namespace JZNB.AOI.Camera.ViewModels
         }
 
         #endregion
+
+
+        #region 公开方法
+
+        /// <summary>
+        /// 注册图像缓冲区写入方法（由View调用）
+        /// </summary>
+        public void RegisterImageBufferWriter(Action<HObject> writer)
+        {
+            _writeImageToBuffer = writer;
+        }
+
+        /// <summary>
+        /// 注销图像缓冲区写入方法
+        /// </summary>
+        public void UnregisterImageBufferWriter()
+        {
+            _writeImageToBuffer = null;
+        }
+
+        #endregion
+
 
         #region 辅助方法
         /// <summary>

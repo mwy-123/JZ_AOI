@@ -1,48 +1,45 @@
-using JZNB.AOI.Common;
+ï»¿using JZNB.AOI.Common;
 using SqlSugar;
 
 namespace JZNB.AOI.Model.DbModel.Base
 {
     public class UserInfo
     {
-        //[SugarColumn]£ºSQLSugar µÄÌØĞÔ£¬ÓÃÓÚÅäÖÃ¸ÃÊôĞÔÓëÊı¾İ¿â±í×Ö¶ÎµÄÓ³Éä¹ØÏµ¡£
-        //IsIdentity = true£º±íÊ¾¸Ã×Ö¶ÎÊÇ ×ÔÔöÁĞ£¨Êı¾İ¿â»á×Ô¶¯ÎªĞÂ¼ÇÂ¼·ÖÅäÎ¨Ò»Öµ£¬ÎŞĞèÊÖ¶¯²åÈë£©¡£
-        //IsPrimaryKey = true£º±íÊ¾¸Ã×Ö¶ÎÊÇ Ö÷¼ü£¨Î¨Ò»±êÊ¶Ò»Ìõ¼ÇÂ¼£¬È·±£Êı¾İÎ¨Ò»ĞÔ£©¡£
+        //[SugarColumn]ï¼šSQLSugar çš„ç‰¹æ€§ï¼Œç”¨äºé…ç½®è¯¥å±æ€§ä¸æ•°æ®åº“è¡¨å­—æ®µçš„æ˜ å°„å…³ç³»ã€‚
+        //IsIdentity = trueï¼šè¡¨ç¤ºè¯¥å­—æ®µæ˜¯ è‡ªå¢åˆ—ï¼ˆæ•°æ®åº“ä¼šè‡ªåŠ¨ä¸ºæ–°è®°å½•åˆ†é…å”¯ä¸€å€¼ï¼Œæ— éœ€æ‰‹åŠ¨æ’å…¥ï¼‰ã€‚
+        //IsPrimaryKey = trueï¼šè¡¨ç¤ºè¯¥å­—æ®µæ˜¯ ä¸»é”®ï¼ˆå”¯ä¸€æ ‡è¯†ä¸€æ¡è®°å½•ï¼Œç¡®ä¿æ•°æ®å”¯ä¸€æ€§ï¼‰ã€‚
         /// <summary>
-        /// ÓÃ»§ID
+        /// ç”¨æˆ·ID
         /// </summary>
         [SugarColumn(IsIdentity = true, IsPrimaryKey = true)]
         public int UserId { get; set; }
 
         /// <summary>
-        /// ÓÃ»§Ãû
+        /// ç”¨æˆ·å
         /// </summary>
         public string UserName { get; set; } = "";
 
         /// <summary>
-        /// ÃÜÂë
+        /// å¯†ç 
         /// </summary>
         public string Password { get; set; } = "";
 
-        [SugarColumn(IsIgnore =true)]
-        public UserLevel UserLevel { get; set; }
-
         /// <summary>
-        /// ÓÃÓÚ¹ØÁª RoleInfo ±íµÄ RoleId£¨¼´ ¡°Íâ¼ü¡±£©£¬±íÊ¾µ±Ç°ÓÃ»§ËùÊôµÄ½ÇÉ«
+        /// ç”¨äºå…³è” RoleInfo è¡¨çš„ RoleIdï¼ˆå³ â€œå¤–é”®â€ï¼‰ï¼Œè¡¨ç¤ºå½“å‰ç”¨æˆ·æ‰€å±çš„è§’è‰²
         /// </summary>
         public int RoleId { get; set; }
 
 
-        //NavigateType.OneToOne£º±íÊ¾ ¡°Ò»¶ÔÒ»¡± ¹ØÏµ£¨Ò»¸öÓÃ»§¶ÔÓ¦Ò»¸ö½ÇÉ«£©
-        //nameof(RoleId)£ºÖ¸¶¨¹ØÁªµÄÍâ¼ü×Ö¶ÎÎªµ±Ç°ÀàµÄ RoleId£¬¼´Í¨¹ı UserInfo.RoleId Óë RoleInfo.RoleId ½øĞĞ¹ØÁª
+        //NavigateType.OneToOneï¼šè¡¨ç¤º â€œä¸€å¯¹ä¸€â€ å…³ç³»ï¼ˆä¸€ä¸ªç”¨æˆ·å¯¹åº”ä¸€ä¸ªè§’è‰²ï¼‰
+        //nameof(RoleId)ï¼šæŒ‡å®šå…³è”çš„å¤–é”®å­—æ®µä¸ºå½“å‰ç±»çš„ RoleIdï¼Œå³é€šè¿‡ UserInfo.RoleId ä¸ RoleInfo.RoleId è¿›è¡Œå…³è”
         /// <summary>
-        /// µ¼º½ÊôĞÔ RoleInfo
+        /// å¯¼èˆªå±æ€§ RoleInfo
         /// </summary>
         [Navigate(NavigateType.OneToOne, nameof(RoleId))]
         public RoleInfo? RoleInfo { get; set; }
 
         /// <summary>
-        /// ÈíÉ¾³ı±êÊ¶
+        /// è½¯åˆ é™¤æ ‡è¯†
         /// </summary>
         public bool IsDeleted { get; set; }
 
