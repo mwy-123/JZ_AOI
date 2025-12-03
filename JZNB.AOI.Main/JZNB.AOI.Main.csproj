@@ -17,7 +17,6 @@
   <ItemGroup>
     <ProjectReference Include="..\JZNB.AOI.Alarm\JZNB.AOI.Alarm.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Auto\JZNB.AOI.Auto.csproj" />
-    <ProjectReference Include="..\JZNB.AOI.Camera\JZNB.AOI.Camera.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Common\JZNB.AOI.Common.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Config\JZNB.AOI.Config.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Controls\JZNB.AOI.Controls.csproj" />

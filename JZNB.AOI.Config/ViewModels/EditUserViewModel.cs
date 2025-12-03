@@ -1,10 +1,12 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using JZNB.AOI.Alarm.Service;
 using JZNB.AOI.Common;
 using JZNB.AOI.Config.Service;
+using JZNB.AOI.Model.Alarm;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.NavContainer;
+using JZNB.AOI.Service.Alarm;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace JZNB.AOI.Config.ViewModels
 {
@@ -94,7 +96,8 @@ namespace JZNB.AOI.Config.ViewModels
             // 验证密码
             if (Password != ConfirmPassword)
             {
-                AlarmManager.Instance.AddAlarm(new Model.AlarmMode
+                IAlarmService alarmService = NavService.Services?.GetService<IAlarmService>();
+                alarmService.AddAlarm(new AlarmMode
                 {
                     AlarmType = AlarmType.ConfigError,
                     AlarmSource = AlarmSource.UserSetParemater,

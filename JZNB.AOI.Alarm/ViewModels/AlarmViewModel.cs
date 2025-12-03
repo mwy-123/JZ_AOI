@@ -1,10 +1,11 @@
-using CommunityToolkit.Mvvm.Input;
-using JZNB.AOI.Alarm.Service;
+﻿using CommunityToolkit.Mvvm.Input;
 using JZNB.AOI.Common;
 using JZNB.AOI.Logging;
-using JZNB.AOI.Model;
+using JZNB.AOI.Model.Alarm;
 using JZNB.AOI.NavContainer;
+using JZNB.AOI.Service.Alarm;
 using JZNB.AOI.Service.Dialog;
+using JZNB.AOI.Service.EFEM;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
 using System;
@@ -28,6 +29,8 @@ namespace JZNB.AOI.Alarm.ViewModels
     /// </summary>
     public partial class AlarmViewModel : ViewModelBase
     {
+        IAlarmService alarmService;
+
         /// <summary>
         /// 当前筛选类型对应的选项集合（级别/来源/类型）。
         /// </summary>
@@ -401,15 +404,23 @@ namespace JZNB.AOI.Alarm.ViewModels
             HistoricalAlarmView = CollectionViewSource.GetDefaultView(HistoricalAlarms);
             HistoricalAlarmView.Filter = null;
 
-            Guid guid = AlarmManager.Instance.Subscribe(e => AddQuickAlarm(e.Alarm),new AlarmSubscription());
-            //AlarmGuid = AlarmManager.Instance.Subscribe(e => AddQuickAlarm(e.Alarm), new AlarmSubscription
-            //{
-            //    MinLevel = null,
-            //    IncludeCleared = false,
-            //    IsShowAlarmUI = true,
-            //    DispatchOnUI = true,
-            //});
+            alarmService = NavService.Services?.GetRequiredService<IAlarmService>();
 
+            AlarmGuid = alarmService.Subscribe(e => AddQuickAlarm(e.Alarm), new AlarmSubscription
+            {
+                MinLevel = null,
+                IncludeCleared = false,
+                IsShowAlarmUI = true,
+                DispatchOnUI = true,
+            });
+
+            Guid guid = alarmService.Subscribe(e => ClearQuickAlarm(e.Alarm), new AlarmSubscription
+            {
+                MinLevel = null,
+                IncludeCleared = true,
+                IsShowAlarmUI = false,
+                DispatchOnUI = true,
+            });
         }
 
         public void AddQuickAlarm(AlarmMode alarm)
@@ -521,7 +532,7 @@ namespace JZNB.AOI.Alarm.ViewModels
         [RelayCommand]
         public async Task Test()
         {
-                bool res = await AlarmManager.Instance.AddAlarmAsync(new AlarmMode
+                bool res = await alarmService.AddAlarmAsync(new AlarmMode
                 {
                     AlarmId = Guid.NewGuid(),
                     AlarmType = AlarmType.CheckRecipeNameUniqueFailed,
@@ -542,7 +553,7 @@ namespace JZNB.AOI.Alarm.ViewModels
             }
             if (SelectedRealTimeAlarm != null)
             {
-                bool res = await AlarmManager.Instance.ClearAsync(SelectedRealTimeAlarm);
+                bool res = await alarmService.ClearAsync(SelectedRealTimeAlarm);
                 LogService.Instance.Info($"清除报警测试结果：{res}");
             }
         }
@@ -556,7 +567,7 @@ namespace JZNB.AOI.Alarm.ViewModels
             }
             if (RealTimeAlarms != null)
             {
-                return await AlarmManager.Instance.ClearAsync(RealTimeAlarms);
+                return await alarmService.ClearAsync(RealTimeAlarms);
             }
             return false;
         }
@@ -564,8 +575,7 @@ namespace JZNB.AOI.Alarm.ViewModels
         [RelayCommand]
         public async Task QueryAlarmClick()
         {
-            var ctx = AlarmManager.Instance;
-            List<AlarmMode> alarms = await ctx.QueryAlarmsAsync(StartTime, EndTime);
+            List<AlarmMode> alarms = await alarmService.QueryAlarmsAsync(StartTime, EndTime);
             HistoricalAllAlarms.Clear();
             foreach (var alarm in alarms)
             {
@@ -658,7 +668,7 @@ namespace JZNB.AOI.Alarm.ViewModels
 
         public void Dispose()
         {
-            AlarmManager.Instance.Unsubscribe(AlarmGuid);
+            alarmService.Unsubscribe(AlarmGuid);
         }
 
     }

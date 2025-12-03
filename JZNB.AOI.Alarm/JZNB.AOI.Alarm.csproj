@@ -8,12 +8,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Images\baojing.svg" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <PackageReference Include="HandyControl" Version="3.5.1" />
+    <PackageReference Include="MahApps.Metro.IconPacks" Version="6.2.1" />
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
     <PackageReference Include="SharpVectors" Version="1.8.5" />
     <PackageReference Include="SqlSugarCore" Version="5.1.4.208" />
@@ -29,7 +26,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Images\baojing.svg" />
+    <Folder Include="Images\" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,6 @@
 ﻿using JZNB.AOI.Common;
 using JZNB.AOI.Logging;
-using JZNB.AOI.Model;
+using JZNB.AOI.Model.Alarm;
 using SqlSugar;
 using System;
 using System.Collections.Generic;
@@ -62,7 +62,6 @@ namespace PHAI.SEMI.AOI.DAL
                     return new List<AlarmMode>();
                 }
                 var list = this.Context.Queryable<AlarmMode>()
-                    .SplitTable(start, end)
                     .Where(li => li.OccurTime >= start && li.OccurTime <= end)
                     .OrderBy(li => li.OccurTime)
                     .ToList();
@@ -92,7 +91,6 @@ namespace PHAI.SEMI.AOI.DAL
                     return new List<AlarmMode>();
                 }
                 var list = await this.Context.Queryable<AlarmMode>()
-                    .SplitTable(start, end)
                     .Where(li => li.OccurTime >= start && li.OccurTime <= end)
                     .OrderBy(li => li.OccurTime)
                     .ToListAsync();
@@ -119,7 +117,7 @@ namespace PHAI.SEMI.AOI.DAL
                 var ctx = this!.Context;
                 if (list.Count >= 1000)
                 {
-                    var storage = ctx.Storageable(list).SplitInsert(it => !it.Any()).ToStorage();
+                    var storage = ctx.Storageable(list).ToStorage();
                     storage.AsInsertable.ExecuteCommand();
                 }
                 else
@@ -146,7 +144,7 @@ namespace PHAI.SEMI.AOI.DAL
             try
             {
                 var ctx = this!.Context;
-                ctx.Insertable(alarm).SplitTable().ExecuteCommand();
+                ctx.Insertable(alarm).ExecuteCommand();
                 LogService.Instance.Info($"WriteSingle sync AlarmId={alarm.AlarmId}");
                 return Task.CompletedTask;
             }
@@ -167,7 +165,7 @@ namespace PHAI.SEMI.AOI.DAL
             try
             {
                 var ctx = this!.Context;
-                ctx.Updateable(alarm).SplitTable().ExecuteCommand();
+                ctx.Updateable(alarm).ExecuteCommand();
                 LogService.Instance.Info($"UpdateAlarm sync AlarmId={alarm.AlarmId}");
                 return Task.CompletedTask;
             }
@@ -184,7 +182,6 @@ namespace PHAI.SEMI.AOI.DAL
             {
                 var ctx = this!.Context;
                 var alarm = await ctx.Queryable<AlarmMode>()
-                    .SplitTable()
                     .Where(it => it.AlarmId == id)
                     .FirstAsync();
                 LogService.Instance.Info($"GetAlarm async id={id}, found={(alarm != null)}");
@@ -207,7 +204,7 @@ namespace PHAI.SEMI.AOI.DAL
             try
             {
                 var ctx = this!.Context;
-                var cmd = await ctx.Insertable(alarm).SplitTable().ExecuteCommandAsync();
+                var cmd = await ctx.Insertable(alarm).ExecuteCommandAsync();
                 LogService.Instance.Info($"WriteSingle async AlarmId={alarm.AlarmId}, cmd={cmd}");
                 return cmd > 0;
             }
@@ -231,14 +228,14 @@ namespace PHAI.SEMI.AOI.DAL
                 var ctx = this!.Context;
                 if (list.Count >= 1000)
                 {
-                    var storage = ctx.Storageable(list).SplitInsert(it => !it.Any()).ToStorage();
+                    var storage = ctx.Storageable(list).ToStorage();
                     var cmd = await storage.AsInsertable.ExecuteCommandAsync();
                     LogService.Instance.Info($"WriteBatch async storage count={list.Count}, cmd={cmd}");
                     return cmd > 0;
                 }
                 else
                 {
-                    var cmd = await ctx.Insertable(list).SplitTable().ExecuteCommandAsync();
+                    var cmd = await ctx.Insertable(list).ExecuteCommandAsync();
                     LogService.Instance.Info($"WriteBatch async insert count={list.Count}, cmd={cmd}");
                     return cmd > 0;
                 }
@@ -260,7 +257,7 @@ namespace PHAI.SEMI.AOI.DAL
             try
             {
                 var ctx = this!.Context;
-                var cmd = await ctx.Updateable(alarm).SplitTable().ExecuteCommandAsync();
+                var cmd = await ctx.Updateable(alarm).ExecuteCommandAsync();
                 LogService.Instance.Info($"UpdateAlarm async AlarmId={alarm.AlarmId}, cmd={cmd}");
                 return cmd > 0;
             }
@@ -284,13 +281,12 @@ namespace PHAI.SEMI.AOI.DAL
             {
                 var ctx = this!.Context;
                 var alarm = ctx.Queryable<AlarmMode>()
-                    .SplitTable()
                     .Where(it => it.AlarmId == id)
                     .First();
                 if (alarm == null) return false;
                 alarm.AlarmState = state;
                 if (clearTime != null) alarm.ClearTime = clearTime.Value;
-                var cmd = ctx.Updateable(alarm).SplitTable().ExecuteCommand();
+                var cmd = ctx.Updateable(alarm).ExecuteCommand();
                 LogService.Instance.Info($"UpdateState sync id={id}, state={state}, cmd={cmd}");
                 return cmd > 0;
             }
@@ -317,7 +313,7 @@ namespace PHAI.SEMI.AOI.DAL
                 if (alarm == null) return false;
                 alarm.AlarmState = state;
                 if (clearTime != null) alarm.ClearTime = clearTime.Value;
-                var cmd = await ctx.Updateable(alarm).SplitTable().ExecuteCommandAsync();
+                var cmd = await ctx.Updateable(alarm).ExecuteCommandAsync();
                 LogService.Instance.Info($"UpdateState async id={id}, state={state}, cmd={cmd}");
                 return cmd > 0;
             }
@@ -336,7 +332,7 @@ namespace PHAI.SEMI.AOI.DAL
                 if (alarmMode == null) return false;
                 alarmMode.AlarmState = state;
                 if (clearTime != null) alarmMode.ClearTime = clearTime.Value;
-                var cmd = await ctx.Updateable(alarmMode).SplitTable().ExecuteCommandAsync();
+                var cmd = await ctx.Updateable(alarmMode).ExecuteCommandAsync();
                 LogService.Instance.Info($"UpdateState async id={alarmMode.AlarmId}, state={state}, cmd={cmd}");
                 return cmd > 0;
             }
@@ -361,7 +357,6 @@ namespace PHAI.SEMI.AOI.DAL
             {
                 var ctx = this!.Context;
                 var alarms = await ctx.Queryable<AlarmMode>()
-                    .SplitTable()
                     .Where(it => ids.Contains(it.AlarmId))
                     .ToListAsync();
                 if (alarms == null || alarms.Count == 0) return true;
@@ -370,7 +365,7 @@ namespace PHAI.SEMI.AOI.DAL
                     a.AlarmState = state;
                     if (clearTime != null) a.ClearTime = clearTime.Value;
                 }
-                var cmd = await ctx.Updateable(alarms).SplitTable().ExecuteCommandAsync();
+                var cmd = await ctx.Updateable(alarms).ExecuteCommandAsync();
                 LogService.Instance.Info($"UpdateStateBatch async count={ids.Count}, state={state}, cmd={cmd}");
                 return cmd > 0;
             }
@@ -399,7 +394,7 @@ namespace PHAI.SEMI.AOI.DAL
                     if (clearTime != null) a.ClearTime = clearTime.Value;
                 }
                 var ctx = this!.Context;
-                var cmd = await ctx.Updateable(alarms).SplitTable().ExecuteCommandAsync();
+                var cmd = await ctx.Updateable(alarms).ExecuteCommandAsync();
                 LogService.Instance.Info($"UpdateStateBatch async from models count={alarms.Count}, state={state}, cmd={cmd}");
                 return cmd > 0;
             }

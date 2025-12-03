@@ -1,8 +1,5 @@
-﻿using JZNB.AOI.Alarm.Service;
-using JZNB.AOI.Alarm.ViewModels;
+﻿using JZNB.AOI.Alarm.ViewModels;
 using JZNB.AOI.Auto.ViewModel;
-using JZNB.AOI.Camera.Parameters;
-using JZNB.AOI.Camera.ViewModels;
 using JZNB.AOI.Common;
 using JZNB.AOI.Config.ViewModels;
 using JZNB.AOI.Config.Views;
@@ -11,18 +8,22 @@ using JZNB.AOI.Controls.ViewModels.Job;
 using JZNB.AOI.Controls.ViewModels.Recipe;
 using JZNB.AOI.Controls.Views.EFEM;
 using JZNB.AOI.Globals;
+using JZNB.AOI.Globals.Camera.Bopixels;
 using JZNB.AOI.Log.ViewModels;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Main.ViewModels;
 using JZNB.AOI.Main.Views;
 using JZNB.AOI.Manual.MotionIO;
-using JZNB.AOI.Model;
+using JZNB.AOI.Manual.ViewModels.Camera;
+using JZNB.AOI.Model.Alarm;
 using JZNB.AOI.Model.DbModel;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.Model.DbModel.Job.EAP;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
+using JZNB.AOI.Service.Alarm;
+using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.Dialog;
 using JZNB.AOI.Service.EFEM;
@@ -142,6 +143,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<EFEMConfigViewModel>();
             NavService.Container.AddSingleton<IEfemService, EFEMService>();
             NavService.Container.AddSingleton<ISequenceService, SequenceService>();
+            NavService.Container.AddSingleton<ICameraService, CameraService>();
             NavService.Container.AddSingleton<EFEMConfigViewModel>();
             NavService.Container.AddSingleton<ConfigMainViewModel>();
             NavService.Container.AddSingleton<EFEMControlViewModel>();
@@ -990,8 +992,9 @@ namespace JZNB.AOI.Main
             var str = Utils.TryFindResource<string>("UnhandledExceptionStr", "Unhandled Exception");
             LogService.Instance.Info(str, "App");
 
+            IAlarmService alarmService = NavService.Services!.GetRequiredService<IAlarmService>();
             //统一取消所有报警订阅
-            AlarmManager.Instance.UnsubscribeAll();
+            alarmService.UnsubscribeAll();
         }
 
         private void App_DispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

@@ -1,8 +1,4 @@
-﻿
-using JZNB.AOI.Camera.Manager;
-using JZNB.AOI.Camera.Parameters;
-using JZNB.AOI.Logging;
-using JZNB.AOI.Manual.Camera;
+﻿using JZNB.AOI.Logging;
 using JZNB.AOI.Manual.MotionIO;
 using JZNB.AOI.Manual.Turret;
 using System;

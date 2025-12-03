@@ -1,5 +1,4 @@
 ﻿using HalconDotNet;
-using JZNB.AOI.Manual.Camera;
 using STIL_NET;
 using System;
 using System.Collections.Generic;

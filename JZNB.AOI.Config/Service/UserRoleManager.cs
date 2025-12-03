@@ -1,5 +1,4 @@
-﻿using JZNB.AOI.Alarm.Service;
-using JZNB.AOI.Common;
+﻿using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.DbModel.Base;

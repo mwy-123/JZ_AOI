@@ -1,123 +1,503 @@
-<UserControl x:Class="JZNB.AOI.Log.Views.LogMainUC"
+﻿<UserControl x:Class="JZNB.AOI.Log.Views.LogMainUC"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
-            xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
              xmlns:vm="clr-namespace:JZNB.AOI.Log.ViewModels"
              xmlns:bh="clr-namespace:JZNB.AOI.Log.Behaviors"
              d:DataContext="{d:DesignInstance vm:LogViewModel}"
              xmlns:local="clr-namespace:JZNB.AOI.Log.Views"
              mc:Ignorable="d" 
-             d:DesignHeight="770" d:DesignWidth="1350">
+             d:DesignHeight="770" d:DesignWidth="1350"
+             Background="{DynamicResource RegionBrush}">
 
     <UserControl.Resources>
+        <!-- DataGrid 行样式 -->
+        <Style x:Key="LogDataGridRowStyle" TargetType="DataGridRow" BasedOn="{StaticResource DataGridRowStyle}">
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="MinHeight" Value="36"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource SecondaryRegionBrush}"/>
+                </Trigger>
+                <MultiTrigger>
+                    <MultiTrigger.Conditions>
+                        <Condition Property="IsSelected" Value="True"/>
+                        <Condition Property="IsKeyboardFocusWithin" Value="False"/>
+                    </MultiTrigger.Conditions>
+                    <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </MultiTrigger>
+            </Style.Triggers>
+        </Style>
 
+        <!-- 主按钮样式 -->
+        <Style x:Key="IconButtonPrimaryStyle" TargetType="Button" BasedOn="{StaticResource ButtonPrimary}">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="15,8"/>
+            <Setter Property="hc:BorderElement.CornerRadius" Value="4"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+
+        <!-- 信息按钮样式 -->
+        <Style x:Key="IconButtonInfoStyle" TargetType="Button" BasedOn="{StaticResource ButtonInfo}">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="15,8"/>
+            <Setter Property="hc:BorderElement.CornerRadius" Value="4"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+
+        <!-- 成功按钮样式 -->
+        <Style x:Key="IconButtonSuccessStyle" TargetType="Button" BasedOn="{StaticResource ButtonSuccess}">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="15,8"/>
+            <Setter Property="hc:BorderElement.CornerRadius" Value="4"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+
+        <!-- 警告按钮样式 -->
+        <Style x:Key="IconButtonWarningStyle" TargetType="Button" BasedOn="{StaticResource ButtonWarning}">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="15,8"/>
+            <Setter Property="hc:BorderElement.CornerRadius" Value="4"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+
+        <!-- 分隔线样式 -->
+        <Style x:Key="VerticalSeparatorStyle" TargetType="Border">
+            <Setter Property="Width" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="Margin" Value="15,8"/>
+        </Style>
     </UserControl.Resources>
-    <Grid>
+
+    <Grid Margin="15">
         <Grid.RowDefinitions>
-            <RowDefinition Height="30*" />
-            <RowDefinition Height="350*"/>
-            <RowDefinition Height="25*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <UniformGrid Columns="3" Grid.Row="0">
-            <StackPanel Width="Auto" Orientation="Horizontal" HorizontalAlignment="Center" >
-                <Button Content="{DynamicResource ALLLog}" Style="{DynamicResource LightBlueButton}"  Margin="0,5,0,5"  Grid.Column="0" Command="{Binding AllLogClickCommand}"/>
-                <TextBlock Text="{DynamicResource LogType}"  FontSize="15" TextAlignment="Center" Margin="0,5,0,5"  HorizontalAlignment="Center" VerticalAlignment="Center" Width="80"/>
-                <ComboBox
-                Width="120"
-                Margin="5,5,5,5"
-                Grid.Column="2"
-                ItemsSource="{Binding LogTypeOptions}"
-                SelectedItem="{Binding SelectLogType, Mode=TwoWay}">
-                    <i:Interaction.Triggers>
-                        <i:EventTrigger EventName="SelectionChanged">
-                            <i:InvokeCommandAction
-                            Command="{Binding SelectValueChangedCommand}" />
-                        </i:EventTrigger>
-                    </i:Interaction.Triggers>
-                </ComboBox>
-            </StackPanel>
-            <StackPanel Width="Auto" Orientation="Horizontal" HorizontalAlignment="Center">
-                <TextBlock Text="{DynamicResource LogStartTime}"   Margin="5,0,0,0" VerticalAlignment="Center"   FontSize="15"/>
-                <hc:DateTimePicker Width="150" Margin="5,5,5,5"  SelectedDateTime="{Binding  StartTime, Mode=TwoWay}"/>
 
-                <TextBlock Text="{DynamicResource LogEndTime}" Margin="5,0,0,0" VerticalAlignment="Center"  FontSize="15"/>
-                <hc:DateTimePicker Width="150" Margin="5,5,5,5" SelectedDateTime="{Binding  EndTime, Mode=TwoWay}"/>
-            </StackPanel>
-            <StackPanel Width="Auto" Orientation="Horizontal"  HorizontalAlignment="Center">
-                <Button Content="{DynamicResource QueryLog}" Style="{DynamicResource LightBlueButton}" Height="Auto"  Width="120" Margin="5,5,20,5"    Grid.Column="0" Command="{Binding QueryLogClickCommand}"/>
+        <!-- ========== 顶部筛选区域 ========== -->
+        <Border Grid.Row="0" 
+                Background="{DynamicResource SecondaryRegionBrush}"
+                CornerRadius="8"
+                Padding="20,15"
+                Margin="0,0,0,15">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="10" 
+                                  ShadowDepth="2" 
+                                  Opacity="0.1" 
+                                  Color="Black"/>
+            </Border.Effect>
 
-                <Button Content="{DynamicResource ExportLog}" Style="{DynamicResource LightBlueButton}" Height="Auto"  Width="120" Margin="5"   Grid.Column="0" Command="{Binding ExportLogClickCommand}"/>
-            </StackPanel>
-        </UniformGrid>
-        <DataGrid  
-            ColumnHeaderHeight="35" 
-            Grid.Row="1" 
-            ItemsSource="{Binding LogsView}" 
-            AutoGenerateColumns="False" 
-            IsReadOnly="True" 
-            Margin="1,1,1,1" 
-            ColumnWidth="*" 
-            ScrollViewer.VerticalScrollBarVisibility="Disabled"
-            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-            VirtualizingPanel.IsVirtualizing="True" 
-            VirtualizingPanel.VirtualizationMode="Recycling" 
-            EnableRowVirtualization="True" >
-            <DataGrid.RowStyle>
-                <Style TargetType="DataGridRow">
-                    <Setter Property="SnapsToDevicePixels" Value="True"/>
-                    <Style.Triggers>
-                        <Trigger Property="IsSelected" Value="True">
-                            <Setter Property="Background" Value="LightSkyBlue"/>
-                            <Setter Property="Foreground" Value="White"/>
-                        </Trigger>
-                        <MultiTrigger>
-                            <MultiTrigger.Conditions>
-                                <Condition Property="IsSelected" Value="True"/>
-                                <Condition Property="IsKeyboardFocusWithin" Value="False"/>
-                            </MultiTrigger.Conditions>
-                            <Setter Property="Background" Value="LightSkyBlue"/>
-                            <Setter Property="Foreground" Value="White"/>
-                        </MultiTrigger>
-                    </Style.Triggers>
-                </Style>
-            </DataGrid.RowStyle>
-            <i:Interaction.Behaviors>
-                <bh:BlockScrollBehavior/>
-            </i:Interaction.Behaviors>
-            <i:Interaction.Triggers>
-                <i:EventTrigger EventName="PreviewMouseWheel">
-                    <i:InvokeCommandAction Command="{Binding SuppressMouseWheelCommand}" PassEventArgsToCommand="True"/>
-                </i:EventTrigger>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-                <i:EventTrigger EventName="PreviewKeyDown">
-                    <i:InvokeCommandAction Command="{Binding SuppressKeyScrollCommand}" PassEventArgsToCommand="True"/>
-                </i:EventTrigger>
+                <!-- 全部日志按钮 -->
+                <Button Grid.Column="0" 
+                        Style="{StaticResource IconButtonPrimaryStyle}"
+                        Command="{Binding AllLogClickCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconMaterial Kind="FileDocumentMultiple" 
+                                                    Width="16" Height="16" 
+                                                    VerticalAlignment="Center"/>
+                        <TextBlock Text="{DynamicResource ALLLog}" 
+                                   Margin="8,0,0,0" 
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
 
-                <i:EventTrigger EventName="RequestBringIntoView">
-                    <i:InvokeCommandAction Command="{Binding SuppressBringIntoViewCommand}" PassEventArgsToCommand="True"/>
-                </i:EventTrigger>
-            </i:Interaction.Triggers>
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="{DynamicResource DateTimeStr}"  Width="160" Binding="{Binding DateTime,StringFormat='yyyy-MM-dd HH:mm:ss:fff'}"/>
-                <DataGridTextColumn Header="{DynamicResource TypeStr}"  Width="80" Binding="{Binding LogType}"/>
-                <DataGridTextColumn Header="{DynamicResource LogMessage}" Width="*" Binding="{Binding Message}"/>
-            </DataGrid.Columns>
-        </DataGrid>
-        <Border Grid.Row="2">
-            <UniformGrid Columns="3">
-                <Button Content="{DynamicResource PreviousPage}" Height="30"  Width="120" Margin="40,5,5,5"   Grid.Column="0" Command="{Binding PreviousPageClickCommand}"/>
-                <StackPanel  Width="Auto" Orientation="Horizontal"  HorizontalAlignment="Center">
-                    <TextBlock Text="{DynamicResource CurrentPage}"  VerticalAlignment="Center" Margin="20,0,0,0" FontSize="15"/>
-                    <TextBox Width="50" Height="30" Margin="5" Text="{Binding CurrentPage, Mode=TwoWay}"/>
-                    <Button Width="80" Height="30" Margin="5,5,5,5" Content="{DynamicResource GoToPage}" Command="{Binding GoToPageClickCommand}"/>
-                    <TextBlock Text="{DynamicResource PageCount}" VerticalAlignment="Center" Margin="20,0,0,0" FontSize="15"/>
-                    <TextBox Width="50" Height="30"  Margin="5" Text="{Binding PageCount, Mode=TwoWay}" IsReadOnly="True" />
+                <!-- 分隔线 -->
+                <Border Grid.Column="1" Style="{StaticResource VerticalSeparatorStyle}"/>
+
+                <!-- 日志类型筛选 -->
+                <StackPanel Grid.Column="2" 
+                            Orientation="Horizontal" 
+                            VerticalAlignment="Center">
+                    <iconPacks:PackIconMaterial Kind="FilterVariant" 
+                                                Width="18" Height="18" 
+                                                VerticalAlignment="Center"
+                                                Foreground="{DynamicResource PrimaryBrush}"
+                                                Margin="0,0,10,0"/>
+                    <TextBlock Text="{DynamicResource LogType}" 
+                               FontSize="14" 
+                               VerticalAlignment="Center" 
+                               Margin="0,0,10,0"
+                               FontWeight="Medium"/>
+                    <ComboBox Width="150"
+                              Style="{StaticResource ComboBoxExtend}"
+                              hc:InfoElement.Placeholder="选择日志类型"
+                              ItemsSource="{Binding LogTypeOptions}"
+                              SelectedItem="{Binding SelectLogType, Mode=TwoWay}">
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="SelectionChanged">
+                                <i:InvokeCommandAction Command="{Binding SelectValueChangedCommand}"/>
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </ComboBox>
                 </StackPanel>
-                <Button Content="{DynamicResource NextPage}" Height="30"  Width="120" Margin="40,5,5,5"   Grid.Column="0" Command="{Binding NextPageClickCommand}"/>
-            </UniformGrid>
+
+                <!-- 时间范围选择 -->
+                <StackPanel Grid.Column="3" 
+                            Orientation="Horizontal" 
+                            VerticalAlignment="Center"
+                            Margin="25,0,0,0">
+                    <!-- 开始时间 -->
+                    <iconPacks:PackIconMaterial Kind="CalendarStart" 
+                                                Width="18" Height="18" 
+                                                VerticalAlignment="Center"
+                                                Foreground="{DynamicResource SuccessBrush}"
+                                                Margin="0,0,10,0"/>
+                    <TextBlock Text="{DynamicResource LogStartTime}" 
+                               FontSize="14" 
+                               VerticalAlignment="Center" 
+                               Margin="0,0,10,0"
+                               FontWeight="Medium"/>
+                    <hc:DateTimePicker Width="150" 
+                                       Style="{StaticResource DateTimePickerExtend}"
+                                       hc:InfoElement.Placeholder="开始时间"
+                                       SelectedDateTime="{Binding StartTime, Mode=TwoWay}"/>
+
+                    <!-- 结束时间 -->
+                    <iconPacks:PackIconMaterial Kind="CalendarEnd" 
+                                                Width="18" Height="18" 
+                                                VerticalAlignment="Center"
+                                                Foreground="{DynamicResource DangerBrush}"
+                                                Margin="25,0,10,0"/>
+                    <TextBlock Text="{DynamicResource LogEndTime}" 
+                               FontSize="14" 
+                               VerticalAlignment="Center" 
+                               Margin="0,0,10,0"
+                               FontWeight="Medium"/>
+                    <hc:DateTimePicker Width="150" 
+                                       Style="{StaticResource DateTimePickerExtend}"
+                                       hc:InfoElement.Placeholder="结束时间"
+                                       SelectedDateTime="{Binding EndTime, Mode=TwoWay}"/>
+                </StackPanel>
+
+                <!-- 操作按钮 -->
+                <StackPanel Grid.Column="5" 
+                            Orientation="Horizontal" 
+                            VerticalAlignment="Center">
+                    <!-- 查询按钮 -->
+                    <Button Style="{StaticResource IconButtonSuccessStyle}"
+                            Margin="0,0,15,0"
+                            Command="{Binding QueryLogClickCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="Magnify" 
+                                                        Width="16" Height="16" 
+                                                        VerticalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource QueryLog}" 
+                                       Margin="8,0,0,0" 
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- 导出按钮 -->
+                    <Button Style="{StaticResource IconButtonInfoStyle}"
+                            Command="{Binding ExportLogClickCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="FileExport" 
+                                                        Width="16" Height="16" 
+                                                        VerticalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource ExportLog}" 
+                                       Margin="8,0,0,0" 
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ========== 日志数据表格 ========== -->
+        <Border Grid.Row="1" 
+                Background="{DynamicResource RegionBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="15" 
+                                  ShadowDepth="3" 
+                                  Opacity="0.08" 
+                                  Color="Black"/>
+            </Border.Effect>
+
+            <DataGrid Style="{StaticResource DataGridBaseStyle}"
+                      ColumnHeaderStyle="{StaticResource DataGridColumnHeaderStyle}"
+                      RowStyle="{StaticResource LogDataGridRowStyle}"
+                      ColumnHeaderHeight="45" 
+                      ItemsSource="{Binding LogsView}" 
+                      AutoGenerateColumns="False" 
+                      IsReadOnly="True" 
+                      Margin="1"
+                      ColumnWidth="*" 
+                      ScrollViewer.VerticalScrollBarVisibility="Auto"
+                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                      VirtualizingPanel.IsVirtualizing="True" 
+                      VirtualizingPanel.VirtualizationMode="Recycling" 
+                      EnableRowVirtualization="True"
+                      hc:DataGridAttach.ShowRowNumber="True"
+                      RowHeaderWidth="50"
+                      GridLinesVisibility="Horizontal"
+                      BorderThickness="0"
+                      AlternatingRowBackground="{DynamicResource SecondaryRegionBrush}">
+
+                <i:Interaction.Behaviors>
+                    <bh:BlockScrollBehavior/>
+                </i:Interaction.Behaviors>
+                <i:Interaction.Triggers>
+                    <i:EventTrigger EventName="PreviewMouseWheel">
+                        <i:InvokeCommandAction Command="{Binding SuppressMouseWheelCommand}" 
+                                               PassEventArgsToCommand="True"/>
+                    </i:EventTrigger>
+                    <i:EventTrigger EventName="PreviewKeyDown">
+                        <i:InvokeCommandAction Command="{Binding SuppressKeyScrollCommand}" 
+                                               PassEventArgsToCommand="True"/>
+                    </i:EventTrigger>
+                    <i:EventTrigger EventName="RequestBringIntoView">
+                        <i:InvokeCommandAction Command="{Binding SuppressBringIntoViewCommand}" 
+                                               PassEventArgsToCommand="True"/>
+                    </i:EventTrigger>
+                </i:Interaction.Triggers>
+
+                <DataGrid.Columns>
+                    <!-- 时间列 -->
+                    <DataGridTemplateColumn Header="{DynamicResource DateTimeStr}" Width="200">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" 
+                                            VerticalAlignment="Center" 
+                                            Margin="10,0">
+                                    <iconPacks:PackIconMaterial Kind="ClockOutline" 
+                                                                Width="14" Height="14" 
+                                                                VerticalAlignment="Center"
+                                                                Foreground="{DynamicResource SecondaryTextBrush}"
+                                                                Margin="0,0,8,0"/>
+                                    <TextBlock Text="{Binding DateTime, StringFormat='yyyy-MM-dd HH:mm:ss:fff'}" 
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- 类型列 -->
+                    <DataGridTemplateColumn Header="{DynamicResource TypeStr}" Width="120">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border CornerRadius="4" 
+                                        Padding="8,4" 
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{DynamicResource InfoBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding LogType}" Value="Error">
+                                                    <Setter Property="Background" Value="{DynamicResource DangerBrush}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding LogType}" Value="Warning">
+                                                    <Setter Property="Background" Value="{DynamicResource WarningBrush}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding LogType}" Value="Info">
+                                                    <Setter Property="Background" Value="{DynamicResource InfoBrush}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding LogType}" Value="Debug">
+                                                    <Setter Property="Background" Value="{DynamicResource SecondaryBorderBrush}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding LogType}" Value="Success">
+                                                    <Setter Property="Background" Value="{DynamicResource SuccessBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <iconPacks:PackIconMaterial Width="12" Height="12" 
+                                                                    VerticalAlignment="Center"
+                                                                    Foreground="White"
+                                                                    Margin="0,0,5,0">
+                                            <iconPacks:PackIconMaterial.Style>
+                                                <Style TargetType="iconPacks:PackIconMaterial">
+                                                    <Setter Property="Kind" Value="Information"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding LogType}" Value="Error">
+                                                            <Setter Property="Kind" Value="AlertCircle"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding LogType}" Value="Warning">
+                                                            <Setter Property="Kind" Value="Alert"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding LogType}" Value="Info">
+                                                            <Setter Property="Kind" Value="Information"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding LogType}" Value="Debug">
+                                                            <Setter Property="Kind" Value="Bug"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding LogType}" Value="Success">
+                                                            <Setter Property="Kind" Value="CheckCircle"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </iconPacks:PackIconMaterial.Style>
+                                        </iconPacks:PackIconMaterial>
+                                        <TextBlock Text="{Binding LogType}" 
+                                                   Foreground="White" 
+                                                   FontSize="12"
+                                                   FontWeight="Medium"
+                                                   VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- 消息列 -->
+                    <DataGridTemplateColumn Header="{DynamicResource LogMessage}" Width="*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Message}" 
+                                           VerticalAlignment="Center" 
+                                           Padding="10,0"
+                                           TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding Message}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <!-- ========== 底部分页区域 ========== -->
+        <Border Grid.Row="2" 
+                Margin="0,15,0,0"
+                Padding="20,12"
+                Background="{DynamicResource SecondaryRegionBrush}"
+                CornerRadius="8">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="10" 
+                                  ShadowDepth="2" 
+                                  Opacity="0.1" 
+                                  Color="Black"/>
+            </Border.Effect>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 上一页按钮 -->
+                <Button Grid.Column="0" 
+                        Style="{StaticResource IconButtonPrimaryStyle}"
+                        MinWidth="120"
+                        Command="{Binding PreviousPageClickCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconMaterial Kind="ChevronLeft" 
+                                                    Width="18" Height="18" 
+                                                    VerticalAlignment="Center"/>
+                        <TextBlock Text="{DynamicResource PreviousPage}" 
+                                   Margin="6,0,0,0" 
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- 分页信息 -->
+                <StackPanel Grid.Column="1" 
+                            Orientation="Horizontal" 
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+
+                    <!-- 当前页 -->
+                    <Border Background="{DynamicResource RegionBrush}" 
+                            CornerRadius="4" 
+                            Padding="12,6"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="FileDocument" 
+                                                        Width="16" Height="16" 
+                                                        VerticalAlignment="Center"
+                                                        Foreground="{DynamicResource PrimaryBrush}"
+                                                        Margin="0,0,8,0"/>
+                            <TextBlock Text="{DynamicResource CurrentPage}" 
+                                       VerticalAlignment="Center" 
+                                       FontSize="14"
+                                       Margin="0,0,10,0"/>
+                            <hc:NumericUpDown Width="80" 
+                                              Height="30"
+                                              Value="{Binding CurrentPage, Mode=TwoWay}"
+                                              Minimum="1"
+                                              Style="{StaticResource NumericUpDownExtend}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 跳转按钮 -->
+                    <Button Style="{StaticResource IconButtonSuccessStyle}" 
+                            Margin="15,0"
+                            Command="{Binding GoToPageClickCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{DynamicResource GoToPage}" 
+                                       Margin="6,0,0,0" 
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- 总页数 -->
+                    <Border Background="{DynamicResource RegionBrush}" 
+                            CornerRadius="4" 
+                            Padding="12,6"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="BookOpenPageVariant" 
+                                                        Width="16" Height="16" 
+                                                        VerticalAlignment="Center"
+                                                        Foreground="{DynamicResource InfoBrush}"
+                                                        Margin="0,0,8,0"/>
+                            <TextBlock Text="{DynamicResource PageCount}" 
+                                       VerticalAlignment="Center" 
+                                       FontSize="14"
+                                       Margin="0,0,10,0"/>
+                            <hc:TextBox Width="60" 
+                                        Height="30"
+                                        Text="{Binding PageCount, Mode=TwoWay}" 
+                                        IsReadOnly="True"
+                                        TextAlignment="Center"
+                                        Style="{StaticResource TextBoxExtend}"
+                                        hc:TitleElement.TitlePlacement="Left"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- 下一页按钮 -->
+                <Button Grid.Column="2" 
+                        Style="{StaticResource IconButtonPrimaryStyle}"
+                        MinWidth="120"
+                        Command="{Binding NextPageClickCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{DynamicResource NextPage}" 
+                                   Margin="0,0,6,0" 
+                                   VerticalAlignment="Center"/>
+                        <iconPacks:PackIconMaterial Kind="ChevronRight" 
+                                                    Width="18" Height="18" 
+                                                    VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
         </Border>
     </Grid>
 </UserControl>
