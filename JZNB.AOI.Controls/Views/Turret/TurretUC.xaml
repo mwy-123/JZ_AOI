@@ -1,0 +1,199 @@
+﻿<UserControl x:Class="JZNB.AOI.Controls.Views.Turret.TurretUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Turret"
+             mc:Ignorable="d"
+             d:DesignHeight="450"
+             d:DesignWidth="800">
+    <UserControl.Resources>
+        <Style TargetType="GroupBox">
+            <Setter Property="Margin"
+                    Value="5" />
+            <Setter Property="Padding"
+                    Value="5" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Margin"
+                    Value="2" />
+            <Setter Property="Padding"
+                    Value="10,5" />
+        </Style>
+    </UserControl.Resources>
+    <DockPanel>
+        <!-- 主内容 -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 左侧：连接和状态 -->
+            <StackPanel Grid.Column="0">
+                <!-- 连接设置 -->
+                <GroupBox Header="连接设置">
+                    <StackPanel>
+                        <TextBlock Text="串口:" />
+                        <TextBlock Text="{Binding TextPort}"
+                                   Background="AliceBlue" />
+
+                        <TextBlock Text="波特率:"
+                                   Margin="0,5" />
+
+                        <TextBlock Text="{Binding TextBaudRate}"
+                                   Background="AliceBlue" />
+
+                        <TextBlock Text="设备地址:"
+                                   Margin="0,5" />
+                        <TextBlock Text="{Binding TextSlaveId}"
+                                   Background="AliceBlue" />
+                        <Button Height="35"
+                                FontSize="20"
+                                Content="{Binding TextComm}"
+                                Command="{Binding BtnCommunicateCommand}"
+                                Background="LightGreen"
+                                Margin="0,10" />
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- 实时状态 -->
+                <GroupBox Header="实时状态">
+                    <StackPanel>
+                        <TextBlock Text="实时位置:  mms" />
+                        <TextBox Text="{Binding TbActualPos}"
+                                 IsReadOnly="True"
+                                 FontWeight="Bold" />
+                        <TextBlock Text="孔位1位置:  mms" />
+                        <TextBox Text="{Binding TbSetPos1}"
+                                 IsReadOnly="True"
+                                 FontWeight="Bold" />
+                        <TextBlock Text="孔位2位置:  mms" />
+                        <TextBox Text="{Binding TbSetPos2}"
+                                 IsReadOnly="True"
+                                 FontWeight="Bold" />
+                    </StackPanel>
+                    
+                </GroupBox>
+            </StackPanel>
+
+            <!-- 右侧：控制面板 -->
+            <TabControl Grid.Column="2">
+                <TabItem Header="基本控制">
+                    <ScrollViewer>
+                        <StackPanel Margin=" 10">
+                            <!-- 位置控制 -->
+                            <GroupBox Header="位置控制">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Row="0"
+                                                Grid.Column="0"
+                                                Margin="0,0,5,0">
+                                        <TextBlock Text="绝对位置移动 mms" />
+                                        <TextBox Text="{Binding TbAbsolutePosition}"
+                                                 Margin="0,2" />
+                                        <Button Content="移动到位置"
+                                                HorizontalAlignment="Left"
+                                                Width="auto"
+                                                Command="{Binding BtnMoveAbsCommand}"
+                                                Margin="0,5" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="0"
+                                                Grid.Column="1"
+                                                Margin="5,0,0,0">
+                                        <TextBlock Text="相对位置移动 mms" />
+                                        <TextBox Text="{Binding TbRelativeDistance}"
+                                                 Margin="0,2" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="正向移动"
+                                                    Command="{Binding BtnMovePositiveCommand}"
+                                                    Width="auto" />
+                                            <Button Content="反向移动"
+                                                    Command="{Binding BtnMoveNegativeCommand}"
+                                                    Width="auto" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </GroupBox>
+
+                            <!-- 系统控制 -->
+                            <GroupBox Header="系统控制">
+                                <WrapPanel>
+                                    <Button Content="使能"
+                                            Command="{Binding BtnEnableCommand}"
+                                            Background="LightBlue" />
+                                    <Button Content="脱机"
+                                            Command="{Binding BtnFreeCommand}"
+                                            Background="LightYellow" />
+                                    <Button Content="停止"
+                                            Command="{Binding BtnPauseCommand}" />
+                                    <Button Content="置零"
+                                            Command="{Binding BtnSetZeroCommand}" />
+                                    <Button Content="归零"
+                                            Command="{Binding BtnGoHomeCommand}" />
+                                    <Button Content="孔位1"
+                                            Command="{Binding BtnMovePos1Command}" />
+                                    <Button Content="孔位2"
+                                            Command="{Binding BtnMovePos2Command}" />
+                                </WrapPanel>
+                            </GroupBox>
+
+                            <!-- 参数快速设置 -->
+                            <GroupBox Header="参数快速设置">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid Grid.Row="0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="运行速度 (rpm)" />
+                                            <TextBox Text="{Binding TbSetSpeed}"
+                                                     Margin="0,2" />
+                                            <Button Content="设置运行速度"
+                                                    Command="{Binding BtnSetSpeedCommand}"
+                                                    Margin="0,2" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="启动速度 (rpm)" />
+                                            <TextBox x:Name="tbStartSpeed"
+                                                     Text="{Binding TbStartSpeed}"
+                                                     Margin="0,2" />
+                                            <Button Content="设置启动速度"
+                                                    Command="{Binding BtnSetStartSpeedCommand}"
+                                                    Margin="0,2" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Grid.Row="1">
+                                        <StackPanel HorizontalAlignment="Left">
+                                            <Button Content="设置孔位1"
+                                                    Command="{Binding BtnSetPos1Command}"
+                                                    Margin="0,2" />
+                                            <Button Content="设置孔位2"
+                                                    Command="{Binding BtnSetPos2Command}"
+                                                    Margin="0,2" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Grid>
+                            </GroupBox>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </DockPanel>
+</UserControl>

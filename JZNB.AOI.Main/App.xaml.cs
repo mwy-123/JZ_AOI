@@ -3,9 +3,12 @@ using JZNB.AOI.Auto.ViewModel;
 using JZNB.AOI.Common;
 using JZNB.AOI.Config.ViewModels;
 using JZNB.AOI.Config.Views;
+using JZNB.AOI.Controls.ViewModels.AxisIo;
 using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Job;
+using JZNB.AOI.Controls.ViewModels.MotionIo;
 using JZNB.AOI.Controls.ViewModels.Recipe;
+using JZNB.AOI.Controls.ViewModels.Turret;
 using JZNB.AOI.Controls.Views.EFEM;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.Camera.Bopixels;
@@ -13,13 +16,14 @@ using JZNB.AOI.Log.ViewModels;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Main.ViewModels;
 using JZNB.AOI.Main.Views;
-using JZNB.AOI.Manual.MotionIO;
 using JZNB.AOI.Manual.ViewModels.Camera;
+using JZNB.AOI.Model;
 using JZNB.AOI.Model.Alarm;
 using JZNB.AOI.Model.DbModel;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.Model.DbModel.Job.EAP;
+using JZNB.AOI.MotionIo.Io;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
 using JZNB.AOI.Service.Alarm;
@@ -27,7 +31,9 @@ using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.Dialog;
 using JZNB.AOI.Service.EFEM;
+using JZNB.AOI.Service.MotionIo;
 using JZNB.AOI.Service.Sequence;
+using JZNB.AOI.Service.Turret;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Logging;
 using PHAI.SEMI.AOI.DAL;
@@ -63,20 +69,9 @@ namespace JZNB.AOI.Main
             RegisterServices();
             NavService.Build();
             InitHardware();
-            MotionMgr.GetHandler().ReadCfgFromXml();
-            //ACSCommunicationCore.GetHandler().Connect("");
 
-            //if (new LoginWindow().ShowDialog() == true)
-            //{
-            //    new MainWindow().ShowDialog();
-
-            //}
             StartApplication();
         }
-
-        /// <summary>
-        /// 启动应用程序（登录流程）
-        /// </summary>
         private void StartApplication()
         {
             var loginWindow = new LoginWindow();
@@ -94,7 +89,6 @@ namespace JZNB.AOI.Main
                 Shutdown();
             }
         }
-
         private void InitHardware()
         {
             var str = "";
@@ -154,6 +148,12 @@ namespace JZNB.AOI.Main
             NavService.Container.AddTransient<EditUserView>();
             NavService.Container.AddTransient<EditUserViewModel>();
 
+            NavService.Container.AddTransient<InOutViewModel>();
+            NavService.Container.AddSingleton<IIoControlService, IoControlService>();
+            NavService.Container.AddTransient<AxisViewModel>();
+            NavService.Container.AddSingleton<IMotionService, MotionService>();
+            NavService.Container.AddTransient<TurretViewModel>();
+            NavService.Container.AddSingleton<ITurretService, MFOPTTurretService>();
         }
         void ModuleInit()
         {

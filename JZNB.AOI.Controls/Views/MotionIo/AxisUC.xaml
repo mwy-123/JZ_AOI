@@ -1,0 +1,831 @@
+﻿<UserControl x:Class="JZNB.AOI.Controls.Views.MotionIo.AxisUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.MotionIo"
+             xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:vm="clr-namespace:JZNB.AOI.Controls.ViewModels.MotionIo"
+             d:DataContext="{d:DesignInstance vm:AxisViewModel}"
+             mc:Ignorable="d"
+             d:DesignHeight="400"
+             d:DesignWidth="960">
+    <UserControl.Resources>
+        <Style TargetType="Button"
+               x:Key="ButtonStyle">
+            <Setter Property="Foreground"
+                    Value="Black" />
+            <Setter Property="Margin"
+                    Value="8" />
+            <Setter Property="Width"
+                    Value="70" />
+            <Setter Property="Height"
+                    Value="70" />
+            <Setter Property="Cursor"
+                    Value="Hand" />
+
+            <Setter Property="CommandParameter"
+                    Value="{Binding Content, RelativeSource={RelativeSource Self}}" />
+            <Setter Property="Template">
+
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border CornerRadius="10,10,10,10"
+                                Background="LightGray"
+                                Name="border">
+                            <StackPanel VerticalAlignment="Center"
+                                        HorizontalAlignment="Center">
+                                <TextBlock Text="{TemplateBinding Tag}"
+                                           HorizontalAlignment="Center"
+                                           FontFamily="{StaticResource iconfont}"
+                                           FontSize="40" />
+                                <ContentPresenter HorizontalAlignment="Center"
+                                                  TextBlock.FontSize="20"
+                                                  Name="tx_Content" />
+                            </StackPanel>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
+                                <Setter TargetName="border"
+                                        Property="Background"
+                                        Value="Gray" />
+                                <Setter Property="Foreground"
+                                        Value="Blue" />
+                                <Setter TargetName="tx_Content"
+                                        Property="TextBlock.Foreground"
+                                        Value="Black" />
+                                <Setter TargetName="tx_Content"
+                                        Property="TextBlock.FontWeight"
+                                        Value="Black" />
+                            </Trigger>
+                            <Trigger Property="IsPressed"
+                                     Value="True">
+                                <Setter TargetName="border"
+                                        Property="Background"
+                                        Value="LightGreen" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="TextBlockStyle"
+               TargetType="TextBlock">
+            <Setter Property="Text"
+                    Value="&#xe60f;" />
+            <Setter Property="VerticalAlignment"
+                    Value="Center" />
+            <Setter Property="HorizontalAlignment"
+                    Value="Center" />
+            <Setter Property="FontFamily"
+                    Value="{StaticResource iconfont}" />
+            <Setter Property="Width"
+                    Value="40" />
+            <Setter Property="Height"
+                    Value="20" />
+
+        </Style>
+        <Style x:Key="TBlockStyle"
+               TargetType="TextBlock">
+            <Setter Property="VerticalAlignment"
+                    Value="Center" />
+            <Setter Property="HorizontalAlignment"
+                    Value="Center" />
+            <Setter Property="Width"
+                    Value="Auto" />
+            <Setter Property="Height"
+                    Value="20" />
+            <Setter Property="FontSize"
+                    Value="16" />
+            <Setter Property="Padding"
+                    Value="0" />
+            <Setter Property="Margin"
+                    Value="0 0 10 0" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="350" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <Grid Grid.Column="0">
+                <GroupBox Header="Run Mode"
+                          FontSize="20">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="50" />
+                            <RowDefinition />
+                        </Grid.RowDefinitions>
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Content="JOG"
+                                         IsChecked="{Binding IsMoveMode[0]}"
+                                         FontSize="18"
+                                         Margin="50 0 20 0" />
+                            <RadioButton Content="REL"
+                                         IsChecked="{Binding IsMoveMode[1]}"
+                                         FontSize="18"
+                                         Margin="20 0 20 0" />
+                            <RadioButton Content="ABS"
+                                         IsChecked="{Binding IsMoveMode[2]}"
+                                         FontSize="18"
+                                         Margin="20 0 20 0" />
+                        </StackPanel>
+                        <UniformGrid Grid.Row="1"
+                                     Width="300"
+                                     Height="300">
+                            <Button Content="T+"
+                                    Tag="&#xe614;"
+                                    Style="{StaticResource ButtonStyle}">
+                                <i:Interaction.Triggers>
+                                    <i:EventTrigger EventName="Click">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisMoveCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button} }" />
+                                    </i:EventTrigger>
+                                    <i:EventTrigger EventName="PreviewMouseDown">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisJogStartCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button} }" />
+                                    </i:EventTrigger>
+                                    <i:EventTrigger EventName="PreviewMouseUp">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisJogStopCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                    </i:EventTrigger>
+                                </i:Interaction.Triggers>
+                            </Button>
+                            <Button Content="Y+"
+                                    Tag="&#xe60b;"
+                                    Style="{StaticResource ButtonStyle}">
+                                <i:Interaction.Triggers>
+                                    <i:EventTrigger EventName="Click">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisMoveCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button} }" />
+                                    </i:EventTrigger>
+                                    <i:EventTrigger EventName="PreviewMouseDown">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisJogStartCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button} }" />
+                                    </i:EventTrigger>
+                                    <i:EventTrigger EventName="PreviewMouseUp">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisJogStopCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                    </i:EventTrigger>
+                                </i:Interaction.Triggers>
+                            </Button>
+                            <Button Content="Z+"
+                                    Tag="&#xe611;"
+                                    Style="{StaticResource ButtonStyle}">
+                                <i:Interaction.Triggers>
+                                    <i:EventTrigger EventName="Click">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisMoveCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button} }" />
+                                    </i:EventTrigger>
+                                    <i:EventTrigger EventName="PreviewMouseDown">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisJogStartCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button} }" />
+                                    </i:EventTrigger>
+                                    <i:EventTrigger EventName="PreviewMouseUp">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisJogStopCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                    </i:EventTrigger>
+                                </i:Interaction.Triggers>
+                            </Button>
+                            <Button Content="X+"
+                                    Tag="&#xe609;"
+                                    Style="{StaticResource ButtonStyle}">
+                                <i:Interaction.Triggers>
+                                    <i:EventTrigger EventName="Click">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisMoveCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button} }" />
+                                    </i:EventTrigger>
+                                    <i:EventTrigger EventName="PreviewMouseDown">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisJogStartCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button} }" />
+                                    </i:EventTrigger>
+                                    <i:EventTrigger EventName="PreviewMouseUp">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisJogStopCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                    </i:EventTrigger>
+                                </i:Interaction.Triggers>
+                            </Button>
+                            <Button Width="70"
+                                    Height="70"
+                                    Padding="0"
+                                    Command="{Binding AxisStopCommand}"
+                                    Background="Gray">
+                                <Image Source="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/STOP2.png"
+                                       Stretch="Uniform"
+                                       Width="65"
+                                       Height="70" />
+                            </Button>
+                            <Button Content="X-"
+                                    Tag="&#xe610;"
+                                    Style="{StaticResource ButtonStyle}">
+                                <i:Interaction.Triggers>
+                                    <i:EventTrigger EventName="Click">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisMoveCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button} }" />
+                                    </i:EventTrigger>
+                                    <i:EventTrigger EventName="PreviewMouseDown">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisJogStartCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button} }" />
+                                    </i:EventTrigger>
+                                    <i:EventTrigger EventName="PreviewMouseUp">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisJogStopCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                    </i:EventTrigger>
+                                </i:Interaction.Triggers>
+                            </Button>
+                            <Button Content="T-"
+                                    Tag="&#xe613;"
+                                    Style="{StaticResource ButtonStyle}">
+                                <i:Interaction.Triggers>
+                                    <i:EventTrigger EventName="Click">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisMoveCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button} }" />
+                                    </i:EventTrigger>
+                                    <i:EventTrigger EventName="PreviewMouseDown">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisJogStartCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button} }" />
+                                    </i:EventTrigger>
+                                    <i:EventTrigger EventName="PreviewMouseUp">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisJogStopCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                    </i:EventTrigger>
+                                </i:Interaction.Triggers>
+                            </Button>
+                            <Button Content="Y-"
+                                    Tag="&#xe60a;"
+                                    Style="{StaticResource ButtonStyle}">
+                                <i:Interaction.Triggers>
+                                    <i:EventTrigger EventName="Click">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisMoveCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button} }" />
+                                    </i:EventTrigger>
+                                    <i:EventTrigger EventName="PreviewMouseDown">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisJogStartCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button} }" />
+                                    </i:EventTrigger>
+                                    <i:EventTrigger EventName="PreviewMouseUp">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisJogStopCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                    </i:EventTrigger>
+                                </i:Interaction.Triggers>
+                            </Button>
+                            <Button Content="Z-"
+                                    Tag="&#xe603;"
+                                    Style="{StaticResource ButtonStyle}">
+                                <i:Interaction.Triggers>
+                                    <i:EventTrigger EventName="Click">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisMoveCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button} }" />
+                                    </i:EventTrigger>
+                                    <i:EventTrigger EventName="PreviewMouseDown">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisJogStartCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button} }" />
+                                    </i:EventTrigger>
+                                    <i:EventTrigger EventName="PreviewMouseUp">
+                                        <i:InvokeCommandAction Command="{Binding SingAxisJogStopCommand}"
+                                                               CommandParameter="{Binding Content, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                    </i:EventTrigger>
+                                </i:Interaction.Triggers>
+                            </Button>
+                        </UniformGrid>
+                    </Grid>
+                </GroupBox>
+            </Grid>
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="180" />
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0">
+                    <GroupBox Header="Axis State"
+                              FontSize="20"
+                              Background="{x:Null}">
+                        <Grid Width="600"
+                              HorizontalAlignment="Left">
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{DynamicResource AxisName}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="0" />
+                            <TextBlock Text="{DynamicResource AxisAlarm}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="1" />
+                            <TextBlock Text="{DynamicResource AxisPEL}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="2" />
+                            <TextBlock Text="{DynamicResource AxisMEL}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="3" />
+                            <TextBlock Text="{DynamicResource AxisORG}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="4" />
+                            <TextBlock Text="{DynamicResource AxisStop}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="5" />
+                            <TextBlock Text="{DynamicResource AxisZero}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="6" />
+                            <TextBlock Text="{DynamicResource AxisArrive}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="7" />
+                            <TextBlock Text="{DynamicResource AxisServo}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="8" />
+                            <TextBlock Text="X"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="1"
+                                       Grid.Column="0" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxAlarm[0]}"
+                                       Grid.Row="1"
+                                       Grid.Column="1" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxPEL[0]}"
+                                       Grid.Row="1"
+                                       Grid.Column="2" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxMEL[0]}"
+                                       Grid.Row="1"
+                                       Grid.Column="3" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxORG[0]}"
+                                       Grid.Row="1"
+                                       Grid.Column="4" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxEMG[0]}"
+                                       Grid.Row="1"
+                                       Grid.Column="5" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxHome[0]}"
+                                       Grid.Row="1"
+                                       Grid.Column="6" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxArrive[0]}"
+                                       Grid.Row="1"
+                                       Grid.Column="7" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxServo[0]}"
+                                       Grid.Row="1"
+                                       Grid.Column="8" />
+                            <TextBlock Text="Y"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="2"
+                                       Grid.Column="0" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxAlarm[1]}"
+                                       Grid.Row="2"
+                                       Grid.Column="1" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxPEL[1]}"
+                                       Grid.Row="2"
+                                       Grid.Column="2" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxMEL[1]}"
+                                       Grid.Row="2"
+                                       Grid.Column="3" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxORG[1]}"
+                                       Grid.Row="2"
+                                       Grid.Column="4" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxEMG[1]}"
+                                       Grid.Row="2"
+                                       Grid.Column="5" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxHome[1]}"
+                                       Grid.Row="2"
+                                       Grid.Column="6" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxArrive[1]}"
+                                       Grid.Row="2"
+                                       Grid.Column="7" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxServo[1]}"
+                                       Grid.Row="2"
+                                       Grid.Column="8" />
+                            <TextBlock Text="Z"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="3"
+                                       Grid.Column="0" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxAlarm[2]}"
+                                       Grid.Row="3"
+                                       Grid.Column="1" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxPEL[2]}"
+                                       Grid.Row="3"
+                                       Grid.Column="2" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxMEL[2]}"
+                                       Grid.Row="3"
+                                       Grid.Column="3" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxORG[2]}"
+                                       Grid.Row="3"
+                                       Grid.Column="4" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxEMG[2]}"
+                                       Grid.Row="3"
+                                       Grid.Column="5" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxHome[2]}"
+                                       Grid.Row="3"
+                                       Grid.Column="6" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxArrive[2]}"
+                                       Grid.Row="3"
+                                       Grid.Column="7" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxServo[2]}"
+                                       Grid.Row="3"
+                                       Grid.Column="8" />
+                            <TextBlock Text="T"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="4"
+                                       Grid.Column="0" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxAlarm[3]}"
+                                       Grid.Row="4"
+                                       Grid.Column="1" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxPEL[3]}"
+                                       Grid.Row="4"
+                                       Grid.Column="2" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxMEL[3]}"
+                                       Grid.Row="4"
+                                       Grid.Column="3" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxORG[3]}"
+                                       Grid.Row="4"
+                                       Grid.Column="4" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxEMG[3]}"
+                                       Grid.Row="4"
+                                       Grid.Column="5" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxHome[3]}"
+                                       Grid.Row="4"
+                                       Grid.Column="6" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxArrive[3]}"
+                                       Grid.Row="4"
+                                       Grid.Column="7" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding _AxisMonitorInfo.AxServo[3]}"
+                                       Grid.Row="4"
+                                       Grid.Column="8" />
+                        </Grid>
+                    </GroupBox>
+                </Grid>
+                <Grid Grid.Row="1">
+                    <GroupBox Header="Axis Operate"
+                              FontSize="20">
+                        <Grid Width="600"
+                              HorizontalAlignment="Left">
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="55" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="90" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{DynamicResource AxisName}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="0" />
+                            <TextBlock Text="{DynamicResource AxisCurPos}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="1" />
+                            <TextBlock Text="{DynamicResource AxisMoveDis}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="2" />
+                            <TextBlock Text="{DynamicResource AxisServo}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="3" />
+                            <TextBlock Text="{DynamicResource AxisHome}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="4" />
+                            <TextBlock Text="{DynamicResource AxisClear}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="5" />
+                            <TextBlock Text="{DynamicResource AxisSpeed}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="6" />
+                            <TextBlock Text="X"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="1"
+                                       Grid.Column="0" />
+                            <TextBlock Text="{Binding _AxisMonitorInfo.AxCurPos[0]}"
+                                       Width="Auto"
+                                       FontSize="18"
+                                       VerticalAlignment="Center"
+                                       Padding="0"
+                                       Margin="0"
+                                       Background="LightGray"
+                                       Grid.Row="1"
+                                       Grid.Column="1" />
+                            <TextBox Text="{Binding mAxisParams.Pos[0]}"
+                                     Width="Auto"
+                                     Background="White"
+                                     Margin="0"
+                                     Cursor="IBeam"
+                                     Grid.Row="1"
+                                     FontSize="18"
+                                     VerticalAlignment="Center"
+                                     Padding="0"
+                                     Grid.Column="2" />
+                            <Button Content="{Binding AxServo[0]}"
+                                    Command="{Binding ServoCommand}"
+                                    CommandParameter="X"
+                                    VerticalAlignment="Bottom"
+                                    HorizontalAlignment="Left"
+                                    Margin="5,0,0,4"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="1"
+                                    Grid.Column="3" />
+                            <Button Content="{DynamicResource AxisHome}"
+                                    Command="{Binding AxisHomeCommand}"
+                                    CommandParameter="X"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="0 2 10 0"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="1"
+                                    Grid.Column="4" />
+                            <Button Content="{DynamicResource AxisClear}"
+                                    Command="{Binding AxisClearErrorCommand}"
+                                    CommandParameter="X"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Width="70"
+                                    Height="25"
+                                    Margin="0 2 10 0"
+                                    Padding="0"
+                                    Grid.Row="1"
+                                    Grid.Column="5" />
+                            <TextBox Text="{Binding mAxisParams.Speed[0]}"
+                                     Width="Auto"
+                                     Background="White"
+                                     Margin="0 2 10 0"
+                                     Cursor="IBeam"
+                                     FontSize="18"
+                                     Padding="0"
+                                     VerticalAlignment="Center"
+                                     Grid.Row="1"
+                                     Grid.Column="6" />
+                            <TextBlock Text="Y"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="2"
+                                       Grid.Column="0" />
+                            <TextBlock Text="{Binding _AxisMonitorInfo.AxCurPos[1]}"
+                                       Width="Auto"
+                                       FontSize="18"
+                                       Padding="0"
+                                       Margin="0"
+                                       VerticalAlignment="Center"
+                                       Background="LightGray"
+                                       Grid.Row="2"
+                                       Grid.Column="1" />
+                            <TextBox Text="{Binding mAxisParams.Pos[1]}"
+                                     Width="Auto"
+                                     Background="White"
+                                     Margin="0 "
+                                     Cursor="IBeam"
+                                     Grid.Row="2"
+                                     FontSize="18"
+                                     VerticalAlignment="Center"
+                                     Padding="0"
+                                     Grid.Column="2" />
+                            <Button Content="{Binding AxServo[1]}"
+                                    Command="{Binding ServoCommand}"
+                                    CommandParameter="Y"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="0 2 10 0"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="2"
+                                    Grid.Column="3" />
+                            <Button Content="{DynamicResource AxisHome}"
+                                    Command="{Binding AxisHomeCommand}"
+                                    CommandParameter="Y"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="0 2 10 0"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="2"
+                                    Grid.Column="4" />
+                            <Button Content="{DynamicResource AxisClear}"
+                                    Command="{Binding AxisClearErrorCommand}"
+                                    CommandParameter="Y"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="0 2 10 0"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="2"
+                                    Grid.Column="5" />
+                            <TextBox Text="{Binding mAxisParams.Speed[1]}"
+                                     Width="Auto"
+                                     Background="White"
+                                     Margin="0 2 10 0"
+                                     Cursor="IBeam"
+                                     FontSize="18"
+                                     Padding="0"
+                                     VerticalAlignment="Center"
+                                     Grid.Row="2"
+                                     Grid.Column="6" />
+                            <TextBlock Text="Z"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="3"
+                                       Grid.Column="0" />
+                            <TextBlock Text="{Binding _AxisMonitorInfo.AxCurPos[2]}"
+                                       VerticalAlignment="Center"
+                                       Width="Auto"
+                                       FontSize="18"
+                                       Padding="0"
+                                       Margin="0"
+                                       Background="LightGray"
+                                       Grid.Row="3"
+                                       Grid.Column="1" />
+                            <TextBox  Text="{Binding mAxisParams.Pos[2]}"
+                                      Width="Auto"
+                                      Background="White"
+                                      VerticalAlignment="Center"
+                                      Margin="0"
+                                      Cursor="IBeam"
+                                      Grid.Row="3"
+                                      FontSize="18"
+                                      Padding="0"
+                                      Grid.Column="2" />
+                            <Button Content="{Binding AxServo[2]}"
+                                    Command="{Binding ServoCommand}"
+                                    CommandParameter="Z"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="0 2 10 0"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="3"
+                                    Grid.Column="3" />
+                            <Button Content="{DynamicResource AxisHome}"
+                                    Command="{Binding AxisHomeCommand}"
+                                    CommandParameter="Z"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="0 2 10 0"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="3"
+                                    Grid.Column="4" />
+                            <Button Content="{DynamicResource AxisClear}"
+                                    Command="{Binding AxisClearErrorCommand}"
+                                    CommandParameter="Z"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="0 2 10 0"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="3"
+                                    Grid.Column="5" />
+                            <TextBox Text="{Binding mAxisParams.Speed[2]}"
+                                     Width="Auto"
+                                     Background="White"
+                                     Margin="0 2 10 0"
+                                     Cursor="IBeam"
+                                     FontSize="18"
+                                     Padding="0"
+                                     VerticalAlignment="Center"
+                                     Grid.Row="3"
+                                     Grid.Column="6" />
+
+                            <TextBlock Text="T"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="4"
+                                       Grid.Column="0" />
+                            <TextBlock Text="{Binding _AxisMonitorInfo.AxCurPos[3]}"
+                                       VerticalAlignment="Center"
+                                       Width="Auto"
+                                       FontSize="18"
+                                       Padding="0"
+                                       Margin="0"
+                                       Background="LightGray"
+                                       Grid.Row="4"
+                                       Grid.Column="1" />
+                            <TextBox Text="{Binding mAxisParams.Pos[3]}"
+                                     Width="Auto"
+                                     Background="White"
+                                     VerticalAlignment="Center"
+                                     Margin="0"
+                                     Cursor="IBeam"
+                                     Grid.Row="4"
+                                     FontSize="18"
+                                     Padding="0"
+                                     Grid.Column="2" />
+                            <Button Content="{Binding AxServo[3]}"
+                                    Command="{Binding ServoCommand}"
+                                    CommandParameter="U"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="0 2 10 0"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="4"
+                                    Grid.Column="3" />
+                            <Button Content="{DynamicResource AxisHome}"
+                                    Command="{Binding AxisHomeCommand}"
+                                    CommandParameter="U"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="0 2 10 0"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="4"
+                                    Grid.Column="4" />
+                            <Button Content="{DynamicResource AxisClear}"
+                                    Command="{Binding AxisClearErrorCommand}"
+                                    CommandParameter="U"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="0 2 10 0"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="4"
+                                    Grid.Column="5" />
+                            <TextBox Text="{Binding mAxisParams.Speed[3]}"
+                                     Width="Auto"
+                                     VerticalAlignment="Center"
+                                     Background="White"
+                                     Margin="0 2 10 0"
+                                     Cursor="IBeam"
+                                     FontSize="18"
+                                     Padding="0"
+                                     Grid.Row="4"
+                                     Grid.Column="6" />
+                        </Grid>
+                    </GroupBox>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

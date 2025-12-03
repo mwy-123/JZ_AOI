@@ -226,4 +226,22 @@
     <sys:String x:Key="OK">OK</sys:String>
     <sys:String x:Key="Cancel">Cancel</sys:String>
 
+    <!--                                              硬件模块部分                                                 -->
+    <sys:String x:Key="MotionIo">MotionIo</sys:String>
+    <sys:String x:Key="AxisName">Name</sys:String>
+    <sys:String x:Key="AxisAlarm">Alarm</sys:String>
+    <sys:String x:Key="AxisPEL">PEL</sys:String>
+    <sys:String x:Key="AxisMEL">MEL</sys:String>
+    <sys:String x:Key="AxisORG">ORG</sys:String>
+    <sys:String x:Key="AxisStop">Stop</sys:String>
+    <sys:String x:Key="AxisZero">Zero</sys:String>
+    <sys:String x:Key="AxisArrive">Arrive</sys:String>
+    <sys:String x:Key="AxisServo">Servo</sys:String>
+    <sys:String x:Key="AxisCurPos">CurPos</sys:String>
+    <sys:String x:Key="AxisMoveDis">MoveDis</sys:String>
+    <sys:String x:Key="AxisHome">Home</sys:String>
+    <sys:String x:Key="AxisClear">Clear</sys:String>
+    <sys:String x:Key="AxisSpeed">Speed</sys:String>
+    <!--                                              硬件模块部分                                                 -->
+
 </ResourceDictionary>

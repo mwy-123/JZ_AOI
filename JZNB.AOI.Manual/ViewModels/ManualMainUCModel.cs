@@ -1,6 +1,4 @@
 ﻿using JZNB.AOI.Logging;
-using JZNB.AOI.Manual.MotionIO;
-using JZNB.AOI.Manual.Turret;
 using System;
 using JZNB.AOI.Common;
 using System.Collections.Generic;

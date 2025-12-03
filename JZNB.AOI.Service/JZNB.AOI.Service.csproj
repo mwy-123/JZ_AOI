@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net8.0-windows</TargetFramework>
@@ -6,13 +6,6 @@
     <UseWPF>true</UseWPF>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
-
-  <ItemGroup>
-    <Compile Remove="Turret\**" />
-    <EmbeddedResource Remove="Turret\**" />
-    <None Remove="Turret\**" />
-    <Page Remove="Turret\**" />
-  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="SqlSugarCore" Version="5.1.4.208" />
@@ -25,7 +18,24 @@
     <ProjectReference Include="..\JZNB.AOI.Globals\JZNB.AOI.Globals.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Logging\JZNB.AOI.Logging.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Model\JZNB.AOI.Model.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.MotionIo\JZNB.AOI.MotionIo.csproj" />
     <ProjectReference Include="..\JZNB.AOI.NavContainer\JZNB.AOI.NavContainer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Camera\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="ACS.SPiiPlusNET">
+      <HintPath>..\JZNB.AOI.Resource\DLL\ACS.SPiiPlusNET.dll</HintPath>
+    </Reference>
+    <Reference Include="micsdk">
+      <HintPath>..\JZNB.AOI.Main\DLL\micsdk.dll</HintPath>
+    </Reference>
+    <Reference Include="STILSensors">
+      <HintPath>..\JZNB.AOI.Main\DLL\STILSensors.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
 </Project>

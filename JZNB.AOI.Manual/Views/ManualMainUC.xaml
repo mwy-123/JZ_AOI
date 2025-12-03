@@ -5,21 +5,23 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:JZNB.AOI.Manual.Views"
              xmlns:efem="clr-namespace:JZNB.AOI.Controls.Views.EFEM;assembly=JZNB.AOI.Controls"
+             xmlns:motion="clr-namespace:JZNB.AOI.Controls.Views.MotionIo;assembly=JZNB.AOI.Controls"
+             xmlns:turret="clr-namespace:JZNB.AOI.Controls.Views.Turret;assembly=JZNB.AOI.Controls"
              xmlns:camera="clr-namespace:JZNB.AOI.Manual.Views.Camera"
              mc:Ignorable="d" 
              d:DesignHeight="800" d:DesignWidth="1700">
     <Grid>
         <TabControl>
             <TabControl TabStripPlacement="Left" FontSize="30">
-                <TabItem Header="{DynamicResource AxisIO}">
-                    <!--<local:AxisAndIoView Width="1200"
-                                         HorizontalAlignment="Left" />-->
+                <TabItem Header="{DynamicResource MotionIo}">
+                    <motion:MotionIoUC Width="1200"
+                                         HorizontalAlignment="Left" />
                 </TabItem>
                 <TabItem Header="{DynamicResource Camera}">
                     <camera:CameraView/>
                 </TabItem>
                 <TabItem Header="{DynamicResource Turret}">
-
+                    <turret:TurretUC />
                 </TabItem>
                 <TabItem Header="TTV">
                     <!--<local:TTVView />-->
