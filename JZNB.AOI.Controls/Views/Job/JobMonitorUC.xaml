@@ -20,22 +20,22 @@
           Margin="5">
         <DataGrid.Columns>
             <DataGridTextColumn Header="{DynamicResource ControlJobStr}" Binding="{Binding ControlJobName}" MinWidth="150" 
-                                ElementStyle="{StaticResource TextBlockBaseStyle}"/>
+                                ElementStyle="{StaticResource TextBlockWrapStyle}"/>
 
             <DataGridTextColumn Header="{DynamicResource ProcessJobStr}" Binding="{Binding ProcessJobName}" MinWidth="150" 
-                                ElementStyle="{StaticResource TextBlockBaseStyle}"/>
+                                ElementStyle="{StaticResource TextBlockWrapStyle}"/>
 
             <DataGridTextColumn Header="{DynamicResource RecipeNameStr}" Binding="{Binding RecipeName}" Width="*"
-                                ElementStyle="{StaticResource TextBlockBaseStyle}"/>
+                                ElementStyle="{StaticResource TextBlockWrapStyle}"/>
 
             <DataGridTextColumn Header="{DynamicResource LoadPortStr}" Binding="{Binding LoadPort}"  MinWidth="60" 
-                                ElementStyle="{StaticResource TextBlockBaseStyle}"/>
+                                ElementStyle="{StaticResource TextBlockWrapStyle}"/>
             <DataGridTextColumn Header="{DynamicResource SlotStr}" Binding="{Binding Slots}"  MinWidth="100" 
-                                ElementStyle="{StaticResource TextBlockBaseStyle}"/>
+                                ElementStyle="{StaticResource TextBlockWrapStyle}"/>
             <DataGridTextColumn Header="{DynamicResource ProcessJobStateStr}" Binding="{Binding ProcessJobState}" MinWidth="60" 
-                                ElementStyle="{StaticResource TextBlockBaseStyle}"/>
+                                ElementStyle="{StaticResource TextBlockWrapStyle}"/>
             <DataGridTextColumn Header="{DynamicResource ControlJobStateStr}" Binding="{Binding ControlJobState}" MinWidth="60" 
-                     ElementStyle="{StaticResource TextBlockBaseStyle}"/>
+                     ElementStyle="{StaticResource TextBlockWrapStyle}"/>
         </DataGrid.Columns>
     </DataGrid>
 </UserControl>

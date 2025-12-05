@@ -8,5 +8,6 @@
         <ResourceDictionary Source="/JZNB.AOI.Resource;component/Style/DataGrid.xaml"/>
         <ResourceDictionary Source="/JZNB.AOI.Resource;component/Style/Converter.xaml"/>
         <ResourceDictionary Source="/JZNB.AOI.Resource;component/Style/Bitmap.xaml"/>
+        <ResourceDictionary Source="/JZNB.AOI.Resource;component/Style/TextBlock.xaml"/>
     </ResourceDictionary.MergedDictionaries>   
 </ResourceDictionary>
