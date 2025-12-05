@@ -88,5 +88,43 @@ namespace JZNB.AOI.Common
             }
             return flag;
         }
+
+        public static bool ChangeLanguage(bool English)
+        {
+            try
+            {
+                var resources = Application.Current.Resources.MergedDictionaries;
+                if (English)
+                {
+                    var resource = resources.FirstOrDefault(m => m.Source.ToString().Contains("Chinese"));
+                    if (resource == null)
+                    {
+                        var str = Utils.TryFindResource("CannotFindStr", "Cannot Find");
+                        LogService.Instance.Error($"{str} Chinese");
+                        return false;
+                    }
+                    resource!.Source = new Uri(resource.Source.ToString().Replace("Chinese", "English"));
+                }
+                else
+                {
+                    var resource = resources.FirstOrDefault(m => m.Source.ToString().Contains("English"));
+                    if (resource == null)
+                    {
+                        var str = Utils.TryFindResource("CannotFindStr", "Cannot Find");
+                        LogService.Instance.Error($"{str} English");
+                        return false;
+                    }
+                    resource!.Source = new Uri(resource.Source.ToString().Replace("English", "Chinese"));
+
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{ex}");
+                return false;
+            }
+           
+        }
     }
 }

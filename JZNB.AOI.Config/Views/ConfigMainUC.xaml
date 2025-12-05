@@ -8,7 +8,7 @@
              xmlns:efem="clr-namespace:JZNB.AOI.Controls.Views.EFEM;assembly=JZNB.AOI.Controls"
              xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
              xmlns:vm ="clr-namespace:JZNB.AOI.Config.ViewModels"
-             xmlns:common="clr-namespace:JZNB.AOI.Common;assembly=JZNB.AOI.Common"
+            xmlns:common="clr-namespace:JZNB.AOI.Controls.Views.Common;assembly=JZNB.AOI.Controls"
              mc:Ignorable="d" 
              d:DataContext="{d:DesignInstance Type=vm:ConfigMainViewModel}"
              d:DesignHeight="1000" d:DesignWidth="1600">
@@ -17,7 +17,7 @@
 
     <DockPanel LastChildFill="True">
         <StackPanel DockPanel.Dock="Right">
-            <Button Content="{DynamicResource SaveConfigStr}" Command="{Binding SaveConfigCommand}" Style="{StaticResource PrimaryMenuButton}" Margin="10"/>
+            <Button Content="{DynamicResource ApplyConfigStr}" Command="{Binding ApplyConfigCommand}" Style="{StaticResource PrimaryMenuButton}" Margin="10"/>
             <Button Content="{DynamicResource ReadConfigStr}" Command="{Binding ReadConfigCommand}" Style="{StaticResource PrimaryMenuButton}" Margin="10"/>
         </StackPanel>
         <TabControl 
@@ -28,14 +28,17 @@
                 <Style TargetType="TabItem" 
                        BasedOn="{StaticResource HorTab}" >
                     <Setter Property="Width" Value="120"/>
-                    <Setter Property="Height" Value="30"/>
+                    <Setter Property="Height" Value="50"/>
                     <Setter Property="HorizontalAlignment" Value="Center"/>
                 </Style>
             </TabControl.ItemContainerStyle>
-            <TabItem Header="EFEM" Tag="EFEM">
-
+            <TabItem Header="{DynamicResource CommonStr}">
+                <common:CommonConfigUC />
             </TabItem>
-            <TabItem Header="ACS"  Tag="ACS">
+            <TabItem Header="EFEM">
+                <efem:EFEMConfigUC />
+            </TabItem>
+            <TabItem Header="ACS">
 
             </TabItem>
 

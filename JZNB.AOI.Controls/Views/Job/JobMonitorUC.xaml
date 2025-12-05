@@ -19,10 +19,10 @@
           HorizontalGridLinesBrush="LightGray" VerticalGridLinesBrush="LightGray"  HorizontalScrollBarVisibility="Visible" VerticalScrollBarVisibility="Visible"
            >
         <DataGrid.Columns>
-            <DataGridTextColumn Header="Control Job" Binding="{Binding ControlJobName}" MinWidth="200" 
+            <DataGridTextColumn Header="{DynamicResource ControlJobStr}" Binding="{Binding ControlJobName}" MinWidth="200" 
                                 ElementStyle="{StaticResource TextBlockBaseStyle}"/>
 
-            <DataGridTextColumn Header="Process Job" Binding="{Binding ProcessJobName}" MinWidth="200" 
+            <DataGridTextColumn Header="{DynamicResource ProcessJobStr}" Binding="{Binding ProcessJobName}" MinWidth="200" 
                                 ElementStyle="{StaticResource TextBlockBaseStyle}"/>
 
             <DataGridTextColumn Header="{DynamicResource RecipeNameStr}" Binding="{Binding RecipeName}" MinWidth="200" 

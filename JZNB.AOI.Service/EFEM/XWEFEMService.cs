@@ -17,7 +17,7 @@ using System.Windows.Media.Animation;
 
 namespace JZNB.AOI.Service.EFEM
 {
-    public class EFEMService : IEfemService
+    public class XWEFEMService : IEfemService
     {
 
         public string ModuleName { get; set; } = "EFEM";
@@ -604,7 +604,7 @@ namespace JZNB.AOI.Service.EFEM
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 LogService.Instance.Debug($"ARM:{arm}", ModuleName);
                 Flag.IsPickFromAligner = false;
-                string cmd = $"MOV:LOAD/ROB1/ALIGN1/{arm};\r";
+                string cmd = $"MOV:LOAD/ALIGN1/{arm};\r";
 
                 if (!SendCommand(cmd))
                 {
@@ -648,7 +648,7 @@ namespace JZNB.AOI.Service.EFEM
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 LogService.Instance.Debug($"ARM:{arm}", ModuleName);
                 Flag.IsPickFromFlipper = false;
-                string cmd = $"MOV:LOAD/ROB1/TRN/{arm};\r";
+                string cmd = $"MOV:LOAD/TRN/{arm};\r";
 
                 if (!SendCommand(cmd))
                 {
@@ -701,7 +701,7 @@ namespace JZNB.AOI.Service.EFEM
                     Flag.IsPickFromLP2 = false;
                 }
 
-                string cmd = $"MOV:LOAD/ROB1/{loadPort.ToString().Trim('L')}{slot.PadLeft(2, '0')}/{arm};\r";
+                string cmd = $"MOV:LOAD/{loadPort.ToString().Trim('L')}{slot.PadLeft(2, '0')}/{arm};\r";
 
                 if (!SendCommand(cmd))
                 {
@@ -755,7 +755,7 @@ namespace JZNB.AOI.Service.EFEM
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 LogService.Instance.Debug($"ARM:{arm}", ModuleName);
                 Flag.IsPickFromStage = false;
-                string cmd = $"MOV:LOAD/ROB1/LL1/{arm};\r";
+                string cmd = $"MOV:LOAD/LL1/{arm};\r";
 
                 if (!SendCommand(cmd))
                 {
@@ -800,7 +800,7 @@ namespace JZNB.AOI.Service.EFEM
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 LogService.Instance.Debug($"ARM:{arm}", ModuleName);
                 Flag.IsPlaceToAligner = false;
-                string cmd = $"MOV:UNLOAD/ROB1/ALIGN1/{arm};\r";
+                string cmd = $"MOV:UNLOAD/ALIGN1/{arm};\r";
 
                 if (!SendCommand(cmd))
                 {
@@ -845,7 +845,7 @@ namespace JZNB.AOI.Service.EFEM
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 LogService.Instance.Debug($"ARM:{arm}", ModuleName);
                 Flag.IsPlaceToFlipper = false;
-                string cmd = $"MOV:UNLOAD/ROB1/TRN1/{arm};\r";
+                string cmd = $"MOV:UNLOAD/TRN1/{arm};\r";
                 if (!SendCommand(cmd))
                 {
                     return false;
@@ -896,7 +896,7 @@ namespace JZNB.AOI.Service.EFEM
                     Flag.IsPlaceToLP2 = false;
                 }
 
-                string cmd = $"MOV:UNLOAD/ROB1/{loadPort.ToString().Trim('L')}{slot.PadLeft(2, '0')}/{arm};\r";
+                string cmd = $"MOV:UNLOAD/{loadPort.ToString().Trim('L')}{slot.PadLeft(2, '0')}/{arm};\r";
                 if (!SendCommand(cmd))
                 {
                     return false;
@@ -949,7 +949,7 @@ namespace JZNB.AOI.Service.EFEM
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 LogService.Instance.Debug($"ARM:{arm}", ModuleName);
                 Flag.IsPlaceToStage = false;
-                string cmd = $"MOV:UNLOAD/ROB1/LL1/{arm};\r";
+                string cmd = $"MOV:UNLOAD/LL1/{arm};\r";
                 if (!SendCommand(cmd))
                 {
                     return false;

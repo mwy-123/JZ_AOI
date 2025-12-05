@@ -135,14 +135,15 @@
             </Border>
             <!--Footer部分-->
             <Border Grid.Row="2" Background="{StaticResource LightInfoBrush}">
-                <UniformGrid Columns="7">
-                    <Button Content="Auto" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Auto.Views.AutoMainUC" />
-                    <Button Content="Manual" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Manual.Views.ManualMainUC"  IsEnabled="{Binding CanAccessManual}"/>
-                    <Button Content="Recipe" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Recipe.Views.RecipeMainUC" IsEnabled="{Binding CanAccessRecipe}" />
-                    <Button Content="History" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.History.Views.HistoryMainUC" IsEnabled="{Binding CanAccessHistory}"/>
-                    <Button Content="Config" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Config.Views.ConfigMainUC"  IsEnabled="{Binding CanAccessConfig}"/>
-                    <Button Content="Alarm" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Alarm.Views.AlarmMainUC" />
-                    <Button Content="Log" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Log.Views.LogMainUC" />
+                <UniformGrid Rows="1">
+                    <Button Content="{DynamicResource AutoStr}" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Auto.Views.AutoMainUC" />
+                    <Button Content="{DynamicResource ManualStr}" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Manual.Views.ManualMainUC"  IsEnabled="{Binding CanAccessManual}"/>
+                    <Button Content="{DynamicResource RecipeStr}" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Recipe.Views.RecipeMainUC" IsEnabled="{Binding CanAccessRecipe}" />
+                    <Button Content="{DynamicResource DataStr}" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Data.Views.DataMainUC"/>
+                    <Button Content="{DynamicResource HistoryStr}" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.History.Views.HistoryMainUC" IsEnabled="{Binding CanAccessHistory}"/>
+                    <Button Content="{DynamicResource ConfigStr}" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Config.Views.ConfigMainUC"  IsEnabled="{Binding CanAccessConfig}"/>
+                    <Button Content="{DynamicResource AlarmStr}" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Alarm.Views.AlarmMainUC" />
+                    <Button Content="{DynamicResource LogStr}" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Log.Views.LogMainUC" />
                 </UniformGrid>
             </Border>
         </Grid>

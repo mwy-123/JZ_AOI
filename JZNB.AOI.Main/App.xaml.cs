@@ -4,6 +4,7 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Config.ViewModels;
 using JZNB.AOI.Config.Views;
 using JZNB.AOI.Controls.ViewModels.AxisIo;
+using JZNB.AOI.Controls.ViewModels.Common;
 using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Job;
 using JZNB.AOI.Controls.ViewModels.MotionIo;
@@ -36,8 +37,10 @@ using JZNB.AOI.Service.Sequence;
 using JZNB.AOI.Service.Turret;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Logging;
+using OpenCvSharp;
 using PHAI.SEMI.AOI.DAL;
 using Secs4Net;
+using SqlSugar;
 using System.Configuration;
 using System.Configuration.Internal;
 using System.Data;
@@ -70,7 +73,10 @@ namespace JZNB.AOI.Main
             NavService.Build();
             InitHardware();
 
-            StartApplication();
+           
+
+
+           StartApplication();
         }
         private void StartApplication()
         {
@@ -135,12 +141,13 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<CameraViewModel>();
             NavService.Container.AddSingleton<JobMonitorViewModel>();
             NavService.Container.AddSingleton<EFEMConfigViewModel>();
-            NavService.Container.AddSingleton<IEfemService, EFEMService>();
+
             NavService.Container.AddSingleton<ISequenceService, SequenceService>();
             NavService.Container.AddSingleton<ICameraService, CameraService>();
             NavService.Container.AddSingleton<EFEMConfigViewModel>();
             NavService.Container.AddSingleton<ConfigMainViewModel>();
             NavService.Container.AddSingleton<EFEMControlViewModel>();
+            NavService.Container.AddSingleton<CommonConfigViewModel>();
 
             NavService.Container.AddTransient<AddUserView>();
             NavService.Container.AddTransient<AddUserViewModel>();
@@ -154,6 +161,32 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<IMotionService, MotionService>();
             NavService.Container.AddTransient<TurretViewModel>();
             NavService.Container.AddSingleton<ITurretService, MFOPTTurretService>();
+            
+
+            RegisterEFEMService();
+        }
+        void RegisterEFEMService()
+        {
+            if (!Enum.TryParse<eEFEMBrand>(GlobalData.EFEM.Brand, out eEFEMBrand brand))
+            {
+                var str = Utils.TryFindResource("EFEMBrandError", " EFEM Brand Error");
+                LogService.Instance.Error($"{str}", ModuleName);
+                return;
+
+            }
+            switch (brand)
+            {
+                case eEFEMBrand.ST:
+                    NavService.Container.AddSingleton<IEfemService, STEFEMService>();
+                    break;
+                case eEFEMBrand.XW:
+                    NavService.Container.AddSingleton<IEfemService, XWEFEMService>();
+                    break;
+                default:
+                    NavService.Container.AddSingleton<IEfemService, FCDEFEMService>();
+                    break;
+            }
+            
         }
         void ModuleInit()
         {
@@ -163,6 +196,46 @@ namespace JZNB.AOI.Main
         /// 数据库初始化
         /// </summary>
         private void InitDatabase()
+        {
+            InitBaseDataBase();
+            InitLogDataBase();
+            InitJobDataBase();
+        }
+        private void InitLogDataBase()
+        {
+
+            #region LogInfo
+            //CreateDatabase() : 创建日志数据库（不存在则创建，存在则返回成功）
+            var okLogDb = LogDBService<LogInfo>.Instance!.CreateDatabase();
+            if (!okLogDb)
+            {
+                var str = Utils.TryFindResource("CreateDbFailedStr", "Create Database Failed");
+                LogService.Instance.Error($"{str}:LogInfo", ModuleName);
+                return;
+            }
+            // 获取数据库操作的上下文对象
+            var ctxLog = LogDBService<LogInfo>.Instance!.Context;
+            //获取当前月份的日志表名称
+            //SplitHelper<LogInfo>：获取 LogInfo 实体的分表辅助工具
+            var thisMonthTable = ctxLog.SplitHelper<LogInfo>().GetTableName(DateTime.Now);
+            //判断当前月份的日志表是否存在
+            if (!ctxLog.DbMaintenance.IsAnyTable(thisMonthTable, false))
+            {
+                //SplitTables()：指定对分表进行操作
+                //InitTables<LogInfo>()：根据 LogInfo 实体的结构，创建对应的分表
+                ctxLog.CodeFirst.SplitTables().InitTables<LogInfo>();
+                //再次判断当前月份的日志表是否创建成功
+                if (!ctxLog.DbMaintenance.IsAnyTable(thisMonthTable, false))
+                {
+                    var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                    LogService.Instance.Error($"{str}:{thisMonthTable}", ModuleName);
+                    return;
+                }
+            }
+            #endregion
+
+        }
+        private void InitBaseDataBase()
         {
             //SqlSugar 的 BaseDB 数据库创建（不存在则创建，存在则返回成功）
             var res = BaseDBService<UserInfo>.Instance!.CreateDatabase();
@@ -332,6 +405,34 @@ namespace JZNB.AOI.Main
             }
             #endregion
 
+            #region CommonConfigInfo
+            //IsAnyTable: 判断数据库中是否存在某张表
+            if (BaseDBService<CommonConfigInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CommonConfigInfo), false))
+            {
+                if (!BaseDBService<CommonConfigInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(CommonConfigInfo)))
+                {
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    LogService.Instance.Error($"{str}:CommonConfigInfo", ModuleName);
+                    return;
+                }
+            }
+            //根据 CommonConfigInfo 模型特性创建对应表结构
+            BaseDBService<CommonConfigInfo>.Instance!.Context.CodeFirst.InitTables<CommonConfigInfo>();
+            if (!BaseDBService<CommonConfigInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(CommonConfigInfo), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                LogService.Instance.Error($"{str}:CommonConfigInfo", ModuleName);
+                return;
+            }
+            if (BaseDBService<CommonConfigInfo>.Instance!.AsInsertable(new CommonConfigInfo()).ExecuteCommand() == 0)
+            {
+                var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                LogService.Instance.Error($"{str}:CommonConfigInfo", ModuleName);
+                return;
+            }
+            #endregion
+
+
             #region EFEMConfigInfo
             //IsAnyTable: 判断数据库中是否存在某张表
             if (BaseDBService<EFEMConfigInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(EFEMConfigInfo), false))
@@ -354,41 +455,137 @@ namespace JZNB.AOI.Main
             if (BaseDBService<EFEMConfigInfo>.Instance!.AsInsertable(new EFEMConfigInfo()).ExecuteCommand() == 0)
             {
                 var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                LogService.Instance.Error($"{str}:UserInfo", ModuleName);
+                LogService.Instance.Error($"{str}:CommonConfigInfo", ModuleName);
                 return;
             }
             #endregion
 
 
-            #region LogInfo
-            //CreateDatabase() : 创建日志数据库（不存在则创建，存在则返回成功）
-            var okLogDb = LogDBService<LogInfo>.Instance!.CreateDatabase();
-            if (!okLogDb)
+            #region AlarmMode
+            if (BaseDBService<AlarmMode>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(AlarmMode), false))
             {
-                var str = Utils.TryFindResource("CreateDbFailedStr", "Create Database Failed");
-                LogService.Instance.Error($"{str}:LogInfo", ModuleName);
-                return;
-            }
-            // 获取数据库操作的上下文对象
-            var ctxLog = LogDBService<LogInfo>.Instance!.Context;
-            //获取当前月份的日志表名称
-            //SplitHelper<LogInfo>：获取 LogInfo 实体的分表辅助工具
-            var thisMonthTable = ctxLog.SplitHelper<LogInfo>().GetTableName(DateTime.Now);
-            //判断当前月份的日志表是否存在
-            if (!ctxLog.DbMaintenance.IsAnyTable(thisMonthTable, false))
-            {
-                //SplitTables()：指定对分表进行操作
-                //InitTables<LogInfo>()：根据 LogInfo 实体的结构，创建对应的分表
-                ctxLog.CodeFirst.SplitTables().InitTables<LogInfo>();
-                //再次判断当前月份的日志表是否创建成功
-                if (!ctxLog.DbMaintenance.IsAnyTable(thisMonthTable, false))
+                if (!BaseDBService<AlarmMode>.Instance!.Context.DbMaintenance.DropTable(nameof(AlarmMode)))
                 {
-                    var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
-                    LogService.Instance.Error($"{str}:{thisMonthTable}", ModuleName);
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
                     return;
                 }
             }
+
+            //IsAnyTable: 判断数据库中是否存在某张表
+            if (!BaseDBService<AlarmMode>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(AlarmMode), false))
+            {
+                // 若不存在AlarmMode表格 创建
+                // 根据 AlarmMode 模型特性创建对应表结构
+                BaseDBService<AlarmMode>.Instance!.Context.CodeFirst.InitTables<AlarmMode>();
+                if (!BaseDBService<AlarmMode>.Instance.Context.DbMaintenance.IsAnyTable(nameof(AlarmMode), false))
+                {
+                    var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                    LogService.Instance.Error($"{str}:AlarmMode", ModuleName);
+                    return;
+                }
+
+                if (BaseDBService<AlarmMode>.Instance!.AsInsertable(new AlarmMode()).ExecuteCommand() == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:AlarmMode", ModuleName);
+                    return;
+                }
+            }
+
             #endregion
+
+
+            #region BopixelCameraConfig
+            if (BaseDBService<BopixelCameraConfig>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(BopixelCameraConfig), false))
+            {
+                if (!BaseDBService<BopixelCameraConfig>.Instance!.Context.DbMaintenance.DropTable(nameof(BopixelCameraConfig)))
+                {
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
+                    return;
+                }
+            }
+
+            //IsAnyTable: 判断数据库中是否存在某张表
+            if (!BaseDBService<BopixelCameraConfig>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(BopixelCameraConfig), false))
+            {
+                //若不存在 BopixelCameraConfig 表格  创建
+                //根据 BopixelCameraConfig 模型特性创建对应表结构
+                BaseDBService<BopixelCameraConfig>.Instance!.Context.CodeFirst.InitTables<BopixelCameraConfig>();
+                if (!BaseDBService<BopixelCameraConfig>.Instance.Context.DbMaintenance.IsAnyTable(nameof(BopixelCameraConfig), false))
+                {
+                    var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                    LogService.Instance.Error($"{str}:AlarmMode", ModuleName);
+                    return;
+                }
+
+                BopixelCameraConfig bopixelCameraConfig = new BopixelCameraConfig
+                {
+                    Name = "bopixel",
+                    CardIndex = 1,
+                    CameraIndex = 0,
+                    ConnectionType = ConnectionType.FrameGrabber,
+                    TransportLayerType = "CXP",
+                    IsAvailable = true,
+                    FirmwareMode = "AAAA",
+                    LinkConfiguration = "Auto",
+                    BufferCount = 32,
+                    PixelFormat = Common.PixelFormat.Mono12,
+                    ExposureTime = 1000.0,
+                    Gain = 0.0,
+                    AcquisitionFrameRate = 100.0,
+                    TriggerMode = TriggerMode.Off,
+                    TriggerSource = TriggerSource.Software,
+                    TriggerActivation = TriggerActivation.RisingEdge,
+                    DeviceFramePeriod = 10000.0,
+                    DeviceExposureTime = 1000.0,
+                    DevicePulseNumber = 1
+                };
+
+                if (BaseDBService<BopixelCameraConfig>.Instance!.AsInsertable(bopixelCameraConfig).ExecuteCommand() == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:BopixelCameraConfig", ModuleName);
+                    return;
+                }
+
+
+                BopixelCameraConfig bopixelCameraConfig2 = new BopixelCameraConfig
+                {
+                    Name = "RedCamera",
+                    CardIndex = 0,
+                    CameraIndex = 0,
+                    ConnectionType = ConnectionType.FrameGrabber,
+                    TransportLayerType = "CXP",
+                    IsAvailable = true,
+                    FirmwareMode = "AABB",
+                    LinkConfiguration = "Auto",
+                    BufferCount = 32,
+                    PixelFormat = Common.PixelFormat.Mono12,
+                    ExposureTime = 1000.0,
+                    Gain = 0.0,
+                    AcquisitionFrameRate = 100.0,
+                    TriggerMode = TriggerMode.Off,
+                    TriggerSource = TriggerSource.Software,
+                    TriggerActivation = TriggerActivation.RisingEdge,
+                    DeviceFramePeriod = 10000.0,
+                    DeviceExposureTime = 1000.0,
+                    DevicePulseNumber = 1
+                };
+
+                if (BaseDBService<BopixelCameraConfig>.Instance!.AsInsertable(bopixelCameraConfig2).ExecuteCommand() == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:BopixelCameraConfig", ModuleName);
+                    return;
+                }
+            }
+        
+            #endregion
+        }
+        private void InitJobDataBase()
+        {
 
             #region ControlJob
             //SqlSugar 的 JOB 数据库创建（不存在则创建，存在则返回成功）
@@ -536,7 +733,7 @@ namespace JZNB.AOI.Main
                 LogService.Instance.Error($"{str}:ReportInfo", ModuleName);
                 return;
             }
-           
+
             #endregion
 
             #region EventInfo
@@ -580,133 +777,6 @@ namespace JZNB.AOI.Main
             }
             #endregion
 
-
-            #region AlarmMode
-            if (BaseDBService<AlarmMode>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(AlarmMode), false))
-            {
-                if (!BaseDBService<AlarmMode>.Instance!.Context.DbMaintenance.DropTable(nameof(AlarmMode)))
-                {
-                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
-                    LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
-                    return;
-                }
-            }
-
-            //IsAnyTable: 判断数据库中是否存在某张表
-            if (!BaseDBService<AlarmMode>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(AlarmMode), false))
-            {
-                // 若不存在AlarmMode表格 创建
-                // 根据 AlarmMode 模型特性创建对应表结构
-                BaseDBService<AlarmMode>.Instance!.Context.CodeFirst.InitTables<AlarmMode>();
-                if (!BaseDBService<AlarmMode>.Instance.Context.DbMaintenance.IsAnyTable(nameof(AlarmMode), false))
-                {
-                    var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
-                    LogService.Instance.Error($"{str}:AlarmMode", ModuleName);
-                    return;
-                }
-
-                if (BaseDBService<AlarmMode>.Instance!.AsInsertable(new AlarmMode()).ExecuteCommand() == 0)
-                {
-                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                    LogService.Instance.Error($"{str}:AlarmMode", ModuleName);
-                    return;
-                }
-            }
-            else
-            {
-            }
-            #endregion
-
-
-            #region BopixelCameraConfig
-            if (BaseDBService<BopixelCameraConfig>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(BopixelCameraConfig), false))
-            {
-                if (!BaseDBService<BopixelCameraConfig>.Instance!.Context.DbMaintenance.DropTable(nameof(BopixelCameraConfig)))
-                {
-                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
-                    LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
-                    return;
-                }
-            }
-
-            //IsAnyTable: 判断数据库中是否存在某张表
-            if (!BaseDBService<BopixelCameraConfig>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(BopixelCameraConfig), false))
-            {
-                //若不存在 BopixelCameraConfig 表格  创建
-                //根据 BopixelCameraConfig 模型特性创建对应表结构
-                BaseDBService<BopixelCameraConfig>.Instance!.Context.CodeFirst.InitTables<BopixelCameraConfig>();
-                if (!BaseDBService<BopixelCameraConfig>.Instance.Context.DbMaintenance.IsAnyTable(nameof(BopixelCameraConfig), false))
-                {
-                    var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
-                    LogService.Instance.Error($"{str}:AlarmMode", ModuleName);
-                    return;
-                }
-
-                BopixelCameraConfig bopixelCameraConfig = new BopixelCameraConfig
-                {
-                    Name = "bopixel",
-                    CardIndex = 1,
-                    CameraIndex = 0,
-                    ConnectionType = ConnectionType.FrameGrabber,
-                    TransportLayerType = "CXP",
-                    IsAvailable = true,
-                    FirmwareMode = "AAAA",
-                    LinkConfiguration = "Auto",
-                    BufferCount = 32,
-                    PixelFormat = Common.PixelFormat.Mono12,
-                    ExposureTime = 1000.0,
-                    Gain = 0.0,
-                    AcquisitionFrameRate = 100.0,
-                    TriggerMode = TriggerMode.Off,
-                    TriggerSource = TriggerSource.Software,
-                    TriggerActivation = TriggerActivation.RisingEdge,
-                    DeviceFramePeriod = 10000.0,
-                    DeviceExposureTime = 1000.0,
-                    DevicePulseNumber = 1
-                };
-
-                if (BaseDBService<BopixelCameraConfig>.Instance!.AsInsertable(bopixelCameraConfig).ExecuteCommand() == 0)
-                {
-                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                    LogService.Instance.Error($"{str}:BopixelCameraConfig", ModuleName);
-                    return;
-                }
-
-
-                BopixelCameraConfig bopixelCameraConfig2 = new BopixelCameraConfig
-                {
-                    Name = "RedCamera",
-                    CardIndex = 0,
-                    CameraIndex = 0,
-                    ConnectionType = ConnectionType.FrameGrabber,
-                    TransportLayerType = "CXP",
-                    IsAvailable = true,
-                    FirmwareMode = "AABB",
-                    LinkConfiguration = "Auto",
-                    BufferCount = 32,
-                    PixelFormat = Common.PixelFormat.Mono12,
-                    ExposureTime = 1000.0,
-                    Gain = 0.0,
-                    AcquisitionFrameRate = 100.0,
-                    TriggerMode = TriggerMode.Off,
-                    TriggerSource = TriggerSource.Software,
-                    TriggerActivation = TriggerActivation.RisingEdge,
-                    DeviceFramePeriod = 10000.0,
-                    DeviceExposureTime = 1000.0,
-                    DevicePulseNumber = 1
-                };
-
-                if (BaseDBService<BopixelCameraConfig>.Instance!.AsInsertable(bopixelCameraConfig2).ExecuteCommand() == 0)
-                {
-                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                    LogService.Instance.Error($"{str}:BopixelCameraConfig", ModuleName);
-                    return;
-                }
-            }
-            else
-            {
-            }
-            #endregion
         }
 
 
@@ -858,7 +928,7 @@ namespace JZNB.AOI.Main
             GlobalData.EAPEvents.Add(new EventInfo()
             {
                 CEID = (int)eEventName.MachineStateChanged,
-                Name = eEventName.MachineStateChanged.ToString()                 
+                Name = eEventName.MachineStateChanged.ToString()
             });
             GlobalData.EAPEvents.Add(new EventInfo()
             {
@@ -949,7 +1019,7 @@ namespace JZNB.AOI.Main
             {
                 CEID = (int)eEventName.AccessModeChanged,
                 Name = eEventName.AccessModeChanged.ToString()
-            });       
+            });
             GlobalData.EAPEvents.Add(new EventInfo()
             {
                 CEID = (int)eEventName.ResultSend,

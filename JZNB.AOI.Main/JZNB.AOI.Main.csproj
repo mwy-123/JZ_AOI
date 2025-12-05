@@ -20,6 +20,7 @@
     <ProjectReference Include="..\JZNB.AOI.Common\JZNB.AOI.Common.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Config\JZNB.AOI.Config.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Controls\JZNB.AOI.Controls.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.Data\JZNB.AOI.Data.csproj" />
     <ProjectReference Include="..\JZNB.AOI.EAP\JZNB.AOI.EAP.csproj" />
     <ProjectReference Include="..\JZNB.AOI.EFEMSimulator\JZNB.AOI.EFEMSimulator.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Globals\JZNB.AOI.Globals.csproj" />
