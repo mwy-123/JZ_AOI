@@ -163,8 +163,11 @@
     <sys:String x:Key="HistoryStr">历史</sys:String>
     <sys:String x:Key="ConfigStr">配置</sys:String>
     <sys:String x:Key="AlarmStr">警报</sys:String>
-   
-   
+    <sys:String x:Key="MapStr">晶圆图</sys:String>
+    <sys:String x:Key="MonitorStr">监控</sys:String>
+
+
+
     <!--                                              日志模块部分                                                 -->
     <sys:String x:Key="ALLLog">全部日志</sys:String>
     <sys:String x:Key="InfoLog">运行日志</sys:String>

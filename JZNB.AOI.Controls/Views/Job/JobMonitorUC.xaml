@@ -17,24 +17,24 @@
 
     <DataGrid Style="{StaticResource LogDataGridStyle}" VerticalAlignment="Stretch" ItemsSource="{Binding MonitorJobs}" GridLinesVisibility="All"
           HorizontalGridLinesBrush="LightGray" VerticalGridLinesBrush="LightGray"  HorizontalScrollBarVisibility="Visible" VerticalScrollBarVisibility="Visible"
-           >
+          Margin="5">
         <DataGrid.Columns>
-            <DataGridTextColumn Header="{DynamicResource ControlJobStr}" Binding="{Binding ControlJobName}" MinWidth="200" 
+            <DataGridTextColumn Header="{DynamicResource ControlJobStr}" Binding="{Binding ControlJobName}" MinWidth="150" 
                                 ElementStyle="{StaticResource TextBlockBaseStyle}"/>
 
-            <DataGridTextColumn Header="{DynamicResource ProcessJobStr}" Binding="{Binding ProcessJobName}" MinWidth="200" 
+            <DataGridTextColumn Header="{DynamicResource ProcessJobStr}" Binding="{Binding ProcessJobName}" MinWidth="150" 
                                 ElementStyle="{StaticResource TextBlockBaseStyle}"/>
 
-            <DataGridTextColumn Header="{DynamicResource RecipeNameStr}" Binding="{Binding RecipeName}" MinWidth="200" 
+            <DataGridTextColumn Header="{DynamicResource RecipeNameStr}" Binding="{Binding RecipeName}" Width="*"
                                 ElementStyle="{StaticResource TextBlockBaseStyle}"/>
 
             <DataGridTextColumn Header="{DynamicResource LoadPortStr}" Binding="{Binding LoadPort}"  MinWidth="60" 
                                 ElementStyle="{StaticResource TextBlockBaseStyle}"/>
             <DataGridTextColumn Header="{DynamicResource SlotStr}" Binding="{Binding Slots}"  MinWidth="100" 
                                 ElementStyle="{StaticResource TextBlockBaseStyle}"/>
-            <DataGridTextColumn Header="{DynamicResource ProcessJobStateStr}" Binding="{Binding ProcessJobState}" MinWidth="100" 
+            <DataGridTextColumn Header="{DynamicResource ProcessJobStateStr}" Binding="{Binding ProcessJobState}" MinWidth="60" 
                                 ElementStyle="{StaticResource TextBlockBaseStyle}"/>
-            <DataGridTextColumn Header="{DynamicResource ControlJobStateStr}" Binding="{Binding ControlJobState}" MinWidth="100" 
+            <DataGridTextColumn Header="{DynamicResource ControlJobStateStr}" Binding="{Binding ControlJobState}" MinWidth="60" 
                      ElementStyle="{StaticResource TextBlockBaseStyle}"/>
         </DataGrid.Columns>
     </DataGrid>
