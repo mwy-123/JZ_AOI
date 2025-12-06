@@ -8,11 +8,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Controls.Primitives;
 
 namespace JZNB.AOI.Globals
 {
     public static class GlobalData
-    {
+    { 
+
+        public static CommonConfigInfo CommonConfig { get; set; } = new CommonConfigInfo();
         /// <summary>
         /// 异常停止标志
         /// </summary>

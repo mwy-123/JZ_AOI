@@ -12,73 +12,57 @@
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
+
+        <!--Map And Job Manager-->
         <Border BorderBrush="Gray" BorderThickness="1" Grid.Column="0">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition />
-                    <RowDefinition />
-                </Grid.RowDefinitions>
-                <Border BorderBrush="Gray" BorderThickness="1">
-                    <Image Grid.Row="0"  Source="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/wafer.png"  Stretch="Uniform" Margin="5"/>
-                </Border>
-                
-                
-            </Grid>
-        </Border>
-
-        <Border BorderBrush="Gray" BorderThickness="1" Grid.Column="1">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition />
-                    <RowDefinition />
-                </Grid.RowDefinitions>
-                <Border Grid.Row="0" BorderBrush="Gray" BorderThickness="1">
-                    <job:JobMonitorUC />
-                </Border>
-                <Border Grid.Row="1" BorderBrush="Gray" BorderThickness="1">
-                    <Viewbox>
-                        <efem:AnimationEFEMUC />
-                    </Viewbox>
-                   
-                </Border>
-
-
-            </Grid>
-
-        </Border>
-
-        <!--LoadPort-->
-        <Border Grid.Column="2" Margin="5,0" MinWidth="260" BorderBrush="Gray" BorderThickness="1">
-            <TabControl x:Name="tabLP" Style="{StaticResource TabControlInLine}"  SelectionChanged="tabLP_SelectionChanged">
-                <TabItem Header="LP1">
-                    <efem:LoadPortUC x:Name="LP1" />
+            <TabControl>
+                <TabItem Header="{DynamicResource MapStr}">
+                    <Image Source="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/wafer.png"  Stretch="Uniform" Margin="5"/>
                 </TabItem>
-                <TabItem Header="LP2">
-                    <efem:LoadPortUC x:Name="LP2"/>
+                <TabItem Header="{DynamicResource MonitorStr}">
+                    <job:JobMonitorUC />
+                </TabItem>
+                <TabItem Header="{DynamicResource AnimationStr}">
+                    <Border Margin="5" MaxHeight="320" >
+                        <Viewbox>
+                            <efem:AnimationEFEMUC />
+                        </Viewbox>
+                    </Border>
                 </TabItem>
             </TabControl>
+
         </Border>
 
-        <!--Recipe-->
-        <Border Grid.Column="3" BorderBrush="Gray" BorderThickness="1"  Margin="5,0" MinWidth="260">
+        <!--LoadPort And Recipe-->
+        <Border Grid.Column="1">
             <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition />
-                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
 
-                <rcp:RecipeView Grid.Row="1"/>
+                <Border BorderBrush="Gray" BorderThickness="1">
+                    <TabControl x:Name="tabLP" Style="{StaticResource TabControlInLine}"  SelectionChanged="tabLP_SelectionChanged">
+                        <TabItem Header="LP1">
+                            <efem:LoadPortUC x:Name="LP1" />
+                        </TabItem>
+                        <TabItem Header="LP2">
+                            <efem:LoadPortUC x:Name="LP2"/>
+                        </TabItem>
+                    </TabControl>
+                </Border>
+                <Border Grid.Column="1" BorderBrush="Gray" BorderThickness="1">
+                    <rcp:RecipeView MinWidth="300"/>
+                </Border>
+
             </Grid>
-
         </Border>
 
-        <Border Grid.Column="4"  BorderBrush="Gray" BorderThickness="1" Padding="5">
+        <Border Grid.Column="2"  BorderBrush="Gray" BorderThickness="1" Padding="5">
             <UniformGrid Columns="1">
                 <Button Content="{StaticResource AddStr}" Style="{StaticResource SubMenuButton}" Command="{Binding AddJobCommand}"/>
                 <Button Content="{StaticResource RunStr}" Style="{StaticResource SubMenuButton}" Command="{Binding RunJobCommand}"/>

@@ -40,7 +40,7 @@
     <sys:String x:Key="LoadPortStr">Load Port</sys:String>
     <sys:String x:Key="SlotStr">Slot</sys:String>
     <sys:String x:Key="StateStr">State</sys:String>
-    <sys:String x:Key="SaveConfigStr">Save Config</sys:String>
+    <sys:String x:Key="ApplyConfigStr">Apply Config</sys:String>
     <sys:String x:Key="ReadConfigStr">Read Config</sys:String>
     <sys:String x:Key="PortStr">Port</sys:String>
     <sys:String x:Key="MoveTimeoutStr">Move Timeout(ms)</sys:String>
@@ -140,6 +140,31 @@
     <sys:String x:Key="CannotFindFoupOnLP2Str">Can not Find Foup on LP2</sys:String>
     <sys:String x:Key="CarrierIDFromEAPErrorStr">CarrierID From EAP Error</sys:String>
     <sys:String x:Key="CommandFromEAPErrorStr">Command From EAP Error</sys:String>
+    <sys:String x:Key="EFEMBrandErrorStr">EFEM Brand Error</sys:String>
+    <sys:String x:Key="SimulationStr">Simulation</sys:String>
+    <sys:String x:Key="UpdateCommonConfigFailedStr">Update Common Config Failed</sys:String>
+    <sys:String x:Key="CommonStr">Common</sys:String>
+    <sys:String x:Key="SaveCommonConfigSucceedStr">Save Common Config Succeed</sys:String>
+    <sys:String x:Key="SaveCommonConfigFailedStr">Save Common Config Failed</sys:String>
+    <sys:String x:Key="TruncateTableFailedStr">Truncate Table Failed</sys:String>
+    <sys:String x:Key="EnglishStr">English</sys:String>
+    <sys:String x:Key="ChineseStr">Chinese</sys:String>
+    <sys:String x:Key="ChangeLanguageSucceedStr">Change Language Succeed</sys:String>
+    <sys:String x:Key="ChangeLanguageFailedStr">Change Language Failed</sys:String>
+    <sys:String x:Key="AutoStr">Auto</sys:String>
+    <sys:String x:Key="ManualStr">Manual</sys:String>
+    <sys:String x:Key="DataStr">Data</sys:String>
+    <sys:String x:Key="HistoryStr">History</sys:String>
+    <sys:String x:Key="ConfigStr">Config</sys:String>
+    <sys:String x:Key="AlarmStr">Alarm</sys:String>
+    <sys:String x:Key="MapStr">Map</sys:String>
+    <sys:String x:Key="MonitorStr">Monitor</sys:String>
+    
+   
+
+
+
+
     <sys:String x:Key="SwitchUserStr">SwitchUser</sys:String>
     <sys:String x:Key="LogoutStr">Logout</sys:String>
     <sys:String x:Key="UserSwitchedStr">UserWwitched</sys:String>

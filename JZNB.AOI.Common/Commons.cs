@@ -13,7 +13,10 @@ namespace JZNB.AOI.Common
     /// 通用类
     /// </summary>
     public class Commons
-    { 
+    {
+        /// <summary>
+        /// 控制按钮的使能状态
+        /// </summary>
         private static bool _IsBusy;
         public static bool IsBusy
         {

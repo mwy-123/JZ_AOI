@@ -1055,4 +1055,17 @@ namespace JZNB.AOI.Common
         Software,   // 软触发
         Hardware    // 硬触发
     }
+
+    public enum eEFEMBrand
+    {
+        ST,
+        XW,
+        FCD
+    }
+
+    public enum eLanguage
+    {
+        ENG,
+        CHN
+    }
 }

@@ -8,6 +8,7 @@
                 <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/SkinDefault.xaml"/>
                 <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/Theme.xaml"/>
                 <ResourceDictionary Source="pack://application:,,,/JZNB.AOI.Resource;component/Themes/generic.xaml"/>
+                <ResourceDictionary Source="pack://application:,,,/JZNB.AOI.Resource;component/Language/English.xaml"/>
             </ResourceDictionary.MergedDictionaries>           
             
         </ResourceDictionary>

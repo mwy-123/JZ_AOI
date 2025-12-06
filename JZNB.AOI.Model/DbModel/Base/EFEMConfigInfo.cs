@@ -1,4 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using Dm.util;
+using JZNB.AOI.Common;
 using SqlSugar;
 using System;
 using System.Collections.Generic;
@@ -29,7 +31,7 @@ namespace JZNB.AOI.Model.DbModel.Base
         public string IP
         {
             get { return _IP; }
-            set { SetProperty(ref _IP, value); }
+            set { SetProperty(ref _IP, value); OnPropertyChanged(); }
         }
 
 
@@ -42,7 +44,7 @@ namespace JZNB.AOI.Model.DbModel.Base
         public int Port
         {
             get { return _Port; }
-            set { SetProperty(ref _Port, value); }
+            set { SetProperty(ref _Port, value); OnPropertyChanged(); }
         }
 
         /// <summary>
@@ -55,7 +57,7 @@ namespace JZNB.AOI.Model.DbModel.Base
         public int MoveTimeout
         {
             get { return _MoveTimeout; }
-            set { SetProperty(ref _MoveTimeout, value); }
+            set { SetProperty(ref _MoveTimeout, value); OnPropertyChanged(); }
         }
 
 
@@ -68,8 +70,17 @@ namespace JZNB.AOI.Model.DbModel.Base
         public int NoMoveTimeout
         {
             get { return _NoMoveTimeout; }
-            set { SetProperty(ref _NoMoveTimeout, value); }
+            set { SetProperty(ref _NoMoveTimeout, value); OnPropertyChanged(); }
         }
+
+        private string brand = eEFEMBrand.ST.toString();
+
+        public string  Brand
+        {
+            get { return brand; }
+            set { SetProperty(ref brand, value); OnPropertyChanged(); }
+        }
+
 
     }
 }

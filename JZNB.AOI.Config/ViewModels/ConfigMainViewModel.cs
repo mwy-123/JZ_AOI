@@ -21,6 +21,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using JZNB.AOI.Controls.ViewModels.Common;
 
 namespace JZNB.AOI.Config.ViewModels
 {
@@ -42,22 +43,63 @@ namespace JZNB.AOI.Config.ViewModels
         [ObservableProperty]
         private string searchText;
 
-
-        EFEMConfigViewModel EFEMConfigVM;
-        public ConfigMainViewModel(EFEMConfigViewModel eFEMConfigViewModel)
+        CommonConfigViewModel? CommonConfigVM;
+        EFEMConfigViewModel? EFEMConfigVM;
+        public ConfigMainViewModel(EFEMConfigViewModel eFEMConfigViewModel, CommonConfigViewModel commonConfigViewModel)
         {
             ReadUserDB();
             EFEMConfigVM = eFEMConfigViewModel;
+            CommonConfigVM = commonConfigViewModel;
+
         }
 
 
         [RelayCommand]
-        private void SaveConfig()
+        private void ApplyConfig()
         {
-            var efem = EFEMConfigVM.EFEM;
-            if (!BaseDBService<EFEMConfigInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(EFEMConfigInfo)))
+            #region CommonConfigInfo
+            var commonConfig = CommonConfigVM!.Config;
+            if (!BaseDBService<CommonConfigInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(CommonConfigInfo)))
             {
-                var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
+                LogService.Error($"{str}:CommonConfigInfo", ModuleName);
+                return;
+            }
+            if (BaseDBService<CommonConfigInfo>.Instance!.AsInsertable(commonConfig!).ExecuteCommand() > 0)
+            {
+                var str = Utils.TryFindResource("SaveCommonConfigSucceedStr", "Save Common Config Succeed");
+                LogService.Info(str, ModuleName);
+            }
+            else
+            {
+                var str = Utils.TryFindResource("SaveCommonConfigFailedStr", "Save Common Config Failed");
+                LogService.Error(str, ModuleName);
+                return;
+            }
+            if(commonConfig!.English !=GlobalData.CommonConfig.English)
+            {
+                if (Utils.ChangeLanguage(commonConfig!.English))
+                {
+                    var str = Utils.TryFindResource("ChangeLanguageSucceedStr", "Change Language Succeed");
+                    LogService.Info(str, ModuleName);
+                    
+                }
+                else
+                {
+                    var str = Utils.TryFindResource("ChangeLanguageFailedStr", "Change Language Failed");
+                    LogService.Error(str, ModuleName);
+                    return;
+                }               
+            }
+            GlobalData.CommonConfig = commonConfig!;
+            #endregion
+
+            #region EFEMConfigInfo
+
+            var efem = EFEMConfigVM!.EFEM;
+            if (!BaseDBService<EFEMConfigInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(EFEMConfigInfo)))
+            {
+                var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
                 LogService.Error($"{str}:EFEMConfigInfo", ModuleName);
                 return;
             }
@@ -72,6 +114,8 @@ namespace JZNB.AOI.Config.ViewModels
                 LogService.Error(str, ModuleName);
             }
             GlobalData.EFEM = efem;
+
+            #endregion
         }
 
         private void ReadUserDB()
@@ -99,7 +143,7 @@ namespace JZNB.AOI.Config.ViewModels
         /// <returns></returns>
         private string GetSvgPath()
         {
-          return "pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/Admin.svg";
+            return "pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/Admin.svg";
         }
 
 
