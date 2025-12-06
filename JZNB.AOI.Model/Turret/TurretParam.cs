@@ -2,17 +2,20 @@
 using System.Collections.Generic;
 using System.IO.Ports;
 using System.Linq;
+using System.Runtime.Serialization;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Serialization;
 
 namespace JZNB.AOI.Model.Turret
 {
+    [Serializable]
     public class TurretParam
     {
         /// <summary>
         /// 是否启用转塔
         /// </summary>
-        public bool enable = true;
+        private bool enable = true;
         public bool Enable
         {
             get { return enable; }
@@ -186,13 +189,12 @@ namespace JZNB.AOI.Model.Turret
         /// <summary>
         /// 脉冲步进长度
         /// </summary>
-        private uint pulseLength = 0;
+        private uint pulseLength = 384;
         public uint PulseLength
         {
             get { return pulseLength; }
             set { pulseLength = value; }
         }
-
         /// <summary>
         /// 供内部调用的转塔ID
         /// </summary>
@@ -209,6 +211,19 @@ namespace JZNB.AOI.Model.Turret
         {
             MFOPT = 0,
             Other
+        }
+
+
+    }
+    [Serializable]
+    public class TurretParamConfig
+    {
+        public List<TurretParam> TurretConfigList { get; set; } = new List<TurretParam>();
+
+        public TurretParamConfig()
+        {
+            //TurretParam turret = new TurretParam();
+            //TurretConfigList.Add(turret);
         }
     }
 }

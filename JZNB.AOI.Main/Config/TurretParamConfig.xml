@@ -1,5 +1,4 @@
 ﻿<TurretParamConfig>
-	<TurretConfigList>
 		<TurretParam>
 			<Enable>true</Enable>
 			<TurretID>Turret</TurretID>
@@ -38,5 +37,4 @@
 				</TurretLensInfo>
 			</ListLensInfo>
 		</TurretParam>
-	</TurretConfigList>
 </TurretParamConfig>

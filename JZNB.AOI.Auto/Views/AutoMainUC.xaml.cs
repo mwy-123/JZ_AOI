@@ -23,6 +23,7 @@ namespace JZNB.AOI.Auto.Views
     /// </summary>
     public partial class AutoMainUC : UserControl
     {
+       
         public string ModuleName { get; set; } = "Auto";
         public AutoMainUC()
         {

@@ -77,8 +77,8 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         }
         private async void Timer_Tick(object sender, EventArgs e)
         {
-            //MotorStatus status = await TurretMgr.GetHandler().ReadAllStatusAsync(turretId);
-            //TbActualPos = status.Position;
+           
+            TbActualPos = turret.ReadPosition();
 
         }
         /// <summary>
@@ -87,13 +87,14 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnCommunicate()
         {
-            if (TextComm == "连接" && turret.Connect())
+            turretParam = new TurretParam();
+            if (TextComm == "连接" && turret.Connect(turretParam))
             {
                 LogService.Info("转塔通讯连接成功");
                 TextComm = "断开";
                 InitializeTimer();
 
-                turretParam = turret.m_TurretParam;
+                
                 TextPort = turretParam.PortId.ToString();
                 TextBaudRate = turretParam.BaudRate;
                 TextSlaveId = turretParam.DeviceAddress;
@@ -177,18 +178,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         public void BtnGoHome()
         {
 
-            turret.GoHome();
-        }
-        [RelayCommand]
-        public void BtnSetSpeed()
-        {
-
-            turret.SetVelocity(TbSetSpeed);
-        }
-        [RelayCommand]
-        public void BtnSetStartSpeed()
-        {
-            turret.SetStartVelocity(TbStartSpeed);
+            turret.Home();
         }
         /// <summary>
         /// 设置孔位1

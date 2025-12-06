@@ -2,7 +2,7 @@
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.MotionIo.Motion;
-using JZNB.AOI.Service.Turret;
+using SqlSugar;
 using System;
 using System.Collections.Generic;
 using System.Drawing.Drawing2D;
@@ -13,7 +13,6 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Xml.Serialization;
 using static JZNB.AOI.Model.Turret.TurretParam;
-using static JZNB.AOI.Service.Turret.MFOPTTurret;
 
 namespace JZNB.AOI.MotionIo.Turret
 {
@@ -44,38 +43,46 @@ namespace JZNB.AOI.MotionIo.Turret
             string baseDirectory = AppDomain.CurrentDomain.BaseDirectory; // 程序运行目录
             string relativePath = @"Config/TurretParamConfig.xml";
             string configFullPath = Path.GetFullPath(Path.Combine(baseDirectory, relativePath));
+            XmlSerializer serializer = new XmlSerializer(typeof(TurretParamConfig));// 创建 XmlSerializer
+            TurretParamConfig turretParam = new TurretParamConfig();
             if (!System.IO.File.Exists(configFullPath))
             {
-                TurretParam turretCameraParam = new TurretParam();
-                return;
-            }
-            Encoding encoding = Encoding.UTF8;
-            string xml = File.ReadAllText(configFullPath, encoding);
-
-            XmlSerializer mySerializer = new XmlSerializer(typeof(TurretParam));
-
-            using (MemoryStream ms = new MemoryStream(encoding.GetBytes(xml)))
-            {
-                using (StreamReader sr = new StreamReader(ms, encoding))
+                turretParam.TurretConfigList.Add(new TurretParam());
+                // 序列化到文件
+                using (TextWriter writer = new StreamWriter(configFullPath))
                 {
-                    //CameraConfigList = mySerializer.Deserialize(sr) as List<AreaCameraParam>;
-                    TurretParam param = (TurretParam)mySerializer.Deserialize(sr);
-                    Assembly assembly = Assembly.GetAssembly(typeof(ITurret));
-                    string strClassName = "JZNB.AOI.MotionIo.Turret." + param.TurretBrand.ToString() + "Turret";
-                    Type card = assembly.GetType(strClassName);
-                    if (card == null)
-                    {
-                        throw new Exception(string.Format("物镜切换器{0}找不到可用的封装类" + param.TurretBrand.ToString()));
-                    }
-                    else
-                    {
-                        object[] obj = { param };
-                        m_listTurret.Add(System.Activator.CreateInstance(card, obj) as ITurret);
-                    }
+                    serializer.Serialize(writer, turretParam);
+                }
+            }
+            else
+            {
+                Encoding encoding = Encoding.UTF8;
+
+                // 读取并反序列化文件
+                using (StreamReader reader = new StreamReader(configFullPath, encoding))
+                {
+                    turretParam = (TurretParamConfig)serializer.Deserialize(reader);
+
+                }
+            }
+
+            foreach (var param in turretParam.TurretConfigList)
+            {
+                Assembly assembly = Assembly.GetAssembly(typeof(ITurret));
+                string strClassName = $"JZNB.AOI.MotionIo.Turret.{param.TurretBrand}Turret";
+                Type card = assembly.GetType(strClassName);
+                if (card == null)
+                {
+                    throw new Exception(string.Format("物镜切换器{0}找不到可用的封装类" + param.TurretBrand.ToString()));
+                }
+                else
+                {
+                    object[] obj = { param };
+                    m_listTurret.Add(System.Activator.CreateInstance(card, obj) as ITurret);
                 }
             }
         }
-
+        
         /// <summary>
         ///获取对象
         /// </summary>
@@ -179,7 +186,7 @@ namespace JZNB.AOI.MotionIo.Turret
         {
             ITurret pTurret = GetMotionCard(brand);
             if (pTurret == null) return;
-            pTurret.SetZero();
+            pTurret.GoHome();
         }
 
         /// <summary>

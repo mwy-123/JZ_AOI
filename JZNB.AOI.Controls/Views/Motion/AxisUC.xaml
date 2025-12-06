@@ -1,0 +1,469 @@
+﻿<UserControl x:Class="JZNB.AOI.Controls.Views.Motion.AxisUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Motion"
+             xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+             mc:Ignorable="d"
+             MinHeight="450"
+             MinWidth="650"
+             MaxHeight="450"
+             MaxWidth="650"
+             d:DesignHeight="450"
+             d:DesignWidth="650">
+    <UserControl.Resources>
+        <Style TargetType="Button"
+               x:Key="ButtonStyle">
+            <Setter Property="Foreground"
+                    Value="Black" />
+            <Setter Property="Margin"
+                    Value="8" />
+            <Setter Property="Width"
+                    Value="70" />
+            <Setter Property="Height"
+                    Value="70" />
+            <Setter Property="Cursor"
+                    Value="Hand" />
+
+            <Setter Property="CommandParameter"
+                    Value="{Binding Content, RelativeSource={RelativeSource Self}}" />
+            <Setter Property="Template">
+
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border CornerRadius="10,10,10,10"
+                                Background="LightGray"
+                                Name="border">
+                            <StackPanel VerticalAlignment="Center"
+                                        HorizontalAlignment="Center">
+                                <TextBlock Text="{TemplateBinding Tag}"
+                                           HorizontalAlignment="Center"
+                                           FontFamily="{StaticResource iconfont}"
+                                           FontSize="40" />
+                                <ContentPresenter HorizontalAlignment="Center"
+                                                  TextBlock.FontSize="20"
+                                                  Name="tx_Content" />
+                            </StackPanel>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
+                                <Setter TargetName="border"
+                                        Property="Background"
+                                        Value="Gray" />
+                                <Setter Property="Foreground"
+                                        Value="Blue" />
+                                <Setter TargetName="tx_Content"
+                                        Property="TextBlock.Foreground"
+                                        Value="Black" />
+                                <Setter TargetName="tx_Content"
+                                        Property="TextBlock.FontWeight"
+                                        Value="Black" />
+                            </Trigger>
+                            <Trigger Property="IsPressed"
+                                     Value="True">
+                                <Setter TargetName="border"
+                                        Property="Background"
+                                        Value="LightGreen" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="TextBlockStyle"
+               TargetType="TextBlock">
+            <Setter Property="Text"
+                    Value="&#xe60f;" />
+            <Setter Property="VerticalAlignment"
+                    Value="Center" />
+            <Setter Property="HorizontalAlignment"
+                    Value="Center" />
+            <Setter Property="FontFamily"
+                    Value="{StaticResource iconfont}" />
+            <Setter Property="Width"
+                    Value="40" />
+            <Setter Property="Height"
+                    Value="20" />
+
+        </Style>
+        <Style x:Key="TBlockStyle"
+               TargetType="TextBlock">
+            <Setter Property="VerticalAlignment"
+                    Value="Center" />
+            <Setter Property="HorizontalAlignment"
+                    Value="Center" />
+            <Setter Property="Width"
+                    Value="Auto" />
+            <Setter Property="Height"
+                    Value="20" />
+            <Setter Property="FontSize"
+                    Value="16" />
+            <Setter Property="Padding"
+                    Value="0" />
+            <Setter Property="Margin"
+                    Value="0 0 10 0" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="auto" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <Grid>
+                <GroupBox Header="Run Mode"
+                          FontSize="20">
+                    <local:SingleAxisUC />
+                </GroupBox>
+            </Grid>
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="180" />
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0">
+                    <GroupBox Header="Axis State"
+                              FontSize="20"
+                              Background="{x:Null}">
+                        <Grid Width="350"
+                              HorizontalAlignment="Left">
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{DynamicResource AxisName}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="0" />
+                            <TextBlock Text="{DynamicResource AxisAlarm}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="1" />
+                            <TextBlock Text="{DynamicResource AxisPEL}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="2" />
+                            <TextBlock Text="{DynamicResource AxisMEL}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="3" />
+                            <TextBlock Text="{DynamicResource AxisArrive}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="4" />
+                            <TextBlock Text="{DynamicResource AxisServo}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="5" />
+                            <TextBlock Text="X"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="1"
+                                       Grid.Column="0" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxAlarm[0]}"
+                                       Grid.Row="1"
+                                       Grid.Column="1" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxPEL[0]}"
+                                       Grid.Row="1"
+                                       Grid.Column="2" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxMEL[0]}"
+                                       Grid.Row="1"
+                                       Grid.Column="3" />
+                           
+                            
+                           
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxArrive[0]}"
+                                       Grid.Row="1"
+                                       Grid.Column="4" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxServo[0]}"
+                                       Grid.Row="1"
+                                       Grid.Column="5" />
+                            <TextBlock Text="Y"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="2"
+                                       Grid.Column="0" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxAlarm[1]}"
+                                       Grid.Row="2"
+                                       Grid.Column="1" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxPEL[1]}"
+                                       Grid.Row="2"
+                                       Grid.Column="2" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxMEL[1]}"
+                                       Grid.Row="2"
+                                       Grid.Column="3" />
+                            
+                          
+                           
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxArrive[1]}"
+                                       Grid.Row="2"
+                                       Grid.Column="4" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxServo[1]}"
+                                       Grid.Row="2"
+                                       Grid.Column="5" />
+                            <TextBlock Text="Z"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="3"
+                                       Grid.Column="0" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxAlarm[2]}"
+                                       Grid.Row="3"
+                                       Grid.Column="1" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxPEL[2]}"
+                                       Grid.Row="3"
+                                       Grid.Column="2" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxMEL[2]}"
+                                       Grid.Row="3"
+                                       Grid.Column="3" />
+                            
+                           
+                           
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxArrive[2]}"
+                                       Grid.Row="3"
+                                       Grid.Column="4" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxServo[2]}"
+                                       Grid.Row="3"
+                                       Grid.Column="5" />
+                            <TextBlock Text="T"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="4"
+                                       Grid.Column="0" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxAlarm[3]}"
+                                       Grid.Row="4"
+                                       Grid.Column="1" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxPEL[3]}"
+                                       Grid.Row="4"
+                                       Grid.Column="2" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxMEL[3]}"
+                                       Grid.Row="4"
+                                       Grid.Column="3" />
+                           
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxArrive[3]}"
+                                       Grid.Row="4"
+                                       Grid.Column="4" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxServo[3]}"
+                                       Grid.Row="4"
+                                       Grid.Column="5" />
+                        </Grid>
+                    </GroupBox>
+                </Grid>
+                <Grid Grid.Row="1">
+                    <GroupBox Header="Axis Operate"
+                              FontSize="20">
+                        <Grid Width="325"
+                              HorizontalAlignment="Left">
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="55" />
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="90"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{DynamicResource AxisName}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="0" />
+                            <TextBlock Text="{DynamicResource AxisServo}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="1" />
+                            <TextBlock Text="{DynamicResource AxisHome}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="2" />
+                            <TextBlock Text="{DynamicResource AxisSpeed}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="3" />
+                            <TextBlock Text="X"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="1"
+                                       Grid.Column="0" />
+                            <Button Content="{Binding BtnAxServo[0]}"
+                                    Command="{Binding ServoCommand}"
+                                    CommandParameter="X"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="5"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="1"
+                                    Grid.Column="1" />
+                            <Button Content="{DynamicResource AxisHome}"
+                                    Command="{Binding AxisHomeCommand}"
+                                    CommandParameter="X"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="5"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="1"
+                                    Grid.Column="2" />
+                            
+                            
+                            <TextBlock Text="Y"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="2"
+                                       Grid.Column="0" />
+                            
+                            <Button Content="{Binding BtnAxServo[1]}"
+                                    Command="{Binding ServoCommand}"
+                                    CommandParameter="Y"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="5"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="2"
+                                    Grid.Column="1" />
+                            <Button Content="{DynamicResource AxisHome}"
+                                    Command="{Binding AxisHomeCommand}"
+                                    CommandParameter="Y"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="5"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="2"
+                                    Grid.Column="2" />
+                            
+                            
+                            <TextBlock Text="Z"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="3"
+                                       Grid.Column="0" />
+                           
+                            <Button Content="{Binding BtnAxServo[2]}"
+                                    Command="{Binding ServoCommand}"
+                                    CommandParameter="Z"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="5"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="3"
+                                    Grid.Column="1" />
+                            <Button Content="{DynamicResource AxisHome}"
+                                    Command="{Binding AxisHomeCommand}"
+                                    CommandParameter="Z"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="5"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="3"
+                                    Grid.Column="2" />
+                            
+                            
+                            <TextBlock Text="T"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="4"
+                                       Grid.Column="0" />
+                            
+                            <Button Content="{Binding BtnAxServo[3]}"
+                                    Command="{Binding ServoCommand}"
+                                    CommandParameter="U"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="5"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="4"
+                                    Grid.Column="1" />
+                            <Button Content="{DynamicResource AxisHome}"
+                                    Command="{Binding AxisHomeCommand}"
+                                    CommandParameter="U"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="5"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="4"
+                                    Grid.Column="2" />
+                            <Button Content="HIGH"
+                                    Command="{Binding SetSpeedCommand}"
+                                    CommandParameter="HIGH"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="5"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="1"
+                                    Grid.Column="3" />
+                            <Button Content="LOW"
+                                    Command="{Binding SetSpeedCommand}"
+                                    CommandParameter="LOW"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="5"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="2"
+                                    Grid.Column="3" />
+                            <Button Content="Home"
+                                    Command="{Binding SetSpeedCommand}"
+                                    CommandParameter="HOME"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="5"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="3"
+                                    Grid.Column="3" />
+                        </Grid>
+                    </GroupBox>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -115,7 +115,7 @@ namespace JZNB.AOI.MotionIo.Motion.ACS
             CardName = cardName;
 
             // 初始化默认参数
-            SetDefaultSpeedParameters();
+            //SetDefaultSpeedParameters();
         }
 
         /// <summary>

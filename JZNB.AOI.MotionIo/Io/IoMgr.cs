@@ -1,4 +1,5 @@
-﻿using JZNB.AOI.MotionIo.Motion;
+﻿using ACS.SPiiPlusNET;
+using JZNB.AOI.MotionIo.Motion;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -7,6 +8,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Xaml;
 using System.Xml;
 
 namespace JZNB.AOI.MotionIo.Io
@@ -113,8 +115,11 @@ namespace JZNB.AOI.MotionIo.Io
         {
             if (nCardID > m_listCard.Count)
                 return false;
+            
             return m_listCard.ElementAt(nCardID - 1).ReadOutputBit(nBit) == 0;
         }
+
+    
         /// <summary>
         /// 设置单个输出点
         /// </summary>

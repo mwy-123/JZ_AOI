@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JZNB.AOI.Service.Turret
+namespace JZNB.AOI.MotionIo.Turret
 {
     public class MFOPTTurret : ITurret
     {
@@ -276,13 +276,15 @@ namespace JZNB.AOI.Service.Turret
         /// </summary>
         public void WaitMove()
         {
-            while (true)
+            int tick = Environment.TickCount;
+            while (Environment.TickCount - tick < 10000)
             {
                 bool bIsMove = Math.Abs(ReadPositionSet() - ReadPosition()) < 2;
                 if (bIsMove && ReadSpeed() == 0)
-                    break;
+                    return;
                 Thread.Sleep(50);
             }
+            LogService.Instance.Warn("转塔运动失败");
         }
 
         #region 控制命令

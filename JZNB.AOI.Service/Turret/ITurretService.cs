@@ -1,4 +1,5 @@
-﻿using JZNB.AOI.Model.Turret;
+﻿
+using JZNB.AOI.Model.Turret;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,12 +10,15 @@ namespace JZNB.AOI.Service.Turret
 {
     public interface ITurretService
     {
-         TurretParam m_TurretParam {  get; }
+        /// <summary>
+        /// 是否连接
+        /// </summary>
+        public bool IsConnected { get; }
         /// <summary>
         ////打开连接
         /// </summary>
         /// <returns></returns>
-        bool Connect();
+        bool Connect(TurretParam param);
         /// <summary>
         ////断开连接
         /// </summary>
@@ -35,19 +39,14 @@ namespace JZNB.AOI.Service.Turret
         public void Pause();
 
         /// <summary>
-        /// 向正向运动
-        /// </summary>
-        public void GoHomeHigh();
-
-        /// <summary>
         /// 当前位置清零
         /// </summary>
         public void SetZero();
 
         /// <summary>
-        /// 自定义回零
+        /// 回零
         /// </summary>
-        public void GoHome();
+        public void Home();
 
         /// <summary>
         /// 相对运动
@@ -61,13 +60,6 @@ namespace JZNB.AOI.Service.Turret
         /// <param name="position"></param>
         public void MoveAbsolute(long position);
 
-
-        /// <summary>
-        /// 读取错误码
-        /// </summary>
-        /// <returns></returns>
-        public ushort ReadErrorCode();
-
         /// <summary>
         /// 读取实时位置
         /// </summary>
@@ -75,37 +67,13 @@ namespace JZNB.AOI.Service.Turret
         public long ReadPosition();
 
         /// <summary>
-        /// 读取目标位置
+        /// 设置参数
         /// </summary>
+        /// <param name="axis"></param>
+        /// <param name="axisParams"></param>
         /// <returns></returns>
-        public long ReadPositionSet();
+        bool SetAxisParam(TurretParam param);
 
-        /// <summary>
-        /// 读取实时速度
-        /// </summary>
-        /// <returns></returns>
-        public double ReadSpeed();
-
-        /// <summary>
-        /// 设置启动速度
-        /// </summary>
-        /// <param name="rpm"></param>
-        public void SetStartVelocity(double rpm);
-        /// <summary>
-        ///  设置回零速度
-        /// </summary>
-        /// <param name="filterValue"></param>
-        public void SetVelocityFilter(ushort filterValue);
-
-        /// <summary>
-        /// 设置运行速度
-        /// </summary>
-        /// <param name="rpm"></param>
-        public void SetVelocity(double rpm);
-        /// <summary>
-        /// 等待运动完成
-        /// </summary>
-        public void WaitMove();
 
     }
 }

@@ -111,5 +111,7 @@ namespace JZNB.AOI.Globals
         public static List<SlotMap> EAPSlotMaps { get; set; }= new List<SlotMap>();
 
 
+        public static List<MotionInfo> MotionInfos { get; set; }=new List<MotionInfo>();
+
     }
 }

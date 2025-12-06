@@ -1,4 +1,4 @@
-﻿using JZNB.AOI.Controls.ViewModels.AxisIo;
+﻿using JZNB.AOI.Controls.ViewModels.Motion;
 using JZNB.AOI.NavContainer;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -16,7 +16,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace JZNB.AOI.Controls.Views.MotionIo
+namespace JZNB.AOI.Controls.Views.Motion
 {
     /// <summary>
     /// AxisUC.xaml 的交互逻辑

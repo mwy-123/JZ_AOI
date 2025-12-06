@@ -118,11 +118,11 @@ namespace JZNB.AOI.MotionIo.Motion
 
             if (pMotion == null) return false;
 
-            if ((bool)(isAuto ? !AutoMotionCheckEvent?.Invoke(nAxisNo) : !ManualMotionCheckEvent?.Invoke(nAxisNo)))
-            {
-                LogService.Instance.Warn("轴异常", LogModule);
-                return false;
-            }
+            //if ((bool)(isAuto ? !AutoMotionCheckEvent?.Invoke(nAxisNo) : !ManualMotionCheckEvent?.Invoke(nAxisNo)))
+            //{
+            //    LogService.Instance.Warn("轴异常", LogModule);
+            //    return false;
+            //}
             int result = pMotion.AxisAbsMoveWithVel(tarPos, MoveVel);
             return result == 0;
 
@@ -455,7 +455,7 @@ namespace JZNB.AOI.MotionIo.Motion
         private void AddCard(string strCardName, int nAxisNo, string strAxisName, int nHomeBufferIndex)
         {
             Assembly assembly = Assembly.GetAssembly(typeof(IMotion));
-            string strClassName = "JZNB.AOI.MotionIo.Motion." + strCardName + "Motion";
+            string strClassName = $"JZNB.AOI.MotionIo.Motion.{strCardName}.{strCardName}Motion";
             Type card = assembly.GetType(strClassName);
             if (card == null)
             {
@@ -463,7 +463,7 @@ namespace JZNB.AOI.MotionIo.Motion
             }
             else
             {
-                object[] obj = { nAxisNo, strAxisName, nHomeBufferIndex };
+                object[] obj = { nAxisNo, strAxisName, nHomeBufferIndex,strCardName };
                 m_listCard.Add(System.Activator.CreateInstance(card, obj) as IMotion);
                 dicAxisIndex.Add(strAxisName, nAxisNo);
             }

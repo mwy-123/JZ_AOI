@@ -1,5 +1,4 @@
-﻿using JZNB.AOI.Controls.ViewModels.AxisIo;
-using JZNB.AOI.Controls.ViewModels.Turret;
+﻿using JZNB.AOI.Controls.ViewModels.Turret;
 using JZNB.AOI.NavContainer;
 using Microsoft.Extensions.DependencyInjection;
 using System;

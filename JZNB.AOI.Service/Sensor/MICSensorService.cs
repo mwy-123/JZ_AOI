@@ -63,7 +63,7 @@ namespace JZNB.AOI.Service.Sensor
             
         }
 
-        public List<double> StartOneAcquisition(bool bIsSingle)
+        public List<double> StartOneAcquisition()
         {
             mspeclientmeasMaskT measMask = mspeclientmeasMaskT.mspeclientmeas_Thickness__01MSK | mspeclientmeasMaskT.mspeclientmeas_SystemCOUNTERMSK;
             int decimation = 1;

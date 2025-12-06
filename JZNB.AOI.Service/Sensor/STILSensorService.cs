@@ -64,7 +64,7 @@ namespace JZNB.AOI.Service.Sensor
             if (m_sensor != null)
                 m_sensor.Close();
         }
-        public List<double> StartOneAcquisition(bool bIsSingle)
+        public List<double> StartOneAcquisition()
         {
             SetParameter(0, enTriggerType.NONE, enTriggerSource.TRIGGER_SOURCE_INTERNAL);
             if (!StartAcquisition())
@@ -164,6 +164,7 @@ namespace JZNB.AOI.Service.Sensor
                             if (sError == enSensorError.MCHR_ERROR_NONE)
                             {
                                 DataOutput = printUserBuffer(fArrayDatas, ids_out, nbdataRead, nb_out);
+                                
                             }
                             else
                             {
@@ -174,6 +175,7 @@ namespace JZNB.AOI.Service.Sensor
                         {
                             LogService.Instance.Info(string.Format("\n Error : fArrayDatas null : {0}", sError.ToString()));
                         }
+                        break;
                     }
                 }
                 

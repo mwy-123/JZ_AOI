@@ -74,7 +74,7 @@
                                  IsReadOnly="True"
                                  FontWeight="Bold" />
                     </StackPanel>
-                    
+
                 </GroupBox>
             </StackPanel>
 
@@ -151,43 +151,14 @@
                             <!-- 参数快速设置 -->
                             <GroupBox Header="参数快速设置">
                                 <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
-                                    <Grid Grid.Row="0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0">
-                                            <TextBlock Text="运行速度 (rpm)" />
-                                            <TextBox Text="{Binding TbSetSpeed}"
-                                                     Margin="0,2" />
-                                            <Button Content="设置运行速度"
-                                                    Command="{Binding BtnSetSpeedCommand}"
-                                                    Margin="0,2" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="1">
-                                            <TextBlock Text="启动速度 (rpm)" />
-                                            <TextBox x:Name="tbStartSpeed"
-                                                     Text="{Binding TbStartSpeed}"
-                                                     Margin="0,2" />
-                                            <Button Content="设置启动速度"
-                                                    Command="{Binding BtnSetStartSpeedCommand}"
-                                                    Margin="0,2" />
-                                        </StackPanel>
-                                    </Grid>
-                                    <Grid Grid.Row="1">
-                                        <StackPanel HorizontalAlignment="Left">
-                                            <Button Content="设置孔位1"
-                                                    Command="{Binding BtnSetPos1Command}"
-                                                    Margin="0,2" />
-                                            <Button Content="设置孔位2"
-                                                    Command="{Binding BtnSetPos2Command}"
-                                                    Margin="0,2" />
-                                        </StackPanel>
-                                    </Grid>
+                                    <StackPanel HorizontalAlignment="Left">
+                                        <Button Content="设置孔位1"
+                                                Command="{Binding BtnSetPos1Command}"
+                                                Margin="0,2" />
+                                        <Button Content="设置孔位2"
+                                                Command="{Binding BtnSetPos2Command}"
+                                                Margin="0,2" />
+                                    </StackPanel>
                                 </Grid>
                             </GroupBox>
                         </StackPanel>

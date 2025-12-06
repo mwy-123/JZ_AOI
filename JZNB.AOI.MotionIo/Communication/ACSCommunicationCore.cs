@@ -1,4 +1,5 @@
 ﻿using ACS.SPiiPlusNET;
+using JZNB.AOI.MotionIo.Motion;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -44,6 +45,7 @@ namespace JZNB.AOI.MotionIo.Communication
         /// <returns></returns>
         public bool Connect(string strIp)
         {
+            MotionMgr.Instance.Init();
             if (Channel.IsConnected) return true;
             //if (string.IsNullOrEmpty(strIp)) return false;
             int Protocol;

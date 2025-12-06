@@ -1,4 +1,4 @@
-﻿using JZNB.AOI.Controls.ViewModels.MotionIo;
+﻿using JZNB.AOI.Controls.ViewModels.Motion;
 using JZNB.AOI.NavContainer;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -16,17 +16,20 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace JZNB.AOI.Controls.Views.MotionIo
+namespace JZNB.AOI.Controls.Views.Motion
 {
     /// <summary>
-    /// MotionIoUC.xaml 的交互逻辑
+    /// SingleAxisUC.xaml 的交互逻辑
     /// </summary>
-    public partial class MotionIoUC : UserControl
+    public partial class SingleAxisUC : UserControl
     {
-        public MotionIoUC()
+        public SingleAxisUC()
         {
             InitializeComponent();
-            
+            // 判断是否处于设计模式
+            if (System.ComponentModel.DesignerProperties.GetIsInDesignMode(this))
+                return;
+            DataContext = NavService.Services!.GetRequiredService<SingleAxisViewModel>();
         }
     }
 }

@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JZNB.AOI.Model.MotionIo
+namespace JZNB.AOI.Model.Base
 {
     /// <summary>
     /// 点位信息

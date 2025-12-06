@@ -3,11 +3,11 @@ using JZNB.AOI.Auto.ViewModel;
 using JZNB.AOI.Common;
 using JZNB.AOI.Config.ViewModels;
 using JZNB.AOI.Config.Views;
-using JZNB.AOI.Controls.ViewModels.AxisIo;
 using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Job;
-using JZNB.AOI.Controls.ViewModels.MotionIo;
+using JZNB.AOI.Controls.ViewModels.Motion;
 using JZNB.AOI.Controls.ViewModels.Recipe;
+using JZNB.AOI.Controls.ViewModels.Sensor;
 using JZNB.AOI.Controls.ViewModels.Turret;
 using JZNB.AOI.Controls.Views.EFEM;
 using JZNB.AOI.Globals;
@@ -23,7 +23,6 @@ using JZNB.AOI.Model.DbModel;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.Model.DbModel.Job.EAP;
-using JZNB.AOI.MotionIo.Io;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
 using JZNB.AOI.Service.Alarm;
@@ -31,7 +30,8 @@ using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.Dialog;
 using JZNB.AOI.Service.EFEM;
-using JZNB.AOI.Service.MotionIo;
+using JZNB.AOI.Service.Motion;
+using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.Service.Sequence;
 using JZNB.AOI.Service.Turret;
 using Microsoft.Extensions.DependencyInjection;
@@ -69,6 +69,7 @@ namespace JZNB.AOI.Main
             RegisterServices();
             NavService.Build();
             InitHardware();
+
 
             StartApplication();
         }
@@ -112,6 +113,14 @@ namespace JZNB.AOI.Main
             str = Utils.TryFindResource("EFEMConnectedStr", "EFEM connected");
             LogService.Instance.Info(str, "EFEM");
             #endregion
+
+            #region motion
+            GlobalData.MotionInfos= BaseDBService<MotionInfo>.Instance!.AsQueryable().ToList();
+
+            #endregion
+
+
+
         }
         void RegisterServices()
         {
@@ -149,11 +158,15 @@ namespace JZNB.AOI.Main
             NavService.Container.AddTransient<EditUserViewModel>();
 
             NavService.Container.AddTransient<InOutViewModel>();
-            NavService.Container.AddSingleton<IIoControlService, IoControlService>();
+
             NavService.Container.AddTransient<AxisViewModel>();
+
+            NavService.Container.AddTransient<SingleAxisViewModel>();
             NavService.Container.AddSingleton<IMotionService, MotionService>();
             NavService.Container.AddTransient<TurretViewModel>();
-            NavService.Container.AddSingleton<ITurretService, MFOPTTurretService>();
+            NavService.Container.AddSingleton<ITurretService, MFTurretService>();
+            NavService.Container.AddTransient<SensorViewModel>();
+            NavService.Container.AddSingleton<ISensorService, STILSensorService>();
         }
         void ModuleInit()
         {
@@ -536,7 +549,7 @@ namespace JZNB.AOI.Main
                 LogService.Instance.Error($"{str}:ReportInfo", ModuleName);
                 return;
             }
-           
+
             #endregion
 
             #region EventInfo
@@ -580,7 +593,6 @@ namespace JZNB.AOI.Main
             }
             #endregion
 
-
             #region AlarmMode
             if (BaseDBService<AlarmMode>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(AlarmMode), false))
             {
@@ -616,7 +628,6 @@ namespace JZNB.AOI.Main
             {
             }
             #endregion
-
 
             #region BopixelCameraConfig
             if (BaseDBService<BopixelCameraConfig>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(BopixelCameraConfig), false))
@@ -706,6 +717,78 @@ namespace JZNB.AOI.Main
             else
             {
             }
+            #endregion
+
+            #region MotionInfo
+            //IsAnyTable: 判断数据库中是否存在某张表
+            if (BaseDBService<MotionInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(MotionInfo), false))
+            {
+                if (!BaseDBService<MotionInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(MotionInfo)))
+                {
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    LogService.Instance.Error($"{str}:MotionInfo", ModuleName);
+                    return;
+                }
+            }
+            //根据 MotionInfo 模型特性创建对应表结构
+
+            BaseDBService<MotionInfo>.Instance!.Context.CodeFirst.InitTables<MotionInfo>();
+            if (!BaseDBService<MotionInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(MotionInfo), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                LogService.Instance.Error($"{str}:MotionInfo", ModuleName);
+                return;
+            }
+            int count = 1;
+            foreach (var type in Enum.GetNames(typeof(eType)))
+            {
+                foreach (var name in Enum.GetNames(typeof(eAxisName)))
+                {
+                    //插入初始数据
+                    int num = BaseDBService<MotionInfo>.Instance!.AsInsertable(new MotionInfo()
+                    {
+                        Index = count++,
+                        Type = type,
+                        AxisName = name,
+
+                    }).ExecuteCommand();
+                    if (num == 0)
+                    {
+                        var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                        LogService.Instance.Error($"{str}:MotionInfo", ModuleName);
+                        return;
+                    }
+                }
+            }
+            #endregion
+
+            #region TurretInfo
+            //IsAnyTable: 判断数据库中是否存在某张表
+            if (BaseDBService<TurretInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(TurretInfo), false))
+            {
+                if (!BaseDBService<MotionInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(TurretInfo)))
+                {
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    LogService.Instance.Error($"{str}:TurretInfo", ModuleName);
+                    return;
+                }
+            }
+            //根据 TurretInfo 模型特性创建对应表结构
+
+            BaseDBService<TurretInfo>.Instance!.Context.CodeFirst.InitTables<TurretInfo>();
+            if (!BaseDBService<TurretInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(TurretInfo), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                LogService.Instance.Error($"{str}:TurretInfo", ModuleName);
+                return;
+            }
+            if (BaseDBService<TurretInfo>.Instance!.AsInsertable(new TurretInfo()).ExecuteCommand() == 0)
+            {
+                var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                LogService.Instance.Error($"{str}:TurretInfo", ModuleName);
+                return;
+            }
+
             #endregion
         }
 
@@ -858,7 +941,7 @@ namespace JZNB.AOI.Main
             GlobalData.EAPEvents.Add(new EventInfo()
             {
                 CEID = (int)eEventName.MachineStateChanged,
-                Name = eEventName.MachineStateChanged.ToString()                 
+                Name = eEventName.MachineStateChanged.ToString()
             });
             GlobalData.EAPEvents.Add(new EventInfo()
             {
@@ -949,7 +1032,7 @@ namespace JZNB.AOI.Main
             {
                 CEID = (int)eEventName.AccessModeChanged,
                 Name = eEventName.AccessModeChanged.ToString()
-            });       
+            });
             GlobalData.EAPEvents.Add(new EventInfo()
             {
                 CEID = (int)eEventName.ResultSend,

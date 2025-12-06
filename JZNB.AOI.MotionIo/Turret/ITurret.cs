@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JZNB.AOI.Service.Turret
+namespace JZNB.AOI.MotionIo.Turret
 {
     public interface ITurret
     {
