@@ -16,9 +16,8 @@
         <TabControl>
             <TabControl TabStripPlacement="Left"
                         FontSize="30">
-                <TabItem Header="{DynamicResource MotionIo}">
-                    <motion:MotionIoUC Width="1200"
-                                       HorizontalAlignment="Left" />
+                <TabItem Header="EFEM">
+                    <efem:EFEMControlUC />
                 </TabItem>
                 <TabItem Header="{DynamicResource Camera}">
                     <camera:CameraView />
@@ -29,8 +28,10 @@
                 <TabItem Header="Sensor">
                     <sensor:SensorUC />
                 </TabItem>
-                <TabItem Header="EFEM">
-                    <efem:EFEMControlUC />
+                
+                <TabItem Header="{DynamicResource MotionIo}">
+                    <motion:MotionIoUC Width="1200"
+                                       HorizontalAlignment="Left" />
                 </TabItem>
             </TabControl>
         </TabControl>

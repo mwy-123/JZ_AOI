@@ -78,18 +78,47 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             {
                 OutSignal.Add(OffColor);
             }
-            InitializeTimer();
-        }
-        private void InitializeTimer()
-        {
-            _timer = new DispatcherTimer
+            Task.Run(() =>
             {
-                // 设置时间间隔为50ms
-                Interval = TimeSpan.FromMilliseconds(50)
-            };
-            _timer.Tick += Timer_Tick;
-            _timer.Start();
+                while (true)
+                {
+                    #region 输入
+                    if (motion != null)
+                    {
+                        for (int i = 0; 10 > i; i++)
+                        {
+                            InSignal[i] = motion.ReadInputBit(0, i) ? onColor : OffColor;
+                        }
+                    }
+                    #endregion
+
+                    #region 输出
+                    if (motion != null)
+                    {
+                        for (int i = 0; 10 > i; i++)
+                        {
+                            OutSignal[i] = motion.ReadOutputBit(0, i) ? onColor : OffColor;
+                        }
+                    }
+                    #endregion
+
+                    Task.Delay(100).Wait();
+                }
+
+            });
+
+
         }
+        //private void InitializeTimer()
+        //{
+        //    _timer = new DispatcherTimer
+        //    {
+        //        // 设置时间间隔为50ms
+        //        Interval = TimeSpan.FromMilliseconds(50)
+        //    };
+        //    _timer.Tick += Timer_Tick;
+        //    _timer.Start();
+        //}
         /// <summary>
         /// io扫描定时器
         /// </summary>

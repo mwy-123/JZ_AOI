@@ -3,6 +3,7 @@ using JZNB.AOI.Auto.ViewModel;
 using JZNB.AOI.Common;
 using JZNB.AOI.Config.ViewModels;
 using JZNB.AOI.Config.Views;
+using JZNB.AOI.Controls.ViewModels.Common;
 using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Job;
 using JZNB.AOI.Controls.ViewModels.Motion;
@@ -172,7 +173,6 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<ITurretService, MFTurretService>();
             NavService.Container.AddTransient<SensorViewModel>();
             NavService.Container.AddSingleton<ISensorService, STILSensorService>();
-            NavService.Container.AddSingleton<ITurretService, MFOPTTurretService>();
             
 
             RegisterEFEMService();
