@@ -114,19 +114,18 @@
                     </Grid.RowDefinitions>
                     <Grid Grid.Row="0">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Editting Recipe:" FontSize="16" FontWeight="Bold" Margin="10"/>
+                            <TextBlock Text="Editting Recipe:" FontSize="16" FontWeight="Bold" Margin="5,10"/>
                             <TextBlock Text="{Binding CurrentRecipeName}" FontSize="16" FontWeight="Bold" Margin="0,10"/>
                         </StackPanel>
                     </Grid>
                     <Grid Grid.Row="1">
-                       
                         <ContentControl Content="{Binding CurrentRecipeEditView}"/>
                     </Grid>
                     <StackPanel Grid.Row="2" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10" Orientation="Horizontal">
                         <controls:DescriptionButton Style="{DynamicResource ButtonBaseStyle}" Description="{DynamicResource Save}" Width="60" Height="35" Padding="2" Margin="10,0" IsEnabled="{Binding SaveEnable}" Command="{Binding SaveRecipeDataCommand}">
                             <sv:SvgIcon Fill="Black" IsHitTestVisible="False" UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/save.svg" />
                         </controls:DescriptionButton>
-                        <controls:DescriptionButton Style="{DynamicResource ButtonBaseStyle}" Description="{DynamicResource RunStr}" Width="60" Height="35" Padding="2" Margin="10,0" IsEnabled="{Binding RunEnable}" Command="{Binding RunRecipeCommand}">
+                        <controls:DescriptionButton  Description="{DynamicResource RunStr}" Width="60" Height="35" Padding="2" Margin="10,0" IsEnabled="{Binding RunEnable}" Command="{Binding RunRecipeCommand}">
                             <sv:SvgIcon Fill="Black" IsHitTestVisible="False" UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/run.svg" />
                         </controls:DescriptionButton>
                     </StackPanel>

@@ -155,6 +155,8 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<EFEMConfigViewModel>();
             NavService.Container.AddSingleton<ConfigMainViewModel>();
             NavService.Container.AddSingleton<EFEMControlViewModel>();
+            NavService.Container.AddSingleton<MotionService>();
+            
             NavService.Container.AddSingleton<CommonConfigViewModel>();
 
             NavService.Container.AddTransient<AddUserView>();

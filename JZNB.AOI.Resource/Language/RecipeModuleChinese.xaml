@@ -23,4 +23,29 @@
     <sys:String x:Key="Set">设置</sys:String>
     <sys:String x:Key="LightValue">光源值</sys:String>
     <sys:String x:Key="BrightFieldValue">明场值</sys:String>
+    <sys:String x:Key="WhetherToAddTheCurrentPositionToTheData">是否将当前坐标添加到数据中</sys:String>
+    <sys:String x:Key="Tips">提示</sys:String>
+    <sys:String x:Key="Move">移动</sys:String>
+    <sys:String x:Key="Delete">删除</sys:String>
+    <sys:String x:Key="CreatePattern">创建模板</sys:String>
+    <sys:String x:Key="CreateMask">创建掩模</sys:String>
+    <sys:String x:Key="TestRecognize">测试识别</sys:String>
+    <sys:String x:Key="Score">分数</sys:String>
+    <sys:String x:Key="SetLeftPosition">设置左边位置</sys:String>
+    <sys:String x:Key="SetRightPosition">设置右边位置</sys:String>
+    <sys:String x:Key="SetSetLeftPositionByCurrentPosition">将当前位置设置为左边位置</sys:String>
+    <sys:String x:Key="SetSetRightPositionByCurrentPosition">将当前位置设置为右边位置</sys:String>
+    <sys:String x:Key="Angle">角度</sys:String>
+    <sys:String x:Key="X_mm">X(mm)</sys:String>
+    <sys:String x:Key="Y_mm">Y(mm)</sys:String>
+    <sys:String x:Key="Z_mm">Z(mm)</sys:String>
+    <sys:String x:Key="Theta_°">Theta(°)</sys:String>
+    <sys:String x:Key="Enable">是否启用</sys:String>
+    <sys:String x:Key="SelectDieMark">选择Die mark点</sys:String>
+    <sys:String x:Key="SelectBenchmark">选择基准点</sys:String>
+    <sys:String x:Key="Operation">操作</sys:String>
+    <sys:String x:Key="WaferCenterEnable">是否启用找圆心</sys:String>
+    <sys:String x:Key="TestFindWaferCenter">测试找圆心</sys:String>
+    <sys:String x:Key="MoveToWaferCenter">移动到圆心</sys:String>
+
 </ResourceDictionary>
