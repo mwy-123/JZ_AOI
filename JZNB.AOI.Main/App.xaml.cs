@@ -1,4 +1,5 @@
 ﻿using JZNB.AOI.Alarm.ViewModels;
+using JZNB.AOI.Auto.Model;
 using JZNB.AOI.Auto.ViewModel;
 using JZNB.AOI.Common;
 using JZNB.AOI.Config.ViewModels;
@@ -33,7 +34,6 @@ using JZNB.AOI.Service.Dialog;
 using JZNB.AOI.Service.EFEM;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.Sensor;
-using JZNB.AOI.Service.Sequence;
 using JZNB.AOI.Service.Turret;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Logging;
@@ -150,7 +150,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<JobMonitorViewModel>();
             NavService.Container.AddSingleton<EFEMConfigViewModel>();
 
-            NavService.Container.AddSingleton<ISequenceService, SequenceService>();
+            NavService.Container.AddSingleton<ISequence, Sequence>();
             NavService.Container.AddSingleton<ICameraService, CameraService>();
             NavService.Container.AddSingleton<EFEMConfigViewModel>();
             NavService.Container.AddSingleton<ConfigMainViewModel>();

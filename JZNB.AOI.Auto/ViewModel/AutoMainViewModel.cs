@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using CommunityToolkit.Mvvm.Messaging.Messages;
+using JZNB.AOI.Auto.Model;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Recipe;
@@ -12,7 +13,6 @@ using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.NavContainer;
-using JZNB.AOI.Service.Sequence;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Xaml.Behaviors.Media;
 using PHAI.SEMI.AOI.DAL;
@@ -113,8 +113,8 @@ namespace JZNB.AOI.Auto.ViewModel
         }
 
         //Sequence服务对象
-        ISequenceService seq;
-        public AutoMainViewModel(ISequenceService seq)
+        ISequence seq;
+        public AutoMainViewModel(ISequence seq)
         {
             RecipeVM = NavService.Services?.GetRequiredService<RecipeViewModel>()!;
             this.seq = seq;
@@ -635,6 +635,12 @@ namespace JZNB.AOI.Auto.ViewModel
             GlobalData.AbortCurrentJob = false;
             GlobalData.AbortAllJob = false;
         }
+
+
+        #region sequence
+
+
+        #endregion
 
     }
 

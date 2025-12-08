@@ -6,12 +6,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JZNB.AOI.Service.Sequence
+namespace JZNB.AOI.Auto.Model
 {
     /// <summary>
     /// 作业服务
     /// </summary>
-    public interface ISequenceService
+    public interface ISequence
     {
         double AlignAngle { get; set; }
         /// <summary>
