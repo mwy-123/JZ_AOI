@@ -37,6 +37,11 @@ namespace JZNB.AOI.Common
 
         public void Dispose()
         {
+            if (IntPtr.Zero != RawData)
+            {
+                Marshal.FreeHGlobal(RawData);
+                RawData = IntPtr.Zero;
+            }
         }
         public bool IsEmpty()
         {
@@ -98,6 +103,19 @@ namespace JZNB.AOI.Common
         }
 
 
+
+    }
+
+    public static class JZMatExtensions
+    {
+        // 扩展方法必须是静态的
+        // this 关键字表示这是 Person 类的扩展方法
+        public static JZMat LoadImageByFile(this JZMat jzMat, string path)
+        {
+            JZMat mat = new JZMat();
+
+            return mat;
+        }
 
     }
 }

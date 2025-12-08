@@ -17,7 +17,7 @@ namespace JZNB.AOI.Recipe
             Register();
             Initialize();
         }
-            
+
         private static void Register()
         {
             //注册视图模型
@@ -29,8 +29,12 @@ namespace JZNB.AOI.Recipe
             NavService.Container.AddTransient<AddRecipeDialogModel>();
             NavService.Container.AddTransient<WaferInfoEditView>();
             NavService.Container.AddTransient<WaferInfoEditViewModel>();
-            NavService.Container.AddTransient<WaferThetaAlignmentEditView>();
-            NavService.Container.AddTransient<WaferThetaAlignmentEditViewModel>();
+            NavService.Container.AddTransient<WaferThetaAlignmentByMarkEditView>();
+            NavService.Container.AddTransient<WaferThetaAlignmentByMarkEditViewModel>();
+            NavService.Container.AddTransient<WaferOffsetAlignmentByMarkEditView>();
+            NavService.Container.AddTransient<WaferOffsetAlignmentByMarkEditViewModel>();
+            NavService.Container.AddTransient<DieShiftEditView>();
+            NavService.Container.AddTransient<DieShiftEditViewModel>();
         }
 
         private static void Initialize()

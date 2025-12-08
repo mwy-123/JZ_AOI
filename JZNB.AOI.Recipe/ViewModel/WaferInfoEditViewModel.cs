@@ -33,7 +33,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         private double _waferColCount = 0;
 
         public event Action<MeasureRecipe> SaveRecipeDataEvent;
-
+        
         public WaferInfoEditViewModel()
         {
             Title = "Wafer Info Edit ViewModel";

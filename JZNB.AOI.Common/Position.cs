@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace JZ.AOI.Common
 {
-    public class Position:ObservableObject
+    public class Position: ObservableObject
     {
         private double _X;
         public double X
@@ -28,18 +28,28 @@ namespace JZ.AOI.Common
             get { return _Z; }
             set { SetProperty(ref _Z, value); }
         }
+
+        private double _Theta;
+        public double Theta
+        {
+            get { return _Theta; }
+            set { SetProperty(ref _Theta, value); }
+        }
         public Position()
         {
             X = 0;
             Y = 0;
             Z = 0;
+            Theta = 0;
         }
-        public Position(double x, double y, double z = 0)
+        public Position(double x, double y, double z = 0, double theta = 0)
         {
             X = x;
             Y = y;
             Z = z;
+            Theta = theta;
         }
+
 
     }
 

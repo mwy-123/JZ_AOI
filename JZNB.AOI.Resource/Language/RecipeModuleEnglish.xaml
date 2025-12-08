@@ -23,4 +23,29 @@
     <sys:String x:Key="Set">Set</sys:String>
     <sys:String x:Key="LightValue">Light value</sys:String>
     <sys:String x:Key="BrightFieldValue">Bright field value</sys:String>
+    <sys:String x:Key="WhetherToAddTheCurrentPositionToTheData">Whether to add the current position to the data</sys:String>
+    <sys:String x:Key="Tips">Tips</sys:String>
+    <sys:String x:Key="Move">Move</sys:String>
+    <sys:String x:Key="Delete">Delete</sys:String>
+    <sys:String x:Key="CreatePattern">Create pattern</sys:String>
+    <sys:String x:Key="CreateMask">Create mask</sys:String>
+    <sys:String x:Key="TestRecognize">Test recognize</sys:String>
+    <sys:String x:Key="Score">Score</sys:String>
+    <sys:String x:Key="SetLeftPosition">Set left position</sys:String>
+    <sys:String x:Key="SetRightPosition">Set right position</sys:String>
+    <sys:String x:Key="SetSetLeftPositionByCurrentPosition">Set the current position to the left point</sys:String>
+    <sys:String x:Key="SetSetRightPositionByCurrentPosition">Set the current position to the right point</sys:String>
+    <sys:String x:Key="Angle">Angle</sys:String>
+    <sys:String x:Key="X_mm">X(mm)</sys:String>
+    <sys:String x:Key="Y_mm">Y(mm)</sys:String>
+    <sys:String x:Key="Z_mm">Z(mm)</sys:String>
+    <sys:String x:Key="Theta_°">Theta(°)</sys:String>
+    <sys:String x:Key="Enable">Enable</sys:String>
+    <sys:String x:Key="SelectDieMark">Select Die Mark</sys:String>
+    <sys:String x:Key="SelectBenchmark">Select Benchmark</sys:String>
+    <sys:String x:Key="Operation">Operation</sys:String>
+    <sys:String x:Key="WaferCenterEnable">Wafer center enable</sys:String>
+    <sys:String x:Key="TestFindWaferCenter">Test Find Wafer Center</sys:String>
+    <sys:String x:Key="MoveToWaferCenter">Move to wafer center</sys:String>
+
 </ResourceDictionary>

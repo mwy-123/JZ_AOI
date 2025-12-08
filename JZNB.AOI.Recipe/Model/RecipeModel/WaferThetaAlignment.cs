@@ -1,4 +1,5 @@
 ﻿using JZ.AOI.Common;
+using Cognex.VisionPro.PMAlign;
 using JZNB.AOI.Model.VisionHardware;
 using JZNB.AOI.Recipe.Model;
 using JZNB.AOI.Service.Light;
@@ -8,12 +9,14 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Controls;
+using System.Xml.Serialization;
 
 namespace JZNB.AOI.Recipe.Model
 {
     // 做晶圆角度校正的参数模块
     public class WaferThetaAlignment : RecipeModuleBase
     {
+        #region 光源视觉参数
         //转塔对象的Key值，通过key从容器获取
         private string _turret;
         public string Turret
@@ -105,25 +108,58 @@ namespace JZNB.AOI.Recipe.Model
             }
         }
 
+        #endregion
+
 
         /// <summary>
-        /// 角度校准模板的拍照位置，对应Key值和位置
+        /// 左位置Stage坐标
         /// </summary>
-        private Dictionary<string,Position> _alignmentPositions;
-        public Dictionary<string,Position> AlignmentPositions
+        public Position LeftStaPos
         {
-            get
-            {
-                return _alignmentPositions;
-            }
-            set
-            {
-                _alignmentPositions = value;
-                OnPropertyChanged();
-            }
+            get { return leftStaPos; }
+            set { leftStaPos = value; OnPropertyChanged(); }
         }
+        private Position leftStaPos = new Position();
 
         /// <summary>
+        /// 左位置模板匹配图像坐标
+        /// </summary>
+        public Position LeftImgPos
+        {
+            get { return leftImgPos; }
+            set { leftImgPos = value; OnPropertyChanged(); }
+        }
+        private Position leftImgPos = new Position();
+
+        /// <summary>
+        /// 右位置Stage坐标
+        /// </summary>
+        public Position RightStaPos
+        {
+            get { return rightStaPos; }
+            set { rightStaPos = value; OnPropertyChanged(); }
+        }
+        private Position rightStaPos = new Position();
+
+        /// <summary>
+        /// 右位置模板匹配图像坐标
+        /// </summary>
+        public Position RightImgPos
+        {
+            get { return rightImgPos; }
+            set { rightImgPos = value; OnPropertyChanged(); }
+        }
+        private Position rightImgPos = new Position();
+
+        //视觉训练模板文件路径
+        public string TemplateFullPath
+        {
+            get { return templateFullPath; }
+            set { templateFullPath = value; OnPropertyChanged(); }
+        }
+        private string templateFullPath;
+
+/*        /// <summary>
         /// 角度校准模板，对应Key值和模板文件地址
         /// </summary>
         private Dictionary<string,string> _visionTemplate;
@@ -138,13 +174,38 @@ namespace JZNB.AOI.Recipe.Model
                 _visionTemplate = value;
                 OnPropertyChanged();
             }
-        }
+        }*/
 
         public WaferThetaAlignment()
         {
             Name = "WaferThetaAlignment";
             DisplayName = "Wafer Theta Alignment";
         }
+
+
+
+        /// <summary>
+        /// 模板匹配工具,如果为空则创建新的
+        /// </summary>
+        [XmlIgnore]
+        //[ParaFile(FileNameWithExten = "AlignAlg.vpp")]
+        public CogPMAlignTool AlignTool
+        {
+            get
+            {
+                if (null == alignTool) alignTool = new CogPMAlignTool();
+                alignTool.RunParams.SaveMatchInfo = true;
+                return alignTool;
+            }
+            set { alignTool = value; OnPropertyChanged(); }
+        }
+        private CogPMAlignTool alignTool = new CogPMAlignTool
+        {
+            //    LastRunRecordDiagEnable = CogPMAlignLastRunRecordDiagConstants.InputImageByReference | CogPMAlignLastRunRecordDiagConstants.ResultsMatchFeatures,
+            //LastRunRecordEnable=CogPMAlignLastRunRecordConstants.ResultsCoordinateAxes| CogPMAlignLastRunRecordConstants.ResultsMatchRegion
+        };
+
+
 
         /// <summary>
         /// 运行角度校准

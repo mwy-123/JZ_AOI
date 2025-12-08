@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using JZ.AOI.Common;
+using JZNB.AOI.Recipe.Model.RecipeModel;
 using System.IO;
 
 namespace JZNB.AOI.Recipe.Model
@@ -27,20 +28,41 @@ namespace JZNB.AOI.Recipe.Model
         private DateTime _createDate = DateTime.Now;
         private DateTime _updateDate = DateTime.Now;
         private WaferInfo _waferInfo = new WaferInfo();
+
         public WaferInfo WaferInfo
         {
             get { return _waferInfo; }
             set { _waferInfo = value; }
         }
-        private WaferThetaAlignment _waferThetaAlignment = new WaferThetaAlignment();
 
-        public WaferThetaAlignment WaferThetaAlignment
+        private WaferCenter _waferCenter = new WaferCenter();
+        public WaferCenter WaferCenter
         {
-            get { return _waferThetaAlignment; }
-            set { _waferThetaAlignment = value; }
+            get { return _waferCenter; }
+            set { _waferCenter = value; }
+        }
+        public WaferThetaAlignmentByMark WaferThetaAlignmentByMark
+        {
+            get { return _waferThetaAlignmentByMark; }
+            set { _waferThetaAlignmentByMark = value; }
+        }
+        private WaferThetaAlignmentByMark _waferThetaAlignmentByMark = new WaferThetaAlignmentByMark();
+
+
+        public WaferOffsetAlignmentByMark WaferOffsetAlignmentByMark
+        {
+            get { return _waferOffsetAlignmentByMark; }
+            set { _waferOffsetAlignmentByMark = value; }
+        }
+        private WaferOffsetAlignmentByMark _waferOffsetAlignmentByMark = new WaferOffsetAlignmentByMark();
+
+        public DieShift DieShift
+        {
+            get { return _dieShift; }
+            set { _dieShift = value; }
         }
 
-
+        private DieShift _dieShift = new DieShift();
 
         public static MeasureRecipe RunningLoad(string filePath)
         {
