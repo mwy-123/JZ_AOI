@@ -7,7 +7,37 @@ using System.Threading.Tasks;
 
 namespace JZ.AOI.Common
 {
-    public class Position: ObservableObject
+    public class RowColumn: ObservableObject
+    {
+        private int _row;
+        public int Row 
+        {
+            get => _row;
+            set => SetProperty(ref _row, value);
+        }
+
+        private int _column ;
+        public int Column
+        {
+            get => _column;
+            set => SetProperty(ref _column, value);
+        }
+
+        public RowColumn()
+        {
+        }
+        public RowColumn(int row, int column)
+        {
+            Row = row;
+            Column = column;
+        }
+        public override string ToString()
+        {
+            return $"{Row},{Column}";
+        }
+    }
+
+    public class Position2D: ObservableObject
     {
         private double _X;
         public double X
@@ -21,14 +51,42 @@ namespace JZ.AOI.Common
             get { return _Y; }
             set { SetProperty(ref _Y, value); }
         }
+        public Position2D()
+        {
+            X = 0;
+            Y = 0;
+        }
+        public Position2D(double x, double y)
+        {
+            X = x;
+            Y = y;
+        }
+    }
 
+    public class Position3D: Position2D
+    {
         private double _Z;
         public double Z
         {
             get { return _Z; }
             set { SetProperty(ref _Z, value); }
         }
+        public Position3D()
+        {
+            X = 0;
+            Y = 0;
+            Z = 0;
+        }
+        public Position3D(double x, double y, double z = 0)
+        {
+            X = x;
+            Y = y;
+            Z = z;
+        }
+    }
 
+    public class Position: Position3D
+    {
         private double _Theta;
         public double Theta
         {

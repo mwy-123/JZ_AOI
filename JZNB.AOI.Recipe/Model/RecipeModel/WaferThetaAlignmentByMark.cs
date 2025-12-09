@@ -115,12 +115,12 @@ namespace JZNB.AOI.Recipe.Model
         /// <summary>
         /// 左位置模板匹配图像坐标
         /// </summary>
-        public Position LeftImgPos
+        public Position2D LeftImgPos
         {
-            get { return leftImgPos; }
-            set { leftImgPos = value; OnPropertyChanged(); }
+            get { return _leftImgPos; }
+            set { SetProperty(ref _leftImgPos, value); }
         }
-        private Position leftImgPos = new Position();
+        private Position2D _leftImgPos = new Position();
 
         /// <summary>
         /// 右位置Stage坐标
@@ -128,27 +128,27 @@ namespace JZNB.AOI.Recipe.Model
         public Position RightPosition
         {
             get { return _rightPosition; }
-            set { _rightPosition = value; OnPropertyChanged(); }
+            set { SetProperty(ref _rightPosition, value); }
         }
         private Position _rightPosition = new Position();
 
         /// <summary>
         /// 右位置模板匹配图像坐标
         /// </summary>
-        public Position RightImgPos
+        public Position2D RightImgPos
         {
-            get { return rightImgPos; }
-            set { rightImgPos = value; OnPropertyChanged(); }
+            get { return _rightImgPos; }
+            set { SetProperty(ref _rightImgPos, value);}
         }
-        private Position rightImgPos = new Position();
+        private Position2D _rightImgPos = new Position();
 
         //视觉训练模板文件路径
-        public string TemplateFullPath
+        public string LeftTemplateFullPath
         {
-            get { return templateFullPath; }
-            set { templateFullPath = value; OnPropertyChanged(); }
+            get { return _leftTemplateFullPath; }
+            set { SetProperty(ref _leftTemplateFullPath, value);}
         }
-        private string templateFullPath;
+        private string _leftTemplateFullPath;
 
         public WaferThetaAlignmentByMark()
         {
