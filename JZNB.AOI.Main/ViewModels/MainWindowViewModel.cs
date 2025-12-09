@@ -2,14 +2,16 @@
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using JZNB.AOI.Common;
-using JZNB.AOI.Config.Service;
 using JZNB.AOI.EAP;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Main.Views;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.DbModel.Job.EAP;
+using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.Dialog;
+using JZNB.AOI.Service.User;
+using Microsoft.Extensions.DependencyInjection;
 using PHAI.SEMI.AOI.DAL;
 using PHAI.SEMI.AOI.DAL.Batch;
 using Secs4Net;
@@ -90,6 +92,9 @@ namespace JZNB.AOI.Main.ViewModels
         private bool canAccessConfig;
         #endregion
 
+        IUserService UserService { get; }
+
+
 
         /// <summary>
         /// 切换模块显示
@@ -152,7 +157,7 @@ namespace JZNB.AOI.Main.ViewModels
                 var currentUserName = GlobalData.CurrentUser?.UserName;
 
                 // 调用登出
-                UserRoleManager.Instance.Logout();
+                UserService.Logout();
 
                 // 更新界面
                 OnPropertyChanged(nameof(CurrentUserName));
@@ -178,6 +183,8 @@ namespace JZNB.AOI.Main.ViewModels
 
         public MainWindowViewModel(IDialogService service)
         {
+            UserService = NavService.Services?.GetRequiredService<IUserService>();
+
             LogService.Instance.LogEvent += Instance_LogEvent;
 
             var sinks = new List<ILogSink>
@@ -226,8 +233,8 @@ namespace JZNB.AOI.Main.ViewModels
             }
 
             // 订阅登录状态变化事件
-            UserRoleManager.Instance.LoginStatusChanged += OnLoginStatusChanged;
-            Application.Current.Exit += (_, __) => UserRoleManager.Instance.LoginStatusChanged -= OnLoginStatusChanged;
+            UserService.LoginStatusChanged += OnLoginStatusChanged;
+            Application.Current.Exit += (_, __) => UserService.LoginStatusChanged -= OnLoginStatusChanged;
             // 初始化权限状态
             UpdatePermissions();
 
@@ -254,10 +261,10 @@ namespace JZNB.AOI.Main.ViewModels
         /// </summary>
         private void UpdatePermissions()
         {
-            CanAccessManual = UserRoleManager.Instance.CanAccessManual();
-            CanAccessRecipe = UserRoleManager.Instance.CanAccessRecipe();
-            CanAccessHistory = UserRoleManager.Instance.CanAccessHistory();
-            CanAccessConfig = UserRoleManager.Instance.CanAccessConfig();
+            CanAccessManual = UserService.CanAccessManual();
+            CanAccessRecipe = UserService.CanAccessRecipe();
+            CanAccessHistory = UserService.CanAccessHistory();
+            CanAccessConfig = UserService.CanAccessConfig();
         }
 
 

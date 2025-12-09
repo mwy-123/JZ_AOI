@@ -1,27 +1,14 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using JZNB.AOI.Common;
+using JZNB.AOI.Controls.ViewModels.Common;
 using JZNB.AOI.Controls.ViewModels.EFEM;
+using JZNB.AOI.Controls.ViewModels.User;
 using JZNB.AOI.Globals;
-using JZNB.AOI.Config.Service;
-using JZNB.AOI.Config.Views;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.DbModel.Base;
-using JZNB.AOI.NavContainer;
-using JZNB.AOI.Service.Dialog;
-using Microsoft.Extensions.DependencyInjection;
 using PHAI.SEMI.AOI.DAL;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using JZNB.AOI.Controls.ViewModels.Common;
 
 namespace JZNB.AOI.Config.ViewModels
 {
@@ -35,30 +22,25 @@ namespace JZNB.AOI.Config.ViewModels
         [ObservableProperty]
         private TabItem selectedItem;
 
-        /// <summary>
-        /// 用户列表集合
-        /// </summary>
-        public ObservableCollection<UserCardViewModel> UserCards { get; } = new();
+        private readonly CommonConfigViewModel? _commonConfigVM;
+        private readonly EFEMConfigViewModel? _efemConfigVM;
+        private readonly UserManageViewModel? _userManagerVM;
 
-        [ObservableProperty]
-        private string searchText;
-
-        CommonConfigViewModel? CommonConfigVM;
-        EFEMConfigViewModel? EFEMConfigVM;
-        public ConfigMainViewModel(EFEMConfigViewModel eFEMConfigViewModel, CommonConfigViewModel commonConfigViewModel)
+        public ConfigMainViewModel(
+            EFEMConfigViewModel efemConfigViewModel,
+            CommonConfigViewModel commonConfigViewModel,
+            UserManageViewModel userManagerViewModel)
         {
-            ReadUserDB();
-            EFEMConfigVM = eFEMConfigViewModel;
-            CommonConfigVM = commonConfigViewModel;
-
+            _efemConfigVM = efemConfigViewModel;
+            _commonConfigVM = commonConfigViewModel;
+            _userManagerVM = userManagerViewModel;
         }
-
 
         [RelayCommand]
         private void ApplyConfig()
         {
             #region CommonConfigInfo
-            var commonConfig = CommonConfigVM!.Config;
+            var commonConfig = _commonConfigVM!.Config;
             if (!BaseDBService<CommonConfigInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(CommonConfigInfo)))
             {
                 var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
@@ -76,27 +58,25 @@ namespace JZNB.AOI.Config.ViewModels
                 LogService.Error(str, ModuleName);
                 return;
             }
-            if(commonConfig!.English !=GlobalData.CommonConfig.English)
+            if (commonConfig!.English != GlobalData.CommonConfig.English)
             {
                 if (Utils.ChangeLanguage(commonConfig!.English))
                 {
                     var str = Utils.TryFindResource("ChangeLanguageSucceedStr", "Change Language Succeed");
                     LogService.Info(str, ModuleName);
-                    
                 }
                 else
                 {
                     var str = Utils.TryFindResource("ChangeLanguageFailedStr", "Change Language Failed");
                     LogService.Error(str, ModuleName);
                     return;
-                }               
+                }
             }
             GlobalData.CommonConfig = commonConfig!;
             #endregion
 
             #region EFEMConfigInfo
-
-            var efem = EFEMConfigVM!.EFEM;
+            var efem = _efemConfigVM!.EFEM;
             if (!BaseDBService<EFEMConfigInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(EFEMConfigInfo)))
             {
                 var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
@@ -114,69 +94,19 @@ namespace JZNB.AOI.Config.ViewModels
                 LogService.Error(str, ModuleName);
             }
             GlobalData.EFEM = efem;
-
             #endregion
         }
-
-        private void ReadUserDB()
-        {
-            var Userlist = GetUserDB();
-            UserCards.Clear();
-            foreach (var user in Userlist)
-            {
-                var card = new UserCardViewModel
-                {
-                    SvgPathData = GetSvgPath(),
-                    UserInfo = user,
-                    EditUser = new RelayCommand(() => EditUser(user)),
-                    DeldateUser = new RelayCommand(() => DeleteUser(user)),
-                };
-                UserCards.Add(card);
-            }
-        }
-
-
-        /// <summary>
-        /// 获取用户等级对应的SVG路径数据
-        /// </summary>
-        /// <param name="userLevel"></param>
-        /// <returns></returns>
-        private string GetSvgPath()
-        {
-            return "pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/Admin.svg";
-        }
-
-
-        public List<UserInfo> GetUserDB()
-        {
-            var list = new List<UserInfo>();
-            if (BaseDBService<UserInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(UserInfo), false))
-            {
-                list = BaseDBService<UserInfo>.Instance!.AsQueryable().Includes(m => m.RoleInfo).ToList();
-            }
-            return list;
-        }
-
-
-        [RelayCommand]
-        private void AddUser()
-        {
-            var dlg = NavService.Services!.GetRequiredService<IDialogService>();
-            dlg.ShowCustomDialog<AddUserView, AddUserViewModel>(null, false);
-            ReadUserDB();
-        }
-
 
         [RelayCommand]
         private void ReadConfig()
         {
-            switch (selectedItem.Tag)
+            switch (selectedItem?.Tag?.ToString())
             {
                 case "EFEM":
                     var efem = BaseDBService<EFEMConfigInfo>.Instance!.AsQueryable().First();
                     if (efem != null)
                     {
-                        EFEMConfigVM.EFEM = efem;
+                        _efemConfigVM!.EFEM = efem;
                         var str = Utils.TryFindResource("ReadEFEMConfigSucceedStr", "Read EFEM Config Succeed");
                         LogService.Info(str, ModuleName);
                     }
@@ -189,49 +119,11 @@ namespace JZNB.AOI.Config.ViewModels
                 case "ACS":
                     break;
                 case "UserManager":
-                    ReadUserDB();
+                    _userManagerVM?.ReadUserDB();
                     break;
                 default:
                     break;
             }
         }
-
-        [RelayCommand]
-        private void EditUser(UserInfo userInfo)
-        {
-            var dlg = NavService.Services!.GetRequiredService<IDialogService>();
-            dlg.ShowCustomDialog<EditUserView, EditUserViewModel>(userInfo, false);
-            ReadUserDB();
-        }
-
-        [RelayCommand]
-        private void DeleteUser(UserInfo userinfo)
-        {
-            var res = MessageBox.Show("确认删除该用户？", "删除用户", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-            if (res == MessageBoxResult.Yes)
-            {
-                //前面三个定义用户不让删除
-                if (userinfo.UserId <= 3)
-                {
-                    LogService.Error("不能删除默认用户！", ModuleName);
-                    return;
-                }
-
-                //确认删除的是否是当前用户
-                if (GlobalData.CurrentUser?.UserId == userinfo.UserId)
-                {
-                    UserInfo? user = UserRoleManager.Instance.GetUser(1);
-                    if (user != null)
-                    {
-                        //切换用户  默认登录admin用户
-                        UserRoleManager.Instance.Login(user.UserName, user.Password);
-                    }
-                }
-
-                UserRoleManager.Instance.DeleteUser(userinfo);
-                ReadUserDB();
-            }
-        }
-
     }
 }

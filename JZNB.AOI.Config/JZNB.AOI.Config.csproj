@@ -26,4 +26,8 @@
     <ProjectReference Include="..\JZNB.AOI.Service\JZNB.AOI.Service.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Service\" />
+  </ItemGroup>
+
 </Project>

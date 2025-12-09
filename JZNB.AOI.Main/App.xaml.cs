@@ -18,7 +18,7 @@ using JZNB.AOI.Log.ViewModels;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Main.ViewModels;
 using JZNB.AOI.Main.Views;
-using JZNB.AOI.Manual.ViewModels.Camera;
+using JZNB.AOI.Controls.ViewModels.Camera;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Alarm;
 using JZNB.AOI.Model.DbModel;
@@ -48,6 +48,9 @@ using System.Windows;
 using System.Windows.Ink;
 using System.Windows.Media;
 using System.Windows.Threading;
+using JZNB.AOI.Controls.Views.User;
+using JZNB.AOI.Controls.ViewModels.User;
+using JZNB.AOI.Service.User;
 
 namespace JZNB.AOI.Main
 {
@@ -120,7 +123,7 @@ namespace JZNB.AOI.Main
             #endregion
 
             #region motion
-            //GlobalData.MotionInfos= BaseDBService<MotionInfo>.Instance!.AsQueryable().ToList();
+            GlobalData.MotionInfos = BaseDBService<MotionInfo>.Instance!.AsQueryable().ToList();
 
             #endregion
 
@@ -143,6 +146,8 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<IDialogService, DialogService>();
 
             NavService.Container.AddSingleton<IAlarmService, AlarmService>();
+            NavService.Container.AddSingleton<IUserService, UserService>();
+
             NavService.Container.AddSingleton<ConfigMainViewModel>();
             NavService.Container.AddSingleton<LogViewModel>();
             NavService.Container.AddSingleton<AlarmViewModel>();
@@ -156,7 +161,8 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<ConfigMainViewModel>();
             NavService.Container.AddSingleton<EFEMControlViewModel>();
             NavService.Container.AddSingleton<MotionService>();
-            
+            NavService.Container.AddSingleton<UserManageViewModel>();
+
             NavService.Container.AddSingleton<CommonConfigViewModel>();
 
             NavService.Container.AddTransient<AddUserView>();

@@ -3,188 +3,53 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:sv="http://sharpvectors.codeplex.com/svgc/"
              xmlns:local="clr-namespace:JZNB.AOI.Config.Views"
              xmlns:efem="clr-namespace:JZNB.AOI.Controls.Views.EFEM;assembly=JZNB.AOI.Controls"
-             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
-             xmlns:vm ="clr-namespace:JZNB.AOI.Config.ViewModels"
-            xmlns:common="clr-namespace:JZNB.AOI.Controls.Views.Common;assembly=JZNB.AOI.Controls"
+             xmlns:user="clr-namespace:JZNB.AOI.Controls.Views.User;assembly=JZNB.AOI.Controls"
+             xmlns:common="clr-namespace:JZNB.AOI.Controls.Views.Common;assembly=JZNB.AOI.Controls"
+             xmlns:vm="clr-namespace:JZNB.AOI.Config.ViewModels"
              mc:Ignorable="d" 
              d:DataContext="{d:DesignInstance Type=vm:ConfigMainViewModel}"
              d:DesignHeight="1000" d:DesignWidth="1600">
-    <UserControl.Resources>
-    </UserControl.Resources>
 
     <DockPanel LastChildFill="True">
         <StackPanel DockPanel.Dock="Right">
-            <Button Content="{DynamicResource ApplyConfigStr}" Command="{Binding ApplyConfigCommand}" Style="{StaticResource PrimaryMenuButton}" Margin="10"/>
-            <Button Content="{DynamicResource ReadConfigStr}" Command="{Binding ReadConfigCommand}" Style="{StaticResource PrimaryMenuButton}" Margin="10"/>
+            <Button Content="{DynamicResource ApplyConfigStr}" 
+                    Command="{Binding ApplyConfigCommand}" 
+                    Style="{StaticResource PrimaryMenuButton}" 
+                    Margin="10"/>
+            <Button Content="{DynamicResource ReadConfigStr}" 
+                    Command="{Binding ReadConfigCommand}" 
+                    Style="{StaticResource PrimaryMenuButton}" 
+                    Margin="10"/>
         </StackPanel>
-        <TabControl 
-            x:Name="tabConfig"
-            TabStripPlacement="Left"
-            SelectedItem="{Binding SelectedItem, Mode=TwoWay}" >
+
+        <TabControl x:Name="tabConfig"
+                    TabStripPlacement="Left"
+                    SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
             <TabControl.ItemContainerStyle>
-                <Style TargetType="TabItem" 
-                       BasedOn="{StaticResource HorTab}" >
+                <Style TargetType="TabItem" BasedOn="{StaticResource HorTab}">
                     <Setter Property="Width" Value="120"/>
                     <Setter Property="Height" Value="50"/>
                     <Setter Property="HorizontalAlignment" Value="Center"/>
                 </Style>
             </TabControl.ItemContainerStyle>
+
             <TabItem Header="{DynamicResource CommonStr}">
                 <common:CommonConfigUC />
             </TabItem>
-            <TabItem Header="EFEM">
+
+            <TabItem Header="EFEM" Tag="EFEM">
                 <efem:EFEMConfigUC />
             </TabItem>
-            <TabItem Header="ACS">
 
+            <TabItem Header="ACS" Tag="ACS">
+                <!-- ACS 配置内容 -->
             </TabItem>
 
+            <!-- 使用封装后的用户管理控件 -->
             <TabItem Header="{DynamicResource UserManager}" Tag="UserManager">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <Grid x:Name="UserManagerRoot" Margin="1">
-                        <Grid.Resources>
-                            <CompositeCollection x:Key="AdminComposite">
-                                <CollectionContainer Collection="{Binding Path=DataContext.UserCards, Source={x:Reference UserManagerRoot}}"/>
-                                <vm:UserCardViewModel IsAddCard="True"/>
-                            </CompositeCollection>
-                        </Grid.Resources>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="90*"/>
-                        </Grid.RowDefinitions>
-                        <Grid Grid.Row="0" Margin="10">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-
-                            <!--Admin-->
-                            <StackPanel Grid.Row="0" Margin="0,0,0,5">
-                                <StackPanel.Style>
-                                    <Style TargetType="StackPanel">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding HasItems, ElementName=AdminItems}" Value="True">
-                                                <Setter Property="Visibility" Value="Visible"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </StackPanel.Style>
-                                <TextBlock Text="UserList" FontSize="18" FontWeight="Bold" Foreground="#333" Margin="0,0,0,2"/>
-                                <ItemsControl x:Name="AdminItems" ItemsSource="{StaticResource AdminComposite}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <WrapPanel ItemWidth="220" ItemHeight="220" />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate DataType="{x:Type vm:UserCardViewModel}">
-                                            <Border CornerRadius="8" 
-                                                    BorderBrush="#DDD" 
-                                                    BorderThickness="1" 
-                                                    Background="White" 
-                                                    Width="160" 
-                                                    Height="185" 
-                                                    Margin="10" 
-                                                    HorizontalAlignment="Center">
-                                                <!-- 使用两个独立的 Grid，通过 Visibility 完全切换 -->
-                                                <Grid>
-                                                    <!-- 普通用户卡片 -->
-                                                    <Grid x:Name="NormalCard" Margin="10">
-                                                        <Grid.RowDefinitions>
-                                                            <RowDefinition Height="100"/>
-                                                            <RowDefinition Height="Auto"/>
-                                                            <RowDefinition Height="Auto"/>
-                                                        </Grid.RowDefinitions>
-                                                        <sv:SvgViewbox Grid.Row="0" 
-                                                               Source="{Binding SvgPathData, FallbackValue=''}" 
-                                                               Width="80" Height="80" 
-                                                               HorizontalAlignment="Center" 
-                                                               VerticalAlignment="Center"/>
-                                                        <TextBlock Grid.Row="1" 
-                                                               Text="{Binding UserName, FallbackValue=''}" 
-                                                               FontSize="20" 
-                                                               FontWeight="SemiBold" 
-                                                               HorizontalAlignment="Center" 
-                                                               Margin="0,0,0,5"/>
-                                                        <StackPanel Grid.Row="2" 
-                                                                HorizontalAlignment="Center" 
-                                                                VerticalAlignment="Center" 
-                                                                Orientation="Horizontal">
-                                                            <Button HorizontalAlignment="Center" 
-                                                                VerticalAlignment="Center" 
-                                                                Width="60" 
-                                                                Content="{DynamicResource Edit}" 
-                                                                Margin="5,0,5,0" 
-                                                                Command="{Binding EditUser}"/>
-                                                            <Button HorizontalAlignment="Center" 
-                                                                VerticalAlignment="Center" 
-                                                                Width="60" 
-                                                                Content="{DynamicResource Delete}" 
-                                                                Command="{Binding DeldateUser}"/>
-                                                        </StackPanel>
-                                                    </Grid>
-
-                                                    <!-- 添加用户卡片 - 使用 Grid 包裹确保填满整个区域 -->
-                                                    <Grid x:Name="AddCard" Visibility="Collapsed" Background="#01FFFFFF">
-                                                        <Button Cursor="Hand"
-                                                            Background="Transparent"
-                                                            BorderThickness="0"
-                                                            HorizontalAlignment="Stretch"
-                                                            VerticalAlignment="Stretch"
-                                                            HorizontalContentAlignment="Center"
-                                                            VerticalContentAlignment="Center"
-                                                            Command="{Binding DataContext.AddUserCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
-                                                            <Button.Style>
-                                                                <Style TargetType="Button">
-                                                                    <Setter Property="Template">
-                                                                        <Setter.Value>
-                                                                            <ControlTemplate TargetType="Button">
-                                                                                <Grid Background="{TemplateBinding Background}">
-                                                                                    <Border x:Name="HoverBorder" 
-                                                                                        Background="Transparent" 
-                                                                                        CornerRadius="6"/>
-                                                                                    <iconPacks:PackIconMaterial x:Name="PlusIcon"
-                                                                        Kind="Plus" 
-                                                                        Width="50" 
-                                                                        Height="50"
-                                                                        HorizontalAlignment="Center"
-                                                                        VerticalAlignment="Center"
-                                                                        Foreground="#AAAAAA"/>
-                                                                                </Grid>
-                                                                                <ControlTemplate.Triggers>
-                                                                                    <Trigger Property="IsMouseOver" Value="True">
-                                                                                        <Setter TargetName="HoverBorder" Property="Background" Value="#F0F0F0"/>
-                                                                                        <Setter TargetName="PlusIcon" Property="Foreground" Value="#666666"/>
-                                                                                    </Trigger>
-                                                                                    <Trigger Property="IsPressed" Value="True">
-                                                                                        <Setter TargetName="HoverBorder" Property="Background" Value="#E0E0E0"/>
-                                                                                        <Setter TargetName="PlusIcon" Property="Foreground" Value="#333333"/>
-                                                                                    </Trigger>
-                                                                                </ControlTemplate.Triggers>
-                                                                            </ControlTemplate>
-                                                                        </Setter.Value>
-                                                                    </Setter>
-                                                                </Style>
-                                                            </Button.Style>
-                                                        </Button>
-                                                    </Grid>
-                                                </Grid>
-                                            </Border>
-                                            <DataTemplate.Triggers>
-                                                <DataTrigger Binding="{Binding IsAddCard}" Value="True">
-                                                    <Setter TargetName="NormalCard" Property="Visibility" Value="Collapsed"/>
-                                                    <Setter TargetName="AddCard" Property="Visibility" Value="Visible"/>
-                                                </DataTrigger>
-                                            </DataTemplate.Triggers>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
-                        </Grid>
-                    </Grid>
-                </ScrollViewer>
+                <user:UserManageView />
             </TabItem>
         </TabControl>
     </DockPanel>

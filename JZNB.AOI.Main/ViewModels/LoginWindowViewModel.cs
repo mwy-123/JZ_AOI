@@ -1,12 +1,12 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using JZNB.AOI.Common;
-using JZNB.AOI.Config.Service;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Main.Views;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.NavContainer;
+using JZNB.AOI.Service.User;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Logging;
 using PHAI.SEMI.AOI.DAL;
@@ -35,6 +35,8 @@ namespace JZNB.AOI.Main.ViewModels
         /// </summary>
         [ObservableProperty]
         private UserInfo _UserModel = new();
+
+        IUserService UserService { get; }
 
         /// <summary>
         /// 错误信息
@@ -100,7 +102,7 @@ namespace JZNB.AOI.Main.ViewModels
 
 
             // 调用登录验证
-            var user = UserRoleManager.Instance.Login(SelectedUserName, UserModel.Password);
+            var user = UserService.Login(SelectedUserName, UserModel.Password);
 
             if (user != null)
             {
@@ -119,8 +121,8 @@ namespace JZNB.AOI.Main.ViewModels
 
         public LoginWindowViewModel()
         {
+            UserService = NavService.Services?.GetRequiredService<IUserService>();
             LoadUserNames();
-
 #if DEBUG
             // 调试模式自动填充
             SelectedUserName = "admin";
@@ -137,7 +139,7 @@ namespace JZNB.AOI.Main.ViewModels
             {
                 UserNameList.Clear();
 
-                var users = UserRoleManager.Instance.GetAllUsers();
+                var users = UserService.GetAllUsers();
 
                 if (users != null && users.Count > 0)
                 {

@@ -7,7 +7,7 @@
              xmlns:efem="clr-namespace:JZNB.AOI.Controls.Views.EFEM;assembly=JZNB.AOI.Controls"
              xmlns:motion="clr-namespace:JZNB.AOI.Controls.Views.Motion;assembly=JZNB.AOI.Controls"
              xmlns:turret="clr-namespace:JZNB.AOI.Controls.Views.Turret;assembly=JZNB.AOI.Controls"
-             xmlns:camera="clr-namespace:JZNB.AOI.Manual.Views.Camera"
+             xmlns:camera="clr-namespace:JZNB.AOI.Controls.Views.Camera;assembly=JZNB.AOI.Controls"
              xmlns:sensor="clr-namespace:JZNB.AOI.Controls.Views.Sensor;assembly=JZNB.AOI.Controls"
              mc:Ignorable="d"
              d:DesignHeight="800"
