@@ -30,6 +30,7 @@
 
   <ItemGroup>
     <Folder Include="Camera\" />
+    <Folder Include="CameraDebugCali\" />
   </ItemGroup>
 
   <ItemGroup>
