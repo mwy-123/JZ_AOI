@@ -207,7 +207,10 @@ namespace JZNB.AOI.Main
 
             #endregion
 
+            #region turret
+            GlobalData.TurretInfos = BaseDBService<TurretInfo>.Instance!.AsQueryable().ToList();
 
+            #endregion
 
         }
         void RegisterServices()
