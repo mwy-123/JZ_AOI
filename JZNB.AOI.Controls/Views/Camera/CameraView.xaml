@@ -115,6 +115,7 @@
                 Grid.Row="1"
                 x:Name="ImageDisplay"
                 Margin="8,4,4,8"
+                FrameData="{Binding CurrentFrameData, Mode=TwoWay}"
                 IsBusy="{Binding IsBusy}"
                 IsConnected="{Binding SelectedCamera.IsConnected, Mode=TwoWay}"
                 IsGrabbing="{Binding SelectedCamera.IsGrabbing, Mode=TwoWay}"
@@ -149,6 +150,15 @@
                         ApplyGainCommand="{Binding ApplyGainCommand}"
                         ShowTitle="True"
                         Title="曝光与增益"/>
+
+                    <!-- 红外光源控制 -->
+                    <local:RedLightControlView  ShowTitle="True"
+                                Title="红外光源"
+                                LightService="{Binding LightService}"
+                                IsLightOn="{Binding IsLightOn}"
+                                Intensity="{Binding Intensity}"
+                                IsNormallyOnMode="{Binding IsNormallyOnMode}"
+                                IsTriggerMode="{Binding IsTriggerMode}"/>
 
                     <!-- 触发模式模块 -->
                     <local:TriggerModeView

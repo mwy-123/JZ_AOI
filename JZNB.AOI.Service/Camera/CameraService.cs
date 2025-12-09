@@ -424,6 +424,32 @@ namespace JZNB.AOI.Service.Camera
         }
 
         /// <summary>
+        /// 根据相机类型获取相机实例
+        /// </summary>
+        /// <param name="cameraType">相机类型枚举</param>
+        /// <returns>相机实例，如果不存在则返回 null</returns>
+        public ICamera? GetCamera(CameraType cameraType)
+        {
+            string key = cameraType.ToString();
+            _cameras.TryGetValue(key, out var camera);
+            return camera;
+        }
+
+        /// <summary>
+        /// 根据相机类型获取相机实例，并转换为指定类型
+        /// </summary>
+        /// <typeparam name="T">目标相机类型</typeparam>
+        /// <param name="cameraType">相机类型枚举</param>
+        /// <returns>指定类型的相机实例，如果不存在或类型不匹配则返回 null</returns>
+        public T? GetCamera<T>(CameraType cameraType) where T : class, ICamera
+        {
+            return GetCamera(cameraType) as T;
+        }
+
+
+
+
+        /// <summary>
         /// 根据相机唯一Key获取相机实例
         /// 并转换为指定类型
         /// </summary>
@@ -834,6 +860,17 @@ namespace JZNB.AOI.Service.Camera
                 return false;
             }
             return Cameras.ContainsKey(key);
+        }
+
+        /// <summary>
+        /// 检查相机字典中是否存在指定类型的相机
+        /// </summary>
+        /// <param name="cameraType">相机类型枚举</param>
+        /// <returns>true：存在该类型的相机  false：不存在</returns>
+        public bool ContainsCamera(CameraType cameraType)
+        {
+            string key = cameraType.ToString();
+            return _cameras.ContainsKey(key);
         }
         #endregion
 

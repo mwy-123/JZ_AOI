@@ -174,6 +174,29 @@ namespace JZNB.AOI.Controls.Views.Camera
             set { SetValue(IsConnectedProperty, value); }
         }
 
+
+        /// <summary>
+        /// 图片数据
+        /// </summary>
+        public static readonly DependencyProperty FrameDataProperty =
+            DependencyProperty.Register(
+                nameof(FrameData),
+                typeof(FrameData),
+                typeof(ImageDisplayView),
+                new FrameworkPropertyMetadata(
+                    null,
+                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
+                    OnFrameDataChanged));
+
+        /// <summary>
+        /// 图片数据
+        /// </summary>
+        public FrameData FrameData
+        {
+            get { return (FrameData)GetValue(FrameDataProperty); }
+            set { SetValue(FrameDataProperty, value); }
+        }
+
         public static readonly DependencyProperty IsGrabbingProperty =
             DependencyProperty.Register(
                 nameof(IsGrabbing),
@@ -556,6 +579,19 @@ namespace JZNB.AOI.Controls.Views.Camera
             LogService.Instance.Debug("ImageDisplayView 消息已取消注册", LogSource);
         }
 
+        #endregion
+
+        #region 属性变化回调
+        /// <summary>
+        /// FrameData 属性变化回调
+        /// </summary>
+        private static void OnFrameDataChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is ImageDisplayView view)
+            {
+                 view.HandleFrameDataChangedAsync(e.OldValue as FrameData, e.NewValue as FrameData);
+            }
+        }
         #endregion
 
         #region ROI绘制请求处理
@@ -1226,6 +1262,53 @@ namespace JZNB.AOI.Controls.Views.Camera
             catch { }
         }
 
+        /// <summary>
+        /// 处理 FrameData 变化
+        /// </summary>
+        private async void HandleFrameDataChangedAsync(FrameData? oldFrame, FrameData? newFrame)
+        {
+            if (newFrame == null || !newFrame.IsValid || !_isHwindowInit)
+                return;
+
+            try
+            {
+                // 在后台线程转换图像
+                HObject? hImage = await Task.Run(() =>
+                {
+                    try
+                    {
+                        return newFrame.ToHObject();
+                    }
+                    catch (Exception ex)
+                    {
+                        LogService.Instance.Error($"转换图像失败: {ex.Message}", LogSource);
+                        return null;
+                    }
+                });
+
+                if (hImage == null) return;
+
+                // 回到UI线程显示
+                await Dispatcher.InvokeAsync(() =>
+                {
+                    try
+                    {
+                        DisplayImage(hImage);
+                        FrameCount = newFrame.FrameId;
+                        ShowNoImageHint = false;
+                    }
+                    finally
+                    {
+                        hImage.Dispose();
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"异步显示图像失败: {ex.Message}", LogSource);
+            }
+        }
+
         #endregion
 
         #region 公共方法 - 图像保存
@@ -1319,15 +1402,20 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         private RoiItem DrawRectangleRoi()
         {
+            // 1. 绘制矩形，获取对角点（row1=行起始, col1=列起始, row2=行结束, col2=列结束）
             HWindow!.DrawRectangle1(out double row1, out double col1, out double row2, out double col2);
+
+            // 2. 生成Halcon矩形区域（参数顺序不变）
             HOperatorSet.GenRectangle1(out HObject region, row1, col1, row2, col2);
+
+            // 3. 转换为X/Y/Width/Height并赋值给RoiItem
             return new RoiItem
             {
                 Roitype = RoiType.Rectangle,
-                Row1 = row1,
-                Col1 = col1,
-                Row2 = row2,
-                Col2 = col2,
+                X = (int)col1,          // 列起始 → X坐标
+                Y = (int)row1,          // 行起始 → Y坐标
+                Width = (int)(col2 - col1),  // 宽度 = 列结束 - 列起始
+                Height = (int)(row2 - row1), // 高度 = 行结束 - 行起始
                 Region = region,
                 Color = _currentDrawColor,
                 IsVisible = true

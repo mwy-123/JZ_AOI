@@ -154,25 +154,10 @@ namespace JZNB.AOI.Model.Camera
 
         #region 矩形参数 (Rectangle)
 
-        /// <summary>
-        /// 矩形左上角行坐标
-        /// </summary>
-        public double Row1 { get; set; }
-
-        /// <summary>
-        /// 矩形左上角列坐标
-        /// </summary>
-        public double Col1 { get; set; }
-
-        /// <summary>
-        /// 矩形右下角行坐标
-        /// </summary>
-        public double Row2 { get; set; }
-
-        /// <summary>
-        /// 矩形右下角列坐标
-        /// </summary>
-        public double Col2 { get; set; }
+        public int X { get; set; }
+        public int Y { get; set; }
+        public int Width { get; set; }
+        public int Height { get; set; }
 
         #endregion
 
@@ -246,7 +231,7 @@ namespace JZNB.AOI.Model.Camera
                 switch (Roitype)
                 {
                     case RoiType.Rectangle:
-                        return (Row1 + Row2) / 2;
+                        return Y + Height / 2;
                     case RoiType.RotatedRectangle:
                     case RoiType.Circle:
                     case RoiType.Ellipse:
@@ -276,7 +261,7 @@ namespace JZNB.AOI.Model.Camera
                 switch (Roitype)
                 {
                     case RoiType.Rectangle:
-                        return (Col1 + Col2) / 2;
+                        return X + Width / 2;
                     case RoiType.RotatedRectangle:
                     case RoiType.Circle:
                     case RoiType.Ellipse:
@@ -379,7 +364,7 @@ namespace JZNB.AOI.Model.Camera
                 switch (Roitype)
                 {
                     case RoiType.Rectangle:
-                        HOperatorSet.GenRectangle1(out HObject rect1, Row1, Col1, Row2, Col2);
+                        HOperatorSet.GenRectangle1(out HObject rect1, Y, X, Y + Height, X + Width);
                         Region = rect1;
                         break;
 
@@ -437,10 +422,10 @@ namespace JZNB.AOI.Model.Camera
                 IsVisible = this.IsVisible,
                 LineWidth = this.LineWidth,
                 Description = this.Description,
-                Row1 = this.Row1,
-                Col1 = this.Col1,
-                Row2 = this.Row2,
-                Col2 = this.Col2,
+                X = this.X,
+                Y = this.Y,
+                Width = this.Width,
+                Height = this.Height,
                 Row = this.Row,
                 Col = this.Col,
                 Phi = this.Phi,
@@ -518,10 +503,9 @@ namespace JZNB.AOI.Model.Camera
             switch (Roitype)
             {
                 case RoiType.Rectangle:
-                    Row1 += deltaRow;
-                    Col1 += deltaCol;
-                    Row2 += deltaRow;
-                    Col2 += deltaCol;
+                    // 移动仅需修改左上角坐标（X/Y），宽高不变（因为整体平移）
+                    Y += (int)deltaRow;  
+                    X += (int)deltaCol;
                     break;
 
                 case RoiType.RotatedRectangle:
@@ -569,14 +553,23 @@ namespace JZNB.AOI.Model.Camera
             switch (Roitype)
             {
                 case RoiType.Rectangle:
-                    double centerRow = (Row1 + Row2) / 2;
-                    double centerCol = (Col1 + Col2) / 2;
-                    double halfHeight = (Row2 - Row1) / 2 * scaleRow;
-                    double halfWidth = (Col2 - Col1) / 2 * scaleCol;
-                    Row1 = centerRow - halfHeight;
-                    Row2 = centerRow + halfHeight;
-                    Col1 = centerCol - halfWidth;
-                    Col2 = centerCol + halfWidth;
+                    // 1. 计算中心点（和原逻辑等价：centerRow=(Row1+Row2)/2，centerCol=(Col1+Col2)/2）
+                    double centerRow = Y + Height / 2.0;    // 等价于 (Y + (Y+Height))/2
+                    double centerCol = X + Width / 2.0;     // 等价于 (X + (X+Width))/2
+
+                    // 2. 计算缩放后的半高/半宽（原逻辑：halfHeight=(Row2-Row1)/2*scaleRow，halfWidth=(Col2-Col1)/2*scaleCol）
+                    double halfHeight = (Height / 2.0) * scaleRow;  // Row2-Row1 = Height
+                    double halfWidth = (Width / 2.0) * scaleCol;    // Col2-Col1 = Width
+
+                    // 3. 重新计算缩放后的左上角坐标（X/Y）和宽高（Width/Height）
+                    // 原逻辑：Row1 = 中心点 - 半高 → 对应 Y = 中心点 - 半高
+                    // 原逻辑：Row2 = 中心点 + 半高 → 对应 Height = (中心点 + 半高) - (中心点 - 半高) = 2*半高
+                    Y =(int)( centerRow - halfHeight);
+                    Height =(int)( 2 * halfHeight);
+
+                    // 列方向同理
+                    X = (int) (centerCol - halfWidth);
+                    Width =(int) (2 * halfWidth);
                     break;
 
                 case RoiType.RotatedRectangle:

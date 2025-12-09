@@ -1,9 +1,11 @@
 ﻿using JZNB.AOI.Common;
 using JZNB.AOI.Logging;
+using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.Turret;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Printing;
 using System.Runtime.Intrinsics.Arm;
 using System.Text;
 using System.Threading.Tasks;
@@ -12,107 +14,6 @@ namespace JZNB.AOI.Service.Turret
 {
     public class MFTurretService : ITurretService
     {
-        ///// <summary>
-        ///// 转塔参数
-        ///// </summary>
-        //public TurretParam m_TurretParam => TurretMgr.Instance.GetTurretParam(brand);
-
-        ///// <summary>
-        ///// 连接
-        ///// </summary>
-        ///// <returns></returns>
-        //public bool Connect() => TurretMgr.Instance.Connect(brand);
-
-
-        ///// <summary>
-        ///// 断开
-        ///// </summary>
-        //public void Disconnect() => TurretMgr.Instance.Disconnect(brand);
-
-        ///// <summary>
-        ///// 使能
-        ///// </summary>
-        //public void Enable() => TurretMgr.Instance.Enable(brand);
-
-        ///// <summary>
-        ///// 脱机
-        ///// </summary>
-        //public void Free() => TurretMgr.Instance.Free(brand);
-        ///// <summary>
-        ///// 暂停
-        ///// </summary>
-        //public void Pause() => TurretMgr.Instance.Pause(brand);
-
-        ///// <summary>
-        ///// 向正向运动
-        ///// </summary>
-        //public void GoHomeHigh() => TurretMgr.Instance.GoHomeHigh(brand);
-
-        ///// <summary>
-        ///// 当前位置清零
-        ///// </summary>
-        //public void SetZero() => TurretMgr.Instance.SetZero(brand);
-
-        ///// <summary>
-        ///// 自定义回零
-        ///// </summary>
-        //public void GoHome() => TurretMgr.Instance.GoHome(brand);
-
-        ///// <summary>
-        ///// 相对运动
-        ///// </summary>
-        ///// <param name="position"></param>
-        //public void MoveRelative(long position) => TurretMgr.Instance.MoveRelative(brand, position);
-
-        ///// <summary>
-        ///// 绝对运动
-        ///// </summary>
-        ///// <param name="position"></param>
-        //public void MoveAbsolute(long position) => TurretMgr.Instance.MoveAbsolute(brand, position);
-
-
-        ///// <summary>
-        ///// 读取错误码
-        ///// </summary>
-        ///// <returns></returns>
-        //public ushort ReadErrorCode() => TurretMgr.Instance.ReadErrorCode(brand);
-
-        ///// <summary>
-        ///// 读取实时位置
-        ///// </summary>
-        ///// <returns></returns>
-        //public long ReadPosition() => TurretMgr.Instance.ReadPosition(brand);
-        ///// <summary>
-        ///// 读取目标位置
-        ///// </summary>
-        ///// <returns></returns>
-        //public long ReadPositionSet() => TurretMgr.Instance.ReadPositionSet(brand);
-        ///// <summary>
-        ///// 读取实时速度
-        ///// </summary>
-        ///// <returns></returns>
-        //public double ReadSpeed() => TurretMgr.Instance.ReadSpeed(brand);
-
-        ///// <summary>
-        ///// 设置启动速度
-        ///// </summary>
-        ///// <param name="rpm"></param>
-        //public void SetStartVelocity(double rpm) => TurretMgr.Instance.SetStartVelocity(brand, rpm);
-        ///// <summary>
-        /////  设置回零速度
-        ///// </summary>
-        ///// <param name="filterValue"></param>
-        //public void SetVelocityFilter(ushort filterValue) => TurretMgr.Instance.SetVelocityFilter(brand, filterValue);
-
-        ///// <summary>
-        ///// 设置运行速度
-        ///// </summary>
-        ///// <param name="rpm"></param>
-        //public void SetVelocity(double rpm) => TurretMgr.Instance.SetVelocity(brand, rpm);
-        ///// <summary>
-        ///// 等待运动完成
-        ///// </summary>
-        //public void WaitMove() => TurretMgr.Instance.WaitMove(brand);
         // 控制命令枚举
         private enum eControlCommand : ushort
         {
@@ -129,16 +30,14 @@ namespace JZNB.AOI.Service.Turret
         }
         private ComLinkHelper _comLink;
         private ModbusHelper _modbusHelper;
-        private TurretParam m_TurretParam { get; set; }
-
+        private int PulseLength = 384;
         public bool IsConnected => _comLink.IsOpen;
-       
 
-        public bool Connect(TurretParam param)
+
+        public bool Connect(TurretInfo param)
         {
-            m_TurretParam = param;
-            _comLink = new ComLinkHelper(m_TurretParam.PortId, m_TurretParam.BaudRate, m_TurretParam.DataBits, m_TurretParam._Parity, m_TurretParam._StopBits,
-                m_TurretParam._Handshake, m_TurretParam.TimeOut, m_TurretParam.BufferSize, m_TurretParam.LineFlag);
+            _comLink = new ComLinkHelper(param.Port, param.BaudRate, param.DataBits, param.Parity, param.StopBits,
+                param.Handshake, param.TimeOut, param.BufferSize, param.LineFlag);
 
             _modbusHelper = new ModbusHelper(_comLink, param.DeviceAddress);
 
@@ -152,58 +51,63 @@ namespace JZNB.AOI.Service.Turret
                 _comLink.Close();
         }
 
-        public void Enable() => SendControlCommand(eControlCommand.Enable);
+        public bool Enable() => SendControlCommand(eControlCommand.Enable);
 
-        public void Free() => SendControlCommand(eControlCommand.Free);
+        public bool Free() => SendControlCommand(eControlCommand.Free);
 
-        public void Home()
+        public bool Home()
         {
-            SetVelocityFilter(1000);
+            if (!SetVelocityFilter(1000)) return false;
             Thread.Sleep(100);
-            GoHomeHigh();
-            WaitMove();
-            MoveRelative(-10000);
+            if (!GoHomeHigh()) return false;
+            if (WaitMove()) return false;
+            if (MoveRelative(-10000)) return false;
             Thread.Sleep(100);
-            SetVelocityFilter(5);
-            GoHomeHigh();
-            WaitMove();
-            SetZero();
+            if (SetVelocityFilter(5)) return false;
+            if (GoHomeHigh()) return false;
+            if (WaitMove()) return false;
+            if (SetZero()) return false;
+            return true;
         }
 
-        public void MoveAbsolute(long position)
+        public bool MoveAbsolute(long position)
         {
-            if (!IsConnected) return;
+            if (!IsConnected) return false;
             try
             {
-                long lPosition = position * m_TurretParam.PulseLength;
+                long lPosition = position * PulseLength;
                 var registers = _modbusHelper.Int64ToRegisters(lPosition);
                 _modbusHelper.WriteMultipleRegisters(0x0024, registers);
                 WaitMove();
                 LogService.Instance.Info($"移动到绝对位置: {position}");
+                return true;
             }
             catch (Exception ex)
             {
                 LogService.Instance.Info($"绝对移动失败: {ex.Message}");
+                return false;
             }
         }
 
-        public void MoveRelative(long position)
+        public bool MoveRelative(long position)
         {
-            if (!IsConnected) return;
+            if (!IsConnected) return false;
             try
             {
                 long currentPosition = ReadPosition();
                 long targetPosition = currentPosition + position;
                 MoveAbsolute(targetPosition);
                 LogService.Instance.Info($"相对移动: {position}, 目标位置: {targetPosition}");
+                return true;
             }
             catch (Exception ex)
             {
                 LogService.Instance.Warn($"相对移动失败: {ex.Message}");
+                return false;
             }
         }
 
-        public void Pause() => SendControlCommand(eControlCommand.Pause);
+        public bool Pause() => SendControlCommand(eControlCommand.Pause);
 
         public long ReadPosition()
         {
@@ -211,7 +115,7 @@ namespace JZNB.AOI.Service.Turret
             try
             {
                 var registers = _modbusHelper.ReadHoldingRegisters(0x0020, 4);
-                return _modbusHelper.RegistersToInt64(registers) / m_TurretParam.PulseLength;
+                return _modbusHelper.RegistersToInt64(registers) / PulseLength;
             }
             catch (Exception ex)
             {
@@ -220,13 +124,13 @@ namespace JZNB.AOI.Service.Turret
             }
         }
 
-        public bool SetAxisParam(TurretParam param)
+        public bool SetAxisParam(TurretInfo param)
         {
             try
             {
-                SetVelocityFilter((ushort)param.HomeVelocity);
-                SetVelocity((ushort)param.VelocitySet);
-                SetStartVelocity((ushort)param.StartVelocity);
+                SetVelocityFilter(10);
+                SetStartVelocity(100);
+                SetVelocity((ushort)param.RunVelocity);
                 return true;
             }
             catch (Exception ex)
@@ -236,42 +140,45 @@ namespace JZNB.AOI.Service.Turret
             }
         }
 
-        public void SetZero() => SendControlCommand(eControlCommand.SetZero);
+        public bool SetZero() => SendControlCommand(eControlCommand.SetZero);
 
 
         /// <summary>
         /// 向正向运动
         /// </summary>
-        private void GoHomeHigh() => SendControlCommand(eControlCommand.GoHomeHigh);
+        private bool GoHomeHigh() => SendControlCommand(eControlCommand.GoHomeHigh);
         // 发送控制命令
-        private void SendControlCommand(eControlCommand command)
+        private bool SendControlCommand(eControlCommand command)
         {
-            if (!IsConnected) return;
+            if (!IsConnected) return false;
             try
             {
                 _modbusHelper.WriteSingleRegister(0x0000, (ushort)command);
                 LogService.Instance.Info($"发送控制命令: {command}");
+                return true;
             }
             catch (Exception ex)
             {
                 LogService.Instance.Warn($"控制命令失败 [{command}]: {ex.Message}");
-                throw;
+                return false;
             }
         }
         /// <summary>
         ///  设置回零速度
         /// </summary>
         /// <param name="filterValue"></param>
-        private void SetVelocityFilter(ushort filterValue)
+        private bool SetVelocityFilter(ushort filterValue)
         {
             try
             {
                 _modbusHelper.WriteSingleRegister(0x0046, filterValue);
                 LogService.Instance.Info($"设置速度滤波器: {filterValue}");
+                return true;
             }
             catch (Exception ex)
             {
                 LogService.Instance.Info($"设置速度滤波器失败: {ex.Message}");
+                return false;
             }
         }
 
@@ -279,50 +186,55 @@ namespace JZNB.AOI.Service.Turret
         /// 设置运行速度
         /// </summary>
         /// <param name="rpm"></param>
-        private void SetVelocity(double rpm)
+        private bool SetVelocity(double rpm)
         {
             try
             {
                 ushort value = (ushort)((rpm * 16) / 5);
                 _modbusHelper.WriteSingleRegister(0x0040, value);
                 LogService.Instance.Info($"设置运行速度: {rpm:F1}rpm");
+                return true;
             }
             catch (Exception ex)
             {
                 LogService.Instance.Info($"设置速度失败: {ex.Message}");
+                return false;
             }
         }
         /// <summary>
         /// 设置启动速度
         /// </summary>
         /// <param name="rpm"></param>
-        public void SetStartVelocity(double rpm)
+        public bool SetStartVelocity(double rpm)
         {
             try
             {
                 ushort value = (ushort)((rpm * 16) / 5);
                 _modbusHelper.WriteSingleRegister(0x0041, value);
                 LogService.Instance.Info($"设置启动速度: {rpm:F1}rpm");
+                return true;
             }
             catch (Exception ex)
             {
                 LogService.Instance.Info($"设置启动速度失败: {ex.Message}");
+                return false;
             }
         }
         /// <summary>
         /// 等待运动完成
         /// </summary>
-        private void WaitMove()
+        private bool WaitMove()
         {
             int tick = Environment.TickCount;
             while (Environment.TickCount - tick < 10000)
             {
                 bool bIsMove = Math.Abs(ReadPositionSet() - ReadPosition()) < 2;
                 if (bIsMove && ReadSpeed() == 0)
-                    return;
+                    return true;
                 Thread.Sleep(50);
             }
             LogService.Instance.Warn("转塔运动失败");
+            return false;
         }
         /// <summary>
         /// 读取目标位置
@@ -334,7 +246,7 @@ namespace JZNB.AOI.Service.Turret
             try
             {
                 var registers = _modbusHelper.ReadHoldingRegisters(0x0024, 4);
-                return _modbusHelper.RegistersToInt64(registers) / m_TurretParam.PulseLength;
+                return _modbusHelper.RegistersToInt64(registers) / PulseLength;
             }
             catch (Exception ex)
             {

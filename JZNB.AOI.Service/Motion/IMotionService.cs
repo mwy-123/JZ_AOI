@@ -50,7 +50,21 @@ namespace JZNB.AOI.Service.Motion
         /// <returns></returns>
         bool ReadOutputBit(int nCardID, int nBit);
 
+        /// <summary>
+        /// 读取指定卡的全部输入位状态
+        /// </summary>
+        /// <param name="nCardID">卡索引</param>
+        /// <param name="nBit">IO位</param>
+        /// <returns></returns>
+        int ReadAllInputBit(int nCardID);
 
+        /// <summary>
+        /// 读取指定卡的全部输出位状态
+        /// </summary>
+        /// <param name="nCardID">卡索引</param>
+        /// <param name="nBit">IO位</param>
+        /// <returns></returns>
+        int ReadAllOutputBit(int nCardID);
         /// <summary>
         /// 设置单个输出点
         /// </summary>

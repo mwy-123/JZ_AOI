@@ -76,5 +76,10 @@ namespace JZNB.AOI.Globals.Camera.Adapter
         /// 错误事件
         /// </summary>
         event EventHandler<CameraErrorEvents>? ErrorOccurred;
+
+        /// <summary>
+        /// 带索引的帧到达事件（用于硬触发排序）
+        /// </summary>
+        public event EventHandler<KeyValuePair<int, FrameData>>? IndexedFrameArrived;
     }
 }

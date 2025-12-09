@@ -51,6 +51,7 @@ using System.Windows.Threading;
 using JZNB.AOI.Controls.Views.User;
 using JZNB.AOI.Controls.ViewModels.User;
 using JZNB.AOI.Service.User;
+using JZNB.AOI.Service.Light;
 using Dm.util;
 
 namespace JZNB.AOI.Main
@@ -206,7 +207,10 @@ namespace JZNB.AOI.Main
 
             #endregion
 
+            #region turret
+            GlobalData.TurretInfos = BaseDBService<TurretInfo>.Instance!.AsQueryable().ToList();
 
+            #endregion
 
         }
         void RegisterServices()
@@ -243,7 +247,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<UserManageViewModel>();
 
             NavService.Container.AddSingleton<CommonConfigViewModel>();
-
+            NavService.Container.AddSingleton<ILightControl, RedLightService>();
             NavService.Container.AddTransient<AddUserView>();
             NavService.Container.AddTransient<AddUserViewModel>();
 
@@ -622,7 +626,7 @@ namespace JZNB.AOI.Main
 
                 BopixelCameraConfig bopixelCameraConfig = new BopixelCameraConfig
                 {
-                    Name = "bopixel",
+                    Name = "RedLightCamera",
                     CardIndex = 1,
                     CameraIndex = 0,
                     ConnectionType = ConnectionType.FrameGrabber,
@@ -653,7 +657,7 @@ namespace JZNB.AOI.Main
 
                 BopixelCameraConfig bopixelCameraConfig2 = new BopixelCameraConfig
                 {
-                    Name = "RedCamera",
+                    Name = "WhiteLightCamera",
                     CardIndex = 0,
                     CameraIndex = 0,
                     ConnectionType = ConnectionType.FrameGrabber,
@@ -1016,7 +1020,7 @@ namespace JZNB.AOI.Main
 
                 BopixelCameraConfig bopixelCameraConfig = new BopixelCameraConfig
                 {
-                    Name = "bopixel",
+                    Name = "RedLightCamera",
                     CardIndex = 1,
                     CameraIndex = 0,
                     ConnectionType = ConnectionType.FrameGrabber,
@@ -1047,7 +1051,7 @@ namespace JZNB.AOI.Main
 
                 BopixelCameraConfig bopixelCameraConfig2 = new BopixelCameraConfig
                 {
-                    Name = "RedCamera",
+                    Name = "WhiteLightCamera",
                     CardIndex = 0,
                     CameraIndex = 0,
                     ConnectionType = ConnectionType.FrameGrabber,

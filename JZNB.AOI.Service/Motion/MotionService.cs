@@ -108,7 +108,7 @@ namespace JZNB.AOI.Service.Motion
             if (!IsConnected) return false;
             try
             {
-                string variableName = $"I{nBit}";
+                string variableName = $"IP{nBit}";
                 object result = Channel.ReadVariable(variableName, ProgramBuffer.ACSC_NONE);
 
                 if (result is int intValue)
@@ -130,7 +130,7 @@ namespace JZNB.AOI.Service.Motion
 
             try
             {
-                string variableName = $"V{nBit}";
+                string variableName = $"OP{nBit}";
                 object result = Channel.ReadVariable(variableName, ProgramBuffer.ACSC_NONE);
 
                 if (result is double doubleValue)
@@ -143,11 +143,52 @@ namespace JZNB.AOI.Service.Motion
             catch (Exception ex)
             {
                 LogService.Instance.Warn($"读IO输出{nBit}失败: {ex.Message}", logModule);
-                return false;
+                throw;
+            }
+        }
+        public int ReadAllInputBit(int nCardID)
+        {
+            if (!IsConnected) return 0;
+            try
+            {
+                string variableName = $"IP{nCardID}";
+                object result = Channel.ReadVariable(variableName, ProgramBuffer.ACSC_NONE);
+
+                if (result is int intValue)
+                {
+                    return intValue;
+                }
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Warn($"读IO输入卡{nCardID}失败: {ex.Message}", logModule);
+                throw;
             }
         }
 
-      
+        public int ReadAllOutputBit(int nCardID)
+        {
+            if (!IsConnected) return 0;
+
+            try
+            {
+                string variableName = $"OP{nCardID}";
+                object result = Channel.ReadVariable(variableName, ProgramBuffer.ACSC_NONE);
+
+                if (result is int intValue)
+                {
+                    return intValue;
+                }
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Warn($"读IO输出卡{nCardID}失败: {ex.Message}", logModule);
+                throw;
+            }
+        }
+
 
         public bool WriteOutputBit(int nCardID, int nBit, bool bValue)
         {
@@ -211,5 +252,6 @@ namespace JZNB.AOI.Service.Motion
             }
         }
 
+        
     }
 }

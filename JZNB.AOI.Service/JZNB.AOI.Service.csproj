@@ -8,9 +8,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="CameraDebugCali\**" />
     <Compile Remove="MotionService\**" />
+    <EmbeddedResource Remove="CameraDebugCali\**" />
     <EmbeddedResource Remove="MotionService\**" />
+    <None Remove="CameraDebugCali\**" />
     <None Remove="MotionService\**" />
+    <Page Remove="CameraDebugCali\**" />
     <Page Remove="MotionService\**" />
   </ItemGroup>
 
