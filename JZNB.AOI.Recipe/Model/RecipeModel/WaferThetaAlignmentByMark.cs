@@ -143,7 +143,7 @@ namespace JZNB.AOI.Recipe.Model
         private Position2D _rightImgPos = new Position();
 
         //视觉训练模板文件路径
-        public string LeftTemplateFullPath
+        public string TemplateFullPath
         {
             get { return _leftTemplateFullPath; }
             set { SetProperty(ref _leftTemplateFullPath, value);}
