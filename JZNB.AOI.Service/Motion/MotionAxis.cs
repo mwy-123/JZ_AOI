@@ -16,7 +16,7 @@ namespace JZNB.AOI.Service.Motion
         public string ModuleName { get; set; } = "Axis";
         public Api? Channel { get; set; }
 
-        public MotionParam? MotionInfo { get; set; }
+        public MotionParam? MotionParam { get; set; }
 
         public bool IsConnected { get; set; }
 
@@ -77,8 +77,12 @@ namespace JZNB.AOI.Service.Motion
             if (!IsConnected) return false;
             try
             { 
+                if(!CheckServoEnable())
+                {
+                    EnableServo(true);
+                }
                 // 执行绝对运动
-                Channel!.ExtToPoint(MotionFlags.ACSC_NONE, Axis, pos, MotionInfo!.Velocity, MotionInfo!.Velocity / 3);
+                Channel!.ExtToPoint(MotionFlags.ACSC_NONE, Axis, pos, MotionParam!.Velocity, MotionParam!.Velocity / 3);
                 WaitMotion();
                 return true;
             }
@@ -94,7 +98,7 @@ namespace JZNB.AOI.Service.Motion
             if (!IsConnected) return false;
             try
             {
-                Channel!.ExtToPoint(MotionFlags.ACSC_AMF_RELATIVE, Axis, pos, MotionInfo!.Velocity, MotionInfo!.Velocity / 3);
+                Channel!.ExtToPoint(MotionFlags.ACSC_AMF_RELATIVE, Axis, pos, MotionParam!.Velocity, MotionParam!.Velocity / 3);
                 return true;
             }
             catch (Exception ex)
@@ -109,7 +113,7 @@ namespace JZNB.AOI.Service.Motion
             if (!IsConnected) return false;
             try
             {
-                double speed = dir ? MotionInfo!.Velocity : -MotionInfo!.Velocity;
+                double speed = dir ? MotionParam!.Velocity : -MotionParam!.Velocity;
                 Channel!.Jog(MotionFlags.ACSC_AMF_VELOCITY, Axis, speed);
                 return true;
             }
@@ -138,6 +142,7 @@ namespace JZNB.AOI.Service.Motion
         {
             try
             {
+                this.MotionParam = param;
                 Channel!.SetJerk(Axis, param.Jerk);
                 Channel.SetAcceleration(Axis, param.Acceleration);
                 Channel.SetDeceleration(Axis, param.Deceleration);
@@ -217,7 +222,7 @@ namespace JZNB.AOI.Service.Motion
         }
 
 
-        public bool Enable(bool enable, int timeout = 3000)
+        public bool EnableServo(bool enable, int timeout = 3000)
         {
             if (!IsConnected) return false;
             try

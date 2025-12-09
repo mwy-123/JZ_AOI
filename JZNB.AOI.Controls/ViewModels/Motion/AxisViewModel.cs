@@ -205,12 +205,12 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             {
                 if (!axis.CheckServoEnable())
                 {
-                    axis.Enable(true);
+                    axis.EnableServo(true);
                     AxServo[nAxin] = "svo off";
                 }
                 else
                 {
-                    axis.Enable(false);
+                    axis.EnableServo(false);
                     AxServo[nAxin] = "svo on";
                 }
             }
