@@ -150,7 +150,7 @@ namespace JZNB.AOI.Service.Camera
         List<T> GetCameras<T>() where T : class, ICamera;
         List<BopixelCamera> GetCamerasOnCard(uint cardIndex);
         bool ContainsCamera(string name);
-        List<string> GetCameraNames();
+        List<string> GetCameraKeys();
 
         #endregion
 

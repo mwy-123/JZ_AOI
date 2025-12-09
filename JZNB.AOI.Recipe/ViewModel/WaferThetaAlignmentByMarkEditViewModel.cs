@@ -1,15 +1,21 @@
-﻿using Cognex.VisionPro.PMAlign;
-using Cognex.VisionPro;
+﻿using Cognex.VisionPro;
+using Cognex.VisionPro.PMAlign;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Dm.util;
 using Emgu.CV.Dnn;
 using JZ.AOI.Common;
 using JZNB.AOI.Common;
+using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Model;
+using JZNB.AOI.Model.Camera;
+using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe.Model;
+using JZNB.AOI.Service.Camera;
 using JZNB.AOI.WindowsFormControls;
-
-
+using Microsoft.Extensions.DependencyInjection;
+using System.Drawing;
+using System.Drawing.Imaging;
 using System.Windows;
 
 namespace JZNB.AOI.Recipe.ViewModel
@@ -57,16 +63,40 @@ namespace JZNB.AOI.Recipe.ViewModel
         [ObservableProperty]
         private double _angle;
 
+        private CameraService _cameraService ;
+
+        private ICamera camera;
+
+        private string selectedCamera;
+
+        private List<string> Cameras = new List<string>();
+
+
+
         public WaferThetaAlignmentByMarkEditViewModel()
         {
             Title = "Theta Alignment By Mark";
+            _cameraService = NavService.Services?.GetService<ICameraService>() as CameraService;
+            Cameras = _cameraService.GetCameraKeys();
+            camera = _cameraService.GetCamera(selectedCamera);
+            camera.FrameArrived += Camera_FrameArrived;
+        }
+        private void Camera_FrameArrived(object sender, FrameData e)
+        {
+            BitmapData bit = new BitmapData();
+
+            // Stop grabbing
+            camera.StopGrabbing();
         }
 
         //将stage当前位置设置为waferThetaAlignmentByMark的leftPosition
         [RelayCommand]
-        private void SetLeftPosition()
+        private void SetLeftPosition(object imageView)
         {
+            var n = imageView.toString();
             //采集当前图片作为模板，在模板上绘制ROI并且确认
+
+
 
             //保存当前位置作为左mark点位置
             Position letfMark = new Position();
@@ -74,6 +104,8 @@ namespace JZNB.AOI.Recipe.ViewModel
 
             _waferThetaAlignmentByMark.LeftPosition = letfMark;
             //测试识别，保存当前位置为左mark点图像识别位置
+            
+
 
 
 

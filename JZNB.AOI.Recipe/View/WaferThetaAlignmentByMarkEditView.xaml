@@ -4,10 +4,10 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.Views"
-  
+             xmlns:cameraControls="clr-namespace:JZNB.AOI.Controls.Views.Camera;assembly=JZNB.AOI.Controls"
              xmlns:controls="clr-namespace:JZNB.AOI.Controls;assembly=JZNB.AOI.Controls"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
+             d:DesignHeight="450" d:DesignWidth="1000">
     <Border Background="{DynamicResource BackgroundBrush}">
         <Grid>
             <Grid.ColumnDefinitions>
@@ -51,12 +51,12 @@
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Text="{DynamicResource X_mm}" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="1" Grid.Row="0"/>
+                    <TextBlock x:Name="testE" Text="{DynamicResource X_mm}" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="1" Grid.Row="0"/>
                     <TextBlock Text="{DynamicResource Y_mm}" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="2" Grid.Row="0"/>
                     <TextBlock Text="{DynamicResource Z_mm}" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="3" Grid.Row="0"/>
                     <TextBlock Text="{DynamicResource Theta_°}" HorizontalAlignment="Center" VerticalAlignment="Center"  Grid.Column="4" Grid.Row="0"/>
-                    <controls:DescriptionButton Grid.Column="0" Grid.Row="1" Style="{DynamicResource ButtonDefault}" Description="{DynamicResource SetSetLeftPositionByCurrentPosition}" Margin="5" Content="{DynamicResource SetLeftPosition}" Command="{Binding SetLeftPositionCommand}"/>
-                    <controls:DescriptionButton  Grid.Column="0" Grid.Row="2" Style="{DynamicResource ButtonDefault}" Description="{DynamicResource SetSetRightPositionByCurrentPosition}" Margin="5" Content="{DynamicResource SetRightPosition}" Command="{Binding SetRightPositionCommand}"/>
+                    <controls:DescriptionButton Grid.Column="0" Grid.Row="1" Style="{DynamicResource ButtonDefault}" Description="{DynamicResource SetSetLeftPositionByCurrentPosition}" Margin="5" Content="{DynamicResource SetLeftPosition}" CommandParameter="{Binding ElementName=testE}"  Command="{Binding SetLeftPositionCommand}"/>
+                    <controls:DescriptionButton  Grid.Column="0" Grid.Row="2" Style="{DynamicResource ButtonDefault}" Description="{DynamicResource SetSetRightPositionByCurrentPosition}" Margin="5" Content="{DynamicResource SetRightPosition}" CommandParameter="{Binding ElementName=testE}" Command="{Binding SetRightPositionCommand}"/>
                     <TextBlock Text="{Binding LeftPosition.X}" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="1" Grid.Row="1"/>
                     <TextBlock Text="{Binding LeftPosition.Y}" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="2" Grid.Row="1"/>
                     <TextBlock Text="{Binding LeftPosition.Z}" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="3" Grid.Row="1"/>
@@ -75,7 +75,19 @@
                 </StackPanel>
             </StackPanel>
             <Grid Grid.Column="1">
-              
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <StackPanel Orientation="Horizontal" Grid.Row="0">
+                    <cameraControls:SelectCameraView CameraSource="{Binding Cameras}" SelectedCamera="{Binding SelectedCamera}"/>
+                    <cameraControls:GrabView SelectedCamera="{Binding SelectedCamera}" />
+
+                </StackPanel>
+
+                <cameraControls:ImageDisplayView  Grid.Row="1"/>
+
+
             </Grid>
         </Grid>
     </Border>

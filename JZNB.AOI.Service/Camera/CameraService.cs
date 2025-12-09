@@ -498,7 +498,7 @@ namespace JZNB.AOI.Service.Camera
         }
 
         /// <inheritdoc />
-        public List<string> GetCameraNames()
+        public List<string> GetCameraKeys()
         {
             return _cameras.Keys.ToList();
         }
