@@ -124,7 +124,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             motion!.AxisX!.SetParam(high);
             motion!.AxisY!.SetParam(high);
             motion!.AxisZ!.SetParam(high);
-            motion!.AxisT!.SetParam(high);
+            motion!.AxisR!.SetParam(high);
 
             //motion.SetAxisParam();
             InitializeTimer();
@@ -174,7 +174,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                 case 2:
                     return motion!.AxisZ!;
                 case 3:
-                    return motion!.AxisT!;
+                    return motion!.AxisR!;
                 default:
                     return motion!.AxisX!;
 

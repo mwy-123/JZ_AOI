@@ -80,7 +80,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                 case 2:
                     return motion!.AxisZ!;
                 case 3:
-                    return motion!.AxisT!;
+                    return motion!.AxisR!;
                 default:
                     return motion!.AxisX!;
 
@@ -214,7 +214,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                 AxCurPos[0] = Math.Round(motion.AxisX!.GetPosition(), 3);
                 AxCurPos[1] = Math.Round(motion.AxisY!.GetPosition(), 3);
                 AxCurPos[2] = Math.Round(motion.AxisZ!.GetPosition(), 3);
-                AxCurPos[3] = Math.Round(motion.AxisT!.GetPosition(), 3);
+                AxCurPos[3] = Math.Round(motion.AxisR!.GetPosition(), 3);
 
         }
         /// <summary>
@@ -227,7 +227,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             motion.AxisX!.Stop();
             motion.AxisY!.Stop();
             motion.AxisZ!.Stop();
-            motion.AxisT!.Stop();
+            motion.AxisR!.Stop();
         }
 
     }

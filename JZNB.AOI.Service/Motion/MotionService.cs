@@ -24,7 +24,7 @@ namespace JZNB.AOI.Service.Motion
         public MotionAxis? AxisX { get; set; }
         public MotionAxis? AxisY { get; set; }
         public MotionAxis? AxisZ { get; set; }
-        public MotionAxis? AxisT { get; set; }
+        public MotionAxis? AxisR { get; set; }
 
         public MotionParam? MotionInfo { get; set; }
 
@@ -34,26 +34,26 @@ namespace JZNB.AOI.Service.Motion
         /// <param name="axisX"></param>
         /// <param name="axisY"></param>
         /// <param name="axisZ"></param>
-        /// <param name="axisT"></param>
-        public void SetAllAxises(MotionAxis axisX, MotionAxis axisY, MotionAxis axisZ, MotionAxis axisT,MotionParam motionInfo)
+        /// <param name="axisR"></param>
+        public void SetAllAxises(MotionAxis axisX, MotionAxis axisY, MotionAxis axisZ, MotionAxis axisR,MotionParam motionInfo)
         {
             AxisX = axisX;
             AxisY = axisY;
             AxisZ = axisZ;
-            AxisT = axisT;
+            AxisR = axisR;
             AxisX.Channel = Channel;
             AxisY.Channel = Channel;
             AxisZ.Channel = Channel;
-            AxisT.Channel = Channel;
+            AxisR.Channel = Channel;
             MotionInfo = motionInfo;
             AxisX.MotionInfo = motionInfo;
             AxisY.MotionInfo = motionInfo;
             AxisZ.MotionInfo = motionInfo;
-            AxisT.MotionInfo = motionInfo;
+            AxisR.MotionInfo = motionInfo;
             AxisX.IsConnected = IsConnected;
             AxisY.IsConnected = IsConnected;
             AxisZ.IsConnected = IsConnected;
-            AxisT.IsConnected = IsConnected;
+            AxisR.IsConnected = IsConnected;
         }
 
 
@@ -61,22 +61,22 @@ namespace JZNB.AOI.Service.Motion
 
         public bool IsConnected => Channel.IsConnected;
 
-        public bool GoToPosition(PointInfo point)
+        public bool GoToPosition(PositionInfo pos)
         {
 
-            if (!AxisZ!.MoveAbsolute(point.Z))
+            if (!AxisZ!.MoveAbsolute(pos.Z))
             {
                 return false;
             }
-            if (!AxisX!.MoveAbsolute(point.X))
+            if (!AxisX!.MoveAbsolute(pos.X))
             {
                 return false;
             }
-            if (!AxisY!.MoveAbsolute(point.Y))
+            if (!AxisY!.MoveAbsolute(pos.Y))
             {
                 return false;
             }
-            if (!AxisT!.MoveAbsolute(point.T))
+            if (!AxisR!.MoveAbsolute(pos.R))
             {
                 return false;
             }

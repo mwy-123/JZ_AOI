@@ -16,7 +16,7 @@ namespace JZNB.AOI.Service.Motion
         MotionAxis? AxisX { get; set; }
         MotionAxis? AxisY { get; set; }
         MotionAxis? AxisZ { get; set; }
-        MotionAxis? AxisT { get; set; }
+        MotionAxis? AxisR { get; set; }
         /// <summary>
         /// 是否连接
         /// </summary>
@@ -76,6 +76,14 @@ namespace JZNB.AOI.Service.Motion
         /// <param name="axisT"></param>
         /// <param name="motionInfo"></param>
         void SetAllAxises(MotionAxis axisX, MotionAxis axisY, MotionAxis axisZ, MotionAxis axisT, MotionParam motionInfo);
+
+
+        /// <summary>
+        /// X,Y,Z,R走动
+        /// </summary>
+        /// <param name="pos">位置信息</param>
+        /// <returns></returns>
+        bool GoToPosition(PositionInfo pos);
 
     }
 }
