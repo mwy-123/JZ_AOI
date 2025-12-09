@@ -133,7 +133,7 @@ namespace JZNB.AOI.Service.Motion
             }
         }
 
-        private bool SetParam(MotionInfo info)
+        public bool SetParam(MotionInfo info)
         {
             try
             {

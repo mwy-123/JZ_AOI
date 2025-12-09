@@ -123,7 +123,7 @@ namespace JZNB.AOI.Main
             #endregion
 
             #region motion
-            GlobalData.MotionInfos = BaseDBService<MotionInfo>.Instance!.AsQueryable().ToList();
+            //GlobalData.MotionInfos = BaseDBService<MotionInfo>.Instance!.AsQueryable().ToList();
 
             #endregion
 

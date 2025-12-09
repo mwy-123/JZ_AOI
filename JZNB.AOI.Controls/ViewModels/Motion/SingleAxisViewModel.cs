@@ -68,6 +68,25 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             InitializeTimer();
         }
 
+
+        private MotionAxis GetAxis(int axisNumber)
+        {
+            switch (axisNumber)
+            {
+                case 0:
+                    return motion!.AxisX!;
+                case 1:
+                    return motion!.AxisY!;
+                case 2:
+                    return motion!.AxisZ!;
+                case 3:
+                    return motion!.AxisT!;
+                default:
+                    return motion!.AxisX!;
+
+            }
+        }
+
         /// <summary>
         /// 轴移动,可选择绝对、相对、
         /// </summary>
@@ -84,6 +103,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                 {
 
                     int nAxis = Convert.ToInt32(strAxis[0].ToString());
+                    var axis = GetAxis(nAxis);
                     bool axisDir = strAxis[1].ToString() == "+" ? true : false;//true为正方向
 
                     double dbPos = Convert.ToDouble(SelectedPos);
@@ -101,11 +121,11 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                         if (IsMoveMode[1] == true)
                         {
                             double pos = axisDir ? dbMovePos : dbMovePos * (-1);
-                            motion.MoveRelative(nAxis, pos);
+                            axis.MoveRelative(pos);
                         }
                         else if (IsMoveMode[2] == true)
                         {
-                            motion.MoveAbsolute(nAxis, dbMovePos);
+                            axis.MoveAbsolute(dbMovePos);
                         }
                     }
                 });
@@ -137,17 +157,18 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             Task.Run(() =>
             {
                 int nAxis = Convert.ToInt32(strAxis[0].ToString());
+                var axis = GetAxis(nAxis);
                 bool axisDir = strAxis[1].ToString() == "+" ? true : false;//true为正方向
 
                 if (motion != null)
                 {
                     if (bIsStart)
                     {
-                        motion.MoveJog(nAxis, axisDir);
+                        axis.MoveJog(axisDir);
                     }
                     else
                     {
-                        motion.Stop(nAxis);
+                        axis.Stop();
                     }
                 }
             });
@@ -189,10 +210,12 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
 
         private void ReadAxisMonitorInfo()
         {
-            for (int i = 0; i < 4; i++)
-            {
-                AxCurPos[i] = Math.Round(motion.GetPosition(i), 3);
-            }
+          
+                AxCurPos[0] = Math.Round(motion.AxisX!.GetPosition(), 3);
+                AxCurPos[1] = Math.Round(motion.AxisY!.GetPosition(), 3);
+                AxCurPos[2] = Math.Round(motion.AxisZ!.GetPosition(), 3);
+                AxCurPos[3] = Math.Round(motion.AxisT!.GetPosition(), 3);
+
         }
         /// <summary>
         /// 停止所有轴
@@ -201,13 +224,10 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         [RelayCommand]
         private void AxisStop(string strAxis)
         {
-            for (int i = 0; i < 4; i++)
-            {
-                if (motion != null)
-                {
-                    motion.Stop(i);
-                }
-            }
+            motion.AxisX!.Stop();
+            motion.AxisY!.Stop();
+            motion.AxisZ!.Stop();
+            motion.AxisT!.Stop();
         }
 
     }

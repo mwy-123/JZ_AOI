@@ -2,10 +2,12 @@
 using CommunityToolkit.Mvvm.Input;
 using Emgu.CV.Ocl;
 using JZNB.AOI.Common;
+using JZNB.AOI.Controls.Views.Motion;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Service.EFEM;
 using JZNB.AOI.Service.Motion;
+using LiveCharts.Wpf;
 using PHAI.SEMI.AOI.DAL;
 using System;
 using System.Collections.Generic;
@@ -119,7 +121,10 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             }
             MotionInfo? high = GlobalData.MotionInfos.FirstOrDefault(e => e.Type == eType.HIGH.ToString() && e.AxisName == eAxisName.X.ToString());
 
-            motion.SetAxisParam(AxisNum[high!.AxisName.ToString()], high);
+            motion!.AxisX!.SetParam(high);
+            motion!.AxisY!.SetParam(high);
+            motion!.AxisZ!.SetParam(high);
+            motion!.AxisT!.SetParam(high);
 
             //motion.SetAxisParam();
             InitializeTimer();
@@ -158,12 +163,30 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                 _isProcessing = false;
             }
         }
+        private MotionAxis GetAxis(int axisNumber)
+        {
+            switch (axisNumber)
+            {
+                case 0:
+                    return motion!.AxisX!;
+                case 1:
+                    return motion!.AxisY!;
+                case 2:
+                    return motion!.AxisZ!;
+                case 3:
+                    return motion!.AxisT!;
+                default:
+                    return motion!.AxisX!;
+
+            }
+        }
 
         private void ReadAxisMonitorInfo()
         {
             foreach (var axisNum in AxisNum.Values)
             {
-                long ret = motion.GetAxisState(axisNum);
+                
+                long ret = GetAxis(axisNum).GetAxisState();
                 AxAlarm[axisNum] = (0x0040 & ret) > 0 ? onColor : OffColor;
                 AxPEL[axisNum] = (0x0020 & ret) > 0 ? onColor : OffColor;
                 AxMEL[axisNum] = (0x0010 & ret) > 0 ? onColor : OffColor;
@@ -176,17 +199,18 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         private void Servo(string axisName)
         {
             int nAxin = AxisNum[axisName];
+            var axis = GetAxis(nAxin);
 
             if (motion != null)
             {
-                if (!motion.CheckServoEnable(nAxin))
+                if (!axis.CheckServoEnable())
                 {
-                    motion.Enable(nAxin, true);
+                    axis.Enable(true);
                     AxServo[nAxin] = "svo off";
                 }
                 else
                 {
-                    motion.Enable(nAxin, false);
+                    axis.Enable(false);
                     AxServo[nAxin] = "svo on";
                 }
             }
@@ -195,22 +219,25 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         private void AxisHome(string axisName)
         {
             int nAxin = AxisNum[axisName];
-
+            var axis = GetAxis(nAxin);
             if (motion != null)
             {
-                motion.Home(nAxin);
+                axis.Home();
             }
         }
         [RelayCommand]
         private void SetSpeed(string type)
         {
-            foreach (var axis in AxisNum)
-            {
-                MotionInfo? info = GlobalData.MotionInfos.FirstOrDefault(a => a.AxisName == axis.Key && a.Type == type);
-                if (info == null)
-                    info = new MotionInfo();
-                motion.SetAxisParam(axis.Value, info);
-            }
+           
+
+            //foreach (var num in AxisNum)
+            //{
+            //    var axis = GetAxis(num);
+            //    MotionInfo? info = GlobalData.MotionInfos.FirstOrDefault(a => a.AxisName == axis.Key && a.Type == type);
+            //    if (info == null)
+            //        info = new MotionInfo();
+            //    motion.SetAxisParam(axis.Value, info);
+            //}
         }
         
 
