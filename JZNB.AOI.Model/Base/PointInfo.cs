@@ -20,7 +20,7 @@ namespace JZNB.AOI.Model.Base
         /// <summary>
         /// x轴脉冲位置
         /// </summary>
-        public double x
+        public double X
         {
             get
             {
@@ -35,7 +35,7 @@ namespace JZNB.AOI.Model.Base
         /// <summary>
         /// y轴脉冲位置
         /// </summary>
-        public double y
+        public double Y
         {
             get
             {
@@ -51,7 +51,7 @@ namespace JZNB.AOI.Model.Base
         /// <summary>
         /// z轴脉冲位置
         /// </summary>
-        public double z
+        public double Z
         {
             get
             {
@@ -66,7 +66,7 @@ namespace JZNB.AOI.Model.Base
         /// <summary>
         /// u轴脉冲位置
         /// </summary>
-        public double t
+        public double T
         {
             get
             {
