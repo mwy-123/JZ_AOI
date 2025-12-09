@@ -14,7 +14,7 @@ namespace JZNB.AOI.Model.DbModel.Base
         public int Id { get; set; }
 
 
-        private bool simulation = false;
+        private bool simulation = true;
 
         public bool Simulation
         {
