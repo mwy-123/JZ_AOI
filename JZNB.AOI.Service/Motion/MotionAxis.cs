@@ -1,4 +1,5 @@
 ﻿using ACS.SPiiPlusNET;
+using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.DbModel.Base;
 using System;
@@ -15,7 +16,7 @@ namespace JZNB.AOI.Service.Motion
         public string ModuleName { get; set; } = "Axis";
         public Api? Channel { get; set; }
 
-        public MotionInfo? MotionInfo { get; set; }
+        public MotionParam? MotionInfo { get; set; }
 
         public bool IsConnected { get; set; }
 
@@ -24,18 +25,24 @@ namespace JZNB.AOI.Service.Motion
         public Axis Axis { get; set; }
 
         private int HomeBufferIndex { get; set; }
-        public MotionAxis(int axisNumber, int homeBufferIndex  )
+        public MotionAxis(int axisNumber)
         {
             AxisNumber = axisNumber;
             Axis = (Axis)axisNumber;
-            HomeBufferIndex = homeBufferIndex;
+            var bufferIndex = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisNumber == axisNumber);
+            if(bufferIndex==null)
+            {
+                LogService.Instance.Error("Can not find home buffer index",ModuleName);
+                return;
+            }
+            HomeBufferIndex = bufferIndex!.HomeBufferIndex;
         }
         public bool Home(int timeout = 10000)
         {
             try
             {
                 // 检查缓冲区是否存在
-                double existingBufferCount = Channel.GetBuffersCount();            
+                double existingBufferCount = Channel!.GetBuffersCount();            
                 ProgramBuffer buffer = (ProgramBuffer)HomeBufferIndex;
                 // 停止缓冲区
                 Channel.StopBuffer(buffer);
@@ -77,7 +84,7 @@ namespace JZNB.AOI.Service.Motion
             try
             { 
                 // 执行绝对运动
-                Channel!.ExtToPoint(MotionFlags.ACSC_NONE, Axis, pos, MotionInfo!.Speed, MotionInfo!.Speed / 3);
+                Channel!.ExtToPoint(MotionFlags.ACSC_NONE, Axis, pos, MotionInfo!.Velocity, MotionInfo!.Velocity / 3);
                 WaitMotion();
                 return true;
             }
@@ -93,7 +100,7 @@ namespace JZNB.AOI.Service.Motion
             if (!IsConnected) return false;
             try
             {
-                Channel!.ExtToPoint(MotionFlags.ACSC_AMF_RELATIVE, Axis, pos, MotionInfo!.Speed, MotionInfo!.Speed / 3);
+                Channel!.ExtToPoint(MotionFlags.ACSC_AMF_RELATIVE, Axis, pos, MotionInfo!.Velocity, MotionInfo!.Velocity / 3);
                 return true;
             }
             catch (Exception ex)
@@ -108,7 +115,7 @@ namespace JZNB.AOI.Service.Motion
             if (!IsConnected) return false;
             try
             {
-                double speed = dir ? MotionInfo!.Speed : -MotionInfo!.Speed;
+                double speed = dir ? MotionInfo!.Velocity : -MotionInfo!.Velocity;
                 Channel!.Jog(MotionFlags.ACSC_AMF_VELOCITY, Axis, speed);
                 return true;
             }
@@ -133,15 +140,15 @@ namespace JZNB.AOI.Service.Motion
             }
         }
 
-        public bool SetParam(MotionInfo info)
+        public bool SetParam(MotionParam param)
         {
             try
             {
-                Channel!.SetJerk(Axis, 1);//没有Jerk参数
-                Channel.SetAcceleration(Axis, info.Acceleration);
-                Channel.SetDeceleration(Axis, info.Deceleration);
-                Channel.SetKillDeceleration(Axis, info.KillDeceleration);
-                Channel.SetVelocity(Axis, 1000);//没有速度参数
+                Channel!.SetJerk(Axis, param.Jerk);
+                Channel.SetAcceleration(Axis, param.Acceleration);
+                Channel.SetDeceleration(Axis, param.Deceleration);
+                Channel.SetKillDeceleration(Axis, param.KillDeceleration);
+                Channel.SetVelocity(Axis, param.Velocity);
                 return true;
             }
             catch (Exception ex)

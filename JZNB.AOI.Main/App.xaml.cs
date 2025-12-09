@@ -76,10 +76,10 @@ namespace JZNB.AOI.Main
             NavService.Build();
             InitHardware();
 
-           
 
 
-           StartApplication();
+
+            StartApplication();
         }
         private void StartApplication()
         {
@@ -181,7 +181,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<ITurretService, MFTurretService>();
             NavService.Container.AddTransient<SensorViewModel>();
             NavService.Container.AddSingleton<ISensorService, STILSensorService>();
-            
+
 
             RegisterEFEMService();
         }
@@ -206,7 +206,7 @@ namespace JZNB.AOI.Main
                     NavService.Container.AddSingleton<IEfemService, FCDEFEMService>();
                     break;
             }
-            
+
         }
         void ModuleInit()
         {
@@ -601,8 +601,120 @@ namespace JZNB.AOI.Main
                     return;
                 }
             }
-        
+
             #endregion
+
+
+            #region AxisInfo
+            //IsAnyTable: 判断数据库中是否存在某张表
+            if (BaseDBService<AxisInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(AxisInfo), false))
+            {
+                if (!BaseDBService<AxisInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(AxisInfo)))
+                {
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    LogService.Instance.Error($"{str}:AxisInfo", ModuleName);
+                    return;
+                }
+            }
+            //根据 AxisInfo 模型特性创建对应表结构
+
+            BaseDBService<AxisInfo>.Instance!.Context.CodeFirst.InitTables<AxisInfo>();
+            if (!BaseDBService<AxisInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(AxisInfo), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                LogService.Instance.Error($"{str}:AxisInfo", ModuleName);
+                return;
+            }
+            var names = Enum.GetNames(typeof(eAxisName));
+            for (int i = 0; i < names.Length; i++)
+            {
+                //插入初始数据
+                if(BaseDBService<AxisInfo>.Instance!.AsInsertable(new AxisInfo()
+                {                
+                    AxisNumber =i+1,
+                    AxisName = names[i],
+                    HomeBufferIndex = i + 1
+
+                }).ExecuteCommand()==0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:AxisInfo", ModuleName);
+                    return;
+                }
+            }
+
+            #endregion
+
+            #region MotionParam
+            //IsAnyTable: 判断数据库中是否存在某张表
+            if (BaseDBService<MotionParam>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(MotionParam), false))
+            {
+                if (!BaseDBService<MotionParam>.Instance!.Context.DbMaintenance.DropTable(nameof(MotionParam)))
+                {
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    LogService.Instance.Error($"{str}:MotionParam", ModuleName);
+                    return;
+                }
+            }
+            //根据 MotionInfo 模型特性创建对应表结构
+
+            BaseDBService<MotionParam>.Instance!.Context.CodeFirst.InitTables<MotionParam>();
+            if (!BaseDBService<MotionParam>.Instance.Context.DbMaintenance.IsAnyTable(nameof(MotionParam), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                LogService.Instance.Error($"{str}:MotionParam", ModuleName);
+                return;
+            }
+            foreach (var type in Enum.GetNames(typeof(eType)))
+            {
+                foreach (var name in Enum.GetNames(typeof(eAxisName)))
+                {
+                    //插入初始数据
+                    int num = BaseDBService<MotionParam>.Instance!.AsInsertable(new MotionParam()
+                    {
+                        Type = type,
+                        AxisName = name,
+
+                    }).ExecuteCommand();
+                    if (num == 0)
+                    {
+                        var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                        LogService.Instance.Error($"{str}:MotionInfo", ModuleName);
+                        return;
+                    }
+                }
+            }
+            #endregion
+
+            #region TurretInfo
+            //IsAnyTable: 判断数据库中是否存在某张表
+            if (BaseDBService<TurretInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(TurretInfo), false))
+            {
+                if (!BaseDBService<TurretInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(TurretInfo)))
+                {
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    LogService.Instance.Error($"{str}:TurretInfo", ModuleName);
+                    return;
+                }
+            }
+            //根据 TurretInfo 模型特性创建对应表结构
+
+            BaseDBService<TurretInfo>.Instance!.Context.CodeFirst.InitTables<TurretInfo>();
+            if (!BaseDBService<TurretInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(TurretInfo), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                LogService.Instance.Error($"{str}:TurretInfo", ModuleName);
+                return;
+            }
+            if (BaseDBService<TurretInfo>.Instance!.AsInsertable(new TurretInfo()).ExecuteCommand() == 0)
+            {
+                var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                LogService.Instance.Error($"{str}:TurretInfo", ModuleName);
+                return;
+            }
+
+            #endregion
+
         }
         private void InitJobDataBase()
         {

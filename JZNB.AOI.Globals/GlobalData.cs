@@ -113,8 +113,15 @@ namespace JZNB.AOI.Globals
         /// </summary>
         public static List<SlotMap> EAPSlotMaps { get; set; }= new List<SlotMap>();
 
+        /// <summary>
+        /// HIGH LOW HOME速度信息
+        /// </summary>
+        public static List<MotionParam> MotionParams { get; set; }=new List<MotionParam>();
 
-        public static List<MotionInfo> MotionInfos { get; set; }=new List<MotionInfo>();
+        /// <summary>
+        /// 轴信息
+        /// </summary>
+        public static List<AxisInfo> AxisInfos { get; set; }=new List<AxisInfo>();
 
     }
 }

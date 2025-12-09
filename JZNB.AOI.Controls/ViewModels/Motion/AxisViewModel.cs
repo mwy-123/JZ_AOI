@@ -26,7 +26,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         bool _isProcessing = false;
         private DispatcherTimer? _timer;
 
-        private readonly BaseDBService<MotionInfo>? _motionInfoDb;
+        private readonly BaseDBService<MotionParam>? _motionInfoDb;
 
         Dictionary<string, int> AxisNum = new Dictionary<string, int>();
 
@@ -119,7 +119,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                 BtnAxServo.Add("sev on");
                 Pos.Add(1);
             }
-            MotionInfo? high = GlobalData.MotionInfos.FirstOrDefault(e => e.Type == eType.HIGH.ToString() && e.AxisName == eAxisName.X.ToString());
+            MotionParam? high = GlobalData.MotionParams.FirstOrDefault(e => e.Type == eType.HIGH.ToString() && e.AxisName == eAxisName.X.ToString());
 
             motion!.AxisX!.SetParam(high);
             motion!.AxisY!.SetParam(high);

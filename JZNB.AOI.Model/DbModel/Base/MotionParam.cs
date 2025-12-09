@@ -24,7 +24,7 @@ namespace JZNB.AOI.Model.DbModel.Base
     /// <summary>
     /// ACS轴参数信息
     /// </summary>
-    public class MotionInfo : ObservableObject
+    public class MotionParam : ObservableObject
     {
         /// <summary>
         /// 主键
@@ -41,7 +41,7 @@ namespace JZNB.AOI.Model.DbModel.Base
         public string Type
         {
             get { return _Type; }
-            set { SetProperty(ref _Type, value); }
+            set { SetProperty(ref _Type, value); OnPropertyChanged(); }
         }
         /// <summary>
         /// 轴名
@@ -52,19 +52,19 @@ namespace JZNB.AOI.Model.DbModel.Base
         public string AxisName
         {
             get { return _AxisName; }
-            set { SetProperty(ref _AxisName, value); }
+            set { SetProperty(ref _AxisName, value); OnPropertyChanged(); }
         }
 
         /// <summary>
         /// 速度
         /// </summary>
-        private double _Speed = 10000;
+        private double _Velocity = 10000;
 
         [SugarColumn(IsNullable = false)]
-        public double Speed
+        public double Velocity
         {
-            get { return _Speed; }
-            set { SetProperty(ref _Speed, value); }
+            get { return _Velocity; }
+            set { SetProperty(ref _Velocity, value); OnPropertyChanged(); }
         }
 
         /// <summary>
@@ -77,7 +77,7 @@ namespace JZNB.AOI.Model.DbModel.Base
         public double Acceleration
         {
             get { return _Acceleration; }
-            set { SetProperty(ref _Acceleration, value); }
+            set { SetProperty(ref _Acceleration, value); OnPropertyChanged(); }
         }
 
 
@@ -90,7 +90,7 @@ namespace JZNB.AOI.Model.DbModel.Base
         public double Deceleration
         {
             get { return _Deceleration; }
-            set { SetProperty(ref _Deceleration, value); }
+            set { SetProperty(ref _Deceleration, value); OnPropertyChanged(); }
         }
         /// <summary>
         /// 紧急停止减速度
@@ -101,18 +101,18 @@ namespace JZNB.AOI.Model.DbModel.Base
         public double KillDeceleration
         {
             get { return _KillDeceleration; }
-            set { SetProperty(ref _KillDeceleration, value); }
+            set { SetProperty(ref _KillDeceleration, value); OnPropertyChanged(); }
         }
         /// <summary>
         /// 曲线速度
         /// </summary>
-        private double _CurveSpeed = 0.1;
+        private double _Jerk = 0.1;
 
         [SugarColumn(IsNullable = false)]
-        public double CurveSpeed
+        public double Jerk
         {
-            get { return _CurveSpeed; }
-            set { SetProperty(ref _CurveSpeed, value); }
+            get { return _Jerk; }
+            set { SetProperty(ref _Jerk, value); OnPropertyChanged(); }
         }
     }
 }

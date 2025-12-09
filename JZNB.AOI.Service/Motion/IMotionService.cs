@@ -75,7 +75,7 @@ namespace JZNB.AOI.Service.Motion
         /// <param name="axisZ"></param>
         /// <param name="axisT"></param>
         /// <param name="motionInfo"></param>
-        void SetAllAxises(MotionAxis axisX, MotionAxis axisY, MotionAxis axisZ, MotionAxis axisT, MotionInfo motionInfo);
+        void SetAllAxises(MotionAxis axisX, MotionAxis axisY, MotionAxis axisZ, MotionAxis axisT, MotionParam motionInfo);
 
     }
 }
