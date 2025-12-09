@@ -66,6 +66,15 @@ namespace JZNB.AOI.Recipe.ViewModel
         [RelayCommand]
         private void SetLeftPosition()
         {
+            //采集当前图片作为模板，在模板上绘制ROI并且确认
+
+            //保存当前位置作为左mark点位置
+            Position letfMark = new Position();
+
+
+            _waferThetaAlignmentByMark.LeftPosition = letfMark;
+            //测试识别，保存当前位置为左mark点图像识别位置
+
 
 
         }
