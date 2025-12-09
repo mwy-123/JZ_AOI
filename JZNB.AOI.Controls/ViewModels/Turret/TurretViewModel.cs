@@ -1,9 +1,13 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Emgu.CV.Flann;
 using JZNB.AOI.Common;
+using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
+using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.Service.Turret;
+using PHAI.SEMI.AOI.DAL;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -55,10 +59,10 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
 
         ETurretBrand turretBrand = ETurretBrand.MFOPT;
 
-        private DispatcherTimer _timer;
+        private DispatcherTimer? _timer;
         ITurretService turret;
 
-        TurretParam turretParam;
+        TurretInfo? turretParam = new TurretInfo();
         public TurretViewModel(ITurretService turret)
         {
             this.turret = turret;
@@ -77,7 +81,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         }
         private async void Timer_Tick(object sender, EventArgs e)
         {
-           
+
             TbActualPos = turret.ReadPosition();
 
         }
@@ -87,15 +91,14 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnCommunicate()
         {
-            turretParam = new TurretParam();
-            if (TextComm == "连接" && turret.Connect(turretParam))
+            this.turretParam = GlobalData.TurretInfos!.FirstOrDefault(e => e.Index == 1);
+            if (TextComm == "连接" && turret.Connect(turretParam!))
             {
                 LogService.Info("转塔通讯连接成功");
                 TextComm = "断开";
                 InitializeTimer();
 
-                
-                TextPort = turretParam.PortId.ToString();
+                TextPort = turretParam!.Port.ToString();
                 TextBaudRate = turretParam.BaudRate;
                 TextSlaveId = turretParam.DeviceAddress;
                 TbSetPos1 = turretParam.Pos1;
@@ -106,7 +109,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
                 turret.Disconnect();
                 LogService.Info("转塔通讯断开成功");
                 TextComm = "连接";
-                _timer.Stop();
+                _timer!.Stop();
                 TextPort = "";
                 TextBaudRate = 0;
                 TextSlaveId = 0;
@@ -186,8 +189,15 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnSetPos1()
         {
-            turretParam.Pos1 = turret.ReadPosition();
+            turretParam!.Pos1 = turret.ReadPosition();
             TbSetPos1 = turretParam.Pos1;
+            if (BaseDBService<TurretInfo>.Instance!.AsUpdateable()
+                     .SetColumns(it => it.Pos2 == turretParam!.Pos1)
+                     .Where(it => it.Index == 1)
+                     .ExecuteCommand() == 1)
+            {
+                LogService.Instance.Warn("Set Pos1 Fail");
+            }
         }
         /// <summary>
         /// 设置孔位2
@@ -195,8 +205,16 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnSetPos2()
         {
-            turretParam.Pos2 = turret.ReadPosition();
+            turretParam!.Pos2 = turret.ReadPosition();
             TbSetPos2 = turretParam.Pos2;
+           if( BaseDBService<TurretInfo>.Instance!.AsUpdateable()
+                      .SetColumns(it => it.Pos2 == turretParam!.Pos2)
+                      .Where(it => it.Index == 1)
+                      .ExecuteCommand()==1)
+            {
+                LogService.Instance.Warn("Set Pos2 Fail");
+            }
+           
         }
         /// <summary>
         /// 运动孔位1
@@ -204,7 +222,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnMovePos1()
         {
-            turret.MoveAbsolute(turretParam.Pos1);
+            turret.MoveAbsolute(turretParam!.Pos1);
         }
         /// <summary>
         /// 运动孔位2
@@ -212,7 +230,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnMovePos2()
         {
-            turret.MoveAbsolute(turretParam.Pos2);
+            turret.MoveAbsolute(turretParam!.Pos2);
         }
     }
 }
