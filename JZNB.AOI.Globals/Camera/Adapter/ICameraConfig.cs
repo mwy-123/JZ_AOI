@@ -6,7 +6,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Media;
-using PixelFormat = JZNB.AOI.Common.PixelFormat;
 
 namespace JZNB.AOI.Globals.Camera.Adapter
 {
@@ -112,7 +111,7 @@ namespace JZNB.AOI.Globals.Camera.Adapter
         /// <summary>
         /// 像素格式
         /// </summary>
-        PixelFormat PixelFormat { get; set; }
+        PixelFmat PixelFmat { get; set; }
 
         /// <summary>
         /// 采集帧率

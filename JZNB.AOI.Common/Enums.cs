@@ -927,7 +927,7 @@ namespace JZNB.AOI.Common
     /// <summary>
     /// 像素格式
     /// </summary>
-    public enum PixelFormat
+    public enum PixelFmat
     {
         /// <summary>
         /// 单通道灰度8位
