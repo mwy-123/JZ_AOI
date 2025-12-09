@@ -5,6 +5,7 @@ using JZNB.AOI.Model.Camera;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -453,7 +454,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
 
         #endregion
 
-        #region 触发模式配置（参考 BoPixelSSW5M6X1）
+        #region 触发模式配置
 
         /// <summary>
         /// 配置为自由运行模式
@@ -464,9 +465,6 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
 
             try
             {
-                // 先加载基础配置文件
-                LoadBaseConfigIfExists();
-
                 bool success = true;
                 double framePeriod = _config.DeviceFramePeriod > 0 ? _config.DeviceFramePeriod : 10000.0; // 10ms = 100FPS
                 double exposurePeriod = _config.DeviceExposureTime > 0 ? _config.DeviceExposureTime : 1000.0;
@@ -520,7 +518,6 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
 
             try
             {
-                LoadBaseConfigIfExists();
                 bool success = true;
 
                 // 相机层配置
@@ -560,14 +557,15 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         }
 
         /// <summary>
-        /// 配置为CXP硬触发模式（采集卡IO触发）
+        /// 配置硬触发
         /// </summary>
-        public bool ConfigureCxpHardwareTriggerMode(
-            string inputPort = "IIN11",
-            double framePeriodUs = 10000,
-            double exposurePulseUs = 1000,
-            long pulseNumber = 1,
-            double glitchFilterUs = 1.0)
+        /// <param name="inputPort">硬件触发输入端口</param>
+        /// <param name="framePeriodUs">触发周期</param>
+        /// <param name="exposurePulseUs">设备曝光</param>
+        /// <param name="pulseNumber">脉冲数量</param>
+        /// <param name="glitchFilterUs">去毛刺时间</param>
+        /// <returns></returns>
+        public bool ConfigureCxpHardwareTriggerMode(string inputPort = "IIN11",double framePeriodUs = 10000,double exposurePulseUs = 1000,long pulseNumber = 1,double glitchFilterUs = 1.0)
         {
             if (!IsConnected) return false;
 
@@ -578,14 +576,14 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                 {
                     StopGrabbing();
                 }
-
-                LoadBaseConfigIfExists();
                 bool success = true;
+
+                SetFrameRate(_config.FrameRate);
 
                 // 相机层配置
                 success &= _adapter.SetString("TriggerMode", "On", ParameterLevel.Camera);
 
-                if (!_adapter.SetString("TriggerSource", "LinkTrigger0", ParameterLevel.Camera))
+                if (!_adapter.SetString("TriggerSource", "line0", ParameterLevel.Camera))
                 {
                     success &= _adapter.SetString("TriggerSource", "CXPin", ParameterLevel.Camera);
                 }
@@ -620,8 +618,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         }
 
         /// <summary>
-        /// 配置为相机IO硬触发模式（相机Line0触发）
-        /// 参考 BoPixelSSW5M6X1.SetHardwareTriggeMode() mode==1
+        /// 配置为相机IO硬触发模式
         /// </summary>
         public bool ConfigureCameraIoHardwareTriggerMode(string lineSource = "Line0")
         {
@@ -634,7 +631,6 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                     StopGrabbing();
                 }
 
-                LoadBaseConfigIfExists();
                 bool success = true;
 
                 // 相机层配置
@@ -651,17 +647,20 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                     LogService.Instance.Info($"[{Id}] 已配置为相机IO硬触发模式 (LineSource={lineSource})", "Bopixel");
                 }
 
+                _adapter.SubscribeCallback();
+
                 return success;
             }
             catch (Exception ex)
             {
                 LogService.Instance.Error($"[{Id}] 配置相机IO硬触发模式异常: {ex.Message}", "Bopixel");
+                _adapter.ReleaseCallback();
                 return false;
             }
         }
 
         /// <summary>
-        /// 配置为硬触发模式（兼容原有接口，默认使用CXP硬触发）
+        /// 配置为硬触发模式
         /// </summary>
         public bool ConfigureHardwareTriggerMode(
             string inputPort = "IIN11",
@@ -673,25 +672,6 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
             return ConfigureCxpHardwareTriggerMode(inputPort, framePeriodUs, exposurePulseUs, pulseNumber, glitchFilterUs);
         }
 
-        /// <summary>
-        /// 加载基础配置文件（如果存在）
-        /// </summary>
-        private void LoadBaseConfigIfExists()
-        {
-            //if (!string.IsNullOrEmpty(_config.BaseConfigFilePath) &&
-            //    System.IO.File.Exists(_config.BaseConfigFilePath))
-            //{
-            //    bool result = _adapter.LoadParametersFromFile(_config.BaseConfigFilePath, ParameterLevel.Camera);
-            //    if (!result)
-            //    {
-            //        LogService.Instance.Warn($"[{Id}] 加载基础配置文件失败: {_config.BaseConfigFilePath}", "Bopixel");
-            //    }
-            //    else
-            //    {
-            //        LogService.Instance.Info($"[{Id}] 已加载基础配置文件: {_config.BaseConfigFilePath}", "Bopixel");
-            //    }
-            //}
-        }
 
         /// <summary>
         /// 配置触发激活边沿
@@ -802,7 +782,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
 
             if (_adapter.SetFloat("AcquisitionFrameRate", frameRate, ParameterLevel.Camera))
             {
-                _config.AcquisitionFrameRate = frameRate;
+                _config.FrameRate = frameRate;
                 return true;
             }
             return false;
@@ -813,13 +793,13 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// </summary>
         public double GetFrameRate()
         {
-            if (!IsConnected) return _config.AcquisitionFrameRate;
+            if (!IsConnected) return _config.FrameRate;
 
             if (_adapter.GetFloat("AcquisitionFrameRate", out double value))
             {
-                _config.AcquisitionFrameRate = value;
+                _config.FrameRate = value;
             }
-            return _config.AcquisitionFrameRate;
+            return _config.FrameRate;
         }
 
         #endregion

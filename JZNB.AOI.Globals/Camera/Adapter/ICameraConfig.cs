@@ -114,6 +114,11 @@ namespace JZNB.AOI.Globals.Camera.Adapter
         /// </summary>
         PixelFormat PixelFormat { get; set; }
 
+        /// <summary>
+        /// 采集帧率
+        /// </summary>
+        public double FrameRate { get; set; } 
+
         #endregion
 
         #region 曝光与增益
@@ -147,6 +152,72 @@ namespace JZNB.AOI.Globals.Camera.Adapter
         /// </summary>
         TriggerActivation TriggerActivation { get; set; }
 
+        /// <summary>
+        /// 触发周期(微秒)
+        /// <para>默认10000us = 100FPS</para>
+        /// </summary>
+        public double DeviceFramePeriod { get; set; }
+
+        /// <summary>
+        /// 采集模式
+        /// </summary>
+        public CollectMode CollectMode { get; set; }
+        #endregion
+
+        #region 采集卡配置
+        /// <summary>
+        /// 固件模式
+        /// <para>"AAAA" - 一卡一相机模式（默认）</para>
+        /// <para>"AABB" - 一卡两相机模式</para>
+        public string FirmwareMode { get; set; }
+
+        /// <summary>
+        /// 链路配置
+        /// <para>"Auto" - 自动配置（默认）</para>
+        /// <para>"Default" - 默认模式，强连接根数检查</para>
+        /// </summary>
+        public string LinkConfiguration { get; set; }
+
+        /// <summary>
+        /// 采集缓冲区数量
+        /// </summary>
+        public uint BufferCount { get; set; }
+
+        /// <summary>
+        /// 曝光模式
+        /// <para>false - 相机自曝光（默认，使用 ExposureTime）</para>
+        /// <para>true - CXP脉宽曝光（使用 DeviceExposureTime）</para>
+        /// </summary>
+        public bool ExposureCxpMode { get; set; }
+
+        /// <summary>
+        /// 设备曝光时间/CXP脉宽(微秒)
+        /// </summary>
+        public double DeviceExposureTime { get; set; }
+
+        /// <summary>
+        /// 触发脉冲数量
+        /// <para>0 = 连续触发</para>
+        /// <para>1 = 单次触发（默认）</para>
+        /// <para>>1 = 指定脉冲数</para>
+        /// </summary>
+        public long DevicePulseNumber { get; set; }
+
+        /// <summary>
+        /// 硬触发输入端口
+        /// <para>CXP硬触发使用，如 "IIN11"</para>
+        /// </summary>
+        public string HardwareTriggerInput { get; set; }
+
+        /// <summary>
+        /// 去毛刺时间(微秒)
+        /// </summary>
+        public double GlitchFilterTime { get; set; }
+
+        /// <summary>
+        /// 相机IO触发源
+        /// <para>相机IO硬触发使用，如 "Line0"、"Line1"</para>
+        public TriggerSource CameraLineSource { get; set; }
         #endregion
     }
 }

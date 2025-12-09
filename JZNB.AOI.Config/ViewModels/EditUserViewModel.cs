@@ -96,7 +96,7 @@ namespace JZNB.AOI.Config.ViewModels
             // 验证密码
             if (Password != ConfirmPassword)
             {
-                IAlarmService alarmService = NavService.Services?.GetService<IAlarmService>();
+                IAlarmService alarmService = NavService.Services?.GetRequiredService<IAlarmService>();
                 alarmService.AddAlarm(new AlarmMode
                 {
                     AlarmType = AlarmType.ConfigError,

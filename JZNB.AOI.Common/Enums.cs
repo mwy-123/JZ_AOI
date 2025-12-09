@@ -1049,11 +1049,23 @@ namespace JZNB.AOI.Common
     /// <summary>
     /// 相机调试界面的触发模式枚举
     /// </summary>
-    public enum UITriggerMode
+    public enum CollectMode
     {
-        FreeRun,    // 自由运行
-        Software,   // 软触发
-        Hardware    // 硬触发
+        None,
+        /// <summary>
+        /// 自由运行
+        /// </summary>
+        FreeRun,
+
+        /// <summary>
+        /// 软触发
+        /// </summary>
+        Software,   // 
+
+        /// <summary>
+        /// 硬触发
+        /// </summary>
+        Hardware    // 
     }
 
     /// <summary>

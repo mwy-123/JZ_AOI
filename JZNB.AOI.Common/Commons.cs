@@ -114,8 +114,42 @@ namespace JZNB.AOI.Common
         /// </summary>
         public static string TOKEN_RUN_JOB_S2F41 = "RUN_JOB_S2F41";
 
-    
-       
+        /// <summary>
+        /// 图像显示自适应窗口
+        /// </summary>
+        public static string TOKEN_IMAGE_FIT_WINDOW = "IMAGE_FIT_WINDOW";
+
+        /// <summary>
+        /// 图像显示1：1
+        /// </summary>
+        public static string TOKEN_IMAGE_ZOOM_1TO1 = "IMAGE_ZOOM_1TO1";
+
+
+
+        //**********************************新增的ROI相关Token **********************************//
+        /// <summary>
+        /// 请求绘制 ROI
+        /// </summary>
+        public const string TOKEN_DRAW_ROI_REQUEST = "TOKEN_DRAW_ROI_REQUEST";
+
+        /// <summary>
+        /// ROI 绘制完成
+        /// </summary>
+        public const string TOKEN_DRAW_ROI_COMPLETED = "TOKEN_DRAW_ROI_COMPLETED";
+
+        /// <summary>
+        /// 刷新 ROI 显示
+        /// </summary>
+        public const string TOKEN_REFRESH_ROI_DISPLAY = "TOKEN_REFRESH_ROI_DISPLAY";
+
+        /// <summary>
+        /// 取消 ROI 绘制
+        /// </summary>
+        public const string TOKEN_CANCEL_ROI_DRAWING = "TOKEN_CANCEL_ROI_DRAWING";
+
+
+
+
         //结果文件目录
         public static string ResultPath = Directory.GetCurrentDirectory() + @"\Result";
 

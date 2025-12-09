@@ -194,7 +194,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                     _frameCallback = frameCallback;
 
                     // 创建本机回调并防止GC回收
-                    _nativeCallback = new Bopixel.scap_callback(OnFrameCallback);
+                    SubscribeCallback();
                     _callbackHandle = GCHandle.Alloc(_nativeCallback);
 
                     // 设置回调超时参数
@@ -330,7 +330,10 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
             }
         }
 
-        private void ReleaseCallback()
+        /// <summary>
+        /// 清除回调引用
+        /// </summary>
+        public void ReleaseCallback()
         {
             _nativeCallback = null;
             _frameCallback = null;
@@ -339,6 +342,14 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
             {
                 _callbackHandle.Free();
             }
+        }
+
+        /// <summary>
+        /// 订阅帧回调   
+        /// </summary>
+        public void SubscribeCallback()
+        {
+            _nativeCallback = new Bopixel.scap_callback(OnFrameCallback);
         }
 
         #endregion

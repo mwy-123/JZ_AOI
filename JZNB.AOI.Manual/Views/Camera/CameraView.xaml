@@ -6,9 +6,8 @@
              xmlns:hc="https://handyorg.github.io/handycontrol"
              xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
              xmlns:local="clr-namespace:JZNB.AOI.Manual.Views.Camera"
-             xmlns:convert ="clr-namespace:JZNB.AOI.Resource.Converters;assembly=JZNB.AOI.Resource"
-             xmlns:vm ="clr-namespace:JZNB.AOI.Manual.ViewModels.Camera"
-             xmlns:halcon="clr-namespace:HalconDotNet;assembly=halcondotnet"
+             xmlns:convert="clr-namespace:JZNB.AOI.Resource.Converters;assembly=JZNB.AOI.Resource"
+             xmlns:vm="clr-namespace:JZNB.AOI.Manual.ViewModels.Camera"
              mc:Ignorable="d"
              d:DesignHeight="800" d:DesignWidth="1600"
              Background="{DynamicResource RegionBrush}"
@@ -22,13 +21,7 @@
             <convert:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter"/>
             <convert:StringToVisibilityConverter x:Key="StringToVisibilityConverter"/>
 
-            <Style x:Key="VerticalSeparatorStyle" TargetType="Border">
-                <Setter Property="Width" Value="1"/>
-                <Setter Property="Background" Value="{DynamicResource BorderBrush}"/>
-                <Setter Property="Margin" Value="8,6"/>
-                <Setter Property="VerticalAlignment" Value="Stretch"/>
-            </Style>
-
+            <!-- 垂直分隔线样式 -->
             <Style x:Key="VerticalSeparator" TargetType="Separator">
                 <Setter Property="Width" Value="1"/>
                 <Setter Property="Height" Value="Auto"/>
@@ -43,119 +36,16 @@
                     <Setter.Value>
                         <ControlTemplate TargetType="Separator">
                             <Border Background="{TemplateBinding Background}" 
-                                Width="1" 
-                                SnapsToDevicePixels="True"/>
+                                    Width="1" 
+                                    SnapsToDevicePixels="True"/>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
             </Style>
-
-            <!-- 工具栏按钮样式 -->
-            <Style x:Key="ToolBarButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonDefault}">
-                <Setter Property="Width" Value="36"/>
-                <Setter Property="Height" Value="36"/>
-                <Setter Property="Margin" Value="2"/>
-                <Setter Property="Padding" Value="6"/>
-                <Setter Property="ToolTipService.InitialShowDelay" Value="200"/>
-                <Setter Property="Background" Value="Transparent"/>
-                <Setter Property="BorderThickness" Value="0"/>
-                <Setter Property="hc:BorderElement.CornerRadius" Value="4"/>
-                <Style.Triggers>
-                    <Trigger Property="IsMouseOver" Value="True">
-                        <Setter Property="Background" Value="{DynamicResource SecondaryRegionBrush}"/>
-                    </Trigger>
-                    <Trigger Property="IsPressed" Value="True">
-                        <Setter Property="Background" Value="{DynamicResource BorderBrush}"/>
-                    </Trigger>
-                </Style.Triggers>
-            </Style>
-
-            <!-- 操作按钮样式 -->
-            <Style x:Key="ActionButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonPrimary}">
-                <Setter Property="Margin" Value="3"/>
-                <Setter Property="Padding" Value="12,6"/>
-                <Setter Property="Height" Value="32"/>
-                <Setter Property="hc:BorderElement.CornerRadius" Value="4"/>
-            </Style>
-
-            <!-- 小型操作按钮样式 -->
-            <Style x:Key="SmallActionButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonDefault}">
-                <Setter Property="Margin" Value="2"/>
-                <Setter Property="Padding" Value="8,4"/>
-                <Setter Property="Height" Value="28"/>
-                <Setter Property="FontSize" Value="11"/>
-                <Setter Property="hc:BorderElement.CornerRadius" Value="3"/>
-            </Style>
-
-            <!-- 参数标签样式 -->
-            <Style x:Key="ParamLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource TextBlockDefault}">
-                <Setter Property="VerticalAlignment" Value="Center"/>
-                <Setter Property="Margin" Value="0,0,8,0"/>
-                <Setter Property="FontSize" Value="12"/>
-            </Style>
-
-            <!-- 参数文本框样式 -->
-            <Style x:Key="ParamTextBoxStyle" TargetType="hc:TextBox" BasedOn="{StaticResource TextBoxExtend}">
-                <Setter Property="Height" Value="32"/>
-                <Setter Property="MinHeight" Value="32"/>
-                <Setter Property="Margin" Value="0,4"/>
-                <Setter Property="Padding" Value="8,6"/>
-                <Setter Property="VerticalContentAlignment" Value="Center"/>
-                <Setter Property="HorizontalContentAlignment" Value="Left"/>
-                <Setter Property="FontSize" Value="13"/>
-                <Setter Property="hc:BorderElement.CornerRadius" Value="3"/>
-                <Setter Property="hc:InfoElement.ShowClearButton" Value="True"/>
-            </Style>
-
-            <!-- 参数下拉框样式 -->
-            <Style x:Key="ParamComboBoxStyle" TargetType="hc:ComboBox" BasedOn="{StaticResource ComboBoxExtend}">
-                <Setter Property="Height" Value="32"/>
-                <Setter Property="MinHeight" Value="32"/>
-                <Setter Property="Margin" Value="0,4"/>
-                <Setter Property="Padding" Value="8,6"/>
-                <Setter Property="VerticalContentAlignment" Value="Center"/>
-                <Setter Property="HorizontalContentAlignment" Value="Left"/>
-                <Setter Property="FontSize" Value="13"/>
-                <Setter Property="hc:BorderElement.CornerRadius" Value="3"/>
-            </Style>
-
-            <!-- 工具栏下拉框样式 -->
-            <Style x:Key="ToolBarComboBoxStyle" TargetType="hc:ComboBox" BasedOn="{StaticResource ComboBoxExtend}">
-                <Setter Property="Height" Value="32"/>
-                <Setter Property="MinHeight" Value="32"/>
-                <Setter Property="Padding" Value="8,6"/>
-                <Setter Property="VerticalContentAlignment" Value="Center"/>
-                <Setter Property="HorizontalContentAlignment" Value="Left"/>
-                <Setter Property="FontSize" Value="13"/>
-                <Setter Property="hc:BorderElement.CornerRadius" Value="5"/>
-            </Style>
-
-            <!-- 分区标题样式 -->
-            <Style x:Key="SectionTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource TextBlockDefault}">
-                <Setter Property="FontWeight" Value="DemiBold"/>
-                <Setter Property="FontSize" Value="13"/>
-                <Setter Property="Margin" Value="0,8,0,8"/>
-                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
-            </Style>
-
-            <!-- ROI按钮样式 -->
-            <Style x:Key="RoiButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonDefault}">
-                <Setter Property="Margin" Value="2"/>
-                <Setter Property="Padding" Value="10,6"/>
-                <Setter Property="Height" Value="32"/>
-                <Setter Property="hc:BorderElement.CornerRadius" Value="4"/>
-            </Style>
-
-            <!-- 颜色按钮样式 -->
-            <Style x:Key="ColorButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonIcon}">
-                <Setter Property="Width" Value="28"/>
-                <Setter Property="Height" Value="28"/>
-                <Setter Property="Margin" Value="2"/>
-                <Setter Property="Padding" Value="0"/>
-            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
 
+    <!-- 根容器 Grid -->
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" MinWidth="500"/>
@@ -167,735 +57,157 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <!-- 工具栏 -->
             <hc:Card Grid.Row="0" Margin="8,8,4,4" Padding="6"
                      Effect="{StaticResource EffectShadow1}">
                 <WrapPanel>
-                    <!-- 相机选择 -->
-                    <StackPanel Orientation="Horizontal" Margin="10,0,10,0">
-                        <iconPacks:PackIconMaterial Kind="Camera" VerticalAlignment="Center" 
-                                                    Margin="0,0,6,0" Width="18" Height="18"
-                                                    Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <hc:ComboBox Width="180" 
-                                     ItemsSource="{Binding Cameras}"
-                                     SelectedItem="{Binding SelectedCamera}"
-                                     DisplayMemberPath="Config.Name"
-                                     Style="{StaticResource ToolBarComboBoxStyle}"
-                                     hc:InfoElement.Placeholder="选择相机"/>
-                        <Button Command="{Binding RefreshCamerasCommand}" 
-                                Style="{StaticResource ToolBarButtonStyle}"
-                                ToolTip="刷新相机列表">
-                            <iconPacks:PackIconMaterial Kind="Refresh" Width="18" Height="18"/>
-                        </Button>
-                        <Button Command="{Binding CreateBopixelCameraCommand}" 
-                                Style="{StaticResource ToolBarButtonStyle}"
-                                ToolTip="创建Bopixel相机">
-                            <iconPacks:PackIconMaterial Kind="Plus" Width="18" Height="18"/>
-                        </Button>
-                    </StackPanel>
+                    <!-- 相机选择模块 -->
+                    <local:SelectCameraView
+                        Margin="10,0,0,0"
+                        CameraSource="{Binding Cameras}"
+                        SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"
+                        SelectionChangedCommand="{Binding CameraSelectionChangedCommand}"
+                        RefreshCommand="{Binding RefreshCamerasCommand}"
+                        RefreshCompleted="OnRefreshCompleted"
+                        ShowRefreshButton="True"
+                        ComboBoxWidth="180"/>
 
-                    <Separator Style="{StaticResource VerticalSeparator}" Margin="8,4"/>
+                    <Separator Style="{StaticResource VerticalSeparator}"/>
 
-                    <!-- 连接控制 -->
-                    <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
-                        <Button Command="{Binding ConnectCommand}" 
-                                Style="{StaticResource ActionButtonStyle}"
-                                Background="{StaticResource SuccessBrush}"
-                                IsEnabled="{Binding IsConnected, Converter={StaticResource InverseBooleanConverter}}"
-                                ToolTip="连接相机">
-                            <StackPanel Orientation="Horizontal">
-                                <iconPacks:PackIconMaterial Kind="Connection" Width="16" Height="16" 
-                                                            Margin="0,0,6,0" Foreground="White"/>
-                                <TextBlock Text="连接" Foreground="White"/>
-                            </StackPanel>
-                        </Button>
+                    <!-- 连接控制模块 -->
+                    <local:ConnectionView
+                        Margin="5,0,5,0"
+                        IsBusy="{Binding IsBusy, Mode=TwoWay}"
+                        SelectCamera="{Binding SelectedCamera, Mode=TwoWay}"
+                        ConnectStateCommand="{Binding ConnectionStateChangedCommand}"
+                        ConnectCommand="{Binding ConnectCommand}"
+                        DisconnectCommand="{Binding DisconnectCommand}"/>
 
-                        <Button Command="{Binding DisconnectCommand}" 
-                                Style="{StaticResource ActionButtonStyle}"
-                                Background="{DynamicResource SecondaryTextBrush}"
-                                IsEnabled="{Binding IsConnected}"
-                                ToolTip="断开相机">
-                            <StackPanel Orientation="Horizontal">
-                                <iconPacks:PackIconMaterial Kind="PipeDisconnected" Width="16" Height="16" 
-                                                            Margin="0,0,6,0" Foreground="White"/>
-                                <TextBlock Text="断开" Foreground="White"/>
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
+                    <!-- 采集控制模块 -->
+                    <local:GrabView
+                        Margin="5,0,10,0"
+                        SingleGrabCommand="{Binding StartGrabCommand}"
+                        SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
 
-                    <Separator Style="{StaticResource VerticalSeparator}" Margin="8,4"/>
+                    <!-- 图像操作模块 -->
+                    <local:ImageOperationView
+                        SaveImageCommand="{Binding SaveImageCommand}"
+                        LoadImageCommand="{Binding LoadImageCommand}"
+                        ShowSaveButton="True"
+                        ShowLoadButton="True"/>
 
-                    <!-- 采集控制 -->
-                    <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
-                        <Button Command="{Binding StartGrabCommand}" 
-                                Style="{StaticResource ActionButtonStyle}"
-                                Background="{StaticResource InfoBrush}"
-                                IsEnabled="{Binding IsConnected}"
-                                Visibility="{Binding IsGrabbing, Converter={StaticResource InverseBoolToVisibilityConverter}}"
-                                ToolTip="开始采集">
-                            <StackPanel Orientation="Horizontal">
-                                <iconPacks:PackIconMaterial Kind="Play" Width="16" Height="16" 
-                                                            Margin="0,0,6,0" Foreground="White"/>
-                                <TextBlock Text="采集" Foreground="White"/>
-                            </StackPanel>
-                        </Button>
-
-                        <Button Command="{Binding StopGrabCommand}" 
-                                Style="{StaticResource ActionButtonStyle}"
-                                Background="{StaticResource DangerBrush}"
-                                Visibility="{Binding IsGrabbing, Converter={StaticResource BoolToVis}}"
-                                ToolTip="停止采集">
-                            <StackPanel Orientation="Horizontal">
-                                <iconPacks:PackIconMaterial Kind="Stop" Width="16" Height="16" 
-                                                            Margin="0,0,6,0" Foreground="White"/>
-                                <TextBlock Text="停止" Foreground="White"/>
-                            </StackPanel>
-                        </Button>
-
-                        <Button Command="{Binding SoftTriggerCommand}" 
-                                Style="{StaticResource ActionButtonStyle}"
-                                Background="#9C27B0"
-                                IsEnabled="{Binding IsGrabbing}"
-                                ToolTip="软触发">
-                            <StackPanel Orientation="Horizontal">
-                                <iconPacks:PackIconMaterial Kind="GestureTap" Width="16" Height="16" 
-                                                            Margin="0,0,6,0" Foreground="White"/>
-                                <TextBlock Text="触发" Foreground="White"/>
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
-
-                    <Separator Style="{StaticResource VerticalSeparator}" Margin="8,4"/>
-
-                    <!-- 图像操作 -->
-                    <StackPanel Orientation="Horizontal">
-                        <Button x:Name="BtnFitWindow" 
-                                Style="{StaticResource ToolBarButtonStyle}"
-                                ToolTip="自适应窗口 (Home)">
-                            <iconPacks:PackIconMaterial Kind="FitToScreen" Width="18" Height="18"/>
-                        </Button>
-                        <Button x:Name="BtnZoom1To1" 
-                                Style="{StaticResource ToolBarButtonStyle}"
-                                ToolTip="1:1显示">
-                            <iconPacks:PackIconMaterial Kind="MagnifyExpand" Width="18" Height="18"/>
-                        </Button>
-                        <Button Command="{Binding SaveImageCommand}" 
-                                Style="{StaticResource ToolBarButtonStyle}"
-                                ToolTip="保存图像">
-                            <iconPacks:PackIconMaterial Kind="ContentSave" Width="18" Height="18"/>
-                        </Button>
-                        <Button Command="{Binding LoadImageCommand}" 
-                                Style="{StaticResource ToolBarButtonStyle}"
-                                ToolTip="加载图像">
-                            <iconPacks:PackIconMaterial Kind="FolderOpen" Width="18" Height="18"/>
-                        </Button>
-                    </StackPanel>
-
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Button Command="{Binding ReadParametersCommand}"
-                                    Style="{StaticResource ButtonDefault}"
-                                    Content="读取当前参数"
-                                    HorizontalAlignment="Left"
-                                    Margin="15,0,15,0"/>
-                        <Button Command="{Binding SaveParametersCommand}"
-                                    Style="{StaticResource ButtonDefault}"
-                                    Content="保存当前参数"
-                                    HorizontalAlignment="Left"
-                                    Margin="15,0,15,0"/>
-                    </StackPanel>
+                    <!-- 参数操作模块 -->
+                    <local:ParameterOperationView
+                        Margin="5,0"
+                        SelectedCamera="{Binding SelectedCamera}"
+                        ShowButtonIcons="True"
+                        ReadButtonStyle="{StaticResource ButtonDefault}"
+                        SaveButtonStyle="{StaticResource ButtonDefault}"
+                        ReadParametersCommand="{Binding ReadParametersCommand}"
+                        SaveParametersCommand="{Binding SaveParametersCommand}"/>
                 </WrapPanel>
             </hc:Card>
 
-            <!-- 图像显示区域 -->
-            <hc:Card Grid.Row="1" Margin="8,4,4,4"
-                     Effect="{StaticResource EffectShadow1}">
-                <Grid>
-                    <!-- HSmartWindowControlWPF -->
-                    <Border>
-                        <halcon:HSmartWindowControlWPF x:Name="HalconWindow"/>
-                    </Border>
-
-                    <!-- 加载指示器 -->
-                    <hc:LoadingCircle Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"
-                                      Width="50" Height="50"
-                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
-
-                    <!-- 正在绘制ROI提示 -->
-                    <Border Background="#80000000" CornerRadius="4" Padding="12,6"
-                            HorizontalAlignment="Center" VerticalAlignment="Top" Margin="10"
-                            Visibility="{Binding IsDrawingRoi, Converter={StaticResource BoolToVis}}">
-                        <StackPanel Orientation="Horizontal">
-                            <iconPacks:PackIconMaterial Kind="Draw" Foreground="White" 
-                                                        Width="16" Height="16" Margin="0,0,8,0"/>
-                            <TextBlock Foreground="White" FontSize="12" Text="正在绘制ROI，右键完成/ESC取消"/>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- 缩放和帧率信息 -->
-                    <Border Background="#80000000" CornerRadius="4" Padding="8,4"
-                            HorizontalAlignment="Right" VerticalAlignment="Top" Margin="10">
-                        <TextBlock x:Name="TxtZoomInfo" Foreground="White" FontSize="11" Text="100%"/>
-                    </Border>
-
-                    <!-- 鼠标位置信息 -->
-                    <Border Background="#80000000" CornerRadius="4" Padding="8,4"
-                            HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10">
-                        <TextBlock x:Name="TxtMouseInfo" Foreground="White" FontSize="11" Text="X: 0  Y: 0  Gray: 0"/>
-                    </Border>
-                </Grid>
-            </hc:Card>
-
-            <!-- 状态栏 -->
-            <hc:Card Grid.Row="2" Margin="8,2,2,8" Padding="10,6"
-                     Effect="{StaticResource EffectShadow1}">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-
-                    <!-- 状态指示 -->
-                    <StackPanel Grid.Column="0" Orientation="Horizontal">
-                        <Ellipse Width="10" Height="10" Margin="0,0,6,0">
-                            <Ellipse.Style>
-                                <Style TargetType="Ellipse">
-                                    <Setter Property="Fill" Value="{DynamicResource SecondaryTextBrush}"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsGrabbing}" Value="True">
-                                            <Setter Property="Fill" Value="{StaticResource SuccessBrush}"/>
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding IsConnected}" Value="True">
-                                            <Setter Property="Fill" Value="{StaticResource InfoBrush}"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Ellipse.Style>
-                        </Ellipse>
-                        <TextBlock Text="{Binding StatusText}" FontWeight="Medium" FontSize="12"/>
-                    </StackPanel>
-
-                    <!-- 图像尺寸 -->
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="15,0">
-                        <iconPacks:PackIconMaterial Kind="ImageSizeSelectActual" Width="14" Height="14" 
-                                                    Margin="0,0,4,0" VerticalAlignment="Center"/>
-                        <TextBlock FontSize="12" VerticalAlignment="Center">
-                            <Run Text="{Binding ImageWidth, Mode=OneWay}"/>
-                            <Run Text=" × "/>
-                            <Run Text="{Binding ImageHeight, Mode=OneWay}"/>
-                        </TextBlock>
-                    </StackPanel>
-
-                    <!-- 帧计数 -->
-                    <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="15,0">
-                        <iconPacks:PackIconMaterial Kind="Counter" Width="14" Height="14" 
-                                                    Margin="0,0,4,0" VerticalAlignment="Center"/>
-                        <TextBlock Text="{Binding FrameCount, StringFormat=帧: {0}}" 
-                                   FontSize="12" VerticalAlignment="Center"/>
-                    </StackPanel>
-
-                    <!-- 帧率 -->
-                    <StackPanel Grid.Column="4" Orientation="Horizontal" Margin="15,0">
-                        <iconPacks:PackIconMaterial Kind="Speedometer" Width="14" Height="14" 
-                                                    Margin="0,0,4,0" VerticalAlignment="Center"/>
-                        <TextBlock Text="{Binding FrameRate, StringFormat={}{0:F1} FPS}" 
-                                   FontSize="12" VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Grid>
-            </hc:Card>
+            <!-- 图像显示模块 -->
+            <local:ImageDisplayView
+                Grid.Row="1"
+                x:Name="ImageDisplay"
+                Margin="8,4,4,8"
+                IsBusy="{Binding IsBusy}"
+                IsConnected="{Binding SelectedCamera.IsConnected, Mode=TwoWay}"
+                IsGrabbing="{Binding SelectedCamera.IsGrabbing, Mode=TwoWay}"
+                SelectCamera ="{Binding SelectedCamera}"
+                IsDrawingRoi="{Binding IsDrawingRoi}"
+                StatusText="{Binding StatusText}"
+                FrameCount="{Binding FrameCount}"
+                RoiList="{Binding RoiList}"
+                ShowStatusBar="True"
+                ShowZoomInfo="True"
+                ShowMouseInfo="True"
+                ShowImageSize="True"
+                ShowFrameCount="True"
+                ShowFrameRate="True"
+                ShowNoImageHint="False"
+                CardEffect="{StaticResource EffectShadow1}"/>
         </Grid>
 
         <!-- ==================== 右侧：参数设置面板 ==================== -->
         <hc:Card Grid.Column="1" Margin="4,8,8,8"
                  Effect="{StaticResource EffectShadow1}">
-            <hc:ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+            <hc:ScrollViewer VerticalScrollBarVisibility="Auto" 
+                             HorizontalScrollBarVisibility="Disabled"
                              IsInertiaEnabled="True">
                 <StackPanel Margin="12">
 
-                    <!-- ===== 曝光与增益 ===== -->
-                    <TextBlock Text="曝光与增益" Style="{StaticResource SectionTitleStyle}"/>
-                    <Border BorderBrush="{DynamicResource BorderBrush}" 
-                            BorderThickness="0,0,0,1" Padding="0,0,0,12" Margin="0,0,0,8">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="70"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
+                    <!-- 曝光与增益模块 -->
+                    <local:ExposureGainView
+                        ExposureTime="{Binding SelectedCamera.Config.ExposureTime, Mode=TwoWay}"
+                        Gain="{Binding SelectedCamera.Config.Gain, Mode=TwoWay}"
+                        ApplyExposureCommand="{Binding ApplyExposureCommand}"
+                        ApplyGainCommand="{Binding ApplyGainCommand}"
+                        ShowTitle="True"
+                        Title="曝光与增益"/>
 
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="曝光(μs):" 
-                                       Style="{StaticResource ParamLabelStyle}"/>
-                            <hc:TextBox Grid.Row="0" Grid.Column="1" 
-                                        Text="{Binding ExposureTime, UpdateSourceTrigger=PropertyChanged}"
-                                        Style="{StaticResource ParamTextBoxStyle}"/>
-                            <Button Grid.Row="0" Grid.Column="2" 
-                                    Command="{Binding ApplyExposureCommand}"
-                                    Style="{StaticResource SmallActionButtonStyle}"
-                                    Content="应用" Margin="8,4,0,4"/>
+                    <!-- 触发模式模块 -->
+                    <local:TriggerModeView
+                        SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"
+                        TriggerModes="{Binding TriggerModes}"
+                        TriggerSources="{Binding TriggerSources}"
+                        TriggerActivations="{Binding TriggerActivations}"
+                        HardwareTriggerPorts="{Binding HardwareTriggerPorts}"
+                        ShowTitle="True"
+                        ShowDetailParameters="True"/>
 
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="增益:" 
-                                       Style="{StaticResource ParamLabelStyle}"/>
-                            <hc:TextBox Grid.Row="1" Grid.Column="1" 
-                                        Text="{Binding Gain, UpdateSourceTrigger=PropertyChanged}"
-                                        Style="{StaticResource ParamTextBoxStyle}"/>
-                            <Button Grid.Row="1" Grid.Column="2" 
-                                    Command="{Binding ApplyGainCommand}"
-                                    Style="{StaticResource SmallActionButtonStyle}"
-                                    Content="应用" Margin="8,4,0,4"/>
-                        </Grid>
-                    </Border>
+                    <!-- ROI绘制模块 -->
+                    <local:RoiDrawingView
+                        RoiList="{Binding RoiList, Mode=TwoWay}"
+                        IsDrawingRoi="{Binding IsDrawingRoi, Mode=TwoWay}"
+                        SelectedRoi="{Binding SelectedRoi, Mode=TwoWay}"
+                        DrawRectangleCommand="{Binding DrawRectangleCommand}"
+                        DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
+                        DrawCircleCommand="{Binding DrawCircleCommand}"
+                        DrawEllipseCommand="{Binding DrawEllipseCommand}"
+                        DrawPolygonCommand="{Binding DrawPolygonCommand}"
+                        DrawFreeRegionCommand="{Binding DrawFreeRegionCommand}"
+                        ShowSelectedRoiCommand="{Binding ShowSelectedRoiCommand}"
+                        HideSelectedRoiCommand="{Binding HideSelectedRoiCommand}"
+                        ShowAllRoiCommand="{Binding ShowAllRoiCommand}"
+                        HideAllRoiCommand="{Binding HideAllRoiCommand}"
+                        DeleteSelectedRoiCommand="{Binding DeleteSelectedRoiCommand}"
+                        ClearAllRoiCommand="{Binding ClearAllRoiCommand}"
+                        DuplicateSelectedRoiCommand="{Binding DuplicateSelectedRoiCommand}"
+                        ToggleSelectedRoiVisibilityCommand="{Binding ToggleSelectedRoiVisibilityCommand}"
+                        MoveRoiToTopCommand="{Binding MoveRoiToTopCommand}"
+                        MoveRoiToBottomCommand="{Binding MoveRoiToBottomCommand}"
+                        SaveRoiCommand="{Binding SaveRoiCommand}"
+                        LoadRoiCommand="{Binding LoadRoiCommand}"
+                        ShowTitle="True"/>
 
-                    <!-- ===== 触发模式 ===== -->
-                    <TextBlock Text="触发模式" Style="{StaticResource SectionTitleStyle}"/>
-                    <Border BorderBrush="{DynamicResource BorderBrush}" 
-                            BorderThickness="0,0,0,1" Padding="0,0,0,12" Margin="0,0,0,8">
-                        <StackPanel>
-                            <WrapPanel Margin="0,0,0,10">
-                                <Button Command="{Binding ConfigureFreeRunCommand}"
-                                        Style="{StaticResource SmallActionButtonStyle}"
-                                        Content="自由运行"/>
-                                <Button Command="{Binding ConfigureSoftwareTriggerCommand}"
-                                        Style="{StaticResource SmallActionButtonStyle}"
-                                        Content="软触发"/>
-                                <Button Command="{Binding ConfigureHardwareTriggerCommand}"
-                                        Style="{StaticResource SmallActionButtonStyle}"
-                                        Content="硬触发"/>
-                            </WrapPanel>
+                    <!-- 模板操作模块 -->
+                    <local:TemplateView
+                        SaveTemplateCommand="{Binding SaveTemplateCommand}"
+                        TemplateSavePath="{Binding TemplateSavePath}"
+                        ShowTitle="True"
+                        ShowLoadButton="False"
+                        HintText="使用显示的ROI区域作为模板区域"/>
 
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="80"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-
-                                <TextBlock Grid.Row="0" Grid.Column="0" Text="触发模式:" 
-                                           Style="{StaticResource ParamLabelStyle}"/>
-                                <hc:ComboBox Grid.Row="0" Grid.Column="1"
-                                             ItemsSource="{Binding TriggerModes}"
-                                             SelectedItem="{Binding TriggerMode}"
-                                             Style="{StaticResource ParamComboBoxStyle}"/>
-
-                                <TextBlock Grid.Row="1" Grid.Column="0" Text="触发源:" 
-                                           Style="{StaticResource ParamLabelStyle}"/>
-                                <hc:ComboBox Grid.Row="1" Grid.Column="1"
-                                             ItemsSource="{Binding TriggerSources}"
-                                             SelectedItem="{Binding TriggerSource}"
-                                             Style="{StaticResource ParamComboBoxStyle}"/>
-
-                                <TextBlock Grid.Row="2" Grid.Column="0" Text="触发边沿:" 
-                                           Style="{StaticResource ParamLabelStyle}"/>
-                                <hc:ComboBox Grid.Row="2" Grid.Column="1"
-                                             ItemsSource="{Binding TriggerActivations}"
-                                             SelectedItem="{Binding TriggerActivation}"
-                                             Style="{StaticResource ParamComboBoxStyle}"/>
-
-                                <TextBlock Grid.Row="3" Grid.Column="0" Text="周期(μs):" 
-                                           Style="{StaticResource ParamLabelStyle}"/>
-                                <hc:TextBox Grid.Row="3" Grid.Column="1"
-                                            Text="{Binding FramePeriod, UpdateSourceTrigger=PropertyChanged}"
-                                            Style="{StaticResource ParamTextBoxStyle}"/>
-
-                                <TextBlock Grid.Row="4" Grid.Column="0" Text="脉宽(μs):" 
-                                           Style="{StaticResource ParamLabelStyle}"/>
-                                <hc:TextBox Grid.Row="4" Grid.Column="1"
-                                            Text="{Binding DeviceExposureTime, UpdateSourceTrigger=PropertyChanged}"
-                                            Style="{StaticResource ParamTextBoxStyle}"/>
-
-                                <TextBlock Grid.Row="5" Grid.Column="0" Text="脉冲数:" 
-                                           Style="{StaticResource ParamLabelStyle}"/>
-                                <hc:TextBox Grid.Row="5" Grid.Column="1"
-                                            Text="{Binding PulseNumber, UpdateSourceTrigger=PropertyChanged}"
-                                            Style="{StaticResource ParamTextBoxStyle}"/>
-
-                                <TextBlock Grid.Row="6" Grid.Column="0" Text="触发端口:" 
-                                           Style="{StaticResource ParamLabelStyle}"/>
-                                <hc:ComboBox Grid.Row="6" Grid.Column="1"
-                                             ItemsSource="{Binding HardwareTriggerPorts}"
-                                             SelectedItem="{Binding HardwareTriggerInput}"
-                                             Style="{StaticResource ParamComboBoxStyle}"/>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- ===== ROI绘制 ===== -->
-                    <TextBlock Text="ROI绘制" Style="{StaticResource SectionTitleStyle}"/>
-                    <Border BorderBrush="{DynamicResource BorderBrush}" 
-                            BorderThickness="0,0,0,1" Padding="0,0,0,12" Margin="0,0,0,8">
-                        <StackPanel>
-                            <!-- 绘制形状按钮 -->
-                            <TextBlock Text="绘制形状:" FontSize="11" 
-                                       Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,4"/>
-                            <WrapPanel Margin="0,0,0,10">
-                                <Button Command="{Binding DrawRectangleCommand}"
-                                        Style="{StaticResource RoiButtonStyle}"
-                                        ToolTip="绘制矩形 (按住拖拽)">
-                                    <StackPanel Orientation="Horizontal">
-                                        <iconPacks:PackIconMaterial Kind="RectangleOutline" 
-                                                                    Width="14" Height="14" Margin="0,0,4,0"/>
-                                        <TextBlock Text="矩形" FontSize="11"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Command="{Binding DrawRotatedRectangleCommand}"
-                                        Style="{StaticResource RoiButtonStyle}"
-                                        ToolTip="绘制旋转矩形">
-                                    <StackPanel Orientation="Horizontal">
-                                        <iconPacks:PackIconMaterial Kind="RectangleOutline" 
-                                                                    Width="14" Height="14" 
-                                                                    Margin="0,0,4,0" RenderTransformOrigin="0.5,0.5">
-                                            <iconPacks:PackIconMaterial.RenderTransform>
-                                                <RotateTransform Angle="15"/>
-                                            </iconPacks:PackIconMaterial.RenderTransform>
-                                        </iconPacks:PackIconMaterial>
-                                        <TextBlock Text="旋转矩形" FontSize="11"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Command="{Binding DrawCircleCommand}"
-                                        Style="{StaticResource RoiButtonStyle}"
-                                        ToolTip="绘制圆形">
-                                    <StackPanel Orientation="Horizontal">
-                                        <iconPacks:PackIconMaterial Kind="CircleOutline" 
-                                                                    Width="14" Height="14" Margin="0,0,4,0"/>
-                                        <TextBlock Text="圆形" FontSize="11"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Command="{Binding DrawEllipseCommand}"
-                                        Style="{StaticResource RoiButtonStyle}"
-                                        ToolTip="绘制椭圆">
-                                    <StackPanel Orientation="Horizontal">
-                                        <iconPacks:PackIconMaterial Kind="EllipseOutline" 
-                                                                    Width="14" Height="14" Margin="0,0,4,0"/>
-                                        <TextBlock Text="椭圆" FontSize="11"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Command="{Binding DrawPolygonCommand}"
-                                        Style="{StaticResource RoiButtonStyle}"
-                                        ToolTip="绘制多边形 (右键完成)">
-                                    <StackPanel Orientation="Horizontal">
-                                        <iconPacks:PackIconMaterial Kind="VectorPolygon" 
-                                                                    Width="14" Height="14" Margin="0,0,4,0"/>
-                                        <TextBlock Text="多边形" FontSize="11"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Command="{Binding DrawFreeRegionCommand}"
-                                        Style="{StaticResource RoiButtonStyle}"
-                                        ToolTip="绘制自由区域">
-                                    <StackPanel Orientation="Horizontal">
-                                        <iconPacks:PackIconMaterial Kind="Draw" 
-                                                                    Width="14" Height="14" Margin="0,0,4,0"/>
-                                        <TextBlock Text="自由区域" FontSize="11"/>
-                                    </StackPanel>
-                                </Button>
-                            </WrapPanel>
-
-                            <!-- ROI列表 -->
-                            <TextBlock Text="ROI列表:" FontSize="11" Margin="0,0,0,4" 
-                                       Foreground="{DynamicResource SecondaryTextBrush}"/>
-                            <Border BorderBrush="{DynamicResource BorderBrush}" 
-                                    BorderThickness="1" CornerRadius="4" 
-                                    MinHeight="100" MaxHeight="150">
-                                <ListBox x:Name="RoiListBox"
-                                         ItemsSource="{Binding RoiList}"
-                                         SelectedItem="{Binding SelectedRoi}"
-                                         BorderThickness="0"
-                                         Padding="4"
-                                         Style="{StaticResource ListBoxBaseStyle}">
-                                    <ListBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-
-                                                <!-- 颜色指示器 -->
-                                                <Ellipse Grid.Column="0" 
-                                                         Width="10" Height="10" 
-                                                         Margin="0,0,6,0"
-                                                         VerticalAlignment="Center"
-                                                         Fill="{Binding ColorBrush}"
-                                                         Stroke="#888888"
-                                                         StrokeThickness="0.5"/>
-
-                                                <!-- 可见性图标 -->
-                                                <iconPacks:PackIconMaterial Grid.Column="1" 
-                                                    Width="12" Height="12" 
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Foreground="{DynamicResource PrimaryBrush}">
-                                                    <iconPacks:PackIconMaterial.Style>
-                                                        <Style TargetType="iconPacks:PackIconMaterial">
-                                                            <Setter Property="Kind" Value="Eye"/>
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding IsVisible}" Value="False">
-                                                                    <Setter Property="Kind" Value="EyeOff"/>
-                                                                    <Setter Property="Foreground" 
-                                                                            Value="{DynamicResource SecondaryTextBrush}"/>
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </iconPacks:PackIconMaterial.Style>
-                                                </iconPacks:PackIconMaterial>
-
-                                                <!-- ROI名称 -->
-                                                <TextBlock Grid.Column="2" 
-                                                           Text="{Binding Name}" 
-                                                           VerticalAlignment="Center"
-                                                           FontSize="12">
-                                                    <TextBlock.Style>
-                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockDefault}">
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding IsVisible}" Value="False">
-                                                                    <Setter Property="Foreground" 
-                                                                            Value="{DynamicResource SecondaryTextBrush}"/>
-                                                                    <Setter Property="FontStyle" Value="Italic"/>
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </TextBlock.Style>
-                                                </TextBlock>
-
-                                                <!-- ROI类型 -->
-                                                <TextBlock Grid.Column="3" 
-                                                           Text="{Binding TypeDisplayName}" 
-                                                           VerticalAlignment="Center"
-                                                           Foreground="{DynamicResource SecondaryTextBrush}"
-                                                           FontSize="10"
-                                                           Margin="8,0,0,0"/>
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ListBox.ItemTemplate>
-                                </ListBox>
-                            </Border>
-
-                            <!-- 显示/隐藏控制 -->
-                            <TextBlock Text="显示控制:" FontSize="11" Margin="0,10,0,4" 
-                                       Foreground="{DynamicResource SecondaryTextBrush}"/>
-                            <WrapPanel Margin="0,0,0,8">
-                                <Button Command="{Binding ShowSelectedRoiCommand}"
-                                        Style="{StaticResource SmallActionButtonStyle}"
-                                        ToolTip="显示选中的ROI">
-                                    <StackPanel Orientation="Horizontal">
-                                        <iconPacks:PackIconMaterial Kind="Eye" 
-                                                                    Width="12" Height="12" Margin="0,0,4,0"/>
-                                        <TextBlock Text="显示选中" FontSize="11"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Command="{Binding HideSelectedRoiCommand}"
-                                        Style="{StaticResource SmallActionButtonStyle}"
-                                        ToolTip="隐藏选中的ROI">
-                                    <StackPanel Orientation="Horizontal">
-                                        <iconPacks:PackIconMaterial Kind="EyeOff" 
-                                                                    Width="12" Height="12" Margin="0,0,4,0"/>
-                                        <TextBlock Text="隐藏选中" FontSize="11"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Command="{Binding ShowAllRoiCommand}"
-                                        Style="{StaticResource SmallActionButtonStyle}"
-                                        ToolTip="显示所有ROI">
-                                    <StackPanel Orientation="Horizontal">
-                                        <iconPacks:PackIconMaterial Kind="EyeCheck" 
-                                                                    Width="12" Height="12" Margin="0,0,4,0"/>
-                                        <TextBlock Text="显示全部" FontSize="11"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Command="{Binding HideAllRoiCommand}"
-                                        Style="{StaticResource SmallActionButtonStyle}"
-                                        ToolTip="隐藏所有ROI">
-                                    <StackPanel Orientation="Horizontal">
-                                        <iconPacks:PackIconMaterial Kind="EyeRemove" 
-                                                                    Width="12" Height="12" Margin="0,0,4,0"/>
-                                        <TextBlock Text="隐藏全部" FontSize="11"/>
-                                    </StackPanel>
-                                </Button>
-                            </WrapPanel>
-
-                            <!-- 删除操作 -->
-                            <TextBlock Text="删除操作:" FontSize="11" Margin="0,0,0,4" 
-                                       Foreground="{DynamicResource SecondaryTextBrush}"/>
-                            <WrapPanel Margin="0,0,0,8">
-                                <Button Command="{Binding DeleteSelectedRoiCommand}"
-                                        Style="{StaticResource SmallActionButtonStyle}"
-                                        ToolTip="删除选中的ROI">
-                                    <StackPanel Orientation="Horizontal">
-                                        <iconPacks:PackIconMaterial Kind="Delete" 
-                                                                    Width="12" Height="12" Margin="0,0,4,0"/>
-                                        <TextBlock Text="删除选中" FontSize="11"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Command="{Binding ClearAllRoiCommand}"
-                                        Style="{StaticResource SmallActionButtonStyle}"
-                                        Foreground="{StaticResource DangerBrush}"
-                                        ToolTip="删除所有ROI">
-                                    <StackPanel Orientation="Horizontal">
-                                        <iconPacks:PackIconMaterial Kind="DeleteSweep" 
-                                                                    Width="12" Height="12" Margin="0,0,4,0"/>
-                                        <TextBlock Text="清除全部" FontSize="11"/>
-                                    </StackPanel>
-                                </Button>
-                            </WrapPanel>
-
-                            <!-- 其他操作 -->
-                            <TextBlock Text="其他操作:" FontSize="11" Margin="0,0,0,4" 
-                                       Foreground="{DynamicResource SecondaryTextBrush}"/>
-                            <WrapPanel Margin="0,0,0,8">
-                                <Button Command="{Binding DuplicateSelectedRoiCommand}"
-                                        Style="{StaticResource SmallActionButtonStyle}"
-                                        ToolTip="复制选中的ROI">
-                                    <StackPanel Orientation="Horizontal">
-                                        <iconPacks:PackIconMaterial Kind="ContentCopy" 
-                                                                    Width="12" Height="12" Margin="0,0,4,0"/>
-                                        <TextBlock Text="复制" FontSize="11"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Command="{Binding ToggleSelectedRoiVisibilityCommand}"
-                                        Style="{StaticResource SmallActionButtonStyle}"
-                                        ToolTip="切换选中ROI的可见性">
-                                    <StackPanel Orientation="Horizontal">
-                                        <iconPacks:PackIconMaterial Kind="EyeRefresh" 
-                                                                    Width="12" Height="12" Margin="0,0,4,0"/>
-                                        <TextBlock Text="切换可见" FontSize="11"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Command="{Binding MoveRoiToTopCommand}"
-                                        Style="{StaticResource SmallActionButtonStyle}"
-                                        ToolTip="移到顶层">
-                                    <StackPanel Orientation="Horizontal">
-                                        <iconPacks:PackIconMaterial Kind="ArrowUpBold" 
-                                                                    Width="12" Height="12" Margin="0,0,4,0"/>
-                                        <TextBlock Text="置顶" FontSize="11"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Command="{Binding MoveRoiToBottomCommand}"
-                                        Style="{StaticResource SmallActionButtonStyle}"
-                                        ToolTip="移到底层">
-                                    <StackPanel Orientation="Horizontal">
-                                        <iconPacks:PackIconMaterial Kind="ArrowDownBold" 
-                                                                    Width="12" Height="12" Margin="0,0,4,0"/>
-                                        <TextBlock Text="置底" FontSize="11"/>
-                                    </StackPanel>
-                                </Button>
-                            </WrapPanel>
-
-                            <!-- 文件操作 -->
-                            <TextBlock Text="文件操作:" FontSize="11" Margin="0,0,0,4" 
-                                       Foreground="{DynamicResource SecondaryTextBrush}"/>
-                            <WrapPanel Margin="0,0,0,0">
-                                <Button Command="{Binding SaveRoiCommand}"
-                                        Style="{StaticResource SmallActionButtonStyle}"
-                                        ToolTip="保存ROI到文件">
-                                    <StackPanel Orientation="Horizontal">
-                                        <iconPacks:PackIconMaterial Kind="ContentSave" 
-                                                                    Width="12" Height="12" Margin="0,0,4,0"/>
-                                        <TextBlock Text="保存ROI" FontSize="11"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Command="{Binding LoadRoiCommand}"
-                                        Style="{StaticResource SmallActionButtonStyle}"
-                                        ToolTip="从文件加载ROI">
-                                    <StackPanel Orientation="Horizontal">
-                                        <iconPacks:PackIconMaterial Kind="FolderOpen" 
-                                                                    Width="12" Height="12" Margin="0,0,4,0"/>
-                                        <TextBlock Text="加载ROI" FontSize="11"/>
-                                    </StackPanel>
-                                </Button>
-                            </WrapPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- ===== 模板操作 ===== -->
-                    <TextBlock Text="模板操作" Style="{StaticResource SectionTitleStyle}"/>
-                    <Border BorderBrush="{DynamicResource BorderBrush}" 
-                            BorderThickness="0,0,0,1" Padding="0,0,0,12" Margin="0,0,0,8">
-                        <StackPanel>
-                            <TextBlock Text="使用显示的ROI区域作为模板区域" FontSize="11" 
-                                       Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,8"/>
-                            <Button Command="{Binding SaveTemplateCommand}"
-                                    Style="{StaticResource ButtonWarning}"
-                                    HorizontalAlignment="Left">
-                                <StackPanel Orientation="Horizontal">
-                                    <iconPacks:PackIconMaterial Kind="ShapeOutline" 
-                                                                Width="16" Height="16" Margin="0,0,8,0"/>
-                                    <TextBlock Text="保存模板"/>
-                                </StackPanel>
-                            </Button>
-                            <TextBlock Text="{Binding TemplateSavePath}" 
-                                       FontSize="10" 
-                                       Foreground="{DynamicResource SecondaryTextBrush}" 
-                                       TextWrapping="Wrap" Margin="0,8,0,0"
-                                       Visibility="{Binding TemplateSavePath, Converter={StaticResource StringToVisibilityConverter}}"/>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- ===== 相机信息 ===== -->
-                    <TextBlock Text="相机信息" Style="{StaticResource SectionTitleStyle}"/>
-                    <Border Background="{DynamicResource SecondaryRegionBrush}" 
-                            CornerRadius="4" Padding="12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="60"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="名称:" FontSize="11" 
-                                       Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,2"/>
-                            <TextBlock Grid.Row="0" Grid.Column="1" 
-                                       Text="{Binding SelectedCamera.Config.Name, FallbackValue='-'}" 
-                                       FontSize="11" Margin="8,2"/>
-
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="型号:" FontSize="11" 
-                                       Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,2"/>
-                            <TextBlock Grid.Row="1" Grid.Column="1" 
-                                       Text="{Binding ModelName, FallbackValue='-'}" 
-                                       FontSize="11" Margin="8,2"/>
-
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="序列号:" FontSize="11" 
-                                       Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,2"/>
-                            <TextBlock Grid.Row="2" Grid.Column="1" 
-                                       Text="{Binding SerialNumber, FallbackValue='-'}" 
-                                       FontSize="11" Margin="8,2"/>
-
-                            <TextBlock Grid.Row="3" Grid.Column="0" Text="分辨率:" FontSize="11" 
-                                       Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,2"/>
-                            <TextBlock Grid.Row="3" Grid.Column="1" FontSize="11" Margin="8,2">
-                                <Run Text="{Binding ImageWidth, Mode=OneWay}"/>
-                                <Run Text=" × "/>
-                                <Run Text="{Binding ImageHeight, Mode=OneWay}"/>
-                            </TextBlock>
-
-                            <TextBlock Grid.Row="4" Grid.Column="0" Text="ROI数:" FontSize="11" 
-                                       Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,2"/>
-                            <TextBlock Grid.Row="4" Grid.Column="1" 
-                                       Text="{Binding RoiList.Count, FallbackValue='0'}" 
-                                       FontSize="11" Margin="8,2"/>
-                        </Grid>
-                    </Border>
+                    <!-- 相机信息模块 -->
+                    <local:CameraInfoView
+                        IsConnected="{Binding SelectedCamera.IsConnected, Mode=TwoWay}"
+                        SelectedCamera="{Binding SelectedCamera}"
+                        CameraName="{Binding SelectedCamera.Config.Name, FallbackValue=-}"
+                        ModelName="{Binding SelectedCamera.Config.ModelName}"
+                        SerialNumber="{Binding SelectedCamera.Config.SerialNumber}"
+                        ImageWidth="{Binding SelectedCamera.Config.Width}"
+                        ImageHeight="{Binding SelectedCamera.Config.Height}"
+                        RoiCount="{Binding RoiList.Count}"
+                        ShowTitle="True"
+                        ShowConnectionStatus="True"
+                        ShowRoiCount="True"
+                        ShowFrameRate="False"
+                        ShowFrameCount="False"/>
 
                 </StackPanel>
             </hc:ScrollViewer>

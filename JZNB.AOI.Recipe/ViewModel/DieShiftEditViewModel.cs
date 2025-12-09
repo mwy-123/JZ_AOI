@@ -15,7 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
-using static JZNB.AOI.MotionIo.Motion.MotionMgr;
+using static JZNB.AOI.Service.Motion.IMotionService;
 
 namespace JZNB.AOI.Recipe.ViewModel
 {

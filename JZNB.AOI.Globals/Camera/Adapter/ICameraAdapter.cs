@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace JZNB.AOI.Globals.Camera.Adapter
@@ -13,6 +14,8 @@ namespace JZNB.AOI.Globals.Camera.Adapter
     /// </summary>
     public interface ICameraAdapter : IDisposable
     {
+        bool IsOpen { get; }
+
         /// <summary>
         /// 适配器名称
         /// </summary>
@@ -102,5 +105,27 @@ namespace JZNB.AOI.Globals.Camera.Adapter
         /// 获取最后错误信息
         /// </summary>
         string GetLastError();
+
+        /// <summary>
+        /// 清除回调引用
+        /// </summary>
+        public void ReleaseCallback();
+
+        /// <summary>
+        /// 订阅帧回调
+        /// </summary>
+        public void SubscribeCallback();
+
+        /// <summary>
+        /// 设置曝光
+        /// </summary>
+        /// <param name="exposureUs"></param>
+        /// <returns></returns>
+        public bool SetExposureTime(double exposureUs);
+
+        /// <summary>
+        /// 获取曝光时间（根据曝光模式自动选择）
+        /// </summary>
+        public bool GetExposureTime(out double exposureUs);
     }
 }

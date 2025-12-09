@@ -120,7 +120,7 @@ namespace JZNB.AOI.Main
             #endregion
 
             #region motion
-            GlobalData.MotionInfos= BaseDBService<MotionInfo>.Instance!.AsQueryable().ToList();
+            //GlobalData.MotionInfos= BaseDBService<MotionInfo>.Instance!.AsQueryable().ToList();
 
             #endregion
 
@@ -548,7 +548,7 @@ namespace JZNB.AOI.Main
                     PixelFormat = Common.PixelFormat.Mono12,
                     ExposureTime = 1000.0,
                     Gain = 0.0,
-                    AcquisitionFrameRate = 100.0,
+                    FrameRate = 100.0,
                     TriggerMode = TriggerMode.Off,
                     TriggerSource = TriggerSource.Software,
                     TriggerActivation = TriggerActivation.RisingEdge,
@@ -579,7 +579,7 @@ namespace JZNB.AOI.Main
                     PixelFormat = Common.PixelFormat.Mono12,
                     ExposureTime = 1000.0,
                     Gain = 0.0,
-                    AcquisitionFrameRate = 100.0,
+                    FrameRate = 100.0,
                     TriggerMode = TriggerMode.Off,
                     TriggerSource = TriggerSource.Software,
                     TriggerActivation = TriggerActivation.RisingEdge,
@@ -791,6 +791,96 @@ namespace JZNB.AOI.Main
             }
             #endregion
 
+
+            #region BopixelCameraConfig
+            if (BaseDBService<BopixelCameraConfig>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(BopixelCameraConfig), false))
+            {
+                if (!BaseDBService<BopixelCameraConfig>.Instance!.Context.DbMaintenance.DropTable(nameof(BopixelCameraConfig)))
+                {
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
+                    return;
+                }
+            }
+
+            //IsAnyTable: 判断数据库中是否存在某张表
+            if (!BaseDBService<BopixelCameraConfig>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(BopixelCameraConfig), false))
+            {
+                //若不存在 BopixelCameraConfig 表格  创建
+                //根据 BopixelCameraConfig 模型特性创建对应表结构
+                BaseDBService<BopixelCameraConfig>.Instance!.Context.CodeFirst.InitTables<BopixelCameraConfig>();
+                if (!BaseDBService<BopixelCameraConfig>.Instance.Context.DbMaintenance.IsAnyTable(nameof(BopixelCameraConfig), false))
+                {
+                    var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                    LogService.Instance.Error($"{str}:AlarmMode", ModuleName);
+                    return;
+                }
+
+                BopixelCameraConfig bopixelCameraConfig = new BopixelCameraConfig
+                {
+                    Name = "bopixel",
+                    CardIndex = 1,
+                    CameraIndex = 0,
+                    ConnectionType = ConnectionType.FrameGrabber,
+                    TransportLayerType = "CXP",
+                    IsAvailable = true,
+                    FirmwareMode = "AAAA",
+                    LinkConfiguration = "Auto",
+                    BufferCount = 32,
+                    PixelFormat = Common.PixelFormat.Mono12,
+                    ExposureTime = 1000.0,
+                    Gain = 0.0,
+                    FrameRate = 100.0,
+                    TriggerMode = TriggerMode.Off,
+                    TriggerSource = TriggerSource.Software,
+                    TriggerActivation = TriggerActivation.RisingEdge,
+                    DeviceFramePeriod = 10000.0,
+                    DeviceExposureTime = 1000.0,
+                    DevicePulseNumber = 1
+                };
+
+                if (BaseDBService<BopixelCameraConfig>.Instance!.AsInsertable(bopixelCameraConfig).ExecuteCommand() == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:BopixelCameraConfig", ModuleName);
+                    return;
+                }
+
+
+                BopixelCameraConfig bopixelCameraConfig2 = new BopixelCameraConfig
+                {
+                    Name = "RedCamera",
+                    CardIndex = 0,
+                    CameraIndex = 0,
+                    ConnectionType = ConnectionType.FrameGrabber,
+                    TransportLayerType = "CXP",
+                    IsAvailable = true,
+                    FirmwareMode = "AABB",
+                    LinkConfiguration = "Auto",
+                    BufferCount = 32,
+                    PixelFormat = Common.PixelFormat.Mono12,
+                    ExposureTime = 1000.0,
+                    Gain = 0.0,
+                    FrameRate = 100.0,
+                    TriggerMode = TriggerMode.Off,
+                    TriggerSource = TriggerSource.Software,
+                    TriggerActivation = TriggerActivation.RisingEdge,
+                    DeviceFramePeriod = 10000.0,
+                    DeviceExposureTime = 1000.0,
+                    DevicePulseNumber = 1
+                };
+
+                if (BaseDBService<BopixelCameraConfig>.Instance!.AsInsertable(bopixelCameraConfig2).ExecuteCommand() == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:BopixelCameraConfig", ModuleName);
+                    return;
+                }
+            }
+            else
+            {
+            }
+            #endregion
         }
 
 

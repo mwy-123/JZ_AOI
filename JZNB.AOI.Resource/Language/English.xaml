@@ -175,7 +175,8 @@
     <sys:String x:Key="LoadUserFailedStr">LoadUserFailed</sys:String>
     <sys:String x:Key="ClickToSwitchUserStr">ClickSwitchUser</sys:String>
     <sys:String x:Key="CurrentUserStr">CurrentUser</sys:String>
-
+    <sys:String x:Key="SelectCamera">SelectCamera</sys:String>
+    <sys:String x:Key="RefreshCameraList">RefreshCameraList</sys:String>
     <sys:String x:Key="UserManager">UserManager</sys:String>
     <sys:String x:Key="AddUser">AddUser</sys:String>
     <sys:String x:Key="Search">Search</sys:String>

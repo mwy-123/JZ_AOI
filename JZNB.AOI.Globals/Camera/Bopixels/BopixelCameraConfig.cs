@@ -160,7 +160,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// <summary>
         /// 采集帧率(FPS)
         /// </summary>
-        public double AcquisitionFrameRate { get; set; } = 100.0;
+        public double FrameRate { get; set; } = 100.0;
 
         /// <summary>
         /// 最小曝光时间(微秒)
@@ -205,6 +205,11 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// </summary>
         public TriggerActivation TriggerActivation { get; set; }
 
+
+        /// <summary>
+        /// 相机的触发采集模式
+        /// </summary>
+        public CollectMode CollectMode { get; set; } = CollectMode.None;
         #endregion
 
         #region 设备层触发参数
@@ -287,7 +292,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                 ExposureTime = ExposureTime,
                 Gain = Gain,
                 ExposureCxpMode = ExposureCxpMode,
-                AcquisitionFrameRate = AcquisitionFrameRate,
+                FrameRate = FrameRate,
                 MinExposureTime = MinExposureTime,
                 MaxExposureTime = MaxExposureTime,
                 MinGain = MinGain,
@@ -322,7 +327,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                 BufferCount = 32,
                 ExposureTime = 1000.0,
                 Gain = 0.0,
-                AcquisitionFrameRate = 100.0,
+                FrameRate = 100.0,
                 TriggerMode = TriggerMode.Off,
                 TriggerSource = TriggerSource.Software,
                 TriggerActivation = TriggerActivation.RisingEdge,

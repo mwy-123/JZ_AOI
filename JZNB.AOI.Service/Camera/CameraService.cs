@@ -14,6 +14,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Input;
 
 namespace JZNB.AOI.Service.Camera
 {
@@ -411,47 +412,77 @@ namespace JZNB.AOI.Service.Camera
 
         #region 相机获取
 
-        /// <inheritdoc />
+        /// <summary>
+        /// 根据相机唯一Key获取相机实例
+        /// </summary>
+        /// <param name="name">相机的唯一Key值</param>
+        /// <returns>相机实例</returns>
         public ICamera? GetCamera(string name)
         {
             _cameras.TryGetValue(name, out var camera);
             return camera;
         }
 
-        /// <inheritdoc />
+        /// <summary>
+        /// 根据相机唯一Key获取相机实例
+        /// 并转换为指定类型
+        /// </summary>
+        /// <typeparam name="T">指定相机类型</typeparam>
+        /// <param name="name">相机的唯一Key值</param>
+        /// <returns>相机实例</returns>
         public T? GetCamera<T>(string name) where T : class, ICamera
         {
             return GetCamera(name) as T;
         }
 
-        /// <inheritdoc />
+        /// <summary>
+        /// 获取指定的 Bopixel 相机实例
+        /// </summary>
+        /// <param name="cardIndex">采集卡序号</param>
+        /// <param name="cameraIndex">相机序号</param>
+        /// <returns>Bopixel 相机实例</returns>
         public BopixelCamera? GetBopixelCamera(uint cardIndex, uint cameraIndex)
         {
-            var id = $"Bopixel_Card{cardIndex}_Cam{cameraIndex}";
-            return GetCamera<BopixelCamera>(id);
+            List<ICamera> cameras = GetAllCameras();
+            if (cameras.Count == 0) return null;
+            foreach (var cam in cameras)
+            {
+                if (cam is BopixelCamera bopixelCam)
+                {
+                    if (bopixelCam.CardIndex == cardIndex && bopixelCam.CameraIndex == cameraIndex)
+                    {
+                        return bopixelCam;
+                    }
+                }
+            }
+            return null;
         }
 
-        /// <inheritdoc />
-        public BopixelCamera? GetOrCreateBopixelCamera(uint cardIndex, uint cameraIndex)
-        {
-            var camera = GetBopixelCamera(cardIndex, cameraIndex);
-            return camera ?? CreateBopixelCamera(cardIndex, cameraIndex);
-        }
-
-        /// <inheritdoc />
-        public IReadOnlyList<ICamera> GetAllCameras()
+        /// <summary>
+        /// 获取所有相机实例
+        /// </summary>
+        /// <returns>所有相机实例集合</returns>
+        public List<ICamera> GetAllCameras()
         {
             return _cameras.Values.ToList();
         }
 
-        /// <inheritdoc />
-        public IReadOnlyList<T> GetCameras<T>() where T : class, ICamera
+        /// <summary>
+        /// 筛选指定类型的相机
+        /// </summary>
+        /// <typeparam name="T">相机类型</typeparam>
+        /// <returns>指定类型的相机</returns>
+        public List<T> GetCameras<T>() where T : class, ICamera
         {
             return _cameras.Values.OfType<T>().ToList();
         }
 
-        /// <inheritdoc />
-        public IReadOnlyList<BopixelCamera> GetCamerasOnCard(uint cardIndex)
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="cardIndex"></param>
+        /// <returns></returns>
+        public List<BopixelCamera> GetCamerasOnCard(uint cardIndex)
         {
             return _cameras.Values
                 .OfType<BopixelCamera>()
@@ -467,7 +498,7 @@ namespace JZNB.AOI.Service.Camera
         }
 
         /// <inheritdoc />
-        public IReadOnlyList<string> GetCameraNames()
+        public List<string> GetCameraNames()
         {
             return _cameras.Keys.ToList();
         }
@@ -781,6 +812,29 @@ namespace JZNB.AOI.Service.Camera
             return successCount;
         }
 
+        #endregion
+
+        #region 查询字典里面是否有对应相机
+        /// <summary>
+        /// 判断相机字典中是否存在指定Key的相机
+        /// </summary>
+        /// <param name="key">Key值</param>
+        /// <returns>true：字典中有这个相机  false：字典中没有这个相机</returns>
+        public bool CheckCameraDictionaryExist(string key)
+        {
+            if (Cameras == null)
+            {
+                LogService.Instance.Error("相机字典未初始化");
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(key))
+            {
+                LogService.Instance.Error("检测目标Key不能为空");
+                return false;
+            }
+            return Cameras.ContainsKey(key);
+        }
         #endregion
 
         #region 状态查询

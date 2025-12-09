@@ -85,7 +85,8 @@
     <sys:String x:Key="LoadUserFailedStr">加载用户失败</sys:String>
     <sys:String x:Key="ClickToSwitchUserStr">点击切换用户</sys:String>
     <sys:String x:Key="CurrentUserStr">当前用户</sys:String>
-
+    <sys:String x:Key="SelectCamera">选择相机</sys:String>
+    <sys:String x:Key="RefreshCameraList">刷新相机列表</sys:String>
     <sys:String x:Key="ReceiveStr">接收</sys:String>
     <sys:String x:Key="ADDUpperStr">添加</sys:String>
     <sys:String x:Key="IsStr">是</sys:String>

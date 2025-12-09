@@ -101,7 +101,7 @@ namespace JZNB.AOI.EAP
         /// </summary>
         public eControlState ControlState
         {
-            get { return _ControlState; }
+            get { return _ControlState; }  
             set
             {
                 if (_ControlState != value)

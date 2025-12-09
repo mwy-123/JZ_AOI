@@ -146,13 +146,16 @@ namespace JZNB.AOI.Service.Camera
         ICamera? GetCamera(string name);
         T? GetCamera<T>(string name) where T : class, ICamera;
         BopixelCamera? GetBopixelCamera(uint cardIndex, uint cameraIndex);
-        BopixelCamera? GetOrCreateBopixelCamera(uint cardIndex, uint cameraIndex);
-        IReadOnlyList<ICamera> GetAllCameras();
-        IReadOnlyList<T> GetCameras<T>() where T : class, ICamera;
-        IReadOnlyList<BopixelCamera> GetCamerasOnCard(uint cardIndex);
+        List<ICamera> GetAllCameras();
+        List<T> GetCameras<T>() where T : class, ICamera;
+        List<BopixelCamera> GetCamerasOnCard(uint cardIndex);
         bool ContainsCamera(string name);
-        IReadOnlyList<string> GetCameraNames();
+        List<string> GetCameraNames();
 
+        #endregion
+
+        #region 检测字典中是否存在 指定 Key 值的相机
+        public bool CheckCameraDictionaryExist(string key);
         #endregion
 
         #region 相机移除

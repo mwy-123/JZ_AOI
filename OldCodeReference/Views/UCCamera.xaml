@@ -1,0 +1,114 @@
+﻿<UserControl x:Class="JZNB.AOI.Manual.Views.UCCamera"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:JZNB.AOI.Manual.Views"
+             xmlns:hw="clr-namespace:HalconDotNet;assembly=halcondotnet"
+             mc:Ignorable="d"
+             d:DesignHeight="450"
+             d:DesignWidth="1000">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 工具栏 -->
+        <StackPanel Grid.Row="0"
+                    Orientation="Horizontal"
+                    Margin="10">
+            <Button x:Name="btnInitialize"
+                    Content="初始化相机"
+                    Command="{Binding btnInitialize_ClickCommand}"
+                    Margin="5"
+                    Padding="10,5" />
+            <Button x:Name="btnStart"
+                    Content="开始采集"
+                    Command="{Binding btnStart_ClickCommand}"
+                    Margin="5"
+                    Padding="10,5" />
+            <Button x:Name="btnStop"
+                    Content="停止采集"
+                    Command="{Binding btnStop_ClickCommand}"
+                    Margin="5"
+                    Padding="10,5" />
+            <Button x:Name="btnSnapshot"
+                    Content="保存快照"
+                    Command="{Binding btnSnapshot_ClickCommand}"
+                    Margin="5"
+                    Padding="10,5" />
+            <Button Content="获取曝光"
+                    Command="{Binding GetExposure_ClickCommand}"
+                    Margin="5"
+                    Padding="10,5"
+                    IsEnabled="True" />
+            <TextBlock Text="{Binding GetExposure}"
+                       Width="80"
+                       Height="30"
+                       Background="AliceBlue"
+                       FontSize="18" />
+            <Button Content="获取增益"
+                    Command="{Binding GetGain_ClickCommand}"
+                    Margin="5"
+                    Padding="10,5"
+                    IsEnabled="True" />
+            <TextBlock Text="{Binding GetGain}"
+                       Width="80"
+                       Height="30"
+                       Background="AliceBlue"
+                       FontSize="18" />
+            <Button Content="设置曝光"
+                    Command="{Binding SetExposure_ClickCommand}"
+                    Margin="5"
+                    Padding="10,5"
+                    IsEnabled="True" />
+            <TextBox Text="{Binding SetExposure}"
+                     Width="80"
+                     Height="30"
+                     Background="AliceBlue"
+                     FontSize="18" />
+            <Button Content="设置增益"
+                    Command="{Binding SetGain_ClickCommand}"
+                    Margin="5"
+                    Padding="10,5"
+                    IsEnabled="True" />
+            <TextBox Text="{Binding SetGain}"
+                     Width="80"
+                     Height="30"
+                     Background="AliceBlue"
+                     FontSize="18" />
+        </StackPanel>
+
+        <!-- 图像显示区域 -->
+        <Border Grid.Row="1"
+                Margin="10"
+                BorderBrush="Gray"
+                BorderThickness="1">
+            <local:HalconImageBox x:Name="HalconDisplay1"
+                                  HImageGrayVisibility="False"
+                                  ListOverlay="{Binding LisOverlay}"
+                                  SrcImage="{Binding SrcImageObser, Mode=TwoWay}" />
+        </Border>
+
+        <!-- 状态栏 -->
+        <StatusBar Grid.Row="2">
+            <StatusBarItem>
+                <TextBlock Text="{Binding StatusMessage}" />
+            </StatusBarItem>
+            <StatusBarItem>
+                <TextBlock Text="|" />
+            </StatusBarItem>
+            <StatusBarItem>
+                <TextBlock Text="{Binding CurrentImage.PixelWidth, StringFormat='宽度: {0}', FallbackValue='宽度: 0'}" />
+            </StatusBarItem>
+            <StatusBarItem>
+                <TextBlock Text="|" />
+            </StatusBarItem>
+            <StatusBarItem>
+                <TextBlock Text="{Binding CurrentImage.PixelHeight, StringFormat='高度: {0}', FallbackValue='高度: 0'}" />
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</UserControl>

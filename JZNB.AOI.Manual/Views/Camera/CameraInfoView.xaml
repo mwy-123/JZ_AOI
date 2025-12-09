@@ -1,0 +1,158 @@
+﻿<UserControl x:Class="JZNB.AOI.Manual.Views.Camera.CameraInfoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:local="clr-namespace:JZNB.AOI.Manual.Views.Camera"
+             mc:Ignorable="d" 
+             x:Name="Root">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+            <!-- 分区标题样式 -->
+            <Style x:Key="SectionTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource TextBlockDefault}">
+                <Setter Property="FontWeight" Value="DemiBold"/>
+                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="Margin" Value="0,8,0,8"/>
+                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+            </Style>
+
+            <!-- 信息标签样式 -->
+            <Style x:Key="InfoLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource TextBlockDefault}">
+                <Setter Property="FontSize" Value="11"/>
+                <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+                <Setter Property="Margin" Value="0,2"/>
+            </Style>
+
+            <!-- 信息值样式 -->
+            <Style x:Key="InfoValueStyle" TargetType="TextBlock" BasedOn="{StaticResource TextBlockDefault}">
+                <Setter Property="FontSize" Value="11"/>
+                <Setter Property="Margin" Value="8,2"/>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!-- 标题 -->
+        <TextBlock Text="{Binding Title, ElementName=Root, FallbackValue=相机信息}" 
+                   Style="{StaticResource SectionTitleStyle}"
+                   Visibility="{Binding ShowTitle, ElementName=Root, Converter={StaticResource BoolToVis}}"/>
+
+        <!-- 内容区域 -->
+        <Border Background="{DynamicResource SecondaryRegionBrush}" 
+                CornerRadius="4" 
+                Padding="12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{Binding LabelWidth, ElementName=Root, FallbackValue=60}"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- 名称 -->
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="名称:" 
+                           Style="{StaticResource InfoLabelStyle}"/>
+                <TextBlock Grid.Row="0" Grid.Column="1" 
+                           Text="{Binding SelectedCamera.Config.Name, ElementName=Root, FallbackValue=-}" 
+                           Style="{StaticResource InfoValueStyle}"/>
+
+                <!-- 型号 -->
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="型号:" 
+                           Style="{StaticResource InfoLabelStyle}"/>
+                <TextBlock Grid.Row="1" Grid.Column="1" 
+                           Text="{Binding SelectedCamera.Config.ModelName, ElementName=Root, FallbackValue=-}" 
+                           Style="{StaticResource InfoValueStyle}"/>
+
+                <!-- 序列号 -->
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="序列号:" 
+                           Style="{StaticResource InfoLabelStyle}"/>
+                <TextBlock Grid.Row="2" Grid.Column="1" 
+                           Text="{Binding SelectedCamera.Config.SerialNumber, ElementName=Root, FallbackValue=-}" 
+                           Style="{StaticResource InfoValueStyle}"/>
+
+                <!-- 分辨率 -->
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="分辨率:" 
+                           Style="{StaticResource InfoLabelStyle}"/>
+                <TextBlock Grid.Row="3" Grid.Column="1"  HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Style="{StaticResource InfoValueStyle}">
+                    <Run Text="{Binding ImageWidth, ElementName=Root, Mode=OneWay, FallbackValue=0}"/>
+                    <Run Text=" × "/>
+                    <Run Text="{Binding ImageHeight, ElementName=Root, Mode=OneWay, FallbackValue=0}"/>
+                </TextBlock>
+
+                <!-- ROI数量 -->
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="ROI数:" 
+                           Style="{StaticResource InfoLabelStyle}"
+                           Visibility="{Binding ShowRoiCount, ElementName=Root, Converter={StaticResource BoolToVis}}"/>
+                <TextBlock Grid.Row="4" Grid.Column="1"  HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Text="{Binding RoiCount, ElementName=Root, FallbackValue=0}" 
+                           Style="{StaticResource InfoValueStyle}"
+                           Visibility="{Binding ShowRoiCount, ElementName=Root, Converter={StaticResource BoolToVis}}"/>
+
+                <!-- 连接状态 -->
+                <TextBlock Grid.Row="5" Grid.Column="0" Text="状态:"  HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Style="{StaticResource InfoLabelStyle}"
+                           Visibility="{Binding ShowConnectionStatus, ElementName=Root, Converter={StaticResource BoolToVis}}"/>
+                <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Visibility="{Binding ShowConnectionStatus, ElementName=Root, Converter={StaticResource BoolToVis}}">
+                    <Ellipse Width="8" Height="8" Margin="8,0,6,0" VerticalAlignment="Center">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Fill" Value="{DynamicResource SecondaryTextBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsConnected, ElementName=Root}" Value="True">
+                                        <Setter Property="Fill" Value="{StaticResource SuccessBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <TextBlock  Margin="0,2">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockDefault}">
+                                <Setter Property="Text" Value="未连接"/>
+                                <Setter Property="FontSize" Value="11"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsConnected, ElementName=Root}" Value="True">
+                                        <Setter Property="Text" Value="已连接"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
+
+                <!-- 帧率 -->
+                <TextBlock Grid.Row="6" Grid.Column="0" Text="帧率:" 
+                           Style="{StaticResource InfoLabelStyle}"
+                           Visibility="{Binding ShowFrameRate, ElementName=Root, Converter={StaticResource BoolToVis}}"/>
+                <TextBlock Grid.Row="6" Grid.Column="1"   HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Text="{Binding FrameRate, ElementName=Root, StringFormat={}{0:F1} FPS, FallbackValue=0 FPS}" 
+                           Style="{StaticResource InfoValueStyle}"
+                           Visibility="{Binding ShowFrameRate, ElementName=Root, Converter={StaticResource BoolToVis}}"/>
+
+                <!-- 帧计数 -->
+                <TextBlock Grid.Row="7" Grid.Column="0" Text="帧数:" 
+                           Style="{StaticResource InfoLabelStyle}"
+                           Visibility="{Binding ShowFrameCount, ElementName=Root, Converter={StaticResource BoolToVis}}"/>
+                <TextBlock Grid.Row="7" Grid.Column="1"  HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Text="{Binding FrameCount, ElementName=Root, FallbackValue=0}" 
+                           Style="{StaticResource InfoValueStyle}"
+                           Visibility="{Binding ShowFrameCount, ElementName=Root, Converter={StaticResource BoolToVis}}"/>
+            </Grid>
+        </Border>
+    </StackPanel>
+</UserControl>

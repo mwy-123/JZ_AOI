@@ -1,0 +1,33 @@
+﻿<UserControl x:Class="JZNB.AOI.Manual.Views.ManualMainUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:JZNB.AOI.Manual.Views"
+             xmlns:efem="clr-namespace:JZNB.AOI.Controls.Views.EFEM;assembly=JZNB.AOI.Controls"
+             xmlns:camera="clr-namespace:JZNB.AOI.Manual.Views.Camera"
+             mc:Ignorable="d" 
+             d:DesignHeight="800" d:DesignWidth="1700">
+    <Grid>
+        <TabControl>
+            <TabControl TabStripPlacement="Left" FontSize="30">
+                <TabItem Header="{DynamicResource AxisIO}">
+                    <!--<local:AxisAndIoView Width="1200"
+                                         HorizontalAlignment="Left" />-->
+                </TabItem>
+                <TabItem Header="{DynamicResource Camera}">
+                    <camera:CameraView/>
+                </TabItem>
+                <TabItem Header="{DynamicResource Turret}">
+
+                </TabItem>
+                <TabItem Header="TTV">
+                    <!--<local:TTVView />-->
+                </TabItem>
+                <TabItem Header="EFEM">
+                    <efem:EFEMControlUC />
+                </TabItem>
+            </TabControl>
+        </TabControl>
+    </Grid>
+</UserControl>

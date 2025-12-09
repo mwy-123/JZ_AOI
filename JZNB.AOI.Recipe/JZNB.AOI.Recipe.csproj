@@ -19,7 +19,6 @@
     <ProjectReference Include="..\JZNB.AOI.Logging\JZNB.AOI.Logging.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Log\JZNB.AOI.Log.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Model\JZNB.AOI.Model.csproj" />
-    <ProjectReference Include="..\JZNB.AOI.MotionIo\JZNB.AOI.MotionIo.csproj" />
     <ProjectReference Include="..\JZNB.AOI.NavContainer\JZNB.AOI.NavContainer.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Resource\JZNB.AOI.Resource.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Service\JZNB.AOI.Service.csproj" />
