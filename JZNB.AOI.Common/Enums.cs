@@ -1105,4 +1105,10 @@ namespace JZNB.AOI.Common
         Rejected,
         CommandPerformedWithError
     }
+
+    public enum CameraType
+    { 
+        RedLightCamera,
+        WhiteLightCamera
+    }
 }

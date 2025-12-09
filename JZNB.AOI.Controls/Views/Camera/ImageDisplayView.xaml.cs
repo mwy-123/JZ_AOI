@@ -174,6 +174,26 @@ namespace JZNB.AOI.Controls.Views.Camera
             set { SetValue(IsConnectedProperty, value); }
         }
 
+
+        public static readonly DependencyProperty FrameDataProperty =
+            DependencyProperty.Register(
+                nameof(FrameData),
+                typeof(FrameData),
+                typeof(ImageDisplayView),
+                new FrameworkPropertyMetadata(
+                    null,
+                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
+                    OnFrameDataChanged));
+
+        /// <summary>
+        /// 图片数据
+        /// </summary>
+        public FrameData FrameData
+        {
+            get { return (FrameData)GetValue(FrameDataProperty); }
+            set { SetValue(FrameDataProperty, value); }
+        }
+
         public static readonly DependencyProperty IsGrabbingProperty =
             DependencyProperty.Register(
                 nameof(IsGrabbing),
@@ -556,6 +576,19 @@ namespace JZNB.AOI.Controls.Views.Camera
             LogService.Instance.Debug("ImageDisplayView 消息已取消注册", LogSource);
         }
 
+        #endregion
+
+        #region 属性变化回调
+        /// <summary>
+        /// FrameData 属性变化回调
+        /// </summary>
+        private static void OnFrameDataChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is ImageDisplayView view)
+            {
+                 view.HandleFrameDataChangedAsync(e.OldValue as FrameData, e.NewValue as FrameData);
+            }
+        }
         #endregion
 
         #region ROI绘制请求处理
@@ -1224,6 +1257,53 @@ namespace JZNB.AOI.Controls.Views.Camera
                 HWindow.SetPart(0, 0, -1, -1);
             }
             catch { }
+        }
+
+        /// <summary>
+        /// 处理 FrameData 变化
+        /// </summary>
+        private async void HandleFrameDataChangedAsync(FrameData? oldFrame, FrameData? newFrame)
+        {
+            if (newFrame == null || !newFrame.IsValid || !_isHwindowInit)
+                return;
+
+            try
+            {
+                // 在后台线程转换图像
+                HObject? hImage = await Task.Run(() =>
+                {
+                    try
+                    {
+                        return newFrame.ToHObject();
+                    }
+                    catch (Exception ex)
+                    {
+                        LogService.Instance.Error($"转换图像失败: {ex.Message}", LogSource);
+                        return null;
+                    }
+                });
+
+                if (hImage == null) return;
+
+                // 回到UI线程显示
+                await Dispatcher.InvokeAsync(() =>
+                {
+                    try
+                    {
+                        DisplayImage(hImage);
+                        FrameCount = newFrame.FrameId;
+                        ShowNoImageHint = false;
+                    }
+                    finally
+                    {
+                        hImage.Dispose();
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"异步显示图像失败: {ex.Message}", LogSource);
+            }
         }
 
         #endregion

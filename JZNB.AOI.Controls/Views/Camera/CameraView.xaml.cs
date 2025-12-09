@@ -36,49 +36,17 @@ namespace JZNB.AOI.Controls.Views.Camera
             _viewModel = NavService.Services?.GetRequiredService<CameraViewModel>();
             DataContext = _viewModel;
 
-            Loaded += OnLoaded;
-            Unloaded += OnUnloaded;
+
         }
 
         #endregion
 
         #region 生命周期
 
-        private void OnLoaded(object sender, RoutedEventArgs e)
-        {
-            // 订阅ViewModel事件
-            if (_viewModel != null)
-            {
-                _viewModel.ImageArrived += OnImageArrived;
-            }
 
-            LogService.Instance.Debug("CameraView 已加载", LogSource);
-        }
-
-        private void OnUnloaded(object sender, RoutedEventArgs e)
-        {
-
-            // 取消订阅ViewModel事件
-            if (_viewModel != null)
-            {
-                _viewModel.ImageArrived -= OnImageArrived;
-            }
-
-            LogService.Instance.Debug("CameraView 已卸载", LogSource);
-        }
 
         #endregion
 
-        #region ViewModel 事件处理
-        /// <summary>
-        /// 新图像到达 - 显示到ImageDisplayView
-        /// </summary>
-        private void OnImageArrived(HObject image)
-        {
-            if (image == null) return;
-            Dispatcher.BeginInvoke(() => ImageDisplay?.DisplayImage(image));
-        }
-        #endregion
 
         #region 路由事件处理
 

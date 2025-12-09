@@ -10,6 +10,7 @@ using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.Camera;
+using JZNB.AOI.Service.Light;
 using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
 using System.IO;
@@ -39,6 +40,21 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
         private readonly ICameraService? CameraService;
 
+        private ILightControl lightService;
+
+        public ILightControl LightService
+        {
+            get 
+            {
+                if (lightService == null)
+                {
+                    lightService = NavService.Services?.GetRequiredService<ILightControl>();
+                }
+                return lightService; 
+            }
+            set { lightService = value; OnPropertyChanged(); }
+        }
+
         #endregion
 
         public string LogSource => "CameraViewModel";
@@ -55,6 +71,9 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         private HObject? currentImage;
 
         [ObservableProperty]
+        private FrameData ? currentFrameData;
+
+        [ObservableProperty]
         private string statusText = "未连接";
 
         [ObservableProperty]
@@ -69,6 +88,20 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         [ObservableProperty]
         private bool isBusy;
 
+        #endregion
+
+        #region 光源相关属性
+        [ObservableProperty]
+        private bool isLightOn;
+
+        [ObservableProperty]
+        private int intensity;
+
+        [ObservableProperty]
+        private bool isNormallyOnMode;
+
+        [ObservableProperty]
+        private bool isTriggerMode;
         #endregion
 
         #region ROI相关属性
@@ -111,11 +144,6 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         };
 
         #endregion
-
-        /// <summary>
-        /// 新图像到达事件 - 由View订阅用于显示
-        /// </summary>
-        public event Action<HObject>? ImageArrived;
 
         #region 构造函数
 
@@ -1178,6 +1206,8 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
                     {
                         CurrentImage?.Dispose();
                         CurrentImage = image;
+
+                        currentFrameData = FrameData.FromHObject(CurrentImage);
                     }
 
                     HOperatorSet.GetImageSize(image, out HTuple width, out HTuple height);
@@ -1186,8 +1216,6 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
                         SelectedCamera.Config.Width = width.I;
                         SelectedCamera.Config.Height = height.I;
                     }
-
-                    ImageArrived?.Invoke(CurrentImage);
                 }
                 catch (Exception ex)
                 {

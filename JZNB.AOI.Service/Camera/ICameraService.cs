@@ -143,13 +143,24 @@ namespace JZNB.AOI.Service.Camera
 
         #region 相机获取
 
+        ICamera? GetCamera(CameraType cameraType);
+
         ICamera? GetCamera(string name);
         T? GetCamera<T>(string name) where T : class, ICamera;
+
+        T? GetCamera<T>(CameraType cameraType) where T : class, ICamera;
         BopixelCamera? GetBopixelCamera(uint cardIndex, uint cameraIndex);
         List<ICamera> GetAllCameras();
         List<T> GetCameras<T>() where T : class, ICamera;
         List<BopixelCamera> GetCamerasOnCard(uint cardIndex);
         bool ContainsCamera(string name);
+
+        /// <summary>
+        /// 通过枚举查看是否存在指定类型的相机
+        /// </summary>
+        /// <param name="cameraType"></param>
+        /// <returns></returns>
+        bool ContainsCamera(CameraType cameraType);
         List<string> GetCameraKeys();
 
         #endregion
