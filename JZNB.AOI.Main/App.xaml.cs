@@ -260,6 +260,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<ITurretService, MFTurretService>();
             NavService.Container.AddTransient<SensorViewModel>();
             NavService.Container.AddSingleton<ISensorService, STILSensorService>();
+            NavService.Container.AddSingleton<IMeasure, MeasureImpl>();
 
 
             RegisterEFEMService();

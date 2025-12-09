@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using CommunityToolkit.Mvvm.Messaging.Messages;
+using JJZNB.AOI.Algo;
 using JZNB.AOI.Auto.Model;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.EFEM;
@@ -114,10 +115,12 @@ namespace JZNB.AOI.Auto.ViewModel
 
         //Sequence服务对象
         ISequence seq;
-        public AutoMainViewModel(ISequence seq)
+        IMeasure measure;
+        public AutoMainViewModel(ISequence seq, IMeasure measure)
         {
             RecipeVM = NavService.Services?.GetRequiredService<RecipeViewModel>()!;
             this.seq = seq;
+            this.measure = measure;
             StartRunJobQueueTask();
 
             WeakReferenceMessenger.Default.Register<string, string>(this, Commons.TOKEN_RUN_JOB_S2F41, (sender, lot) =>
@@ -312,6 +315,11 @@ namespace JZNB.AOI.Auto.ViewModel
         [RelayCommand(CanExecute = nameof(CanExecute))]
         private void RunJob()
         {
+            //测试ACS,采集图像和算法
+
+            measure.RunMeasure();
+
+            //
             Commons.IsBusy = true;
             var str = "";
             if (GlobalData.CJList.Count == 0)

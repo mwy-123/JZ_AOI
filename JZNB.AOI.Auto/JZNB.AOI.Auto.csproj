@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\JZNB.AOI.Algo\JZNB.AOI.Algo.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Controls\JZNB.AOI.Controls.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Globals\JZNB.AOI.Globals.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Service\JZNB.AOI.Service.csproj" />
