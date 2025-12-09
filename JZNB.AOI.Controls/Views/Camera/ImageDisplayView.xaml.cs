@@ -175,6 +175,9 @@ namespace JZNB.AOI.Controls.Views.Camera
         }
 
 
+        /// <summary>
+        /// 图片数据
+        /// </summary>
         public static readonly DependencyProperty FrameDataProperty =
             DependencyProperty.Register(
                 nameof(FrameData),

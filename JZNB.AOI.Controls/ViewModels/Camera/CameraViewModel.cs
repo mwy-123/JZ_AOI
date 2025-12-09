@@ -1207,7 +1207,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
                         CurrentImage?.Dispose();
                         CurrentImage = image;
 
-                        currentFrameData = FrameData.FromHObject(CurrentImage);
+                        CurrentFrameData = FrameData.FromHObject(CurrentImage);
                     }
 
                     HOperatorSet.GetImageSize(image, out HTuple width, out HTuple height);

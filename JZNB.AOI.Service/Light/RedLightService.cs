@@ -33,7 +33,20 @@ namespace JZNB.AOI.Service.Light
         byte slaveId = 1;
         public Action<RedLightStatus>? HandleRedLightIntensity;
 
-        public bool IsConnected { get => Client!.IsConnected; }
+        public bool IsConnected {
+
+            get
+            {
+                if (Client != null)
+                {
+                    return Client!.IsConnected;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+        }
         public void Connect(string ip, int port)
         {
             Client = new SocketClientHelper(ip, port);

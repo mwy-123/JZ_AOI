@@ -115,6 +115,7 @@
                 Grid.Row="1"
                 x:Name="ImageDisplay"
                 Margin="8,4,4,8"
+                FrameData="{Binding CurrentFrameData, Mode=TwoWay}"
                 IsBusy="{Binding IsBusy}"
                 IsConnected="{Binding SelectedCamera.IsConnected, Mode=TwoWay}"
                 IsGrabbing="{Binding SelectedCamera.IsGrabbing, Mode=TwoWay}"
