@@ -25,17 +25,11 @@ namespace JZNB.AOI.Service.Motion
         public Axis Axis { get; set; }
 
         private int HomeBufferIndex { get; set; }
-        public MotionAxis(int axisNumber)
+        public MotionAxis(int axisNumber,int homeBufferIndex)
         {
             AxisNumber = axisNumber;
-            Axis = (Axis)axisNumber;
-            var bufferIndex = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisNumber == axisNumber);
-            if(bufferIndex==null)
-            {
-                LogService.Instance.Error("Can not find home buffer index",ModuleName);
-                return;
-            }
-            HomeBufferIndex = bufferIndex!.HomeBufferIndex;
+            Axis = (Axis)axisNumber;           
+            HomeBufferIndex = homeBufferIndex;
         }
         public bool Home(int timeout = 10000)
         {

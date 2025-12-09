@@ -27,7 +27,7 @@ namespace JZNB.AOI.Service.Motion
         /// </summary>
         /// <param name="ip">IP</param>
         /// <param name="port">端口号</param>
-        bool Connect(string ip, int port);
+        bool Connect(string ip, int port=0);
 
         /// <summary>
         /// 断开
@@ -73,9 +73,8 @@ namespace JZNB.AOI.Service.Motion
         /// <param name="axisX"></param>
         /// <param name="axisY"></param>
         /// <param name="axisZ"></param>
-        /// <param name="axisT"></param>
-        /// <param name="motionInfo"></param>
-        void SetAllAxises(MotionAxis axisX, MotionAxis axisY, MotionAxis axisZ, MotionAxis axisT, MotionParam motionInfo);
+        /// <param name="axisR"></param>
+        void SetAllAxises(MotionAxis axisX, MotionAxis axisY, MotionAxis axisZ, MotionAxis axisR);
 
 
         /// <summary>

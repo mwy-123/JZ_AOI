@@ -51,6 +51,7 @@ using System.Windows.Threading;
 using JZNB.AOI.Controls.Views.User;
 using JZNB.AOI.Controls.ViewModels.User;
 using JZNB.AOI.Service.User;
+using Dm.util;
 
 namespace JZNB.AOI.Main
 {
@@ -123,7 +124,88 @@ namespace JZNB.AOI.Main
             #endregion
 
             #region motion
-            //GlobalData.MotionInfos = BaseDBService<MotionInfo>.Instance!.AsQueryable().ToList();
+            GlobalData.MotionParams = BaseDBService<MotionParam>.Instance!.AsQueryable().ToList();
+            GlobalData.AxisInfos = BaseDBService<AxisInfo>.Instance!.AsQueryable().ToList();
+            var motion = NavService.Services?.GetRequiredService<IMotionService>();
+            if (!motion!.Connect("10.0.0.100"))
+            {
+                LogService.Instance.Error("ACS Connected Failed", "ACS");
+                return;
+            }
+            #region AxisX
+            var para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.X.toString());
+            if (para == null)
+            {
+                LogService.Instance.Error("Can not find axis X parameter");
+                return;
+            }
+            var tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.X.toString());
+            if (tmp == null)
+            {
+                LogService.Instance.Error("Can not find axis X infomation");
+                return;
+            }
+
+            var axisX = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex);
+            axisX.SetParam(para);
+            #endregion
+
+            #region AxisY
+            para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Y.toString());
+            if (para == null)
+            {
+                LogService.Instance.Error("Can not find axis Y parameter");
+                return;
+            }
+            tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.Y.toString());
+            if (tmp == null)
+            {
+                LogService.Instance.Error("Can not find axis Y infomation");
+                return;
+            }
+
+            var axisY = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex);
+            axisY.SetParam(para);
+            #endregion
+
+            #region AxisZ
+            para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Z.toString());
+            if (para == null)
+            {
+                LogService.Instance.Error("Can not find axis Z parameter");
+                return;
+            }
+            tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.Z.toString());
+            if (tmp == null)
+            {
+                LogService.Instance.Error("Can not find axis Z infomation");
+                return;
+            }
+
+            var axisZ = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex);
+            axisZ.SetParam(para);
+            #endregion
+
+            #region AxisR
+            para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.R.toString());
+            if (para == null)
+            {
+                LogService.Instance.Error("Can not find axis R parameter");
+                return;
+            }
+            tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.R.toString());
+            if (tmp == null)
+            {
+                LogService.Instance.Error("Can not find axis R infomation");
+                return;
+            }
+
+            var axisR = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex);
+            axisR.SetParam(para);
+            #endregion
+
+            motion.SetAllAxises(axisX, axisY, axisZ, axisR);
+
 
             #endregion
 
@@ -629,13 +711,13 @@ namespace JZNB.AOI.Main
             for (int i = 0; i < names.Length; i++)
             {
                 //插入初始数据
-                if(BaseDBService<AxisInfo>.Instance!.AsInsertable(new AxisInfo()
-                {                
-                    AxisNumber =i+1,
+                if (BaseDBService<AxisInfo>.Instance!.AsInsertable(new AxisInfo()
+                {
+                    AxisNumber = i + 1,
                     AxisName = names[i],
                     HomeBufferIndex = i + 1
 
-                }).ExecuteCommand()==0)
+                }).ExecuteCommand() == 0)
                 {
                     var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                     LogService.Instance.Error($"{str}:AxisInfo", ModuleName);
