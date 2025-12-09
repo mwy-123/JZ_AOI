@@ -1,5 +1,6 @@
 ﻿using ACS.SPiiPlusNET;
 using JZNB.AOI.Common;
+using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.DbModel.Base;
@@ -12,6 +13,7 @@ using System.Text;
 using System.Threading.Channels;
 using System.Threading.Tasks;
 using System.Windows;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace JZNB.AOI.Service.Motion
 {
@@ -42,7 +44,7 @@ namespace JZNB.AOI.Service.Motion
             AxisX.Channel = Channel;
             AxisY.Channel = Channel;
             AxisZ.Channel = Channel;
-            AxisR.Channel = Channel; 
+            AxisR.Channel = Channel;
             AxisX.IsConnected = IsConnected;
             AxisY.IsConnected = IsConnected;
             AxisZ.IsConnected = IsConnected;
@@ -88,8 +90,15 @@ namespace JZNB.AOI.Service.Motion
             else
                 Protocol = (int)EthernetCommOption.ACSC_SOCKET_STREAM_PORT;
 
-            //Channel.OpenCommEthernet(strIp, Protocol);
-            Channel.OpenCommSimulator(); //模拟通讯
+            if (GlobalData.CommonConfig.Simulation)
+            {
+                Channel.OpenCommSimulator(); //模拟通讯
+            }
+            else
+            {
+                Channel.OpenCommEthernet(ip, Protocol);
+            }
+
             return Channel.IsConnected;
         }
 
@@ -228,7 +237,7 @@ namespace JZNB.AOI.Service.Motion
         {
             try
             {
-                if(!AxisZ!.Home())
+                if (!AxisZ!.Home())
                 {
                     return false;
                 }
@@ -252,6 +261,6 @@ namespace JZNB.AOI.Service.Motion
             }
         }
 
-        
+
     }
 }
