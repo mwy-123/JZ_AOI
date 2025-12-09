@@ -1402,15 +1402,20 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         private RoiItem DrawRectangleRoi()
         {
+            // 1. 绘制矩形，获取对角点（row1=行起始, col1=列起始, row2=行结束, col2=列结束）
             HWindow!.DrawRectangle1(out double row1, out double col1, out double row2, out double col2);
+
+            // 2. 生成Halcon矩形区域（参数顺序不变）
             HOperatorSet.GenRectangle1(out HObject region, row1, col1, row2, col2);
+
+            // 3. 转换为X/Y/Width/Height并赋值给RoiItem
             return new RoiItem
             {
                 Roitype = RoiType.Rectangle,
-                Row1 = row1,
-                Col1 = col1,
-                Row2 = row2,
-                Col2 = col2,
+                X = (int)col1,          // 列起始 → X坐标
+                Y = (int)row1,          // 行起始 → Y坐标
+                Width = (int)(col2 - col1),  // 宽度 = 列结束 - 列起始
+                Height = (int)(row2 - row1), // 高度 = 行结束 - 行起始
                 Region = region,
                 Color = _currentDrawColor,
                 IsVisible = true
