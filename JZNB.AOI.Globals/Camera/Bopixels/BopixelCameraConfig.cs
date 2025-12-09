@@ -2,7 +2,6 @@
 using JZNB.AOI.Globals.Camera.Adapter;
 using SqlSugar;
 using System;
-using PixelFormat = JZNB.AOI.Common.PixelFormat;
 
 namespace JZNB.AOI.Globals.Camera.Bopixels
 {
@@ -134,7 +133,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// <summary>
         /// 像素格式
         /// </summary>
-        public PixelFormat PixelFormat { get; set; }
+        public PixelFmat PixelFmat { get; set; }
 
         #endregion
 
@@ -288,7 +287,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                 Height = Height,
                 OffsetX = OffsetX,
                 OffsetY = OffsetY,
-                PixelFormat = PixelFormat,
+                PixelFmat = PixelFmat,
                 ExposureTime = ExposureTime,
                 Gain = Gain,
                 ExposureCxpMode = ExposureCxpMode,
