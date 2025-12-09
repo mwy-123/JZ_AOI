@@ -181,5 +181,8 @@ namespace JZNB.AOI.Service.EFEM
 
         bool ClearError();
 
+        bool SetMode(eLoadPort loadPort, eEFEMMode mode);
+
+
     }
 }

@@ -216,6 +216,17 @@ namespace JZNB.AOI.Service.EFEM
                     Flag.IsSetAlignAngle = true;
                     LogService.Instance.Debug($"Flag.IsSetAlignAngle {isStr} {Flag.IsSetAlignAngle}", ModuleName);
                 }
+                else if (message.StartsWith("ACK:MODE/P1"))
+                {
+                    Flag.IsSetModeLP1 = true;
+                    LogService.Instance.Debug($"Flag.IsSetModeLP1 {isStr} {Flag.IsSetModeLP1}", ModuleName);
+                }
+                else if (message.StartsWith("ACK:MODE/P2"))
+                {
+                    Flag.IsSetModeLP2 = true;
+                    LogService.Instance.Debug($"Flag.IsSetModeLP2 {isStr} {Flag.IsSetModeLP2}", ModuleName);
+                }
+
                 else if (message.StartsWith("ACK:ERROR/CLEAR"))
                 {
                     Flag.IsClearError = true;
@@ -1541,5 +1552,48 @@ namespace JZNB.AOI.Service.EFEM
                 return false;
             }
         }
+
+        public bool SetMode(eLoadPort loadPort, eEFEMMode mode)
+        {
+            try
+            {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                LogService.Instance.Debug($"LoadPort:{loadPort}", ModuleName);
+                if (loadPort == eLoadPort.LP1)
+                {
+                    Flag.IsSetModeLP1 = false;
+                }
+                else
+                {
+                    Flag.IsSetModeLP1 = false;
+                }
+                string cmd = $"SET:MODE/{loadPort.ToString().Trim('L')}/{mode.ToString()};\r";
+                if (!SendCommand(cmd))
+                {
+                    return false;
+                }
+                var result = false;
+                if (loadPort == eLoadPort.LP1)
+                {
+                    result = CheckOneProperty(nameof(Flag.IsSetModeLP1), GlobalData.EFEM.NoMoveTimeout);
+                }
+                else
+                {
+                    result = CheckOneProperty(nameof(Flag.IsSetModeLP2), GlobalData.EFEM.NoMoveTimeout);
+                }
+                var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
+                var str2 = Utils.TryFindResource("FailedStr", "Failed");
+                string msg = result ? str1 : str2;
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}", ModuleName);
+                return result;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+                return false;
+            }
+        }
+
     }
 }

@@ -9,6 +9,9 @@ using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.Model.DbModel.Job.EAP;
+using JZNB.AOI.NavContainer;
+using JZNB.AOI.Service.EFEM;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using PHAI.SEMI.AOI.DAL;
 using PooledAwait;
@@ -69,6 +72,10 @@ namespace JZNB.AOI.EAP
         /// </summary>
         private SecsGem? secsGem;
 
+
+        private IEfemService? efem;
+
+
         /// <summary>
         /// HSMS连接实例
         /// </summary>
@@ -117,6 +124,12 @@ namespace JZNB.AOI.EAP
         /// <returns></returns>
         public async Task StartAsync()
         {
+            efem = NavService.Services!.GetRequiredService<IEfemService>();
+            if (efem == null)
+            {
+                LogService.Instance.Error("Can not find efem in containe");
+            }
+
             secsGem?.Dispose();
 
             if (connector is not null)
@@ -228,6 +241,10 @@ namespace JZNB.AOI.EAP
                             );
                         CarrierAction(wrapper);
                         break;
+                    case 27:
+                        //Change Access                        
+                        response.SecsItem = ChangeAccess(wrapper);
+                        break;
                     default:
                         break;
                 }
@@ -238,6 +255,84 @@ namespace JZNB.AOI.EAP
                 LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
             }
         }
+
+        /// <summary>
+        /// 修改EFEM模式
+        /// </summary>
+        /// <param name="wrapper"></param>
+        /// <returns></returns>
+        private Item ChangeAccess(PrimaryMessageWrapper wrapper)
+        {
+
+            try
+            {
+                var count = wrapper.PrimaryMessage.SecsItem!.Count;
+                if (count != 2)
+                {
+                    LogService.Instance.Error("ChangeAccess Format is Error", ModuleName);
+                    return Item.L(
+
+                                     Item.U1((byte)eCAACK.InvalidDataOrArgument),
+                                     Item.L()
+                                     );
+                }
+                var tmp = wrapper.PrimaryMessage.SecsItem.Items[0].FirstValue<byte>();
+                if (!Enum.TryParse<eEFEMMode>(tmp.toString(), out eEFEMMode mode))
+                {
+                    LogService.Instance.Error("ChangeAccess input mode is Error", ModuleName);
+                    return Item.L(
+                                    Item.U1((byte)eCAACK.InvalidDataOrArgument),
+                                    Item.L()
+                                    );
+                }
+                List<Item> items = new List<Item>();
+                count = wrapper.PrimaryMessage.SecsItem.Items[1].Count;
+                bool result = true;
+                for (int i = 0; i < count; i++)
+                {
+                    var num = wrapper.PrimaryMessage.SecsItem.Items[1][i].FirstValue<byte>();
+
+                    if (!efem!.SetMode((eLoadPort)(num), mode))
+                    {
+                        result = false;
+                        items.add(Item.L
+                                    (
+                                        Item.U1((byte)(i + 1)),
+                                        Item.U4((uint)eCAACK.CommandPerformedWithError),
+                                        Item.A("Perform Error")
+                                     ));
+                    }
+                    else
+                    {
+                        items.add(Item.L
+                                    (
+                                        Item.U1((byte)(i + 1)),
+                                        Item.U4((byte)eCAACK.OK),
+                                        Item.A("")
+                                     ));
+                    }
+
+                }
+                var resultItem = result ? Item.B((byte)eCAACK.OK) : Item.B((byte)eCAACK.CommandPerformedWithError);
+
+                return Item.L(
+                        resultItem,
+                        Item.L(items)
+                    );
+
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+                return Item.L(
+                                    Item.B((byte)eCAACK.CommandPerformedWithError),
+                                    Item.L()
+                                    );
+            }
+        }
+
+
+
 
         /// <summary>
         /// 处理Steam2消息

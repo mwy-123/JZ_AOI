@@ -31,7 +31,7 @@ namespace JZNB.AOI.Common
     /// </summary>
     public enum eLoadPort
     {
-        LP1=1,
+        LP1 = 1,
         LP2
     }
 
@@ -66,7 +66,7 @@ namespace JZNB.AOI.Common
     /// </summary>
     public enum eControlJobState
     {
-        QUEUED=1,
+        QUEUED = 1,
         SELECTED,
         EXECUTING,
         WAITINGFORSTART,
@@ -103,7 +103,7 @@ namespace JZNB.AOI.Common
     /// </summary>
     public enum eProcessJobState
     {
-        QUEUED=1,
+        QUEUED = 1,
         SETTINGUP,
         PROCESSING,
         PROCESSCOMPLETE,
@@ -677,7 +677,7 @@ namespace JZNB.AOI.Common
 
     public enum eMachineState
     {
-        IDLE=1,
+        IDLE = 1,
         RUN,
         ALARM
     }
@@ -756,13 +756,13 @@ namespace JZNB.AOI.Common
     }
 
     public enum eCarrierAction
-    { 
+    {
         ProceedWithCarrier,
         ProceedWithSlotMap,
         CarrierRelease
     }
 
-    public enum  eHostCommand
+    public enum eHostCommand
     {
         PP_SELECT,
         START
@@ -1017,7 +1017,7 @@ namespace JZNB.AOI.Common
     /// </summary>
     public enum eDRACK
     {
-        OK=0,
+        OK = 0,
         OutOfSpace,
         InvalidFormat,
         RPTIDAlreadyDefined,
@@ -1042,7 +1042,7 @@ namespace JZNB.AOI.Common
     /// </summary>
     public enum eERACK
     {
-        OK=0,
+        OK = 0,
         Denied
     }
 
@@ -1056,6 +1056,9 @@ namespace JZNB.AOI.Common
         Hardware    // 硬触发
     }
 
+    /// <summary>
+    /// EFEM 品牌
+    /// </summary>
     public enum eEFEMBrand
     {
         ST,
@@ -1063,9 +1066,31 @@ namespace JZNB.AOI.Common
         FCD
     }
 
+    /// <summary>
+    /// 语言选择
+    /// </summary>
     public enum eLanguage
     {
         ENG,
         CHN
+    }
+
+
+    public enum eEFEMMode
+    {
+        Manual,
+        Auto
+    }
+
+
+    public enum eCAACK
+    {
+        OK,
+        InvalidCommand,
+        CannotPerformNow,
+        InvalidDataOrArgument,
+        InitialedForAsynchronousCompletion,
+        Rejected,
+        CommandPerformedWithError
     }
 }
