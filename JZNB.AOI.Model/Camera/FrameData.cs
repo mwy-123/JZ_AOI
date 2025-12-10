@@ -1,4 +1,5 @@
 ﻿using HalconDotNet;
+using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
 using OpenCvSharp;
 using System;

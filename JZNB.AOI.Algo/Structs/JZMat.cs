@@ -2,10 +2,8 @@
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
-using System.Windows.Controls;
-using PixelFormat = System.Drawing.Imaging.PixelFormat;
 
-namespace JZNB.AOI.Common
+namespace JZNB.AOI.Algo.Structs
 {
     [StructLayout(LayoutKind.Sequential, Pack = 4)]
     public struct JZMat
@@ -60,18 +58,5 @@ namespace JZNB.AOI.Common
             bmp.UnlockBits(bmpData);
             return bmp;
         }
-    }
-
-    public static class JZMatExtensions
-    {
-        // 扩展方法必须是静态的
-        // this 关键字表示这是 Person 类的扩展方法
-        public static JZMat LoadImageByFile(this JZMat jzMat, string path)
-        {
-            JZMat mat = new JZMat();
-
-            return mat;
-        }
-
     }
 }

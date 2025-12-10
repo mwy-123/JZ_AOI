@@ -2,7 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using CommunityToolkit.Mvvm.Messaging.Messages;
-using JJZNB.AOI.Algo;
+using JZNB.AOI.Algo;
 using JZNB.AOI.Auto.Model;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.EFEM;

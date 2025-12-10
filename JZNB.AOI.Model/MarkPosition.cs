@@ -1,4 +1,5 @@
 ﻿using JZ.AOI.Common;
+using JZNB.AOI.Algo.Structs;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -8,7 +9,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JZNB.AOI.Common
+namespace JZNB.AOI.Model
 {
     public class MarkPosition: Position
     {

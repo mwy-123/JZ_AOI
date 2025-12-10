@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 using JZNB.AOI.Common;
 using JZNB.AOI.Algo.Structs;
 
-namespace JJZNB.AOI.Algo
+namespace JZNB.AOI.Algo
 {
     public class MeasureAB1
     {

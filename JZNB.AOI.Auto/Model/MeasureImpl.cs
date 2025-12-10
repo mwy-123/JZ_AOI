@@ -1,4 +1,4 @@
-﻿using JJZNB.AOI.Algo;
+﻿using JZNB.AOI.Algo;
 using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;

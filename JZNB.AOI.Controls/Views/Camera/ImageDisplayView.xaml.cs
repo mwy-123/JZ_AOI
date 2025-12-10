@@ -15,6 +15,7 @@ using System.Windows.Threading;
 
 namespace JZNB.AOI.Controls.Views.Camera
 {
+    public delegate void ToCreateEventHandler(RoiDrawRequest request);
     /// <summary>
     /// 图像显示模块
     /// </summary>
@@ -116,6 +117,14 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         #region 公共属性
 
+        public event ToCreateEventHandler ToCreateEventHandler;
+
+        public void OnToCreateEvent(RoiDrawRequest request)
+        {
+            ToCreateEventHandler?.Invoke(request);
+        }
+
+        public RoiItem LastRoiTtem { get; set; }
         /// <summary>
         /// 当前缩放比例
         /// </summary>
@@ -535,7 +544,7 @@ namespace JZNB.AOI.Controls.Views.Camera
                 {
                     Dispatcher.Invoke(() => Zoom1To1());
                 });
-
+            ToCreateEventHandler += ToHandleDrawRoiRequest;
             // ROI绘制请求消息
             WeakReferenceMessenger.Default.Register<DrawRoiRequestMessage, string>(
                 this,
@@ -596,6 +605,10 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         #region ROI绘制请求处理
 
+        private void ToHandleDrawRoiRequest(RoiDrawRequest request)
+        {
+            Dispatcher.Invoke(() => HandleDrawRoiRequest(request));
+        }
         /// <summary>
         /// 处理ROI绘制请求
         /// </summary>
@@ -709,10 +722,12 @@ namespace JZNB.AOI.Controls.Views.Camera
             // 触发路由事件
             if (success)
             {
+                LastRoiTtem = roiItem;
                 RaiseEvent(new RoutedEventArgs(RoiDrawCompletedEvent, this));
             }
             else
             {
+                LastRoiTtem = null;
                 RaiseEvent(new RoutedEventArgs(RoiDrawCancelledEvent, this));
             }
 

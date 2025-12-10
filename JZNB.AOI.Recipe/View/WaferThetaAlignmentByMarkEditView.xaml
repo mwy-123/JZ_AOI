@@ -29,9 +29,8 @@
                     <Button Content="{DynamicResource Set}" Command="{Binding SetBrightFieldValueCommand}" Margin="3,0" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal">
-                    <Button Margin="5" Content="{DynamicResource CreatePattern}" Command="{Binding CreatePatternCommand}"/>
-                    <Button Margin="5" Content="{DynamicResource CreateMask}" Command="{Binding CreateMaskCommand}"/>
-                    <Button Margin="5" Content="{DynamicResource TestRecognize}" Command="{Binding TestRecognizeCommand}"/>
+                    <Button Margin="5" Content="{DynamicResource CreatePattern}" Command="{Binding TestFindLeftMarkCommand}"/>
+                    <Button Margin="5" Content="{DynamicResource TestRecognize}" Command="{Binding TestFindRightMarkCommand}"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="5">
                     <TextBlock Text="{DynamicResource Score}" />
@@ -55,8 +54,8 @@
                     <TextBlock Text="{DynamicResource Y_mm}" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="2" Grid.Row="0"/>
                     <TextBlock Text="{DynamicResource Z_mm}" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="3" Grid.Row="0"/>
                     <TextBlock Text="{DynamicResource Theta_°}" HorizontalAlignment="Center" VerticalAlignment="Center"  Grid.Column="4" Grid.Row="0"/>
-                    <controls:DescriptionButton Grid.Column="0" Grid.Row="1" Style="{DynamicResource ButtonDefault}" Description="{DynamicResource SetSetLeftPositionByCurrentPosition}" Margin="5" Content="{DynamicResource SetLeftPosition}" CommandParameter="{Binding ElementName=testE}"  Command="{Binding SetLeftPositionCommand}"/>
-                    <controls:DescriptionButton  Grid.Column="0" Grid.Row="2" Style="{DynamicResource ButtonDefault}" Description="{DynamicResource SetSetRightPositionByCurrentPosition}" Margin="5" Content="{DynamicResource SetRightPosition}" CommandParameter="{Binding ElementName=testE}" Command="{Binding SetRightPositionCommand}"/>
+                    <controls:DescriptionButton Grid.Column="0" Grid.Row="1" Style="{DynamicResource ButtonDefault}" Description="{DynamicResource SetSetLeftPositionByCurrentPosition}" Margin="5" Content="{DynamicResource SetLeftPosition}" CommandParameter="{Binding ElementName=IamgeView}"  Command="{Binding SetLeftPositionCommand}"/>
+                    <controls:DescriptionButton  Grid.Column="0" Grid.Row="2" Style="{DynamicResource ButtonDefault}" Description="{DynamicResource SetSetRightPositionByCurrentPosition}" Margin="5" Content="{DynamicResource SetRightPosition}" CommandParameter="{Binding ElementName=IamgeView}" Command="{Binding SetRightPositionCommand}"/>
                     <TextBlock Text="{Binding LeftPosition.X}" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="1" Grid.Row="1"/>
                     <TextBlock Text="{Binding LeftPosition.Y}" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="2" Grid.Row="1"/>
                     <TextBlock Text="{Binding LeftPosition.Z}" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="3" Grid.Row="1"/>
@@ -85,7 +84,7 @@
 
                 </StackPanel>
 
-                <cameraControls:ImageDisplayView  Grid.Row="1"/>
+                <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding ImageSource}"  Grid.Row="1"/>
 
 
             </Grid>
