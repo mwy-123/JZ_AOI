@@ -22,10 +22,21 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         private bool _isProcessing;
         private DispatcherTimer? _timer;
         /// <summary>
-        /// 运动模式选择
+        /// JOG运动模式选择
         /// </summary>
         [ObservableProperty]
-        public ObservableCollection<bool> _IsMoveMode;
+        public bool isJogMode = false;
+        /// <summary>
+        /// 相对运动模式选择
+        /// </summary>
+        [ObservableProperty]
+        public bool isRelativeMode = true;
+        /// <summary>
+        /// 绝对运动模式选择
+        /// </summary>
+        [ObservableProperty]
+        public bool isAbsoluteMode = false;
+
 
         /// <summary>
         /// 运动单位集合
@@ -38,48 +49,62 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         /// </summary>
         [ObservableProperty]
         public ObservableCollection<string> _Pos;
+
         /// <summary>
         /// 当前选择单位
         /// </summary>
         [ObservableProperty]
-        public string _SelectedUnit = "mm";
+        public string selectedUnit = "mm";
 
         /// <summary>
-        /// 选择位置
+        /// 当选择位置
         /// </summary>
         [ObservableProperty]
-        public string _SelectedPos = "1";
+        public string selectedPos = "1";
 
-        public double dbMovePos = 1;
         /// <summary>
-        /// 轴当前位置
+        /// x轴当前位置
         /// </summary>
         [ObservableProperty]
-        public ObservableCollection<double> _AxCurPos;
+        public double axisCurPosX;
+        /// <summary>
+        /// Y轴当前位置
+        /// </summary>
+        [ObservableProperty]
+        public double axisCurPosY;
+        /// <summary>
+        /// Z轴当前位置
+        /// </summary>
+        [ObservableProperty]
+        public double axisCurPosZ;
+        /// <summary>
+        /// R轴当前位置
+        /// </summary>
+        [ObservableProperty]
+        public double axisCurPosR;
 
         IMotionService motion;
         public SingleAxisViewModel(IMotionService motion)
         {
             this.motion = motion;
             Unit = new ObservableCollection<string>() { "um", "mm", "cm" };
-            Pos = new ObservableCollection<string>() { "0.01", "0.1", "0.5", "1", "3", "5", "10", "50", "100" };
-            IsMoveMode = new ObservableCollection<bool>() { false, true, false };
-            AxCurPos = new ObservableCollection<double>() { 0, 0, 0, 0 };
+            Pos = new ObservableCollection<string>() { "0.1", "0.5", "1", "3", "5", "10", "50", "100" };
             InitializeTimer();
         }
 
 
-        private MotionAxis GetAxis(int axisNumber)
+        private MotionAxis GetAxis(string axisName)
         {
-            switch (axisNumber)
+            eAxisName axis = (eAxisName)Enum.Parse(typeof(eAxisName), axisName);
+            switch (axis)
             {
-                case 0:
+                case eAxisName.X:
                     return motion!.AxisX!;
-                case 1:
+                case eAxisName.Y:
                     return motion!.AxisY!;
-                case 2:
+                case eAxisName.Z:
                     return motion!.AxisZ!;
-                case 3:
+                case eAxisName.R:
                     return motion!.AxisR!;
                 default:
                     return motion!.AxisX!;
@@ -90,44 +115,38 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         /// <summary>
         /// 轴移动,可选择绝对、相对、
         /// </summary>
-        /// <param name="nIndex">轴号</param>
-        /// <param name="bPositive">方向 true正  false负</param>
         [RelayCommand]
         public void SingAxisMove(string strAxis)
         {
-            if (IsMoveMode[0])
+            if (motion == null || IsJogMode)
                 return;
             try
             {
                 Task.Run(() =>
                 {
 
-                    int nAxis = Convert.ToInt32(strAxis[0].ToString());
+                    string nAxis = strAxis[0].ToString();
                     var axis = GetAxis(nAxis);
                     bool axisDir = strAxis[1].ToString() == "+" ? true : false;//true为正方向
 
-                    double dbPos = Convert.ToDouble(SelectedPos);
-
-                    dbMovePos = SelectedUnit switch
+                    double dbpos = Convert.ToDouble(SelectedPos);
+                    double dbMovePos = SelectedUnit switch
                     {
-                        "um" => dbPos / 1000,
-                        "mm" => dbPos,
-                        "cm" => dbPos * 10,
-                        _ => dbPos
+                        "um" => dbpos / 1000,
+                        "mm" => dbpos,
+                        "cm" => dbpos * 10,
+                        _ => dbpos
                     };
-
-                    if (motion != null)
+                    if (IsRelativeMode)
                     {
-                        if (IsMoveMode[1] == true)
-                        {
-                            double pos = axisDir ? dbMovePos : dbMovePos * (-1);
-                            axis.MoveRelative(pos);
-                        }
-                        else if (IsMoveMode[2] == true)
-                        {
-                            axis.MoveAbsolute(dbMovePos);
-                        }
+                        double pos = axisDir ? dbMovePos : dbMovePos * (-1);
+                        axis.MoveRelative(pos);
                     }
+                    else if (IsAbsoluteMode)
+                    {
+                        axis.MoveAbsolute(dbMovePos);
+                    }
+
                 });
             }
             catch (Exception)
@@ -152,11 +171,11 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         }
         public void SingAxisJog(string strAxis, bool bIsStart)
         {
-            if (!IsMoveMode[0])
+            if (!IsJogMode)
                 return;
             Task.Run(() =>
             {
-                int nAxis = Convert.ToInt32(strAxis[0].ToString());
+                string nAxis = strAxis[0].ToString();
                 var axis = GetAxis(nAxis);
                 bool axisDir = strAxis[1].ToString() == "+" ? true : false;//true为正方向
 
@@ -210,11 +229,10 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
 
         private void ReadAxisMonitorInfo()
         {
-          
-                AxCurPos[0] = Math.Round(motion.AxisX!.GetPosition(), 3);
-                AxCurPos[1] = Math.Round(motion.AxisY!.GetPosition(), 3);
-                AxCurPos[2] = Math.Round(motion.AxisZ!.GetPosition(), 3);
-                AxCurPos[3] = Math.Round(motion.AxisR!.GetPosition(), 3);
+            AxisCurPosX = Math.Round(motion.AxisX!.GetPosition(), 4);
+            AxisCurPosY = Math.Round(motion.AxisY!.GetPosition(), 4);
+            AxisCurPosZ = Math.Round(motion.AxisZ!.GetPosition(), 4);
+            AxisCurPosR = Math.Round(motion.AxisR!.GetPosition(), 4);
 
         }
         /// <summary>

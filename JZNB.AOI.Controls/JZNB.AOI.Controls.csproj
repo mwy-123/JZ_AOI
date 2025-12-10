@@ -8,6 +8,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Views\CameraDebugCali\**" />
+    <EmbeddedResource Remove="Views\CameraDebugCali\**" />
+    <None Remove="Views\CameraDebugCali\**" />
+    <Page Remove="Views\CameraDebugCali\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Emgu.CV" Version="4.12.0.5764" />
     <PackageReference Include="HandyControl" Version="3.5.1" />
     <PackageReference Include="MahApps.Metro.IconPacks" Version="6.2.1" />

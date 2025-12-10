@@ -67,7 +67,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             {
                 int card = Convert.ToInt32(strBit.Split('.')[0]);
                 int bit = Convert.ToInt32(strBit.Split('.')[1]);
-                bool value = OutSignal[bit] == onColor ? false : true;
+                bool value = !motion.ReadOutputBit(card,bit);
                 motion.WriteOutputBit(card, bit, value);
             });
 
@@ -91,8 +91,6 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             {
                 OutSignal.Add(OffColor);
             }
-            IOState.InDeviceSafeEMG = true;
-
             UpdataIo();
         }
 
@@ -108,14 +106,14 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                         if (motion != null)
                         {
                             int data = motion.ReadAllInputBit(0);
-                            IOState.InDeviceSafeEMG = (data >> Convert.ToInt32(IOInfo.InDeviceSafeEMG.Split('.')[1]) & 0x01) == 1;
-                            IOState.InDeviceSafeDoor = (data >> Convert.ToInt32(IOInfo.InDeviceSafeDoor.Split('.')[1]) & 0x01) == 1;
-                            IOState.InAdsorbVacuo8 = (data >> Convert.ToInt32(IOInfo.InAdsorbVacuo8.Split('.')[1]) & 0x01) == 1;
-                            IOState.InAdsorbVacuo12 = (data >> Convert.ToInt32(IOInfo.InAdsorbVacuo12.Split('.')[1]) & 0x01) == 1;
-                            IOState.InPingAdsorbVacuo = (data >> Convert.ToInt32(IOInfo.InPingAdsorbVacuo.Split('.')[1]) & 0x01) == 1;
-                            IOState.InReignSense8 = (data >> Convert.ToInt32(IOInfo.InReignSense8.Split('.')[1]) & 0x01) == 1;
-                            IOState.InReignSense12 = (data >> Convert.ToInt32(IOInfo.InReignSense12.Split('.')[1]) & 0x01) == 1;
-                            IOState.InPingCylUpArrive = (data >> Convert.ToInt32(IOInfo.InPingCylUpArrive.Split('.')[1]) & 0x01) == 1;
+                            IOState.IDeviceSafeEMG = (data >> Convert.ToInt32(IOInfo.IDeviceSafeEMG.Split('.')[1]) & 0x01) == 1;
+                            IOState.IDeviceSafeDoor = (data >> Convert.ToInt32(IOInfo.IDeviceSafeDoor.Split('.')[1]) & 0x01) == 1;
+                            IOState.I8InchAttachVacuo = (data >> Convert.ToInt32(IOInfo.I8InchAttachVacuo.Split('.')[1]) & 0x01) == 1;
+                            IOState.I12InchAttachVacuo = (data >> Convert.ToInt32(IOInfo.I12InchAttachVacuo.Split('.')[1]) & 0x01) == 1;
+                            IOState.ITopPinAttachVacuo = (data >> Convert.ToInt32(IOInfo.ITopPinAttachVacuo.Split('.')[1]) & 0x01) == 1;
+                            IOState.I8InchReignSense = (data >> Convert.ToInt32(IOInfo.I8InchReignSense.Split('.')[1]) & 0x01) == 1;
+                            IOState.I12InchReignSense = (data >> Convert.ToInt32(IOInfo.I12InchReignSense.Split('.')[1]) & 0x01) == 1;
+                            IOState.ITopPinCylUpArrive = (data >> Convert.ToInt32(IOInfo.ITopPinCylUpArrive.Split('.')[1]) & 0x01) == 1;
                             //data = motion.ReadAllInputBit(1);
                             //IOState.InPingCylDownArrive = (data >> Convert.ToInt32(IOInfo.InPingCylDownArrive.Split('.')[1]) & 0x01) == 1 ;
                             //IOState.InFlowCylOutArrive = (data >> Convert.ToInt32(IOInfo.InFlowCylOutArrive.Split('.')[1]) & 0x01) == 1 ;
@@ -150,14 +148,14 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                         if (motion != null)
                         {
                             int data = motion.ReadAllOutputBit(0);
-                            IOState.OutPingCylUp = (data >> Convert.ToInt32(IOInfo.OutPingCylUp.Split('.')[1]) & 0x01) == 1;
-                            IOState.OutPingCylDown = (data >> Convert.ToInt32(IOInfo.OutPingCylDown.Split('.')[1]) & 0x01) == 1;
-                            IOState.OutVacuoAdsorb8 = (data >> Convert.ToInt32(IOInfo.OutVacuoAdsorb8.Split('.')[1]) & 0x01) == 1;
-                            IOState.OutVacuoAdsorb12 = (data >> Convert.ToInt32(IOInfo.OutVacuoAdsorb12.Split('.')[1]) & 0x01) == 1;
-                            IOState.OutPingVacuoAdsorb = (data >> Convert.ToInt32(IOInfo.OutPingVacuoAdsorb.Split('.')[1]) & 0x01) == 1;
-                            IOState.OutFlowCylOut = (data >> Convert.ToInt32(IOInfo.OutFlowCylOut.Split('.')[1]) & 0x01) == 1;
-                            IOState.OutFlowCylBack = (data >> Convert.ToInt32(IOInfo.OutFlowCylBack.Split('.')[1]) & 0x01) == 1;
-                            IOState.OutFlowModuleLock = (data >> Convert.ToInt32(IOInfo.OutFlowModuleLock.Split('.')[1]) & 0x01) == 1;
+                            IOState.OTopPinCylUp = (data >> Convert.ToInt32(IOInfo.OTopPinCylUp.Split('.')[1]) & 0x01) == 1;
+                            IOState.OTopPinCylDown = (data >> Convert.ToInt32(IOInfo.OTopPinCylDown.Split('.')[1]) & 0x01) == 1;
+                            IOState.O8InchVacuoAttach = (data >> Convert.ToInt32(IOInfo.O8InchVacuoAttach.Split('.')[1]) & 0x01) == 1;
+                            IOState.O12InchVacuoAttach = (data >> Convert.ToInt32(IOInfo.O12InchVacuoAttach.Split('.')[1]) & 0x01) == 1;
+                            IOState.OTopPinVacuoAttach = (data >> Convert.ToInt32(IOInfo.OTopPinVacuoAttach.Split('.')[1]) & 0x01) == 1;
+                            IOState.OBigFlowModuleCylOut = (data >> Convert.ToInt32(IOInfo.OBigFlowModuleCylOut.Split('.')[1]) & 0x01) == 1;
+                            IOState.OBigFlowModuleCylBack = (data >> Convert.ToInt32(IOInfo.OBigFlowModuleCylBack.Split('.')[1]) & 0x01) == 1;
+                            IOState.OBigFlowModuleLock = (data >> Convert.ToInt32(IOInfo.OBigFlowModuleLock.Split('.')[1]) & 0x01) == 1;
                             //data = motion.ReadAllOutputBit(1);
                             //IOState.OutFlowModuleRelease = (data >> Convert.ToInt32(IOInfo.OutFlowModuleRelease.Split('.')[1]) & 0x01) == 1 ;
                             //IOState.OutFlowVacuoAdsorb = (data >> Convert.ToInt32(IOInfo.OutFlowVacuoAdsorb.Split('.')[1]) & 0x01) == 1 ;

@@ -5,6 +5,8 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Motion"
              xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:vm="clr-namespace:JZNB.AOI.Controls.ViewModels.Motion"
+             d:DataContext="{d:DesignInstance vm:AxisViewModel}"
              mc:Ignorable="d"
              MinHeight="450"
              MinWidth="650"
@@ -126,7 +128,8 @@
                     <RowDefinition Height="180" />
                     <RowDefinition />
                 </Grid.RowDefinitions>
-                <Grid Grid.Row="0">
+                <Grid Grid.Row="0"
+                      Background="#FFEEEEEE">
                     <GroupBox Header="Axis State"
                               FontSize="20"
                               Background="{x:Null}">
@@ -176,26 +179,26 @@
                                        Grid.Row="1"
                                        Grid.Column="0" />
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxAlarm[0]}"
+                                       Foreground="{Binding AxisStateX.AxisAlarm,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="1"
                                        Grid.Column="1" />
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxPEL[0]}"
+                                       Foreground="{Binding AxisStateX.AxisPEL,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="1"
                                        Grid.Column="2" />
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxMEL[0]}"
+                                       Foreground="{Binding AxisStateX.AxisMEL,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="1"
                                        Grid.Column="3" />
                            
                             
                            
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxArrive[0]}"
+                                       Foreground="{Binding AxisStateX.AxisArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="1"
                                        Grid.Column="4" />
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxServo[0]}"
+                                       Foreground="{Binding AxisStateX.AxisServo,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="1"
                                        Grid.Column="5" />
                             <TextBlock Text="Y"
@@ -203,26 +206,26 @@
                                        Grid.Row="2"
                                        Grid.Column="0" />
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxAlarm[1]}"
+                                       Foreground="{Binding AxisStateY.AxisAlarm,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="2"
                                        Grid.Column="1" />
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxPEL[1]}"
+                                       Foreground="{Binding AxisStateY.AxisPEL,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="2"
                                        Grid.Column="2" />
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxMEL[1]}"
+                                       Foreground="{Binding AxisStateY.AxisMEL,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="2"
                                        Grid.Column="3" />
                             
                           
                            
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxArrive[1]}"
+                                       Foreground="{Binding AxisStateY.AxisArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="2"
                                        Grid.Column="4" />
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxServo[1]}"
+                                       Foreground="{Binding AxisStateY.AxisServo,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="2"
                                        Grid.Column="5" />
                             <TextBlock Text="Z"
@@ -230,51 +233,51 @@
                                        Grid.Row="3"
                                        Grid.Column="0" />
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxAlarm[2]}"
+                                       Foreground="{Binding AxisStateZ.AxisAlarm,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="3"
                                        Grid.Column="1" />
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxPEL[2]}"
+                                       Foreground="{Binding AxisStateZ.AxisPEL,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="3"
                                        Grid.Column="2" />
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxMEL[2]}"
+                                       Foreground="{Binding AxisStateZ.AxisMEL,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="3"
                                        Grid.Column="3" />
                             
                            
                            
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxArrive[2]}"
+                                       Foreground="{Binding AxisStateZ.AxisArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="3"
                                        Grid.Column="4" />
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxServo[2]}"
+                                       Foreground="{Binding AxisStateZ.AxisServo,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="3"
                                        Grid.Column="5" />
-                            <TextBlock Text="T"
+                            <TextBlock Text="R"
                                        Style="{StaticResource TBlockStyle }"
                                        Grid.Row="4"
                                        Grid.Column="0" />
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxAlarm[3]}"
+                                       Foreground="{Binding AxisStateR.AxisAlarm,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="4"
                                        Grid.Column="1" />
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxPEL[3]}"
+                                       Foreground="{Binding AxisStateR.AxisPEL,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="4"
                                        Grid.Column="2" />
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxMEL[3]}"
+                                       Foreground="{Binding AxisStateR.AxisMEL,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="4"
                                        Grid.Column="3" />
                            
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxArrive[3]}"
+                                       Foreground="{Binding AxisStateR.AxisArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="4"
                                        Grid.Column="4" />
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxServo[3]}"
+                                       Foreground="{Binding AxisStateR.AxisServo,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="4"
                                        Grid.Column="5" />
                         </Grid>
@@ -318,9 +321,10 @@
                                        Style="{StaticResource TBlockStyle }"
                                        Grid.Row="1"
                                        Grid.Column="0" />
-                            <Button Content="{Binding BtnAxServo[0]}"
+                            <Button Content="servo"
                                     Command="{Binding ServoCommand}"
                                     CommandParameter="X"
+                                    Background="{Binding AxisStateX.AxisServo,Converter={StaticResource BoolToACSIOStateConverter}}"
                                     VerticalAlignment="Center"
                                     HorizontalAlignment="Center"
                                     Margin="5"
@@ -347,9 +351,10 @@
                                        Grid.Row="2"
                                        Grid.Column="0" />
                             
-                            <Button Content="{Binding BtnAxServo[1]}"
+                            <Button Content="servo"
                                     Command="{Binding ServoCommand}"
                                     CommandParameter="Y"
+                                    Background="{Binding AxisStateY.AxisServo,Converter={StaticResource BoolToACSIOStateConverter}}"
                                     VerticalAlignment="Center"
                                     HorizontalAlignment="Center"
                                     Margin="5"
@@ -376,9 +381,10 @@
                                        Grid.Row="3"
                                        Grid.Column="0" />
                            
-                            <Button Content="{Binding BtnAxServo[2]}"
+                            <Button Content="servo"
                                     Command="{Binding ServoCommand}"
                                     CommandParameter="Z"
+                                    Background="{Binding AxisStateZ.AxisServo,Converter={StaticResource BoolToACSIOStateConverter}}"
                                     VerticalAlignment="Center"
                                     HorizontalAlignment="Center"
                                     Margin="5"
@@ -400,14 +406,15 @@
                                     Grid.Column="2" />
                             
                             
-                            <TextBlock Text="T"
+                            <TextBlock Text="R"
                                        Style="{StaticResource TBlockStyle }"
                                        Grid.Row="4"
                                        Grid.Column="0" />
                             
-                            <Button Content="{Binding BtnAxServo[3]}"
+                            <Button Content="servo"
                                     Command="{Binding ServoCommand}"
-                                    CommandParameter="U"
+                                    CommandParameter="R"
+                                    Background="{Binding AxisStateR.AxisServo,Converter={StaticResource BoolToACSIOStateConverter}}"
                                     VerticalAlignment="Center"
                                     HorizontalAlignment="Center"
                                     Margin="5"
@@ -418,7 +425,7 @@
                                     Grid.Column="1" />
                             <Button Content="{DynamicResource AxisHome}"
                                     Command="{Binding AxisHomeCommand}"
-                                    CommandParameter="U"
+                                    CommandParameter="R"
                                     VerticalAlignment="Center"
                                     HorizontalAlignment="Center"
                                     Margin="5"

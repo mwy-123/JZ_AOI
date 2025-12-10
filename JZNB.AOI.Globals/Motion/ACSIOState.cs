@@ -14,112 +14,112 @@ namespace JZNB.AOI.Globals.Motion
         /// 设备安全急停
         /// </summary>
         [ObservableProperty]
-        private bool inDeviceSafeEMG;
+        private bool iDeviceSafeEMG;
         /// <summary>
         /// 设备安全门
         /// </summary>
         [ObservableProperty]
-        private bool inDeviceSafeDoor;
+        private bool iDeviceSafeDoor;
         /// <summary>
         /// 8寸吸附真空
         /// </summary>
         [ObservableProperty]
-        private bool inAdsorbVacuo8 ;
+        private bool i8InchAttachVacuo;
         /// <summary>
         /// 12寸吸附真空
         /// </summary>
         [ObservableProperty]
-        private bool inAdsorbVacuo12 ;
+        private bool i12InchAttachVacuo;
         /// <summary>
         /// 顶ping吸附真空
         /// </summary>
         [ObservableProperty]
-        private bool inPingAdsorbVacuo;
+        private bool iTopPinAttachVacuo;
         /// <summary>
         /// 8寸在位感应
         /// </summary>
         [ObservableProperty]
-        private bool inReignSense8 ;
+        private bool i8InchReignSense;
         /// <summary>
         /// 12寸在位感应
         /// </summary>
         [ObservableProperty]
-        private bool inReignSense12 ;
+        private bool i12InchReignSense;
         /// <summary>
         /// 顶ping气缸上到位
         /// </summary>
         [ObservableProperty]
-        private bool inPingCylUpArrive ;
+        private bool iTopPinCylUpArrive;
         /// <summary>
         /// 顶ping气缸下到位
         /// </summary>
         [ObservableProperty]
-        private bool inPingCylDownArrive ;
+        private bool iTopPinCylDownArrive;
         /// <summary>
         /// 大流量模块气缸伸到位
         /// </summary>
         [ObservableProperty]
-        private bool inFlowCylOutArrive ;
+        private bool iBigFlowModuleCylOutArrive;
         /// <summary>
         /// 大流量模块气缸缩到位
         /// </summary>
         [ObservableProperty]
-        private bool inFlowCylBackArrive ;
+        private bool iBigFlowModuleCylBackArrive;
         /// <summary>
         /// 大流量模块锁紧到位
         /// </summary>
         [ObservableProperty]
-        private bool inFlowModuleLockArrive ;
+        private bool iBigFlowModuleLockArrive;
         /// <summary>
         /// 大流量模块松开到位
         /// </summary>
         [ObservableProperty]
-        private bool inFlowModuleReleaseArrive ;
+        private bool iBigFlowModuleReleaseArrive;
         /// <summary>
         /// 大流量真空吸附到位
         /// </summary>
         [ObservableProperty]
-        private bool inFlowVacuoAdsorbArrive ;
+        private bool iBigFlowVacuoAttachArrive;
         /// <summary>
         /// 离子风棒异常
         /// </summary>
         [ObservableProperty]
-        private bool inIonWindAbnormal ;
+        private bool iIonWindAbnormal;
         /// <summary>
         /// 气源正压表
         /// </summary>
         [ObservableProperty]
-        private bool inAirSourcePlus ;
+        private bool iAirSourcePlus;
         /// <summary>
         /// 气源负压表
         /// </summary>
         [ObservableProperty]
-        private bool inAirSourceMinus ;
+        private bool iAirSourceMinus;
         /// <summary>
         /// 气浮台气压表
         /// </summary>
         [ObservableProperty]
-        private bool inAirStageAirPress;
+        private bool iAirStageAirPress;
         /// <summary>
         /// STAGE IN0 :Robot AM Retract
         /// </summary>
         [ObservableProperty]
-        private bool inRobotAMRetract ;
+        private bool iRobotAMRetract;
         /// <summary>
         /// TTV晶圆在位感应
         /// </summary>
         [ObservableProperty]
-        private bool inTTVWaferReignSense ;
+        private bool iTTVWaferReignSense;
         /// <summary>
         /// TTV真空吸附到位
         /// </summary>
         [ObservableProperty]
-        private bool inTTVVacuoAdsorbArrive ;
+        private bool iTTVVacuoAttachArrive;
         /// <summary>
         /// 微观左门1打开
         /// </summary>
         [ObservableProperty]
-        private bool inMicroLeftDoor1Open ;
+        private bool iMicroLeftDoor1Open;
         #endregion
 
         #region 输出状态
@@ -127,137 +127,137 @@ namespace JZNB.AOI.Globals.Motion
         /// 顶ping气缸上
         /// </summary>
         [ObservableProperty]
-        private bool outPingCylUp;
+        private bool oTopPinCylUp;
         /// <summary>
         /// 顶ping气缸下
         /// </summary>
         [ObservableProperty]
-        private bool outPingCylDown;
+        private bool oTopPinCylDown;
         /// <summary>
         /// 8寸真空吸附
         /// </summary>
         [ObservableProperty]
-        private bool outVacuoAdsorb8;
+        private bool o8InchVacuoAttach;
         /// <summary>
         /// 12寸真空吸附
         /// </summary>
         [ObservableProperty]
-        private bool outVacuoAdsorb12;
+        private bool o12InchVacuoAttach;
         /// <summary>
         /// 顶ping真空吸附
         /// </summary>
         [ObservableProperty]
-        private bool outPingVacuoAdsorb;
+        private bool oTopPinVacuoAttach;
         /// <summary>
         /// 大流量模块气缸伸
         /// </summary>
         [ObservableProperty]
-        private bool outFlowCylOut;
+        private bool oBigFlowModuleCylOut;
         /// <summary>
         /// 大流量模块气缸缩
         /// </summary>
         [ObservableProperty]
-        private bool outFlowCylBack;
+        private bool oBigFlowModuleCylBack;
         /// <summary>
         /// 大流量模块锁紧
         /// </summary>
         [ObservableProperty]
-        private bool outFlowModuleLock;
+        private bool oBigFlowModuleLock;
         /// <summary>
         /// 大流量模块松开
         /// </summary>
         [ObservableProperty]
-        private bool outFlowModuleRelease;
+        private bool oBigFlowModuleRelease;
         /// <summary>
         /// 大流量真空吸附
         /// </summary>
         [ObservableProperty]
-        private bool outFlowVacuoAdsorb;
+        private bool oBigFlowVacuoAttach;
         /// <summary>
         /// IR光源点亮
         /// </summary>
         [ObservableProperty]
-        private bool outIRLightSource;
+        private bool oIRLightSource;
         /// <summary>
         /// 可见光源点亮
         /// </summary>
         [ObservableProperty]
-        private bool outVisibleLightSource;
+        private bool oVisibleLightSource;
         /// <summary>
         /// XY轴飞拍切换
         /// </summary>
         [ObservableProperty]
-        private bool outXYAxisFlyToggle;
+        private bool oXYAxisFlyToggled;
         /// <summary>
         /// 相机飞拍/定拍切换
         /// </summary>
         [ObservableProperty]
-        private bool outCameraModeChange;
+        private bool oCameraFlyOrFixedToggled;
         /// <summary>
         /// 相机定拍触发
         /// </summary>
         [ObservableProperty]
-        private bool outCameraFixedTigger;
+        private bool oCameraFixedTigger;
         /// <summary>
         /// 四色灯绿
         /// </summary>
         [ObservableProperty]
-        private bool outFourColorLightGreen;
+        private bool oFourColorLightGreen;
         /// <summary>
         /// 四色灯黄
         /// </summary>
         [ObservableProperty]
-        private bool outFourColorLightYellow;
+        private bool oFourColorLightYellow;
         /// <summary>
         /// 四色灯红
         /// </summary>
         [ObservableProperty]
-        private bool outFourColorLightRed ;
+        private bool oFourColorLightRed;
         /// <summary>
         /// 四色灯蓝
         /// </summary>
         [ObservableProperty]
-        private bool outFourColorLightBlue ;
+        private bool otFourColorLightBlue;
         /// <summary>
         /// 四色灯蜂鸣器
         /// </summary>
         [ObservableProperty]
-        private bool outFourColorLightBuzzer ;
+        private bool oFourColorLightBuzzer;
         /// <summary>
         /// 安全门解锁
         /// </summary>
         [ObservableProperty]
-        private bool outSafeDoorUnblock ;
+        private bool oSafeDoorUnblock;
         /// <summary>
         /// EFEM IN 0 :STAGE Busy
         /// </summary>
         [ObservableProperty]
-        private bool outSTAGEBusy ;
+        private bool oSTAGEBusy;
         /// <summary>
         /// EFEM IN 1 :Wafer Present
         /// </summary>
         [ObservableProperty]
-        private bool outWaferPresent;
+        private bool oWaferPresent;
         /// <summary>
         /// EFEM IN 2 :LL Door Open
         /// </summary>
         [ObservableProperty]
-        private bool outLLDoorOpen ;
+        private bool oLLDoorOpen;
         /// <summary>
         /// 宏观平台夹子气缸夹
         /// </summary>
         [ObservableProperty]
-        private bool outStageClipCyl ;
+        private bool oStageClipCylClip;
         /// <summary>
         /// TTV轴错误清除
         /// </summary>
         [ObservableProperty]
-        private bool outTTVAxisErrorClear ;
+        private bool oTTVAxisErrorClear;
         /// <summary>
         /// TTV真空吸附
         /// </summary>
         [ObservableProperty]
-        private bool outTTVVacuoAdsorb ;
+        private bool oTTVVacuoAttach;
 
         #endregion
 

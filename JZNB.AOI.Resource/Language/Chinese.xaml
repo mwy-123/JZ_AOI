@@ -259,58 +259,64 @@
     <sys:String x:Key="AxisHome">回原</sys:String>
     <sys:String x:Key="AxisClear">清错</sys:String>
     <sys:String x:Key="AxisSpeed">轴速度</sys:String>
+    
+    
+    
     <!--                                              硬件模块部分                                                 -->
 
     <!--                                              IO输入部分                                                 -->
-    <sys:String x:Key="DeviceEMG">设备安全急停</sys:String>
-    <sys:String x:Key="DeviceDoor">设备安全门</sys:String>
-    <sys:String x:Key="AdsorbVacuo8">8寸吸附真空</sys:String>
-    <sys:String x:Key="AdsorbVacuo12">12寸吸附真空</sys:String>
-    <sys:String x:Key="TPAdsorbVacuo">顶ping吸附真空</sys:String>
-    <sys:String x:Key="ReignSense8">8寸在位感应</sys:String>
-    <sys:String x:Key="ReignSense12">12寸在位感应</sys:String>
-    <sys:String x:Key="TPCylUpArrive">顶ping气缸上到位</sys:String>
-    <sys:String x:Key="TPCylDownArrive">顶ping气缸下到位</sys:String>
-    <sys:String x:Key="FlowCylOutArrive">大流量模块气缸伸到位</sys:String>
-    <sys:String x:Key="FlowCylBackArrive">大流量模块气缸缩到位</sys:String>
-    <sys:String x:Key="FlowModuleLocked">大流量模块锁紧到位</sys:String>
-    <sys:String x:Key="FlowModuleReleased">大流量模块松开到位</sys:String>
-    <sys:String x:Key="FlowAdsorbVacuoArrive">大流量真空吸附到位</sys:String>
-    <sys:String x:Key="IonAbnormal">离子风棒异常</sys:String>
-    <sys:String x:Key="AirPressurePlus">气源正压表</sys:String>
-    <sys:String x:Key="AirPressureMinus">气源负压表</sys:String>
-    <sys:String x:Key="AirStageDial">气浮台气压表</sys:String>
-    <sys:String x:Key="RobotAMRetract">RobotAMRetract</sys:String>
-    <sys:String x:Key="TTVWaferReignSense">TTV晶圆在位感应</sys:String>
-    <sys:String x:Key="TTVVacuoAdsorbArrive">TTV真空吸附到位</sys:String>
+    <sys:String x:Key="iDeviceSafeEMG">设备安全急停</sys:String>
+    <sys:String x:Key="iDeviceSafeDoor">设备安全门</sys:String>
+    <sys:String x:Key="i8InchAttachVacuo">8寸吸附真空</sys:String>
+    <sys:String x:Key="i12InchAttachVacuo">12寸吸附真空</sys:String>
+    <sys:String x:Key="iTopPinAttachVacuo">顶ping吸附真空</sys:String>
+    <sys:String x:Key="i8InchReignSense">8寸在位感应</sys:String>
+    <sys:String x:Key="i12InchReignSense">12寸在位感应</sys:String>
+    <sys:String x:Key="iTopPinCylUpArrive">顶ping气缸上到位</sys:String>
+    <sys:String x:Key="iTopPinCylDownArrive">顶ping气缸下到位</sys:String>
+    <sys:String x:Key="iBigFlowModuleCylOutArrive">大流量模块气缸伸到位</sys:String>
+    <sys:String x:Key="iBigFlowModuleCylBackArrive">大流量模块气缸缩到位</sys:String>
+    <sys:String x:Key="iBigFlowModuleLockArrive">大流量模块锁紧到位</sys:String>
+    <sys:String x:Key="iBigFlowModuleReleaseArrive">大流量模块松开到位</sys:String>
+    <sys:String x:Key="iBigFlowVacuoAttachArrive">大流量真空吸附到位</sys:String>
+    <sys:String x:Key="iIonWindAbnormal">离子风棒异常</sys:String>
+    <sys:String x:Key="iAirSourcePlus">气源正压表</sys:String>
+    <sys:String x:Key="iAirSourceMinus">气源负压表</sys:String>
+    <sys:String x:Key="iAirStageAirPress">气浮台气压表</sys:String>
+    <sys:String x:Key="iRobotAMRetract">RobotAMRetract</sys:String>
+    <sys:String x:Key="iTTVWaferReignSense">TTV晶圆在位感应</sys:String>
+    <sys:String x:Key="iTTVVacuoAttachArrive">TTV真空吸附到位</sys:String>
+    <sys:String x:Key="iMicroLeftDoor1Open">微观左门1打开</sys:String>
     <!--                                              IO输入部分                                                 -->
 
     <!--                                              IO输出部分                                                 -->
-    <sys:String x:Key="TPCylUp">顶ping气缸上</sys:String>
-    <sys:String x:Key="TPCylDown">顶ping气缸下</sys:String>
-    <sys:String x:Key="VacuoAdsorb8">8寸真空吸附</sys:String>
-    <sys:String x:Key="VacuoAdsorb12">12寸真空吸附</sys:String>
-    <sys:String x:Key="TPVacuoAdsorb">顶ping真空吸附</sys:String>
-    <sys:String x:Key="FlowCylOut">大流量模块气缸伸</sys:String>
-    <sys:String x:Key="FlowCylBack">大流量模块气缸缩</sys:String>
-    <sys:String x:Key="FlowModuleLocking">大流量模块锁紧</sys:String>
-    <sys:String x:Key="FlowModuleReleas">大流量模块松开</sys:String>
-    <sys:String x:Key="FlowAdsorbVacuo">大流量真空吸附</sys:String>
-    <sys:String x:Key="IRLightSource">IR光源点亮</sys:String>
-    <sys:String x:Key="VisibleLightSource">可见光源点亮</sys:String>
-    <sys:String x:Key="YAxisFlyToggle">Y轴飞拍切换</sys:String>
-    <sys:String x:Key="FourColorLightGreen">四色灯绿</sys:String>
-    <sys:String x:Key="FourColorLightYellow">四色灯黄</sys:String>
-    <sys:String x:Key="FourColorLightRed">四色灯红</sys:String>
-    <sys:String x:Key="FourColorLightBule">四色灯蓝</sys:String>
-    <sys:String x:Key="FourColorLightBuzzer">四色灯蜂鸣器</sys:String>
-    <sys:String x:Key="SafeDoorUnblock">安全门解锁</sys:String>
-    <sys:String x:Key="STAGEBusy">STAGEBusy</sys:String>
-    <sys:String x:Key="WaferPresent">WaferPresent</sys:String>
-    <sys:String x:Key="LLDoorOpen">LL DoorOpen</sys:String>
-    <sys:String x:Key="StageClipCyl">宏观平台夹子气缸夹</sys:String>
-    <sys:String x:Key="TTVAxisErrorClear">TTV轴错误清除</sys:String>
-    <sys:String x:Key="TTVVacuoAdsorb">TTV真空吸附</sys:String>
+    <sys:String x:Key="oTopPinCylUp">顶ping气缸上</sys:String>
+    <sys:String x:Key="oTopPinCylDown">顶ping气缸下</sys:String>
+    <sys:String x:Key="o8InchVacuoAttach">8寸真空吸附</sys:String>
+    <sys:String x:Key="o12InchVacuoAttach">12寸真空吸附</sys:String>
+    <sys:String x:Key="oTopPinVacuoAttach">顶ping真空吸附</sys:String>
+    <sys:String x:Key="oBigFlowModuleCylOut">大流量模块气缸伸</sys:String>
+    <sys:String x:Key="oBigFlowModuleCylBack">大流量模块气缸缩</sys:String>
+    <sys:String x:Key="oBigFlowModuleLock">大流量模块锁紧</sys:String>
+    <sys:String x:Key="oBigFlowModuleRelease">大流量模块松开</sys:String>
+    <sys:String x:Key="oBigFlowVacuoAttach">大流量真空吸附</sys:String>
+    <sys:String x:Key="oIRLightSource">IR光源点亮</sys:String>
+    <sys:String x:Key="oVisibleLightSource">可见光源点亮</sys:String>
+    <sys:String x:Key="oXYAxisFlyToggled">Y轴飞拍切换</sys:String>
+    <sys:String x:Key="oCameraFlyOrFixedToggled">相机飞拍/定拍切换</sys:String>
+    <sys:String x:Key="oCameraFixedTigger">相机定拍触发</sys:String>
+    <sys:String x:Key="oFourColorLightGreen">四色灯绿</sys:String>
+    <sys:String x:Key="oFourColorLightYellow">四色灯黄</sys:String>
+    <sys:String x:Key="oFourColorLightRed">四色灯红</sys:String>
+    <sys:String x:Key="otFourColorLightBlue">四色灯蓝</sys:String>
+    <sys:String x:Key="oFourColorLightBuzzer">四色灯蜂鸣器</sys:String>
+    <sys:String x:Key="oSafeDoorUnblock">安全门解锁</sys:String>
+    <sys:String x:Key="oSTAGEBusy">STAGEBusy</sys:String>
+    <sys:String x:Key="oWaferPresent">WaferPresent</sys:String>
+    <sys:String x:Key="oLLDoorOpen">LL DoorOpen</sys:String>
+    <sys:String x:Key="oStageClipCylClip">宏观平台夹子气缸夹</sys:String>
+    <sys:String x:Key="oTTVAxisErrorClear">TTV轴错误清除</sys:String>
+    <sys:String x:Key="oTTVVacuoAttach">TTV真空吸附</sys:String>
     <!--                                              IO输出部分                                                 -->
 
 

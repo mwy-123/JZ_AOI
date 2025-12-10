@@ -66,6 +66,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         public TurretViewModel(ITurretService turret)
         {
             this.turret = turret;
+
         }
 
 
@@ -79,10 +80,10 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
             _timer.Tick += Timer_Tick;
             _timer.Start();
         }
-        private async void Timer_Tick(object sender, EventArgs e)
+        private void Timer_Tick(object sender, EventArgs e)
         {
 
-            TbActualPos = turret.ReadPosition();
+            TbActualPos = turret.RedMFTurret.ReadPosition();
 
         }
         /// <summary>
@@ -92,7 +93,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         public void BtnCommunicate()
         {
             this.turretParam = GlobalData.TurretInfos!.FirstOrDefault(e => e.Index == 1);
-            if (TextComm == "连接" && turret.Connect(turretParam!))
+            if (TextComm == "连接" && turret.RedMFTurret.Connect(turretParam!))
             {
                 LogService.Info("转塔通讯连接成功");
                 TextComm = "断开";
@@ -106,7 +107,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
             }
             else if (TextComm == "断开")
             {
-                turret.Disconnect();
+                turret.RedMFTurret.Disconnect();
                 LogService.Info("转塔通讯断开成功");
                 TextComm = "连接";
                 _timer!.Stop();
@@ -121,7 +122,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnMoveAbs()
         {
-            turret.MoveAbsolute(TbAbsolutePosition);
+            turret.RedMFTurret.MoveAbsolute(TbAbsolutePosition);
         }
         /// <summary>
         /// 正 相对运动
@@ -130,7 +131,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         public void BtnMovePositive()
         {
 
-            turret.MoveRelative(TbRelativeDistance);
+            turret.RedMFTurret.MoveRelative(TbRelativeDistance);
 
         }
         /// <summary>
@@ -139,7 +140,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnMoveNegative()
         {
-            turret.MoveRelative(-TbRelativeDistance);
+            turret.RedMFTurret.MoveRelative(-TbRelativeDistance);
         }
         /// <summary>
         /// 使能
@@ -147,7 +148,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnEnable()
         {
-            turret.Enable();
+            turret.RedMFTurret.Enable();
 
         }
         /// <summary>
@@ -156,7 +157,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnFree()
         {
-            turret.Free();
+            turret.RedMFTurret.Free();
         }
         /// <summary>
         /// 暂停
@@ -164,7 +165,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnPause()
         {
-            turret.Pause();
+            turret.RedMFTurret.Pause();
         }
         /// <summary>
         /// 置零
@@ -172,7 +173,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnSetZero()
         {
-            turret.SetZero();
+            turret.RedMFTurret.SetZero();
         }
         /// <summary>
         /// 归零
@@ -181,7 +182,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         public void BtnGoHome()
         {
 
-            turret.Home();
+            turret.RedMFTurret.Home();
         }
         /// <summary>
         /// 设置孔位1
@@ -189,7 +190,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnSetPos1()
         {
-            turretParam!.Pos1 = turret.ReadPosition();
+            turretParam!.Pos1 = turret.RedMFTurret.ReadPosition();
             TbSetPos1 = turretParam.Pos1;
             if (BaseDBService<TurretInfo>.Instance!.AsUpdateable()
                      .SetColumns(it => it.Pos2 == turretParam!.Pos1)
@@ -205,16 +206,16 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnSetPos2()
         {
-            turretParam!.Pos2 = turret.ReadPosition();
+            turretParam!.Pos2 = turret.RedMFTurret.ReadPosition();
             TbSetPos2 = turretParam.Pos2;
-           if( BaseDBService<TurretInfo>.Instance!.AsUpdateable()
-                      .SetColumns(it => it.Pos2 == turretParam!.Pos2)
-                      .Where(it => it.Index == 1)
-                      .ExecuteCommand()==1)
+            if (BaseDBService<TurretInfo>.Instance!.AsUpdateable()
+                       .SetColumns(it => it.Pos2 == turretParam!.Pos2)
+                       .Where(it => it.Index == 1)
+                       .ExecuteCommand() == 1)
             {
                 LogService.Instance.Warn("Set Pos2 Fail");
             }
-           
+
         }
         /// <summary>
         /// 运动孔位1
@@ -222,7 +223,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnMovePos1()
         {
-            turret.MoveAbsolute(turretParam!.Pos1);
+            turret.RedMFTurret.MoveAbsolute(turretParam!.Pos1);
         }
         /// <summary>
         /// 运动孔位2
@@ -230,7 +231,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnMovePos2()
         {
-            turret.MoveAbsolute(turretParam!.Pos2);
+            turret.RedMFTurret.MoveAbsolute(turretParam!.Pos2);
         }
     }
 }

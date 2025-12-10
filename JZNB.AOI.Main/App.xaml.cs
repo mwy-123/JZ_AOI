@@ -214,7 +214,24 @@ namespace JZNB.AOI.Main
 
             #region turret
             GlobalData.TurretInfos = BaseDBService<TurretInfo>.Instance!.AsQueryable().ToList();
+            var turret = NavService.Services?.GetRequiredService<ITurretService>();
+            var tmpTurret = GlobalData.TurretInfos.FirstOrDefault(m => m.Index == 1);
+            if (tmpTurret == null)
+            {
+                LogService.Instance.Error("Can not find RedTurret infomation");
+                return;
+            }
 
+            var redTurret = new MFTurret("red");
+            tmpTurret = GlobalData.TurretInfos.FirstOrDefault(m => m.Index == 2);
+            if (tmpTurret == null)
+            {
+                LogService.Instance.Error("Can not find VisibleTurret infomation");
+                return;
+            }
+
+            var visibleTurret = new MFTurret("visible");
+            turret!.SetAllTurret(redTurret, visibleTurret);
             #endregion
 
         }

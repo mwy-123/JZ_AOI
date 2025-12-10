@@ -98,5 +98,13 @@ namespace JZNB.AOI.Service.Motion
         /// <returns></returns>
         bool GoToPosition(PositionInfo pos);
 
+        /// <summary>
+        /// 顶ping气缸
+        /// </summary>
+        /// <param name="value">true：朝上 fasle：朝下</param>
+        /// <returns>是否执行成功</returns>
+        bool SetPinCylinderUp(bool value);
+
+
     }
 }

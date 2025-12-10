@@ -104,41 +104,42 @@
                           Width="100"
                           FontSize="18"
                           IsEditable="True"
-                          SelectedValue="{Binding SelectedPos}" />
+                          SelectedValue="{Binding SelectedPos, UpdateSourceTrigger=PropertyChanged}"
+                          Text="{Binding SelectedPos, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
             <StackPanel Grid.Row="1"
                         Orientation="Horizontal">
                 <RadioButton Content="JOG"
-                             IsChecked="{Binding IsMoveMode[0]}"
+                             IsChecked="{Binding IsJogMode}"
                              FontSize="18"
                              Margin="20 0 0 0" />
                 <RadioButton Content="REL"
-                             IsChecked="{Binding IsMoveMode[1]}"
+                             IsChecked="{Binding IsRelativeMode}"
                              FontSize="18"
                              Margin="20 0 0 0" />
                 <RadioButton Content="ABS"
-                             IsChecked="{Binding IsMoveMode[2]}"
+                             IsChecked="{Binding IsAbsoluteMode }"
                              FontSize="18"
                              Margin="20 0 10 0" />
             </StackPanel>
             <UniformGrid Grid.Row="2"
                          Width="230"
                          Height="230">
-                <Button Content="T+"
+                <Button Content="R+"
                         Tag="&#xe614;"
                         Style="{StaticResource ButtonStyle}">
                     <i:Interaction.Triggers>
                         <i:EventTrigger EventName="Click">
                             <i:InvokeCommandAction Command="{Binding SingAxisMoveCommand}"
-                                                   CommandParameter="3+" />
+                                                   CommandParameter="R+" />
                         </i:EventTrigger>
                         <i:EventTrigger EventName="PreviewMouseDown">
                             <i:InvokeCommandAction Command="{Binding SingAxisJogStartCommand}"
-                                                   CommandParameter="3+" />
+                                                   CommandParameter="R+" />
                         </i:EventTrigger>
                         <i:EventTrigger EventName="PreviewMouseUp">
                             <i:InvokeCommandAction Command="{Binding SingAxisJogStopCommand}"
-                                                   CommandParameter="3+}" />
+                                                   CommandParameter="R+}" />
                         </i:EventTrigger>
                     </i:Interaction.Triggers>
                 </Button>
@@ -148,15 +149,15 @@
                     <i:Interaction.Triggers>
                         <i:EventTrigger EventName="Click">
                             <i:InvokeCommandAction Command="{Binding SingAxisMoveCommand}"
-                                                   CommandParameter="1+" />
+                                                   CommandParameter="Y+" />
                         </i:EventTrigger>
                         <i:EventTrigger EventName="PreviewMouseDown">
                             <i:InvokeCommandAction Command="{Binding SingAxisJogStartCommand}"
-                                                   CommandParameter="1+" />
+                                                   CommandParameter="Y+" />
                         </i:EventTrigger>
                         <i:EventTrigger EventName="PreviewMouseUp">
                             <i:InvokeCommandAction Command="{Binding SingAxisJogStopCommand}"
-                                                   CommandParameter="1+" />
+                                                   CommandParameter="Y+" />
                         </i:EventTrigger>
                     </i:Interaction.Triggers>
                 </Button>
@@ -166,15 +167,15 @@
                     <i:Interaction.Triggers>
                         <i:EventTrigger EventName="Click">
                             <i:InvokeCommandAction Command="{Binding SingAxisMoveCommand}"
-                                                   CommandParameter="2+" />
+                                                   CommandParameter="Z+" />
                         </i:EventTrigger>
                         <i:EventTrigger EventName="PreviewMouseDown">
                             <i:InvokeCommandAction Command="{Binding SingAxisJogStartCommand}"
-                                                   CommandParameter="2+" />
+                                                   CommandParameter="Z+" />
                         </i:EventTrigger>
                         <i:EventTrigger EventName="PreviewMouseUp">
                             <i:InvokeCommandAction Command="{Binding SingAxisJogStopCommand}"
-                                                   CommandParameter="2+" />
+                                                   CommandParameter="Z+" />
                         </i:EventTrigger>
                     </i:Interaction.Triggers>
                 </Button>
@@ -184,15 +185,15 @@
                     <i:Interaction.Triggers>
                         <i:EventTrigger EventName="Click">
                             <i:InvokeCommandAction Command="{Binding SingAxisMoveCommand}"
-                                                   CommandParameter="0+ " />
+                                                   CommandParameter="X+ " />
                         </i:EventTrigger>
                         <i:EventTrigger EventName="PreviewMouseDown">
                             <i:InvokeCommandAction Command="{Binding SingAxisJogStartCommand}"
-                                                   CommandParameter="0+ " />
+                                                   CommandParameter="X+ " />
                         </i:EventTrigger>
                         <i:EventTrigger EventName="PreviewMouseUp">
                             <i:InvokeCommandAction Command="{Binding SingAxisJogStopCommand}"
-                                                   CommandParameter="0+" />
+                                                   CommandParameter="X+" />
                         </i:EventTrigger>
                     </i:Interaction.Triggers>
                 </Button>
@@ -212,33 +213,33 @@
                     <i:Interaction.Triggers>
                         <i:EventTrigger EventName="Click">
                             <i:InvokeCommandAction Command="{Binding SingAxisMoveCommand}"
-                                                   CommandParameter="0-" />
+                                                   CommandParameter="X-" />
                         </i:EventTrigger>
                         <i:EventTrigger EventName="PreviewMouseDown">
                             <i:InvokeCommandAction Command="{Binding SingAxisJogStartCommand}"
-                                                   CommandParameter="0-" />
+                                                   CommandParameter="X-" />
                         </i:EventTrigger>
                         <i:EventTrigger EventName="PreviewMouseUp">
                             <i:InvokeCommandAction Command="{Binding SingAxisJogStopCommand}"
-                                                   CommandParameter="0-" />
+                                                   CommandParameter="X-" />
                         </i:EventTrigger>
                     </i:Interaction.Triggers>
                 </Button>
-                <Button Content="T-"
+                <Button Content="R-"
                         Tag="&#xe613;"
                         Style="{StaticResource ButtonStyle}">
                     <i:Interaction.Triggers>
                         <i:EventTrigger EventName="Click">
                             <i:InvokeCommandAction Command="{Binding SingAxisMoveCommand}"
-                                                   CommandParameter="3-" />
+                                                   CommandParameter="R-" />
                         </i:EventTrigger>
                         <i:EventTrigger EventName="PreviewMouseDown">
                             <i:InvokeCommandAction Command="{Binding SingAxisJogStartCommand}"
-                                                   CommandParameter="3-" />
+                                                   CommandParameter="R-" />
                         </i:EventTrigger>
                         <i:EventTrigger EventName="PreviewMouseUp">
                             <i:InvokeCommandAction Command="{Binding SingAxisJogStopCommand}"
-                                                   CommandParameter="3-" />
+                                                   CommandParameter="R-" />
                         </i:EventTrigger>
                     </i:Interaction.Triggers>
                 </Button>
@@ -248,15 +249,15 @@
                     <i:Interaction.Triggers>
                         <i:EventTrigger EventName="Click">
                             <i:InvokeCommandAction Command="{Binding SingAxisMoveCommand}"
-                                                   CommandParameter="1-" />
+                                                   CommandParameter="Y-" />
                         </i:EventTrigger>
                         <i:EventTrigger EventName="PreviewMouseDown">
                             <i:InvokeCommandAction Command="{Binding SingAxisJogStartCommand}"
-                                                   CommandParameter="1-" />
+                                                   CommandParameter="Y-" />
                         </i:EventTrigger>
                         <i:EventTrigger EventName="PreviewMouseUp">
                             <i:InvokeCommandAction Command="{Binding SingAxisJogStopCommand}"
-                                                   CommandParameter="1-" />
+                                                   CommandParameter="Y-" />
                         </i:EventTrigger>
                     </i:Interaction.Triggers>
                 </Button>
@@ -266,15 +267,15 @@
                     <i:Interaction.Triggers>
                         <i:EventTrigger EventName="Click">
                             <i:InvokeCommandAction Command="{Binding SingAxisMoveCommand}"
-                                                   CommandParameter="2-" />
+                                                   CommandParameter="Z-" />
                         </i:EventTrigger>
                         <i:EventTrigger EventName="PreviewMouseDown">
                             <i:InvokeCommandAction Command="{Binding SingAxisJogStartCommand}"
-                                                   CommandParameter="2-" />
+                                                   CommandParameter="Z-" />
                         </i:EventTrigger>
                         <i:EventTrigger EventName="PreviewMouseUp">
                             <i:InvokeCommandAction Command="{Binding SingAxisJogStopCommand}"
-                                                   CommandParameter="2-" />
+                                                   CommandParameter="Z-" />
                         </i:EventTrigger>
                     </i:Interaction.Triggers>
                 </Button>
@@ -301,7 +302,7 @@
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="X:"
                                    VerticalAlignment="Bottom" />
-                        <TextBox Text="{Binding AxCurPos[0]}"
+                        <TextBox Text="{Binding AxisCurPosX}"
                                  IsEnabled="False"
                                  FontSize="15"
                                  MinHeight="0"
@@ -313,7 +314,7 @@
                                 Orientation="Horizontal">
                         <TextBlock Text="Y:"
                                    VerticalAlignment="Bottom" />
-                        <TextBox Text="{Binding AxCurPos[1]}"
+                        <TextBox Text="{Binding AxisCurPosY}"
                                  IsEnabled="False"
                                  FontSize="15"
                                  MinHeight="0"
@@ -325,7 +326,7 @@
                                 Orientation="Horizontal">
                         <TextBlock Text="Z:"
                                    VerticalAlignment="Bottom" />
-                        <TextBox Text="{Binding AxCurPos[2]}"
+                        <TextBox Text="{Binding AxisCurPosZ}"
                                  IsEnabled="False"
                                  FontSize="15"
                                  MinHeight="0"
@@ -335,9 +336,9 @@
                     <StackPanel Grid.Column="1"
                                 Grid.Row="1"
                                 Orientation="Horizontal">
-                        <TextBlock Text="T:"
+                        <TextBlock Text="R:"
                                    VerticalAlignment="Bottom" />
-                        <TextBox Text="{Binding AxCurPos[3]}"
+                        <TextBox Text="{Binding AxisCurPosR}"
                                  IsEnabled="False"
                                  FontSize="15"
                                  MinHeight="0"

@@ -19,7 +19,7 @@ namespace JZNB.AOI.Model.DbModel.Base
         /// 主键
         /// </summary>
         [SugarColumn(IsPrimaryKey = true, IsIdentity = true)]
-        public int Index { get; set; } = 1;
+        public int Index { get; set; }
 
         /// <summary>
         /// 端口号

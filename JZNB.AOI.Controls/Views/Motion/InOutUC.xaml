@@ -108,93 +108,93 @@
                            Width="600"
                            HorizontalAlignment="Left">
                     <Button Style="{StaticResource IoButtonStyle}"
-                            Foreground="{Binding IOState.InDeviceSafeEMG,Converter={StaticResource BoolToACSIOStateConverter}}"
-                            Tag="{Binding IOInfo.InDeviceSafeEMG}"
-                            Content="{DynamicResource DeviceEMG}" />
+                            Foreground="{Binding IOState.IDeviceSafeEMG,Converter={StaticResource BoolToACSIOStateConverter}}"
+                            Tag="{Binding IOInfo.IDeviceSafeEMG}"
+                            Content="{DynamicResource iDeviceSafeEMG}" />
                     <Button Style="{StaticResource IoButtonStyle}"
-                            Foreground="{Binding IOState.InDeviceSafeDoor,Converter={StaticResource BoolToACSIOStateConverter}}"
-                            Tag="{Binding IOInfo.InDeviceSafeDoor}"
-                            Content="{DynamicResource DeviceDoor}" />
+                            Foreground="{Binding IOState.IDeviceSafeDoor,Converter={StaticResource BoolToACSIOStateConverter}}"
+                            Tag="{Binding IOInfo.IDeviceSafeDoor}"
+                            Content="{DynamicResource iDeviceSafeDoor}" />
                     <Button Style="{StaticResource IoButtonStyle}"
-                            Foreground="{Binding IOState.InAdsorbVacuo8,Converter={StaticResource BoolToACSIOStateConverter}}"
-                            Tag="{Binding IOInfo.InAdsorbVacuo8}"
-                            Content="{DynamicResource AdsorbVacuo8}" />
+                            Foreground="{Binding IOState.I8InchAttachVacuo,Converter={StaticResource BoolToACSIOStateConverter}}"
+                            Tag="{Binding IOInfo.I8InchAttachVacuo}"
+                            Content="{DynamicResource i8InchAttachVacuo}" />
                     <Button Style="{StaticResource IoButtonStyle}"
-                            Foreground="{Binding IOState.InAdsorbVacuo12,Converter={StaticResource BoolToACSIOStateConverter}}"
-                            Tag="{Binding IOInfo.InAdsorbVacuo12}"
-                            Content="{DynamicResource AdsorbVacuo12}" />
+                            Foreground="{Binding IOState.I12InchAttachVacuo,Converter={StaticResource BoolToACSIOStateConverter}}"
+                            Tag="{Binding IOInfo.I12InchAttachVacuo}"
+                            Content="{DynamicResource i12InchAttachVacuo}" />
                     <Button Style="{StaticResource IoButtonStyle}"
-                            Foreground="{Binding IOState.InPingAdsorbVacuo,Converter={StaticResource BoolToACSIOStateConverter}}"
-                            Tag="{Binding IOInfo.InPingAdsorbVacuo}"
-                            Content="{DynamicResource TPAdsorbVacuo}" />
+                            Foreground="{Binding IOState.ITopPinAttachVacuo,Converter={StaticResource BoolToACSIOStateConverter}}"
+                            Tag="{Binding IOInfo.ITopPinAttachVacuo}"
+                            Content="{DynamicResource iTopPinAttachVacuo}" />
                     <Button Style="{StaticResource IoButtonStyle}"
-                            Foreground="{Binding IOState.InReignSense8,Converter={StaticResource BoolToACSIOStateConverter}}"
-                            Tag="{Binding IOInfo.InReignSense8}"
-                            Content="{DynamicResource ReignSense8}" />
+                            Foreground="{Binding IOState.I8InchReignSense,Converter={StaticResource BoolToACSIOStateConverter}}"
+                            Tag="{Binding IOInfo.I8InchReignSense}"
+                            Content="{DynamicResource i8InchReignSense}" />
                     <Button Style="{StaticResource IoButtonStyle}"
-                            Foreground="{Binding IOState.InReignSense12,Converter={StaticResource BoolToACSIOStateConverter}}"
-                            Tag="{Binding IOInfo.InReignSense12}"
-                            Content="{DynamicResource ReignSense12}" />
+                            Foreground="{Binding IOState.I12InchReignSense,Converter={StaticResource BoolToACSIOStateConverter}}"
+                            Tag="{Binding IOInfo.I12InchReignSense}"
+                            Content="{DynamicResource i12InchReignSense}" />
                     <Button Style="{StaticResource IoButtonStyle}"
-                            Foreground="{Binding IOState.InPingCylUpArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
-                            Tag="{Binding IOInfo.InPingCylUpArrive}"
-                            Content="{DynamicResource TPCylUpArrive}" />
+                            Foreground="{Binding IOState.ITopPinCylUpArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
+                            Tag="{Binding IOInfo.ITopPinCylUpArrive}"
+                            Content="{DynamicResource iTopPinCylUpArrive}" />
                     <Button Style="{StaticResource IoButtonStyle}"
-                            Foreground="{Binding IOState.InPingCylDownArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
-                            Tag="{Binding IOInfo.InPingCylDownArrive}"
-                            Content="{DynamicResource TPCylDownArrive}" />
+                            Foreground="{Binding IOState.ITopPinCylDownArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
+                            Tag="{Binding IOInfo.ITopPinCylDownArrive}"
+                            Content="{DynamicResource iTopPinCylDownArrive}" />
                     <Button Style="{StaticResource IoButtonStyle}"
-                            Foreground="{Binding IOState.InFlowCylOutArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
-                            Tag="{Binding IOInfo.InFlowCylOutArrive}"
-                            Content="{DynamicResource FlowCylOutArrive}" />
+                            Foreground="{Binding IOState.IBigFlowModuleCylOutArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
+                            Tag="{Binding IOInfo.IBigFlowModuleCylOutArrive}"
+                            Content="{DynamicResource iBigFlowModuleCylOutArrive}" />
                     <Button Style="{StaticResource IoButtonStyle}"
-                            Foreground="{Binding IOState.InFlowCylBackArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
-                            Tag="{Binding IOInfo.InFlowCylBackArrive}"
-                            Content="{DynamicResource FlowCylBackArrive}" />
+                            Foreground="{Binding IOState.IBigFlowModuleCylBackArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
+                            Tag="{Binding IOInfo.IBigFlowModuleCylBackArrive}"
+                            Content="{DynamicResource iBigFlowModuleCylBackArrive}" />
                     <Button Style="{StaticResource IoButtonStyle}"
-                            Foreground="{Binding IOState.InFlowModuleLockArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
-                            Tag="{Binding IOInfo.InFlowModuleLockArrive}"
-                            Content="{DynamicResource FlowModuleLocked}" />
+                            Foreground="{Binding IOState.IBigFlowModuleLockArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
+                            Tag="{Binding IOInfo.IBigFlowModuleLockArrive}"
+                            Content="{DynamicResource iBigFlowModuleLockArrive}" />
                     <Button Style="{StaticResource IoButtonStyle}"
-                            Foreground="{Binding IOState.InFlowModuleReleaseArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
-                            Tag="{Binding IOInfo.InFlowModuleReleaseArrive}"
-                            Content="{DynamicResource FlowModuleReleased}" />
+                            Foreground="{Binding IOState.IBigFlowModuleReleaseArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
+                            Tag="{Binding IOInfo.IBigFlowModuleReleaseArrive}"
+                            Content="{DynamicResource iBigFlowModuleReleaseArrive}" />
                     <Button Style="{StaticResource IoButtonStyle}"
-                            Foreground="{Binding IOState.InFlowVacuoAdsorbArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
-                            Tag="{Binding IOInfo.InFlowVacuoAdsorbArrive}"
-                            Content="{DynamicResource FlowAdsorbVacuoArrive}" />
+                            Foreground="{Binding IOState.IBigFlowVacuoAttachArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
+                            Tag="{Binding IOInfo.IBigFlowVacuoAttachArrive}"
+                            Content="{DynamicResource iBigFlowVacuoAttachArrive}" />
                     <Button Style="{StaticResource IoButtonStyle}"
-                            Foreground="{Binding IOState.InIonWindAbnormal,Converter={StaticResource BoolToACSIOStateConverter}}"
-                            Tag="{Binding IOInfo.InIonWindAbnormal}"
-                            Content="{DynamicResource IonAbnormal}" />
+                            Foreground="{Binding IOState.IIonWindAbnormal,Converter={StaticResource BoolToACSIOStateConverter}}"
+                            Tag="{Binding IOInfo.IIonWindAbnormal}"
+                            Content="{DynamicResource iIonWindAbnormal}" />
                     <Button Style="{StaticResource IoButtonStyle}"
-                            Foreground="{Binding IOState.InAirSourcePlus,Converter={StaticResource BoolToACSIOStateConverter}}"
-                            Tag="{Binding IOInfo.InAirSourcePlus}"
-                            Content="{DynamicResource AirPressurePlus}" />
+                            Foreground="{Binding IOState.IAirSourcePlus,Converter={StaticResource BoolToACSIOStateConverter}}"
+                            Tag="{Binding IOInfo.IAirSourcePlus}"
+                            Content="{DynamicResource iAirSourcePlus}" />
                     <Button Style="{StaticResource IoButtonStyle}"
-                            Foreground="{Binding IOState.InAirSourceMinus,Converter={StaticResource BoolToACSIOStateConverter}}"
-                            Tag="{Binding IOInfo.InAirSourceMinus}"
-                            Content="{DynamicResource AirPressureMinus}" />
+                            Foreground="{Binding IOState.IAirSourceMinus,Converter={StaticResource BoolToACSIOStateConverter}}"
+                            Tag="{Binding IOInfo.IAirSourceMinus}"
+                            Content="{DynamicResource iAirSourceMinus}" />
                     <Button Style="{StaticResource IoButtonStyle}"
-                            Foreground="{Binding IOState.InAirStageAirPress,Converter={StaticResource BoolToACSIOStateConverter}}"
-                            Tag="{Binding IOInfo.InAirStageAirPress}"
-                            Content="{DynamicResource AirStageDial}" />
+                            Foreground="{Binding IOState.IAirStageAirPress,Converter={StaticResource BoolToACSIOStateConverter}}"
+                            Tag="{Binding IOInfo.IAirStageAirPress}"
+                            Content="{DynamicResource iAirStageAirPress}" />
                     <Button Style="{StaticResource IoButtonStyle}"
-                            Foreground="{Binding IOState.InRobotAMRetract,Converter={StaticResource BoolToACSIOStateConverter}}"
-                            Tag="{Binding IOInfo.InRobotAMRetract}"
+                            Foreground="{Binding IOState.IRobotAMRetract,Converter={StaticResource BoolToACSIOStateConverter}}"
+                            Tag="{Binding IOInfo.IRobotAMRetract}"
                             Content="{DynamicResource RobotAMRetract}" />
                     <Button Style="{StaticResource IoButtonStyle}"
-                            Foreground="{Binding IOState.InTTVWaferReignSense,Converter={StaticResource BoolToACSIOStateConverter}}"
-                            Tag="{Binding IOInfo.InTTVWaferReignSense}"
-                            Content="{DynamicResource TTVWaferReignSense}" />
+                            Foreground="{Binding IOState.ITTVWaferReignSense,Converter={StaticResource BoolToACSIOStateConverter}}"
+                            Tag="{Binding IOInfo.ITTVWaferReignSense}"
+                            Content="{DynamicResource iTTVWaferReignSense}" />
                     <Button Style="{StaticResource IoButtonStyle}"
-                            Foreground="{Binding IOState.InTTVVacuoAdsorbArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
-                            Tag="{Binding IOInfo.InTTVVacuoAdsorbArrive}"
-                            Content="{DynamicResource TTVVacuoAdsorbArrive}" />
+                            Foreground="{Binding IOState.ITTVVacuoAttachArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
+                            Tag="{Binding IOInfo.ITTVVacuoAttachArrive}"
+                            Content="{DynamicResource iTTVVacuoAttachArrive}" />
                     <Button Style="{StaticResource IoButtonStyle}"
-                            Foreground="{Binding IOState.InDeviceSafeEMG,Converter={StaticResource BoolToACSIOStateConverter}}"
-                            Tag="{Binding IOInfo.InMicroLeftDoor1Open}"
-                            Content="{DynamicResource MicroLeftDoor1Open}" />
+                            Foreground="{Binding IOState.IMicroLeftDoor1Open,Converter={StaticResource BoolToACSIOStateConverter}}"
+                            Tag="{Binding IOInfo.IMicroLeftDoor1Open}"
+                            Content="{DynamicResource iMicroLeftDoor1Open}" />
 
                 </WrapPanel>
             </ScrollViewer>
@@ -241,171 +241,171 @@
                                Width="600"
                                HorizontalAlignment="Left">
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutPingCylUp,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OTopPinCylUp,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="0.0"
-                                Tag="{Binding IOInfo.OutPingCylUp}"
-                                Content="{DynamicResource TPCylUp}"/>
+                                Tag="{Binding IOInfo.OTopPinCylUp}"
+                                Content="{DynamicResource oTopPinCylUp}"/>
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutPingCylDown,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OTopPinCylDown,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="0.1"
-                                Tag="{Binding IOInfo.OutPingCylDown}"
-                                Content="{DynamicResource TPCylDown}" />
+                                Tag="{Binding IOInfo.OTopPinCylDown}"
+                                Content="{DynamicResource oTopPinCylDown}" />
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutVacuoAdsorb8,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.O8InchVacuoAttach,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="0.2"
-                                Tag="{Binding IOInfo.OutVacuoAdsorb8}"
-                                Content="{DynamicResource VacuoAdsorb8}" />
+                                Tag="{Binding IOInfo.O8InchVacuoAttach}"
+                                Content="{DynamicResource o8InchVacuoAttach}" />
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutVacuoAdsorb12,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.O12InchVacuoAttach,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="0.3"
-                                Tag="{Binding IOInfo.OutVacuoAdsorb12}"
-                                Content="{DynamicResource VacuoAdsorb12}" />
+                                Tag="{Binding IOInfo.O12InchVacuoAttach}"
+                                Content="{DynamicResource o12InchVacuoAttach}" />
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutPingVacuoAdsorb,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OTopPinVacuoAttach,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="0.4"
-                                Tag="{Binding IOInfo.OutPingVacuoAdsorb}"
-                                Content="{DynamicResource TPVacuoAdsorb}" />
+                                Tag="{Binding IOInfo.OTopPinVacuoAttach}"
+                                Content="{DynamicResource oTopPinVacuoAttach}" />
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutFlowCylOut,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OBigFlowModuleCylOut,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="0.5"
-                                Tag="{Binding IOInfo.OutFlowCylOut}"
-                                Content="{DynamicResource FlowCylOut}" />
+                                Tag="{Binding IOInfo.OBigFlowModuleCylOut}"
+                                Content="{DynamicResource oBigFlowModuleCylOut}" />
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutFlowCylBack,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OBigFlowModuleCylBack,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="0.6"
-                                Tag="{Binding IOInfo.OutFlowCylBack}"
-                                Content="{DynamicResource FlowCylBack}" />
+                                Tag="{Binding IOInfo.OBigFlowModuleCylBack}"
+                                Content="{DynamicResource oBigFlowModuleCylBack}" />
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutFlowModuleLock,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OBigFlowModuleLock,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="0.7"
-                                Tag="{Binding IOInfo.OutFlowModuleLock}"
-                                Content="{DynamicResource FlowModuleLocking}" />
+                                Tag="{Binding IOInfo.OBigFlowModuleLock}"
+                                Content="{DynamicResource oBigFlowModuleLock}" />
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutFlowModuleRelease,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OBigFlowModuleRelease,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="1.0"
-                                Tag="{Binding IOInfo.OutFlowModuleRelease}"
-                                Content="{DynamicResource FlowModuleReleas}" />
+                                Tag="{Binding IOInfo.OBigFlowModuleRelease}"
+                                Content="{DynamicResource oBigFlowModuleRelease}" />
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutFlowVacuoAdsorb,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OBigFlowVacuoAttach,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="1.1"
-                                Tag="{Binding IOInfo.OutFlowVacuoAdsorb}"
-                                Content="{DynamicResource FlowAdsorbVacuo}" />
+                                Tag="{Binding IOInfo.OBigFlowVacuoAttach}"
+                                Content="{DynamicResource oBigFlowVacuoAttach}" />
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutIRLightSource,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OIRLightSource,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="1.2"
-                                Tag="{Binding IOInfo.OutIRLightSource}"
-                                Content="{DynamicResource IRLightSource}" />
+                                Tag="{Binding IOInfo.OIRLightSource}"
+                                Content="{DynamicResource oIRLightSource}" />
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutVisibleLightSource,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OVisibleLightSource,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="1.3"
-                                Tag="{Binding IOInfo.OutVisibleLightSource}"
-                                Content="{DynamicResource VisibleLightSource}" />
+                                Tag="{Binding IOInfo.OVisibleLightSource}"
+                                Content="{DynamicResource oVisibleLightSource}" />
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutXYAxisFlyToggle,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OXYAxisFlyToggled,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="1.4"
-                                Tag="{Binding IOInfo.OutXYAxisFlyToggle}"
-                                Content="{DynamicResource YAxisFlyToggle}" />
+                                Tag="{Binding IOInfo.OXYAxisFlyToggled}"
+                                Content="{DynamicResource oXYAxisFlyToggled}" />
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutCameraModeChange,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OCameraFlyOrFixedToggled,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="1.5"
-                                Tag="{Binding IOInfo.OutCameraModeChange}"
-                                Content="{DynamicResource CameraModeChange}" />
+                                Tag="{Binding IOInfo.OCameraFlyOrFixedToggled}"
+                                Content="{DynamicResource oCameraFlyOrFixedToggled}" />
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutCameraFixedTigger,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OCameraFixedTigger,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="1.6"
-                                Tag="{Binding IOInfo.OutCameraFixedTigger}"
-                                Content="{DynamicResource CameraFixedTigger}" />
+                                Tag="{Binding IOInfo.OCameraFixedTigger}"
+                                Content="{DynamicResource oCameraFixedTigger}" />
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutFourColorLightGreen,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OFourColorLightGreen,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="2.0"
-                                Tag="{Binding IOInfo.OutFourColorLightGreen}"
-                                Content="{DynamicResource FourColorLightGreen}" />
+                                Tag="{Binding IOInfo.OFourColorLightGreen}"
+                                Content="{DynamicResource oFourColorLightGreen}" />
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutFourColorLightYellow,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OFourColorLightYellow,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="2.1"
-                                Tag="{Binding IOInfo.OutFourColorLightYellow}"
-                                Content="{DynamicResource FourColorLightYellow}" />
+                                Tag="{Binding IOInfo.OFourColorLightYellow}"
+                                Content="{DynamicResource oFourColorLightYellow}" />
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutFourColorLightRed,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OFourColorLightRed,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="2.2"
-                                Tag="{Binding IOInfo.OutFourColorLightRed}"
-                                Content="{DynamicResource FourColorLightRed}" />
+                                Tag="{Binding IOInfo.OFourColorLightRed}"
+                                Content="{DynamicResource oFourColorLightRed}" />
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutFourColorLightBlue,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OtFourColorLightBlue,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="2.3"
-                                Tag="{Binding IOInfo.OutFourColorLightBlue}"
-                                Content="{DynamicResource FourColorLightBule}" />
+                                Tag="{Binding IOInfo.OtFourColorLightBlue}"
+                                Content="{DynamicResource otFourColorLightBlue}" />
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutFourColorLightBuzzer,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OFourColorLightBuzzer,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="2.4"
-                                Tag="{Binding IOInfo.OutFourColorLightBuzzer}"
-                                Content="{DynamicResource FourColorLightBuzzer}" />
+                                Tag="{Binding IOInfo.OFourColorLightBuzzer}"
+                                Content="{DynamicResource oFourColorLightBuzzer}" />
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutSafeDoorUnblock,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OSafeDoorUnblock,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="2.5"
-                                Tag="{Binding IOInfo.OutSafeDoorUnblock}"
-                                Content="{DynamicResource SafeDoorUnblock}" />
+                                Tag="{Binding IOInfo.OSafeDoorUnblock}"
+                                Content="{DynamicResource oSafeDoorUnblock}" />
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutSTAGEBusy,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OSTAGEBusy,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="3.0"
-                                Tag="{Binding IOInfo.OutSTAGEBusy}"
-                                Content="{DynamicResource STAGEBusy}" />
+                                Tag="{Binding IOInfo.OSTAGEBusy}"
+                                Content="{DynamicResource oSTAGEBusy}" />
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutWaferPresent,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OWaferPresent,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="3.1"
-                                Tag="{Binding IOInfo.OutWaferPresent}"
-                                Content="{DynamicResource WaferPresent}" />
+                                Tag="{Binding IOInfo.OWaferPresent}"
+                                Content="{DynamicResource oWaferPresent}" />
 
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutLLDoorOpen,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OLLDoorOpen,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="3.2"
-                                Tag="{Binding IOInfo.OutLLDoorOpen}"
-                                Content="{DynamicResource LLDoorOpen}" />
+                                Tag="{Binding IOInfo.OLLDoorOpen}"
+                                Content="{DynamicResource oLLDoorOpen}" />
                        
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutStageClipCyl,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OStageClipCylClip,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="4.0"
-                                Tag="{Binding IOInfo.OutStageClipCyl}"
-                                Content="{DynamicResource StageClipCyl}" />
+                                Tag="{Binding IOInfo.OStageClipCylClip}"
+                                Content="{DynamicResource oStageClipCylClip}" />
 
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutTTVAxisErrorClear,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OTTVAxisErrorClear,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="10.0"
-                                Tag="{Binding IOInfo.OutTTVVacuoAdsorb}"
-                                Content="{DynamicResource TTVAxisErrorClear}" />
+                                Tag="{Binding IOInfo.OTTVAxisErrorClear}"
+                                Content="{DynamicResource oTTVAxisErrorClear}" />
 
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OutTTVVacuoAdsorb,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OTTVVacuoAttach,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="10.1"
-                                Tag="{Binding IOInfo.OutTTVAxisErrorClear}"
-                                Content="{DynamicResource TTVVacuoAdsorb}" />
+                                Tag="{Binding IOInfo.OTTVVacuoAttach}"
+                                Content="{DynamicResource oTTVVacuoAttach}" />
 
 
                     </WrapPanel>
