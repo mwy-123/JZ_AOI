@@ -75,18 +75,6 @@
                                Text="{Binding ZoomInfoText, ElementName=Root, FallbackValue=100%}"/>
                 </Border>
 
-                <!-- 鼠标位置信息（左下角） -->
-                <Border Style="{StaticResource OverlayBorderStyle}"
-                        HorizontalAlignment="Left" 
-                        VerticalAlignment="Bottom" 
-                        Margin="10"
-                        Visibility="{Binding ShowMouseInfo, ElementName=Root, Converter={StaticResource BoolToVis}}">
-                    <TextBlock x:Name="TxtMouseInfo" 
-                               Foreground="White" 
-                               FontSize="11" 
-                               Text="{Binding MouseInfoText, ElementName=Root, FallbackValue=X: 0  Y: 0  Gray: 0}"/>
-                </Border>
-
                 <!-- 无图像提示 -->
                 <Border Style="{StaticResource OverlayBorderStyle}"
                         HorizontalAlignment="Center" 
@@ -115,16 +103,16 @@
                  Effect="{Binding CardEffect, ElementName=Root}">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="20*"/>
+                    <ColumnDefinition Width="20*"/>
+                    <ColumnDefinition Width="20*"/>
+                    <ColumnDefinition Width="20*"/>
+                    <ColumnDefinition Width="20*"/>
                 </Grid.ColumnDefinitions>
 
                 <!-- 状态指示 -->
-                <StackPanel Grid.Column="0" Orientation="Horizontal">
-                    <Ellipse Width="10" Height="10" Margin="0,0,6,0">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Ellipse Width="10" Height="10" Margin="10,0,6,0">
                         <Ellipse.Style>
                             <Style TargetType="Ellipse">
                                 <Setter Property="Fill" Value="{DynamicResource SecondaryTextBrush}"/>
@@ -143,9 +131,21 @@
                             </Style>
                         </Ellipse.Style>
                     </Ellipse>
-                    <TextBlock Text="{Binding StatusText, ElementName=Root, FallbackValue=未连接}" 
+                    <TextBlock Text="{Binding StatusText, ElementName=Root, FallbackValue=未连接}"  HorizontalAlignment="Center" VerticalAlignment="Center"
                                FontWeight="Medium" 
                                FontSize="12"/>
+                </StackPanel>
+
+                <!-- 鼠标位置信息（左下角） -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal"
+                        HorizontalAlignment="Center" 
+                        VerticalAlignment="Center" 
+                        Margin="10"
+                        Visibility="{Binding ShowMouseInfo, ElementName=Root, Converter={StaticResource BoolToVis}}">
+                    <TextBlock x:Name="TxtMouseInfo" 
+                               Foreground="Black" 
+                               FontSize="11" 
+                               Text="{Binding MouseInfoText, ElementName=Root, FallbackValue=X: 0  Y: 0  Gray: 0}"/>
                 </StackPanel>
 
                 <!-- 图像尺寸 -->
@@ -156,9 +156,9 @@
                                                 Margin="0,0,4,0" 
                                                 VerticalAlignment="Center"/>
                     <TextBlock FontSize="12" VerticalAlignment="Center">
-                        <Run Text="{Binding SelectCamera.Config.Width, ElementName=Root, Mode=OneWay, FallbackValue=0}"/>
+                        <Run Text="{Binding FrameData.Width, ElementName=Root, Mode=OneWay, FallbackValue=0}"/>
                         <Run Text=" × "/>
-                        <Run Text="{Binding SelectCamera.Config.Height, ElementName=Root, Mode=OneWay, FallbackValue=0}"/>
+                        <Run Text="{Binding FrameData.Height, ElementName=Root, Mode=OneWay, FallbackValue=0}"/>
                     </TextBlock>
                 </StackPanel>
 

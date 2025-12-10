@@ -1111,4 +1111,49 @@ namespace JZNB.AOI.Common
         RedLightCamera,
         WhiteLightCamera
     }
+
+    public enum LightType : int
+    {
+        RedLight,
+        WhiteLight
+    }
+
+    /// <summary>
+    /// 供光源工厂创建实例使用的光源控制器品牌
+    /// </summary>
+    public enum LightBrand : int
+    {
+        RedLight
+    }
+
+    /// <summary>
+    /// 通信方式枚举
+    /// </summary>
+    public enum Protocol : int
+    {
+        TCP = 0,
+        SerialPort
+    }
+
+    /// <summary>
+    /// 定义功能码枚举 
+    /// </summary>
+    public enum LightFunctionCode : ushort
+    {
+        /// <summary>
+        /// 亮度寄存器地址 = 1
+        /// </summary>
+        Intensity = 0x01,
+
+        /// <summary>
+        /// 触发模式寄存器地址 = 81
+        /// </summary>
+        TriggerMode = 0x51,
+
+        /// <summary>
+        /// 光源开关寄存器地址 = 1555
+        /// </summary>
+        LightSwitch = 0x0613
+    }
+
 }

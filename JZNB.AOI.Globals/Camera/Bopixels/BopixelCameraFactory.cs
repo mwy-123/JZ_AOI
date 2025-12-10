@@ -133,8 +133,6 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         {
             var adapter = new BopixelAdapter(config.CardIndex, config.CameraIndex);
             var camera = new BopixelCamera(adapter, config);
-
-            _createdCameras.Add(camera);
             LogService.Instance.Info($"[BopixelFactory] 创建相机: {camera.Id}", "Bopixel");
 
             return camera;

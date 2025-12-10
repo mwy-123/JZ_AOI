@@ -20,7 +20,9 @@ namespace JZNB.AOI.Common
         GatewayTargetDeviceFailedToRespond = 0x0B
     }
 
-    // Modbus功能码
+    /// <summary>
+    ///  Modbus功能码
+    /// </summary>
     public enum ModbusFunctionCode : byte
     {
         ReadCoils = 0x01,
@@ -33,7 +35,9 @@ namespace JZNB.AOI.Common
         WriteMultipleRegisters = 0x10
     }
 
-    // Modbus异常
+    /// <summary>
+    /// Modbus异常
+    /// </summary>
     public class ModbusException : Exception
     {
         public ModbusExceptionCode ExceptionCode { get; }
@@ -44,7 +48,9 @@ namespace JZNB.AOI.Common
         }
     }
 
-    // Modbus CRC计算
+    /// <summary>
+    /// Modbus CRC计算
+    /// </summary>
     public static class ModbusCRC
     {
         private static readonly ushort[] crcTable = new ushort[256];

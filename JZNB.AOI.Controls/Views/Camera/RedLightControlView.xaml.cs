@@ -1,5 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.Input;
+using JZNB.AOI.Globals.Light;
 using JZNB.AOI.Logging;
+using JZNB.AOI.Model.Light;
 using JZNB.AOI.Service.Light;
 using System;
 using System.ComponentModel;
@@ -70,14 +72,35 @@ namespace JZNB.AOI.Controls.Views.Camera
         public static readonly DependencyProperty LightServiceProperty =
             DependencyProperty.Register(
                 nameof(LightService),
-                typeof(ILightControl),
+                typeof(ILightService),
                 typeof(RedLightControlView),
                 new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnLightServiceChanged));
 
-        public ILightControl LightService
+        public ILightService LightService
         {
-            get => (ILightControl)GetValue(LightServiceProperty);
+            get => (ILightService)GetValue(LightServiceProperty);
             set => SetValue(LightServiceProperty, value);
+        }
+
+
+
+
+
+
+        public static readonly DependencyProperty SelectLightTableProperty =
+            DependencyProperty.Register(
+                nameof(SelectLightTable), 
+                typeof(LightTable), 
+                typeof(RedLightControlView), 
+                new FrameworkPropertyMetadata(null,FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+
+        /// <summary>
+        /// 当前选择的光源对象
+        /// </summary>
+        public LightTable SelectLightTable
+        {
+            get { return (LightTable)GetValue(SelectLightTableProperty); }
+            set { SetValue(SelectLightTableProperty, value); }
         }
 
         #endregion
@@ -448,9 +471,9 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         private static void OnLightServiceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            if (d is RedLightControlView control && e.NewValue is RedLightService redLightService)
+            if (d is RedLightControlView control && e.NewValue is LightTable lightTable)
             {
-                redLightService.HandleRedLightIntensity = control.OnRedLightStatusReceived;
+
             }
         }
 
@@ -507,7 +530,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             IsLightOffEnabled = IsEnabled && IsLightOn;
         }
 
-        private void OnRedLightStatusReceived(RedLightStatus status)
+        private void OnRedLightStatusReceived(LightControlInfo status)
         {
             Dispatcher?.Invoke(() =>
             {
@@ -531,7 +554,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
             try
             {
-                LightService.SetRedLightSwitch(true);
+                SelectLightTable.SetRedLightSwitch(true);
                 IsLightOn = true;
             }
             catch (Exception ex)
@@ -546,7 +569,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
             try
             {
-                LightService.SetRedLightSwitch(false);
+                SelectLightTable.SetRedLightSwitch(false);
                 IsLightOn = false;
             }
             catch (Exception ex)
@@ -561,7 +584,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
             try
             {
-                LightService.SetRedLightIntensity(Intensity);
+                SelectLightTable.SetRedLightIntensity(Intensity);
             }
             catch (Exception ex)
             {
@@ -575,7 +598,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
             try
             {
-                LightService.SetRedLightTriggerMode(true);
+                SelectLightTable.SetRedLightTriggerMode(true);
                 IsNormallyOnMode = true;
                 IsTriggerMode = false;
             }
@@ -591,7 +614,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
             try
             {
-                LightService.SetRedLightTriggerMode(false);
+                SelectLightTable.SetRedLightTriggerMode(false);
                 IsNormallyOnMode = false;
                 IsTriggerMode = true;
             }

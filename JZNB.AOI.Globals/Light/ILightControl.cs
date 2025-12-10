@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JZNB.AOI.Service.Light
+namespace JZNB.AOI.Globals.Light
 {
     public interface ILightControl
     {
@@ -16,7 +16,7 @@ namespace JZNB.AOI.Service.Light
         /// 打开连接
         /// </summary>
         /// <returns></returns>
-        void Connect(string ip, int port);
+        void Connect();
         /// <summary>
         /// 断开连接
         /// </summary>

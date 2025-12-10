@@ -1,5 +1,6 @@
 ﻿using JZNB.AOI.Common;
 using JZNB.AOI.Globals.Camera.Adapter;
+using JZNB.AOI.Globals.Light;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Camera;
 using System;
@@ -10,6 +11,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Navigation;
 
 namespace JZNB.AOI.Globals.Camera.Bopixels
 {
@@ -35,6 +37,11 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// 丢帧计数器
         /// </summary>
         private ulong _lostImageIndex = 0;
+
+        /// <summary>
+        /// 光源对象
+        /// </summary>
+        public LightTable ? LightTable { get; set; }
 
         /// <summary>
         /// 软触发等待事件
@@ -139,7 +146,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// <summary>
         /// 带索引的帧到达事件（用于硬触发排序）
         /// </summary>
-        public event EventHandler<KeyValuePair<int, FrameData>>? IndexedFrameArrived;
+        public event EventHandler<KeyValuePair<DieLocaInfo, FrameData>>? IndexedFrameArrived;
 
         #endregion
 
@@ -328,6 +335,11 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
             }
         }
 
+
+        /// <summary>
+        /// 软触发一次
+        /// </summary>
+        /// <returns></returns>
         public bool TriggerOnce()
         {
             if (!IsGrabbing)
@@ -424,7 +436,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
 
                         // 触发事件
                         FrameArrived?.Invoke(this, frame);
-                        IndexedFrameArrived?.Invoke(this, new KeyValuePair<int, FrameData>((int)frame.FrameId, frame));
+                        IndexedFrameArrived?.Invoke(this, new KeyValuePair<DieLocaInfo, FrameData>(frame.DieLocaInfo, frame));
                     }
                 }
                 catch (OperationCanceledException)

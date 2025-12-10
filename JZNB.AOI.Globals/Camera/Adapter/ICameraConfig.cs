@@ -1,4 +1,5 @@
 ﻿using JZNB.AOI.Common;
+using JZNB.AOI.Model.Light;
 using SqlSugar;
 using System;
 using System.Collections.Generic;
@@ -16,14 +17,14 @@ namespace JZNB.AOI.Globals.Camera.Adapter
     {
         #region 基本参数
         /// <summary>
-        /// 相机ID
-        /// </summary>
-        public int Id { get; set; }
-
-        /// <summary>
         /// 用户自定义ID
         /// </summary>
         public string Name { get; set; }
+
+        /// <summary>
+        /// 对应的光源
+        /// </summary>
+        public LightType LightType { get; set; }
 
         /// <summary>
         /// 设备ID

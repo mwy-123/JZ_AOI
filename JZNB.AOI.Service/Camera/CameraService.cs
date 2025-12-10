@@ -5,6 +5,10 @@ using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Globals.Camera.Bopixels;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Light;
+using JZNB.AOI.NavContainer;
+using JZNB.AOI.Service.Light;
+using Microsoft.Extensions.DependencyInjection;
 using PHAI.SEMI.AOI.DAL;
 using System;
 using System.Collections.Concurrent;
@@ -55,6 +59,8 @@ namespace JZNB.AOI.Service.Camera
         /// </summary>
         private CancellationTokenSource? _enumerateCts;
 
+
+        private ILightService lightService;
         #endregion
 
         #region 属性
@@ -137,6 +143,7 @@ namespace JZNB.AOI.Service.Camera
         /// </summary>
         public CameraService()
         {
+            lightService = NavService.Services?.GetService<ILightService>();
             // 默认注册 Bopixel 工厂
             RegisterFactory("Bopixel", new BopixelCameraFactory());
             LogService.Instance.Info("[CameraService] 相机服务已初始化", LogSource);
@@ -389,6 +396,12 @@ namespace JZNB.AOI.Service.Camera
         {
             if (camera == null)
                 throw new ArgumentNullException(nameof(camera));
+
+            if (lightService.HasLight(camera.Config.LightType))
+            {
+                camera.LightTable = lightService.GetLight(camera.Config.LightType);
+            }
+
 
             if (_cameras.TryAdd(camera.Config.Name, camera))
             {
@@ -1264,7 +1277,7 @@ namespace JZNB.AOI.Service.Camera
             try
             {
                 int result;
-                if (config.Id > 0)
+                if (!string.IsNullOrEmpty(config.Name))
                 {
                     result = BaseDBService<T>.Instance?.Context
                         .Updateable(config)
@@ -1283,7 +1296,6 @@ namespace JZNB.AOI.Service.Camera
 
                     if (result > 0)
                     {
-                        config.Id = result;
                         LogService.Instance.Info($"[CameraService] 新增相机配置成功: {config.Name}, ID={result}", LogSource);
                     }
                 }
@@ -1427,11 +1439,10 @@ namespace JZNB.AOI.Service.Camera
         #region 数据库删除相机参数（泛型方法）
 
         /// <inheritdoc />
-        public bool DeleteCameraConfig<T>(int id) where T : class, ICameraConfig, new()
+        public bool DeleteCameraConfig<T>(string name) where T : class, ICameraConfig, new()
         {
-            if (id <= 0)
+            if (string.IsNullOrEmpty(name))
             {
-                LogService.Instance.Error("删除失败：ID必须大于0", LogSource);
                 return false;
             }
 
@@ -1439,12 +1450,12 @@ namespace JZNB.AOI.Service.Camera
             {
                 var result = BaseDBService<T>.Instance?.Context
                     .Deleteable<T>()
-                    .Where(c => c.Id == id)
+                    .Where(c => c.Name == name)
                     .ExecuteCommand() ?? 0;
 
                 if (result > 0)
                 {
-                    LogService.Instance.Info($"[CameraService] 删除 {typeof(T).Name} 配置成功: ID={id}", LogSource);
+                    LogService.Instance.Info($"[CameraService] 删除 {typeof(T).Name} ", LogSource);
                 }
 
                 return result > 0;

@@ -1,9 +1,11 @@
-﻿using JZNB.AOI.Alarm.ViewModels;
+﻿using Dm.util;
+using JZNB.AOI.Alarm.ViewModels;
 using JZNB.AOI.Auto.Model;
 using JZNB.AOI.Auto.ViewModel;
 using JZNB.AOI.Common;
 using JZNB.AOI.Config.ViewModels;
 using JZNB.AOI.Config.Views;
+using JZNB.AOI.Controls.ViewModels.Camera;
 using JZNB.AOI.Controls.ViewModels.Common;
 using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Job;
@@ -11,20 +13,22 @@ using JZNB.AOI.Controls.ViewModels.Motion;
 using JZNB.AOI.Controls.ViewModels.Recipe;
 using JZNB.AOI.Controls.ViewModels.Sensor;
 using JZNB.AOI.Controls.ViewModels.Turret;
+using JZNB.AOI.Controls.ViewModels.User;
 using JZNB.AOI.Controls.Views.EFEM;
+using JZNB.AOI.Controls.Views.User;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.Camera.Bopixels;
 using JZNB.AOI.Log.ViewModels;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Main.ViewModels;
 using JZNB.AOI.Main.Views;
-using JZNB.AOI.Controls.ViewModels.Camera;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Alarm;
 using JZNB.AOI.Model.DbModel;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.Model.DbModel.Job.EAP;
+using JZNB.AOI.Model.Light;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
 using JZNB.AOI.Service.Alarm;
@@ -32,9 +36,11 @@ using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.Dialog;
 using JZNB.AOI.Service.EFEM;
+using JZNB.AOI.Service.Light;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.Service.Turret;
+using JZNB.AOI.Service.User;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Logging;
 using OpenCvSharp;
@@ -47,12 +53,8 @@ using System.Data;
 using System.Windows;
 using System.Windows.Ink;
 using System.Windows.Media;
+using System.Windows.Media.Media3D;
 using System.Windows.Threading;
-using JZNB.AOI.Controls.Views.User;
-using JZNB.AOI.Controls.ViewModels.User;
-using JZNB.AOI.Service.User;
-using JZNB.AOI.Service.Light;
-using Dm.util;
 
 namespace JZNB.AOI.Main
 {
@@ -250,7 +252,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<UserManageViewModel>();
 
             NavService.Container.AddSingleton<CommonConfigViewModel>();
-            NavService.Container.AddSingleton<ILightControl, RedLightService>();
+            NavService.Container.AddSingleton<ILightService, LightService>();
             NavService.Container.AddTransient<AddUserView>();
             NavService.Container.AddTransient<AddUserViewModel>();
 
@@ -602,6 +604,89 @@ namespace JZNB.AOI.Main
 
             #endregion
 
+            #region Light
+            //IsAnyTable: 判断数据库中是否存在某张表
+            if (BaseDBService<LightInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(LightInfo), false))
+            {
+                if (!BaseDBService<LightInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(LightInfo)))
+                {
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    LogService.Instance.Error($"{str}:LightInfo", ModuleName);
+                    return;
+                }
+            }
+
+            //根据 LightInfo 模型特性创建对应表结构 
+            BaseDBService<LightInfo>.Instance!.Context.CodeFirst.InitTables<LightInfo>();
+            if (!BaseDBService<LightInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(LightInfo), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                LogService.Instance.Error($"{str}:LightInfo", ModuleName);
+                return;
+            }
+
+            var isExistRedlight = BaseDBService<LightInfo>.Instance.Context.Queryable<LightInfo>().Where(r => r.LightType == LightType.RedLight).First();
+            if (isExistRedlight == null)
+            {
+                //AsInsertable:插入初始数据
+                int num = BaseDBService<LightInfo>.Instance!.AsInsertable(new LightInfo()
+                {
+                    // ===== 基本信息 =====
+                    LightID = 1,                              // 外部关联ID
+                    Enable = true,                            // 启用光源控制器
+                    LightType = LightType.RedLight,           // 光源类型：红光
+                    LightBrand = LightBrand.RedLight,         // 光源厂商
+                    Communicate = Protocol.TCP,               // 通讯方式：TCP
+
+                    // ===== TCP连接参数 =====
+                    TcpIpAddress = "192.168.0.2",             // 红光控制器IP地址
+                    TcpPort = 40001,                          // 红光控制器端口
+
+                    // ===== Modbus通讯参数 =====
+                    SlaveId = 1,                              // Modbus从站地址
+                    ChannelNum = 1,                           // 控制器通道号
+                }).ExecuteCommand();
+                //判断插入是否成功
+                if (num == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:LightInfo", ModuleName);
+                    return;
+                }
+            }
+
+
+            var isExistWhitelight = BaseDBService<LightInfo>.Instance.Context.Queryable<LightInfo>().Where(r => r.LightType == LightType.WhiteLight).First();
+            if (isExistWhitelight == null)
+            {
+                //AsInsertable:插入初始数据
+                int num = BaseDBService<LightInfo>.Instance!.AsInsertable(new LightInfo()
+                {
+                    // ===== 基本信息 =====
+                    LightID = 2,                              // 外部关联ID
+                    Enable = true,                            // 启用光源控制器
+                    LightType = LightType.WhiteLight,           // 光源类型：红光
+                    LightBrand = LightBrand.RedLight,         // 光源厂商
+                    Communicate = Protocol.TCP,               // 通讯方式：TCP
+
+                    // ===== TCP连接参数 =====
+                    TcpIpAddress = "192.168.0.2",             // 红光控制器IP地址
+                    TcpPort = 40001,                          // 红光控制器端口
+
+                    // ===== Modbus通讯参数 =====
+                    SlaveId = 2,                              // Modbus从站地址
+                    ChannelNum = 2,                           // 控制器通道号
+                }).ExecuteCommand();
+                //判断插入是否成功
+                if (num == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:LightInfo", ModuleName);
+                    return;
+                }
+            }
+            #endregion
+
 
             #region BopixelCameraConfig
             if (BaseDBService<BopixelCameraConfig>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(BopixelCameraConfig), false))
@@ -627,6 +712,8 @@ namespace JZNB.AOI.Main
                     return;
                 }
 
+                var getRedInfo = BaseDBService<LightInfo>.Instance.Context.Queryable<LightInfo>().Where(r => r.LightType == LightType.RedLight).First();
+
                 BopixelCameraConfig bopixelCameraConfig = new BopixelCameraConfig
                 {
                     Name = "RedLightCamera",
@@ -635,6 +722,7 @@ namespace JZNB.AOI.Main
                     ConnectionType = ConnectionType.FrameGrabber,
                     TransportLayerType = "CXP",
                     IsAvailable = true,
+                    LightType = LightType.RedLight,
                     FirmwareMode = "AAAA",
                     LinkConfiguration = "Auto",
                     BufferCount = 32,
@@ -657,6 +745,9 @@ namespace JZNB.AOI.Main
                     return;
                 }
 
+                var getWhiteInfo = BaseDBService<LightInfo>.Instance.Context.Queryable<LightInfo>().Where(r => r.LightType == LightType.WhiteLight).First();
+
+
 
                 BopixelCameraConfig bopixelCameraConfig2 = new BopixelCameraConfig
                 {
@@ -665,6 +756,7 @@ namespace JZNB.AOI.Main
                     CameraIndex = 0,
                     ConnectionType = ConnectionType.FrameGrabber,
                     TransportLayerType = "CXP",
+                    LightType=LightType.WhiteLight,
                     IsAvailable = true,
                     FirmwareMode = "AABB",
                     LinkConfiguration = "Auto",

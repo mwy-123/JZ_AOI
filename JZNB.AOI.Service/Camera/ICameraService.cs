@@ -253,7 +253,7 @@ namespace JZNB.AOI.Service.Camera
 
         #region 数据库删除相机参数
 
-        bool DeleteCameraConfig<T>(int id) where T : class, ICameraConfig, new();
+        bool DeleteCameraConfig<T>(string name) where T : class, ICameraConfig, new();
         bool DeleteCameraConfigByName<T>(string cameraName) where T : class, ICameraConfig, new();
         int DeleteCameraConfigs<T>(Expression<Func<T, bool>> predicate) where T : class, ICameraConfig, new();
 

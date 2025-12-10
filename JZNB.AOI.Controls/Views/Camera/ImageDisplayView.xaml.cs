@@ -48,28 +48,6 @@ namespace JZNB.AOI.Controls.Views.Camera
         /// </summary>
         private double _internalImageHeight;
 
-        /// <summary>
-        /// 显示区域
-        /// </summary>
-        private double _windowRow1, _windowCol1, _windowRow2, _windowCol2;
-
-        /// <summary>
-        /// 是否正在拖拽
-        /// </summary>
-        private bool _isPanning;
-
-        /// <summary>
-        /// 拖拽起始点和区域
-        /// </summary>
-        private Point _panStartPoint;
-        private double _panStartRow1, _panStartCol1, _panStartRow2, _panStartCol2;
-
-        /// <summary>
-        /// 缩放参数
-        /// </summary>
-        private const double ZoomFactor = 1.2;
-        private const double MinZoom = 0.1;
-        private const double MaxZoom = 100;
 
         /// <summary>
         /// 是否正在绘制ROI（内部状态）
@@ -95,12 +73,6 @@ namespace JZNB.AOI.Controls.Views.Camera
         /// 是否是第一张图像
         /// </summary>
         private bool _isFirstImage = true;
-
-        /// <summary>
-        /// 上次拖拽渲染时间（用于节流）
-        /// </summary>
-        private DateTime _lastPanRenderTime = DateTime.MinValue;
-        private const int PanRenderIntervalMs = 16; // 约60fps
 
         /// <summary>
         /// 是否已注册消息
@@ -132,10 +104,21 @@ namespace JZNB.AOI.Controls.Views.Camera
         {
             get
             {
-                if (_internalImageWidth <= 0 || _windowCol2 <= _windowCol1) return 1.0;
-                return _internalImageWidth / (_windowCol2 - _windowCol1);
+                if (HWindow == null || _internalImageWidth <= 0) return 1.0;
+                try
+                {
+                    HWindow.GetPart(out HTuple row1, out HTuple col1, out HTuple row2, out HTuple col2);
+                    double visibleWidth = col2.D - col1.D;
+                    if (visibleWidth <= 0) return 1.0;
+                    return _internalImageWidth / visibleWidth;
+                }
+                catch
+                {
+                    return 1.0;
+                }
             }
         }
+
 
         /// <summary>
         /// 获取HWindow对象
@@ -811,20 +794,13 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         private void OnSizeChanged(object sender, SizeChangedEventArgs e)
         {
-            if (_internalImageWidth > 0 && e.PreviousSize.Width > 0)
+            // 绘制期间不处理
+            if (_isDrawingRoiInternal) return;
+
+            // 更新缩放比例显示（内置功能会自动处理视图）
+            if (_internalImageWidth > 0)
             {
-                // 保持中心点不变的缩放
-                double centerRow = (_windowRow1 + _windowRow2) / 2;
-                double centerCol = (_windowCol1 + _windowCol2) / 2;
-                double scaleX = e.NewSize.Width / e.PreviousSize.Width;
-                double scaleY = e.NewSize.Height / e.PreviousSize.Height;
-                double rowRange = (_windowRow2 - _windowRow1) / scaleY;
-                double colRange = (_windowCol2 - _windowCol1) / scaleX;
-                _windowRow1 = centerRow - rowRange / 2;
-                _windowCol1 = centerCol - colRange / 2;
-                _windowRow2 = centerRow + rowRange / 2;
-                _windowCol2 = centerCol + colRange / 2;
-                RenderFrame(useFlush: true);
+                ZoomInfoText = $"{CurrentZoom * 100:F0}%";
             }
         }
 
@@ -843,28 +819,21 @@ namespace JZNB.AOI.Controls.Views.Camera
                     LogService.Instance.Debug("HalconWindow 控件为空", LogSource);
                     return;
                 }
+                // ✅ 启用内置的移动缩放
+                HalconWindow.HMoveContent = true;
+                HalconWindow.HZoomContent = HSmartWindowControlWPF.ZoomContent.WheelForwardZoomsIn;
+
+                // ✅ 只挂接需要的事件（用于状态显示）
+                HalconWindow.HMouseMove += OnHMouseMove;
+                HalconWindow.HMouseWheel += OnHMouseWheel;
 
                 var hWindow = HalconWindow.HalconWindow;
-
-                // 默认使用flush=true模式（实时显示）
-                hWindow.SetWindowParam("flush", "true");
                 hWindow.SetWindowParam("background_color", "gray");
                 hWindow.SetColored(12);
                 hWindow.SetLineWidth(1);
                 hWindow.SetDraw("margin");
-
-                // 订阅Halcon鼠标事件
-                HalconWindow.HMouseDown += OnHMouseDown;
-                HalconWindow.HMouseMove += OnHMouseMove;
-                HalconWindow.HMouseWheel += OnHMouseWheel;
-
-                // 订阅WPF鼠标事件
-                HalconWindow.MouseLeftButtonUp += OnMouseLeftButtonUp;
-                HalconWindow.MouseRightButtonUp += OnMouseRightButtonUp;
-                HalconWindow.MouseLeave += OnMouseLeave;
-                HalconWindow.LostMouseCapture += OnLostMouseCapture;
-
                 hWindow.ClearWindow();
+
                 _isHwindowInit = true;
 
                 RaiseEvent(new RoutedEventArgs(WindowInitializedEvent, this));
@@ -880,6 +849,7 @@ namespace JZNB.AOI.Controls.Views.Camera
         {
             lock (_displayLock)
             {
+                _currentDisplayImage?.Dispose();
                 _currentDisplayImage = null;
             }
 
@@ -887,17 +857,13 @@ namespace JZNB.AOI.Controls.Views.Camera
             {
                 try
                 {
-                    HalconWindow.HMouseDown -= OnHMouseDown;
                     HalconWindow.HMouseMove -= OnHMouseMove;
                     HalconWindow.HMouseWheel -= OnHMouseWheel;
-                    HalconWindow.MouseLeftButtonUp -= OnMouseLeftButtonUp;
-                    HalconWindow.MouseRightButtonUp -= OnMouseRightButtonUp;
-                    HalconWindow.MouseLeave -= OnMouseLeave;
-                    HalconWindow.LostMouseCapture -= OnLostMouseCapture;
                 }
                 catch { }
             }
 
+            UnregisterMessages();
             _isHwindowInit = false;
         }
 
@@ -905,137 +871,24 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         #region 鼠标事件处理
 
-        private void OnHMouseDown(object sender, HSmartWindowControlWPF.HMouseEventArgsWPF e)
-        {
-            if (e.Button == MouseButton.Left)
-            {
-                if (_isDrawingRoiInternal) return;
-
-                _isPanning = true;
-                _panStartPoint = Mouse.GetPosition(HalconWindow);
-                _panStartRow1 = _windowRow1;
-                _panStartCol1 = _windowCol1;
-                _panStartRow2 = _windowRow2;
-                _panStartCol2 = _windowCol2;
-
-                HalconWindow.CaptureMouse();
-                Mouse.OverrideCursor = Cursors.Hand;
-            }
-            else if (e.Button == MouseButton.Middle)
-            {
-                FitToWindow();
-            }
-        }
-
-        private void OnMouseLeftButtonUp(object sender, MouseButtonEventArgs e) => EndPanning();
-
-        private void OnMouseRightButtonUp(object sender, MouseButtonEventArgs e)
-        {
-            if (_isPanning)
-            {
-                _windowRow1 = _panStartRow1;
-                _windowCol1 = _panStartCol1;
-                _windowRow2 = _panStartRow2;
-                _windowCol2 = _panStartCol2;
-                EndPanning();
-                RenderFrame(useFlush: true);
-            }
-        }
-
-        private void OnMouseLeave(object sender, MouseEventArgs e)
-        {
-            if (_isPanning && !HalconWindow.IsMouseCaptured)
-                EndPanning();
-        }
-
-        private void OnLostMouseCapture(object sender, MouseEventArgs e)
-        {
-            if (_isPanning)
-                EndPanning();
-        }
-
-        private void EndPanning()
-        {
-            if (!_isPanning) return;
-            _isPanning = false;
-            if (HalconWindow.IsMouseCaptured)
-                HalconWindow.ReleaseMouseCapture();
-            Mouse.OverrideCursor = null;
-            RenderFrame(useFlush: true);
-        }
-
         private void OnHMouseMove(object sender, HSmartWindowControlWPF.HMouseEventArgsWPF e)
         {
-            if (!_isPanning)
-            {
-                UpdateMousePositionDisplay(e.Column, e.Row);
-                return;
-            }
+            // 绘制期间不处理
+            if (_isDrawingRoiInternal) return;
 
-            if (HWindow == null) return;
-
-            Point currentPoint = Mouse.GetPosition(HalconWindow);
-            double deltaX = currentPoint.X - _panStartPoint.X;
-            double deltaY = currentPoint.Y - _panStartPoint.Y;
-
-            double windowWidth = HalconWindow.ActualWidth;
-            double windowHeight = HalconWindow.ActualHeight;
-            if (windowWidth <= 0 || windowHeight <= 0) return;
-
-            double imageRangeCol = _panStartCol2 - _panStartCol1;
-            double imageRangeRow = _panStartRow2 - _panStartRow1;
-            double deltaCol = -deltaX * imageRangeCol / windowWidth;
-            double deltaRow = -deltaY * imageRangeRow / windowHeight;
-
-            _windowRow1 = _panStartRow1 + deltaRow;
-            _windowCol1 = _panStartCol1 + deltaCol;
-            _windowRow2 = _panStartRow2 + deltaRow;
-            _windowCol2 = _panStartCol2 + deltaCol;
-
-            MouseInfoText = $"X: {e.Column:F0}  Y: {e.Row:F0}  (拖拽中)";
-
-            // 节流渲染 - 拖拽时使用手动flush避免闪烁
-            var now = DateTime.Now;
-            if ((now - _lastPanRenderTime).TotalMilliseconds >= PanRenderIntervalMs)
-            {
-                _lastPanRenderTime = now;
-                RenderFrame(useFlush: false);
-                HWindow?.FlushBuffer();
-            }
+            UpdateMousePositionDisplay(e.Column, e.Row);
         }
 
         private void OnHMouseWheel(object sender, HSmartWindowControlWPF.HMouseEventArgsWPF e)
         {
-            if (HWindow == null || _internalImageWidth <= 0) return;
+            // 绘制期间不处理
+            if (_isDrawingRoiInternal) return;
 
-            try
+            // 延迟更新，等内置缩放完成
+            Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
             {
-                double mouseRow = e.Row;
-                double mouseCol = e.Column;
-                double zoomDelta = e.Delta > 0 ? 1.0 / ZoomFactor : ZoomFactor;
-
-                double currentScale = (_windowCol2 - _windowCol1) / _internalImageWidth;
-                double newScale = currentScale * zoomDelta;
-                if (newScale < MinZoom || newScale > MaxZoom) return;
-
-                double rowRange = _windowRow2 - _windowRow1;
-                double colRange = _windowCol2 - _windowCol1;
-                double mouseRowRatio = (mouseRow - _windowRow1) / rowRange;
-                double mouseColRatio = (mouseCol - _windowCol1) / colRange;
-                double newRowRange = rowRange * zoomDelta;
-                double newColRange = colRange * zoomDelta;
-
-                _windowRow1 = mouseRow - mouseRowRatio * newRowRange;
-                _windowCol1 = mouseCol - mouseColRatio * newColRange;
-                _windowRow2 = _windowRow1 + newRowRange;
-                _windowCol2 = _windowCol1 + newColRange;
-
-                RenderFrame(useFlush: true);
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance.Debug($"滚轮缩放失败: {ex.Message}", LogSource);
-            }
+                ZoomInfoText = $"{CurrentZoom * 100:F0}%";
+            });
         }
 
         private void UpdateMousePositionDisplay(double col, double row)
@@ -1086,7 +939,6 @@ namespace JZNB.AOI.Controls.Views.Camera
                     // 设置flush模式
                     HWindow.SetWindowParam("flush", useFlush ? "true" : "false");
 
-                    HWindow.SetPart(_windowRow1, _windowCol1, _windowRow2, _windowCol2);
                     HWindow.ClearWindow();
 
                     if (_currentDisplayImage != null)
@@ -1150,7 +1002,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             {
                 HWindow.SetColor("red");
                 double labelRow = roi.CenterRow - 20;
-                if (labelRow < _windowRow1) labelRow = roi.CenterRow + 20;
+                if (labelRow <=0) labelRow = roi.CenterRow + 20;
                 HWindow.SetTposition((int)labelRow, (int)roi.CenterCol);
                 HWindow.WriteString(roi.Name);
             }
@@ -1167,6 +1019,7 @@ namespace JZNB.AOI.Controls.Views.Camera
         public void DisplayImage(HObject image)
         {
             if (image == null || !_isHwindowInit) return;
+            if (_isDrawingRoiInternal) return;
 
             lock (_displayLock)
             {
@@ -1186,11 +1039,12 @@ namespace JZNB.AOI.Controls.Views.Camera
                 {
                     _isFirstImage = false;
                     FitToWindowInternal();
+                    return;
                 }
             }
 
             // 实时预览模式：立即显示
-            RenderFrame(useFlush: true);
+            RenderFrame();
         }
 
         /// <summary>
@@ -1213,24 +1067,21 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         private void FitToWindowInternal()
         {
+            if (_isDrawingRoiInternal) return;
             if (HWindow == null || _internalImageWidth <= 0 || _internalImageHeight <= 0) return;
 
-            double windowWidth = HalconWindow.ActualWidth > 0 ? HalconWindow.ActualWidth : 640;
-            double windowHeight = HalconWindow.ActualHeight > 0 ? HalconWindow.ActualHeight : 480;
+            try
+            {
+                // 直接设置显示整个图像
+                HWindow.SetPart(0, 0, _internalImageHeight - 1, _internalImageWidth - 1);
 
-            double scaleX = windowWidth / _internalImageWidth;
-            double scaleY = windowHeight / _internalImageHeight;
-            double scale = Math.Min(scaleX, scaleY);
-
-            double displayWidth = _internalImageWidth * scale;
-            double displayHeight = _internalImageHeight * scale;
-            double offsetX = (windowWidth - displayWidth) / 2 / scale;
-            double offsetY = (windowHeight - displayHeight) / 2 / scale;
-
-            _windowRow1 = -offsetY;
-            _windowCol1 = -offsetX;
-            _windowRow2 = _internalImageHeight + offsetY;
-            _windowCol2 = _internalImageWidth + offsetX;
+                // 刷新ROI显示
+                RenderFrame();
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Debug($"适应窗口失败: {ex.Message}", LogSource);
+            }
         }
 
         /// <summary>
@@ -1238,20 +1089,31 @@ namespace JZNB.AOI.Controls.Views.Camera
         /// </summary>
         public void Zoom1To1()
         {
-            if (_internalImageWidth <= 0 || _internalImageHeight <= 0) return;
+            if (_isDrawingRoiInternal) return;
+            if (HWindow == null || _internalImageWidth <= 0 || _internalImageHeight <= 0) return;
 
-            double windowWidth = HalconWindow.ActualWidth > 0 ? HalconWindow.ActualWidth : 640;
-            double windowHeight = HalconWindow.ActualHeight > 0 ? HalconWindow.ActualHeight : 480;
+            try
+            {
+                double windowWidth = HalconWindow.ActualWidth > 0 ? HalconWindow.ActualWidth : 640;
+                double windowHeight = HalconWindow.ActualHeight > 0 ? HalconWindow.ActualHeight : 480;
 
-            double centerRow = _internalImageHeight / 2;
-            double centerCol = _internalImageWidth / 2;
+                // 以图像中心为基准，按1:1比例显示
+                double centerRow = _internalImageHeight / 2;
+                double centerCol = _internalImageWidth / 2;
 
-            _windowRow1 = centerRow - windowHeight / 2;
-            _windowCol1 = centerCol - windowWidth / 2;
-            _windowRow2 = centerRow + windowHeight / 2;
-            _windowCol2 = centerCol + windowWidth / 2;
+                double row1 = centerRow - windowHeight / 2;
+                double col1 = centerCol - windowWidth / 2;
+                double row2 = centerRow + windowHeight / 2;
+                double col2 = centerCol + windowWidth / 2;
 
-            RenderFrame(useFlush: true);
+                HWindow.SetPart(row1, col1, row2, col2);
+
+                RenderFrame();
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Debug($"1:1显示失败: {ex.Message}", LogSource);
+            }
         }
 
         /// <summary>
@@ -1379,7 +1241,6 @@ namespace JZNB.AOI.Controls.Views.Camera
                     try
                     {
                         HWindow.SetWindowParam("flush", "false");
-                        HWindow.SetPart(_windowRow1, _windowCol1, _windowRow2, _windowCol2);
                         HWindow.ClearWindow();
                         if (_currentDisplayImage != null)
                             HWindow.DispObj(_currentDisplayImage);

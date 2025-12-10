@@ -6,6 +6,7 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Globals.Camera;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Globals.Camera.Bopixels;
+using JZNB.AOI.Globals.Light;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.NavContainer;
@@ -40,15 +41,15 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
         private readonly ICameraService? CameraService;
 
-        private ILightControl lightService;
+        private ILightService lightService;
 
-        public ILightControl LightService
+        public ILightService LightService
         {
             get 
             {
                 if (lightService == null)
                 {
-                    lightService = NavService.Services?.GetRequiredService<ILightControl>();
+                    lightService = NavService.Services?.GetRequiredService<ILightService>();
                 }
                 return lightService; 
             }
@@ -66,6 +67,12 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
         [ObservableProperty]
         private ICamera? selectedCamera;
+
+        /// <summary>
+        /// 当前选择的光源
+        /// </summary>
+        [ObservableProperty]
+        private LightTable selectLightTable;
 
         [ObservableProperty]
         private HObject? currentImage;

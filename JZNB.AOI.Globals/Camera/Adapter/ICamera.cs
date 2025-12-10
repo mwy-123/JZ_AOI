@@ -1,4 +1,5 @@
 ﻿using JZNB.AOI.Common;
+using JZNB.AOI.Globals.Light;
 using JZNB.AOI.Model.Camera;
 using System;
 using System.Collections.Generic;
@@ -26,6 +27,11 @@ namespace JZNB.AOI.Globals.Camera.Adapter
         /// 相机状态
         /// </summary>
         CameraStatus Status { get; set; }
+
+        /// <summary>
+        /// 光源操作对象
+        /// </summary>
+        LightTable ? LightTable { get; set; }
 
         /// <summary>
         /// 是否已连接
@@ -80,6 +86,6 @@ namespace JZNB.AOI.Globals.Camera.Adapter
         /// <summary>
         /// 带索引的帧到达事件（用于硬触发排序）
         /// </summary>
-        public event EventHandler<KeyValuePair<int, FrameData>>? IndexedFrameArrived;
+        public event EventHandler<KeyValuePair<DieLocaInfo, FrameData>>? IndexedFrameArrived;
     }
 }

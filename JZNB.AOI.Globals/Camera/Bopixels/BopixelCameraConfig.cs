@@ -1,7 +1,10 @@
 ﻿using JZNB.AOI.Common;
 using JZNB.AOI.Globals.Camera.Adapter;
+using JZNB.AOI.Model.DbModel.Base;
+using JZNB.AOI.Model.Light;
 using SqlSugar;
 using System;
+using System.Windows.Media.Media3D;
 
 namespace JZNB.AOI.Globals.Camera.Bopixels
 {
@@ -16,12 +19,14 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// 相机ID（数据库主键）
         /// </summary>
         [SugarColumn(IsIdentity = true, IsPrimaryKey = true)]
-        public int Id { get; set; }
+        public int CameraId { get; set; }
 
         /// <summary>
         /// 相机自定义名称
         /// </summary>
         public string Name { get; set; } = "";
+
+        public LightType LightType { get; set; }
 
         /// <summary>
         /// 设备ID
@@ -266,7 +271,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         {
             return new BopixelCameraConfig
             {
-                Id = Id,
+                CameraId = CameraId,
                 Name = Name,
                 DeviceId = DeviceId,
                 VendorName = VendorName,
