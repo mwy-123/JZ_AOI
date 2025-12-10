@@ -54,8 +54,8 @@
                     <TextBlock Text="{DynamicResource Y_mm}" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="2" Grid.Row="0"/>
                     <TextBlock Text="{DynamicResource Z_mm}" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="3" Grid.Row="0"/>
                     <TextBlock Text="{DynamicResource Theta_°}" HorizontalAlignment="Center" VerticalAlignment="Center"  Grid.Column="4" Grid.Row="0"/>
-                    <controls:DescriptionButton Grid.Column="0" Grid.Row="1" Style="{DynamicResource ButtonDefault}" Description="{DynamicResource SetSetLeftPositionByCurrentPosition}" Margin="5" Content="{DynamicResource SetLeftPosition}" CommandParameter="{Binding ElementName=IamgeView}"  Command="{Binding SetLeftPositionCommand}"/>
-                    <controls:DescriptionButton  Grid.Column="0" Grid.Row="2" Style="{DynamicResource ButtonDefault}" Description="{DynamicResource SetSetRightPositionByCurrentPosition}" Margin="5" Content="{DynamicResource SetRightPosition}" CommandParameter="{Binding ElementName=IamgeView}" Command="{Binding SetRightPositionCommand}"/>
+                    <controls:DescriptionButton Grid.Column="0" Grid.Row="1" Style="{DynamicResource ButtonDefault}" Description="{DynamicResource SetSetLeftPositionByCurrentPosition}" Margin="5" Content="{DynamicResource SetLeftPosition}" CommandParameter="{Binding ElementName=IamgeView}"  Command="{Binding SetLeftMarkCommand}"/>
+                    <controls:DescriptionButton  Grid.Column="0" Grid.Row="2" Style="{DynamicResource ButtonDefault}" Description="{DynamicResource SetSetRightPositionByCurrentPosition}" Margin="5" Content="{DynamicResource SetRightPosition}" CommandParameter="{Binding ElementName=IamgeView}" Command="{Binding SetRightMarkCommand}"/>
                     <TextBlock Text="{Binding LeftPosition.X}" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="1" Grid.Row="1"/>
                     <TextBlock Text="{Binding LeftPosition.Y}" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="2" Grid.Row="1"/>
                     <TextBlock Text="{Binding LeftPosition.Z}" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="3" Grid.Row="1"/>
@@ -67,10 +67,12 @@
                 </Grid>
               
                 <StackPanel Orientation="Horizontal" Margin="5">
-                    <TextBlock Text="{DynamicResource Angle}"/>
-                    <TextBlock Text=":" Margin="3,0"/>
-                    <TextBlock Text="{Binding Angle}"/>
-                    <TextBlock Text="°"/>
+                    <Button Content="{DynamicResource TestWaferThetaAlignment}" Command="{Binding TestWaferThetaAlignmentCommand}"/>
+                    <TextBlock Margin="10,0" VerticalAlignment="Center" Text="{DynamicResource Angle}"/>
+                    <TextBlock VerticalAlignment="Center"  Text=":" Margin="3,0"/>
+                    <TextBlock VerticalAlignment="Center" Text="{Binding Angle}"/>
+                    <TextBlock VerticalAlignment="Center" Text="°"/>
+                    <Button Margin="20,0" Content="{DynamicResource ThetaAlignment}" Command="{Binding ThetaAlignmentCommand}"/>
                 </StackPanel>
             </StackPanel>
             <Grid Grid.Column="1">

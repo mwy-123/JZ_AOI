@@ -148,7 +148,7 @@ namespace JZNB.AOI.Algo
 
 
         [DllImport("MeasureAB1.dll", CharSet = CharSet.Auto, CallingConvention = CallingConvention.Cdecl)]
-        public static extern int MeasureAB1_TestJZMatArray(IntPtr pD,  JZMat[] imgIn, out IntPtr imgOut,  int len);
+        public static extern int MeasureAB1_TestJZMatArray(IntPtr pD, JZMat[] imgIn,  out IntPtr imgOut,  int len);
 
         [DllImport("MeasureAB1.dll", CharSet = CharSet.Auto, CallingConvention = CallingConvention.Cdecl)]
         public static extern int MeasureAB1_TestStructArray(IntPtr pD,   EveryDieNoMat[] imgIn,   out IntPtr imgOut, int len);
@@ -157,10 +157,10 @@ namespace JZNB.AOI.Algo
         public static extern int MeasureAB1_TestPoint3dArray(IntPtr pD, point3d[] ptsIn, out IntPtr ptsOut, int len);
 
         [DllImport("MeasureAB1.dll", CharSet = CharSet.Auto, CallingConvention = CallingConvention.Cdecl)]
-        public static extern int MeasureAB1_TestCreateTemplate(IntPtr pD, EveryDieNoMat sIdx, JZMat img, JZRect rect, ModePara modelpara);
+        public static extern int MeasureAB1_TestCreateTemplate(IntPtr pD, EveryDieNoMat sIdx, JZMat img, JZRect rect, ModePara modelpara, JZMat JZtemplate_0_/*, out  IntPtr shape_model_0_*/);
 
         [DllImport("MeasureAB1.dll", CharSet = CharSet.Auto, CallingConvention = CallingConvention.Cdecl)]
-        public static extern int MeasureAB1_TestFindTemplate(IntPtr pD, EveryDieNoMat sIdx, JZMat img);
+        public static extern int MeasureAB1_TestFindTemplate(IntPtr pD, EveryDieNoMat sIdx, JZMat img, in JZMat JZtemplate_0_,  /*IntPtr shape_model_0_,*/out double x, out double y);
 
     }
 }

@@ -47,5 +47,8 @@
     <sys:String x:Key="WaferCenterEnable">是否启用找圆心</sys:String>
     <sys:String x:Key="TestFindWaferCenter">测试找圆心</sys:String>
     <sys:String x:Key="MoveToWaferCenter">移动到圆心</sys:String>
+    <sys:String x:Key="TestWaferThetaAlignment">测试晶圆角度校准</sys:String>
+    <sys:String x:Key="ThetaAlignment">角度校正</sys:String>
+
 
 </ResourceDictionary>

@@ -47,5 +47,8 @@
     <sys:String x:Key="WaferCenterEnable">Wafer center enable</sys:String>
     <sys:String x:Key="TestFindWaferCenter">Test Find Wafer Center</sys:String>
     <sys:String x:Key="MoveToWaferCenter">Move to wafer center</sys:String>
+    <sys:String x:Key="TestWaferThetaAlignment">Test wafer theta alignment</sys:String>
+    <sys:String x:Key="ThetaAlignment">Theta alignment</sys:String>
+
 
 </ResourceDictionary>

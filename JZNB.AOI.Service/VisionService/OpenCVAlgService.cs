@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using JZ.AOI.Common;
+using JZNB.AOI.Algo;
 using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
 using JZNB.AOI.Model.Camera;
@@ -59,6 +61,84 @@ namespace JZNB.AOI.Service.VisionService
             y = 0;
             int res = MeasureAB1.MeasureAB1_TestFindTemplate(algTool, sIdx, img, template, out  x, out y);
             return res;
+        }
+
+        /// <summary>
+        /// 模板匹配，找到一个结果,返回成功0，失败-1
+        /// </summary>
+        /// <param name="algTool">算法工具</param>
+        /// <param name="sIdx"></param>
+        /// <param name="img"></param>
+        /// <param name="template"></param>
+        /// <param name="x">匹配成功的结果的中心X像素</param>
+        /// <param name="y">匹配成功的结果的中心Y像素</param>
+        /// <returns></returns>
+        public int FindTemplateOne(IntPtr algTool, EveryDieNoMat sIdx, JZMat img, JZMat template, Position2D position2D)
+        {
+            double x = 0;
+            double y = 0;
+            int res = MeasureAB1.MeasureAB1_TestFindTemplate(algTool, sIdx, img, template, out x, out y);
+            position2D.X = x;
+            position2D.Y = y;
+            return res;
+        }
+
+        /// <summary>
+        /// 获取图片左上角在stage中的机械位置(无翻转)
+        /// </summary>
+        /// <param name="With">图像宽（像素）</param>
+        /// <param name="Height">图像高（像素）</param>
+        /// <param name="stagePos">拍照的机械位置</param>
+        /// <param name="scale">像素当量</param>
+        /// <returns></returns>
+        public static Position2D GetIamgeLeftTopPosOfStage(int With, int Height, Position2D stagePos, Position2D scale)
+        {
+            Position2D pos = new Position2D();
+            pos.X = stagePos.X - With * scale.X / 2;
+            pos.Y = stagePos.Y + Height * scale.Y / 2;
+            return pos;
+        }
+
+        /// <summary>
+        /// 获取模板在stage中的机械位置(无翻转)
+        /// </summary>
+        /// <param name="templatePos">模板匹配的中心位置（像素）</param>
+        /// <param name="stagePos">拍照的机械位置</param>
+        /// <param name="With">图像宽</param>
+        /// <param name="Height">图像高</param>
+        /// <param name="scale">像素当量</param>
+        /// <returns></returns>
+        public static Position2D GetTemplatePosOfStage(Position2D templatePos, Position2D stagePos, int With, int Height, Position2D scale)
+        {
+            Position2D pos = new Position2D();
+            var leftTopPos = GetIamgeLeftTopPosOfStage(With, Height, stagePos, scale);
+            pos.X = leftTopPos.X + templatePos.X * scale.X;
+            pos.Y = leftTopPos.Y - templatePos.Y * scale.Y;
+            return pos;
+        }
+
+        /// <summary>
+        /// 计算两点连线相对于X轴的角度（弧度，范围 -π 到 π）
+        /// </summary>
+        
+        public static double CalculateAngleRadians(Position2D leftPos, Position2D righrPos)
+        {
+            double deltaX = righrPos.X - leftPos.X;
+            double deltaY = righrPos.Y - leftPos.Y;
+
+            return Math.Atan2(deltaY, deltaX);
+        }
+        /// <summary>
+        /// 计算两点连线相对于X轴的角度（弧度，范围 0 到 2π）
+        /// </summary>
+        public static double CalculateAngleRadians2PI(Position2D leftPos, Position2D righrPos)
+        {
+            double angle = CalculateAngleRadians(leftPos, righrPos);
+
+            // 将负角度转换为 0 到 2π 范围
+            if (angle < 0)
+                angle += 2 * Math.PI;
+            return angle;
         }
     }
 }

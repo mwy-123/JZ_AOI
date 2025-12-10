@@ -16,32 +16,31 @@ namespace JZNB.AOI.Model
         //坐标系相对相机
         public string CameraKey { get; set; }
 
-        #region 光源视觉
         public int LightValue { get; set; }
 
         public string LightKey { get; set; }
 
         public string LensKey { get; set; }
 
+        public Tuple<int, int> UnitRowColumn { get; set; }
 
-        #endregion
-        public bool IsCreatedPattern { get; set; }
+        public Tuple<int, int> DieRowColumn { get; set; }
 
-        public string ImagePath { get; set; }
+        public JZRect ROI { get; set;}
+  
+        public JZMat Tempelate { get; set;}
 
-        public Tuple<int, int> UnitRowColumn;
+        public double VisionThreshold { get; set;}
 
-        public Tuple<int, int> DieRowColumn ;
-
-        RectROI rectROI;
-        JZMat ImageJz;
+        //模板中心在原图图像中的像素位置
+        public Position2D TempelatePos { get; set; }
 
         /// <summary>
         /// 将指定路径的图像文件转换为JZMat对象
         /// </summary>
         /// <param name="path">图像文件的路径</param>
         /// <returns>包含图像数据的JZMat对象</returns>
-        public JZMat LoadJZMatFromFile(string path)
+        public static JZMat LoadJZMatFromFile(string path)
         {
 
             Bitmap bmp = new Bitmap(path);
@@ -61,25 +60,8 @@ namespace JZNB.AOI.Model
             mat.Depth = depth;
             return mat;
         }
-        public bool SetPattern()
-        {
-
-            return true;
-        }
-    }
-
-    public struct RectROI
-    {
-        public Tuple<int,int> LeftTop;
-
-        public int Width;
-        public int Height;
-        public RectROI(int left,int top,int width,int height)
-        {
-            LeftTop = new Tuple<int, int>(left, top);
-            Width = width;
-            Height = height;
-        }
 
     }
+
+  
 }

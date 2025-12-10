@@ -12,6 +12,7 @@ using JZNB.AOI.Controls.Views.Camera;
 using JZNB.AOI.Controls.Views.Motion;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Model;
+using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe.Model;
@@ -29,6 +30,7 @@ using System.Drawing.Imaging;
 using System.Windows;
 using System.Windows.Forms;
 using System.Windows.Media;
+using MessageBox = System.Windows.MessageBox;
 
 namespace JZNB.AOI.Recipe.ViewModel
 {
@@ -39,14 +41,8 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         public event Action<MeasureRecipe> SaveRecipeDataEvent;
 
-
-        public CogPMAlignTool AlignTool { get; set;}
-
-        public ICogImage CogImage { get; set;}
-
-        public ICogRegion PatternRegion { get; set;}
-        public ICogRecord PatternRecord {get; set;}
-        private CogPMAlignIMEForm mImageMaskEditor;
+        [ObservableProperty]
+        private double _visionThreshold = 50;
 
         //光源亮度
         [ObservableProperty]
@@ -100,6 +96,12 @@ namespace JZNB.AOI.Recipe.ViewModel
             _cameraService = NavService.Services?.GetService<ICameraService>() as CameraService;
             motionService = NavService.Services?.GetService<IMotionService>();
 
+            //创建算法工具句柄
+            if (_algTool == IntPtr.Zero)
+            {
+                _algTool = _openCVAlgService.CreateMeasuerTool();
+            }
+
             AxisX = motionService.AxisX;
             AxisY = motionService.AxisY;
             AxisZ = motionService.AxisZ;
@@ -121,51 +123,42 @@ namespace JZNB.AOI.Recipe.ViewModel
         {
             BitmapData bit = new BitmapData();
             _imageSource = e;
-
-
         }
+
         public JZMat LeftTempelate;
         public JZMat RightTempelate;
         ImageDisplayView _view;
         bool IsSetLeft;
-        //将stage当前位置设置为waferThetaAlignmentByMark的leftPosition
+
         [RelayCommand]
-        private void SetLeftPosition(object imageView)
+        private void SetLeftMark()
         {
             IsSetLeft = true;
-          /*  if (!(imageView is ImageDisplayView))
+            var messageResult = MessageBox.Show("确认左mark点前请先创建左mark点模板","Tips:", MessageBoxButton.OKCancel );
+            if (messageResult != MessageBoxResult.OK)
             {
                 return;
-
             }
-
-            _view = imageView as ImageDisplayView;
-            RoiDrawRequest request = new RoiDrawRequest();
-            request.RoiType = RoiType.Rectangle;
-            request.Color = "Red";
-            _view.OnToCreateEvent(request);*/
-
-
-            //采集当前图片作为模板，在模板上绘制ROI并且确认
-            CreatePattern();
-            //保存当前位置作为左mark点位置
-          
-            //测试识别，保存当前位置为左mark点图像识别位置
-            
-
+            SendCreateROIMessage(LeftMarkROIName);
 
         }
 
-        //将stage当前位置设置为waferThetaAlignmentByMark的rightPosition
         [RelayCommand]
-        private void SetRightPosition(object imageView)
+        private void SetRightMark()
         {
             IsSetLeft = false;
-
-
+            var messageResult = MessageBox.Show("确认右mark点前请先创建右mark点模板", "Tips:", MessageBoxButton.OKCancel);
+            if (messageResult != MessageBoxResult.OK)
+            {
+                return;
+            }
+            SendCreateROIMessage(RightMarkROIName);
         }
-        [RelayCommand]
-        private void CreatePattern()
+
+        const string LeftMarkROIName = "WaferThetaAlignmentLeftMarkROIName";
+        const string RightMarkROIName = "WaferThetaAlignmentRightMarkROIName";
+
+        private void SendCreateROIMessage(string roiName)
         {
             // Stop grabbing
             camera.StopGrabbing();
@@ -181,13 +174,11 @@ namespace JZNB.AOI.Recipe.ViewModel
                 RequestId = Guid.NewGuid()
             };
 
-            //Logging.LogService.Instance.Info($"发送ROI绘制请求: {roiType}, RequestId: {request.RequestId}", LogSource);
-
             // 发送消息给ImageDisplayView
             WeakReferenceMessenger.Default.Send( new DrawRoiRequestMessage(request),Commons.TOKEN_DRAW_ROI_REQUEST);  // 消息频道
-
-
         }
+
+
         //opencv 视觉工具指针
         private IntPtr _algTool;
         private void ResloveRoi(object recipient, RoiDrawCompletedMessage message)
@@ -198,10 +189,6 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
             RoiItem roi = message.Value.RoiItem;
 
-            if(_algTool == IntPtr.Zero)
-            {
-                _algTool = _openCVAlgService.CreateMeasuerTool();
-            }
             JZMat img = ImageSource.ToJZMat();
             EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
             JZRect rect = new JZRect();
@@ -218,38 +205,61 @@ namespace JZNB.AOI.Recipe.ViewModel
             JZMat tempelate = new JZMat();
             _openCVAlgService.CreateTemplate(_algTool, everyDieNoMat, img, rect, modelpara, out tempelate);
 
-            Position letfMark = new Position();
-            letfMark.X = AxisX.GetPosition();
-            letfMark.Y = AxisY.GetPosition();
-            letfMark.Z = AxisZ.GetPosition();
+            Position markStagePos = new Position();
+            markStagePos.X = AxisX.GetPosition();
+            markStagePos.Y = AxisY.GetPosition();
+            markStagePos.Z = AxisZ.GetPosition();
 
-            double x = 0,y = 0;
-            int res = _openCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, img, LeftTempelate, out x, out y);
+            double imgPosx = 0,imgPosy = 0;
+            int res = _openCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, img, LeftTempelate, out imgPosx, out imgPosy);
+
+            MarkPosition markPosition;
 
             if (IsSetLeft)
             {
                 LeftTempelate = tempelate;
-                _waferThetaAlignmentByMark.LeftPosition = letfMark;
-
+                markPosition = _waferThetaAlignmentByMark.LeftMark;
             }
             else
             {
                 RightTempelate = tempelate;
+                markPosition = _waferThetaAlignmentByMark.RightMark;
             }
+
+            markPosition.CameraKey = SelectedCamera;
+            markPosition.LensKey = "";
+            markPosition.VisionThreshold = VisionThreshold;
+            markPosition.LightValue = BrightFieldValue;
+
+            markPosition.X = markStagePos.X;
+            markPosition.Y = markStagePos.Y;
+            markPosition.Z = markStagePos.Z;
+            markPosition.Theta = markStagePos.Theta;
+
+            markPosition.Tempelate = tempelate;
+            markPosition.TempelatePos.X = imgPosx;
+            markPosition.TempelatePos.Y = imgPosy;
+
+  
         }
-        private Position2D _leftImagePos = new Position2D();
-        private void SetLeft(JZMat tempelate)
+
+        [RelayCommand]
+        public void ThetaAlignment()
         {
-            //记录拍照位置
-          
-          
-            //模板匹配，得到结果
-            
-            
-            //记录左mark点模板匹配位置
-            _waferThetaAlignmentByMark.LeftImgPos = _leftImagePos;
+            if( 0<Angle && Angle<90)
+            {
+                //第一象限，顺时针旋转角度
+
+            }
+
+            else if(Angle < 360 && Angle > 270)
+            {
+                //第四象限，逆时针旋转角度
+            }
 
         }
+
+
 
         //当前图像测试匹配
         [RelayCommand]
@@ -277,30 +287,58 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
         }
 
-
-
-
-        private void mImageMaskEditor_Closed(object sender, EventArgs e)
+        [RelayCommand]
+        private void TestWaferThetaAlignmentCommand()
         {
-            mImageMaskEditor.Apply -= mImageMaskEditor_Apply;
-            mImageMaskEditor.Closed -= mImageMaskEditor_Closed;
-            mImageMaskEditor.SetSubjectAndInitialize(null);
-            mImageMaskEditor.Dispose();
-            mImageMaskEditor = null;
-        }
+            PositionInfo leftStagePos = new PositionInfo();
+            MarkPosition leftMark = _waferThetaAlignmentByMark.LeftMark;
+            MarkPosition rightMark = _waferThetaAlignmentByMark.RightMark;
 
-        private void mImageMaskEditor_Apply(object sender, EventArgs e)
-        {
-            CogImage8Grey maskImage = mImageMaskEditor.imeControl.MaskImage;
-            mImageMaskEditor.imeControl.GetXYOffsets(out int x, out int y);
-            CogPMAlignPattern Pattern = AlignTool.Pattern;
-            if (Pattern != null)
+            leftStagePos.X = _waferThetaAlignmentByMark.LeftMark.X;
+            leftStagePos.Y = _waferThetaAlignmentByMark.LeftMark.Y;
+            leftStagePos.Z = _waferThetaAlignmentByMark.LeftMark.Z;
+            leftStagePos.R = _waferThetaAlignmentByMark.LeftMark.Theta;
+
+            PositionInfo rightStagePos = new PositionInfo();
+            rightStagePos.X = _waferThetaAlignmentByMark.RightMark.X;
+            rightStagePos.Y = _waferThetaAlignmentByMark.RightMark.Y;
+            rightStagePos.Z = _waferThetaAlignmentByMark.RightMark.Z;
+            rightStagePos.R = _waferThetaAlignmentByMark.RightMark.Theta;
+
+            motionService.GoToPosition(leftStagePos);
+            //wait
+
+            //_cameraService
+            JZMat leftIamge = new JZMat();
+            JZMat rightIamge = new JZMat();
+
+            Position2D leftIamgePos = new Position2D();
+            Position2D rightIamgePos = new Position2D();
+
+            if(_algTool == IntPtr.Zero)
             {
-                Pattern.TrainImageMask = maskImage;
-                Pattern.TrainImageMaskOffsetX = x;
-                Pattern.TrainImageMaskOffsetY = y;
+                //报错，返回
+                return;
             }
+            EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
+            everyDieNoMat.index = 0;
+            if (_openCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, leftIamge, leftMark.Tempelate,leftIamgePos) != 0)
+            {
+                //模板匹配失败
+            }
+            everyDieNoMat.index = 1;
+            if (_openCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, rightIamge, rightMark.Tempelate, rightIamgePos) != 0)
+            {
+                //模板匹配失败
+            }
+            Position2D scale = new Position2D();
+            var leftMarkStage = OpenCVAlgService.GetTemplatePosOfStage(leftIamgePos, leftMark, leftIamge.Width, leftIamge.Height, scale);
+            var rightMarkStage = OpenCVAlgService.GetTemplatePosOfStage(rightIamgePos, rightMark, rightIamge.Width, rightIamge.Height, scale);
+            // leftMarkStage = _openCVAlgService.GetTemplatePosOfStage(rightIamgePos,);
+            Angle = OpenCVAlgService.CalculateAngleRadians2PI(leftMarkStage, rightMarkStage);
         }
+
+
 
 
         public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe)
@@ -318,9 +356,9 @@ namespace JZNB.AOI.Recipe.ViewModel
                 LogService.Error("WaferInfoEditViewModel LoadRecipeData Error: wafer info dose not match recipe");
                 return;
             }
-            LetfPosition = _waferThetaAlignmentByMark.LeftPosition;
-            RightPosition = _waferThetaAlignmentByMark.RightPosition;
-            AlignTool = WaferThetaAlignmentService.GetAlignTool(_waferThetaAlignmentByMark.TemplateFullPath);
+            LetfPosition = _waferThetaAlignmentByMark.LeftMark;
+            RightPosition = _waferThetaAlignmentByMark.LeftMark;
+          
         }
 
         public bool RunTeach()
@@ -344,6 +382,11 @@ namespace JZNB.AOI.Recipe.ViewModel
         {
             //当页面被卸载时保存recipe数据
             SaveRecipeData();
+            //销毁算法对象
+            if(_algTool != IntPtr.Zero)
+            {
+                _openCVAlgService.DeleteMeasureAB1(_algTool);
+            }
         }
     }
 
@@ -353,7 +396,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         {
             //TODO: Theta Alignment
             theta = 0;
-            CogPMAlignTool tool = GetAlignTool(waferThetaAlignmentByMark.TemplateFullPath);
+         
 
 
             return true;
