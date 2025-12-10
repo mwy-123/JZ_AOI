@@ -138,7 +138,7 @@
                             Value="{Binding Intensity, ElementName=Root}" 
                             Minimum="{Binding MinIntensity, ElementName=Root}"
                             Maximum="{Binding MaxIntensity, ElementName=Root}"
-                            IsEnabled="{Binding LightService.IsConnected, ElementName=Root}"
+                            IsEnabled="{Binding SelectLightTable.IsConnected, ElementName=Root}"
                             TickPlacement="None"
                             VerticalAlignment="Center"
                             Margin="6,0"/>
@@ -176,7 +176,7 @@
                 <TextBlock Text="触发模式:" Style="{StaticResource SmallLabelStyle}"/>
                 <WrapPanel>
                     <Button Command="{Binding EffectiveSetNormalModeCommand, ElementName=Root}"
-                            IsEnabled="{Binding LightService.IsConnected, ElementName=Root}"
+                            IsEnabled="{Binding SelectLightTable.IsConnected, ElementName=Root}"
                             ToolTip="常亮模式">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource SmallActionButtonStyle}">

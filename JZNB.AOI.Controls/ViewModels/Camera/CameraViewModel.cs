@@ -206,9 +206,11 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
             try
             {
                 // 验证请求ID匹配
-                if (currentDrawRequestId.HasValue && result.RequestId != currentDrawRequestId.Value)
+                if (result.SourceId != LogSource)
                 {
-                    LogService.Instance.Warn($"ROI绘制请求ID不匹配，忽略结果", LogSource);
+                    LogService.Instance.Debug(
+    $"忽略非本实例的ROI绘制结果，本实例SourceId: {LogSource}，消息SourceId: {result.SourceId}",
+    LogSource);
                     return;
                 }
 
@@ -364,6 +366,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
             {
                 RoiType = roiType,
                 Color = color,
+                SourceId = LogSource,
                 RequestId = Guid.NewGuid()
             };
 
@@ -1237,13 +1240,13 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         [RelayCommand]
         private void FitWindow()
         {
-            WeakReferenceMessenger.Default.Send<object, string>(true, Commons.TOKEN_IMAGE_FIT_WINDOW);
+            WeakReferenceMessenger.Default.Send<string, string>("FitWindow", Commons.TOKEN_IMAGE_FIT_WINDOW);
         }
 
         [RelayCommand]
         private void Zoom1To1()
         {
-            WeakReferenceMessenger.Default.Send<object, string>(true, Commons.TOKEN_IMAGE_ZOOM_1TO1);
+            WeakReferenceMessenger.Default.Send<string, string>("Zoom1To1", Commons.TOKEN_IMAGE_ZOOM_1TO1);
         }
 
         #endregion

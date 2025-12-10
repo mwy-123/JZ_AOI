@@ -33,9 +33,15 @@ namespace JZNB.AOI.Model.Camera
         public string Color { get; set; } = "green";
 
         /// <summary>
-        /// 请求ID（用于匹配响应）
+        /// 请求ID（用于唯一匹配请求-响应，保证唯一性）
         /// </summary>
         public Guid RequestId { get; set; } = Guid.NewGuid();
+
+        /// <summary>
+        /// 请求来源标识（用于识别发送者模块，可读性强）
+        /// 例如: "CameraViewModel_Main", "TemplateEditor_1", "InspectionModule"
+        /// </summary>
+        public string SourceId { get; set; } = string.Empty;
     }
 
     /// <summary>
@@ -62,9 +68,14 @@ namespace JZNB.AOI.Model.Camera
         public RoiItem? RoiItem { get; set; }
 
         /// <summary>
-        /// 请求ID
+        /// 请求ID（原样返回，用于匹配请求）
         /// </summary>
         public Guid RequestId { get; set; }
+
+        /// <summary>
+        /// 请求来源标识（原样返回，接收方用于判断是否是自己发起的）
+        /// </summary>
+        public string SourceId { get; set; } = string.Empty;
 
         /// <summary>
         /// 错误消息

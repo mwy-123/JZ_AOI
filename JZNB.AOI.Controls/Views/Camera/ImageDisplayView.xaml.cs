@@ -69,6 +69,8 @@ namespace JZNB.AOI.Controls.Views.Camera
         /// </summary>
         private Guid _currentRequestId;
 
+        private string currentRequestSource;
+
         /// <summary>
         /// 是否是第一张图像
         /// </summary>
@@ -511,7 +513,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             if (_isMessagesRegistered) return;
 
             // 自适应窗口消息
-            WeakReferenceMessenger.Default.Register<object, string>(
+            WeakReferenceMessenger.Default.Register<string, string>(
                 this,                                                                   // 谁在听：我(ImageDisplayView)
                 Commons.TOKEN_IMAGE_FIT_WINDOW,        // 听哪个频道
                 (recipient, message) =>                                    // 收到消息后做什么
@@ -609,21 +611,21 @@ namespace JZNB.AOI.Controls.Views.Camera
             if (!_isHwindowInit)
             {
                 LogService.Instance.Warn("Halcon窗口未初始化，无法绘制ROI", LogSource);
-                SendDrawCompletedMessage(request.RequestId, false, null, "Halcon窗口未初始化");
+                SendDrawCompletedMessage(request.RequestId, request.SourceId, false, null, "Halcon窗口未初始化");
                 return;
             }
 
             if (_currentDisplayImage == null)
             {
                 LogService.Instance.Warn("没有图像，无法绘制ROI", LogSource);
-                SendDrawCompletedMessage(request.RequestId, false, null, "没有可用的图像");
+                SendDrawCompletedMessage(request.RequestId, request.SourceId, false, null, "没有可用的图像");
                 return;
             }
 
             if (_isDrawingRoiInternal)
             {
                 LogService.Instance.Warn("已在绘制中，忽略新的绘制请求", LogSource);
-                SendDrawCompletedMessage(request.RequestId, false, null, "正在绘制中");
+                SendDrawCompletedMessage(request.RequestId, request.SourceId, false, null, "正在绘制中");
                 return;
             }
 
@@ -641,6 +643,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             _currentRoiType = request.RoiType;
             _currentDrawColor = request.Color ?? "green";
             _currentRequestId = request.RequestId;
+            currentRequestSource = request.SourceId;
             IsDrawingRoi = true;
 
             // 更新绘制提示文本
@@ -700,7 +703,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             bool success = roiItem != null && string.IsNullOrEmpty(errorMessage);
 
             //发送完成消息给 ViewModel
-            SendDrawCompletedMessage(_currentRequestId, success, roiItem, errorMessage);
+            SendDrawCompletedMessage(_currentRequestId, currentRequestSource,success, roiItem, errorMessage);
 
             // 触发路由事件
             if (success)
@@ -719,14 +722,20 @@ namespace JZNB.AOI.Controls.Views.Camera
         }
 
         /// <summary>
-        /// 发送绘制完成消息
+        /// 发送绘制完成信息
         /// </summary>
-        private void SendDrawCompletedMessage(Guid requestId, bool success, RoiItem? roiItem, string? errorMessage)
+        /// <param name="requestId">绘制ID</param>
+        /// <param name="requesSoures">发起绘制来源</param>
+        /// <param name="success">是否成功</param>
+        /// <param name="roiItem">ROI数据</param>
+        /// <param name="errorMessage">失败信息</param>
+        private void SendDrawCompletedMessage(Guid requestId,string requesSoures, bool success, RoiItem? roiItem, string? errorMessage)
         {
             var result = new RoiDrawResult
             {
                 RequestId = requestId,
                 Success = success,
+                SourceId = requesSoures,
                 RoiItem = roiItem,
                 ErrorMessage = errorMessage
             };

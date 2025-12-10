@@ -208,7 +208,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             RaiseEvent(new RoutedEventArgs(FitWindowClickedEvent, this));
 
             // 发送消息
-            WeakReferenceMessenger.Default.Send<object, string>(true, Commons.TOKEN_IMAGE_FIT_WINDOW);
+            WeakReferenceMessenger.Default.Send<string, string>("FitWindow", Commons.TOKEN_IMAGE_FIT_WINDOW);
         }
 
         /// <summary>
