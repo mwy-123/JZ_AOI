@@ -13,27 +13,38 @@
              d:DesignHeight="800"
              d:DesignWidth="1700">
     <Grid>
-        <TabControl>
-            <TabControl TabStripPlacement="Left"
-                        FontSize="30">
-                <TabItem Header="EFEM">
-                    <efem:EFEMControlUC />
-                </TabItem>
-                <TabItem Header="{DynamicResource Camera}">
-                    <camera:CameraView />
-                </TabItem>
-                <TabItem Header="{DynamicResource Turret}">
-                    <turret:TurretUC />
-                </TabItem>
-                <TabItem Header="Sensor">
-                    <sensor:SensorUC />
-                </TabItem>
-                
-                <TabItem Header="{DynamicResource MotionIo}">
-                    <motion:MotionIoUC Width="1200"
-                                       HorizontalAlignment="Left" />
-                </TabItem>
-            </TabControl>
+        <TabControl x:Name="tabConfig"
+                    TabStripPlacement="Left"
+                    SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
+            <TabControl.ItemContainerStyle>
+                <Style TargetType="TabItem"
+                       BasedOn="{StaticResource HorTab}">
+                    <Setter Property="Width"
+                            Value="120" />
+                    <Setter Property="Height"
+                            Value="50" />
+                    <Setter Property="HorizontalAlignment"
+                            Value="Center" />
+                </Style>
+            </TabControl.ItemContainerStyle>
+            <TabItem Header="EFEM">
+                <efem:EFEMControlUC />
+            </TabItem>
+            <TabItem Header="{DynamicResource Camera}">
+                <camera:CameraView />
+            </TabItem>
+            <TabItem Header="{DynamicResource Turret}">
+                <turret:TurretUC />
+            </TabItem>
+            <TabItem Header="Sensor">
+                <sensor:SensorUC />
+            </TabItem>
+
+            <TabItem Header="{DynamicResource MotionIo}">
+                <motion:MotionIoUC Width="1200"
+                                   HorizontalAlignment="Left" />
+            </TabItem>
         </TabControl>
+        
     </Grid>
 </UserControl>

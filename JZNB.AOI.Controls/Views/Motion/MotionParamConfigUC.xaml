@@ -1,0 +1,84 @@
+﻿<UserControl x:Class="JZNB.AOI.Controls.Views.Motion.MotionParamConfigUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Motion"
+             xmlns:vm="clr-namespace:JZNB.AOI.Controls.ViewModels.Motion"
+             d:DataContext="{d:DesignInstance vm:MotionParamConfigViewModel}"
+             mc:Ignorable="d"
+             d:DesignHeight="450"
+             d:DesignWidth="800">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition />
+            <RowDefinition />
+            <RowDefinition />
+        </Grid.RowDefinitions>
+        <GroupBox Header="HIGH SPEED PARAM"
+                  
+                  Background="White">
+
+            <DataGrid ItemsSource="{Binding HighSpeedParam}"
+                      AutoGenerateColumns="False">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="AxisName"
+                                        IsReadOnly="True"
+                                        Binding="{Binding AxisName}" />
+                    <DataGridTextColumn Header="Velocity"
+                                        Binding="{Binding Velocity}" />
+                    <DataGridTextColumn Header="Acceleration"
+                                        Binding="{Binding Acceleration}" />
+                    <DataGridTextColumn Header="Deceleration"
+                                        Binding="{Binding  Deceleration}" />
+                    <DataGridTextColumn Header="KillDeceleration"
+                                        Binding="{Binding KillDeceleration}" />
+                    <DataGridTextColumn Header="Jerk"
+                                        Binding="{Binding Jerk}" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </GroupBox>
+        <GroupBox Grid.Row="1"
+                  Header="LOW SPEED PARAM">
+            <DataGrid ItemsSource="{Binding LowSpeedParam}"
+                      AutoGenerateColumns="False">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="AxisName"
+                                        IsReadOnly="True"
+                                        Binding="{Binding AxisName}" />
+                    <DataGridTextColumn Header="Velocity"
+                                        Binding="{Binding Velocity}" />
+                    <DataGridTextColumn Header="Acceleration"
+                                        Binding="{Binding Acceleration}" />
+                    <DataGridTextColumn Header="Deceleration"
+                                        Binding="{Binding  Deceleration}" />
+                    <DataGridTextColumn Header="KillDeceleration"
+                                        Binding="{Binding KillDeceleration}" />
+                    <DataGridTextColumn Header="Jerk"
+                                        Binding="{Binding Jerk}" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </GroupBox>
+        <GroupBox Grid.Row="2"
+                  Header="HOME SPEED PARAM">
+            <DataGrid ItemsSource="{Binding HomeSpeedParam}"
+                      AutoGenerateColumns="False">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="AxisName"
+                                        IsReadOnly="True"
+                                        Binding="{Binding AxisName}" />
+                    <DataGridTextColumn Header="Velocity"
+                                        Binding="{Binding Velocity}" />
+                    <DataGridTextColumn Header="Acceleration"
+                                        Binding="{Binding Acceleration}" />
+                    <DataGridTextColumn Header="Deceleration"
+                                        Binding="{Binding  Deceleration}" />
+                    <DataGridTextColumn Header="KillDeceleration"
+                                        Binding="{Binding KillDeceleration}" />
+                    <DataGridTextColumn Header="Jerk"
+                                        Binding="{Binding Jerk}" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </GroupBox>
+    </Grid>
+</UserControl>

@@ -3,11 +3,13 @@ using CommunityToolkit.Mvvm.Input;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.Common;
 using JZNB.AOI.Controls.ViewModels.EFEM;
+using JZNB.AOI.Controls.ViewModels.Motion;
 using JZNB.AOI.Controls.ViewModels.User;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.DbModel.Base;
 using PHAI.SEMI.AOI.DAL;
+using SqlSugar;
 using System.Windows.Controls;
 
 namespace JZNB.AOI.Config.ViewModels
@@ -25,15 +27,18 @@ namespace JZNB.AOI.Config.ViewModels
         private readonly CommonConfigViewModel? _commonConfigVM;
         private readonly EFEMConfigViewModel? _efemConfigVM;
         private readonly UserManageViewModel? _userManagerVM;
+        private readonly MotionParamConfigViewModel? _motionParamConfigVM;
 
         public ConfigMainViewModel(
             EFEMConfigViewModel efemConfigViewModel,
             CommonConfigViewModel commonConfigViewModel,
-            UserManageViewModel userManagerViewModel)
+            UserManageViewModel userManagerViewModel,
+            MotionParamConfigViewModel motionParamConfigViewModel)
         {
             _efemConfigVM = efemConfigViewModel;
             _commonConfigVM = commonConfigViewModel;
             _userManagerVM = userManagerViewModel;
+            _motionParamConfigVM = motionParamConfigViewModel;
         }
 
         [RelayCommand]
@@ -95,6 +100,34 @@ namespace JZNB.AOI.Config.ViewModels
             }
             GlobalData.EFEM = efem;
             #endregion
+
+            #region MotionConfigInfo
+
+            var motionParams = new List<MotionParam>();
+            motionParams.AddRange(_motionParamConfigVM!.HighSpeedParam);
+            motionParams.AddRange(_motionParamConfigVM!.LowSpeedParam);
+            motionParams.AddRange(_motionParamConfigVM!.HomeSpeedParam);
+            if (!BaseDBService<MotionParam>.Instance!.Context.DbMaintenance.TruncateTable(nameof(MotionParam)))
+            {
+                var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
+                LogService.Error($"{str}:ACSConfigInfo", ModuleName);
+                return;
+            }
+            var motionParamss = GlobalData.MotionParams;
+            if (BaseDBService<MotionParam>.Instance!.AsInsertable(motionParams).ExecuteCommand() > 0)
+            {
+                var str = Utils.TryFindResource("SaveACSConfigSucceedStr", "Save ACS Config Succeed");
+                LogService.Info(str, ModuleName);
+            }
+            else
+            {
+                var str = Utils.TryFindResource("SaveACSConfigFailedStr", "Save ACS Config Failed");
+                LogService.Error(str, ModuleName);
+            }
+
+            #endregion
+
+
         }
 
         [RelayCommand]
@@ -117,6 +150,21 @@ namespace JZNB.AOI.Config.ViewModels
                     }
                     break;
                 case "ACS":
+                    var motionParams = BaseDBService<MotionParam>.Instance!.AsQueryable().ToList();
+                    if (motionParams != null)
+                    {
+                        _motionParamConfigVM!.HighSpeedParam = motionParams!.Where(x => x.Type == eType.HIGH.ToString()).ToList();
+                        _motionParamConfigVM!.LowSpeedParam = motionParams!.Where(x => x.Type == eType.LOW.ToString()).ToList();
+                        _motionParamConfigVM!.HomeSpeedParam = motionParams!.Where(x => x.Type == eType.HOME.ToString()).ToList();
+                        var str = Utils.TryFindResource("ReadACSConfigSucceedStr", "Read ACS Config Succeed");
+                        LogService.Info(str, ModuleName);
+                    }
+                    else
+                    {
+                        var str = Utils.TryFindResource("ReadACSConfigFailedStr", "Read ACS Config Failed");
+                        LogService.Error(str, ModuleName);
+                    }
+
                     break;
                 case "UserManager":
                     _userManagerVM?.ReadUserDB();

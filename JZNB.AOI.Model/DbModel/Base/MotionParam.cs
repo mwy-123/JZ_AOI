@@ -58,7 +58,7 @@ namespace JZNB.AOI.Model.DbModel.Base
         /// <summary>
         /// 速度
         /// </summary>
-        private double _Velocity = 10000;
+        private double _Velocity = 10;
 
         [SugarColumn(IsNullable = false)]
         public double Velocity
@@ -71,7 +71,7 @@ namespace JZNB.AOI.Model.DbModel.Base
         /// 加速度
         /// </summary>
 
-        private double _Acceleration = 0.1;
+        private double _Acceleration = 500;
 
         [SugarColumn(IsNullable = false)]
         public double Acceleration
@@ -84,7 +84,7 @@ namespace JZNB.AOI.Model.DbModel.Base
         /// <summary>
         /// 减速度
         /// </summary>
-        private double _Deceleration = 0.1;
+        private double _Deceleration = 500;
 
         [SugarColumn(IsNullable = false)]
         public double Deceleration
@@ -95,7 +95,7 @@ namespace JZNB.AOI.Model.DbModel.Base
         /// <summary>
         /// 紧急停止减速度
         /// </summary>
-        private double _KillDeceleration = 0.1;
+        private double _KillDeceleration = 500;
 
         [SugarColumn(IsNullable = false)]
         public double KillDeceleration
@@ -106,7 +106,7 @@ namespace JZNB.AOI.Model.DbModel.Base
         /// <summary>
         /// 曲线速度
         /// </summary>
-        private double _Jerk = 0.1;
+        private double _Jerk = 200;
 
         [SugarColumn(IsNullable = false)]
         public double Jerk

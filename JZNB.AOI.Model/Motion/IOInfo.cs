@@ -217,7 +217,7 @@ namespace JZNB.AOI.Model.Motion
         /// 四色灯蓝
         /// </summary>
         [ObservableProperty]
-        private string otFourColorLightBlue = "OP2.3";
+        private string oFourColorLightBlue = "OP2.3";
         /// <summary>
         /// 四色灯蜂鸣器
         /// </summary>

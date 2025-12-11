@@ -58,17 +58,26 @@ namespace JZNB.AOI.Service.Motion
 
         public bool Connect(string ip, int port)
         {
-            if (IsConnected) return true;
-            //if (string.IsNullOrEmpty(strIp)) return false;
-            int Protocol;
-            if (IsPoiToPoi)             //  Point to Point
-                Protocol = (int)EthernetCommOption.ACSC_SOCKET_DGRAM_PORT;
-            else
-                Protocol = (int)EthernetCommOption.ACSC_SOCKET_STREAM_PORT;
+            try
+            {
+                if (IsConnected) return true;
+                //if (string.IsNullOrEmpty(strIp)) return false;
+                int Protocol;
+                if (IsPoiToPoi)             //  Point to Point
+                    Protocol = (int)EthernetCommOption.ACSC_SOCKET_DGRAM_PORT;
+                else
+                    Protocol = (int)EthernetCommOption.ACSC_SOCKET_STREAM_PORT;
 
-            //Channel.OpenCommEthernet(strIp, Protocol);
-            Channel.OpenCommSimulator(); //模拟通讯
-            return Channel.IsConnected;
+                Channel.OpenCommEthernet(ip, Protocol);
+                //Channel.OpenCommSimulator(); //模拟通讯
+                return Channel.IsConnected;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Warn("ACS通讯异常" + ex.Message);
+                return false;
+            }
+            
         }
 
         public void Disconnect()
@@ -127,6 +136,118 @@ namespace JZNB.AOI.Service.Motion
                 return false;
             }
         }
+
+        public bool acs_axis_position_mapping(string fly_axis_name, List<double> X_POINT_DATA, List<double> Y_POINT_DATA, List<double> Z_POINT_DATA, double Base_Point1, double Base_Point2, double increament_XZ, double increament_XY)
+        {
+            double divisor = 0;
+
+            int count = 0;
+
+            if (fly_axis_name.Contains("X"))
+            {
+                divisor = Math.Abs(X_POINT_DATA[1] - X_POINT_DATA[0]);
+                //反向走时反转顺序
+                if (X_POINT_DATA[0] > X_POINT_DATA[1])
+                {
+                    //X_POINT_DATA.Reverse();
+                    Y_POINT_DATA.Reverse();
+                    Z_POINT_DATA.Reverse();
+
+                    Base_Point1 = X_POINT_DATA[X_POINT_DATA.Count - 1];
+                    Base_Point2 = X_POINT_DATA[X_POINT_DATA.Count - 1];
+                }
+                //补满99个
+                if (X_POINT_DATA.Count < 99)
+                {
+                    count = 99 - X_POINT_DATA.Count;
+                    for (int i = 0; i < count; i++)
+                    {
+                        X_POINT_DATA.Add(X_POINT_DATA[X_POINT_DATA.Count - 1]);
+                        Y_POINT_DATA.Add(Y_POINT_DATA[Y_POINT_DATA.Count - 1]);
+                        Z_POINT_DATA.Add(Z_POINT_DATA[Z_POINT_DATA.Count - 1]);
+                    }
+                }
+                var array_posx = X_POINT_DATA.Select(x => (float)x).ToArray();
+                var array_posy = Y_POINT_DATA.Select(x => (float)x).ToArray();
+                var array_posz = Z_POINT_DATA.Select(x => (float)x).ToArray();
+
+                Channel.WriteVariable(array_posx, "TrigArrX");
+                Channel.WriteVariable(array_posz, "Array_XZ");
+                Channel.WriteVariable(array_posy, "Array_XY");
+                Thread.Sleep(50);
+                Channel.WriteVariable((float)X_POINT_DATA.Count, "TriggCountX");
+
+
+                Channel.WriteVariable((float)Base_Point1, "Base_XZ");
+                Channel.WriteVariable((float)divisor, "Increament_XZ");
+
+
+                Channel.WriteVariable((float)Base_Point2, "Base_XY");
+                Channel.WriteVariable((float)divisor, "Increament_XY");
+
+                Channel.WriteVariable((float)0, "Y_COM");
+                Channel.WriteVariable((float)1, "X_COM");
+
+                Channel.RunBuffer(ProgramBuffer.ACSC_BUFFER_6, null);
+
+
+
+
+            }
+            else if (fly_axis_name.Contains("Y"))
+            {
+                divisor = Math.Abs(Y_POINT_DATA[1] - Y_POINT_DATA[0]);
+                //反向走时反转顺序
+                if (Y_POINT_DATA[0] > Y_POINT_DATA[1])
+                {
+                    //Y_POINT_DATA.Reverse();
+                    X_POINT_DATA.Reverse();
+                    Z_POINT_DATA.Reverse();
+
+                    Base_Point1 = Y_POINT_DATA[Y_POINT_DATA.Count - 1];
+                    Base_Point2 = Y_POINT_DATA[Y_POINT_DATA.Count - 1];
+                }
+                //补满99个
+                if (X_POINT_DATA.Count < 99)
+                {
+                    count = 99 - Y_POINT_DATA.Count;
+                    for (int i = 0; i < count; i++)
+                    {
+                        X_POINT_DATA.Add(X_POINT_DATA[X_POINT_DATA.Count - 1]);
+                        Y_POINT_DATA.Add(Y_POINT_DATA[Y_POINT_DATA.Count - 1]);
+                        Z_POINT_DATA.Add(Z_POINT_DATA[Z_POINT_DATA.Count - 1]);
+                    }
+                }
+
+                var array_posx = X_POINT_DATA.Select(x => (float)x).ToArray();
+                var array_posy = Y_POINT_DATA.Select(x => (float)x).ToArray();
+                var array_posz = Z_POINT_DATA.Select(x => (float)x).ToArray();
+
+                Channel.WriteVariable(array_posy, "TrigArrY");
+                Channel.WriteVariable(array_posz, "Array_YZ");
+                Channel.WriteVariable(array_posx, "Array_YX");
+                Thread.Sleep(50);
+
+                Channel.WriteVariable((float)Y_POINT_DATA.Count, "TriggCountY");
+                Channel.WriteVariable((float)Base_Point1, "Base_YZ");
+                Channel.WriteVariable((float)divisor, "Increament_YZ");
+                Channel.WriteVariable((float)Base_Point2, "Base_YX");
+                Channel.WriteVariable((float)divisor, "Increament_YX");
+
+                Channel.WriteVariable((float)0, "X_COM");
+                Channel.WriteVariable((float)1, "Y_COM");
+
+                Channel.RunBuffer(ProgramBuffer.ACSC_BUFFER_7, null);
+
+
+
+
+            }
+
+            return true;
+        }
+
+
 
         public bool ReadInputBit(int nCardID, int nBit)
         {
@@ -277,7 +398,7 @@ namespace JZNB.AOI.Service.Motion
                     if (isArrive) return true;
                     Thread.Sleep(50);
                 }
-                while (Environment.TickCount < tick + timeout);
+                while (Environment.TickCount < timeout);
                 return false;
             }
             catch (Exception ex)
@@ -288,8 +409,10 @@ namespace JZNB.AOI.Service.Motion
 
         }
 
+        #region 设置输出信号
+
         /// <summary>
-        /// 顶pin气缸
+        /// 设置顶pin气缸
         /// </summary>
         /// <param name="value">true：朝上 fasle：朝下</param>
         /// <returns>是否执行成功</returns>
@@ -303,14 +426,14 @@ namespace JZNB.AOI.Service.Motion
             if (!WriteOutputBit(card, bit, !value)) return false;
             if (!WaitIoArrive(iOInfo.ITopPinCylUpArrive, value)) return false;
             if (!WaitIoArrive(iOInfo.ITopPinCylDownArrive, !value)) return false;
-            return false;
+            return true;
         }
         /// <summary>
-        /// 大流量模块气缸
+        /// 设置大流量模块气缸
         /// </summary>
         /// <param name="value">true：伸出 fasle：缩回</param>
         /// <returns>是否执行成功</returns>
-        public bool ExtendFlowCylinder(bool value)
+        public bool SetExtendFlowCylinder(bool value)
         {
             if (!IsConnected) return false;
 
@@ -320,14 +443,14 @@ namespace JZNB.AOI.Service.Motion
             if (!WriteOutputBit(card, bit, !value)) return false;
             if (!WaitIoArrive(iOInfo.IBigFlowModuleCylOutArrive, value)) return false;
             if (!WaitIoArrive(iOInfo.IBigFlowModuleCylBackArrive, !value)) return false;
-            return false;
+            return true;
         }
         /// <summary>
-        /// 大流量模块锁
+        /// 设置大流量模块锁
         /// </summary>
         /// <param name="value">true：锁紧 fasle：松开</param>
         /// <returns>是否执行成功</returns>
-        public bool LockFlowModule(bool value)
+        public bool SetLockFlowModule(bool value)
         {
             if (!IsConnected) return false;
 
@@ -337,14 +460,14 @@ namespace JZNB.AOI.Service.Motion
             if (!WriteOutputBit(card, bit, !value)) return false;
             if (!WaitIoArrive(iOInfo.IBigFlowModuleLockArrive, value)) return false;
             if (!WaitIoArrive(iOInfo.IBigFlowModuleReleaseArrive, !value)) return false;
-            return false;
+            return true;
         }
         /// <summary>
-        /// 8寸真空吸附
+        /// 设置8寸真空吸附
         /// </summary>
         /// <param name="value">true：吸附 fasle：松开</param>
         /// <returns>是否执行成功</returns>
-        public bool AttachVacuoFor8Inch(bool value)
+        public bool SetAttachVacuoFor8Inch(bool value)
         {
             if (!IsConnected) return false;
 
@@ -354,11 +477,11 @@ namespace JZNB.AOI.Service.Motion
             return true;
         }
         /// <summary>
-        /// 12寸真空吸附
+        /// 设置12寸真空吸附
         /// </summary>
         /// <param name="value">true：吸附 fasle：松开</param>
         /// <returns>是否执行成功</returns>
-        public bool AttachVacuoFor12Inch(bool value)
+        public bool SetAttachVacuoFor12Inch(bool value)
         {
             if (!IsConnected) return false;
 
@@ -367,5 +490,534 @@ namespace JZNB.AOI.Service.Motion
             if (!WaitIoArrive(iOInfo.I12InchAttachVacuo, value)) return false;
             return true;
         }
+        /// <summary>
+        /// 设置顶ping真空吸附
+        /// </summary>
+        /// <param name="value">true：吸附 fasle：松开</param>
+        /// <returns>是否执行成功</returns>
+        public bool SetTopPinVacuoAttach(bool value)
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.OTopPinVacuoAttach, out int card, out int bit)) return false;
+            if (!WriteOutputBit(card, bit, value)) return false;
+            if (!WaitIoArrive(iOInfo.I8InchAttachVacuo, value)) return false;
+            return true;
+        }
+        /// <summary>
+        /// 设置大流量真空吸附
+        /// </summary>
+        /// <param name="value">true：吸附 fasle：松开</param>
+        /// <returns>是否执行成功</returns>
+        public bool SetBigFlowVacuoAttach(bool value)
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.OBigFlowVacuoAttach, out int card, out int bit)) return false;
+            if (!WriteOutputBit(card, bit, value)) return false;
+            if (!WaitIoArrive(iOInfo.I12InchAttachVacuo, value)) return false;
+            return true;
+        }
+        /// <summary>
+        /// 设置IR光源点亮
+        /// </summary>
+        /// <param name="value">true：亮 fasle：灭</param>
+        /// <returns>是否执行成功</returns>
+        public bool SetIRLightSource(bool value)
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.OIRLightSource, out int card, out int bit)) return false;
+            if (!WriteOutputBit(card, bit, value)) return false;
+            if (!WaitIoArrive(iOInfo.I8InchAttachVacuo, value)) return false;
+            return true;
+        }
+        /// <summary>
+        /// 设置可见光源点亮
+        /// </summary>
+        /// <param name="value">true：亮 fasle：灭</param>
+        /// <returns>是否执行成功</returns>
+        public bool SetVisibleLightSource(bool value)
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.OVisibleLightSource, out int card, out int bit)) return false;
+            if (!WriteOutputBit(card, bit, value)) return false;
+            if (!WaitIoArrive(iOInfo.I12InchAttachVacuo, value)) return false;
+            return true;
+        }
+        /// <summary>
+        /// 设置XY轴飞拍切换
+        /// </summary>
+        /// <param name="value">true：X轴 fasle：Y轴</param>
+        /// <returns>是否执行成功</returns>
+        public bool SetXYAxisFlyToggled(bool value)
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.OXYAxisFlyToggled, out int card, out int bit)) return false;
+            if (!WriteOutputBit(card, bit, value)) return false;
+            if (!WaitIoArrive(iOInfo.I8InchAttachVacuo, value)) return false;
+            return true;
+        }
+        /// <summary>
+        /// 设置相机飞拍/定拍切换
+        /// </summary>
+        /// <param name="value">true：定拍 fasle：飞拍</param>
+        /// <returns>是否执行成功</returns>
+        public bool SetCameraFlyOrFixedToggled(bool value)
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.OCameraFlyOrFixedToggled, out int card, out int bit)) return false;
+            if (!WriteOutputBit(card, bit, value)) return false;
+            if (!WaitIoArrive(iOInfo.I12InchAttachVacuo, value)) return false;
+            return true;
+        }
+        /// <summary>
+        /// 设置相机定拍触发
+        /// </summary>
+        /// <param name="value">true：触发 fasle：关闭</param>
+        /// <returns>是否执行成功</returns>
+        public bool SetCameraFixedTigger(bool value)
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.OCameraFixedTigger, out int card, out int bit)) return false;
+            if (!WriteOutputBit(card, bit, value)) return false;
+            if (!WaitIoArrive(iOInfo.I8InchAttachVacuo, value)) return false;
+            return true;
+        }
+        /// <summary>
+        /// 设置四色灯绿
+        /// </summary>
+        /// <param name="value">true：亮 fasle：灭</param>
+        /// <returns>是否执行成功</returns>
+        public bool SetFourColorLightGreen(bool value)
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.OFourColorLightGreen, out int card, out int bit)) return false;
+            if (!WriteOutputBit(card, bit, value)) return false;
+            if (!WaitIoArrive(iOInfo.I12InchAttachVacuo, value)) return false;
+            return true;
+        }
+        /// <summary>
+        /// 设置四色灯黄
+        /// </summary>
+        /// <param name="value">true：亮 fasle：灭</param>
+        /// <returns>是否执行成功</returns>
+        public bool SetFourColorLightYellow(bool value)
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.OFourColorLightYellow, out int card, out int bit)) return false;
+            if (!WriteOutputBit(card, bit, value)) return false;
+            if (!WaitIoArrive(iOInfo.I8InchAttachVacuo, value)) return false;
+            return true;
+        }
+        /// <summary>
+        /// 设置四色灯红
+        /// </summary>
+        /// <param name="value">true：亮 fasle：灭</param>
+        /// <returns>是否执行成功</returns>
+        public bool SetFourColorLightRed(bool value)
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.OFourColorLightRed, out int card, out int bit)) return false;
+            if (!WriteOutputBit(card, bit, value)) return false;
+            if (!WaitIoArrive(iOInfo.I12InchAttachVacuo, value)) return false;
+            return true;
+        }
+        /// <summary>
+        /// 设置四色灯蓝
+        /// </summary>
+        /// <param name="value">true：亮 fasle：灭</param>
+        /// <returns>是否执行成功</returns>
+        public bool SetFourColorLightBlue(bool value)
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.OFourColorLightBlue, out int card, out int bit)) return false;
+            if (!WriteOutputBit(card, bit, value)) return false;
+            if (!WaitIoArrive(iOInfo.I8InchAttachVacuo, value)) return false;
+            return true;
+        }
+        /// <summary>
+        /// 设置四色灯蜂鸣器
+        /// </summary>
+        /// <param name="value">true：响 fasle：不响</param>
+        /// <returns>是否执行成功</returns>
+        public bool SetFourColorLightBuzzer(bool value)
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.OFourColorLightBuzzer, out int card, out int bit)) return false;
+            if (!WriteOutputBit(card, bit, value)) return false;
+            if (!WaitIoArrive(iOInfo.I12InchAttachVacuo, value)) return false;
+            return true;
+        }
+        /// <summary>
+        /// 设置安全门解锁
+        /// </summary>
+        /// <param name="value">true：解锁 fasle：锁紧</param>
+        /// <returns>是否执行成功</returns>
+        public bool SetSafeDoorUnblock(bool value)
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.OSafeDoorUnblock, out int card, out int bit)) return false;
+            if (!WriteOutputBit(card, bit, value)) return false;
+            if (!WaitIoArrive(iOInfo.I8InchAttachVacuo, value)) return false;
+            return true;
+        }
+        /// <summary>
+        /// 设置EFEM IN 0 :STAGE Busy
+        /// </summary>
+        /// <param name="value">true： fasle：</param>
+        /// <returns>是否执行成功</returns>
+        public bool SetSTAGEBusy(bool value)
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.OSTAGEBusy, out int card, out int bit)) return false;
+            if (!WriteOutputBit(card, bit, value)) return false;
+            if (!WaitIoArrive(iOInfo.I12InchAttachVacuo, value)) return false;
+            return true;
+        }
+        /// <summary>
+        /// 设置EFEM IN 1 :Wafer Present
+        /// </summary>
+        /// <param name="value">true： fasle：</param>
+        /// <returns>是否执行成功</returns>
+        public bool SetWaferPresent(bool value)
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.OWaferPresent, out int card, out int bit)) return false;
+            if (!WriteOutputBit(card, bit, value)) return false;
+            if (!WaitIoArrive(iOInfo.I8InchAttachVacuo, value)) return false;
+            return true;
+        }
+        /// <summary>
+        /// 设置EFEM IN 2 :LL Door Open
+        /// </summary>
+        /// <param name="value">true：开 fasle：关</param>
+        /// <returns>是否执行成功</returns>
+        public bool SetLLDoorOpen(bool value)
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.OLLDoorOpen, out int card, out int bit)) return false;
+            if (!WriteOutputBit(card, bit, value)) return false;
+            if (!WaitIoArrive(iOInfo.I12InchAttachVacuo, value)) return false;
+            return true;
+        }
+        /// <summary>
+        /// 设置宏观平台夹子气缸夹
+        /// </summary>
+        /// <param name="value">true：夹 fasle：松开</param>
+        /// <returns>是否执行成功</returns>
+        public bool SetStageClipCylClip(bool value)
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.OStageClipCylClip, out int card, out int bit)) return false;
+            if (!WriteOutputBit(card, bit, value)) return false;
+            if (!WaitIoArrive(iOInfo.I8InchAttachVacuo, value)) return false;
+            return true;
+        }
+        /// <summary>
+        /// 设置TTV轴错误清除
+        /// </summary>
+        /// <param name="value">true：清楚 fasle：停止</param>
+        /// <returns>是否执行成功</returns>
+        public bool SetTTVAxisErrorClear(bool value)
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.OTTVAxisErrorClear, out int card, out int bit)) return false;
+            if (!WriteOutputBit(card, bit, value)) return false;
+            if (!WaitIoArrive(iOInfo.I12InchAttachVacuo, value)) return false;
+            return true;
+        }
+        /// <summary>
+        /// 设置TTV真空吸附
+        /// </summary>
+        /// <param name="value">true：吸附 fasle：松开</param>
+        /// <returns>是否执行成功</returns>
+        public bool SetTTVVacuoAttach(bool value)
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.OTTVVacuoAttach, out int card, out int bit)) return false;
+            if (!WriteOutputBit(card, bit, value)) return false;
+            if (!WaitIoArrive(iOInfo.I12InchAttachVacuo, value)) return false;
+            return true;
+        }
+        #endregion
+
+        #region 获取输入信号
+
+        /// <summary>
+        /// 获取设备安全急停
+        /// </summary>
+        /// <returns>信号状态</returns>
+        public bool GetDeviceSafeEMG()
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.IDeviceSafeEMG, out int card, out int bit)) return false;
+            return ReadInputBit(card, bit);
+           
+        }
+        /// <summary>
+        /// 获取设备安全门
+        /// </summary>
+        /// <returns>信号状态</returns>
+        public bool GetDeviceSafeDoor()
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.IDeviceSafeDoor, out int card, out int bit)) return false;
+            return ReadInputBit(card, bit);
+
+        }
+        /// <summary>
+        /// 获取8寸吸附真空
+        /// </summary>
+        /// <returns>信号状态</returns>
+        public bool Get8InchAttachVacuo()
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.I8InchAttachVacuo, out int card, out int bit)) return false;
+            return ReadInputBit(card, bit);
+
+        }
+        /// <summary>
+        /// 获取12寸吸附真空
+        /// </summary>
+        /// <returns>信号状态</returns>
+        public bool Get12InchAttachVacuo()
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.I12InchAttachVacuo, out int card, out int bit)) return false;
+            return ReadInputBit(card, bit);
+        }
+        /// <summary>
+        /// 获取顶ping吸附真空
+        /// </summary>
+        /// <returns>信号状态</returns>
+        public bool GetTopPinAttachVacuo()
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.ITopPinAttachVacuo, out int card, out int bit)) return false;
+            return ReadInputBit(card, bit);
+
+        }
+        /// <summary>
+        /// 获取8寸在位感应
+        /// </summary>
+        /// <returns>信号状态</returns>
+        public bool Get8InchReignSense()
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.I8InchReignSense, out int card, out int bit)) return false;
+            return ReadInputBit(card, bit);
+
+        }
+        /// <summary>
+        /// 获取12寸在位感应
+        /// </summary>
+        /// <returns>信号状态</returns>
+        public bool Get12InchReignSense()
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.I12InchReignSense, out int card, out int bit)) return false;
+            return ReadInputBit(card, bit);
+        }
+        /// <summary>
+        /// 获取顶ping气缸上到位
+        /// </summary>
+        /// <returns>信号状态</returns>
+        public bool GetTopPinCylUpArrive()
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.ITopPinCylUpArrive, out int card, out int bit)) return false;
+            return ReadInputBit(card, bit);
+
+        }
+        /// <summary>
+        /// 获取顶ping气缸下到位
+        /// </summary>
+        /// <returns>信号状态</returns>
+        public bool GetTopPinCylDownArrive()
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.ITopPinCylDownArrive, out int card, out int bit)) return false;
+            return ReadInputBit(card, bit);
+
+        }
+        /// <summary>
+        /// 获取大流量模块气缸伸到位
+        /// </summary>
+        /// <returns>信号状态</returns>
+        public bool GetBigFlowModuleCylOutArrive()
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.IBigFlowModuleCylOutArrive, out int card, out int bit)) return false;
+            return ReadInputBit(card, bit);
+        }
+
+        /// <summary>
+        /// 获取大流量模块气缸缩到位
+        /// </summary>
+        /// <returns>信号状态</returns>
+        public bool GetBigFlowModuleCylBackArrive()
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.IBigFlowModuleCylBackArrive, out int card, out int bit)) return false;
+            return ReadInputBit(card, bit);
+
+        }
+        /// <summary>
+        /// 获取大流量模块锁紧到位
+        /// </summary>
+        /// <returns>信号状态</returns>
+        public bool GetBigFlowModuleLockArrive()
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.IBigFlowModuleLockArrive, out int card, out int bit)) return false;
+            return ReadInputBit(card, bit);
+        }
+        /// <summary>
+        /// 获取大流量模块松开到位
+        /// </summary>
+        /// <returns>信号状态</returns>
+        public bool GetBigFlowModuleReleaseArrive()
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.IBigFlowModuleReleaseArrive, out int card, out int bit)) return false;
+            return ReadInputBit(card, bit);
+
+        }
+        /// <summary>
+        /// 获取大流量真空吸附到位
+        /// </summary>
+        /// <returns>信号状态</returns>
+        public bool GetBigFlowVacuoAttachArrive()
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.IBigFlowVacuoAttachArrive, out int card, out int bit)) return false;
+            return ReadInputBit(card, bit);
+
+        }
+        /// <summary>
+        /// 获取离子风棒异常
+        /// </summary>
+        /// <returns>信号状态</returns>
+        public bool GetIonWindAbnormal()
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.IIonWindAbnormal, out int card, out int bit)) return false;
+            return ReadInputBit(card, bit);
+        }
+        /// <summary>
+        /// 获取气源正压表
+        /// </summary>
+        /// <returns>信号状态</returns>
+        public bool GetAirSourcePlus()
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.IAirSourcePlus, out int card, out int bit)) return false;
+            return ReadInputBit(card, bit);
+
+        }
+        /// <summary>
+        /// 获取气源负压表
+        /// </summary>
+        /// <returns>信号状态</returns>
+        public bool GetAirSourceMinus()
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.IAirSourceMinus, out int card, out int bit)) return false;
+            return ReadInputBit(card, bit);
+        }
+        /// <summary>
+        /// 获取气浮台气压表
+        /// </summary>
+        /// <returns>信号状态</returns>
+        public bool GetAirStageAirPress()
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.IAirStageAirPress, out int card, out int bit)) return false;
+            return ReadInputBit(card, bit);
+
+        }
+        /// <summary>
+        /// 获取STAGE IN0 :Robot AM Retract
+        /// </summary>
+        /// <returns>信号状态</returns>
+        public bool GetRobotAMRetract()
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.IRobotAMRetract, out int card, out int bit)) return false;
+            return ReadInputBit(card, bit);
+
+        }
+        /// <summary>
+        /// 获取TTV晶圆在位感应
+        /// </summary>
+        /// <returns>信号状态</returns>
+        public bool GetTTVWaferReignSense()
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.ITTVWaferReignSense, out int card, out int bit)) return false;
+            return ReadInputBit(card, bit);
+        }
+        /// <summary>
+        /// 获取TTV真空吸附到位
+        /// </summary>
+        /// <returns>信号状态</returns>
+        public bool GetTTVVacuoAttachArrive()
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.ITTVVacuoAttachArrive, out int card, out int bit)) return false;
+            return ReadInputBit(card, bit);
+
+        }
+        /// <summary>
+        /// 获取微观左门1打开
+        /// </summary>
+        /// <returns>信号状态</returns>
+        public bool GetMicroLeftDoor1Open()
+        {
+            if (!IsConnected) return false;
+
+            if (!GetIoInfo(iOInfo.IMicroLeftDoor1Open, out int card, out int bit)) return false;
+            return ReadInputBit(card, bit);
+        }
+
+        #endregion
     }
 }

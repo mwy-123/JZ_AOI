@@ -217,7 +217,7 @@ namespace JZNB.AOI.Globals.Motion
         /// 四色灯蓝
         /// </summary>
         [ObservableProperty]
-        private bool otFourColorLightBlue;
+        private bool oFourColorLightBlue;
         /// <summary>
         /// 四色灯蜂鸣器
         /// </summary>

@@ -30,6 +30,7 @@ using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.Model.DbModel.Job.EAP;
 using JZNB.AOI.Model.Light;
+using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
 using JZNB.AOI.Service.Alarm;
@@ -127,114 +128,92 @@ namespace JZNB.AOI.Main
             LogService.Instance.Info(str, "EFEM");
             #endregion
 
-            #region motion
-
-            GlobalData.MotionParams = BaseDBService<MotionParam>.Instance!.AsQueryable().ToList();
-            GlobalData.AxisInfos = BaseDBService<AxisInfo>.Instance!.AsQueryable().ToList();
-            var motion = NavService.Services?.GetRequiredService<IMotionService>();
-            if (!motion!.Connect("10.0.0.100"))
+            
+            if(!GlobalData.CommonConfig.Simulation)
             {
-                LogService.Instance.Error("ACS Connected Failed", "ACS");
-                return;
+                #region motion
+                GlobalData.MotionParams = BaseDBService<MotionParam>.Instance!.AsQueryable().ToList();
+                GlobalData.AxisInfos = BaseDBService<AxisInfo>.Instance!.AsQueryable().ToList();
+                var motion = NavService.Services?.GetRequiredService<IMotionService>();
+                if (!motion!.Connect("10.0.0.100"))
+                {
+                    LogService.Instance.Error("ACS Connected Failed", "ACS");
+                    return;
+                }
+
+                var tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.X.toString());
+                if (tmp == null)
+                {
+                    LogService.Instance.Error("Can not find axis X infomation");
+                    return;
+                }
+
+                var axisX = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex);
+
+
+                tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.Y.toString());
+                if (tmp == null)
+                {
+                    LogService.Instance.Error("Can not find axis Y infomation");
+                    return;
+                }
+
+                var axisY = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex);
+
+
+                tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.Z.toString());
+                if (tmp == null)
+                {
+                    LogService.Instance.Error("Can not find axis Z infomation");
+                    return;
+                }
+
+                var axisZ = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex);
+
+                tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.R.toString());
+                if (tmp == null)
+                {
+                    LogService.Instance.Error("Can not find axis R infomation");
+                    return;
+                }
+
+                var axisR = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex);
+                motion.SetAllAxises(axisX, axisY, axisZ, axisR);
+
+
+
+                var para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.X.toString());
+                if (para == null)
+                {
+                    LogService.Instance.Error("Can not find axis X parameter");
+                    return;
+                }
+                motion!.AxisX!.SetParam(para);
+                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Y.toString());
+                if (para == null)
+                {
+                    LogService.Instance.Error("Can not find axis Y parameter");
+                    return;
+                }
+                motion!.AxisY!.SetParam(para);
+                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Z.toString());
+                if (para == null)
+                {
+                    LogService.Instance.Error("Can not find axis Z parameter");
+                    return;
+                }
+                motion!.AxisZ!.SetParam(para);
+                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.R.toString());
+                if (para == null)
+                {
+                    LogService.Instance.Error("Can not find axis R parameter");
+                    return;
+                }
+                motion!.AxisR!.SetParam(para);
+
+                #endregion
+
             }
-
-
-            var tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.X.toString());
-            if (tmp == null)
-            {
-                LogService.Instance.Error("Can not find axis X infomation");
-                return;
-            }
-
-            var axisX = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex);
-
-
-            tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.Y.toString());
-            if (tmp == null)
-            {
-                LogService.Instance.Error("Can not find axis Y infomation");
-                return;
-            }
-
-            var axisY = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex);
-
-
-            tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.Z.toString());
-            if (tmp == null)
-            {
-                LogService.Instance.Error("Can not find axis Z infomation");
-                return;
-            }
-
-            var axisZ = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex);
-
-            tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.R.toString());
-            if (tmp == null)
-            {
-                LogService.Instance.Error("Can not find axis R infomation");
-                return;
-            }
-
-            var axisR = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex);
-            motion.SetAllAxises(axisX, axisY, axisZ, axisR);
-
-
-
-            var para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.X.toString());
-            if (para == null)
-            {
-                LogService.Instance.Error("Can not find axis X parameter");
-                return;
-            }
-            motion!.AxisX!.SetParam(para);
-            para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Y.toString());
-            if (para == null)
-            {
-                LogService.Instance.Error("Can not find axis Y parameter");
-                return;
-            }
-            motion!.AxisY!.SetParam(para);
-            para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Z.toString());
-            if (para == null)
-            {
-                LogService.Instance.Error("Can not find axis Z parameter");
-                return;
-            }
-            motion!.AxisZ!.SetParam(para);
-            para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.R.toString());
-            if (para == null)
-            {
-                LogService.Instance.Error("Can not find axis R parameter");
-                return;
-            }
-            motion!.AxisR!.SetParam(para);
-
-            #endregion
-
-
-
-            #region turret
-            GlobalData.TurretInfos = BaseDBService<TurretInfo>.Instance!.AsQueryable().ToList();
-            var turret = NavService.Services?.GetRequiredService<ITurretService>();
-            var tmpTurret = GlobalData.TurretInfos.FirstOrDefault(m => m.Index == 1);
-            if (tmpTurret == null)
-            {
-                LogService.Instance.Error("Can not find RedTurret infomation");
-                return;
-            }
-
-            var redTurret = new MFTurret("red");
-            tmpTurret = GlobalData.TurretInfos.FirstOrDefault(m => m.Index == 2);
-            if (tmpTurret == null)
-            {
-                LogService.Instance.Error("Can not find VisibleTurret infomation");
-                return;
-            }
-
-            var visibleTurret = new MFTurret("visible");
-            turret!.SetAllTurret(redTurret, visibleTurret);
-            #endregion
-
         }
         void RegisterServices()
         {
@@ -277,20 +256,23 @@ namespace JZNB.AOI.Main
             NavService.Container.AddTransient<EditUserView>();
             NavService.Container.AddTransient<EditUserViewModel>();
 
-            NavService.Container.AddTransient<InOutViewModel>();
+            NavService.Container.AddSingleton<InOutViewModel>();
 
-            NavService.Container.AddTransient<AxisViewModel>();
+            NavService.Container.AddSingleton<AxisViewModel>();
 
             NavService.Container.AddSingleton<SingleAxisViewModel>();
             NavService.Container.AddSingleton<IMotionService, MotionService>();
-            NavService.Container.AddTransient<TurretViewModel>();
+            NavService.Container.AddSingleton<TurretViewModel>();
             NavService.Container.AddSingleton<ITurretService, MFTurretService>();
-            NavService.Container.AddTransient<SensorViewModel>();
+            NavService.Container.AddSingleton<SensorViewModel>();
             NavService.Container.AddSingleton<ISensorService, STILSensorService>();
+     
             NavService.Container.AddSingleton<IMeasure, MeasureImpl>();
 
             NavService.Container.AddTransient<SetCamDebugCaliViewModel>();
             
+            NavService.Container.AddSingleton<MotionParamConfigViewModel>();
+
             RegisterEFEMService();
         }
         void RegisterEFEMService()
@@ -884,11 +866,11 @@ namespace JZNB.AOI.Main
             }
             #endregion
 
-            #region TurretInfo
+            #region TurretConfig
             //IsAnyTable: 判断数据库中是否存在某张表
-            if (BaseDBService<TurretInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(TurretInfo), false))
+            if (BaseDBService<TurretConfig>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(TurretConfig), false))
             {
-                if (!BaseDBService<TurretInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(TurretInfo)))
+                if (!BaseDBService<TurretConfig>.Instance!.Context.DbMaintenance.DropTable(nameof(TurretConfig)))
                 {
                     var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
                     LogService.Instance.Error($"{str}:TurretInfo", ModuleName);
@@ -897,14 +879,14 @@ namespace JZNB.AOI.Main
             }
             //根据 TurretInfo 模型特性创建对应表结构
 
-            BaseDBService<TurretInfo>.Instance!.Context.CodeFirst.InitTables<TurretInfo>();
-            if (!BaseDBService<TurretInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(TurretInfo), false))
+            BaseDBService<TurretConfig>.Instance!.Context.CodeFirst.InitTables<TurretConfig>();
+            if (!BaseDBService<TurretConfig>.Instance.Context.DbMaintenance.IsAnyTable(nameof(TurretConfig), false))
             {
                 var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
                 LogService.Instance.Error($"{str}:TurretInfo", ModuleName);
                 return;
             }
-            if (BaseDBService<TurretInfo>.Instance!.AsInsertable(new TurretInfo()).ExecuteCommand() == 0)
+            if (BaseDBService<TurretConfig>.Instance!.AsInsertable(new TurretConfig()).ExecuteCommand() == 0)
             {
                 var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                 LogService.Instance.Error($"{str}:TurretInfo", ModuleName);

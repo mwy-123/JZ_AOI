@@ -1,7 +1,11 @@
 ﻿using JZNB.AOI.Common;
+using JZNB.AOI.Globals.Light;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.DbModel.Base;
+using JZNB.AOI.Model.Turret;
+using PHAI.SEMI.AOI.DAL;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -29,19 +33,21 @@ namespace JZNB.AOI.Service.Turret
         private ModbusHelper? _modbusHelper;
         private int PulseLength = 384;
         public bool IsConnected => _comLink!.IsOpen;
-        public string turretName { get; set; }
 
-        public MFTurret(string turretName)
+        public TurretConfig? TurretConfig { get; set; }
+
+        public MFTurret(TurretConfig turretConfig)
         {
-            this.turretName = turretName;
+            TurretConfig = turretConfig;
+            var lensList = BaseDBService<LensConfig>.Instance!.Context.Queryable<LensConfig>().ToList();
+            TurretConfig.LensList = lensList.Where(e => e.TurretId == TurretConfig.TurretId).ToList();
         }
 
-        public bool Connect(TurretInfo param)
+        public bool Connect()
         {
-            _comLink = new ComLinkHelper(param.Port, param.BaudRate, param.DataBits, param.Parity, param.StopBits,
-                param.Handshake, param.TimeOut, param.BufferSize, param.LineFlag);
-
-            _modbusHelper = new ModbusHelper(_comLink, param.DeviceAddress);
+            _comLink = new ComLinkHelper(TurretConfig!.SerialPort, TurretConfig.SerialPortBaudRate, TurretConfig.SerialPortDataBits, TurretConfig.SerialPortParity,
+                TurretConfig.SerialPortStopBits, TurretConfig.SerialPortHandshake);
+            _modbusHelper = new ModbusHelper(_comLink);
 
             return _comLink.Open();
 
@@ -109,6 +115,26 @@ namespace JZNB.AOI.Service.Turret
             }
         }
 
+
+        public bool MoveDesignateLens(long position)
+        {
+            if (!IsConnected) return false;
+            try
+            {
+                long currentPosition = ReadPosition();
+                long targetPosition = currentPosition + position;
+                MoveAbsolute(targetPosition);
+                LogService.Instance.Info($"相对移动: {position}, 目标位置: {targetPosition}");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Warn($"相对移动失败: {ex.Message}");
+                return false;
+            }
+        }
+
+
         public bool Pause() => SendControlCommand(eControlCommand.Pause);
 
         public long ReadPosition()
@@ -145,10 +171,15 @@ namespace JZNB.AOI.Service.Turret
         public bool SetZero() => SendControlCommand(eControlCommand.SetZero);
 
 
+
+
+
+
         /// <summary>
         /// 向正向运动
         /// </summary>
         private bool GoHomeHigh() => SendControlCommand(eControlCommand.GoHomeHigh);
+
         // 发送控制命令
         private bool SendControlCommand(eControlCommand command)
         {
@@ -207,7 +238,7 @@ namespace JZNB.AOI.Service.Turret
         /// 设置启动速度
         /// </summary>
         /// <param name="rpm"></param>
-        public bool SetStartVelocity(double rpm)
+        private bool SetStartVelocity(double rpm)
         {
             try
             {

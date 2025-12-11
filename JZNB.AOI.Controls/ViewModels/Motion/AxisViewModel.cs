@@ -101,7 +101,13 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
 
         private void ReadAxisMonitorInfo()
         {
-            if (motion == null) return;
+            if (motion == null || GlobalData.CommonConfig.Simulation || !motion.IsConnected)
+            {
+                _timer!.Stop();
+                return;
+            }
+
+            
 
             long ret = motion.AxisX!.GetAxisState();
             AxisStateX.AxisServo = (0x0002 & ret) > 0;
@@ -132,7 +138,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         [RelayCommand]
         private void Servo(string axisName)
         {
-            if (motion == null) return;
+            if (motion == null || GlobalData.CommonConfig.Simulation || !motion.IsConnected) return;
             if (axisName switch
             {
                 "X" => motion.AxisX!.EnableServo(!AxisStateX.AxisServo),
@@ -149,8 +155,8 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         [RelayCommand]
         private void AxisHome(string axisName)
         {
-            if (motion == null) return;
-            
+            if (motion == null || GlobalData.CommonConfig.Simulation || !motion.IsConnected) return;
+
             Task.Run(() =>
             {
                 if (axisName switch
@@ -170,6 +176,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         [RelayCommand]
         private void SetSpeed(string type)
         {
+            if (motion == null || GlobalData.CommonConfig.Simulation || !motion.IsConnected) return;
             MotionParam? info = GlobalData.MotionParams.FirstOrDefault(a => a.AxisName == eAxisName.X.ToString() && a.Type == type);
             if (info == null)
                 info = new MotionParam();

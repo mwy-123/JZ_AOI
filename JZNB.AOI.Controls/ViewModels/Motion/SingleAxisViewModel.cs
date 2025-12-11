@@ -118,7 +118,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         [RelayCommand]
         public void SingAxisMove(string strAxis)
         {
-            if (motion == null || IsJogMode)
+            if (motion == null || IsJogMode || !motion.IsConnected)
                 return;
             try
             {
@@ -171,7 +171,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         }
         public void SingAxisJog(string strAxis, bool bIsStart)
         {
-            if (!IsJogMode)
+            if (!IsJogMode || motion == null || !motion.IsConnected)
                 return;
             Task.Run(() =>
             {
@@ -229,6 +229,11 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
 
         private void ReadAxisMonitorInfo()
         {
+            if (motion == null || !motion.IsConnected)
+            {
+                _timer!.Stop();
+                return;
+            }
             AxisCurPosX = Math.Round(motion.AxisX!.GetPosition(), 4);
             AxisCurPosY = Math.Round(motion.AxisY!.GetPosition(), 4);
             AxisCurPosZ = Math.Round(motion.AxisZ!.GetPosition(), 4);
@@ -242,6 +247,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         [RelayCommand]
         private void AxisStop(string strAxis)
         {
+            if (motion == null || !motion.IsConnected) return;
             motion.AxisX!.Stop();
             motion.AxisY!.Stop();
             motion.AxisZ!.Stop();

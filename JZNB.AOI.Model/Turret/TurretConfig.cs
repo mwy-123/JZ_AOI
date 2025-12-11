@@ -62,16 +62,6 @@ namespace JZNB.AOI.Model.Turret
         }
 
         /// <summary>
-        /// 转塔内部ID（用于内部调用）
-        /// </summary>
-        private ETurretID turretID = ETurretID.Turret;
-        public ETurretID TurretID
-        {
-            get { return turretID; }
-            set { turretID = value; }
-        }
-
-        /// <summary>
         /// 镜头孔位数量
         /// </summary>
         private int lensCount = 2;
@@ -208,6 +198,19 @@ namespace JZNB.AOI.Model.Turret
             get { return serialPortStopBits; }
             set { serialPortStopBits = value; }
         }
+        /// <summary>
+        /// 指定流控制
+        /// </summary>
+        private Handshake serialPortHandshake = Handshake.None;
+
+        [SugarColumn(IsNullable = false)]
+        public Handshake SerialPortHandshake
+        {
+            get { return serialPortHandshake; }
+            set { serialPortHandshake = value; }
+        }
+
+
 
         #endregion
 
@@ -223,26 +226,6 @@ namespace JZNB.AOI.Model.Turret
         {
             get { return velocitySet; }
             set { velocitySet = value; }
-        }
-
-        /// <summary>
-        /// 启动速度
-        /// </summary>
-        private double startVelocity = 10;
-        public double StartVelocity
-        {
-            get { return startVelocity; }
-            set { startVelocity = value; }
-        }
-
-        /// <summary>
-        /// 回零速度
-        /// </summary>
-        private double homeVelocity = 10;
-        public double HomeVelocity
-        {
-            get { return homeVelocity; }
-            set { homeVelocity = value; }
         }
 
         /// <summary>
@@ -428,7 +411,6 @@ namespace JZNB.AOI.Model.Turret
                 Enable = Enable,
                 Name = Name,
                 TurretBrand = TurretBrand,
-                TurretID = TurretID,
                 LensCount = LensCount,
                 CurrentLensIndex = CurrentLensIndex,
                 Protocol = Protocol,
@@ -440,8 +422,6 @@ namespace JZNB.AOI.Model.Turret
                 SerialPortParity = SerialPortParity,
                 SerialPortStopBits = SerialPortStopBits,
                 VelocitySet = VelocitySet,
-                StartVelocity = StartVelocity,
-                HomeVelocity = HomeVelocity,
                 PulseLength = PulseLength,
                 SwitchTimeout = SwitchTimeout,
                 StabilizationDelay = StabilizationDelay,
