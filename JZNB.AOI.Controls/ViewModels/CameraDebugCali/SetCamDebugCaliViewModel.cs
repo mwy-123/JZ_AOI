@@ -6,6 +6,7 @@ using JZNB.AOI.Model.Camera;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Light;
+using JZNB.AOI.Service.Turret;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -29,22 +30,6 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         #region 服务
 
         private readonly ICameraService? CameraService;
-
-        private ILightService lightService;
-
-        public ILightService LightService
-        {
-            get
-            {
-                if (lightService == null)
-                {
-                    lightService = NavService.Services?.GetRequiredService<ILightService>();
-                }
-                return lightService;
-            }
-            set { lightService = value; OnPropertyChanged(); }
-        }
-
         #endregion
 
 

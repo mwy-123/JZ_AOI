@@ -1,0 +1,36 @@
+﻿<UserControl x:Class="JZNB.AOI.Controls.Views.CameraDebugCali.SetCamDebugCaliViewModel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.CameraDebugCali"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <Grid>
+        <TabControl>
+            <TabControl TabStripPlacement="Left"
+                        FontSize="30">
+                <TabItem Header="相机像元尺寸">
+                        
+                </TabItem>
+                <TabItem Header="标定板位置调整">
+
+                </TabItem>
+                <TabItem Header="相机角度调整">
+
+                </TabItem>
+                <TabItem Header="相机垂直度确认">
+
+                </TabItem>
+
+                <TabItem Header="畸变矫正">
+
+                </TabItem>
+
+                <TabItem Header="3D平场矫正">
+
+                </TabItem>
+            </TabControl>
+        </TabControl>
+    </Grid>
+</UserControl>

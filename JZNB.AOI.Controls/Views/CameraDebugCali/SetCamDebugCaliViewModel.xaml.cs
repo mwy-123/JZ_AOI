@@ -1,4 +1,6 @@
-﻿using System;
+﻿using JZNB.AOI.NavContainer;
+using Microsoft.Extensions.DependencyInjection;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -13,16 +15,17 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
+namespace JZNB.AOI.Controls.Views.CameraDebugCali
 {
     /// <summary>
-    /// SetCameraCaliView.xaml 的交互逻辑
+    /// SetCamDebugCaliViewModel.xaml 的交互逻辑
     /// </summary>
-    public partial class SetCameraCaliView : UserControl
+    public partial class SetCamDebugCaliViewModel : UserControl
     {
-        public SetCameraCaliView()
+        public SetCamDebugCaliViewModel()
         {
             InitializeComponent();
+            DataContext = NavService.Services.GetService<SetCamDebugCaliViewModel>();
         }
     }
 }

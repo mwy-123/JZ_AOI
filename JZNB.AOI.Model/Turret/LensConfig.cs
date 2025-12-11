@@ -83,7 +83,7 @@ namespace JZNB.AOI.Model.Turret
 
         /// <summary>
         /// X方向偏移量 (mm)
-        /// <para>相对于基准镜头的X方向机械偏差</para>
+        /// <para>同倍率镜头的焦距差异补偿</para>
         /// </summary>
         private double offsetX = 0.0;
         public double OffsetX
@@ -94,7 +94,7 @@ namespace JZNB.AOI.Model.Turret
 
         /// <summary>
         /// Y方向偏移量 (mm)
-        /// <para>相对于基准镜头的Y方向机械偏差</para>
+        /// <para>同倍率镜头的焦距差异补偿</para>
         /// </summary>
         private double offsetY = 0.0;
         public double OffsetY

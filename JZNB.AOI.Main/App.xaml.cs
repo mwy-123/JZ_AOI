@@ -6,6 +6,7 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Config.ViewModels;
 using JZNB.AOI.Config.Views;
 using JZNB.AOI.Controls.ViewModels.Camera;
+using JZNB.AOI.Controls.ViewModels.CameraDebugCali;
 using JZNB.AOI.Controls.ViewModels.Common;
 using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Job;
@@ -280,7 +281,7 @@ namespace JZNB.AOI.Main
 
             NavService.Container.AddTransient<AxisViewModel>();
 
-            NavService.Container.AddTransient<SingleAxisViewModel>();
+            NavService.Container.AddSingleton<SingleAxisViewModel>();
             NavService.Container.AddSingleton<IMotionService, MotionService>();
             NavService.Container.AddTransient<TurretViewModel>();
             NavService.Container.AddSingleton<ITurretService, MFTurretService>();
@@ -288,7 +289,8 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<ISensorService, STILSensorService>();
             NavService.Container.AddSingleton<IMeasure, MeasureImpl>();
 
-
+            NavService.Container.AddTransient<SetCamDebugCaliViewModel>();
+            
             RegisterEFEMService();
         }
         void RegisterEFEMService()

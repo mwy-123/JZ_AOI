@@ -3,9 +3,13 @@ using JZNB.AOI.Globals.Camera;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Globals.Camera.Bopixels;
 using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Turret;
+using JZNB.AOI.Service.Light;
+using JZNB.AOI.Service.Turret;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Drawing;
 using System.Linq.Expressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -199,6 +203,50 @@ namespace JZNB.AOI.Service.Camera
         IReadOnlyList<ICamera> GetGrabbingCameras();
         IReadOnlyList<ICamera> GetCamerasByStatus(CameraStatus status);
         Dictionary<CameraStatus, int> GetStatusStatistics();
+
+        #endregion
+
+        #region 镜头相关操作
+
+        /// <summary>
+        // 1. 根据相机key值取图
+        /// </summary>
+        /// <param name="cameraKey">相机唯一标识</param>
+        /// <returns>FrameData (图像帧数据</returns>
+        FrameData GetImageByCameraKey(string cameraKey);
+
+
+        /// <summary>
+        /// 根据相机key值获取镜头信息（返回镜头list）
+        /// </summary>
+        /// <param name="cameraKey">相机唯一标识</param>
+        /// <returns>List<LensConfig> (镜头配置列表</returns>
+        List<LensConfig> GetLensListByCameraKey(string cameraKey);
+
+        /// <summary>
+        /// 根据相机key值和镜头key值获取相机的偏移量/镜头的偏移量
+        /// </summary>
+        /// <param name="cameraKey">相机唯一标识</param>
+        /// <param name="lensKey">镜头唯一标识</param>
+        /// <returns>CamLensOffsetInfo</returns>
+        CamLensOffsetInfo GetOffsetByCameraAndLens(string cameraKey, string lensKey);
+
+        /// <summary>
+        /// 根据相机Key值和镜头Key值获取图像像素对应机械坐标的关系（像素当量）
+        /// </summary>
+        /// <param name="cameraKey">相机唯一标识</param>
+        /// <param name="lensKey">镜头唯一标识</param>
+        /// <returns>double (像素当量值，单位如 mm/pixel</returns>
+        double GetPixelEquivalentByCameraAndLens(string cameraKey, string lensKey);
+
+        /// <summary>
+        /// 根据相机Key值和镜头Key值切换到该镜头
+        /// </summary>
+        /// <param name="cameraKey">相机唯一标识</param>
+        /// <param name="lensKey">镜头唯一标识</param>
+        /// <returns>切换是否成功</returns>
+        bool SwitchToLens(string cameraKey, string lensKey);
+
 
         #endregion
 

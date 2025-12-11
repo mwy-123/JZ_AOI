@@ -15,7 +15,6 @@ namespace JZNB.AOI.Model.Turret
     public class TurretConfig
     {
         #region 基本信息
-
         /// <summary>
         /// 转塔ID（数据库主键）
         /// </summary>
