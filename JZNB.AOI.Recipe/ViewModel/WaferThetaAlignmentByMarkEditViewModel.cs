@@ -1,15 +1,13 @@
-﻿using Cognex.VisionPro;
-using Cognex.VisionPro.PMAlign;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using Dm.util;
-using Emgu.CV.Dnn;
-using JZ.AOI.Common;
+using Microsoft.Extensions.DependencyInjection;
+using System.Collections.ObjectModel;
+using System.Drawing.Imaging;
+using System.Windows;
 using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.Views.Camera;
-using JZNB.AOI.Controls.Views.Motion;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Base;
@@ -19,18 +17,9 @@ using JZNB.AOI.Recipe.Model;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
-using JZNB.AOI.WindowsFormControls;
-using LiveCharts.Wpf;
-using Microsoft.Extensions.DependencyInjection;
-using OpenCvSharp;
-using SqlSugar;
-using System.Collections.ObjectModel;
-using System.Drawing;
-using System.Drawing.Imaging;
-using System.Windows;
-using System.Windows.Forms;
-using System.Windows.Media;
+
 using MessageBox = System.Windows.MessageBox;
+using System.Drawing;
 
 namespace JZNB.AOI.Recipe.ViewModel
 {
@@ -99,7 +88,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             //创建算法工具句柄
             if (_algTool == IntPtr.Zero)
             {
-                _algTool = _openCVAlgService.CreateMeasuerTool();
+                _algTool = OpenCVAlgService.CreateMeasuerTool();
             }
 
             AxisX = motionService.AxisX;
@@ -169,9 +158,10 @@ namespace JZNB.AOI.Recipe.ViewModel
             // 创建请求
             var request = new RoiDrawRequest
             {
+                RequestId = new Guid(roiName),
                 RoiType = RoiType.Rectangle,
                 Color = "Red",
-                RequestId = Guid.NewGuid()
+               
             };
 
             // 发送消息给ImageDisplayView
@@ -187,8 +177,20 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 return;
             }
+            if(message.Value.RequestId.ToString() == LeftMarkROIName)
+            {
+                IsSetLeft = true; 
+            }
+            else if(message.Value.RequestId.ToString() == RightMarkROIName)
+            {
+                IsSetLeft = false;
+            }
+            else
+            {
+                //无关的消息
+                return;
+            }
             RoiItem roi = message.Value.RoiItem;
-
             JZMat img = ImageSource.ToJZMat();
             EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
             JZRect rect = new JZRect();
@@ -203,7 +205,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             };
 
             JZMat tempelate = new JZMat();
-            _openCVAlgService.CreateTemplate(_algTool, everyDieNoMat, img, rect, modelpara, out tempelate);
+            OpenCVAlgService.CreateTemplate(_algTool, everyDieNoMat, img, rect, modelpara, out tempelate);
 
             Position markStagePos = new Position();
             markStagePos.X = AxisX.GetPosition();
@@ -211,7 +213,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             markStagePos.Z = AxisZ.GetPosition();
 
             double imgPosx = 0,imgPosy = 0;
-            int res = _openCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, img, LeftTempelate, out imgPosx, out imgPosy);
+            int res = OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, img, LeftTempelate, out imgPosx, out imgPosy);
 
             MarkPosition markPosition;
 
@@ -240,7 +242,6 @@ namespace JZNB.AOI.Recipe.ViewModel
             markPosition.TempelatePos.X = imgPosx;
             markPosition.TempelatePos.Y = imgPosy;
 
-  
         }
 
         [RelayCommand]
@@ -268,10 +269,12 @@ namespace JZNB.AOI.Recipe.ViewModel
             JZMat img = ImageSource.ToJZMat();
             EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
             double x =0, y=0;
-            int res =  _openCVAlgService.FindTemplateOne(_algTool, everyDieNoMat,img, LeftTempelate,out x,out y);
+            int res = OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat,img, LeftTempelate,out x,out y);
             if (res == 0)
-            { 
+            {
                 //画出结果
+                Bitmap bitmap = OpenCVAlgService.DrawRectangle(ImageSource, new Position2D(x, y), new JZRect() { width = LeftTempelate.Width,height = LeftTempelate.Height }, Color.Red);
+                ImageSource = FrameData.FromBitmap(bitmap);
             }
         }
         [RelayCommand]
@@ -280,10 +283,12 @@ namespace JZNB.AOI.Recipe.ViewModel
             JZMat img = ImageSource.ToJZMat();
             EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
             double x = 0, y = 0;
-            int res = _openCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, img, RightTempelate, out x, out y);
+            int res = OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, img, RightTempelate, out x, out y);
             if (res == 0)
             {
                 //画出结果
+                Bitmap bitmap = OpenCVAlgService.DrawRectangle(ImageSource, new Position2D(x, y), new JZRect() { width = RightTempelate.Width, height = RightTempelate.Height }, Color.Red);
+                ImageSource = FrameData.FromBitmap(bitmap);
             }
         }
 
@@ -322,12 +327,12 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
             EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
             everyDieNoMat.index = 0;
-            if (_openCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, leftIamge, leftMark.Tempelate,leftIamgePos) != 0)
+            if (OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, leftIamge, leftMark.Tempelate,leftIamgePos) != 0)
             {
                 //模板匹配失败
             }
             everyDieNoMat.index = 1;
-            if (_openCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, rightIamge, rightMark.Tempelate, rightIamgePos) != 0)
+            if (OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, rightIamge, rightMark.Tempelate, rightIamgePos) != 0)
             {
                 //模板匹配失败
             }
@@ -374,6 +379,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 LogService.Error("WaferInfoEditViewModel SaveRecipeData Error: current recipe is null");
                 return false;
             }
+
             SaveRecipeDataEvent?.Invoke(_currentRecipe);
             return true;
         }
@@ -385,65 +391,12 @@ namespace JZNB.AOI.Recipe.ViewModel
             //销毁算法对象
             if(_algTool != IntPtr.Zero)
             {
-                _openCVAlgService.DeleteMeasureAB1(_algTool);
+                OpenCVAlgService.DeleteMeasureAB1(_algTool);
             }
         }
     }
 
-    public class WaferThetaAlignmentService 
-    { 
-        public static bool AlignWaferByMark(WaferThetaAlignmentByMark waferThetaAlignmentByMark,out double theta)
-        {
-            //TODO: Theta Alignment
-            theta = 0;
-         
-
-
-            return true;
-        }
-
-        public static bool AlignWaferByStreet(WaferThetaAlignmentByMark waferThetaAlignmentByMark, out double theta)
-        {
-            theta = 0;
-
-            return true;
-        }
-
-        public static bool SaveAlignTool(string path, CogPMAlignTool alignTool)
-        {
-            if (alignTool == null)
-            {
-                return true;
-            }
-            try
-            {
-                XmlSerializationHelper.SerializeToXml(alignTool, path);
-            }
-            catch (Exception ex)
-            {
-                Logging.LogService.Instance.Error(ex.Message);
-                return false;
-            }
-
-            return true;
-        }
-
-        public static CogPMAlignTool GetAlignTool(string path)
-        {
-            try
-            {
-                CogPMAlignTool tool = XmlSerializationHelper.DeserializeFromXml<CogPMAlignTool>(path);
-                return tool;
-            }
-            catch (Exception ex)
-            {
-                Logging.LogService.Instance.Error(ex.Message);
-                return null;
-            }
-
-        }
-
-    }
+   
 
 
 }

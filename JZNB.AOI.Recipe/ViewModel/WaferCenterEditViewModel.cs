@@ -58,10 +58,6 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         }
 
- 
-
-
-
         private void Init()
         {
       
@@ -73,7 +69,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             if (_waferCenter == null || recipe == null)
                 return;
 
-            if(recipe.WaferCenter == _waferCenter)
+           /* if(recipe.WaferCenter == _waferCenter)
             {
                 _currentRecipe = recipe;
             }
@@ -81,7 +77,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 //LogService.Error("WaferInfoEditViewModel LoadRecipeData Error: wafer info dose not match recipe");
                 return;
-            }
+            }*/
 
         }
 

@@ -1,11 +1,11 @@
-﻿using JZ.AOI.Common;
+﻿using JZNB.AOI.Common;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JZNB.AOI.Recipe.Model.RecipeModel
+namespace JZNB.AOI.Recipe.Model
 {
     public class DieShift: RecipeModuleBase
     {

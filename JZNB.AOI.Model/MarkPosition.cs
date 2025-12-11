@@ -1,13 +1,8 @@
-﻿using JZ.AOI.Common;
-using JZNB.AOI.Algo.Structs;
-using System;
-using System.Collections.Generic;
+﻿using JZNB.AOI.Algo.Structs;
+using JZNB.AOI.Common;
 using System.Drawing;
 using System.Drawing.Imaging;
-using System.Linq;
-using System.Runtime.InteropServices;
-using System.Text;
-using System.Threading.Tasks;
+
 
 namespace JZNB.AOI.Model
 {

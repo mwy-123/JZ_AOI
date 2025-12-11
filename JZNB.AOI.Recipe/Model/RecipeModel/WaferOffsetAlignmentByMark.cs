@@ -1,6 +1,7 @@
 ﻿using Cognex.VisionPro;
 using Cognex.VisionPro.PMAlign;
 using JZNB.AOI.Common;
+using JZNB.AOI.Model;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -14,19 +15,27 @@ namespace JZNB.AOI.Recipe.Model.RecipeModel
 {
     public class WaferOffsetAlignmentByMark: RecipeModuleBase
     {
-        // 识别到mark点的偏移范围 px
-        private int _offsetRange;
+        // 识别到mark点的偏移范围 um
+        private double _offsetRange;
+        public double OffsetRange
+        {
+            get { return _offsetRange; }
+            set { SetProperty(ref _offsetRange, value); }
+        }
 
-        public string LensKey { get; set; }
+        private MarkPosition _offsetMark;
+        public MarkPosition OffsetMark
+        {
+            get { return _offsetMark; }
+            set { SetProperty(ref _offsetMark, value); }
+        }
 
-        public string CameraKey { get; set; }
-
-        public string TurretKey { get; set; }
-
-        public int LightValue { get; set; }
-
-        public int VisionThreshold { get; set; }
-
+        private List<MarkPosition> _checkMarks = new List<MarkPosition>();
+        public List<MarkPosition> CheckMarks
+        {
+            get { return _checkMarks; }
+            set { SetProperty(ref _checkMarks, value); }
+        }
         
 
         public WaferOffsetAlignmentByMark()

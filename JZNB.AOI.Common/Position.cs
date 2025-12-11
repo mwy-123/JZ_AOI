@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JZ.AOI.Common
+namespace JZNB.AOI.Common
 {
     public class RowColumn: ObservableObject
     {

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -15,14 +16,14 @@ namespace JZNB.AOI.Service.VisionService
     public class OpenCVAlgService
     {
         //创建算法工具对象
-        public IntPtr CreateMeasuerTool()
+        public static IntPtr CreateMeasuerTool()
         {
             IntPtr algTool = MeasureAB1.MeasureAB1_Create();
             return algTool;
         }
 
         //销毁算法工具对象
-        public int DeleteMeasureAB1(IntPtr algTool)
+        public static int DeleteMeasureAB1(IntPtr algTool)
         {
             int ret = MeasureAB1.MeasureAB1_Delete(algTool);
             return ret;
@@ -37,7 +38,7 @@ namespace JZNB.AOI.Service.VisionService
         /// <param name="rect"></param>
         /// <param name="modePara"></param>
         /// <param name="template"></param>
-        public void CreateTemplate(IntPtr algTool, EveryDieNoMat sIdx,JZMat img,JZRect rect, ModePara modePara,out JZMat template)
+        public static void CreateTemplate(IntPtr algTool, EveryDieNoMat sIdx,JZMat img,JZRect rect, ModePara modePara,out JZMat template)
         {
             //TODO:调用opencv算法生成pattern
             template = new JZMat();
@@ -55,7 +56,7 @@ namespace JZNB.AOI.Service.VisionService
         /// <param name="x">匹配成功的结果的中心X像素</param>
         /// <param name="y">匹配成功的结果的中心Y像素</param>
         /// <returns></returns>
-        public int FindTemplateOne(IntPtr algTool, EveryDieNoMat sIdx,  JZMat img, JZMat template, out double x, out double y)
+        public static int FindTemplateOne(IntPtr algTool, EveryDieNoMat sIdx,  JZMat img, JZMat template, out double x, out double y)
         {
             x = 0;
             y = 0;
@@ -73,7 +74,7 @@ namespace JZNB.AOI.Service.VisionService
         /// <param name="x">匹配成功的结果的中心X像素</param>
         /// <param name="y">匹配成功的结果的中心Y像素</param>
         /// <returns></returns>
-        public int FindTemplateOne(IntPtr algTool, EveryDieNoMat sIdx, JZMat img, JZMat template, Position2D position2D)
+        public static int FindTemplateOne(IntPtr algTool, EveryDieNoMat sIdx, JZMat img, JZMat template, Position2D position2D)
         {
             double x = 0;
             double y = 0;
@@ -139,6 +140,21 @@ namespace JZNB.AOI.Service.VisionService
             if (angle < 0)
                 angle += 2 * Math.PI;
             return angle;
+        }
+
+        public static Bitmap DrawRectangle(FrameData img,Position2D pos, JZRect rect, Color color, int thickness = 1)
+        {
+            Bitmap bitmap = img.ToBitmap();
+            using (Graphics g = Graphics.FromImage(bitmap))
+            {
+                // 绘制红色长方形边框
+                using (Pen redPen = new Pen(color, thickness)) // 1像素宽的红色画笔
+                {
+                    // 在坐标(50, 30)处绘制100x60的长方形边框
+                    g.DrawRectangle(redPen, (float)pos.X, (float)pos.Y, rect.width, rect.height);
+                }
+            }
+            return bitmap;
         }
     }
 }
