@@ -33,6 +33,8 @@ namespace JZNB.AOI.Recipe
             NavService.Container.AddTransient<WaferThetaAlignmentByMarkEditViewModel>();
             NavService.Container.AddTransient<WaferOffsetAlignmentByMarkEditView>();
             NavService.Container.AddTransient<WaferOffsetAlignmentByMarkEditViewModel>();
+            NavService.Container.AddTransient<WaferMapInfoEditView>();
+            NavService.Container.AddTransient<WaferMapInfoEditViewModel>();
             NavService.Container.AddTransient<DieShiftEditView>();
             NavService.Container.AddTransient<DieShiftEditViewModel>();
         }

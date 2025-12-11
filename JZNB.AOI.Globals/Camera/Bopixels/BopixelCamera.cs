@@ -976,6 +976,11 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
             _disposed = true;
         }
 
+        public string GetKey()
+        {
+            return Config.Name;
+        }
+
         ~BopixelCamera()
         {
             Dispose(false);

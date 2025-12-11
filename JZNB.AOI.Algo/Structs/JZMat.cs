@@ -2,12 +2,14 @@
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
+using System.Xml.Serialization;
 
 namespace JZNB.AOI.Algo.Structs
 {
     [StructLayout(LayoutKind.Sequential, Pack = 4)]
     public struct JZMat
     {
+        [XmlIgnore]
         public IntPtr RawData { get; set; }
         public int Width { get; set; }
 

@@ -109,7 +109,7 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
                 <StackPanel Orientation="Horizontal" Grid.Row="0">
-                    <cameraControls:SelectCameraView CameraSource="{Binding Cameras}" SelectedCamera="{Binding SelectedCamera}"/>
+                    <cameraControls:SelectCameraView AutoLoadCameras="True" SelectedCamera="{Binding SelectedCamera}"/>
                     <cameraControls:GrabView SelectedCamera="{Binding SelectedCamera}" />
                 </StackPanel>
                 <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurImageSource}"  Grid.Row="1"/>

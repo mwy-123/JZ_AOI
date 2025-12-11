@@ -3,7 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:controls ="clr-namespace:JZNB.AOI.Controls;assembly=JZNB.AOI.Controls"
+             xmlns:cameraControls="clr-namespace:JZNB.AOI.Controls.Views.Camera;assembly=JZNB.AOI.Controls"
+             xmlns:controls="clr-namespace:JZNB.AOI.Controls;assembly=JZNB.AOI.Controls"
+             xmlns:waferMap="clr-namespace:JZNB.AOI.Controls.Views.Map;assembly=JZNB.AOI.Controls"
              xmlns:common="clr-namespace:JZNB.AOI.Common;assembly=JZNB.AOI.Common"
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.Views"
              mc:Ignorable="d" 
@@ -70,10 +72,20 @@
             <Grid Margin="5" Grid.Column="1">
                 <TabControl SelectedItem="{Binding SelectedTabItem}">
                     <TabItem Header="{DynamicResource WaferMap}">
-                        
+                        <waferMap:WaferMapUC />
                     </TabItem>
                     <TabItem Header="{DynamicResource VisionView}">
-                        
+                        <Grid >
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <StackPanel Orientation="Horizontal" Grid.Row="0">
+                                <cameraControls:SelectCameraView AutoLoadCameras="True" SelectedCamera="{Binding SelectedCamera}"/>
+                                <cameraControls:GrabView SelectedCamera="{Binding SelectedCamera}" />
+                            </StackPanel>
+                            <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurImageSource}"  Grid.Row="1"/>
+                        </Grid>
                     </TabItem>
                 </TabControl>
             </Grid>

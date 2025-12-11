@@ -53,9 +53,6 @@ namespace JZNB.AOI.Recipe.ViewModel
         private Position2D _offsetMarkImgPos = new Position2D();
 
         [ObservableProperty]
-        private ObservableCollection<string> cameras = new ObservableCollection<string>();
-
-        [ObservableProperty]
         private Position2D _offsetValue = new Position2D();
 
         [ObservableProperty]
@@ -216,7 +213,13 @@ namespace JZNB.AOI.Recipe.ViewModel
         private void SendCreateROIMessage(string roiName)
         {
             // Stop grabbing
-           // _cameraService.StopGrabbing();
+            _cameraService.StopGrabbingAll();
+
+            if(SelectedCamera != string.Empty)
+            {
+                CurImageSource = _cameraService.GetImageByCameraKey(SelectedCamera);
+            }
+
             if (CurImageSource.Data == null)
             {
                 return;
@@ -315,6 +318,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 LogService.Error("WaferOffsetAlignmentByMarkEditViewModel LoadRecipeData Error: wafer info dose not match recipe","RecipeModule");
                 return;
             }
+      
             if(_waferOffsetAlignmentByMark.OffsetMark == null)
             {
                 _waferOffsetAlignmentByMark.OffsetMark = new MarkPosition();

@@ -17,9 +17,9 @@ namespace JZNB.AOI.Model
 
         public string LensKey { get; set; }
 
-        public Tuple<int, int> UnitRowColumn { get; set; }
+        public RowColumn UnitRowColumn { get; set; }
 
-        public Tuple<int, int> DieRowColumn { get; set; }
+        public RowColumn DieRowColumn { get; set; }
 
         public JZRect ROI { get; set;}
   

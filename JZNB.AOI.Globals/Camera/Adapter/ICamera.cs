@@ -68,6 +68,8 @@ namespace JZNB.AOI.Globals.Camera.Adapter
         /// </summary>
         bool TriggerOnce();
 
+        string GetKey();
+
         /// <summary>
         /// 图像帧到达事件
         /// </summary>

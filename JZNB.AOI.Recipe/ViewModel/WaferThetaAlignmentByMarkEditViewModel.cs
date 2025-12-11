@@ -61,16 +61,10 @@ namespace JZNB.AOI.Recipe.ViewModel
         [ObservableProperty]
         private double _angle;
 
-        private CameraService _cameraService ;
-
-        private ICamera camera;
+        private ICameraService _cameraService ;
 
         [ObservableProperty]
-        private string selectedCamera;
-
-        [ObservableProperty]
-        private ObservableCollection<string> _cameras = new ObservableCollection<string>();
-
+        private string _selectedCamera;
 
         private OpenCVAlgService _openCVAlgService;
         private IMotionService motionService;
@@ -82,7 +76,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         {
             Title = "Theta Alignment By Mark";
             _openCVAlgService = NavService.Services?.GetService<OpenCVAlgService>();
-            _cameraService = NavService.Services?.GetService<ICameraService>() as CameraService;
+            _cameraService = NavService.Services?.GetService<ICameraService>();
             motionService = NavService.Services?.GetService<IMotionService>();
 
             //创建算法工具句柄
@@ -96,23 +90,10 @@ namespace JZNB.AOI.Recipe.ViewModel
             AxisZ = motionService.AxisZ;
             AxisR = motionService.AxisR;
 
-            var cameraKeys = _cameraService.GetCameraKeys();
-            foreach (var cameraKey in cameraKeys)
-            {
-                Cameras.Add(cameraKey);
-            }
-            camera = _cameraService.GetCamera(selectedCamera);
-            camera.FrameArrived += Camera_FrameArrived;
-
             WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage>(this, ResloveRoi);
         }
         [ObservableProperty]
         private FrameData _imageSource;
-        private void Camera_FrameArrived(object sender, FrameData e)
-        {
-            BitmapData bit = new BitmapData();
-            _imageSource = e;
-        }
 
         public JZMat LeftTempelate;
         public JZMat RightTempelate;
@@ -150,7 +131,8 @@ namespace JZNB.AOI.Recipe.ViewModel
         private void SendCreateROIMessage(string roiName)
         {
             // Stop grabbing
-            camera.StopGrabbing();
+            _cameraService.StopGrabbingAll();
+            ImageSource =  _cameraService.GetImageByCameraKey(SelectedCamera);
             if (ImageSource.Data == null)
             {
                 return;
@@ -167,7 +149,6 @@ namespace JZNB.AOI.Recipe.ViewModel
             // 发送消息给ImageDisplayView
             WeakReferenceMessenger.Default.Send( new DrawRoiRequestMessage(request),Commons.TOKEN_DRAW_ROI_REQUEST);  // 消息频道
         }
-
 
         //opencv 视觉工具指针
         private IntPtr _algTool;
@@ -260,8 +241,6 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         }
 
-
-
         //当前图像测试匹配
         [RelayCommand]
         private void TestFindLeftMark()
@@ -277,6 +256,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 ImageSource = FrameData.FromBitmap(bitmap);
             }
         }
+
         [RelayCommand]
         private void TestFindRightMark()
         {
@@ -344,8 +324,6 @@ namespace JZNB.AOI.Recipe.ViewModel
         }
 
 
-
-
         public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe)
         {
             _waferThetaAlignmentByMark = recipeModule as WaferThetaAlignmentByMark;
@@ -363,7 +341,6 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
             LetfPosition = _waferThetaAlignmentByMark.LeftMark;
             RightPosition = _waferThetaAlignmentByMark.LeftMark;
-          
         }
 
         public bool RunTeach()
