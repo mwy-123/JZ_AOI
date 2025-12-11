@@ -28,15 +28,6 @@
                     <Slider VerticalAlignment="Center" Minimum="0" Value="{Binding ElementName=BrightFieldValueText,Path=Text,Mode=TwoWay}" SmallChange="1" Maximum="255" Margin="3,0" MinWidth="160"/>
                     <Button Content="{DynamicResource Set}" Command="{Binding SetBrightFieldValueCommand}" Margin="3,0" VerticalAlignment="Center"/>
                 </StackPanel>
-                <StackPanel Orientation="Horizontal">
-                    <Button Margin="5" Content="{DynamicResource CreatePattern}" Command="{Binding TestFindLeftMarkCommand}"/>
-                    <Button Margin="5" Content="{DynamicResource TestRecognize}" Command="{Binding TestFindRightMarkCommand}"/>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" Margin="5">
-                    <TextBlock Text="{DynamicResource Score}" />
-                    <TextBlock Text=":" Margin="3,0"/>
-                    <TextBlock Text="{Binding PatternScore}"/>
-                </StackPanel>
                 <Grid Margin="5">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="auto"/>
@@ -65,7 +56,13 @@
                     <TextBlock Text="{Binding RightPosition.Z}" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="3" Grid.Row="2"/>
                     <TextBlock Text="{Binding RightPosition.Theta}" HorizontalAlignment="Center" VerticalAlignment="Center"  Grid.Column="4" Grid.Row="2"/>
                 </Grid>
-              
+                <StackPanel Orientation="Horizontal">
+                    <Button Margin="5" Content="{DynamicResource CreatePattern}" Command="{Binding TestFindLeftMarkCommand}"/>
+                    <Button Margin="5" Content="{DynamicResource TestRecognize}" Command="{Binding TestFindRightMarkCommand}"/>
+                    <TextBlock Margin="10,0" Text="{DynamicResource ScoreStr}" VerticalAlignment="Center"/>
+                    <TextBlock Text=":" Margin="3,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding PatternScore}" VerticalAlignment="Center"/>
+                </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="5">
                     <Button Content="{DynamicResource TestWaferThetaAlignment}" Command="{Binding TestWaferThetaAlignmentCommand}"/>
                     <TextBlock Margin="10,0" VerticalAlignment="Center" Text="{DynamicResource Angle}"/>

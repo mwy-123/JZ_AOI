@@ -30,7 +30,7 @@
     <sys:String x:Key="CreatePattern">Create pattern</sys:String>
     <sys:String x:Key="CreateMask">Create mask</sys:String>
     <sys:String x:Key="TestRecognize">Test recognize</sys:String>
-    <sys:String x:Key="Score">Score</sys:String>
+    <sys:String x:Key="ScoreStr">Score</sys:String>
     <sys:String x:Key="SetLeftPosition">Set left position</sys:String>
     <sys:String x:Key="SetRightPosition">Set right position</sys:String>
     <sys:String x:Key="SetSetLeftPositionByCurrentPosition">Set the current position to the left point</sys:String>
@@ -49,6 +49,25 @@
     <sys:String x:Key="MoveToWaferCenter">Move to wafer center</sys:String>
     <sys:String x:Key="TestWaferThetaAlignment">Test wafer theta alignment</sys:String>
     <sys:String x:Key="ThetaAlignment">Theta alignment</sys:String>
-
-
+    <sys:String x:Key="OffsetMark">Offset mark</sys:String>
+    <sys:String x:Key="SetOffsetMark">Set Offset Mark</sys:String>
+    <sys:String x:Key="TestFindMark">Test find mark</sys:String>
+    <sys:String x:Key="OffsetRange">Offset range</sys:String>
+    <sys:String x:Key="Unit_um">um</sys:String>
+    <sys:String x:Key="ThresholdStr">Threshold</sys:String>
+    <sys:String x:Key="TestOffsetAlignment">Test offset alignment</sys:String>
+    <sys:String x:Key="OffsetStr">Offset</sys:String>
+    <sys:String x:Key="GetWaferMap">Get wafer map</sys:String>
+    <sys:String x:Key="ImportWaferMap">Import wafer map</sys:String>
+    <sys:String x:Key="ExportWaferMap">Export wafer map</sys:String>
+    <sys:String x:Key="WaferMapRowColumn">Wafer map row and column</sys:String>
+    <sys:String x:Key="RowStr">Row</sys:String>
+    <sys:String x:Key="ColumnStr">Column</sys:String>
+    <sys:String x:Key="StartPosition">Start Position</sys:String>
+    <sys:String x:Key="DieSize">Die size</sys:String>
+    <sys:String x:Key="UnitSize">Unit size</sys:String>
+    <sys:String x:Key="SetROI">Set ROI</sys:String>
+    <sys:String x:Key="GetUnitSize">Get Unit Size</sys:String>
+    <sys:String x:Key="WaferMap">Wafer Map</sys:String>
+    <sys:String x:Key="VisionView">Vision View</sys:String>
 </ResourceDictionary>

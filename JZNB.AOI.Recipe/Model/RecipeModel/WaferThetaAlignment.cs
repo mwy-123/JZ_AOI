@@ -1,5 +1,5 @@
-﻿using JZ.AOI.Common;
-using Cognex.VisionPro.PMAlign;
+﻿using Cognex.VisionPro.PMAlign;
+using JZNB.AOI.Common;
 using JZNB.AOI.Model.VisionHardware;
 using JZNB.AOI.Recipe.Model;
 using JZNB.AOI.Service.Light;
@@ -109,7 +109,6 @@ namespace JZNB.AOI.Recipe.Model
         }
 
         #endregion
-
 
         /// <summary>
         /// 左位置Stage坐标

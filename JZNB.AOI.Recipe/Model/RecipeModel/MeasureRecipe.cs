@@ -35,12 +35,12 @@ namespace JZNB.AOI.Recipe.Model
             set { _waferInfo = value; }
         }
 
-        private WaferCenter _waferCenter = new WaferCenter();
+        /*private WaferCenter _waferCenter = new WaferCenter();
         public WaferCenter WaferCenter
         {
             get { return _waferCenter; }
             set { _waferCenter = value; }
-        }
+        }*/
         public WaferThetaAlignmentByMark WaferThetaAlignmentByMark
         {
             get { return _waferThetaAlignmentByMark; }
@@ -55,6 +55,13 @@ namespace JZNB.AOI.Recipe.Model
             set { _waferOffsetAlignmentByMark = value; }
         }
         private WaferOffsetAlignmentByMark _waferOffsetAlignmentByMark = new WaferOffsetAlignmentByMark();
+
+        private WaferMapInfo _waferMapInfo = new WaferMapInfo();
+        public WaferMapInfo WaferMapInfo
+        {
+            get { return _waferMapInfo; }
+            set { _waferMapInfo = value; }
+        }
 
         public DieShift DieShift
         {

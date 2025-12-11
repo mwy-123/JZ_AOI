@@ -49,6 +49,24 @@
     <sys:String x:Key="MoveToWaferCenter">移动到圆心</sys:String>
     <sys:String x:Key="TestWaferThetaAlignment">测试晶圆角度校准</sys:String>
     <sys:String x:Key="ThetaAlignment">角度校正</sys:String>
-
-
+    <sys:String x:Key="SetOffsetMark">设置偏移量Mark</sys:String>
+    <sys:String x:Key="TestFindMark">测试匹配Mark</sys:String>
+    <sys:String x:Key="OffsetRange">偏移量容差范围</sys:String>
+    <sys:String x:Key="Unit_um">um</sys:String>
+    <sys:String x:Key="ThresholdStr">阈值</sys:String>
+    <sys:String x:Key="TestOffsetAlignment">测试偏移量校准</sys:String>
+    <sys:String x:Key="OffsetStr">偏移量</sys:String>
+    <sys:String x:Key="GetWaferMap">获取晶圆图</sys:String>
+    <sys:String x:Key="ImportWaferMap">导入晶圆图</sys:String>
+    <sys:String x:Key="ExportWaferMap">导出晶圆图</sys:String>
+    <sys:String x:Key="WaferMapRowColumn">晶圆图行列数</sys:String>
+    <sys:String x:Key="RowStr">行数</sys:String>
+    <sys:String x:Key="ColumnStr">列数</sys:String>
+    <sys:String x:Key="StartPosition">起始点</sys:String>
+    <sys:String x:Key="DieSize">晶粒尺寸</sys:String>
+    <sys:String x:Key="UnitSize">Unit尺寸</sys:String>
+    <sys:String x:Key="SetROI">设置ROI</sys:String>
+    <sys:String x:Key="GetUnitSize">获取Unit尺寸</sys:String>
+    <sys:String x:Key="WaferMap">晶圆图</sys:String>
+    <sys:String x:Key="VisionView">视觉窗体</sys:String>
 </ResourceDictionary>
