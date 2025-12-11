@@ -14,12 +14,17 @@ namespace JZNB.AOI.EAP
         public string ModuleName { get; set; } = "EAP";
         public void MessageIn(SecsMessage msg, int id)
         {
-            LogService.Instance.Debug($"RECV: {msg.ToSml()}\n",ModuleName);
+            EAPEntry.Instance.Log.Debug($"RECV:{msg.ToSml()}\n");
+            LogService.Instance.Debug($"RECV:{msg.ToSml()}\n", ModuleName);
+
         }
 
         public void MessageOut(SecsMessage msg, int id)
         {
-            LogService.Instance.Debug($"SEND: [0x{id:X8}] {msg.ToSml()}\n", ModuleName);
+            EAPEntry.Instance.Log.Debug($"SEND:{msg.ToSml()}\n");
+            //LogService.Instance.Debug($"SEND: [0x{id:X8}] {msg.ToSml()}\n", ModuleName);
+            LogService.Instance.Debug($"SEND:{msg.ToSml()}\n", ModuleName);
+
         }
 
         public void Debug(string msg)
@@ -29,7 +34,7 @@ namespace JZNB.AOI.EAP
 
         public void Info(string msg)
         {
-            LogService.Instance.Debug($"{msg}", ModuleName);
+            LogService.Instance.Info($"{msg}", ModuleName);
         }
 
         public void Warning(string msg)
@@ -40,14 +45,14 @@ namespace JZNB.AOI.EAP
 
         public void Error(string msg, SecsMessage? message, Exception? ex)
         {
-            LogService.Instance.Error($"{msg}",ModuleName);
+            LogService.Instance.Error($"{msg}", ModuleName);
             if (message != null)
             {
-                LogService.Instance.Error($"{message.ToSml()}",ModuleName);
+                EAPEntry.Instance.Log.Error($"{message.ToSml()}");
             }
             if (ex != null)
             {
-                LogService.Instance.Error($"{ex}",ModuleName);
+                LogService.Instance.Error($"{ex}", ModuleName);
             }
 
         }

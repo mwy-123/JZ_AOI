@@ -11,6 +11,7 @@ using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.Model.DbModel.Job.EAP;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.EFEM;
+using log4net;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using PHAI.SEMI.AOI.DAL;
@@ -23,6 +24,8 @@ using SqlSugar.Extensions;
 using System.CodeDom;
 using System.Data;
 using System.Formats.Tar;
+using System.Globalization;
+using System.IO;
 using System.Reflection;
 using System.Reflection.Metadata.Ecma335;
 using System.Text;
@@ -43,6 +46,8 @@ namespace JZNB.AOI.EAP
         /// </summary>
         public string ModuleName { get; set; } = "EAP";
 
+        public ILog Log = LogManager.GetLogger("EAP");
+
         private static EAPEntry? instance;
         private EAPEntry() { }
 
@@ -59,6 +64,7 @@ namespace JZNB.AOI.EAP
                         if (instance == null)
                         {
                             instance = new EAPEntry();
+                            log4net.Config.XmlConfigurator.ConfigureAndWatch(new FileInfo("log4net.config"));
                         }
                     }
                 }
@@ -329,6 +335,23 @@ namespace JZNB.AOI.EAP
                                     Item.L()
                                     );
             }
+        }
+
+        public void ReportAlarm(AlarmType alarm)
+        {
+            var text = alarm.ToString();
+            var alarmItem = Item.L(
+               Item.B(1),
+                Item.U4((uint)(alarm)),
+                Item.A(text)
+            );
+
+            var message = new SecsMessage(5, 1, true)
+            {
+                Name = "AlarmReportSend",
+                SecsItem = alarmItem 
+            };
+            var response = secsGem!.SendAsync(message);
         }
 
 

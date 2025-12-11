@@ -7,6 +7,7 @@ using JZNB.AOI.Auto.Model;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Recipe;
+using JZNB.AOI.EAP;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model;
@@ -185,6 +186,7 @@ namespace JZNB.AOI.Auto.ViewModel
             }
             catch (Exception ex)
             {
+                EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
                 LogService.Instance.Error($"Exception:{ex}", ModuleName);
                 return false;
             }
@@ -224,26 +226,29 @@ namespace JZNB.AOI.Auto.ViewModel
                     .Includes(m => m.Lot).First();
                 if (dbPj == null)
                 {
+                    EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
                     str = Utils.TryFindResource("CannotFindPJInDBStr", "Can not find process job in DB");
                     LogService.Instance.Error($"{str}:{pj.PJGuid},{pj.PJName}", ModuleName);
                     return false;
                 }
                 if (dbPj!.Lot == null)
                 {
+                    EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
                     str = Utils.TryFindResource("CannotFindLotInDBStr", "Can not find lot information in DB");
-                    LogService.Instance.Error($"{str}", ModuleName);
+                    LogService.Instance.Error($"{str}", ModuleName);                  
                     return false;
                 }
                 var slots = dbPj.Lot!.Slots.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList();
                 if (slots.Count == 0)
                 {
+                    EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
                     str = Utils.TryFindResource("CannotFindSlotInDBStr", "Can not find slot information in DB");
-                    LogService.Instance.Error($"{str}", ModuleName);
+                    LogService.Instance.Error($"{str}", ModuleName);                   
                     return false;
                 }
                 if (!Enum.TryParse<eLoadPort>(dbPj!.CJ!.LoadPort, out eLoadPort loadPort))
                 {
-
+                    EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
                     str = Utils.TryFindResource("ConvertLoadPortFailedStr", "Convert LoadPort Failed");
                     LogService.Instance.Error($"{str}", ModuleName);
                     return false;
@@ -281,6 +286,7 @@ namespace JZNB.AOI.Auto.ViewModel
             }
             catch (Exception ex)
             {
+                EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
                 LogService.Instance.Error($"Exception:{ex}", ModuleName);
                 return false;
             }
@@ -398,6 +404,7 @@ namespace JZNB.AOI.Auto.ViewModel
             LogService.Instance.Info($"{str}", ModuleName);
             if (!InsertControlJobToDb(cj))
             {
+                EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
                 str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                 LogService.Instance.Error($"{str}:ControlJob", ModuleName);
                 return false;
@@ -474,6 +481,7 @@ namespace JZNB.AOI.Auto.ViewModel
             LogService.Instance.Info($"{str}", ModuleName);
             if (!InsertControlJobToDb(cj))
             {
+                EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
                 str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                 LogService.Instance.Error($"{str}:ControlJob", ModuleName);
                 return false;
@@ -503,6 +511,7 @@ namespace JZNB.AOI.Auto.ViewModel
                 JobDBService<ControlJob>.Instance!.Context.Ado.BeginTran();
                 if (JobDBService<ControlJob>.Instance!.AsInsertable(cj).ExecuteCommand() == 0)
                 {
+                    EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
                     str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                     LogService.Instance.Error($"{str}:ControlJob", ModuleName);
                     return false;
@@ -511,6 +520,7 @@ namespace JZNB.AOI.Auto.ViewModel
                 {
                     if (JobDBService<ProcessJob>.Instance!.AsInsertable(pj).ExecuteCommand() == 0)
                     {
+                        EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
                         str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                         LogService.Instance.Error($"{str}:ProcessJob", ModuleName);
                         return false;
@@ -518,6 +528,7 @@ namespace JZNB.AOI.Auto.ViewModel
 
                     if (JobDBService<LotInfo>.Instance!.AsInsertable(pj.Lot!).ExecuteCommand() == 0)
                     {
+                        EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
                         str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                         LogService.Instance.Error($"{str}:LotInfo", ModuleName);
                         return false;
@@ -527,6 +538,7 @@ namespace JZNB.AOI.Auto.ViewModel
                     {
                         if (JobDBService<CycleInfo>.Instance!.AsInsertable(cycle!).ExecuteCommand() == 0)
                         {
+                            EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
                             str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                             LogService.Instance.Error($"{str}:Cycle", ModuleName);
                             return false;

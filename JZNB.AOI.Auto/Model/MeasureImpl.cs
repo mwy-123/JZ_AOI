@@ -1,6 +1,7 @@
 ﻿using JZNB.AOI.Algo;
 using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
+using JZNB.AOI.EAP;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Base;
@@ -17,6 +18,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Media.Animation;
 using static Emgu.Util.Platform;
 
 namespace JZNB.AOI.Auto.Model
@@ -312,6 +314,7 @@ namespace JZNB.AOI.Auto.Model
             }
             catch (Exception ex)
             {
+                EAPEntry.Instance.ReportAlarm(AlarmType.SoftwareAlarm);
                 LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}:{ex}", ModuleName);
                 return false;
             }
@@ -341,6 +344,7 @@ namespace JZNB.AOI.Auto.Model
                 var cam = camera!.GetCamera(CameraType.WhiteLightCamera);
                 if (cam == null)
                 {
+                    EAPEntry.Instance.ReportAlarm(AlarmType.CameraAlarm);
                     str = Utils.TryFindResource("CannotFindCameraStr", "Cannot Find Camera");
                     LogService.Instance.Error(str, ModuleName);
                     return false;
@@ -382,6 +386,7 @@ namespace JZNB.AOI.Auto.Model
             }
             catch (Exception ex)
             {
+                EAPEntry.Instance.ReportAlarm(AlarmType.SoftwareAlarm);
                 LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}:{ex}", ModuleName);
                 return false;
             }

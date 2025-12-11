@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.Messaging;
 using JZNB.AOI.Common;
+using JZNB.AOI.EAP;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.EFEM;
 using JZNB.AOI.Logging;
@@ -329,6 +330,7 @@ namespace JZNB.AOI.Auto.Model
             ruleQueue.Clear();
             if (this.Rules!.Count == 0)
             {
+                EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
                 str = Utils.TryFindResource("RulesAreEmptyStr", "Input Rules are empty");
                 LogService.Instance.Error(str, ModuleName);
                 return false;
@@ -383,6 +385,7 @@ namespace JZNB.AOI.Auto.Model
                 }
                 if (arm1Present || arm2Present || alignerPresent)
                 {
+                    EAPEntry.Instance.ReportAlarm(AlarmType.WaferPresenceAlarm);
                     return false;
                 }
             }
@@ -435,12 +438,14 @@ namespace JZNB.AOI.Auto.Model
             var wafer = lpDevice.Wafers.FirstOrDefault(m => m.InSlot == tmp.InSlot);
             if (wafer == null)
             {
+                EAPEntry.Instance.ReportAlarm(AlarmType.WaferPresenceAlarm);
                 str = Utils.TryFindResource("CannotFindStr", "Can not find");
                 LogService.Instance.Error($"{str}: {tmp.InLoadPort}.{tmp.InSlot}");
                 return false;
             }
             if (armDevice.Wafer != null)
             {
+                EAPEntry.Instance.ReportAlarm(AlarmType.WaferPresenceAlarm);
                 str = Utils.TryFindResource("WaferPresentOnStr", "Wafer present on");
                 LogService.Instance.Error($"{str} {arm}");
                 return false;
@@ -470,6 +475,7 @@ namespace JZNB.AOI.Auto.Model
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
             if (armDevice.Wafer == null)
             {
+                EAPEntry.Instance.ReportAlarm(AlarmType.PickAndPlaceAlarm);
                 var tmp = Utils.TryFindResource("WaferNotPresentOnStr", "Wafer not present on");
                 LogService.Instance.Error($"{tmp} {arm}");
                 return false;
@@ -481,6 +487,7 @@ namespace JZNB.AOI.Auto.Model
             var wafer = lpDevice.Wafers.FirstOrDefault(m => m.InSlot == armDevice.Wafer.OutSlot);
             if (wafer != null)
             {
+                EAPEntry.Instance.ReportAlarm(AlarmType.WaferPresenceAlarm);
                 str = Utils.TryFindResource("WaferPresentOnStr", "Wafer present on");
                 LogService.Instance.Error($"{str} {armDevice.Wafer.OutLoadPort}.{armDevice.Wafer.OutSlot}");
                 return false;

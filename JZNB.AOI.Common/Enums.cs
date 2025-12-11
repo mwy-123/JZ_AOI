@@ -261,6 +261,11 @@ namespace JZNB.AOI.Common
         OtherAlarm,
 
         /// <summary>
+        /// 软件Alarm
+        /// </summary>
+        SoftwareAlarm,
+
+        /// <summary>
         /// 全级别筛选（非实际报警级别，用于查询/统计时筛选所有等级）
         /// </summary>
         All = 10
