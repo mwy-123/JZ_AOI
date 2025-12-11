@@ -120,170 +120,90 @@ namespace JZNB.AOI.Common
     /// </summary>
     public enum AlarmType
     {
-        All,
         /// <summary>
-        /// 压力报警
+        /// 气压报警
         /// </summary>
-        FactoryCDAPresure = 1,
-        /// <summary>
-        /// 真空系统报警
-        /// </summary>
-        FactoryVACVacuum = 2,
+        CDAAlarm = 5001,
 
         /// <summary>
-        /// 吸盘真空报警
+        /// 真空报警
         /// </summary>
-        ChuckVacuum = 3,
+        VACAlarm,
 
         /// <summary>
-        /// 吸盘 CDA 压力报警
+        /// 门异常报警
         /// </summary>
-        ChuckCDAPressure = 4,
+        DoorAbnormalAlarm,
 
         /// <summary>
-        /// EFEM 模块的真空异常报警
+        /// 载具 ID 读取报警
         /// </summary>
-        EFEMVacuum = 28,
+        ReadCarrierIDAlarm,
 
         /// <summary>
-        /// EFEM 模块的 压力报警
+        /// 锁定 / 解锁报警
         /// </summary>
-        EFEMCDAPressure = 29,
+        LockUnlockAlarm,
 
         /// <summary>
-        /// 载物台安全门信号 1 报警
+        /// 对接 / 脱开报警
         /// </summary>
-        StageSafetyDoorSignal_1 = 5,
+        DockUndockAlarm,
 
         /// <summary>
-        /// 载物台安全门信号 2 报警
+        /// 开关门报警
         /// </summary>
-        StageSafetyDoorSignal_2 = 6,
+        OpenCloseDoorAlarm,
 
         /// <summary>
-        /// EFEM 安全门信号 1 报警
+        /// 映射信息读取报警
         /// </summary>
-        EFEMSafetyDoorSignal_1 = 7,
+        ReadMappingAlarm,
 
         /// <summary>
-        /// EFEM 安全门信号 2 报警
+        /// 晶圆存在性报警
         /// </summary>
-        EFEMSafetyDoorSignal_2 = 8,
+        WaferPresenceAlarm,
 
         /// <summary>
-        /// 激光功率值异常（失效）报警
+        /// 卡槽映射验证报警
         /// </summary>
-        LaserPowerValFailed = 9,
+        SlotMapVerifyAlarm,
 
         /// <summary>
-        /// ISES 参数检查报警
+        /// 晶圆取放报警
         /// </summary>
-        CheckSomeParematerISES = 10,
+        PickAndPlaceAlarm,
 
         /// <summary>
-        /// 任务调度执行错误报警
+        /// 升降机构报警
         /// </summary>
-        JobScheduleExecuteError = 11,
+        LiftAlarm,
 
         /// <summary>
-        /// 载具释放失败报警
+        /// E84 通信报警
         /// </summary>
-        CarrierReleaseFailed = 12,
+        E84Alarm,
 
         /// <summary>
-        /// 晶圆 ID 识别（OCR）错误报警
+        /// 紧急报警
         /// </summary>
-        WaferIDOCRError = 26,
+        EmergencyAlarm,
 
         /// <summary>
-        /// 结果过载报警
+        /// 轴报警
         /// </summary>
-        ResultOverload = 27,
+        MotionAlarm,
 
         /// <summary>
-        /// 载具槽位映射失败报警
+        /// 算法报警
         /// </summary>
-        CarrierSlotMapFailed = 13,
+        AlgoAlarm,
 
         /// <summary>
-        /// 取消载具操作失败报警
+        /// FFU 报警
         /// </summary>
-        CancelCarrierFailed = 14,
-
-        /// <summary>
-        /// 继续处理载具失败报警
-        /// </summary>
-        ProceedWithCarrierFailed = 15,
-
-        /// <summary>
-        /// 打开载具失败报警
-        /// </summary>
-        OpenCarrierFailed = 16,
-
-        /// <summary>
-        /// 检查配方名称唯一性失败报警
-        /// </summary>
-        CheckRecipeNameUniqueFailed = 17,
-
-        /// <summary>
-        /// 配置错误报警
-        /// </summary>
-        ConfigError = 18,
-
-        /// <summary>
-        /// 检查设备是否有晶圆报警
-        /// </summary>
-        CheckToolHaveWafer = 19,
-
-        /// <summary>
-        /// 机械臂传输错误报警
-        /// </summary>
-        RobotArmTransferError = 20,
-
-        /// <summary>
-        /// 载物台加载晶圆错误报警
-        /// </summary>
-        StageLoadWaferError = 21,
-
-        /// <summary>
-        /// 载物台卸载晶圆错误报警
-        /// </summary>
-        StageUnloadWaferError = 22,
-
-        /// <summary>
-        /// EFEM 的 FFU 错误报警
-        /// </summary>
-        EFEMFFUError = 23,
-
-        /// <summary>
-        /// 准备载具槽位映射错误报警
-        /// </summary>
-        PrepareCarrierSlotMapError = 24,
-
-        /// <summary>
-        /// 关闭载具失败报警
-        /// </summary>
-        CloseCarrierFailed = 25,
-
-        /// <summary>
-        /// 载物台晶圆真空错误报警
-        /// </summary>
-        StageWaferVacError = 26,
-
-        /// <summary>
-        /// 测量时加载映射（图）异常报警
-        /// </summary>
-        LoadMapAbnormalWhenMeasure = 27,
-
-        /// <summary>
-        /// 载物台输入输出（IO）错误报警
-        /// </summary>
-        StageInIOError,
-
-        /// <summary>
-        /// EFEM 的 E84 协议错误报警
-        /// </summary>
-        EFEME84Error,
+        FFUAlarm,
 
         /// <summary>
         /// 温度报警
@@ -291,9 +211,9 @@ namespace JZNB.AOI.Common
         TemperatureAlarm,
 
         /// <summary>
-        /// EFEM 输入输出（IO）错误报警
+        /// 转塔机构报警
         /// </summary>
-        EFEMInIOError,
+        TurrelAlarm,
 
         /// <summary>
         /// 相机报警
@@ -301,200 +221,151 @@ namespace JZNB.AOI.Common
         CameraAlarm,
 
         /// <summary>
-        /// StageAlarm
+        /// 数据库通信报警
         /// </summary>
-        StageAlarm,
+        ComToDBAlarm,
 
         /// <summary>
-        /// 载物台注水报警
+        /// 激光报警
         /// </summary>
-        WaterInjectionStageAlarm,
+        LaserAlarm,
 
         /// <summary>
-        /// EFEM 模块报警
+        /// 	晶圆 ID 报警
         /// </summary>
-        EFEMAlarm,
+        WaferIDAlarm,
 
         /// <summary>
-        /// 校准报警
+        /// IO 报警
         /// </summary>
-        CalibrationAlarm,
+        IOAlarm,
 
         /// <summary>
-        /// 配方参数报警
+        /// 传感器报警
         /// </summary>
-        RecipeParamAlarm,
+        SensorAlarm,
 
         /// <summary>
-        /// 任务报警
+        /// Job 报警
         /// </summary>
         JobAlarm,
+
+        /// <summary>
+        /// 图片异常报警
+        /// </summary>
+        ImageAlarm,
+
+        /// <summary>
+        /// 其他报警
+        /// </summary>
+        OtherAlarm,
+
+        /// <summary>
+        /// 全级别筛选（非实际报警级别，用于查询/统计时筛选所有等级）
+        /// </summary>
+        All = 10
     }
 
     /// <summary>
-    /// 报警来源
+    /// 报警来源枚举（半导体设备场景）
     /// </summary>
     public enum AlarmSource
     {
         /// <summary>
-        /// 无特定来源
-        /// </summary>
-        None,
-
-        /// <summary>
-        /// 设备前端模块（EFEM）
-        /// </summary>
-        EFEM,
-
-        /// <summary>
-        /// 传感器
-        /// </summary>
-        Sensor,
-
-        /// <summary>
-        /// 设备门
-        /// </summary>
-        ToolDoor,
-
-        /// <summary>
-        /// 不间断电源
-        /// </summary>
-        UPS,
-
-        /// <summary>
-        /// 系统操作
-        /// </summary>
-        SystemOperation,
-
-        /// <summary>
-        /// 测量任务
-        /// </summary>
-        MeasureJob,
-
-        /// <summary>
-        /// 用户名相关参数
-        /// </summary>
-        UserSetParemater,
-
-        /// <summary>
-        /// 工艺任务
-        /// </summary>
-        ProcessJob,
-
-        /// <summary>
-        /// 控制任务
-        /// </summary>
-        ControlJob,
-
-        /// <summary>
-        /// 载具（如晶圆盒）
-        /// </summary>
-        Carrier,
-
-        /// <summary>
-        /// 加载晶圆
-        /// </summary>
-        LoadWafer,
-
-        /// <summary>
-        /// 卸载晶圆
-        /// </summary>
-        UnLoadWafer,
-
-        /// <summary>
-        /// 晶圆 ID 识别
-        /// </summary>
-        RecognizeWaferID,
-
-        /// <summary>
-        /// IO 变量
-        /// </summary>
-        IOVariable,
-
-
-        /// <summary>
-        /// 硬件
+        /// 硬件报警：设备物理部件/硬件模块故障（如传感器、电机、相机、气动/真空单元、IO模块等）
+        /// 对应场景：CDA压力异常、真空传感器故障、机械臂卡滞、相机硬件损坏、急停按钮触发等
         /// </summary>
         Hardware,
 
         /// <summary>
-        /// 系统磁盘空间
+        /// 软件报警：系统软件/通信/配置层面故障（如程序逻辑错误、通信协议异常、数据库连接失败、工单配置错误等）
+        /// 对应场景：E84通信中断、数据库写入失败、IO信号解析错误、工单参数错误、软件进程崩溃等
         /// </summary>
-        SystemDiskSpace,
+        Software,
 
         /// <summary>
-        /// 软件版本
+        /// 算法报警：内置业务算法执行异常（如晶圆对齐算法、缺陷检测算法、路径规划算法、图像识别算法等）
+        /// 对应场景：算法计算超时、特征提取失败、对齐偏差超阈值、图像拼接错误、模型加载失败等
         /// </summary>
-        SoftwareVersion,
+        Algorithm,
 
         /// <summary>
-        /// 配方名称唯一性
+        /// 全级别筛选（非实际报警级别，用于查询/统计时筛选所有等级）
         /// </summary>
-        RecipeNameUnique,
-
-        /// <summary>
-        /// ISES 相关参数
-        /// </summary>
-        SomeParematerISES,
-
-        /// <summary>
-        /// 镜头或偏振器（ISES 系统）
-        /// </summary>
-        LensOrPolarISES,
-        All
+        All = 10
     }
 
 
     /// <summary>
-    /// 报警级别
+    /// 核心规则：级别数值越小，优先级越高，对生产的影响越严重
     /// </summary>
     public enum AlarmLevel
     {
-        All = 10,
         /// <summary>
-        /// 没有使用该等级
+        /// 未使用等级（兜底占位，无实际业务含义）
         /// </summary>
         NotUsed = 0,
 
         /// <summary>
-        /// 可能对人体危险的情况，Job立即停止
+        /// 人身安全级（最高优先级）
+        /// 场景：可能对操作人员造成人身危险的情况（如急停触发、光栅报警、高压泄漏、激光安全联锁触发）
+        /// 处置：Job立即停止，设备全机急停，需人工复位+安全排查后才能重启
         /// </summary>
         PersonalSafety = 1,
 
         /// <summary>
-        /// 可能对设备危险的情况，Job立即停止
+        /// 设备安全级
+        /// 场景：可能导致设备硬件损坏的情况（如电机过载、真空腔体超压、运动轴超程、激光功率异常）
+        /// 处置：Job立即停止，设备锁定关键机构，需运维排查故障后恢复
         /// </summary>
         EquipmentSafety = 2,
 
         /// <summary>
-        /// 参数变化超出预定义限制，可能损坏产品，Job执行Abort
+        /// 产品风险级（参数超限）
+        /// 场景：工艺参数超出预定义安全阈值，可能导致晶圆/Die损坏（如温度/压力超限、对齐偏差超阈值）
+        /// 处置：Job立即终止（Abort），暂停当前批次加工，需复核参数后重启
         /// </summary>
-        ParameterControlWarning = 3,
+        ProductRiskParameterWarning = 3,
 
         /// <summary>
-        /// 参数变化超出合理的控制限制 - 可能表示设备故障，Job执行Abort
+        /// 设备故障级（参数失控）
+        /// 场景：核心控制参数超出合理范围，表明设备硬件/软件故障（如传感器信号漂移、气动压力失控）
+        /// 处置：Job立即终止（Abort），设备进入故障保护状态，需校准/维修后恢复
         /// </summary>
-        ParamterControlError = 4,
+        ParameterControlError = 4,
 
         /// <summary>
-        /// 无法恢复的错误,在恢复正常使用设备之前需要采取干预措施。Job执行Abort
+        /// 不可恢复故障级
+        /// 场景：设备核心模块失效，无自动恢复可能（如真空泵故障、机械臂卡滞、相机硬件损坏、数据库通信中断）
+        /// 处置：Job立即终止（Abort），设备无法继续运行，需人工干预维修（如更换部件、重装软件）
         /// </summary>
         IrrecoverableError = 5,
 
         /// <summary>
-        /// 发生意外情况，但操作可以继续，Job继续
+        /// 设备状态警告级
+        /// 场景：设备出现非致命异常，但可继续运行（如FFU风速偏低、过滤器堵塞预警、温度接近阈值）
+        /// 处置：Job继续执行，系统记录报警日志，提醒运维后续排查（不影响当前工单）
         /// </summary>
         EquipmentStatusWarning = 6,
 
         /// <summary>
-        /// 注意标记 - 来自过程程序的信号，表明已经达到特定的步骤，Job继续
+        /// 流程关注级
+        /// 场景：生产流程到达关键步骤的标记信号（如晶圆完成对齐、载具对接到位、工单执行到指定工序）
+        /// 处置：Job正常继续，仅作为流程节点提示，无故障含义
         /// </summary>
-        AttentionFlags = 7,
+        ProcessAttentionFlag = 7,
 
         /// <summary>
-        /// 数据完整性 - 可能导致数据丢失的情况; 通常与Stream 6有关，Job继续
+        /// 数据完整性警告级
+        /// 场景：可能导致生产数据丢失/异常的情况（如晶圆ID读取失败、Mapping数据未同步、日志写入超时）
+        /// 处置：Job继续执行，系统触发数据备份/重试机制，需后续核对数据完整性（如Stream 6数据链路异常）
         /// </summary>
-        DataIntegories = 8,
+        DataIntegrityWarning = 8,
+
+        /// <summary>
+        /// 全级别筛选（非实际报警级别，用于查询/统计时筛选所有等级）
+        /// </summary>
+        All = 10
     }
 
 
@@ -1106,16 +977,13 @@ namespace JZNB.AOI.Common
         CommandPerformedWithError
     }
 
+    /// <summary>
+    /// 提供给内部识别是那个相机
+    /// </summary>
     public enum CameraType
-    { 
+    {
         RedLightCamera,
         WhiteLightCamera
-    }
-
-    public enum LightType : int
-    {
-        RedLight,
-        WhiteLight
     }
 
     /// <summary>
@@ -1156,4 +1024,46 @@ namespace JZNB.AOI.Common
         LightSwitch = 0x0613
     }
 
+    /// <summary>
+    /// 供内部调用的转塔ID
+    /// </summary>
+    public enum ETurretID : int
+    {
+        Turret = 0,
+        Turret1,
+    }
+
+    /// <summary>
+    /// 供转塔工厂创建实例使用的转塔品牌
+    /// </summary>
+    public enum ETurretBrand : int
+    {
+        MFOPT = 0,
+        Other
+    }
+
+
+    /// <summary>
+    /// 放大倍率枚举
+    /// </summary>
+    public enum Magnification
+    {
+        /// <summary>
+        /// 2倍镜头
+        /// </summary>
+        [Description("2X")]
+        Lens_2X = 2, 
+
+        /// <summary>
+        /// 5倍镜头
+        /// </summary>
+        [Description("5X")]
+        Lens_5X = 5,
+
+        /// <summary>
+        /// 10倍镜头
+        /// </summary>
+        [Description("10X")]
+        Lens_10X = 10
+    }
 }

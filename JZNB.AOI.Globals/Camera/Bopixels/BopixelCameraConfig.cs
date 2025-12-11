@@ -26,7 +26,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// </summary>
         public string Name { get; set; } = "";
 
-        public LightType LightType { get; set; }
+        public CameraType CameraType { get; set; }
 
         /// <summary>
         /// 设备ID
@@ -262,7 +262,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// 获取相机唯一标识
         /// </summary>
         [SugarColumn(IsIgnore = true)]
-        public string UniqueId => $"Bopixel_Card{CardIndex}_Cam{CameraIndex}";
+        public string UniqueId => $"{CameraType.ToString()}";
 
         /// <summary>
         /// 克隆配置
@@ -312,35 +312,6 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                 CameraLineSource = CameraLineSource
             };
         }
-
-        /// <summary>
-        /// 创建默认配置
-        /// </summary>
-        public static BopixelCameraConfig CreateDefault(uint cardIndex, uint cameraIndex, string? name = null)
-        {
-            return new BopixelCameraConfig
-            {
-                Name = name ?? $"Bopixel_Card{cardIndex}_Cam{cameraIndex}",
-                CardIndex = cardIndex,
-                CameraIndex = cameraIndex,
-                ConnectionType = ConnectionType.FrameGrabber,
-                TransportLayerType = "CXP",
-                IsAvailable = true,
-                FirmwareMode = "AAAA",
-                LinkConfiguration = "Auto",
-                BufferCount = 32,
-                ExposureTime = 1000.0,
-                Gain = 0.0,
-                FrameRate = 100.0,
-                TriggerMode = TriggerMode.Off,
-                TriggerSource = TriggerSource.Software,
-                TriggerActivation = TriggerActivation.RisingEdge,
-                DeviceFramePeriod = 10000.0,
-                DeviceExposureTime = 1000.0,
-                DevicePulseNumber = 1
-            };
-        }
-
         #endregion
     }
 }

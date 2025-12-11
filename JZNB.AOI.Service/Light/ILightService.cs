@@ -26,14 +26,14 @@ namespace JZNB.AOI.Service.Light
         /// </summary>
         /// <param name="lightType">光源类型</param>
         /// <returns>是否成功</returns>
-        bool UnregisterLight(LightType lightType);
+        bool UnregisterLight(CameraType cameraType);
 
         /// <summary>
         /// 获取指定类型的光源对象
         /// </summary>
         /// <param name="lightType">光源类型</param>
         /// <returns>光源对象，不存在返回null</returns>
-        LightTable? GetLight(LightType lightType);
+        LightTable? GetLight(CameraType cameraType);
 
         /// <summary>
         /// 获取所有光源对象
@@ -58,7 +58,7 @@ namespace JZNB.AOI.Service.Light
         /// </summary>
         /// <param name="lightType">光源类型</param>
         /// <returns>是否存在</returns>
-        bool HasLight(LightType lightType);
+        bool HasLight(CameraType cameraType);
 
         /// <summary>
         /// 获取光源数量
@@ -74,14 +74,14 @@ namespace JZNB.AOI.Service.Light
         /// </summary>
         /// <param name="lightType">光源类型</param>
         /// <returns>是否成功</returns>
-        bool Connect(LightType lightType);
+        bool Connect(CameraType cameraType);
 
         /// <summary>
         /// 断开指定光源
         /// </summary>
         /// <param name="lightType">光源类型</param>
         /// <returns>是否成功</returns>
-        bool Disconnect(LightType lightType);
+        bool Disconnect(CameraType cameraType);
 
         /// <summary>
         /// 连接所有已启用的光源
@@ -103,20 +103,20 @@ namespace JZNB.AOI.Service.Light
         /// </summary>
         /// <param name="lightType">光源类型</param>
         /// <returns>是否已连接</returns>
-        bool IsConnected(LightType lightType);
+        bool IsConnected(CameraType cameraType);
 
         /// <summary>
         /// 获取所有光源连接状态
         /// </summary>
         /// <returns>光源类型与连接状态的字典</returns>
-        Dictionary<LightType, bool> GetAllConnectionStatus();
+        Dictionary<CameraType, bool> GetAllConnectionStatus();
 
         /// <summary>
         /// 重连指定光源
         /// </summary>
         /// <param name="lightType">光源类型</param>
         /// <returns>是否成功</returns>
-        bool Reconnect(LightType lightType);
+        bool Reconnect(CameraType cameraType);
 
         /// <summary>
         /// 重连所有断开的光源
@@ -132,13 +132,13 @@ namespace JZNB.AOI.Service.Light
         /// </summary>
         /// <param name="lightType">光源类型</param>
         /// <param name="intensity">亮度值 (0-255)</param>
-        void SetIntensity(LightType lightType, int intensity);
+        void SetIntensity(CameraType cameraType, int intensity);
 
         /// <summary>
         /// 获取指定光源亮度（异步回调）
         /// </summary>
         /// <param name="lightType">光源类型</param>
-        void GetIntensity(LightType lightType);
+        void GetIntensity(CameraType cameraType);
 
         /// <summary>
         /// 设置所有光源亮度
@@ -150,7 +150,7 @@ namespace JZNB.AOI.Service.Light
         /// 批量设置光源亮度
         /// </summary>
         /// <param name="intensityMap">光源类型与亮度值的字典</param>
-        void SetBatchIntensity(Dictionary<LightType, int> intensityMap);
+        void SetBatchIntensity(Dictionary<CameraType, int> intensityMap);
 
         #endregion
 
@@ -161,19 +161,19 @@ namespace JZNB.AOI.Service.Light
         /// </summary>
         /// <param name="lightType">光源类型</param>
         /// <param name="isOn">是否打开</param>
-        void SetSwitch(LightType lightType, bool isOn);
+        void SetSwitch(CameraType cameraType, bool isOn);
 
         /// <summary>
         /// 打开指定光源
         /// </summary>
         /// <param name="lightType">光源类型</param>
-        void TurnOn(LightType lightType);
+        void TurnOn(CameraType cameraType);
 
         /// <summary>
         /// 关闭指定光源
         /// </summary>
         /// <param name="lightType">光源类型</param>
-        void TurnOff(LightType lightType);
+        void TurnOff(CameraType cameraType);
 
         /// <summary>
         /// 打开所有已启用的光源
@@ -189,13 +189,13 @@ namespace JZNB.AOI.Service.Light
         /// 获取光源开关状态（异步回调）
         /// </summary>
         /// <param name="lightType">光源类型</param>
-        void GetSwitchStatus(LightType lightType);
+        void GetSwitchStatus(CameraType cameraType);
 
         /// <summary>
         /// 切换光源开关状态
         /// </summary>
         /// <param name="lightType">光源类型</param>
-        void ToggleSwitch(LightType lightType);
+        void ToggleSwitch(CameraType cameraType);
 
         #endregion
 
@@ -206,13 +206,13 @@ namespace JZNB.AOI.Service.Light
         /// </summary>
         /// <param name="lightType">光源类型</param>
         /// <param name="isNcMode">true=常亮模式(NC), false=触发模式</param>
-        void SetTriggerMode(LightType lightType, bool isNcMode);
+        void SetTriggerMode(CameraType cameraType, bool isNcMode);
 
         /// <summary>
         /// 获取触发模式（异步回调）
         /// </summary>
         /// <param name="lightType">光源类型</param>
-        void GetTriggerMode(LightType lightType);
+        void GetTriggerMode(CameraType cameraType);
 
         /// <summary>
         /// 设置所有光源触发模式
@@ -224,13 +224,13 @@ namespace JZNB.AOI.Service.Light
         /// 设置为常亮模式
         /// </summary>
         /// <param name="lightType">光源类型</param>
-        void SetNormallyOnMode(LightType lightType);
+        void SetNormallyOnMode(CameraType cameraType);
 
         /// <summary>
         /// 设置为触发模式
         /// </summary>
         /// <param name="lightType">光源类型</param>
-        void SetTriggerOnlyMode(LightType lightType);
+        void SetTriggerOnlyMode(CameraType cameraType);
 
         #endregion
 
@@ -242,14 +242,14 @@ namespace JZNB.AOI.Service.Light
         /// <param name="lightType">光源类型</param>
         /// <param name="intensity">亮度值</param>
         /// <param name="turnOn">是否开启</param>
-        void QuickSetup(LightType lightType, int intensity, bool turnOn = true);
+        void QuickSetup(CameraType cameraType, int intensity, bool turnOn = true);
 
         /// <summary>
         /// 应用光源配置（从LightControlInfo）
         /// </summary>
         /// <param name="lightType">光源类型</param>
         /// <param name="controlInfo">控制信息</param>
-        void ApplyControlInfo(LightType lightType, LightControlInfo controlInfo);
+        void ApplyControlInfo(CameraType cameraType, LightControlInfo controlInfo);
 
         /// <summary>
         /// 获取所有光源状态（异步回调）
@@ -265,7 +265,7 @@ namespace JZNB.AOI.Service.Light
         /// </summary>
         /// <param name="lightType">光源类型</param>
         /// <returns>光源配置信息</returns>
-        LightInfo? GetLightInfo(LightType lightType);
+        LightInfo? GetLightInfo(CameraType cameraType);
 
         /// <summary>
         /// 获取所有光源配置信息
@@ -285,7 +285,7 @@ namespace JZNB.AOI.Service.Light
         /// </summary>
         /// <param name="lightType">光源类型</param>
         /// <returns>是否成功</returns>
-        bool ReloadLightConfig(LightType lightType);
+        bool ReloadLightConfig(CameraType cameraType);
 
         /// <summary>
         /// 从数据库重新加载所有光源配置
@@ -298,7 +298,7 @@ namespace JZNB.AOI.Service.Light
         /// <param name="lightType">光源类型</param>
         /// <param name="controlInfo">控制状态信息</param>
         /// <returns>是否成功</returns>
-        bool SaveControlInfo(LightType lightType, LightControlInfo controlInfo);
+        bool SaveControlInfo(CameraType cameraType, LightControlInfo controlInfo);
 
         #endregion
 
@@ -307,27 +307,27 @@ namespace JZNB.AOI.Service.Light
         /// <summary>
         /// 光源状态变化事件
         /// </summary>
-        event Action<LightType, LightControlInfo>? OnLightStatusChanged;
+        event Action<CameraType, LightControlInfo>? OnLightStatusChanged;
 
         /// <summary>
         /// 光源连接状态变化事件
         /// </summary>
-        event Action<LightType, bool>? OnConnectionStatusChanged;
+        event Action<CameraType, bool>? OnConnectionStatusChanged;
 
         /// <summary>
         /// 光源注册事件
         /// </summary>
-        event Action<LightType, LightTable>? OnLightRegistered;
+        event Action<CameraType, LightTable>? OnLightRegistered;
 
         /// <summary>
         /// 光源注销事件
         /// </summary>
-        event Action<LightType>? OnLightUnregistered;
+        event Action<CameraType>? OnLightUnregistered;
 
         /// <summary>
         /// 光源操作错误事件
         /// </summary>
-        event Action<LightType, string>? OnLightError;
+        event Action<CameraType, string>? OnLightError;
 
         #endregion
 
@@ -338,13 +338,13 @@ namespace JZNB.AOI.Service.Light
         /// </summary>
         /// <param name="lightType">光源类型</param>
         /// <returns>摘要信息字符串</returns>
-        string GetLightSummary(LightType lightType);
+        string GetLightSummary(CameraType lightType);
 
         /// <summary>
         /// 获取所有光源摘要信息
         /// </summary>
         /// <returns>摘要信息字典</returns>
-        Dictionary<LightType, string> GetAllLightSummary();
+        Dictionary<CameraType, string> GetAllLightSummary();
 
         #endregion
     }

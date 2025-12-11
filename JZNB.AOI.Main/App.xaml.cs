@@ -642,7 +642,7 @@ namespace JZNB.AOI.Main
                 return;
             }
 
-            var isExistRedlight = BaseDBService<LightInfo>.Instance.Context.Queryable<LightInfo>().Where(r => r.LightType == LightType.RedLight).First();
+            var isExistRedlight = BaseDBService<LightInfo>.Instance.Context.Queryable<LightInfo>().Where(r => r.CameraType == CameraType.RedLightCamera).First();
             if (isExistRedlight == null)
             {
                 //AsInsertable:插入初始数据
@@ -651,7 +651,7 @@ namespace JZNB.AOI.Main
                     // ===== 基本信息 =====
                     LightID = 1,                              // 外部关联ID
                     Enable = true,                            // 启用光源控制器
-                    LightType = LightType.RedLight,           // 光源类型：红光
+                    CameraType = CameraType.RedLightCamera,           // 光源类型：红光
                     LightBrand = LightBrand.RedLight,         // 光源厂商
                     Communicate = Protocol.TCP,               // 通讯方式：TCP
 
@@ -673,7 +673,7 @@ namespace JZNB.AOI.Main
             }
 
 
-            var isExistWhitelight = BaseDBService<LightInfo>.Instance.Context.Queryable<LightInfo>().Where(r => r.LightType == LightType.WhiteLight).First();
+            var isExistWhitelight = BaseDBService<LightInfo>.Instance.Context.Queryable<LightInfo>().Where(r => r.CameraType == CameraType.WhiteLightCamera).First();
             if (isExistWhitelight == null)
             {
                 //AsInsertable:插入初始数据
@@ -682,7 +682,7 @@ namespace JZNB.AOI.Main
                     // ===== 基本信息 =====
                     LightID = 2,                              // 外部关联ID
                     Enable = true,                            // 启用光源控制器
-                    LightType = LightType.WhiteLight,           // 光源类型：红光
+                    CameraType = CameraType.WhiteLightCamera,           // 光源类型：红光
                     LightBrand = LightBrand.RedLight,         // 光源厂商
                     Communicate = Protocol.TCP,               // 通讯方式：TCP
 
@@ -729,7 +729,7 @@ namespace JZNB.AOI.Main
                     return;
                 }
 
-                var getRedInfo = BaseDBService<LightInfo>.Instance.Context.Queryable<LightInfo>().Where(r => r.LightType == LightType.RedLight).First();
+                var getRedInfo = BaseDBService<LightInfo>.Instance.Context.Queryable<LightInfo>().Where(r => r.CameraType == CameraType.RedLightCamera).First();
 
                 BopixelCameraConfig bopixelCameraConfig = new BopixelCameraConfig
                 {
@@ -739,7 +739,7 @@ namespace JZNB.AOI.Main
                     ConnectionType = ConnectionType.FrameGrabber,
                     TransportLayerType = "CXP",
                     IsAvailable = true,
-                    LightType = LightType.RedLight,
+                    CameraType = CameraType.RedLightCamera,
                     FirmwareMode = "AAAA",
                     LinkConfiguration = "Auto",
                     BufferCount = 32,
@@ -762,7 +762,7 @@ namespace JZNB.AOI.Main
                     return;
                 }
 
-                var getWhiteInfo = BaseDBService<LightInfo>.Instance.Context.Queryable<LightInfo>().Where(r => r.LightType == LightType.WhiteLight).First();
+                var getWhiteInfo = BaseDBService<LightInfo>.Instance.Context.Queryable<LightInfo>().Where(r => r.CameraType == CameraType.WhiteLightCamera).First();
 
 
 
@@ -773,7 +773,7 @@ namespace JZNB.AOI.Main
                     CameraIndex = 0,
                     ConnectionType = ConnectionType.FrameGrabber,
                     TransportLayerType = "CXP",
-                    LightType=LightType.WhiteLight,
+                    CameraType= CameraType.WhiteLightCamera,
                     IsAvailable = true,
                     FirmwareMode = "AABB",
                     LinkConfiguration = "Auto",

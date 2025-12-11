@@ -22,9 +22,9 @@ namespace JZNB.AOI.Globals.Camera.Adapter
         public string Name { get; set; }
 
         /// <summary>
-        /// 对应的光源
+        /// 提供给内部识别是那个相机
         /// </summary>
-        public LightType LightType { get; set; }
+        public CameraType CameraType { get; set; }
 
         /// <summary>
         /// 设备ID

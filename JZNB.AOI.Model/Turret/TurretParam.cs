@@ -33,15 +33,7 @@ namespace JZNB.AOI.Model.Turret
             set { turretID = value; }
         }
 
-        /// <summary>
-        /// 转塔厂商
-        /// </summary>
-        private ETurretBrand turretBrand = ETurretBrand.MFOPT;
-        public ETurretBrand TurretBrand
-        {
-            get { return turretBrand; }
-            set { turretBrand = value; }
-        }
+
         /// <summary>
         /// 端口号
         /// </summary>
@@ -204,14 +196,7 @@ namespace JZNB.AOI.Model.Turret
             Turret1,
         }
 
-        /// <summary>
-        /// 供转塔工厂创建实例使用的转塔品牌
-        /// </summary>
-        public enum ETurretBrand : int
-        {
-            MFOPT = 0,
-            Other
-        }
+
 
 
     }

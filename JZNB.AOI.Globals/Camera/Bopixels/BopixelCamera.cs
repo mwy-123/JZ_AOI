@@ -41,7 +41,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// <summary>
         /// 光源对象
         /// </summary>
-        public LightTable ? LightTable { get; set; }
+        public ILightControl ? LightTable { get; set; }
 
         /// <summary>
         /// 软触发等待事件

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using JZNB.AOI.Model.Light;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;

@@ -50,6 +50,47 @@ namespace JZNB.AOI.Service.Alarm
         /// </summary>
         public event Action<AlarmEventArgs> AlarmCleared;
 
+
+        /// <summary>
+        /// 添加报警
+        /// </summary>
+        public bool AddAlarm(AlarmCode code)
+        {
+            AlarmMode alarmMode = CreateAlarm(code);
+            if (alarmMode != null)
+            {
+                return AddAlarm(alarmMode);
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 通过报警编码添加报警
+        /// </summary>
+        public async Task<bool> AddAlarmAsync(AlarmCode code)
+        {
+            try
+            {
+                var alarm = CreateAlarm(code);
+
+                if (alarm == null)
+                {
+                    LogService.Instance.Error($"创建报警失败: {code}");
+                    return false;
+                }
+
+                return await AddAlarmAsync(alarm);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"添加报警异常: {code}, {ex}");
+                return false;
+            }
+        }
+
         /// <summary>
         /// 添加报警
         /// </summary>
@@ -58,6 +99,16 @@ namespace JZNB.AOI.Service.Alarm
         public bool AddAlarm(AlarmMode alarm)
         {
             return AddAlarmAsync(alarm).GetAwaiter().GetResult();
+        }
+
+        /// <summary>
+        /// 传入报警类型添加报警
+        /// </summary>
+        /// <param name="alarmType"></param>
+        /// <returns></returns>
+        public bool AddAlarm(AlarmType alarmType)
+        {
+            return true;
         }
 
         /// <summary>
@@ -284,6 +335,29 @@ namespace JZNB.AOI.Service.Alarm
             }
             _lastRaiseTimes[key] = now;
             return false;
+        }
+
+        /// <summary>
+        /// 通过报警编码创建 AlarmMode（只需传入一个枚举值）
+        /// </summary>
+        public  AlarmMode? CreateAlarm(AlarmCode code)
+        {
+            var alarmInfo = GlobalAlarmInfo.GetConfig(code);
+            if (alarmInfo != null)
+            {
+                return new AlarmMode
+                {
+                    AlarmId = Guid.NewGuid(),
+                    AlarmCode = (int)alarmInfo.Code,
+                    AlarmType = alarmInfo.Type,
+                    AlarmSource = alarmInfo.Source,
+                    AlarmLevel = alarmInfo.Level,
+                    AlarmState = AlarmState.Set,
+                    Message = $"未配置的报警：{code}",
+                    OccurTime = DateTime.Now
+                };
+            }
+            return null;
         }
 
 

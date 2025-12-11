@@ -29,14 +29,14 @@ namespace JZNB.AOI.Model.Light
         }
 
         /// <summary>
-        /// 光源ID(供内部调用)
+        /// 光源绑定在那个相机
         /// </summary>
-        private LightType lightType = LightType.RedLight;
+        private CameraType cameraType = CameraType.RedLightCamera;
 
-        public LightType LightType
+        public CameraType CameraType
         {
-            get { return lightType; }
-            set { lightType = value; }
+            get { return cameraType; }
+            set { cameraType = value; }
         }
 
         /// <summary>

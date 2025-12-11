@@ -56,163 +56,15 @@ namespace JZNB.AOI.Alarm.ViewModels
         /// <summary>
         /// 报警级别选项集合，用于筛选。
         /// </summary>
-        public ObservableCollection<AlarmLevel> AlarmLevels { get; } = new ObservableCollection<AlarmLevel>()
-        {
-            AlarmLevel.All,
-            AlarmLevel.NotUsed,
-
-            AlarmLevel.PersonalSafety,
-
-            AlarmLevel.EquipmentSafety,
-
-            AlarmLevel.ParameterControlWarning,
-
-            AlarmLevel.ParamterControlError,
-
-            AlarmLevel.IrrecoverableError,
-
-            AlarmLevel.EquipmentStatusWarning,
-
-            AlarmLevel.AttentionFlags,
-
-            AlarmLevel.DataIntegories,
-        };
+        public ObservableCollection<AlarmLevel> AlarmLevels { get; } = new();
         /// <summary>
         /// 报警来源选项集合，用于筛选。
         /// </summary>
-        public ObservableCollection<AlarmSource> AlarmSources { get; } = new ObservableCollection<AlarmSource>()
-        {
-        AlarmSource.All,
-        AlarmSource.None,
-
-         AlarmSource.EFEM,
-
-         AlarmSource.Sensor,
-
-        AlarmSource.ToolDoor,
-
-        AlarmSource.UPS,
-
-        AlarmSource.SystemOperation,
-
-        AlarmSource.MeasureJob,
-
-        AlarmSource.ProcessJob,
-
-        AlarmSource.ControlJob,
-
-        AlarmSource.Carrier,
-
-        AlarmSource.LoadWafer,
-
-        AlarmSource.UnLoadWafer,
-
-        AlarmSource.RecognizeWaferID,
-
-        AlarmSource.IOVariable,
-
-        AlarmSource.Hardware,
-
-        AlarmSource.SystemDiskSpace,
-
-        AlarmSource.SoftwareVersion,
-
-        AlarmSource.RecipeNameUnique,
-
-        AlarmSource.SomeParematerISES,
-
-        AlarmSource.LensOrPolarISES
-        };
+        public ObservableCollection<AlarmSource> AlarmSources { get; } = new();
         /// <summary>
         /// 报警类型选项集合，用于筛选。
         /// </summary>
-        public ObservableCollection<AlarmType> AlarmTypes { get; } = new ObservableCollection<AlarmType>()
-        {
-            AlarmType.All,
-            AlarmType.FactoryCDAPresure,
-
-            AlarmType.FactoryVACVacuum,
-
-            AlarmType.ChuckVacuum,
-
-            AlarmType.ChuckCDAPressure,
-
-            AlarmType.EFEMVacuum,
-
-            AlarmType.EFEMCDAPressure,
-
-            AlarmType.StageSafetyDoorSignal_1,
-
-            AlarmType.StageSafetyDoorSignal_2,
-
-            AlarmType.EFEMSafetyDoorSignal_1,
-
-            AlarmType.EFEMSafetyDoorSignal_2,
-
-            AlarmType.LaserPowerValFailed,
-
-            AlarmType.CheckSomeParematerISES,
-
-            AlarmType.JobScheduleExecuteError,
-
-            AlarmType.CarrierReleaseFailed  ,
-
-            AlarmType.WaferIDOCRError,
-
-            AlarmType.ResultOverload,
-
-           AlarmType.CarrierSlotMapFailed,
-
-            AlarmType.CancelCarrierFailed,
-
-            AlarmType.ProceedWithCarrierFailed,
-
-            AlarmType.OpenCarrierFailed,
-
-            AlarmType.CheckRecipeNameUniqueFailed,
-
-            AlarmType.ConfigError,
-
-            AlarmType.CheckToolHaveWafer,
-
-            AlarmType.RobotArmTransferError,
-
-            AlarmType.StageLoadWaferError,
-
-            AlarmType.StageUnloadWaferError,
-
-            AlarmType.EFEMFFUError,
-
-            AlarmType.PrepareCarrierSlotMapError,
-
-            AlarmType.CloseCarrierFailed,
-
-            AlarmType.StageWaferVacError,
-
-            AlarmType.LoadMapAbnormalWhenMeasure,
-
-            AlarmType.StageInIOError,
-
-            AlarmType.EFEME84Error,
-
-            AlarmType.TemperatureAlarm,
-
-            AlarmType.EFEMInIOError,
-
-            AlarmType.CameraAlarm,
-
-            AlarmType.StageAlarm,
-
-            AlarmType.WaterInjectionStageAlarm,
-
-            AlarmType.EFEMAlarm,
-
-            AlarmType.CalibrationAlarm,
-
-            AlarmType.RecipeParamAlarm,
-
-            AlarmType.JobAlarm,
-        };
+        public ObservableCollection<AlarmType> AlarmTypes { get; } = new();
         #endregion
 
 
@@ -221,12 +73,7 @@ namespace JZNB.AOI.Alarm.ViewModels
         /// <summary>
         /// 可选择的筛选维度集合（级别/来源/类型）。
         /// </summary>
-        public ObservableCollection<alarmFilterType> AlarmFilterType { get; } = new ObservableCollection<alarmFilterType>
-        {
-            alarmFilterType.AlarmLevel,
-            alarmFilterType.AlarmSource,
-            alarmFilterType.AlarmType
-        };
+        public ObservableCollection<alarmFilterType> AlarmFilterType { get; } = new();
 
         /// <summary>
         /// 当前选择的筛选维度字段。
@@ -398,6 +245,26 @@ namespace JZNB.AOI.Alarm.ViewModels
         /// </summary>
         public AlarmViewModel()
         {
+            foreach (var level in Enum.GetValues(typeof(AlarmLevel)).Cast<AlarmLevel>())
+            {
+                AlarmLevels.Add(level);
+            }
+
+            foreach (var alarmType in Enum.GetValues(typeof(AlarmType)).Cast<AlarmType>())
+            {
+                AlarmTypes.Add(alarmType);
+            }
+
+            foreach (var alarmSource in Enum.GetValues(typeof(AlarmSource)).Cast<AlarmSource>())
+            {
+                AlarmSources.Add(alarmSource);
+            }
+
+            foreach (var filterType in Enum.GetValues(typeof(alarmFilterType)).Cast<alarmFilterType>())
+            {
+                AlarmFilterType.Add(filterType);
+            }
+
             StartTime = DateTime.Now.AddDays(-1);
             EndTime = DateTime.Now;
             SelectAlarmFilterType = alarmFilterType.AlarmType;
@@ -535,9 +402,9 @@ namespace JZNB.AOI.Alarm.ViewModels
                 bool res = await alarmService.AddAlarmAsync(new AlarmMode
                 {
                     AlarmId = Guid.NewGuid(),
-                    AlarmType = AlarmType.CheckRecipeNameUniqueFailed,
-                    AlarmSource = AlarmSource.RecognizeWaferID,
-                    AlarmLevel = AlarmLevel.ParameterControlWarning,
+                    AlarmType = AlarmType.EmergencyAlarm,
+                    AlarmSource = AlarmSource.Software,
+                    AlarmLevel = AlarmLevel.EquipmentStatusWarning,
                     AlarmState = AlarmState.Set,
                     Message = "测试报警..............................................................................................................................",
                     OccurTime = DateTime.Now

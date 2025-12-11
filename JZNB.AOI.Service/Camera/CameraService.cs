@@ -397,9 +397,9 @@ namespace JZNB.AOI.Service.Camera
             if (camera == null)
                 throw new ArgumentNullException(nameof(camera));
 
-            if (lightService.HasLight(camera.Config.LightType))
+            if (lightService.HasLight(camera.Config.CameraType))
             {
-                camera.LightTable = lightService.GetLight(camera.Config.LightType);
+                camera.LightTable = lightService.GetLight(camera.Config.CameraType);
             }
 
 

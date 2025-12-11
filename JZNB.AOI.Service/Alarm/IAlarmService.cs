@@ -1,10 +1,11 @@
-﻿using System;
+﻿using JZNB.AOI.Common;
+using JZNB.AOI.Globals;
+using JZNB.AOI.Model.Alarm;
+using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
-using System.Threading;
-using JZNB.AOI.Common;
-using JZNB.AOI.Model.Alarm;
 
 namespace JZNB.AOI.Service.Alarm
 {
@@ -15,6 +16,16 @@ namespace JZNB.AOI.Service.Alarm
     {
         event Action<AlarmEventArgs> AlarmAdded;
         event Action<AlarmEventArgs> AlarmCleared;
+
+        /// <summary>
+        /// 添加报警
+        /// </summary>
+        bool AddAlarm(AlarmCode code);
+
+        /// <summary>
+        /// 添加报警
+        /// </summary>
+        Task<bool> AddAlarmAsync(AlarmCode code);
 
         Task<bool> AddAlarmAsync(AlarmMode alarm);
         Task<bool> AddAlarmAsync(AlarmType type, AlarmSource source, AlarmLevel level, AlarmState state);

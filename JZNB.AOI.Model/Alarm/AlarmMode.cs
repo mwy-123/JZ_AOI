@@ -1,4 +1,5 @@
 ﻿using JZNB.AOI.Common;
+using JZNB.AOI.Globals;
 using SqlSugar;
 using System;
 using System.Collections.Generic;
@@ -43,6 +44,8 @@ namespace JZNB.AOI.Model.Alarm
         /// 当AlarmSource时IO变量的时候，SourceInfo是IO的 变量标识符
         /// </summary>
         public string? SourceInfo { get; set; } = "-1";
+
+        public int AlarmCode { get; set; }
 
         /// <summary>
         /// 当前操作用户级别

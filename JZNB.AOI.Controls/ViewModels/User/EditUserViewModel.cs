@@ -99,8 +99,9 @@ namespace JZNB.AOI.Controls.ViewModels.User
                 IAlarmService alarmService = NavService.Services?.GetRequiredService<IAlarmService>();
                 alarmService.AddAlarm(new AlarmMode
                 {
-                    AlarmType = AlarmType.ConfigError,
-                    AlarmSource = AlarmSource.UserSetParemater,
+                    AlarmType = AlarmType.OtherAlarm,
+                    AlarmSource = AlarmSource.Software,
+                    AlarmLevel = AlarmLevel.DataIntegrityWarning,
                     Message = "修改用户失败：两次输入的密码不一致！",
                 });
                 // 显示错误提示

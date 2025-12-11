@@ -31,7 +31,7 @@ namespace JZNB.AOI.Globals.Camera.Adapter
         /// <summary>
         /// 光源操作对象
         /// </summary>
-        LightTable ? LightTable { get; set; }
+        ILightControl ? LightTable { get; set; }
 
         /// <summary>
         /// 是否已连接
