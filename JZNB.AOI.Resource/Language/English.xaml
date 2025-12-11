@@ -160,6 +160,9 @@
     <sys:String x:Key="MapStr">Map</sys:String>
     <sys:String x:Key="MonitorStr">Monitor</sys:String>
     <sys:String x:Key="CannotFindCameraStr">Cannot Find Camera</sys:String>
+    <sys:String x:Key="ShowDieShiftStr">Show DieShift</sys:String>
+    <sys:String x:Key="ShowSOHStr">Show SOH</sys:String>
+    <sys:String x:Key="ShowCrackStr">Show Crack</sys:String>
     
    
 

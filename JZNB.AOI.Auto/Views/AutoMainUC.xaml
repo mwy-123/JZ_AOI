@@ -7,6 +7,7 @@
              xmlns:efem="clr-namespace:JZNB.AOI.Controls.Views.EFEM;assembly=JZNB.AOI.Controls"
              xmlns:rcp="clr-namespace:JZNB.AOI.Controls.Views.Recipe;assembly=JZNB.AOI.Controls"
              xmlns:job="clr-namespace:JZNB.AOI.Controls.Views.Job;assembly=JZNB.AOI.Controls"
+             xmlns:map="clr-namespace:JZNB.AOI.Controls.Views.Map;assembly=JZNB.AOI.Controls"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="1400">
 
@@ -21,7 +22,8 @@
         <Border BorderBrush="Gray" BorderThickness="1" Grid.Column="0">
             <TabControl>
                 <TabItem Header="{DynamicResource MapStr}">
-                    <Image Source="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/wafer.png"  Stretch="Uniform" Margin="5"/>
+                    <!--<Image Source="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/wafer.png"  Stretch="Uniform" Margin="5"/>-->
+                    <map:WaferMapUC Diameter="600" Rows="21" Columns="21" CanZoom="True" />
                 </TabItem>
                 <TabItem Header="{DynamicResource MonitorStr}">
                     <job:JobMonitorUC />

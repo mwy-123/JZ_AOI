@@ -167,6 +167,9 @@
     <sys:String x:Key="MapStr">晶圆图</sys:String>
     <sys:String x:Key="MonitorStr">监控</sys:String>
     <sys:String x:Key="CannotFindCameraStr">未找到相机</sys:String>
+    <sys:String x:Key="ShowDieShiftStr">显示DieShift</sys:String>
+    <sys:String x:Key="ShowSOHStr">显示SOH</sys:String>
+    <sys:String x:Key="ShowCrackStr">显示Crack</sys:String>
 
 
 
