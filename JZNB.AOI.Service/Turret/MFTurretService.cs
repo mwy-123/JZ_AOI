@@ -97,6 +97,11 @@ namespace JZNB.AOI.Service.Turret
             return turret.Connect();
         }
 
+        /// <summary>
+        /// 断开指定转塔
+        /// </summary>
+        /// <param name="cameraType"></param>
+        /// <returns></returns>
         public bool Disconnect(CameraType cameraType)
         {
             var turret = GetTurret(cameraType);

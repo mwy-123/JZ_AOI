@@ -1,30 +1,111 @@
 ﻿<UserControl x:Class="JZNB.AOI.Controls.Views.Common.CommonConfigUC"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Common"
              mc:Ignorable="d"
-             xmlns:vm="clr-namespace:JZNB.AOI.Controls.ViewModels.Common"      
+             xmlns:vm="clr-namespace:JZNB.AOI.Controls.ViewModels.Common"
              d:DataContext="{d:DesignInstance vm:CommonConfigViewModel}"
-             d:DesignHeight="450" d:DesignWidth="800">
+             d:DesignHeight="450"
+             d:DesignWidth="800">
     <Grid Margin="5,20">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" MinHeight="60"/>
-            <RowDefinition Height="Auto" MinHeight="60"/>
+            <RowDefinition Height="Auto"
+                           MinHeight="60" />
+            <RowDefinition Height="Auto"
+                           MinHeight="60" />
             <RowDefinition />
             <RowDefinition />
             <RowDefinition />
         </Grid.RowDefinitions>
-        <CheckBox Content="{DynamicResource SimulationStr}" Style="{StaticResource CheckBoxBaseStyle}" IsChecked="{Binding Config.Simulation}" Margin="5"/>
-        <StackPanel Grid.Row="1" Orientation="Horizontal">
-            <RadioButton Content="{DynamicResource EnglishStr}" Style="{StaticResource RadioButtonBaseStyle}" 
-     IsChecked="{Binding Config.English}" Margin="5" />
-            <RadioButton Content="{DynamicResource ChineseStr}" Style="{StaticResource RadioButtonBaseStyle}" 
-     Margin="5" />
-        </StackPanel>
-               
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition />
+                <ColumnDefinition />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <CheckBox Content="{DynamicResource EFEMEnableStr}"
+                      Style="{StaticResource CheckBoxBaseStyle}"
+                      IsChecked="{Binding Config.EFEMEnable}"
+                      Margin="5" 
+                      Grid.Row="0"
+                      Grid.Column="0"/>
+            <CheckBox Content="{DynamicResource RedCameraEnableStr}"
+                      Style="{StaticResource CheckBoxBaseStyle}"
+                      IsChecked="{Binding Config.RedCameraEnable}"
+                      Margin="5"
+                      Grid.Row="0"
+                      Grid.Column="1"/>
+            <CheckBox Content="{DynamicResource WhiteCameraEnableStr}"
+                      Style="{StaticResource CheckBoxBaseStyle}"
+                      IsChecked="{Binding Config.WhiteCameraEnable}"
+                      Margin="5"
+                      Grid.Row="0"
+                      Grid.Column="2" />
+            <CheckBox Content="{DynamicResource RedLightEnableStr}"
+                      Style="{StaticResource CheckBoxBaseStyle}"
+                      IsChecked="{Binding Config.RedLightEnable}"
+                      Margin="5"
+                      Grid.Row="0"
+                      Grid.Column="3" />
+            <CheckBox Content="{DynamicResource WhiteLightEnableStr}"
+                      Style="{StaticResource CheckBoxBaseStyle}"
+                      IsChecked="{Binding Config.WhiteLightEnable}"
+                      Margin="5"
+                      Grid.Row="1"
+                      Grid.Column="0" />
+            <CheckBox Content="{DynamicResource ACSEnableStr}"
+                      Style="{StaticResource CheckBoxBaseStyle}"
+                      IsChecked="{Binding Config.ACSEnable}"
+                      Margin="5"
+                      Grid.Row="1"
+                      Grid.Column="1" />
+            <CheckBox Content="{DynamicResource RedSwitcherEnableStr}"
+                      Style="{StaticResource CheckBoxBaseStyle}"
+                      IsChecked="{Binding Config.RedSwitcherEnable}"
+                      Margin="5"
+                      Grid.Row="1"
+                      Grid.Column="2" />
+            <CheckBox Content="{DynamicResource WhiteSwitcherEnableStr}"
+                      Style="{StaticResource CheckBoxBaseStyle}"
+                      IsChecked="{Binding Config.WhiteSwitcherEnable}"
+                      Margin="5"
+                      Grid.Row="1"
+                      Grid.Column="3" />
+            <CheckBox Content="{DynamicResource MICSensorEnableStr}"
+                      Style="{StaticResource CheckBoxBaseStyle}"
+                      IsChecked="{Binding Config.MICSensorEnable}"
+                      Margin="5"
+                      Grid.Row="2"
+                      Grid.Column="0" />
+            <CheckBox Content="{DynamicResource STILSensorEnableStr}"
+                      Style="{StaticResource CheckBoxBaseStyle}"
+                      IsChecked="{Binding Config.STILSensorEnable}"
+                      Margin="5"
+                      Grid.Row="2"
+                      Grid.Column="1" />
+        </Grid>
         
-       
+
+        <StackPanel Grid.Row="1"
+                    Orientation="Horizontal">
+            <RadioButton Content="{DynamicResource EnglishStr}"
+                         Style="{StaticResource RadioButtonBaseStyle}"
+                         IsChecked="{Binding Config.English}"
+                         Margin="5" />
+            <RadioButton Content="{DynamicResource ChineseStr}"
+                         Style="{StaticResource RadioButtonBaseStyle}"
+                         Margin="5" />
+        </StackPanel>
+
+
+
     </Grid>
 </UserControl>

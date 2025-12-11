@@ -14,12 +14,74 @@ namespace JZNB.AOI.Model.DbModel.Base
         public int Id { get; set; }
 
 
-        private bool simulation = true;
-
-        public bool Simulation
+        private bool efemEnable = false;
+        public bool EFEMEnable
         {
-            get { return simulation; }
-            set { SetProperty(ref simulation, value); OnPropertyChanged(); }
+            get { return efemEnable; }
+            set { SetProperty(ref efemEnable, value); OnPropertyChanged(); }
+        }
+
+        private bool redCameraEnable = false;
+        public bool RedCameraEnable
+        {
+            get { return redCameraEnable; }
+            set { SetProperty(ref redCameraEnable, value); OnPropertyChanged(); }
+        }
+
+        private bool whiteCameraEnable = false;
+        public bool WhiteCameraEnable
+        {
+            get { return whiteCameraEnable; }
+            set { SetProperty(ref whiteCameraEnable, value); OnPropertyChanged(); }
+        }
+
+        private bool redLightEnable = false;
+        public bool RedLightEnable
+        {
+            get { return redLightEnable; }
+            set { SetProperty(ref redLightEnable, value); OnPropertyChanged(); }
+        }
+
+        private bool whiteLightEnable = false;
+        public bool WhiteLightEnable
+        {
+            get { return whiteLightEnable; }
+            set { SetProperty(ref whiteLightEnable, value); OnPropertyChanged(); }
+        }
+
+        private bool acsEnable = false;
+        public bool ACSEnable
+        {
+            get { return acsEnable; }
+            set { SetProperty(ref acsEnable, value); OnPropertyChanged(); }
+        }
+
+        private bool redSwitcherEnable = false;
+        public bool RedSwitcherEnable
+        {
+            get { return redSwitcherEnable; }
+            set { SetProperty(ref redSwitcherEnable, value); OnPropertyChanged(); }
+        }
+
+        private bool whiteSwitcherEnable = false;
+        public bool WhiteSwitcherEnable
+        {
+            get { return whiteSwitcherEnable; }
+            set { SetProperty(ref whiteSwitcherEnable, value); OnPropertyChanged(); }
+        }
+
+        private bool micSensorEnable = false;
+        public bool MICSensorEnable
+        {
+            get { return micSensorEnable; }
+            set { SetProperty(ref micSensorEnable, value); OnPropertyChanged(); }
+        }
+
+        private bool stilSensorEnable = false;
+        public bool STILSensorEnable
+        {
+            get { return stilSensorEnable; }
+            set { SetProperty(ref stilSensorEnable, value); OnPropertyChanged(); }
         }
 
 

@@ -115,21 +115,22 @@ namespace JZNB.AOI.Service.Turret
             }
         }
 
-
-        public bool MoveDesignateLens(long position)
+        /// <summary>
+        /// 运动到指定的镜头
+        /// </summary>
+        /// <param name="position"></param>
+        /// <returns></returns>
+        public bool MoveDesignateLens(Magnification magnification)
         {
             if (!IsConnected) return false;
             try
             {
-                long currentPosition = ReadPosition();
-                long targetPosition = currentPosition + position;
-                MoveAbsolute(targetPosition);
-                LogService.Instance.Info($"相对移动: {position}, 目标位置: {targetPosition}");
-                return true;
+                long pos = TurretConfig!.LensList.FirstOrDefault(e => e.Magnification == magnification)!.Pos;
+                return MoveAbsolute(pos);
             }
             catch (Exception ex)
             {
-                LogService.Instance.Warn($"相对移动失败: {ex.Message}");
+                LogService.Instance.Warn($"运动到指定的镜头失败: {ex.Message}");
                 return false;
             }
         }

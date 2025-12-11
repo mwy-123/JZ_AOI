@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Dm.util;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.Views.Motion;
+using JZNB.AOI.Globals;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Service.Motion;
 using System;
@@ -118,7 +119,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         [RelayCommand]
         public void SingAxisMove(string strAxis)
         {
-            if (motion == null || IsJogMode || !motion.IsConnected)
+            if (motion == null || IsJogMode || !motion.IsConnected || !GlobalData.CommonConfig.ACSEnable)
                 return;
             try
             {
@@ -171,7 +172,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         }
         public void SingAxisJog(string strAxis, bool bIsStart)
         {
-            if (!IsJogMode || motion == null || !motion.IsConnected)
+            if (!IsJogMode || motion == null || !motion.IsConnected || !GlobalData.CommonConfig.ACSEnable)
                 return;
             Task.Run(() =>
             {
@@ -229,7 +230,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
 
         private void ReadAxisMonitorInfo()
         {
-            if (motion == null || !motion.IsConnected)
+            if (motion == null || !motion.IsConnected || !GlobalData.CommonConfig.ACSEnable)
             {
                 _timer!.Stop();
                 return;
@@ -247,7 +248,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         [RelayCommand]
         private void AxisStop(string strAxis)
         {
-            if (motion == null || !motion.IsConnected) return;
+            if (motion == null || !motion.IsConnected || !GlobalData.CommonConfig.ACSEnable) return;
             motion.AxisX!.Stop();
             motion.AxisY!.Stop();
             motion.AxisZ!.Stop();

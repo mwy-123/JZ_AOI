@@ -141,7 +141,18 @@
     <sys:String x:Key="CarrierIDFromEAPErrorStr">CarrierID From EAP Error</sys:String>
     <sys:String x:Key="CommandFromEAPErrorStr">Command From EAP Error</sys:String>
     <sys:String x:Key="EFEMBrandErrorStr">EFEM Brand Error</sys:String>
-    <sys:String x:Key="SimulationStr">Simulation</sys:String>
+    
+    <sys:String x:Key="EFEMEnableStr">EFEM Enable</sys:String>
+    <sys:String x:Key="RedCameraEnableStr">RedCamera Enable</sys:String>
+    <sys:String x:Key="WhiteCameraEnableStr">WhiteCamera Enable</sys:String>
+    <sys:String x:Key="RedLightEnableStr">RedLight Enable</sys:String>
+    <sys:String x:Key="WhiteLightEnableStr">WhiteLight Enable</sys:String>
+    <sys:String x:Key="ACSEnableStr">ACS Enable</sys:String>
+    <sys:String x:Key="RedSwitcherEnableStr">RedSwitcher Enable</sys:String>
+    <sys:String x:Key="WhiteSwitcherEnableStr">WhiteSwitcher Enable</sys:String>
+    <sys:String x:Key="MICSensorEnableStr">MICSensor Enable</sys:String>
+    <sys:String x:Key="STILSensorEnableStr">STILSensor Enable</sys:String>
+    
     <sys:String x:Key="UpdateCommonConfigFailedStr">Update Common Config Failed</sys:String>
     <sys:String x:Key="CommonStr">Common</sys:String>
     <sys:String x:Key="SaveCommonConfigSucceedStr">Save Common Config Succeed</sys:String>

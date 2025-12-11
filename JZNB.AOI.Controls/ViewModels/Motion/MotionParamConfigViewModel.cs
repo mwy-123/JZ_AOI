@@ -25,15 +25,6 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             HighSpeedParam = new List<MotionParam>();
             LowSpeedParam = new List<MotionParam>();
             HomeSpeedParam = new List<MotionParam>();
-            //for (int i = 0; i < Enum.GetNames(typeof(eAxisName)).Length; i++)
-            //{
-            //    HighSpeedParam.Add(new MotionParam());
-            //    LowSpeedParam.Add(new MotionParam());
-            //    HomeSpeedParam.Add(new MotionParam());
-            //}
-            //HighSpeedParam = GlobalData.MotionParams!.Where(x => x.Type == eType.HIGH.ToString()).ToList();
-            //LowSpeedParam = GlobalData.MotionParams!.Where(x => x.Type == eType.LOW.ToString()).ToList();
-            //HomeSpeedParam = GlobalData.MotionParams!.Where(x => x.Type == eType.HOME.ToString()).ToList();
         }
 
     }

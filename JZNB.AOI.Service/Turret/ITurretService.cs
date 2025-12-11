@@ -19,6 +19,27 @@ namespace JZNB.AOI.Service.Turret
         /// 获取所有转塔对象
         /// </summary>
         List<MFTurret> GetAllTurrets();
+        /// <summary>
+        /// 连接指定转塔
+        /// </summary>
+        /// <param name="cameraType"></param>
+        /// <returns></returns>
+        bool Connect(CameraType cameraType);
 
+        /// <summary>
+        /// 断开指定转塔
+        /// </summary>
+        /// <param name="cameraType"></param>
+        /// <returns></returns>
+        bool Disconnect(CameraType cameraType);
+        /// <summary>
+        /// 连接所有已启用的转塔
+        /// </summary>
+        void ConnectAll();
+
+        /// <summary>
+        /// 断开所有转塔
+        /// </summary>
+        void DisconnectAll();
     }
 }

@@ -19,6 +19,7 @@ using JZNB.AOI.Controls.Views.EFEM;
 using JZNB.AOI.Controls.Views.User;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.Camera.Bopixels;
+using JZNB.AOI.Globals.Light;
 using JZNB.AOI.Log.ViewModels;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Main.ViewModels;
@@ -82,9 +83,6 @@ namespace JZNB.AOI.Main
             NavService.Build();
             InitHardware();
 
-
-
-
             StartApplication();
         }
         private void StartApplication()
@@ -129,7 +127,7 @@ namespace JZNB.AOI.Main
             #endregion
 
             
-            if(!GlobalData.CommonConfig.Simulation)
+            if(GlobalData.CommonConfig.ACSEnable)
             {
                 #region motion
                 GlobalData.MotionParams = BaseDBService<MotionParam>.Instance!.AsQueryable().ToList();
