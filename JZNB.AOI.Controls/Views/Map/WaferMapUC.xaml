@@ -57,9 +57,9 @@
                     Background="{Binding IsGood,Converter={StaticResource BoolToDieBackgroundConverter}}" BorderBrush="LightBlue" BorderThickness="1">
                                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Orientation="Horizontal">
                                     <TextBlock Text="(" FontSize="3" FontWeight="Bold"/>
-                                    <TextBlock Text="{Binding Row}" FontSize="3" FontWeight="Bold"/>
-                                    <TextBlock Text="," FontSize="3" FontWeight="Bold"/>
                                     <TextBlock Text="{Binding Column}" FontSize="3" FontWeight="Bold"/>
+                                    <TextBlock Text="," FontSize="3" FontWeight="Bold"/>
+                                    <TextBlock Text="{Binding Row}" FontSize="3" FontWeight="Bold"/>
                                     <TextBlock Text=")" FontSize="3" FontWeight="Bold"/>
                                 </StackPanel>
 
