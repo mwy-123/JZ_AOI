@@ -19,6 +19,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Media3D;
 using static Emgu.Util.Platform;
 
 namespace JZNB.AOI.Auto.Model
@@ -87,7 +88,47 @@ namespace JZNB.AOI.Auto.Model
             try
             {
                 //TestAlgo();
-                if(!GetRoughXYOffset(out double offsetX,out double offsetY))
+
+                var algo = new AlgoTest();
+                //algo.MeasureAB1MatchShapeHTest();
+                //algo.MeasureAB1DieShiftTest();
+                //algo.MeasureAB1GapTest();
+                //algo.MeasureAB1MatchNCCHTest();
+                algo.MeasureAB1MatchTest();
+                //algo.MeasureAB1SOHTest();
+                //algo.MeasureAB1TTVTest();
+                //algo.MeasureAB1WarpageTest();
+
+                //拍照拿个Mark图
+                var str = "";
+                var cam = camera!.GetCamera(CameraType.WhiteLightCamera);
+                if (cam == null)
+                {
+                    EAPEntry.Instance.ReportAlarm(AlarmType.CameraAlarm);
+                    str = Utils.TryFindResource("CannotFindCameraStr", "Cannot Find Camera");
+                    LogService.Instance.Error(str, ModuleName);
+                    return false;
+                }
+                var frame = cam.GrabOne(5000);
+                if (frame == null)
+                {
+                    LogService.Instance.Error("Can not grabe one image", ModuleName);
+                    return false;
+                }
+
+                JZRect rect = new JZRect();
+                rect.x = 300;
+                rect.y = 300;
+                rect.width = 2100;
+                rect.height = 2100;
+               
+                if (!CreateMarkTemplate(frame.ToJZMat(),rect))
+                {
+                    return false;
+                }
+
+
+                if (!GetRoughXYOffset(out double offsetX,out double offsetY))
                 {
                    return false;
                 }
@@ -118,6 +159,56 @@ namespace JZNB.AOI.Auto.Model
             }
            
 
+        }
+
+        public bool CreateMarkTemplate(JZMat imageMat,JZRect rect)
+        {
+            var algo = IntPtr.Zero;
+            try
+            {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
+                LogService.Instance.Debug("MeasureAB1_Create", ModuleName);
+                algo = MeasureAB1.MeasureAB1_Create();
+
+                EveryDieNoMat everydieNoMat = new EveryDieNoMat();
+                //JZRect rect = new JZRect();
+                //rect.x = 300;
+                //rect.y = 300;
+                //rect.width = 2100;
+                //rect.height = 2100;
+
+                ModePara modelpara = new ModePara
+                {
+                    lowthre = 50,
+                    highthre = 150,
+                    dis = 100,
+                    levels = 360,
+                    dp = 2,
+                    maxBufferSize = 1000,
+                };
+                //拍到的图像路径
+                //Bitmap imageBitmap = new Bitmap(imagePath);
+                //JZMat jZMat = imageBitmap.BmpConvertToMat();
+                MeasureAB1.MeasureAB1_TestCreateTemplate(algo, everydieNoMat, imageMat, rect, modelpara, MarkTemplate);
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                EAPEntry.Instance.ReportAlarm(AlarmType.SoftwareAlarm);
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}:{ex}", ModuleName);
+                return false;
+            }
+            finally
+            {
+                if (algo != IntPtr.Zero)
+                {
+                    LogService.Instance.Debug("MeasureAB1_Delete", ModuleName);
+                    MeasureAB1.MeasureAB1_Delete(algo);
+                }
+
+            }
         }
         private void TestAlgo()
         {
