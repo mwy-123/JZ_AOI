@@ -36,7 +36,7 @@ namespace JZNB.AOI.Service.Light
         /// <summary>
         /// 所有已注册的光源（线程安全）
         /// </summary>
-        private readonly ConcurrentDictionary<CameraType, LightTable> _lights = new();
+        private readonly ConcurrentDictionary<CameraType, ILightControl> _lights = new();
 
         /// <summary>
         /// 光源状态缓存
@@ -75,7 +75,7 @@ namespace JZNB.AOI.Service.Light
         /// <summary>
         /// 光源注册事件
         /// </summary>
-        public event Action<CameraType, LightTable>? OnLightRegistered;
+        public event Action<CameraType, ILightControl>? OnLightRegistered;
 
         /// <summary>
         /// 光源注销事件
@@ -110,7 +110,7 @@ namespace JZNB.AOI.Service.Light
 
         /// <summary>
         /// 初始化光源
-        /// 从相机服务获取关联的光源配置并注册
+        /// 从数据库获取光源配置并使用工厂创建
         /// </summary>
         private void InitializeLights()
         {
@@ -118,30 +118,47 @@ namespace JZNB.AOI.Service.Light
             {
                 LogService.Instance.Info("开始初始化光源服务...", MODULE_NAME);
 
-                var config = BaseDBService<LightInfo>.Instance?.Context
+                var configs = BaseDBService<LightInfo>.Instance?.Context
                     .Queryable<LightInfo>()
                     .ToList();
+
+                if (configs == null || configs.Count == 0)
+                {
+                    LogService.Instance.Warn("未找到任何光源配置", MODULE_NAME);
+                    _initialized = true;
+                    return;
+                }
+
                 int registeredCount = 0;
-                foreach (var con in config)
+                foreach (var config in configs)
                 {
                     try
                     {
-                        if (con != null)
+                        if (config == null || !config.Enable)
                         {
-                            // 避免重复注册相同类型的光源
-                            if (!HasLight(con.CameraType))
-                            {
-                                LightTable lightTable = new LightTable(con);
-                                if (RegisterLight(lightTable))
-                                {
-                                    registeredCount++;
-                                }
-                            }
+                            LogService.Instance.Debug($"跳过未启用的光源配置: {config?.CameraType}", MODULE_NAME);
+                            continue;
+                        }
+
+                        // 避免重复注册相同类型的光源
+                        if (HasLight(config.CameraType))
+                        {
+                            LogService.Instance.Warn($"光源已存在，跳过: {config.CameraType}", MODULE_NAME);
+                            continue;
+                        }
+
+                        // 使用工厂创建光源（根据品牌自动选择实现类）
+                        ILightControl lightControl = LightFactory.Create(config);
+
+                        if (RegisterLight(lightControl))
+                        {
+                            registeredCount++;
+                            LogService.Instance.Info($"注册光源成功: {config.CameraType} (品牌: {config.LightBrand})", MODULE_NAME);
                         }
                     }
                     catch (Exception ex)
                     {
-                        LogService.Instance.Error($"关联光源失败", MODULE_NAME);
+                        LogService.Instance.Error($"注册光源失败 {config?.CameraType}: {ex.Message}", MODULE_NAME);
                     }
                 }
 
@@ -151,7 +168,7 @@ namespace JZNB.AOI.Service.Light
             catch (Exception ex)
             {
                 LogService.Instance.Error($"光源服务初始化失败: {ex}", MODULE_NAME);
-                _initialized = true; // 标记为已初始化，避免阻塞其他操作
+                _initialized = true;
             }
         }
 
@@ -162,55 +179,65 @@ namespace JZNB.AOI.Service.Light
         /// <summary>
         /// 注册光源
         /// </summary>
-        public bool RegisterLight(LightTable lightTable)
+        /// <summary>
+        /// 注册光源
+        /// </summary>
+        public bool RegisterLight(ILightControl lightControl)
         {
             try
             {
-                if (lightTable == null)
+                if (lightControl == null)
                 {
                     LogService.Instance.Error("注册光源失败：光源对象为空", MODULE_NAME);
                     return false;
                 }
 
-                if (lightTable.LightInfo == null)
+                if (lightControl.LightInfo == null)
                 {
                     LogService.Instance.Error("注册光源失败：光源配置信息为空", MODULE_NAME);
                     return false;
                 }
 
-                var lightType = lightTable.LightInfo.CameraType;
+                var lightType = lightControl.LightInfo.CameraType;
 
                 // 创建操作锁
                 _operationLocks.TryAdd(lightType, new SemaphoreSlim(1, 1));
 
                 // 订阅光源状态回调
-                lightTable.HandleLightStatus = (status) =>
+                lightControl.HandleLightStatus = (status) =>
                 {
-                    // 更新缓存
                     _statusCache[lightType] = status;
-                    // 触发事件
                     OnLightStatusChanged?.Invoke(lightType, status);
-                    LogService.Instance.Debug($"光源 {lightType} 状态更新: Intensity={status.Intensity}, IsOn={status.IsOn}, IsNcMode={status.IsInNcMode}", MODULE_NAME);
+                    LogService.Instance.Debug($"光源 {lightType} 状态更新: {status.Intensity}, IsOn={status.IsOn}", MODULE_NAME);
                 };
 
                 // 订阅连接事件
-                lightTable.OnConnected = () =>
+                lightControl.OnConnected += () =>
                 {
                     OnConnectionStatusChanged?.Invoke(lightType, true);
                     LogService.Instance.Info($"光源 {lightType} 已连接", MODULE_NAME);
                 };
 
-                lightTable.OnDisconnected = () =>
+                lightControl.OnDisconnected += () =>
                 {
                     OnConnectionStatusChanged?.Invoke(lightType, false);
                     LogService.Instance.Warn($"光源 {lightType} 已断开", MODULE_NAME);
                 };
 
-                // 注册或更新
-                if (_lights.TryAdd(lightType, lightTable))
+                // 如果支持触发模式，订阅额外事件
+                if (lightControl is ITriggerModeLight triggerLight)
                 {
-                    LogService.Instance.Info($"注册光源成功: {lightType} ({lightTable.GetConnectionInfo()})", MODULE_NAME);
-                    OnLightRegistered?.Invoke(lightType, lightTable);
+                    triggerLight.OnTriggerModeChanged += (isNcMode) =>
+                    {
+                        LogService.Instance.Debug($"光源 {lightType} 触发模式变化: {(isNcMode ? "常亮" : "触发")}", MODULE_NAME);
+                    };
+                }
+
+                // 注册或更新
+                if (_lights.TryAdd(lightType, lightControl))
+                {
+                    LogService.Instance.Info($"注册光源成功: {lightType} ({lightControl.GetConnectionInfo()})", MODULE_NAME);
+                    OnLightRegistered?.Invoke(lightType, lightControl);
                     return true;
                 }
                 else
@@ -220,9 +247,9 @@ namespace JZNB.AOI.Service.Light
                     {
                         oldLight?.Dispose();
                     }
-                    _lights[lightType] = lightTable;
-                    LogService.Instance.Info($"更新光源: {lightType} ({lightTable.GetConnectionInfo()})", MODULE_NAME);
-                    OnLightRegistered?.Invoke(lightType, lightTable);
+                    _lights[lightType] = lightControl;
+                    LogService.Instance.Info($"更新光源: {lightType} ({lightControl.GetConnectionInfo()})", MODULE_NAME);
+                    OnLightRegistered?.Invoke(lightType, lightControl);
                     return true;
                 }
             }
@@ -240,9 +267,9 @@ namespace JZNB.AOI.Service.Light
         {
             try
             {
-                if (_lights.TryRemove(cameraType, out var lightTable))
+                if (_lights.TryRemove(cameraType, out var lightControl))
                 {
-                    lightTable?.Dispose();
+                    lightControl?.Dispose();
                     _statusCache.TryRemove(cameraType, out _);
                     _operationLocks.TryRemove(cameraType, out var semaphore);
                     semaphore?.Dispose();
@@ -262,19 +289,36 @@ namespace JZNB.AOI.Service.Light
             }
         }
 
+
         /// <summary>
         /// 获取指定类型的光源对象
         /// </summary>
-        public LightTable? GetLight(CameraType cameraType)
+        public ILightControl? GetLight(CameraType cameraType)
         {
-            _lights.TryGetValue(cameraType, out var lightTable);
-            return lightTable;
+            _lights.TryGetValue(cameraType, out var lightControl);
+            return lightControl;
+        }
+
+        /// <summary>
+        /// 获取指定类型的触发模式光源（如果支持）
+        /// </summary>
+        public ITriggerModeLight? GetTriggerModeLight(CameraType cameraType)
+        {
+            return GetLight(cameraType) as ITriggerModeLight;
+        }
+
+        /// <summary>
+        /// 检查光源是否支持触发模式
+        /// </summary>
+        public bool SupportsTriggerMode(CameraType cameraType)
+        {
+            return GetLight(cameraType) is ITriggerModeLight;
         }
 
         /// <summary>
         /// 获取所有光源对象
         /// </summary>
-        public List<LightTable> GetAllLights()
+        public List<ILightControl> GetAllLights()
         {
             return _lights.Values.ToList();
         }
@@ -282,7 +326,7 @@ namespace JZNB.AOI.Service.Light
         /// <summary>
         /// 获取所有已启用的光源
         /// </summary>
-        public List<LightTable> GetEnabledLights()
+        public List<ILightControl> GetEnabledLights()
         {
             return _lights.Values.Where(l => l.LightInfo?.Enable == true).ToList();
         }
@@ -290,9 +334,17 @@ namespace JZNB.AOI.Service.Light
         /// <summary>
         /// 获取所有已连接的光源
         /// </summary>
-        public List<LightTable> GetConnectedLights()
+        public List<ILightControl> GetConnectedLights()
         {
             return _lights.Values.Where(l => l.IsConnected).ToList();
+        }
+
+        /// <summary>
+        /// 获取所有支持触发模式的光源
+        /// </summary>
+        public List<ITriggerModeLight> GetTriggerModeLights()
+        {
+            return _lights.Values.OfType<ITriggerModeLight>().ToList();
         }
 
         /// <summary>
@@ -391,7 +443,7 @@ namespace JZNB.AOI.Service.Light
                 try
                 {
                     Connect(light.LightInfo.CameraType);
-                    Thread.Sleep(COMMAND_INTERVAL_MS); // 间隔执行，避免同时操作
+                    Thread.Sleep(COMMAND_INTERVAL_MS);
                 }
                 catch (Exception ex)
                 {
@@ -399,6 +451,7 @@ namespace JZNB.AOI.Service.Light
                 }
             }
         }
+
 
         /// <summary>
         /// 异步连接所有已启用的光源
@@ -436,6 +489,7 @@ namespace JZNB.AOI.Service.Light
                 }
             }
         }
+
 
         /// <summary>
         /// 获取光源连接状态
@@ -497,13 +551,13 @@ namespace JZNB.AOI.Service.Light
         /// <summary>
         /// 设置指定光源亮度
         /// </summary>
+        /// <summary>
+        /// 设置指定光源亮度
+        /// </summary>
         public void SetIntensity(CameraType cameraType, int intensity)
         {
             try
             {
-                // 限制亮度范围
-                intensity = Math.Clamp(intensity, 0, 255);
-
                 var light = GetLight(cameraType);
                 if (light == null)
                 {
@@ -519,8 +573,11 @@ namespace JZNB.AOI.Service.Light
                     return;
                 }
 
+                // 限制亮度范围
+                intensity = Math.Clamp(intensity, light.LightInfo.MinIntensity, light.LightInfo.MaxIntensity);
+
                 LogService.Instance.Info($"设置光源 {cameraType} 亮度: {intensity}", MODULE_NAME);
-                light.SetRedLightIntensity(intensity);
+                light.SetIntensity(intensity);
 
                 // 更新缓存
                 if (_statusCache.TryGetValue(cameraType, out var status))
@@ -535,6 +592,7 @@ namespace JZNB.AOI.Service.Light
                 OnLightError?.Invoke(cameraType, $"设置亮度异常: {ex.Message}");
             }
         }
+
 
         /// <summary>
         /// 获取指定光源亮度
@@ -556,7 +614,7 @@ namespace JZNB.AOI.Service.Light
                     return;
                 }
 
-                light.GetRedLightIntensity();
+                light.GetIntensity();
             }
             catch (Exception ex)
             {
@@ -564,12 +622,12 @@ namespace JZNB.AOI.Service.Light
             }
         }
 
+
         /// <summary>
         /// 设置所有光源亮度
         /// </summary>
         public void SetAllIntensity(int intensity)
         {
-            intensity = Math.Clamp(intensity, 0, 255);
             LogService.Instance.Info($"设置所有光源亮度: {intensity}", MODULE_NAME);
 
             foreach (var light in GetConnectedLights())
@@ -585,6 +643,7 @@ namespace JZNB.AOI.Service.Light
                 }
             }
         }
+
 
         /// <summary>
         /// 批量设置光源亮度
@@ -632,7 +691,7 @@ namespace JZNB.AOI.Service.Light
                 }
 
                 LogService.Instance.Info($"设置光源 {cameraType} 开关: {(isOn ? "开" : "关")}", MODULE_NAME);
-                light.SetRedLightSwitch(isOn);
+                light.SetSwitch(isOn);
 
                 // 更新缓存
                 if (_statusCache.TryGetValue(cameraType, out var status))
@@ -647,7 +706,6 @@ namespace JZNB.AOI.Service.Light
                 OnLightError?.Invoke(cameraType, $"设置开关异常: {ex.Message}");
             }
         }
-
         /// <summary>
         /// 打开指定光源
         /// </summary>
@@ -726,7 +784,7 @@ namespace JZNB.AOI.Service.Light
                     return;
                 }
 
-                light.GetRedLightSwitch();
+                light.GetSwitch();
             }
             catch (Exception ex)
             {
@@ -745,7 +803,6 @@ namespace JZNB.AOI.Service.Light
             }
             else
             {
-                // 如果没有缓存，先获取状态再切换
                 LogService.Instance.Warn($"光源 {cameraType} 状态未知，无法切换", MODULE_NAME);
             }
         }
@@ -755,29 +812,31 @@ namespace JZNB.AOI.Service.Light
         #region 触发模式控制
 
         /// <summary>
-        /// 设置触发模式
+        /// 设置触发模式（仅支持的光源有效）
         /// </summary>
-        public void SetTriggerMode(CameraType cameraType, bool isNcMode)
+        /// <summary>
+        /// 设置触发模式（仅支持的光源有效）
+        /// </summary>
+        public bool SetTriggerMode(CameraType cameraType, bool isNcMode)
         {
             try
             {
-                var light = GetLight(cameraType);
-                if (light == null)
+                var triggerLight = GetTriggerModeLight(cameraType);
+                if (triggerLight == null)
                 {
-                    LogService.Instance.Error($"设置触发模式失败，光源不存在: {cameraType}", MODULE_NAME);
-                    OnLightError?.Invoke(cameraType, "光源不存在");
-                    return;
+                    LogService.Instance.Warn($"光源 {cameraType} 不支持触发模式", MODULE_NAME);
+                    return false;
                 }
 
-                if (!light.IsConnected)
+                if (!triggerLight.IsConnected)
                 {
                     LogService.Instance.Warn($"设置触发模式失败，光源未连接: {cameraType}", MODULE_NAME);
                     OnLightError?.Invoke(cameraType, "光源未连接");
-                    return;
+                    return false;
                 }
 
                 LogService.Instance.Info($"设置光源 {cameraType} 触发模式: {(isNcMode ? "常亮" : "触发")}", MODULE_NAME);
-                light.SetRedLightTriggerMode(isNcMode);
+                triggerLight.SetTriggerMode(isNcMode);
 
                 // 更新缓存
                 if (_statusCache.TryGetValue(cameraType, out var status))
@@ -785,35 +844,38 @@ namespace JZNB.AOI.Service.Light
                     status.IsInNcMode = isNcMode;
                     _statusCache[cameraType] = status;
                 }
+
+                return true;
             }
             catch (Exception ex)
             {
                 LogService.Instance.Error($"设置触发模式异常: {cameraType} - {ex}", MODULE_NAME);
                 OnLightError?.Invoke(cameraType, $"设置触发模式异常: {ex.Message}");
+                return false;
             }
         }
 
         /// <summary>
-        /// 获取触发模式
+        /// 获取触发模式（仅支持的光源有效）
         /// </summary>
         public void GetTriggerMode(CameraType cameraType)
         {
             try
             {
-                var light = GetLight(cameraType);
-                if (light == null)
+                var triggerLight = GetTriggerModeLight(cameraType);
+                if (triggerLight == null)
                 {
-                    LogService.Instance.Error($"获取触发模式失败，光源不存在: {cameraType}", MODULE_NAME);
+                    LogService.Instance.Warn($"光源 {cameraType} 不支持触发模式", MODULE_NAME);
                     return;
                 }
 
-                if (!light.IsConnected)
+                if (!triggerLight.IsConnected)
                 {
                     LogService.Instance.Warn($"获取触发模式失败，光源未连接: {cameraType}", MODULE_NAME);
                     return;
                 }
 
-                light.GetRedLightTriggerMode();
+                triggerLight.GetTriggerMode();
             }
             catch (Exception ex)
             {
@@ -821,23 +883,27 @@ namespace JZNB.AOI.Service.Light
             }
         }
 
+
         /// <summary>
-        /// 设置所有光源触发模式
+        /// 设置所有支持触发模式的光源
         /// </summary>
         public void SetAllTriggerMode(bool isNcMode)
         {
-            LogService.Instance.Info($"设置所有光源触发模式: {(isNcMode ? "常亮" : "触发")}", MODULE_NAME);
+            LogService.Instance.Info($"设置所有支持触发模式的光源: {(isNcMode ? "常亮" : "触发")}", MODULE_NAME);
 
-            foreach (var light in GetConnectedLights())
+            foreach (var triggerLight in GetTriggerModeLights())
             {
                 try
                 {
-                    SetTriggerMode(light.LightInfo.CameraType, isNcMode);
-                    Thread.Sleep(COMMAND_INTERVAL_MS);
+                    if (triggerLight.IsConnected)
+                    {
+                        SetTriggerMode(triggerLight.LightInfo.CameraType, isNcMode);
+                        Thread.Sleep(COMMAND_INTERVAL_MS);
+                    }
                 }
                 catch (Exception ex)
                 {
-                    LogService.Instance.Error($"设置光源 {light.LightInfo.CameraType} 触发模式失败: {ex.Message}", MODULE_NAME);
+                    LogService.Instance.Error($"设置光源 {triggerLight.LightInfo.CameraType} 触发模式失败: {ex.Message}", MODULE_NAME);
                 }
             }
         }
@@ -1022,8 +1088,8 @@ namespace JZNB.AOI.Service.Light
                 }
                 else
                 {
-                    // 如果不存在，创建新的光源对象
-                    var newLight = new LightTable(lightInfo);
+                    // 如果不存在，使用工厂创建新的光源对象
+                    var newLight = LightFactory.Create(lightInfo);
                     RegisterLight(newLight);
                 }
 
@@ -1036,6 +1102,7 @@ namespace JZNB.AOI.Service.Light
                 return false;
             }
         }
+
 
         /// <summary>
         /// 从数据库重新加载所有光源配置
@@ -1077,14 +1144,12 @@ namespace JZNB.AOI.Service.Light
             var info = light.LightInfo;
             var connected = light.IsConnected ? "已连接" : "未连接";
             var enabled = info.Enable ? "已启用" : "已禁用";
+            var brand = info.LightBrand.ToString();
+            var supportsTrigger = SupportsTriggerMode(cameraType) ? "支持触发模式" : "不支持触发模式";
 
-            string statusStr = "未知";
-            if (_statusCache.TryGetValue(cameraType, out var status))
-            {
-                statusStr = $"亮度={status.Intensity}, 开关={(status.IsOn ? "开" : "关")}, 模式={(status.IsInNcMode ? "常亮" : "触发")}";
-            }
+            string statusStr = light.GetStatusSummary();
 
-            return $"{cameraType}: {enabled}, {connected}, {light.GetConnectionInfo()}, {statusStr}";
+            return $"{cameraType}: {brand}, {enabled}, {connected}, {supportsTrigger}, {light.GetConnectionInfo()}, {statusStr}";
         }
 
         /// <summary>
@@ -1096,6 +1161,15 @@ namespace JZNB.AOI.Service.Light
                 lightType => lightType,
                 lightType => GetLightSummary(lightType)
             );
+        }
+
+        /// <summary>
+        /// 获取缓存的光源状态
+        /// </summary>
+        public LightControlInfo? GetCachedStatus(CameraType cameraType)
+        {
+            _statusCache.TryGetValue(cameraType, out var status);
+            return status;
         }
 
         #endregion

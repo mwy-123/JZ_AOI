@@ -994,9 +994,10 @@ namespace JZNB.AOI.Common
     /// <summary>
     /// 供光源工厂创建实例使用的光源控制器品牌
     /// </summary>
-    public enum LightBrand : int
+    public enum LightBrand
     {
-        RedLight
+        RedLight,
+        WhiteLight
     }
 
     /// <summary>

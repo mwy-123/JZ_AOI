@@ -400,7 +400,7 @@ namespace JZNB.AOI.Service.Camera
 
             if (lightService.HasLight(camera.Config.CameraType))
             {
-                camera.LightTable = lightService.GetLight(camera.Config.CameraType);
+                camera.LightControl = lightService.GetLight(camera.Config.CameraType);
             }
 
 

@@ -39,10 +39,21 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// </summary>
         private ulong _lostImageIndex = 0;
 
+
         /// <summary>
-        /// 光源对象
+        /// 光源控制器（统一接口）
         /// </summary>
-        public LightTable ? LightTable { get; set; }
+        public ILightControl? LightControl { get; set; }
+
+        /// <summary>
+        /// 光源是否支持触发模式
+        /// </summary>
+        public bool SupportsTriggerMode => LightControl is ITriggerModeLight;
+
+        /// <summary>
+        /// 光源获取触发模式（如果支持）
+        /// </summary>
+        public ITriggerModeLight? TriggerModeLight => LightControl as ITriggerModeLight;
 
         /// <summary>
         /// 转塔对象
@@ -174,6 +185,87 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                 Name = name ?? $"Bopixel_Card{cardIndex}_Cam{cameraIndex}",
                 ConnectionType = ConnectionType.FrameGrabber
             };
+        }
+
+        #endregion
+
+        #region 光源便捷方法
+
+        /// <summary>
+        /// 设置光源亮度（统一接口）
+        /// </summary>
+        public bool SetLightIntensity(int intensity)
+        {
+            if (LightControl == null || !LightControl.IsConnected)
+                return false;
+
+            LightControl.SetIntensity(intensity);
+            return true;
+        }
+
+        /// <summary>
+        /// 开灯
+        /// </summary>
+        public bool TurnOnLight()
+        {
+            if (LightControl == null || !LightControl.IsConnected)
+                return false;
+
+            LightControl.TurnOn();
+            return true;
+        }
+
+        /// <summary>
+        /// 关灯
+        /// </summary>
+        public bool TurnOffLight()
+        {
+            if (LightControl == null || !LightControl.IsConnected)
+                return false;
+
+            LightControl.TurnOff();
+            return true;
+        }
+
+        /// <summary>
+        /// 设置触发模式（仅支持的光源有效）
+        /// </summary>
+        public bool SetLightTriggerMode(bool isNcMode)
+        {
+            if (TriggerModeLight == null)
+            {
+                LogService.Instance.Warn($"[{Id}] 当前光源不支持触发模式", "Bopixel");
+                return false;
+            }
+
+            TriggerModeLight.SetTriggerMode(isNcMode);
+            return true;
+        }
+
+        /// <summary>
+        /// 根据光源类型执行特定操作
+        /// </summary>
+        public void ConfigureLightForGrabbing()
+        {
+            if (LightControl == null) return;
+
+            // 通用设置 - 所有光源都支持
+            LightControl.SetIntensity(LightControl.LightInfo.MaxIntensity / 2);
+            LightControl.TurnOn();
+
+            // 特定设置 - 只有支持触发模式的光源
+            if (TriggerModeLight != null)
+            {
+                // 硬触发模式下使用触发模式
+                if (_config.TriggerMode == TriggerMode.On)
+                {
+                    TriggerModeLight.SetTriggerMode(false); // 触发模式
+                }
+                else
+                {
+                    TriggerModeLight.SetTriggerMode(true);  // 常亮模式
+                }
+            }
         }
 
         #endregion

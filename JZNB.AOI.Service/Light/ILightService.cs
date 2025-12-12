@@ -19,7 +19,7 @@ namespace JZNB.AOI.Service.Light
         /// </summary>
         /// <param name="lightTable">光源对象</param>
         /// <returns>是否成功</returns>
-        bool RegisterLight(LightTable lightTable);
+        bool RegisterLight(ILightControl lightControl);
 
         /// <summary>
         /// 注销光源
@@ -33,25 +33,40 @@ namespace JZNB.AOI.Service.Light
         /// </summary>
         /// <param name="lightType">光源类型</param>
         /// <returns>光源对象，不存在返回null</returns>
-        LightTable? GetLight(CameraType cameraType);
+        ILightControl? GetLight(CameraType cameraType);
+
+        /// <summary>
+        /// 检查光源是否支持触发模式
+        /// </summary>
+        ITriggerModeLight? GetTriggerModeLight(CameraType cameraType);
+
+        /// <summary>
+        /// 获取指定类型的触发模式光源（如果支持）
+        /// </summary>
+        bool SupportsTriggerMode(CameraType cameraType);
 
         /// <summary>
         /// 获取所有光源对象
         /// </summary>
         /// <returns>光源对象列表</returns>
-        List<LightTable> GetAllLights();
+        List<ILightControl> GetAllLights();
 
         /// <summary>
         /// 获取所有已启用的光源
         /// </summary>
         /// <returns>已启用的光源列表</returns>
-        List<LightTable> GetEnabledLights();
+        List<ILightControl> GetEnabledLights();
 
         /// <summary>
         /// 获取所有已连接的光源
         /// </summary>
         /// <returns>已连接的光源列表</returns>
-        List<LightTable> GetConnectedLights();
+        List<ILightControl> GetConnectedLights();
+
+        /// <summary>
+        /// 获取所有支持触发模式的光源
+        /// </summary>
+        List<ITriggerModeLight> GetTriggerModeLights();
 
         /// <summary>
         /// 检查光源是否存在
@@ -206,7 +221,7 @@ namespace JZNB.AOI.Service.Light
         /// </summary>
         /// <param name="lightType">光源类型</param>
         /// <param name="isNcMode">true=常亮模式(NC), false=触发模式</param>
-        void SetTriggerMode(CameraType cameraType, bool isNcMode);
+        bool SetTriggerMode(CameraType cameraType, bool isNcMode);
 
         /// <summary>
         /// 获取触发模式（异步回调）
@@ -317,7 +332,7 @@ namespace JZNB.AOI.Service.Light
         /// <summary>
         /// 光源注册事件
         /// </summary>
-        event Action<CameraType, LightTable>? OnLightRegistered;
+        event Action<CameraType, ILightControl>? OnLightRegistered;
 
         /// <summary>
         /// 光源注销事件
@@ -346,6 +361,10 @@ namespace JZNB.AOI.Service.Light
         /// <returns>摘要信息字典</returns>
         Dictionary<CameraType, string> GetAllLightSummary();
 
+        /// <summary>
+        /// 获取缓存的光源状态
+        /// </summary>
+        LightControlInfo? GetCachedStatus(CameraType cameraType);
         #endregion
     }
 }

@@ -32,9 +32,20 @@ namespace JZNB.AOI.Globals.Camera.Adapter
         /// <summary>
         /// 光源操作对象
         /// </summary>
-        LightTable ? LightTable { get; set; }
+        ILightControl? LightControl { get; set; }
 
-        TurretTable ? TurretTable { get; set; }
+        /// <summary>
+        /// 光源是否支持触发模式
+        /// </summary>
+        bool SupportsTriggerMode { get; }
+
+        /// <summary>
+        /// 光源获取触发模式（如果支持）
+        /// </summary>
+        ITriggerModeLight? TriggerModeLight { get; }
+
+
+        TurretTable? TurretTable { get; set; }
 
         /// <summary>
         /// 是否已连接

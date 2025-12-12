@@ -72,7 +72,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         /// 当前选择的光源
         /// </summary>
         [ObservableProperty]
-        private LightTable selectLightTable;
+        private RedLightController selectLightTable;
 
         [ObservableProperty]
         private HObject? currentImage;

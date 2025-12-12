@@ -90,16 +90,16 @@ namespace JZNB.AOI.Controls.Views.Camera
         public static readonly DependencyProperty SelectLightTableProperty =
             DependencyProperty.Register(
                 nameof(SelectLightTable), 
-                typeof(LightTable), 
+                typeof(RedLightController), 
                 typeof(RedLightControlView), 
                 new FrameworkPropertyMetadata(null,FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
         /// <summary>
         /// 当前选择的光源对象
         /// </summary>
-        public LightTable SelectLightTable
+        public RedLightController SelectLightTable
         {
-            get { return (LightTable)GetValue(SelectLightTableProperty); }
+            get { return (RedLightController)GetValue(SelectLightTableProperty); }
             set { SetValue(SelectLightTableProperty, value); }
         }
 
@@ -471,7 +471,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         private static void OnLightServiceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            if (d is RedLightControlView control && e.NewValue is LightTable lightTable)
+            if (d is RedLightControlView control && e.NewValue is RedLightController lightTable)
             {
 
             }
@@ -554,7 +554,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
             try
             {
-                SelectLightTable.SetRedLightSwitch(true);
+                SelectLightTable.SetSwitch(true);
                 IsLightOn = true;
             }
             catch (Exception ex)
@@ -569,7 +569,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
             try
             {
-                SelectLightTable.SetRedLightSwitch(false);
+                SelectLightTable.SetSwitch(false);
                 IsLightOn = false;
             }
             catch (Exception ex)
@@ -584,7 +584,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
             try
             {
-                SelectLightTable.SetRedLightIntensity(Intensity);
+                SelectLightTable.SetIntensity(Intensity);
             }
             catch (Exception ex)
             {
@@ -598,7 +598,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
             try
             {
-                SelectLightTable.SetRedLightTriggerMode(true);
+                SelectLightTable.SetTriggerMode(true);
                 IsNormallyOnMode = true;
                 IsTriggerMode = false;
             }
@@ -614,7 +614,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
             try
             {
-                SelectLightTable.SetRedLightTriggerMode(false);
+                SelectLightTable.SetTriggerMode(false);
                 IsNormallyOnMode = false;
                 IsTriggerMode = true;
             }
