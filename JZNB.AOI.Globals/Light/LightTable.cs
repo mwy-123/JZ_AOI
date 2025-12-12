@@ -1,4 +1,5 @@
-﻿using JZNB.AOI.Common;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using JZNB.AOI.Common;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Light;
 using System;
@@ -12,7 +13,7 @@ namespace JZNB.AOI.Globals.Light
     /// <summary>
     /// 光源控制对象 - 包含光源配置信息和控制功能
     /// </summary>
-    public class LightTable : ILightControl, IDisposable
+    public class LightTable : ObservableObject,ILightControl, IDisposable
     {
         #region 私有字段
 

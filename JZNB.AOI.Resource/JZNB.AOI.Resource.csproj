@@ -34,6 +34,7 @@
     <None Remove="Assets\Images\edit.svg" />
     <None Remove="Assets\Images\Engineer.svg" />
     <None Remove="Assets\Images\file.svg" />
+    <None Remove="Assets\Images\Lens.svg" />
     <None Remove="Assets\Images\load.svg" />
     <None Remove="Assets\Images\logo.png" />
     <None Remove="Assets\Images\logo2.jpg" />
@@ -72,6 +73,7 @@
     <Resource Include="Assets\Images\edit.svg" />
     <Resource Include="Assets\Images\Engineer.svg" />
     <Resource Include="Assets\Images\file.svg" />
+    <Resource Include="Assets\Images\Lens.svg" />
     <Resource Include="Assets\Images\load.svg" />
     <Resource Include="Assets\Images\Animation\aligner.png" />
     <Resource Include="Assets\Images\Animation\door.png" />

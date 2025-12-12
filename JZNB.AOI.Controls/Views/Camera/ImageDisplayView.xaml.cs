@@ -81,6 +81,36 @@ namespace JZNB.AOI.Controls.Views.Camera
         /// </summary>
         private bool _isMessagesRegistered;
 
+        //*******************************十字线与网格线//*******************************
+        /// <summary>
+        /// 是否显示十字线
+        /// </summary>
+        private bool showCrosshair;
+
+        /// <summary>
+        /// 是否显示网格线
+        /// </summary>
+        private bool showGrid;
+
+        /// <summary>
+        /// 十字线颜色
+        /// </summary>
+        private string crosshairColor = "red";
+
+        /// <summary>
+        /// 网格线颜色
+        /// </summary>
+        private string gridColor = "red";
+
+        /// <summary>
+        /// 网格行数
+        /// </summary>
+        private int gridRows = 8;
+
+        /// <summary>
+        /// 网格列数
+        /// </summary>
+        private int gridCols = 8;
         #endregion
 
         #region 日志标识
@@ -148,6 +178,161 @@ namespace JZNB.AOI.Controls.Views.Camera
                 {
                     return _currentDisplayImage;
                 }
+            }
+        }
+
+        #endregion
+
+        #region 依赖属性 - 十字线和网格线
+
+        /// <summary>
+        /// 是否显示十字线
+        /// </summary>
+        public static readonly DependencyProperty ShowCrosshairProperty =
+            DependencyProperty.Register(
+                nameof(ShowCrosshair),
+                typeof(bool),
+                typeof(ImageDisplayView),
+                new FrameworkPropertyMetadata(false,
+                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
+                    OnShowCrosshairChanged));
+
+        public bool ShowCrosshair
+        {
+            get => (bool)GetValue(ShowCrosshairProperty);
+            set => SetValue(ShowCrosshairProperty, value);
+        }
+
+        private static void OnShowCrosshairChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is ImageDisplayView view)
+            {
+                view.showCrosshair = (bool)e.NewValue;
+                view.RenderFrame(useFlush: true);
+                LogService.Instance.Debug($"十字线显示状态: {view.showCrosshair}", view.LogSource);
+            }
+        }
+
+        /// <summary>
+        /// 是否显示网格线
+        /// </summary>
+        public static readonly DependencyProperty ShowGridProperty =
+            DependencyProperty.Register(
+                nameof(ShowGrid),
+                typeof(bool),
+                typeof(ImageDisplayView),
+                new FrameworkPropertyMetadata(false,
+                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
+                    OnShowGridChanged));
+
+        public bool ShowGrid
+        {
+            get => (bool)GetValue(ShowGridProperty);
+            set => SetValue(ShowGridProperty, value);
+        }
+
+        private static void OnShowGridChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is ImageDisplayView view)
+            {
+                view.showGrid = (bool)e.NewValue;
+                view.RenderFrame(useFlush: true);
+                LogService.Instance.Debug($"网格线显示状态: {view.ShowGrid}", view.LogSource);
+            }
+        }
+
+        /// <summary>
+        /// 十字线颜色
+        /// </summary>
+        public static readonly DependencyProperty CrosshairColorProperty =
+            DependencyProperty.Register(
+                nameof(CrosshairColor),
+                typeof(string),
+                typeof(ImageDisplayView),
+                new PropertyMetadata("red", OnCrosshairColorChanged));
+
+        public string CrosshairColor
+        {
+            get => (string)GetValue(CrosshairColorProperty);
+            set => SetValue(CrosshairColorProperty, value);
+        }
+
+        private static void OnCrosshairColorChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is ImageDisplayView view)
+            {
+                view.crosshairColor = e.NewValue as string ?? "red";
+                if (view.showCrosshair)
+                    view.RenderFrame(useFlush: true);
+            }
+        }
+
+        /// <summary>
+        /// 网格线颜色
+        /// </summary>
+        public static readonly DependencyProperty GridColorProperty =
+            DependencyProperty.Register(
+                nameof(GridColor),
+                typeof(string),
+                typeof(ImageDisplayView),
+                new PropertyMetadata("red", OnGridColorChanged));
+
+        public string GridColor
+        {
+            get => (string)GetValue(GridColorProperty);
+            set => SetValue(GridColorProperty, value);
+        }
+
+        private static void OnGridColorChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is ImageDisplayView view)
+            {
+                view.gridColor = e.NewValue as string ?? "red";
+                if (view.showGrid)
+                    view.RenderFrame(useFlush: true);
+            }
+        }
+
+        /// <summary>
+        /// 网格行数
+        /// </summary>
+        public static readonly DependencyProperty GridRowsProperty =
+            DependencyProperty.Register(
+                nameof(GridRows),
+                typeof(int),
+                typeof(ImageDisplayView),
+                new PropertyMetadata(3, OnGridConfigChanged));
+
+        public int GridRows
+        {
+            get => (int)GetValue(GridRowsProperty);
+            set => SetValue(GridRowsProperty, value);
+        }
+
+        /// <summary>
+        /// 网格列数
+        /// </summary>
+        public static readonly DependencyProperty GridColsProperty =
+            DependencyProperty.Register(
+                nameof(GridCols),
+                typeof(int),
+                typeof(ImageDisplayView),
+                new PropertyMetadata(3, OnGridConfigChanged));
+
+        public int GridCols
+        {
+            get => (int)GetValue(GridColsProperty);
+            set => SetValue(GridColsProperty, value);
+        }
+
+        private static void OnGridConfigChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is ImageDisplayView view)
+            {
+                view.gridRows = view.GridRows;
+                view.gridCols = view.GridCols;
+                if (view.showGrid)
+                    view.RenderFrame(useFlush: true);
             }
         }
 
@@ -529,6 +714,33 @@ namespace JZNB.AOI.Controls.Views.Camera
                 {
                     Dispatcher.Invoke(() => Zoom1To1());
                 });
+
+            // ==================== 新增：十字线消息 ====================
+            WeakReferenceMessenger.Default.Register<object, string>(
+                this,
+                Commons.TOKEN_IMAGE_CROSSHAIR,
+                (recipient, isEnabled) =>
+                {
+                    Dispatcher.Invoke(() =>
+                    {
+                        ShowCrosshair = (bool)isEnabled;
+                        LogService.Instance.Info($"收到十字线消息: {isEnabled}", LogSource);
+                    });
+                });
+
+            // ==================== 新增：网格线消息 ====================
+            WeakReferenceMessenger.Default.Register<object, string>(
+                this,
+                Commons.TOKEN_IMAGE_GRID,
+                (recipient, isEnabled) =>
+                {
+                    Dispatcher.Invoke(() =>
+                    {
+                        ShowGrid = (bool)isEnabled;
+                        LogService.Instance.Info($"收到网格线消息: {isEnabled}", LogSource);
+                    });
+                });
+
             ToCreateEventHandler += ToHandleDrawRoiRequest;
             // ROI绘制请求消息
             WeakReferenceMessenger.Default.Register<DrawRoiRequestMessage, string>(
@@ -556,6 +768,8 @@ namespace JZNB.AOI.Controls.Views.Camera
                 {
                     Dispatcher.Invoke(() => RenderFrame(useFlush: true));
                 });
+
+
 
             _isMessagesRegistered = true;
             LogService.Instance.Debug("ImageDisplayView 消息已注册", LogSource);
@@ -957,6 +1171,19 @@ namespace JZNB.AOI.Controls.Views.Camera
 
                     RenderVisibleRois();
 
+                    // ==================== 新增：渲染十字线和网格线 ====================
+                    // 3. 渲染网格线（在十字线下面）
+                    if (showGrid)
+                    {
+                        RenderGridLines();
+                    }
+
+                    // 4. 渲染十字线（在最上面）
+                    if (showCrosshair)
+                    {
+                        RenderCrosshair();
+                    }
+
                     if (!useFlush)
                     {
                         HWindow.FlushBuffer();
@@ -1016,6 +1243,133 @@ namespace JZNB.AOI.Controls.Views.Camera
                 HWindow.WriteString(roi.Name);
             }
             catch { }
+        }
+
+        /// <summary>
+        /// 渲染十字线
+        /// </summary>
+        private void RenderCrosshair()
+        {
+            if (HWindow == null || _internalImageWidth <= 0 || _internalImageHeight <= 0) return;
+
+            try
+            {
+                // 计算图像中心点
+                double centerRow = _internalImageHeight / 2;
+                double centerCol = _internalImageWidth / 2;
+
+                // 设置十字线样式
+                HWindow.SetColor(crosshairColor);
+                HWindow.SetLineWidth(1);
+                HWindow.SetLineStyle(new HTuple()); // 实线
+
+                // 绘制水平线（横跨整个图像）
+                HWindow.DispLine(centerRow, 0, centerRow, _internalImageWidth - 1);
+
+                // 绘制垂直线（横跨整个图像）
+                HWindow.DispLine(0, centerCol, _internalImageHeight - 1, centerCol);
+
+                // 可选：在中心点绘制小十字标记（更清晰）
+                double crossSize = Math.Min(_internalImageWidth, _internalImageHeight) * 0.02; // 2%的图像尺寸
+                HWindow.SetLineWidth(2);
+                HWindow.DispLine(centerRow - crossSize, centerCol, centerRow + crossSize, centerCol);
+                HWindow.DispLine(centerRow, centerCol - crossSize, centerRow, centerCol + crossSize);
+
+                // 恢复默认线宽
+                HWindow.SetLineWidth(1);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Debug($"渲染十字线失败: {ex.Message}", LogSource);
+            }
+        }
+
+        /// <summary>
+        /// 渲染网格线
+        /// </summary>
+        private void RenderGridLines()
+        {
+            if (HWindow == null || _internalImageWidth <= 0 || _internalImageHeight <= 0) return;
+
+            try
+            {
+                // 设置网格线样式
+                HWindow.SetColor(gridColor);
+                HWindow.SetLineWidth(1);
+                // 设置虚线样式 [线段长度, 间隔长度]
+                HWindow.SetLineStyle(new HTuple(new int[] { 5, 5 }));
+
+                int rows = Math.Max(1, gridRows);
+                int cols = Math.Max(1, gridCols);
+
+                double rowStep = _internalImageHeight / (rows + 1);
+                double colStep = _internalImageWidth / (cols + 1);
+
+                // 绘制水平网格线
+                for (int i = 1; i <= rows; i++)
+                {
+                    double row = i * rowStep;
+                    HWindow.DispLine(row, 0, row, _internalImageWidth - 1);
+                }
+
+                // 绘制垂直网格线
+                for (int j = 1; j <= cols; j++)
+                {
+                    double col = j * colStep;
+                    HWindow.DispLine(0, col, _internalImageHeight - 1, col);
+                }
+
+                // 恢复实线样式
+                HWindow.SetLineStyle(new HTuple());
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Debug($"渲染网格线失败: {ex.Message}", LogSource);
+            }
+        }
+        #endregion
+
+        #region 公共方法 - 十字线和网格线控制
+
+        /// <summary>
+        /// 切换十字线显示
+        /// </summary>
+        public void ToggleCrosshair()
+        {
+            ShowCrosshair = !ShowCrosshair;
+        }
+
+        /// <summary>
+        /// 切换网格线显示
+        /// </summary>
+        public void ToggleGrid()
+        {
+            ShowGrid = !ShowGrid;
+        }
+
+        /// <summary>
+        /// 设置十字线颜色
+        /// </summary>
+        public void SetCrosshairColor(string color)
+        {
+            CrosshairColor = color;
+        }
+
+        /// <summary>
+        /// 设置网格线颜色
+        /// </summary>
+        public void SetGridColor(string color)
+        {
+            GridColor = color;
+        }
+
+        /// <summary>
+        /// 设置网格配置
+        /// </summary>
+        public void SetGridConfig(int rows, int cols)
+        {
+            GridRows = rows;
+            GridCols = cols;
         }
 
         #endregion

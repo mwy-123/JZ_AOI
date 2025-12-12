@@ -34,12 +34,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Camera\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Reference Include="ACS.SPiiPlusNET">
       <HintPath>..\JZNB.AOI.Resource\DLL\ACS.SPiiPlusNET.dll</HintPath>
+    </Reference>
+    <Reference Include="halcondotnet">
+      <HintPath>..\JZNB.AOI.Main\DLL\halcondotnet.dll</HintPath>
     </Reference>
     <Reference Include="micsdk">
       <HintPath>..\JZNB.AOI.Main\DLL\micsdk.dll</HintPath>

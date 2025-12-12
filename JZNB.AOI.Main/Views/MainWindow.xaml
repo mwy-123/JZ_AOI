@@ -144,6 +144,7 @@
                     <Button Content="{DynamicResource ConfigStr}" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Config.Views.ConfigMainUC"  IsEnabled="{Binding CanAccessConfig}"/>
                     <Button Content="{DynamicResource AlarmStr}" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Alarm.Views.AlarmMainUC" />
                     <Button Content="{DynamicResource LogStr}" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Log.Views.LogMainUC" />
+                    <Button Content="Test" Style="{StaticResource PrimaryMenuButton}" Command="{Binding GoToModuleCommand}" CommandParameter="JZNB.AOI.Controls.Views.CameraDebugCali.SetCamDebugCaliViewModel" />
                 </UniformGrid>
             </Border>
         </Grid>

@@ -13,6 +13,28 @@ namespace JZNB.AOI.Globals.Light
         /// 是否连接
         /// </summary>
         bool IsConnected { get; }
+
+        /// <summary>
+        /// 当前亮度值  set可以直接设置
+        /// </summary>
+        public int CurrentIntensity { get; set; }
+
+        /// <summary>
+        /// 当前开关状态（快捷访问）
+        /// 使用Set 属性可以 设置亮度并同步到光源
+        public bool CurrentIsOn { get; set; }
+
+        /// <summary>
+        /// 当前触发模式（快捷访问）
+        /// 使用Set 属性可以 设置亮度并同步到光源
+        /// </summary>
+        public bool CurrentIsNcMode { get; set; }
+
+        /// <summary>
+        /// 光源信息
+        /// </summary>
+        public LightInfo LightInfo { get; set; }
+
         /// <summary>
         /// 打开连接
         /// </summary>

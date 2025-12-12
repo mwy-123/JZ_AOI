@@ -1,6 +1,7 @@
 ﻿using JZNB.AOI.Common;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Globals.Light;
+using JZNB.AOI.Globals.Turret;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Camera;
 using System;
@@ -41,7 +42,12 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// <summary>
         /// 光源对象
         /// </summary>
-        public ILightControl ? LightTable { get; set; }
+        public LightTable ? LightTable { get; set; }
+
+        /// <summary>
+        /// 转塔对象
+        /// </summary>
+        public TurretTable TurretTable { get; set; }
 
         /// <summary>
         /// 软触发等待事件

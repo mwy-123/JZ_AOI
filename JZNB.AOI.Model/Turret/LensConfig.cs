@@ -1,4 +1,6 @@
-﻿using JZNB.AOI.Common;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using JZNB.AOI.Common;
+using JZNB.AOI.Model.Camera;
 using SqlSugar;
 using System;
 
@@ -7,7 +9,7 @@ namespace JZNB.AOI.Model.Turret
     /// <summary>
     /// 镜头配置
     /// </summary>
-    public class LensConfig
+    public class LensConfig: ObservableObject
     {
         #region 基本信息
 
@@ -128,47 +130,15 @@ namespace JZNB.AOI.Model.Turret
         #endregion
 
         #region 像素当量（像素坐标与机械坐标转换）
-
-        /// <summary>
-        /// X方向像素当量 (mm/pixel)
-        /// <para>1个像素对应的实际物理距离</para>
-        /// </summary>
-        private double pixelSizeX = 0.001;
-        public double PixelSizeX
-        {
-            get { return pixelSizeX; }
-            set { pixelSizeX = value; }
-        }
-
-        /// <summary>
-        /// Y方向像素当量 (mm/pixel)
-        /// <para>1个像素对应的实际物理距离</para>
-        /// </summary>
-        private double pixelSizeY = 0.001;
-        public double PixelSizeY
-        {
-            get { return pixelSizeY; }
-            set { pixelSizeY = value; }
-        }
-
-        /// <summary>
-        /// 像素当量是否已标定
-        /// </summary>
-        private bool isCalibrated = false;
-        public bool IsCalibrated
-        {
-            get { return isCalibrated; }
-            set { isCalibrated = value; }
-        }
-
+        public PixelSizeCaliResult PixelSizeCaliResult { get; set; }
         #endregion
 
         #region 视野信息（运行时计算）
 
-        /// <summary>
-        /// 视野宽度 (mm) - 根据图像宽度和像素当量计算
-        /// </summary>
-        [SugarColumn(IsIgnore = true)]
+    /// <summary>
+    /// 视野宽度 (mm) - 根据图像宽度和像素当量计算
+    /// </summary>
+    [SugarColumn(IsIgnore = true)]
         public double FieldOfViewX { get; set; }
 
         /// <summary>
@@ -184,8 +154,8 @@ namespace JZNB.AOI.Model.Turret
         /// <param name="imageHeight">图像高度（像素）</param>
         public void CalculateFieldOfView(long imageWidth, long imageHeight)
         {
-            FieldOfViewX = imageWidth * PixelSizeX;
-            FieldOfViewY = imageHeight * PixelSizeY;
+            FieldOfViewX = imageWidth * PixelSizeCaliResult.PixelSizeX;
+            FieldOfViewY = imageHeight * PixelSizeCaliResult.PixelSizeY;
         }
 
         #endregion
@@ -198,7 +168,7 @@ namespace JZNB.AOI.Model.Turret
         public double PixelToMechanicalX(double pixelX, long imageWidth)
         {
             double centerX = imageWidth / 2.0;
-            return (pixelX - centerX) * PixelSizeX + OffsetX;
+            return (pixelX - centerX) * PixelSizeCaliResult.PixelSizeX + OffsetX;
         }
 
         /// <summary>
@@ -207,7 +177,7 @@ namespace JZNB.AOI.Model.Turret
         public double PixelToMechanicalY(double pixelY, long imageHeight)
         {
             double centerY = imageHeight / 2.0;
-            return (pixelY - centerY) * PixelSizeY + OffsetY;
+            return (pixelY - centerY) * PixelSizeCaliResult.PixelSizeY + OffsetY;
         }
 
         /// <summary>
@@ -216,7 +186,7 @@ namespace JZNB.AOI.Model.Turret
         public double MechanicalToPixelX(double mechX, long imageWidth)
         {
             double centerX = imageWidth / 2.0;
-            return (mechX - OffsetX) / PixelSizeX + centerX;
+            return (mechX - OffsetX) / PixelSizeCaliResult.PixelSizeX + centerX;
         }
 
         /// <summary>
@@ -225,7 +195,7 @@ namespace JZNB.AOI.Model.Turret
         public double MechanicalToPixelY(double mechY, long imageHeight)
         {
             double centerY = imageHeight / 2.0;
-            return (mechY - OffsetY) / PixelSizeY + centerY;
+            return (mechY - OffsetY) / PixelSizeCaliResult.PixelSizeY + centerY;
         }
 
         /// <summary>
@@ -233,7 +203,7 @@ namespace JZNB.AOI.Model.Turret
         /// </summary>
         public double PixelDistanceToMechanicalX(double pixelDistance)
         {
-            return pixelDistance * PixelSizeX;
+            return pixelDistance * PixelSizeCaliResult.PixelSizeX;
         }
 
         /// <summary>
@@ -241,7 +211,7 @@ namespace JZNB.AOI.Model.Turret
         /// </summary>
         public double PixelDistanceToMechanicalY(double pixelDistance)
         {
-            return pixelDistance * PixelSizeY;
+            return pixelDistance * PixelSizeCaliResult.PixelSizeY;
         }
 
         /// <summary>
@@ -249,7 +219,7 @@ namespace JZNB.AOI.Model.Turret
         /// </summary>
         public double MechanicalDistanceToPixelX(double mechDistance)
         {
-            return mechDistance / PixelSizeX;
+            return mechDistance / PixelSizeCaliResult.PixelSizeX;
         }
 
         /// <summary>
@@ -257,7 +227,7 @@ namespace JZNB.AOI.Model.Turret
         /// </summary>
         public double MechanicalDistanceToPixelY(double mechDistance)
         {
-            return mechDistance / PixelSizeY;
+            return mechDistance / PixelSizeCaliResult.PixelSizeY;
         }
 
         /// <summary>
@@ -278,9 +248,7 @@ namespace JZNB.AOI.Model.Turret
                 OffsetY = OffsetY,
                 OffsetZ = OffsetZ,
                 OffsetAngle = OffsetAngle,
-                PixelSizeX = PixelSizeX,
-                PixelSizeY = PixelSizeY,
-                IsCalibrated = IsCalibrated,
+                PixelSizeCaliResult = PixelSizeCaliResult,
             };
         }
 

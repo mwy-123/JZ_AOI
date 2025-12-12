@@ -1,5 +1,6 @@
 ﻿using JZNB.AOI.Common;
 using JZNB.AOI.Globals.Light;
+using JZNB.AOI.Globals.Turret;
 using JZNB.AOI.Model.Camera;
 using System;
 using System.Collections.Generic;
@@ -31,7 +32,9 @@ namespace JZNB.AOI.Globals.Camera.Adapter
         /// <summary>
         /// 光源操作对象
         /// </summary>
-        ILightControl ? LightTable { get; set; }
+        LightTable ? LightTable { get; set; }
+
+        TurretTable ? TurretTable { get; set; }
 
         /// <summary>
         /// 是否已连接

@@ -36,6 +36,7 @@ using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
 using JZNB.AOI.Service.Alarm;
 using JZNB.AOI.Service.Camera;
+using JZNB.AOI.Service.Camera.CaliService;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.Dialog;
 using JZNB.AOI.Service.EFEM;
@@ -266,8 +267,8 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<ISensorService, STILSensorService>();
      
             NavService.Container.AddSingleton<IMeasure, MeasureImpl>();
-
-            NavService.Container.AddTransient<SetCamDebugCaliViewModel>();
+            NavService.Container.AddSingleton<ICaliService, CaliService>();
+            NavService.Container.AddSingleton<PxielSizeCaliViewModel>();
             
             NavService.Container.AddSingleton<MotionParamConfigViewModel>();
 

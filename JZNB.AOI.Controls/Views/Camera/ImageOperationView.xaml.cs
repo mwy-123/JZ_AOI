@@ -5,6 +5,7 @@ using System;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 
 namespace JZNB.AOI.Controls.Views.Camera
@@ -18,6 +19,8 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         private ICommand _defaultFitWindowCommand;
         private ICommand _defaultZoom1To1Command;
+        private ICommand _defaultCrosshairCommand;
+        private ICommand _defaultGridCommand;
 
         #endregion
 
@@ -55,6 +58,88 @@ namespace JZNB.AOI.Controls.Views.Camera
         {
             get => (ICommand?)GetValue(Zoom1To1CommandProperty);
             set => SetValue(Zoom1To1CommandProperty, value);
+        }
+
+        /// <summary>
+        /// 十字线命令
+        /// </summary>
+        public static readonly DependencyProperty CrosshairCommandProperty =
+            DependencyProperty.Register(
+                nameof(CrosshairCommand),
+                typeof(ICommand),
+                typeof(ImageOperationView),
+                new PropertyMetadata(null, (d, e) =>
+                    ((ImageOperationView)d).OnPropertyChanged(nameof(CheckCrosshairCommand))));
+
+        public ICommand? CrosshairCommand
+        {
+            get => (ICommand?)GetValue(CrosshairCommandProperty);
+            set => SetValue(CrosshairCommandProperty, value);
+        }
+
+        /// <summary>
+        /// 网格线命令
+        /// </summary>
+        public static readonly DependencyProperty GridCommandProperty =
+            DependencyProperty.Register(
+                nameof(GridCommand),
+                typeof(ICommand),
+                typeof(ImageOperationView),
+                new PropertyMetadata(null, (d, e) =>
+                    ((ImageOperationView)d).OnPropertyChanged(nameof(CheckGridCommand))));
+
+        public ICommand? GridCommand
+        {
+            get => (ICommand?)GetValue(GridCommandProperty);
+            set => SetValue(GridCommandProperty, value);
+        }
+
+        /// <summary>
+        /// 十字线是否启用
+        /// </summary>
+        public static readonly DependencyProperty IsCrosshairEnabledProperty =
+            DependencyProperty.Register(
+                nameof(IsCrosshairEnabled),
+                typeof(bool),
+                typeof(ImageOperationView),
+                new FrameworkPropertyMetadata(false,
+                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
+                    OnCrosshairEnabledChanged));
+
+        public bool IsCrosshairEnabled
+        {
+            get => (bool)GetValue(IsCrosshairEnabledProperty);
+            set => SetValue(IsCrosshairEnabledProperty, value);
+        }
+
+        private static void OnCrosshairEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var control = (ImageOperationView)d;
+            control.RaiseEvent(new RoutedEventArgs(CrosshairChangedEvent, control));
+        }
+
+        /// <summary>
+        /// 网格线是否启用
+        /// </summary>
+        public static readonly DependencyProperty IsGridEnabledProperty =
+            DependencyProperty.Register(
+                nameof(IsGridEnabled),
+                typeof(bool),
+                typeof(ImageOperationView),
+                new FrameworkPropertyMetadata(false,
+                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
+                    OnGridEnabledChanged));
+
+        public bool IsGridEnabled
+        {
+            get => (bool)GetValue(IsGridEnabledProperty);
+            set => SetValue(IsGridEnabledProperty, value);
+        }
+
+        private static void OnGridEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var control = (ImageOperationView)d;
+            control.RaiseEvent(new RoutedEventArgs(GridChangedEvent, control));
         }
 
         /// <summary>
@@ -121,26 +206,68 @@ namespace JZNB.AOI.Controls.Views.Camera
             set => SetValue(ShowLoadButtonProperty, value);
         }
 
+        /// <summary>
+        /// 是否显示十字线按钮
+        /// </summary>
+        public static readonly DependencyProperty ShowCrosshairButtonProperty =
+            DependencyProperty.Register(
+                nameof(ShowCrosshairButton),
+                typeof(bool),
+                typeof(ImageOperationView),
+                new PropertyMetadata(true));
+
+        public bool ShowCrosshairButton
+        {
+            get => (bool)GetValue(ShowCrosshairButtonProperty);
+            set => SetValue(ShowCrosshairButtonProperty, value);
+        }
+
+        /// <summary>
+        /// 是否显示网格线按钮
+        /// </summary>
+        public static readonly DependencyProperty ShowGridButtonProperty =
+            DependencyProperty.Register(
+                nameof(ShowGridButton),
+                typeof(bool),
+                typeof(ImageOperationView),
+                new PropertyMetadata(true));
+
+        public bool ShowGridButton
+        {
+            get => (bool)GetValue(ShowGridButtonProperty);
+            set => SetValue(ShowGridButtonProperty, value);
+        }
+
         #endregion
 
         #region 有效命令属性
 
         /// <summary>
-        /// 有效的自适应窗口命令 - 优先使用外部绑定的命令，否则使用默认命令
+        /// 有效的自适应窗口命令
         /// </summary>
         public ICommand CheckFitWindowCommand => FitWindowCommand ?? _defaultFitWindowCommand;
 
         /// <summary>
-        /// 有效的1:1显示命令 - 优先使用外部绑定的命令，否则使用默认命令
+        /// 有效的1:1显示命令
         /// </summary>
         public ICommand CheckZoom1To1Command => Zoom1To1Command ?? _defaultZoom1To1Command;
+
+        /// <summary>
+        /// 有效的十字线命令
+        /// </summary>
+        public ICommand CheckCrosshairCommand => CrosshairCommand ?? _defaultCrosshairCommand;
+
+        /// <summary>
+        /// 有效的网格线命令
+        /// </summary>
+        public ICommand CheckGridCommand => GridCommand ?? _defaultGridCommand;
 
         #endregion
 
         #region 路由事件
 
         /// <summary>
-        /// 自适应窗口点击事件（用于无命令绑定场景）
+        /// 自适应窗口点击事件
         /// </summary>
         public static readonly RoutedEvent FitWindowClickedEvent =
             EventManager.RegisterRoutedEvent(
@@ -156,7 +283,7 @@ namespace JZNB.AOI.Controls.Views.Camera
         }
 
         /// <summary>
-        /// 1:1显示点击事件（用于无命令绑定场景）
+        /// 1:1显示点击事件
         /// </summary>
         public static readonly RoutedEvent Zoom1To1ClickedEvent =
             EventManager.RegisterRoutedEvent(
@@ -171,6 +298,38 @@ namespace JZNB.AOI.Controls.Views.Camera
             remove => RemoveHandler(Zoom1To1ClickedEvent, value);
         }
 
+        /// <summary>
+        /// 十字线状态变化事件
+        /// </summary>
+        public static readonly RoutedEvent CrosshairChangedEvent =
+            EventManager.RegisterRoutedEvent(
+                nameof(CrosshairChanged),
+                RoutingStrategy.Bubble,
+                typeof(RoutedEventHandler),
+                typeof(ImageOperationView));
+
+        public event RoutedEventHandler CrosshairChanged
+        {
+            add => AddHandler(CrosshairChangedEvent, value);
+            remove => RemoveHandler(CrosshairChangedEvent, value);
+        }
+
+        /// <summary>
+        /// 网格线状态变化事件
+        /// </summary>
+        public static readonly RoutedEvent GridChangedEvent =
+            EventManager.RegisterRoutedEvent(
+                nameof(GridChanged),
+                RoutingStrategy.Bubble,
+                typeof(RoutedEventHandler),
+                typeof(ImageOperationView));
+
+        public event RoutedEventHandler GridChanged
+        {
+            add => AddHandler(GridChangedEvent, value);
+            remove => RemoveHandler(GridChangedEvent, value);
+        }
+
         #endregion
 
         #region 构造函数
@@ -180,6 +339,8 @@ namespace JZNB.AOI.Controls.Views.Camera
             // 初始化默认命令
             _defaultFitWindowCommand = new RelayCommand(DefaultFitWindow);
             _defaultZoom1To1Command = new RelayCommand(DefaultZoom1To1);
+            _defaultCrosshairCommand = new RelayCommand(DefaultCrosshair);
+            _defaultGridCommand = new RelayCommand(DefaultGrid);
 
             InitializeComponent();
         }
@@ -200,27 +361,44 @@ namespace JZNB.AOI.Controls.Views.Camera
         #region 默认命令实现
 
         /// <summary>
-        /// 默认自适应窗口命令 - 发送消息通知
+        /// 默认自适应窗口命令
         /// </summary>
         private void DefaultFitWindow()
         {
-            // 触发路由事件
             RaiseEvent(new RoutedEventArgs(FitWindowClickedEvent, this));
-
-            // 发送消息
             WeakReferenceMessenger.Default.Send<string, string>("FitWindow", Commons.TOKEN_IMAGE_FIT_WINDOW);
         }
 
         /// <summary>
-        /// 默认1:1显示命令 - 发送消息通知
+        /// 默认1:1显示命令
         /// </summary>
         private void DefaultZoom1To1()
         {
-            // 触发路由事件
             RaiseEvent(new RoutedEventArgs(Zoom1To1ClickedEvent, this));
-
-            // 发送消息
             WeakReferenceMessenger.Default.Send<object, string>(true, Commons.TOKEN_IMAGE_ZOOM_1TO1);
+        }
+
+        /// <summary>
+        /// 默认十字线命令 - 切换十字线显示状态
+        /// </summary>
+        private void DefaultCrosshair()
+        {
+
+            // 发送消息（传递当前启用状态）
+            WeakReferenceMessenger.Default.Send<object, string>(
+                IsCrosshairEnabled,
+                Commons.TOKEN_IMAGE_CROSSHAIR);
+        }
+
+        /// <summary>
+        /// 默认网格线命令 - 切换网格线显示状态
+        /// </summary>
+        private void DefaultGrid()
+        {
+            // 发送消息（传递当前启用状态）
+            WeakReferenceMessenger.Default.Send<object, string>(
+                IsGridEnabled,
+                Commons.TOKEN_IMAGE_GRID);
         }
 
         #endregion
@@ -228,14 +406,24 @@ namespace JZNB.AOI.Controls.Views.Camera
         #region 公共方法
 
         /// <summary>
-        /// 获取自适应窗口按钮（供外部直接操作）
+        /// 获取自适应窗口按钮
         /// </summary>
         public Button GetFitWindowButton() => BtnFitWindow;
 
         /// <summary>
-        /// 获取1:1显示按钮（供外部直接操作）
+        /// 获取1:1显示按钮
         /// </summary>
         public Button GetZoom1To1Button() => BtnZoom1To1;
+
+        /// <summary>
+        /// 获取十字线按钮
+        /// </summary>
+        public ToggleButton GetCrosshairButton() => BtnCrosshair;
+
+        /// <summary>
+        /// 获取网格线按钮
+        /// </summary>
+        public ToggleButton GetGridButton() => BtnGrid;
 
         #endregion
     }

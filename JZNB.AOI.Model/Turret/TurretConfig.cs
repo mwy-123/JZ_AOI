@@ -1,4 +1,5 @@
-﻿using JZNB.AOI.Common;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using JZNB.AOI.Common;
 using SqlSugar;
 using System;
 using System.Collections.Generic;
@@ -12,7 +13,7 @@ namespace JZNB.AOI.Model.Turret
     /// <summary>
     /// 转塔配置
     /// </summary>
-    public class TurretConfig
+    public class TurretConfig: ObservableObject
     {
         #region 基本信息
         /// <summary>
@@ -333,13 +334,13 @@ namespace JZNB.AOI.Model.Turret
         /// 当前像素当量X (mm/pixel)
         /// </summary>
         [SugarColumn(IsIgnore = true)]
-        public double CurrentPixelSizeX => CurrentLens?.PixelSizeX ?? 0.001;
+        public double CurrentPixelSizeX => CurrentLens?.PixelSizeCaliResult.PixelSizeX ?? 0.001;
 
         /// <summary>
         /// 当前像素当量Y (mm/pixel)
         /// </summary>
         [SugarColumn(IsIgnore = true)]
-        public double CurrentPixelSizeY => CurrentLens?.PixelSizeY ?? 0.001;
+        public double CurrentPixelSizeY => CurrentLens?.PixelSizeCaliResult.PixelSizeY ?? 0.001;
 
         /// <summary>
         /// 当前镜头偏移X (mm)

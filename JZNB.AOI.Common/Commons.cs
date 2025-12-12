@@ -124,6 +124,16 @@ namespace JZNB.AOI.Common
         /// </summary>
         public static string TOKEN_IMAGE_ZOOM_1TO1 = "IMAGE_ZOOM_1TO1";
 
+        /// <summary>
+        /// 图像显示自适应窗口
+        /// </summary>
+        public static string TOKEN_IMAGE_CROSSHAIR = "IMAGE_CROSSHAIR";
+
+        /// <summary>
+        /// 图像显示1：1
+        /// </summary>
+        public static string TOKEN_IMAGE_GRID = "IMAGE_GRID";
+
 
 
         //**********************************新增的ROI相关Token **********************************//

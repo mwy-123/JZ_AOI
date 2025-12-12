@@ -31,11 +31,32 @@
                     </Trigger>
                 </Style.Triggers>
             </Style>
+
+            <!-- 切换按钮样式（用于十字线和网格线） -->
+            <Style x:Key="ToolBarToggleButtonStyle" TargetType="ToggleButton" BasedOn="{StaticResource ToggleButtonDefault}">
+                <Setter Property="Width" Value="36"/>
+                <Setter Property="Height" Value="36"/>
+                <Setter Property="Margin" Value="2"/>
+                <Setter Property="Padding" Value="6"/>
+                <Setter Property="ToolTipService.InitialShowDelay" Value="200"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="hc:BorderElement.CornerRadius" Value="4"/>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource SecondaryRegionBrush}"/>
+                    </Trigger>
+                    <Trigger Property="IsChecked" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                        <Setter Property="Foreground" Value="White"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
 
     <StackPanel Orientation="Horizontal">
-        <!-- 自适应窗口 - 使用 CheckFitWindowCommand -->
+        <!-- 自适应窗口 -->
         <Button x:Name="BtnFitWindow"
                 Command="{Binding CheckFitWindowCommand, ElementName=Root}"
                 Style="{StaticResource ToolBarButtonStyle}"
@@ -43,13 +64,36 @@
             <iconPacks:PackIconMaterial Kind="FitToScreen" Width="18" Height="18"/>
         </Button>
 
-        <!-- 1:1显示 - 使用 CheckZoom1To1Command -->
+        <!-- 1:1显示 -->
         <Button x:Name="BtnZoom1To1"
                 Command="{Binding CheckZoom1To1Command, ElementName=Root}"
                 Style="{StaticResource ToolBarButtonStyle}"
                 ToolTip="1:1显示">
             <iconPacks:PackIconMaterial Kind="MagnifyExpand" Width="18" Height="18"/>
         </Button>
+
+
+
+        <!-- 十字线 -->
+        <ToggleButton x:Name="BtnCrosshair"
+                      IsChecked="{Binding IsCrosshairEnabled, ElementName=Root, Mode=TwoWay}"
+                      Command="{Binding CheckCrosshairCommand, ElementName=Root}"
+                      Style="{StaticResource ToolBarToggleButtonStyle}"
+                      Visibility="{Binding ShowCrosshairButton, ElementName=Root, Converter={StaticResource BoolToVis}}"
+                      ToolTip="十字线">
+            <iconPacks:PackIconMaterial Kind="CrosshairsGps" Width="18" Height="18"/>
+        </ToggleButton>
+
+        <!-- 网格线 -->
+        <ToggleButton x:Name="BtnGrid"
+                      IsChecked="{Binding IsGridEnabled, ElementName=Root, Mode=TwoWay}"
+                      Command="{Binding CheckGridCommand, ElementName=Root}"
+                      Style="{StaticResource ToolBarToggleButtonStyle}"
+                      Visibility="{Binding ShowGridButton, ElementName=Root, Converter={StaticResource BoolToVis}}"
+                      ToolTip="网格线">
+            <iconPacks:PackIconMaterial Kind="Grid" Width="18" Height="18"/>
+        </ToggleButton>
+
 
         <!-- 保存图像 -->
         <Button Command="{Binding SaveImageCommand, ElementName=Root}"

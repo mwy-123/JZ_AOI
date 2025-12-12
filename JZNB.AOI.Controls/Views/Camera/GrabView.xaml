@@ -17,6 +17,7 @@
                 <Setter Property="Margin" Value="3"/>
                 <Setter Property="Padding" Value="12,6"/>
                 <Setter Property="Height" Value="32"/>
+                <Setter Property="Width" Value="90"/>
                 <Setter Property="hc:BorderElement.CornerRadius" Value="4"/>
             </Style>
         </ResourceDictionary>
@@ -30,7 +31,7 @@
                 ToolTip="单次采集">
             <StackPanel Orientation="Horizontal">
                 <iconPacks:PackIconMaterial Kind="Camera" Width="16" Height="16" 
-                                            Margin="0,0,6,0" Foreground="White"/>
+                                            Margin="0,0,2,0" Foreground="White"/>
                 <TextBlock Text="单次采集" Foreground="White"/>
             </StackPanel>
         </Button>
@@ -44,7 +45,7 @@
                 ToolTip="开始实时采集">
             <StackPanel Orientation="Horizontal">
                 <iconPacks:PackIconMaterial Kind="Play" Width="16" Height="16" 
-                                            Margin="0,0,6,0" Foreground="White"/>
+                                            Margin="0,0,2,0" Foreground="White"/>
                 <TextBlock Text="实时采集" Foreground="White"/>
             </StackPanel>
         </Button>
@@ -57,7 +58,7 @@
                 ToolTip="停止实时采集">
             <StackPanel Orientation="Horizontal">
                 <iconPacks:PackIconMaterial Kind="Stop" Width="16" Height="16" 
-                                            Margin="0,0,6,0" Foreground="White"/>
+                                            Margin="0,0,2,0" Foreground="White"/>
                 <TextBlock Text="停止实时" Foreground="White"/>
             </StackPanel>
         </Button>
@@ -71,7 +72,7 @@
                 ToolTip="开始IO采集">
             <StackPanel Orientation="Horizontal">
                 <iconPacks:PackIconMaterial Kind="TargetVariant" Width="16" Height="16" 
-                                            Margin="0,0,6,0" Foreground="White"/>
+                                            Margin="0,0,2,0" Foreground="White"/>
                 <TextBlock Text="IO采集" Foreground="White"/>
             </StackPanel>
         </Button>
@@ -84,7 +85,7 @@
                 ToolTip="停止IO采集">
             <StackPanel Orientation="Horizontal">
                 <iconPacks:PackIconMaterial Kind="Stop" Width="16" Height="16" 
-                                            Margin="0,0,6,0" Foreground="White"/>
+                                            Margin="0,0,2,0" Foreground="White"/>
                 <TextBlock Text="停止IO" Foreground="White"/>
             </StackPanel>
         </Button>

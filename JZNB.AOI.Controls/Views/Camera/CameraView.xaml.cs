@@ -59,5 +59,6 @@ namespace JZNB.AOI.Controls.Views.Camera
             System.Diagnostics.Debug.WriteLine("相机列表刷新完成！");
         }
         #endregion
+
     }
 }

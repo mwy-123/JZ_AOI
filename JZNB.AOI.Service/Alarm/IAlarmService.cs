@@ -17,15 +17,7 @@ namespace JZNB.AOI.Service.Alarm
         event Action<AlarmEventArgs> AlarmAdded;
         event Action<AlarmEventArgs> AlarmCleared;
 
-        /// <summary>
-        /// 添加报警
-        /// </summary>
-        bool AddAlarm(AlarmCode code);
-
-        /// <summary>
-        /// 添加报警
-        /// </summary>
-        Task<bool> AddAlarmAsync(AlarmCode code);
+        AlarmInfo AddAlarm(AlarmType alarmType);
 
         Task<bool> AddAlarmAsync(AlarmMode alarm);
         Task<bool> AddAlarmAsync(AlarmType type, AlarmSource source, AlarmLevel level, AlarmState state);
@@ -41,8 +33,6 @@ namespace JZNB.AOI.Service.Alarm
         Task<List<AlarmMode>> QueryAlarmsAsync(DateTime startTime, DateTime endTime);
 
         AlarmMode GetAlarmInfo(Guid alarmId);
-
-
 
         //***************************************报警订阅相关****************************************//
         /*

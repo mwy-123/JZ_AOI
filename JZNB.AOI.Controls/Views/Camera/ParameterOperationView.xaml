@@ -15,7 +15,7 @@
 
             <!-- 参数操作按钮样式 -->
             <Style x:Key="ParamButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonDefault}">
-                <Setter Property="Margin" Value="4,0"/>
+                <Setter Property="Margin" Value="2,0"/>
                 <Setter Property="Padding" Value="12,6"/>
                 <Setter Property="Height" Value="32"/>
                 <Setter Property="hc:BorderElement.CornerRadius" Value="4"/>
@@ -35,7 +35,7 @@
         <!-- 读取参数按钮 -->
         <Button Command="{Binding ReadParametersCommand, ElementName=Root}"
                 Style="{Binding ReadButtonStyle, ElementName=Root, FallbackValue={StaticResource ParamButtonStyle}}"
-                Margin="5,0,20,0"
+                Margin="5,0,10,0"
                 IsEnabled="{Binding SelectedCamera.IsConnected, ElementName=Root}"
                 Visibility="{Binding ShowReadButton, ElementName=Root, Converter={StaticResource BoolToVis}}"
                 ToolTip="从相机读取当前参数">

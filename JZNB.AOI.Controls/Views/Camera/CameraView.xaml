@@ -60,25 +60,25 @@
             </Grid.RowDefinitions>
 
             <!-- 工具栏 -->
-            <hc:Card Grid.Row="0" Margin="8,8,4,4" Padding="6"
+            <hc:Card Grid.Row="0"  Padding="6"
                      Effect="{StaticResource EffectShadow1}">
                 <WrapPanel>
                     <!-- 相机选择模块 -->
                     <local:SelectCameraView
-                        Margin="10,0,0,0"
+                        Margin="5,0,0,0"
                         CameraSource="{Binding Cameras}"
                         SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"
                         SelectionChangedCommand="{Binding CameraSelectionChangedCommand}"
                         RefreshCommand="{Binding RefreshCamerasCommand}"
                         RefreshCompleted="OnRefreshCompleted"
                         ShowRefreshButton="True"
-                        ComboBoxWidth="180"/>
+                        ComboBoxWidth="155"/>
 
                     <Separator Style="{StaticResource VerticalSeparator}"/>
 
                     <!-- 连接控制模块 -->
                     <local:ConnectionView
-                        Margin="5,0,5,0"
+                        Margin="0,0,0,0"
                         IsBusy="{Binding IsBusy, Mode=TwoWay}"
                         SelectCamera="{Binding SelectedCamera, Mode=TwoWay}"
                         ConnectStateCommand="{Binding ConnectionStateChangedCommand}"
@@ -87,7 +87,7 @@
 
                     <!-- 采集控制模块 -->
                     <local:GrabView
-                        Margin="5,0,10,0"
+                        Margin="2,0,2,0"
                         SingleGrabCommand="{Binding StartGrabCommand}"
                         SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
 
@@ -95,12 +95,14 @@
                     <local:ImageOperationView
                         SaveImageCommand="{Binding SaveImageCommand}"
                         LoadImageCommand="{Binding LoadImageCommand}"
+                        ShowCrosshairButton="True"
+                        ShowGridButton="True"
                         ShowSaveButton="True"
                         ShowLoadButton="True"/>
 
                     <!-- 参数操作模块 -->
                     <local:ParameterOperationView
-                        Margin="5,0"
+                        Margin="2,0,0,0"
                         SelectedCamera="{Binding SelectedCamera}"
                         ShowButtonIcons="True"
                         ReadButtonStyle="{StaticResource ButtonDefault}"

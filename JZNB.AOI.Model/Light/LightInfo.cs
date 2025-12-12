@@ -1,4 +1,5 @@
-﻿using JZNB.AOI.Common;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using JZNB.AOI.Common;
 using SqlSugar;
 using System;
 using System.Collections.Generic;
@@ -9,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace JZNB.AOI.Model.Light
 {
-    public class LightInfo
+    public class LightInfo: ObservableObject
     {
 
         /// <summary>
@@ -85,6 +86,28 @@ namespace JZNB.AOI.Model.Light
         /// 串行波特率(串口通信)
         /// </summary>
         private int serialPort = 3;
+
+        /// <summary>
+        /// 最大亮度值
+        /// </summary>
+        public int MaxIntensity
+        {
+            get { return maxIntensity; }
+            set { maxIntensity = value; }
+        }
+        private int maxIntensity = 255;
+
+        /// <summary>
+        /// 最小亮度值
+        /// </summary>
+        public int MinIntensity
+        {
+            get { return minIntensity; }
+            set { minIntensity = value; }
+        }
+        private int minIntensity = 0;
+
+
         public int SerialPort
         {
             get { return serialPort; }

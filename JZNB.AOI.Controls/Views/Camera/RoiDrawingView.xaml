@@ -5,12 +5,16 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Camera"
              xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:Convert ="clr-namespace:JZNB.AOI.Resource.Converters;assembly=JZNB.AOI.Resource"
              xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
              mc:Ignorable="d" 
              x:Name="Root">
     <UserControl.Resources>
         <ResourceDictionary>
             <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+            <!-- ⭐ 绑定代理：解决 ContextMenu 不在可视化树的问题 -->
+            <Convert:BindingProxy x:Key="RootProxy" Data="{Binding ElementName=Root}"/>
 
             <!-- 分区标题样式 -->
             <Style x:Key="SectionTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource TextBlockDefault}">
@@ -28,23 +32,22 @@
                 <Setter Property="hc:BorderElement.CornerRadius" Value="4"/>
             </Style>
 
-            <!-- 小型操作按钮样式 -->
-            <Style x:Key="SmallActionButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonDefault}">
-                <Setter Property="Margin" Value="2"/>
-                <Setter Property="Padding" Value="8,4"/>
-                <Setter Property="Height" Value="28"/>
-                <Setter Property="FontSize" Value="11"/>
-                <Setter Property="hc:BorderElement.CornerRadius" Value="3"/>
-            </Style>
-
             <!-- 小标签样式 -->
             <Style x:Key="SmallLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource TextBlockDefault}">
                 <Setter Property="FontSize" Value="11"/>
                 <Setter Property="Margin" Value="0,0,0,4"/>
                 <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
             </Style>
+
+            <!-- ⭐ 上下文菜单样式 -->
+            <Style x:Key="RoiContextMenuIconStyle" TargetType="iconPacks:PackIconMaterial">
+                <Setter Property="Width" Value="14"/>
+                <Setter Property="Height" Value="14"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
+
     <StackPanel>
         <!-- 标题 -->
         <TextBlock Text="{Binding Title, ElementName=Root, FallbackValue=ROI绘制}" 
@@ -54,11 +57,11 @@
         <!-- 内容区域 -->
         <Border BorderBrush="{DynamicResource BorderBrush}" 
                 BorderThickness="0,0,0,1" 
-                Padding="0,0,0,12" 
-                Margin="0,0,0,8">
+                Padding="0,0,0,2" 
+                Margin="0,0,0,0">
             <StackPanel>
                 <!-- 绘制形状按钮 -->
-                <TextBlock Text="绘制形状:" Style="{StaticResource SmallLabelStyle}"/>
+                <TextBlock Text="绘制形状:" Style="{StaticResource SmallLabelStyle}" HorizontalAlignment="Left" Margin="10,0,0,0"/>
                 <WrapPanel Margin="0,0,0,10">
                     <Button Command="{Binding DrawRectangleCommand, ElementName=Root}"
                             Style="{StaticResource RoiButtonStyle}"
@@ -128,16 +131,149 @@
                 </WrapPanel>
 
                 <!-- ROI列表 -->
-                <TextBlock Text="ROI列表:" Style="{StaticResource SmallLabelStyle}"/>
+                <TextBlock Text="ROI列表 (右键查看更多操作):" Style="{StaticResource SmallLabelStyle}" HorizontalAlignment="Left" Margin="10,0,0,0"/>
                 <Border BorderBrush="{DynamicResource BorderBrush}" 
                         BorderThickness="1" CornerRadius="4" 
-                        MinHeight="100" MaxHeight="150">
+                        MinHeight="120" MaxHeight="200">
                     <ListBox x:Name="RoiListBox"
                              ItemsSource="{Binding RoiList, ElementName=Root}"
                              SelectedItem="{Binding SelectedRoi, ElementName=Root, Mode=TwoWay}"
                              BorderThickness="0"
                              Padding="4"
                              Style="{StaticResource ListBoxBaseStyle}">
+
+                        <!-- ⭐⭐⭐ 右键上下文菜单 ⭐⭐⭐ -->
+                        <ListBox.ContextMenu>
+                            <ContextMenu>
+                                <!-- 显示控制组 -->
+                                <MenuItem Header="显示控制" IsEnabled="False" FontWeight="Bold"/>
+                                <Separator/>
+
+                                <MenuItem Header="显示选中" 
+                                          Command="{Binding Data.ShowSelectedRoiCommand, Source={StaticResource RootProxy}}"
+                                          IsEnabled="{Binding Data.IsEnabled, Source={StaticResource RootProxy}}">
+                                    <MenuItem.Icon>
+                                        <iconPacks:PackIconMaterial Kind="Eye" Style="{StaticResource RoiContextMenuIconStyle}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+
+                                <MenuItem Header="隐藏选中" 
+                                          Command="{Binding Data.HideSelectedRoiCommand, Source={StaticResource RootProxy}}"
+                                          IsEnabled="{Binding Data.IsEnabled, Source={StaticResource RootProxy}}">
+                                    <MenuItem.Icon>
+                                        <iconPacks:PackIconMaterial Kind="EyeOff" Style="{StaticResource RoiContextMenuIconStyle}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+
+                                <MenuItem Header="切换可见性" 
+                                          Command="{Binding Data.ToggleSelectedRoiVisibilityCommand, Source={StaticResource RootProxy}}"
+                                          IsEnabled="{Binding Data.IsEnabled, Source={StaticResource RootProxy}}">
+                                    <MenuItem.Icon>
+                                        <iconPacks:PackIconMaterial Kind="EyeRefresh" Style="{StaticResource RoiContextMenuIconStyle}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+
+                                <Separator/>
+
+                                <MenuItem Header="显示全部" 
+                                          Command="{Binding Data.ShowAllRoiCommand, Source={StaticResource RootProxy}}"
+                                          IsEnabled="{Binding Data.IsEnabled, Source={StaticResource RootProxy}}">
+                                    <MenuItem.Icon>
+                                        <iconPacks:PackIconMaterial Kind="EyeCheck" Style="{StaticResource RoiContextMenuIconStyle}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+
+                                <MenuItem Header="隐藏全部" 
+                                          Command="{Binding Data.HideAllRoiCommand, Source={StaticResource RootProxy}}"
+                                          IsEnabled="{Binding Data.IsEnabled, Source={StaticResource RootProxy}}">
+                                    <MenuItem.Icon>
+                                        <iconPacks:PackIconMaterial Kind="EyeRemove" Style="{StaticResource RoiContextMenuIconStyle}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+
+                                <Separator/>
+
+                                <!-- 编辑操作组 -->
+                                <MenuItem Header="编辑操作" IsEnabled="False" FontWeight="Bold"/>
+                                <Separator/>
+
+                                <MenuItem Header="复制" 
+                                          Command="{Binding Data.DuplicateSelectedRoiCommand, Source={StaticResource RootProxy}}"
+                                          IsEnabled="{Binding Data.IsEnabled, Source={StaticResource RootProxy}}"
+                                          InputGestureText="Ctrl+D">
+                                    <MenuItem.Icon>
+                                        <iconPacks:PackIconMaterial Kind="ContentCopy" Style="{StaticResource RoiContextMenuIconStyle}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+
+                                <MenuItem Header="置顶" 
+                                          Command="{Binding Data.MoveRoiToTopCommand, Source={StaticResource RootProxy}}"
+                                          IsEnabled="{Binding Data.IsEnabled, Source={StaticResource RootProxy}}">
+                                    <MenuItem.Icon>
+                                        <iconPacks:PackIconMaterial Kind="ArrowUpBold" Style="{StaticResource RoiContextMenuIconStyle}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+
+                                <MenuItem Header="置底" 
+                                          Command="{Binding Data.MoveRoiToBottomCommand, Source={StaticResource RootProxy}}"
+                                          IsEnabled="{Binding Data.IsEnabled, Source={StaticResource RootProxy}}">
+                                    <MenuItem.Icon>
+                                        <iconPacks:PackIconMaterial Kind="ArrowDownBold" Style="{StaticResource RoiContextMenuIconStyle}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+
+                                <Separator/>
+
+                                <!-- 删除操作组 -->
+                                <MenuItem Header="删除操作" IsEnabled="False" FontWeight="Bold"/>
+                                <Separator/>
+
+                                <MenuItem Header="删除选中" 
+                                          Command="{Binding Data.DeleteSelectedRoiCommand, Source={StaticResource RootProxy}}"
+                                          IsEnabled="{Binding Data.IsEnabled, Source={StaticResource RootProxy}}"
+                                          InputGestureText="Delete">
+                                    <MenuItem.Icon>
+                                        <iconPacks:PackIconMaterial Kind="Delete" Style="{StaticResource RoiContextMenuIconStyle}" 
+                                                                    Foreground="{StaticResource DangerBrush}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+
+                                <MenuItem Header="清除全部" 
+                                          Command="{Binding Data.ClearAllRoiCommand, Source={StaticResource RootProxy}}"
+                                          IsEnabled="{Binding Data.IsEnabled, Source={StaticResource RootProxy}}"
+                                          Foreground="{StaticResource DangerBrush}">
+                                    <MenuItem.Icon>
+                                        <iconPacks:PackIconMaterial Kind="DeleteSweep" Style="{StaticResource RoiContextMenuIconStyle}"
+                                                                    Foreground="{StaticResource DangerBrush}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+
+                                <Separator/>
+
+                                <!-- 文件操作组 -->
+                                <MenuItem Header="文件操作" IsEnabled="False" FontWeight="Bold"/>
+                                <Separator/>
+
+                                <MenuItem Header="保存ROI" 
+                                          Command="{Binding Data.SaveRoiCommand, Source={StaticResource RootProxy}}"
+                                          IsEnabled="{Binding Data.IsEnabled, Source={StaticResource RootProxy}}"
+                                          InputGestureText="Ctrl+S">
+                                    <MenuItem.Icon>
+                                        <iconPacks:PackIconMaterial Kind="ContentSave" Style="{StaticResource RoiContextMenuIconStyle}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+
+                                <MenuItem Header="加载ROI" 
+                                          Command="{Binding Data.LoadRoiCommand, Source={StaticResource RootProxy}}"
+                                          IsEnabled="{Binding Data.IsEnabled, Source={StaticResource RootProxy}}"
+                                          InputGestureText="Ctrl+O">
+                                    <MenuItem.Icon>
+                                        <iconPacks:PackIconMaterial Kind="FolderOpen" Style="{StaticResource RoiContextMenuIconStyle}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </ListBox.ContextMenu>
+
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <Grid>
@@ -208,134 +344,7 @@
                     </ListBox>
                 </Border>
 
-                <!-- 显示/隐藏控制 -->
-                <TextBlock Text="显示控制:" Style="{StaticResource SmallLabelStyle}" Margin="0,10,0,4"/>
-                <WrapPanel Margin="0,0,0,8">
-                    <Button Command="{Binding ShowSelectedRoiCommand, ElementName=Root}"
-                            Style="{StaticResource SmallActionButtonStyle}"
-                            IsEnabled="{Binding IsEnabled, ElementName=Root}"
-                            ToolTip="显示选中的ROI">
-                        <StackPanel Orientation="Horizontal">
-                            <iconPacks:PackIconMaterial Kind="Eye" Width="12" Height="12" Margin="0,0,4,0"/>
-                            <TextBlock Text="显示选中" FontSize="11"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Command="{Binding HideSelectedRoiCommand, ElementName=Root}"
-                            Style="{StaticResource SmallActionButtonStyle}"
-                            IsEnabled="{Binding IsEnabled, ElementName=Root}"
-                            ToolTip="隐藏选中的ROI">
-                        <StackPanel Orientation="Horizontal">
-                            <iconPacks:PackIconMaterial Kind="EyeOff" Width="12" Height="12" Margin="0,0,4,0"/>
-                            <TextBlock Text="隐藏选中" FontSize="11"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Command="{Binding ShowAllRoiCommand, ElementName=Root}"
-                            Style="{StaticResource SmallActionButtonStyle}"
-                            IsEnabled="{Binding IsEnabled, ElementName=Root}"
-                            ToolTip="显示所有ROI">
-                        <StackPanel Orientation="Horizontal">
-                            <iconPacks:PackIconMaterial Kind="EyeCheck" Width="12" Height="12" Margin="0,0,4,0"/>
-                            <TextBlock Text="显示全部" FontSize="11"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Command="{Binding HideAllRoiCommand, ElementName=Root}"
-                            Style="{StaticResource SmallActionButtonStyle}"
-                            IsEnabled="{Binding IsEnabled, ElementName=Root}"
-                            ToolTip="隐藏所有ROI">
-                        <StackPanel Orientation="Horizontal">
-                            <iconPacks:PackIconMaterial Kind="EyeRemove" Width="12" Height="12" Margin="0,0,4,0"/>
-                            <TextBlock Text="隐藏全部" FontSize="11"/>
-                        </StackPanel>
-                    </Button>
-                </WrapPanel>
 
-                <!-- 删除操作 -->
-                <TextBlock Text="删除操作:" Style="{StaticResource SmallLabelStyle}"/>
-                <WrapPanel Margin="0,0,0,8">
-                    <Button Command="{Binding DeleteSelectedRoiCommand, ElementName=Root}"
-                            Style="{StaticResource SmallActionButtonStyle}"
-                            IsEnabled="{Binding IsEnabled, ElementName=Root}"
-                            ToolTip="删除选中的ROI">
-                        <StackPanel Orientation="Horizontal">
-                            <iconPacks:PackIconMaterial Kind="Delete" Width="12" Height="12" Margin="0,0,4,0"/>
-                            <TextBlock Text="删除选中" FontSize="11"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Command="{Binding ClearAllRoiCommand, ElementName=Root}"
-                            Style="{StaticResource SmallActionButtonStyle}"
-                            IsEnabled="{Binding IsEnabled, ElementName=Root}"
-                            Foreground="{StaticResource DangerBrush}"
-                            ToolTip="删除所有ROI">
-                        <StackPanel Orientation="Horizontal">
-                            <iconPacks:PackIconMaterial Kind="DeleteSweep" Width="12" Height="12" Margin="0,0,4,0"/>
-                            <TextBlock Text="清除全部" FontSize="11"/>
-                        </StackPanel>
-                    </Button>
-                </WrapPanel>
-
-                <!-- 其他操作 -->
-                <TextBlock Text="其他操作:" Style="{StaticResource SmallLabelStyle}"/>
-                <WrapPanel Margin="0,0,0,8">
-                    <Button Command="{Binding DuplicateSelectedRoiCommand, ElementName=Root}"
-                            Style="{StaticResource SmallActionButtonStyle}"
-                            IsEnabled="{Binding IsEnabled, ElementName=Root}"
-                            ToolTip="复制选中的ROI">
-                        <StackPanel Orientation="Horizontal">
-                            <iconPacks:PackIconMaterial Kind="ContentCopy" Width="12" Height="12" Margin="0,0,4,0"/>
-                            <TextBlock Text="复制" FontSize="11"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Command="{Binding ToggleSelectedRoiVisibilityCommand, ElementName=Root}"
-                            Style="{StaticResource SmallActionButtonStyle}"
-                            IsEnabled="{Binding IsEnabled, ElementName=Root}"
-                            ToolTip="切换选中ROI的可见性">
-                        <StackPanel Orientation="Horizontal">
-                            <iconPacks:PackIconMaterial Kind="EyeRefresh" Width="12" Height="12" Margin="0,0,4,0"/>
-                            <TextBlock Text="切换可见" FontSize="11"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Command="{Binding MoveRoiToTopCommand, ElementName=Root}"
-                            Style="{StaticResource SmallActionButtonStyle}"
-                            IsEnabled="{Binding IsEnabled, ElementName=Root}"
-                            ToolTip="移到顶层">
-                        <StackPanel Orientation="Horizontal">
-                            <iconPacks:PackIconMaterial Kind="ArrowUpBold" Width="12" Height="12" Margin="0,0,4,0"/>
-                            <TextBlock Text="置顶" FontSize="11"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Command="{Binding MoveRoiToBottomCommand, ElementName=Root}"
-                            Style="{StaticResource SmallActionButtonStyle}"
-                            IsEnabled="{Binding IsEnabled, ElementName=Root}"
-                            ToolTip="移到底层">
-                        <StackPanel Orientation="Horizontal">
-                            <iconPacks:PackIconMaterial Kind="ArrowDownBold" Width="12" Height="12" Margin="0,0,4,0"/>
-                            <TextBlock Text="置底" FontSize="11"/>
-                        </StackPanel>
-                    </Button>
-                </WrapPanel>
-
-                <!-- 文件操作 -->
-                <TextBlock Text="文件操作:" Style="{StaticResource SmallLabelStyle}"/>
-                <WrapPanel>
-                    <Button Command="{Binding SaveRoiCommand, ElementName=Root}"
-                            Style="{StaticResource SmallActionButtonStyle}"
-                            IsEnabled="{Binding IsEnabled, ElementName=Root}"
-                            ToolTip="保存ROI到文件">
-                        <StackPanel Orientation="Horizontal">
-                            <iconPacks:PackIconMaterial Kind="ContentSave" Width="12" Height="12" Margin="0,0,4,0"/>
-                            <TextBlock Text="保存ROI" FontSize="11"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Command="{Binding LoadRoiCommand, ElementName=Root}"
-                            Style="{StaticResource SmallActionButtonStyle}"
-                            IsEnabled="{Binding IsEnabled, ElementName=Root}"
-                            ToolTip="从文件加载ROI">
-                        <StackPanel Orientation="Horizontal">
-                            <iconPacks:PackIconMaterial Kind="FolderOpen" Width="12" Height="12" Margin="0,0,4,0"/>
-                            <TextBlock Text="加载ROI" FontSize="11"/>
-                        </StackPanel>
-                    </Button>
-                </WrapPanel>
             </StackPanel>
         </Border>
     </StackPanel>

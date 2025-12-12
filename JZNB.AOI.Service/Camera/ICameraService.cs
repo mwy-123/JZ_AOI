@@ -169,7 +169,12 @@ namespace JZNB.AOI.Service.Camera
 
         #endregion
 
-        #region 检测字典中是否存在 指定 Key 值的相机
+        #region 
+        /// <summary>
+        /// 检测字典中是否存在 指定 Key 值的相机
+        /// </summary>
+        /// <param name="key"></param>
+        /// <returns></returns>
         public bool CheckCameraDictionaryExist(string key);
         #endregion
 

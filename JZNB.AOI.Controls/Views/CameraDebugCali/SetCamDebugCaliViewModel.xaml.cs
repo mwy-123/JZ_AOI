@@ -25,7 +25,6 @@ namespace JZNB.AOI.Controls.Views.CameraDebugCali
         public SetCamDebugCaliViewModel()
         {
             InitializeComponent();
-            DataContext = NavService.Services.GetService<SetCamDebugCaliViewModel>();
         }
     }
 }
