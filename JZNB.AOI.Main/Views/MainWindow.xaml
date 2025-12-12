@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:JZNB.AOI.Main"
         xmlns:vm="clr-namespace:JZNB.AOI.Main.ViewModels"
+        xmlns:tower="clr-namespace:JZNB.AOI.Controls.Views.Tower;assembly=JZNB.AOI.Controls"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:MainWindowViewModel}"
          FontFamily="Microsoft YaHei" FontWeight="ExtraLight" 
@@ -27,6 +28,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="7*"/>
                         <ColumnDefinition Width="Auto" MinWidth="100"/>
+                        <ColumnDefinition Width="Auto" MinWidth="70"/>
                         <ColumnDefinition Width="Auto" MinWidth="120"/>
                     </Grid.ColumnDefinitions>
                     <!--公司图片-->
@@ -66,10 +68,12 @@
                         </Grid>
 
                     </Border>
-
-
+                    <!--Tower-->
+                    <Border Grid.Column="3" BorderBrush="LightGray" BorderThickness="0,0,1,0">
+                        <tower:TowerUC BuzzerState="ON"/>
+                    </Border>
                     <!--用户切换和时间显示-->
-                    <Grid Grid.Column="3">
+                    <Grid Grid.Column="4">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>

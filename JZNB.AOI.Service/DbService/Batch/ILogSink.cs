@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using JZNB.AOI.Logging;
 
-namespace PHAI.SEMI.AOI.DAL.Batch
+namespace JZNB.AOI.Service.DbService.Batch
 {
     public interface ILogSink
     {

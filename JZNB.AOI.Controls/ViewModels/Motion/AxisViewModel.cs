@@ -9,7 +9,6 @@ using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Service.EFEM;
 using JZNB.AOI.Service.Motion;
 using LiveCharts.Wpf;
-using PHAI.SEMI.AOI.DAL;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;

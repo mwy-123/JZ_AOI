@@ -3,7 +3,7 @@ using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.User;
-using PHAI.SEMI.AOI.DAL;
+using JZNB.AOI.Service.DbService;
 using System;
 using System.Collections.Generic;
 using System.Linq;

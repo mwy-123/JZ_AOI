@@ -2,7 +2,7 @@ using System;
 using JZNB.AOI.Common;
 using SqlSugar;
 
-namespace PHAI.SEMI.AOI.DAL
+namespace JZNB.AOI.Service.DbService
 {
     /// <summary>
     /// 访问JOB数据库服务

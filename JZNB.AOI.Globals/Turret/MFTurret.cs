@@ -2,6 +2,13 @@
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.Turret;
+using JZNB.AOI.Service.DbService;
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace JZNB.AOI.Globals.Turret
 {

@@ -9,7 +9,7 @@ using System.Reflection.Emit;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace PHAI.SEMI.AOI.DAL
+namespace JZNB.AOI.Service.DbService
 {
     /// <summary>
     /// 访问Base数据库服务
