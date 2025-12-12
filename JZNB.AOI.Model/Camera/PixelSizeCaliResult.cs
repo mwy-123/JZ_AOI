@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SqlSugar;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,6 +12,8 @@ namespace JZNB.AOI.Model.Camera
     /// </summary>
     public class PixelSizeCaliResult
     {
+        [SugarColumn(IsIdentity = true, IsPrimaryKey = true)]
+        public int PixelSizeCaliID { get; set; }
         /// <summary>
         /// 是否成功
         /// </summary>
@@ -19,6 +22,7 @@ namespace JZNB.AOI.Model.Camera
         /// <summary>
         /// 错误信息
         /// </summary>
+        [SugarColumn(IsNullable = true)]
         public string ErrorMessage { get; set; } = string.Empty;
 
         /// <summary>
@@ -49,6 +53,7 @@ namespace JZNB.AOI.Model.Camera
         /// <summary>
         /// 仿射变换矩阵
         /// </summary>
+        [SugarColumn(IsJson = true, ColumnDataType = "text", IsNullable = true)]
         public double[] HomMat2D { get; set; }
 
         /// <summary>

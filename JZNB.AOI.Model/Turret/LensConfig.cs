@@ -129,7 +129,15 @@ namespace JZNB.AOI.Model.Turret
 
         #endregion
 
+        public int PixelSizeCaliID { get; set; }
+
         #region 像素当量（像素坐标与机械坐标转换）
+        //NavigateType.OneToOne：表示 “一对一” 关系（一个用户对应一个角色）
+        //nameof(RoleId)：指定关联的外键字段为当前类的 RoleId，即通过 UserInfo.RoleId 与 RoleInfo.RoleId 进行关联
+        /// <summary>
+        /// 导航属性 RoleInfo
+        /// </summary>
+        [Navigate(NavigateType.OneToOne, nameof(PixelSizeCaliID))]
         public PixelSizeCaliResult PixelSizeCaliResult { get; set; }
         #endregion
 

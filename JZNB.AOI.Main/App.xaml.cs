@@ -27,6 +27,7 @@ using JZNB.AOI.Main.Views;
 using JZNB.AOI.Manual.ViewModels;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Alarm;
+using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.DbModel;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.DbModel.Job;
@@ -55,6 +56,7 @@ using SqlSugar;
 using System.Configuration;
 using System.Configuration.Internal;
 using System.Data;
+using System.IO.Ports;
 using System.Windows;
 using System.Windows.Ink;
 using System.Windows.Media;
@@ -866,85 +868,9 @@ namespace JZNB.AOI.Main
             }
             #endregion
 
-            #region TurretConfig
-            //IsAnyTable: 判断数据库中是否存在某张表
-            if (BaseDBService<TurretConfig>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(TurretConfig), false))
-            {
-                if (!BaseDBService<TurretConfig>.Instance!.Context.DbMaintenance.DropTable(nameof(TurretConfig)))
-                {
-                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
-                    LogService.Instance.Error($"{str}:TurretInfo", ModuleName);
-                    return;
-                }
-            }
-            //根据 TurretInfo 模型特性创建对应表结构
 
-            BaseDBService<TurretConfig>.Instance!.Context.CodeFirst.InitTables<TurretConfig>();
-            if (!BaseDBService<TurretConfig>.Instance.Context.DbMaintenance.IsAnyTable(nameof(TurretConfig), false))
-            {
-                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
-                LogService.Instance.Error($"{str}:TurretInfo", ModuleName);
-                return;
+            InitTurretAndLensDatabase();
             }
-
-            foreach (CameraType type in Enum.GetValues<CameraType>())
-            {
-                //插入初始数据
-                int num = BaseDBService<TurretConfig>.Instance!.AsInsertable(new TurretConfig()
-                {
-                    CameraType = type
-                }).ExecuteCommand();
-                if (num == 0)
-                {
-                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                    LogService.Instance.Error($"{str}:MotionInfo", ModuleName);
-                    return;
-                }
-            }
-
-            #endregion
-
-            #region LensConfig
-            //IsAnyTable: 判断数据库中是否存在某张表
-            if (BaseDBService<LensConfig>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(LensConfig), false))
-            {
-                if (!BaseDBService<LensConfig>.Instance!.Context.DbMaintenance.DropTable(nameof(LensConfig)))
-                {
-                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
-                    LogService.Instance.Error($"{str}:TurretInfo", ModuleName);
-                    return;
-                }
-            }
-            //根据 TurretInfo 模型特性创建对应表结构
-
-            BaseDBService<LensConfig>.Instance!.Context.CodeFirst.InitTables<LensConfig>();
-            if (!BaseDBService<LensConfig>.Instance.Context.DbMaintenance.IsAnyTable(nameof(LensConfig), false))
-            {
-                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
-                LogService.Instance.Error($"{str}:TurretInfo", ModuleName);
-                return;
-            }
-            for (int i = 1; i <= Enum.GetNames(typeof(CameraType)).Length; i++)
-            {
-                foreach (Magnification type in Enum.GetValues<Magnification>())
-                {
-                    //插入初始数据
-                    int num = BaseDBService<LensConfig>.Instance!.AsInsertable(new LensConfig()
-                    {
-                        Magnification = type,
-                        TurretId = i
-                    }).ExecuteCommand();
-                    if (num == 0)
-                    {
-                        var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                        LogService.Instance.Error($"{str}:MotionInfo", ModuleName);
-                        return;
-                    }
-                }
-            }
-
-            #endregion
-        }
         private void InitJobDataBase()
         {
 
@@ -1137,99 +1063,186 @@ namespace JZNB.AOI.Main
                 }
             }
             #endregion
-
-
-            #region BopixelCameraConfig
-            if (BaseDBService<BopixelCameraConfig>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(BopixelCameraConfig), false))
-            {
-                if (!BaseDBService<BopixelCameraConfig>.Instance!.Context.DbMaintenance.DropTable(nameof(BopixelCameraConfig)))
-                {
-                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
-                    LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
-                    return;
-                }
-            }
-
-            //IsAnyTable: 判断数据库中是否存在某张表
-            if (!BaseDBService<BopixelCameraConfig>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(BopixelCameraConfig), false))
-            {
-                //若不存在 BopixelCameraConfig 表格  创建
-                //根据 BopixelCameraConfig 模型特性创建对应表结构
-                BaseDBService<BopixelCameraConfig>.Instance!.Context.CodeFirst.InitTables<BopixelCameraConfig>();
-                if (!BaseDBService<BopixelCameraConfig>.Instance.Context.DbMaintenance.IsAnyTable(nameof(BopixelCameraConfig), false))
-                {
-                    var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
-                    LogService.Instance.Error($"{str}:AlarmMode", ModuleName);
-                    return;
-                }
-
-                BopixelCameraConfig bopixelCameraConfig = new BopixelCameraConfig
-                {
-                    Name = "RedLightCamera",
-                    CardIndex = 1,
-                    CameraIndex = 0,
-                    ConnectionType = ConnectionType.FrameGrabber,
-                    TransportLayerType = "CXP",
-                    IsAvailable = true,
-                    FirmwareMode = "AAAA",
-                    LinkConfiguration = "Auto",
-                    BufferCount = 32,
-                    PixelFmat = PixelFmat.Mono12,
-                    ExposureTime = 1000.0,
-                    Gain = 0.0,
-                    FrameRate = 100.0,
-                    TriggerMode = TriggerMode.Off,
-                    TriggerSource = TriggerSource.Software,
-                    TriggerActivation = TriggerActivation.RisingEdge,
-                    DeviceFramePeriod = 10000.0,
-                    DeviceExposureTime = 1000.0,
-                    DevicePulseNumber = 1
-                };
-
-                if (BaseDBService<BopixelCameraConfig>.Instance!.AsInsertable(bopixelCameraConfig).ExecuteCommand() == 0)
-                {
-                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                    LogService.Instance.Error($"{str}:BopixelCameraConfig", ModuleName);
-                    return;
-                }
-
-
-                BopixelCameraConfig bopixelCameraConfig2 = new BopixelCameraConfig
-                {
-                    Name = "WhiteLightCamera",
-                    CardIndex = 0,
-                    CameraIndex = 0,
-                    ConnectionType = ConnectionType.FrameGrabber,
-                    TransportLayerType = "CXP",
-                    IsAvailable = true,
-                    FirmwareMode = "AABB",
-                    LinkConfiguration = "Auto",
-                    BufferCount = 32,
-                    PixelFmat = PixelFmat.Mono12,
-                    ExposureTime = 1000.0,
-                    Gain = 0.0,
-                    FrameRate = 100.0,
-                    TriggerMode = TriggerMode.Off,
-                    TriggerSource = TriggerSource.Software,
-                    TriggerActivation = TriggerActivation.RisingEdge,
-                    DeviceFramePeriod = 10000.0,
-                    DeviceExposureTime = 1000.0,
-                    DevicePulseNumber = 1
-                };
-
-                if (BaseDBService<BopixelCameraConfig>.Instance!.AsInsertable(bopixelCameraConfig2).ExecuteCommand() == 0)
-                {
-                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                    LogService.Instance.Error($"{str}:BopixelCameraConfig", ModuleName);
-                    return;
-                }
-            }
-            else
-            {
-            }
-            #endregion
         }
 
+        private void InitTurretAndLensDatabase()
+        {
+            // 1.1 删除 LensConfig 表（依赖 TurretConfig 和 PixelSizeCaliResult）
+            if (BaseDBService<LensConfig>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(LensConfig), false))
+            {
+                if (!BaseDBService<LensConfig>.Instance!.Context.DbMaintenance.DropTable(nameof(LensConfig)))
+                {
+                    var str = Utils.TryFindResource("DropTableFailedStr", "Drop Table Failed");
+                    LogService.Instance.Error($"{str}:LensConfig", ModuleName);
+                    return;
+                }
+            }
+
+            // 1.2 删除 TurretConfig 表
+            if (BaseDBService<TurretConfig>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(TurretConfig), false))
+            {
+                if (!BaseDBService<TurretConfig>.Instance!.Context.DbMaintenance.DropTable(nameof(TurretConfig)))
+                {
+                    var str = Utils.TryFindResource("DropTableFailedStr", "Drop Table Failed");
+                    LogService.Instance.Error($"{str}:TurretConfig", ModuleName);
+                    return;
+                }
+            }
+
+            // 1.3 删除 PixelSizeCaliResult 表（被依赖方最后删除）
+            if (BaseDBService<PixelSizeCaliResult>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(PixelSizeCaliResult), false))
+            {
+                if (!BaseDBService<PixelSizeCaliResult>.Instance!.Context.DbMaintenance.DropTable(nameof(PixelSizeCaliResult)))
+                {
+                    var str = Utils.TryFindResource("DropTableFailedStr", "Drop Table Failed");
+                    LogService.Instance.Error($"{str}:PixelSizeCaliResult", ModuleName);
+                    return;
+                }
+            }
+
+
+            // ==================== Step 2: 创建表（按依赖顺序：先创建被依赖方）====================
+
+            // 2.1 创建 PixelSizeCaliResult 表（被依赖方先创建）
+            BaseDBService<PixelSizeCaliResult>.Instance!.Context.CodeFirst.InitTables<PixelSizeCaliResult>();
+            if (!BaseDBService<PixelSizeCaliResult>.Instance.Context.DbMaintenance.IsAnyTable(nameof(PixelSizeCaliResult), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                LogService.Instance.Error($"{str}:PixelSizeCaliResult", ModuleName);
+                return;
+            }
+
+            // 2.2 创建 TurretConfig 表
+            BaseDBService<TurretConfig>.Instance!.Context.CodeFirst.InitTables<TurretConfig>();
+            if (!BaseDBService<TurretConfig>.Instance.Context.DbMaintenance.IsAnyTable(nameof(TurretConfig), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                LogService.Instance.Error($"{str}:TurretConfig", ModuleName);
+                return;
+            }
+
+            // 2.3 创建 LensConfig 表（依赖方最后创建）
+            BaseDBService<LensConfig>.Instance!.Context.CodeFirst.InitTables<LensConfig>();
+            if (!BaseDBService<LensConfig>.Instance.Context.DbMaintenance.IsAnyTable(nameof(LensConfig), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                LogService.Instance.Error($"{str}:LensConfig", ModuleName);
+                return;
+            }
+
+
+            // ==================== Step 3: 插入初始数据 ====================
+
+            // 获取所有相机类型和镜头倍率
+            var cameraTypes = Enum.GetValues<CameraType>();
+            var magnifications = Enum.GetValues<Magnification>();
+
+            // 遍历每种相机类型，创建对应的转塔和镜头
+            foreach (CameraType cameraType in cameraTypes)
+            {
+                // ----- 3.1 为当前相机类型创建转塔配置 -----
+                var turretConfig = new TurretConfig()
+                {
+                    CameraType = cameraType,
+                    Name = $"{cameraType}_Turret",
+                    Enable = true,
+                    LensCount = magnifications.Length,
+                    CurrentLensIndex = 1,
+                    TurretBrand = ETurretBrand.MFOPT,
+                    Protocol = Protocol.SerialPort,
+                    // TCP 默认配置
+                    TcpIpAddress = "192.168.0.100",
+                    TcpPort = 5000,
+                    // 串口默认配置
+                    SerialPort = cameraType == CameraType.RedLightCamera ? 3 : 4,
+                    SerialPortBaudRate = 9600,
+                    SerialPortDataBits = 8,
+                    SerialPortParity = Parity.None,
+                    SerialPortStopBits = StopBits.One,
+                    SerialPortHandshake = Handshake.None,
+                    // 运动参数
+                    VelocitySet = 600,
+                    PulseLength = 384,
+                    SwitchTimeout = 5000,
+                    StabilizationDelay = 200
+                };
+
+                // ExecuteReturnIdentity 返回插入后的自增主键ID
+                int turretId = BaseDBService<TurretConfig>.Instance!.AsInsertable(turretConfig).ExecuteReturnIdentity();
+                if (turretId == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:TurretConfig - {cameraType}", ModuleName);
+                    return;
+                }
+
+                // ----- 3.2 为当前转塔的每个倍率创建镜头配置 -----
+                int lensPosition = 1; // 镜头位置索引（从1开始）
+
+                foreach (Magnification magnification in magnifications)
+                {
+                    // 3.2.1 先插入 PixelSizeCaliResult（每个镜头对应一个独立的标定结果）
+                    var pixelSizeCaliResult = new PixelSizeCaliResult
+                    {
+                        Success = false,
+                        ErrorMessage = string.Empty,
+                        PixelSizeX = 0,
+                        PixelSizeY = 0,
+                        RotationDeg = 0,
+                        RmsError = 0,
+                        MaxError = 0,
+                        HomMat2D = new double[6] { 1, 0, 0, 0, 1, 0 }, // 单位矩阵
+                        PointCount = 0
+                    };
+
+                    int pixelCaliId = BaseDBService<PixelSizeCaliResult>.Instance!
+                        .AsInsertable(pixelSizeCaliResult)
+                        .ExecuteReturnIdentity();
+
+                    if (pixelCaliId == 0)
+                    {
+                        var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                        LogService.Instance.Error($"{str}:PixelSizeCaliResult - {cameraType}_{magnification}", ModuleName);
+                        return;
+                    }
+
+                    // 3.2.2 插入 LensConfig，关联 TurretId 和 PixelSizeCaliID
+                    var lensConfig = new LensConfig()
+                    {
+                        // 关联外键
+                        TurretId = turretId,
+                        PixelSizeCaliID = pixelCaliId,
+
+                        // 基本信息
+                        Name = $"{cameraType}_{magnification}",
+                        Enable = true,
+                        Magnification = magnification,
+                        Pos = 1000, 
+
+                        // 偏移量（默认为0，后续标定时更新）
+                        OffsetX = 0.0,
+                        OffsetY = 0.0,
+                        OffsetZ = 0.0,
+                        OffsetAngle = 0.0,
+
+                        // 第一个镜头设为基准镜头
+                        IsReference = lensPosition == 1
+                    };
+
+                    int lensNum = BaseDBService<LensConfig>.Instance!.AsInsertable(lensConfig).ExecuteCommand();
+                    if (lensNum == 0)
+                    {
+                        var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                        LogService.Instance.Error($"{str}:LensConfig - {cameraType}_{magnification}", ModuleName);
+                        return;
+                    }
+
+                    lensPosition++;
+                }
+            }
+
+            LogService.Instance.Info("TurretConfig, LensConfig, PixelSizeCaliResult 初始化完成", ModuleName);
+        }
 
         private void InitVariables()
         {

@@ -82,6 +82,8 @@ namespace JZNB.AOI.Globals.Camera.Adapter
         /// </summary>
         bool TriggerOnce();
 
+        FrameData? GrabOne(int timeout);
+
         string GetKey();
 
         /// <summary>
