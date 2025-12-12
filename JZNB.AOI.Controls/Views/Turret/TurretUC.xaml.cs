@@ -1,4 +1,7 @@
-﻿using JZNB.AOI.Controls.ViewModels.Turret;
+﻿using CommunityToolkit.Mvvm.Messaging;
+using JZNB.AOI.Common;
+using JZNB.AOI.Controls.ViewModels.EFEM;
+using JZNB.AOI.Controls.ViewModels.Turret;
 using JZNB.AOI.NavContainer;
 using Microsoft.Extensions.DependencyInjection;
 using System;

@@ -24,6 +24,7 @@ using JZNB.AOI.Log.ViewModels;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Main.ViewModels;
 using JZNB.AOI.Main.Views;
+using JZNB.AOI.Manual.ViewModels;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Alarm;
 using JZNB.AOI.Model.DbModel;
@@ -127,8 +128,8 @@ namespace JZNB.AOI.Main
             LogService.Instance.Info(str, "EFEM");
             #endregion
 
-            
-            if(GlobalData.CommonConfig.ACSEnable)
+
+            if (GlobalData.CommonConfig.ACSEnable)
             {
                 #region motion
                 GlobalData.MotionParams = BaseDBService<MotionParam>.Instance!.AsQueryable().ToList();
@@ -209,9 +210,7 @@ namespace JZNB.AOI.Main
                     return;
                 }
                 motion!.AxisR!.SetParam(para);
-
                 #endregion
-
             }
         }
         void RegisterServices()
@@ -223,6 +222,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<RecipeViewModel>();
 
             NavService.Container.AddSingleton<AutoMainViewModel>();
+            NavService.Container.AddSingleton<ManualMainUCModel>();
 
             NavService.Container.AddKeyedSingleton<LoadPortViewModel>("LP1");
             NavService.Container.AddKeyedSingleton<LoadPortViewModel>("LP2");
@@ -263,9 +263,10 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<IMotionService, MotionService>();
             NavService.Container.AddSingleton<TurretViewModel>();
             NavService.Container.AddSingleton<ITurretService, MFTurretService>();
+
             NavService.Container.AddSingleton<SensorViewModel>();
             NavService.Container.AddSingleton<ISensorService, STILSensorService>();
-     
+
             NavService.Container.AddSingleton<IMeasure, MeasureImpl>();
             NavService.Container.AddSingleton<ICaliService, CaliService>();
             NavService.Container.AddSingleton<PxielSizeCaliViewModel>();
@@ -756,7 +757,7 @@ namespace JZNB.AOI.Main
                     CameraIndex = 0,
                     ConnectionType = ConnectionType.FrameGrabber,
                     TransportLayerType = "CXP",
-                    CameraType= CameraType.WhiteLightCamera,
+                    CameraType = CameraType.WhiteLightCamera,
                     IsAvailable = true,
                     FirmwareMode = "AABB",
                     LinkConfiguration = "Auto",
@@ -885,15 +886,64 @@ namespace JZNB.AOI.Main
                 LogService.Instance.Error($"{str}:TurretInfo", ModuleName);
                 return;
             }
-            if (BaseDBService<TurretConfig>.Instance!.AsInsertable(new TurretConfig()).ExecuteCommand() == 0)
+
+            foreach (CameraType type in Enum.GetValues<CameraType>())
             {
-                var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                LogService.Instance.Error($"{str}:TurretInfo", ModuleName);
-                return;
+                //插入初始数据
+                int num = BaseDBService<TurretConfig>.Instance!.AsInsertable(new TurretConfig()
+                {
+                    CameraType = type
+                }).ExecuteCommand();
+                if (num == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:MotionInfo", ModuleName);
+                    return;
+                }
             }
 
             #endregion
 
+            #region LensConfig
+            //IsAnyTable: 判断数据库中是否存在某张表
+            if (BaseDBService<LensConfig>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(LensConfig), false))
+            {
+                if (!BaseDBService<LensConfig>.Instance!.Context.DbMaintenance.DropTable(nameof(LensConfig)))
+                {
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    LogService.Instance.Error($"{str}:TurretInfo", ModuleName);
+                    return;
+                }
+            }
+            //根据 TurretInfo 模型特性创建对应表结构
+
+            BaseDBService<LensConfig>.Instance!.Context.CodeFirst.InitTables<LensConfig>();
+            if (!BaseDBService<LensConfig>.Instance.Context.DbMaintenance.IsAnyTable(nameof(LensConfig), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                LogService.Instance.Error($"{str}:TurretInfo", ModuleName);
+                return;
+            }
+            for (int i = 1; i <= Enum.GetNames(typeof(CameraType)).Length; i++)
+            {
+                foreach (Magnification type in Enum.GetValues<Magnification>())
+                {
+                    //插入初始数据
+                    int num = BaseDBService<LensConfig>.Instance!.AsInsertable(new LensConfig()
+                    {
+                        Magnification = type,
+                        TurretId = i
+                    }).ExecuteCommand();
+                    if (num == 0)
+                    {
+                        var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                        LogService.Instance.Error($"{str}:MotionInfo", ModuleName);
+                        return;
+                    }
+                }
+            }
+
+            #endregion
         }
         private void InitJobDataBase()
         {

@@ -1,3 +1,8 @@
+using Dm.util;
+using JZNB.AOI.Common;
+using JZNB.AOI.Controls.ViewModels.EFEM;
+using JZNB.AOI.Controls.ViewModels.Turret;
+using JZNB.AOI.Logging;
 using JZNB.AOI.Manual.ViewModels;
 using JZNB.AOI.NavContainer;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,12 +24,13 @@ namespace JZNB.AOI.Manual.Views
     /// </summary>
     public partial class ManualMainUC : UserControl
     {
+      
+
         public ManualMainUC()
         {
             InitializeComponent();
-            this.DataContext = new ManualMainUCModel();
-            //var vm = NavService.Services!.GetRequiredService<ManualMainUCModel>();
-            //this.DataContext = vm;
+            DataContext = NavService.Services!.GetRequiredService<ManualMainUCModel>();
+           
         }
     }
 

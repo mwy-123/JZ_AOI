@@ -102,32 +102,31 @@ namespace JZNB.AOI.Config.ViewModels
             #endregion
 
             #region MotionConfigInfo
+            if (GlobalData.CommonConfig.ACSEnable)
+            {
+                var motionParams = new List<MotionParam>();
+                motionParams.AddRange(_motionParamConfigVM!.HighSpeedParam);
+                motionParams.AddRange(_motionParamConfigVM!.LowSpeedParam);
+                motionParams.AddRange(_motionParamConfigVM!.HomeSpeedParam);
+                if (!BaseDBService<MotionParam>.Instance!.Context.DbMaintenance.TruncateTable(nameof(MotionParam)))
+                {
+                    var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
+                    LogService.Error($"{str}:ACSConfigInfo", ModuleName);
+                    return;
+                }
 
-            var motionParams = new List<MotionParam>();
-            motionParams.AddRange(_motionParamConfigVM!.HighSpeedParam);
-            motionParams.AddRange(_motionParamConfigVM!.LowSpeedParam);
-            motionParams.AddRange(_motionParamConfigVM!.HomeSpeedParam);
-            if (!BaseDBService<MotionParam>.Instance!.Context.DbMaintenance.TruncateTable(nameof(MotionParam)))
-            {
-                var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
-                LogService.Error($"{str}:ACSConfigInfo", ModuleName);
-                return;
+                if (BaseDBService<MotionParam>.Instance!.AsInsertable(motionParams).ExecuteCommand() > 0)
+                {
+                    var str = Utils.TryFindResource("SaveACSConfigSucceedStr", "Save ACS Config Succeed");
+                    LogService.Info(str, ModuleName);
+                }
+                else
+                {
+                    var str = Utils.TryFindResource("SaveACSConfigFailedStr", "Save ACS Config Failed");
+                    LogService.Error(str, ModuleName);
+                }
             }
-            var motionParamss = GlobalData.MotionParams;
-            if (BaseDBService<MotionParam>.Instance!.AsInsertable(motionParams).ExecuteCommand() > 0)
-            {
-                var str = Utils.TryFindResource("SaveACSConfigSucceedStr", "Save ACS Config Succeed");
-                LogService.Info(str, ModuleName);
-            }
-            else
-            {
-                var str = Utils.TryFindResource("SaveACSConfigFailedStr", "Save ACS Config Failed");
-                LogService.Error(str, ModuleName);
-            }
-
             #endregion
-
-
         }
 
         [RelayCommand]
@@ -150,21 +149,23 @@ namespace JZNB.AOI.Config.ViewModels
                     }
                     break;
                 case "ACS":
-                    var motionParams = BaseDBService<MotionParam>.Instance!.AsQueryable().ToList();
-                    if (motionParams != null)
+                    if (GlobalData.CommonConfig.ACSEnable)
                     {
-                        _motionParamConfigVM!.HighSpeedParam = motionParams!.Where(x => x.Type == eType.HIGH.ToString()).ToList();
-                        _motionParamConfigVM!.LowSpeedParam = motionParams!.Where(x => x.Type == eType.LOW.ToString()).ToList();
-                        _motionParamConfigVM!.HomeSpeedParam = motionParams!.Where(x => x.Type == eType.HOME.ToString()).ToList();
-                        var str = Utils.TryFindResource("ReadACSConfigSucceedStr", "Read ACS Config Succeed");
-                        LogService.Info(str, ModuleName);
+                        var motionParams = BaseDBService<MotionParam>.Instance!.AsQueryable().ToList();
+                        if (motionParams != null)
+                        {
+                            _motionParamConfigVM!.HighSpeedParam = motionParams!.Where(x => x.Type == eType.HIGH.ToString()).ToList();
+                            _motionParamConfigVM!.LowSpeedParam = motionParams!.Where(x => x.Type == eType.LOW.ToString()).ToList();
+                            _motionParamConfigVM!.HomeSpeedParam = motionParams!.Where(x => x.Type == eType.HOME.ToString()).ToList();
+                            var str = Utils.TryFindResource("ReadACSConfigSucceedStr", "Read ACS Config Succeed");
+                            LogService.Info(str, ModuleName);
+                        }
+                        else
+                        {
+                            var str = Utils.TryFindResource("ReadACSConfigFailedStr", "Read ACS Config Failed");
+                            LogService.Error(str, ModuleName);
+                        }
                     }
-                    else
-                    {
-                        var str = Utils.TryFindResource("ReadACSConfigFailedStr", "Read ACS Config Failed");
-                        LogService.Error(str, ModuleName);
-                    }
-
                     break;
                 case "UserManager":
                     _userManagerVM?.ReadUserDB();

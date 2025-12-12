@@ -45,6 +45,6 @@
                                    HorizontalAlignment="Left" />
             </TabItem>
         </TabControl>
-        
+
     </Grid>
 </UserControl>

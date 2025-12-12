@@ -105,6 +105,8 @@
     <sys:String x:Key="SaveEFEMConfigFailedStr">Save EFEM Config Failed</sys:String>
     <sys:String x:Key="ReadEFEMConfigSucceedStr">Read EFEM Config Succeed</sys:String>
     <sys:String x:Key="ReadEFEMConfigFailedStr">Read EFEM Config Failed</sys:String>
+    <sys:String x:Key="ReadACSConfigSucceedStr">Read ACS Config Succeed</sys:String>
+    <sys:String x:Key="ReadACSConfigFailedStr">Read ACS Config Failed</sys:String>
     <sys:String x:Key="ConnectStr">Connect</sys:String>
     <sys:String x:Key="InitStr">Init</sys:String>
     <sys:String x:Key="PositionStr">Position</sys:String>

@@ -138,6 +138,8 @@
     <sys:String x:Key="SaveEFEMConfigFailedStr">保存EFEM配置信息失败</sys:String>
     <sys:String x:Key="ReadEFEMConfigSucceedStr">读取EFEM配置信息成功</sys:String>
     <sys:String x:Key="ReadEFEMConfigFailedStr">读取EFEM配置信息失败</sys:String>
+    <sys:String x:Key="ReadACSConfigSucceedStr">读取ACS配置信息失败</sys:String>
+    <sys:String x:Key="ReadACSConfigFailedStr">读取ACS配置信息失败</sys:String>
     <sys:String x:Key="ConnectStr">连接</sys:String>
     <sys:String x:Key="InitStr">初始化</sys:String>
     <sys:String x:Key="PositionStr">位置</sys:String>

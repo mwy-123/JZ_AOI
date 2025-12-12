@@ -34,28 +34,31 @@
             <StackPanel Grid.Column="0">
                 <!-- 连接设置 -->
                 <GroupBox Header="连接设置">
-                    <StackPanel>
-                        <TextBlock Text="串口:" />
-                        <TextBlock Text="{Binding TextPort}"
-                                   Background="AliceBlue" />
 
-                        <TextBlock Text="波特率:"
-                                   Margin="0,5" />
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition />
+                            <RowDefinition />
+                        </Grid.RowDefinitions>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="切换器:"
+                                       Margin="5 0 10 5"
+                                       VerticalAlignment="Bottom" />
+                            <ComboBox ItemsSource="{Binding SwitcherItems}"
+                                      Width="200"
+                                      FontSize="18"
+                                      SelectedValue="{Binding SelectedSwitcher}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1">
+                            <Button Height="35"
+                                    FontSize="20"
+                                    Content="{Binding TextComm}"
+                                    Command="{Binding BtnCommunicateCommand}"
+                                    Background="LightGreen"
+                                    Margin="0,10" />
+                        </StackPanel>
+                    </Grid>
 
-                        <TextBlock Text="{Binding TextBaudRate}"
-                                   Background="AliceBlue" />
-
-                        <TextBlock Text="设备地址:"
-                                   Margin="0,5" />
-                        <TextBlock Text="{Binding TextSlaveId}"
-                                   Background="AliceBlue" />
-                        <Button Height="35"
-                                FontSize="20"
-                                Content="{Binding TextComm}"
-                                Command="{Binding BtnCommunicateCommand}"
-                                Background="LightGreen"
-                                Margin="0,10" />
-                    </StackPanel>
                 </GroupBox>
 
                 <!-- 实时状态 -->

@@ -5,10 +5,14 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.DbModel.Base;
+using JZNB.AOI.Model.Turret;
+using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.Turret;
+using Microsoft.Extensions.DependencyInjection;
 using PHAI.SEMI.AOI.DAL;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -20,13 +24,18 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
     {
         //串口号
         [ObservableProperty]
-        public string _TextPort = "";
-        //波特率
-        [ObservableProperty]
-        public int _TextBaudRate = 0;
-        //从机ID
-        [ObservableProperty]
-        public int _TextSlaveId = 0;
+        public ObservableCollection<string> switcherItems;
+        /// <summary>
+        /// 当前选择的切换器
+        /// </summary>
+
+        private string selectedSwitcher = CameraType.RedLightCamera.ToString();
+
+        public string SelectedSwitcher
+        {
+            get { return selectedSwitcher; }
+            set { selectedSwitcher = value; OnPropertyChanged(); GetSwitcher(); }
+        }
         //当前位置
         [ObservableProperty]
         public long _TbActualPos;
@@ -55,17 +64,37 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [ObservableProperty]
         public string _TextComm = "连接";
 
-        
-        private DispatcherTimer? _timer;
-        MFTurret turret;
 
-        TurretInfo? turretParam = new TurretInfo();
+        private DispatcherTimer? _timer;
+        ITurretService iTurret;
+        MFTurret? switcher;
+
+        TurretConfig? turretParam = new TurretConfig();
         public TurretViewModel(ITurretService turret)
         {
-            this.turret = turret.GetTurret(CameraType.RedLightCamera);
+            this.iTurret = turret;
+            SwitcherItems = new ObservableCollection<string>() { CameraType.RedLightCamera.ToString(), CameraType.WhiteLightCamera.ToString() };
+            SelectedSwitcher = CameraType.RedLightCamera.ToString();
+        }
+        private void GetSwitcher()
+        {
+            try
+            {
+                if (iTurret == null) return;
+                this.switcher = iTurret.GetTurret((CameraType)Enum.Parse(typeof(CameraType), SelectedSwitcher));
+                this.turretParam = switcher?.TurretConfig;
+                if (turretParam == null) return;
+                TbSetPos1 = turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_5X)!.Pos;
+                TbSetPos2 = turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_10X)!.Pos;
+                TextComm = switcher.IsConnected ? "连接" : "断开";
+            }
+            catch (Exception ex)
+            {
+                TextComm = "断开";
+                //LogService.Instance.Warn($"switch to {SelectedSwitcher} abnormal");
+            }
 
         }
-
 
         private void InitializeTimer()
         {
@@ -74,14 +103,14 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
                 // 设置时间间隔为50ms
                 Interval = TimeSpan.FromMilliseconds(500)
             };
-            _timer.Tick += Timer_Tick;
+            _timer.Tick += Timer_Tick!;
             _timer.Start();
         }
         private void Timer_Tick(object sender, EventArgs e)
         {
-
-            TbActualPos = turret.ReadPosition();
-
+            if (switcher != null)
+                TbActualPos = switcher.ReadPosition();
+            _timer.Stop();
         }
         /// <summary>
         /// 通讯
@@ -89,28 +118,20 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnCommunicate()
         {
-            this.turretParam = GlobalData.TurretInfos!.FirstOrDefault(e => e.Index == 1);
-            if (TextComm == "连接" && turret.Connect())
+
+            if (TextComm == "连接" && switcher.Connect())
             {
                 LogService.Info("转塔通讯连接成功");
                 TextComm = "断开";
                 InitializeTimer();
 
-                TextPort = turretParam!.Port.ToString();
-                TextBaudRate = turretParam.BaudRate;
-                TextSlaveId = turretParam.DeviceAddress;
-                TbSetPos1 = turretParam.Pos1;
-                TbSetPos2 = turretParam.Pos2;
             }
             else if (TextComm == "断开")
             {
-                turret.Disconnect();
+                switcher.Disconnect();
                 LogService.Info("转塔通讯断开成功");
                 TextComm = "连接";
                 _timer!.Stop();
-                TextPort = "";
-                TextBaudRate = 0;
-                TextSlaveId = 0;
             }
         }
         /// <summary>
@@ -119,7 +140,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnMoveAbs()
         {
-            turret.MoveAbsolute(TbAbsolutePosition);
+            switcher.MoveAbsolute(TbAbsolutePosition);
         }
         /// <summary>
         /// 正 相对运动
@@ -128,7 +149,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         public void BtnMovePositive()
         {
 
-            turret.MoveRelative(TbRelativeDistance);
+            switcher.MoveRelative(TbRelativeDistance);
 
         }
         /// <summary>
@@ -137,7 +158,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnMoveNegative()
         {
-            turret.MoveRelative(-TbRelativeDistance);
+            switcher.MoveRelative(-TbRelativeDistance);
         }
         /// <summary>
         /// 使能
@@ -145,7 +166,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnEnable()
         {
-            turret.Enable();
+            switcher.Enable();
 
         }
         /// <summary>
@@ -154,7 +175,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnFree()
         {
-            turret.Free();
+            switcher.Free();
         }
         /// <summary>
         /// 暂停
@@ -162,7 +183,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnPause()
         {
-            turret.Pause();
+            switcher.Pause();
         }
         /// <summary>
         /// 置零
@@ -170,7 +191,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnSetZero()
         {
-            turret.SetZero();
+            switcher.SetZero();
         }
         /// <summary>
         /// 归零
@@ -179,7 +200,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         public void BtnGoHome()
         {
 
-            turret.Home();
+            switcher.Home();
         }
         /// <summary>
         /// 设置孔位1
@@ -187,10 +208,10 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnSetPos1()
         {
-            turretParam!.Pos1 = turret.ReadPosition();
-            TbSetPos1 = turretParam.Pos1;
+            turretParam!.LensList.FirstOrDefault(e => e.Magnification.ToString() == "5X")!.Pos = switcher.ReadPosition();
+            TbSetPos1 = turretParam!.LensList.FirstOrDefault(e => e.Magnification.ToString() == "5X")!.Pos;
             if (BaseDBService<TurretInfo>.Instance!.AsUpdateable()
-                     .SetColumns(it => it.Pos2 == turretParam!.Pos1)
+                     .SetColumns(it => it.Pos2 == TbSetPos1)
                      .Where(it => it.Index == 1)
                      .ExecuteCommand() == 1)
             {
@@ -203,10 +224,12 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnSetPos2()
         {
-            turretParam!.Pos2 = turret.ReadPosition();
-            TbSetPos2 = turretParam.Pos2;
+
+            turretParam!.LensList.FirstOrDefault(e => e.Magnification.ToString() == "10X")!.Pos = switcher.ReadPosition();
+            TbSetPos2 = turretParam!.LensList.FirstOrDefault(e => e.Magnification.ToString() == "10X")!.Pos;
+
             if (BaseDBService<TurretInfo>.Instance!.AsUpdateable()
-                       .SetColumns(it => it.Pos2 == turretParam!.Pos2)
+                       .SetColumns(it => it.Pos2 == TbSetPos2)
                        .Where(it => it.Index == 1)
                        .ExecuteCommand() == 1)
             {
@@ -220,7 +243,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnMovePos1()
         {
-            turret.MoveAbsolute(turretParam!.Pos1);
+            switcher.MoveAbsolute(turretParam!.LensList.FirstOrDefault(e => e.Magnification.ToString() == "5X")!.Pos);
         }
         /// <summary>
         /// 运动孔位2
@@ -228,7 +251,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnMovePos2()
         {
-            turret.MoveAbsolute(turretParam!.Pos2);
+            switcher.MoveAbsolute(turretParam!.LensList.FirstOrDefault(e => e.Magnification.ToString() == "10X")!.Pos);
         }
     }
 }

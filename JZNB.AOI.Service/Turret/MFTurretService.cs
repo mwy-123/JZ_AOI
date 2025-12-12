@@ -48,7 +48,7 @@ namespace JZNB.AOI.Service.Turret
                 }
                 catch (Exception ex)
                 {
-                    LogService.Instance.Error($"关联光源失败");
+                    LogService.Instance.Error($"关联镜头失败");
                 }
             }
         }
