@@ -62,6 +62,9 @@ namespace JZNB.AOI.Globals.Light
             set { UpdateIntensity(value); }
         }
 
+        public bool CurrentIsOn { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+        public bool CurrentIsNcMode { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+
         public void Connect()
         {
             try
