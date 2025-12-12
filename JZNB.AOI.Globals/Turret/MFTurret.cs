@@ -1,17 +1,9 @@
 ﻿using JZNB.AOI.Common;
-using JZNB.AOI.Globals.Light;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.Turret;
-using PHAI.SEMI.AOI.DAL;
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace JZNB.AOI.Service.Turret
+namespace JZNB.AOI.Globals.Turret
 {
     public class MFTurret
     {
@@ -32,15 +24,21 @@ namespace JZNB.AOI.Service.Turret
         private ComLinkHelper? _comLink;
         private ModbusHelper? _modbusHelper;
         private int PulseLength = 384;
-        public bool IsConnected => _comLink!.IsOpen;
+
+        public bool IsConnected
+        {
+            get
+            {
+                if (_comLink == null) return false;
+                return _comLink!.IsOpen;
+            }
+        }
 
         public TurretConfig? TurretConfig { get; set; }
 
         public MFTurret(TurretConfig turretConfig)
         {
             TurretConfig = turretConfig;
-            var lensList = BaseDBService<LensConfig>.Instance!.Context.Queryable<LensConfig>().ToList();
-            TurretConfig.LensList = lensList.Where(e => e.TurretId == TurretConfig.TurretId).ToList();
         }
 
         public bool Connect()

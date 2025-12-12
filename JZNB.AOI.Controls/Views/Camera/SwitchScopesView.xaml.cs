@@ -65,6 +65,24 @@ namespace JZNB.AOI.Controls.Views.Camera
             get { return (LensConfig)GetValue(SelectLensProperty); }
             set { SetValue(SelectLensProperty, value); }
         }
+
+
+        /// <summary>
+        /// ComboBox宽度
+        /// </summary>
+        public static readonly DependencyProperty ComboBoxWidthProperty =
+            DependencyProperty.Register(
+                nameof(ComboBoxWidth),
+                typeof(double),
+                typeof(SwitchScopesView),
+                new PropertyMetadata(180.0));
+
+        public double ComboBoxWidth
+        {
+            get => (double)GetValue(ComboBoxWidthProperty);
+            set => SetValue(ComboBoxWidthProperty, value);
+        }
+
         #endregion
 
         #region 依赖属性命令

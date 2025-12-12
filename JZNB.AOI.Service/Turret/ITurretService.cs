@@ -1,5 +1,6 @@
 ﻿
 using JZNB.AOI.Common;
+using JZNB.AOI.Globals.Turret;
 using JZNB.AOI.Model.DbModel.Base;
 using System;
 using System.Collections.Generic;
@@ -19,6 +20,13 @@ namespace JZNB.AOI.Service.Turret
         /// 获取所有转塔对象
         /// </summary>
         List<MFTurret> GetAllTurrets();
+
+        /// <summary>
+        /// 判断指定的转塔是否存在
+        /// </summary>
+        /// <param name="cameraType"></param>
+        /// <returns></returns>
+        bool HasTurret(CameraType cameraType);
         /// <summary>
         /// 连接指定转塔
         /// </summary>

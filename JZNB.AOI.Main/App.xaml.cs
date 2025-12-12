@@ -1067,179 +1067,283 @@ namespace JZNB.AOI.Main
 
         private void InitTurretAndLensDatabase()
         {
-            // 1.1 删除 LensConfig 表（依赖 TurretConfig 和 PixelSizeCaliResult）
-            if (BaseDBService<LensConfig>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(LensConfig), false))
+            // ==================== Step 1: 创建表（如果不存在）====================
+
+            // 1.1 创建 PixelSizeCaliResult 表
+            if (!BaseDBService<PixelSizeCaliResult>.Instance!.Context.DbMaintenance
+                .IsAnyTable(nameof(PixelSizeCaliResult), false))
             {
-                if (!BaseDBService<LensConfig>.Instance!.Context.DbMaintenance.DropTable(nameof(LensConfig)))
-                {
-                    var str = Utils.TryFindResource("DropTableFailedStr", "Drop Table Failed");
-                    LogService.Instance.Error($"{str}:LensConfig", ModuleName);
-                    return;
-                }
+                BaseDBService<PixelSizeCaliResult>.Instance!.Context.CodeFirst
+                    .InitTables<PixelSizeCaliResult>();
             }
 
-            // 1.2 删除 TurretConfig 表
-            if (BaseDBService<TurretConfig>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(TurretConfig), false))
+            // 1.2 创建 TurretConfig 表
+            if (!BaseDBService<TurretConfig>.Instance!.Context.DbMaintenance
+                .IsAnyTable(nameof(TurretConfig), false))
             {
-                if (!BaseDBService<TurretConfig>.Instance!.Context.DbMaintenance.DropTable(nameof(TurretConfig)))
-                {
-                    var str = Utils.TryFindResource("DropTableFailedStr", "Drop Table Failed");
-                    LogService.Instance.Error($"{str}:TurretConfig", ModuleName);
-                    return;
-                }
+                BaseDBService<TurretConfig>.Instance!.Context.CodeFirst
+                    .InitTables<TurretConfig>();
             }
 
-            // 1.3 删除 PixelSizeCaliResult 表（被依赖方最后删除）
-            if (BaseDBService<PixelSizeCaliResult>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(PixelSizeCaliResult), false))
+            // 1.3 创建 LensConfig 表
+            if (!BaseDBService<LensConfig>.Instance!.Context.DbMaintenance
+                .IsAnyTable(nameof(LensConfig), false))
             {
-                if (!BaseDBService<PixelSizeCaliResult>.Instance!.Context.DbMaintenance.DropTable(nameof(PixelSizeCaliResult)))
-                {
-                    var str = Utils.TryFindResource("DropTableFailedStr", "Drop Table Failed");
-                    LogService.Instance.Error($"{str}:PixelSizeCaliResult", ModuleName);
-                    return;
-                }
+                BaseDBService<LensConfig>.Instance!.Context.CodeFirst
+                    .InitTables<LensConfig>();
             }
 
-
-            // ==================== Step 2: 创建表（按依赖顺序：先创建被依赖方）====================
-
-            // 2.1 创建 PixelSizeCaliResult 表（被依赖方先创建）
-            BaseDBService<PixelSizeCaliResult>.Instance!.Context.CodeFirst.InitTables<PixelSizeCaliResult>();
-            if (!BaseDBService<PixelSizeCaliResult>.Instance.Context.DbMaintenance.IsAnyTable(nameof(PixelSizeCaliResult), false))
+            // ==================== Step 2: 检查数据是否已存在 ====================
+            var existingTurrets = BaseDBService<TurretConfig>.Instance!.GetList();
+            if (existingTurrets != null && existingTurrets.Count > 0)
             {
-                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
-                LogService.Instance.Error($"{str}:PixelSizeCaliResult", ModuleName);
+                LogService.Instance.Info("转塔配置数据已存在，跳过初始化", ModuleName);
                 return;
             }
 
-            // 2.2 创建 TurretConfig 表
-            BaseDBService<TurretConfig>.Instance!.Context.CodeFirst.InitTables<TurretConfig>();
-            if (!BaseDBService<TurretConfig>.Instance.Context.DbMaintenance.IsAnyTable(nameof(TurretConfig), false))
+            // ==================== Step 3: 插入初始数据（自定义每个硬件参数）====================
+
+            // =====================================================================
+            // 【红光相机转塔】
+            // =====================================================================
+            var redTurret = new TurretConfig
             {
-                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
-                LogService.Instance.Error($"{str}:TurretConfig", ModuleName);
-                return;
-            }
+                CameraType = CameraType.RedLightCamera,
+                Name = "红光相机转塔",
+                Enable = true,
+                LensCount = 3,
+                CurrentLensIndex = Magnification.Lens_2X,
+                TurretBrand = ETurretBrand.MFOPT,
+                Protocol = Protocol.SerialPort,
+                TcpIpAddress = "192.168.1.100",
+                TcpPort = 5000,
+                SerialPort = 3,                     // COM3
+                SerialPortBaudRate = 115200,
+                SerialPortDataBits = 8,
+                SerialPortParity = Parity.Even,
+                SerialPortStopBits = StopBits.One,
+                SerialPortHandshake = Handshake.None,
+                VelocitySet = 600,
+                PulseLength = 384,
+                SwitchTimeout = 5000,
+                StabilizationDelay = 200
+            };
+            int redTurretId = BaseDBService<TurretConfig>.Instance!
+                .AsInsertable(redTurret).ExecuteReturnIdentity();
 
-            // 2.3 创建 LensConfig 表（依赖方最后创建）
-            BaseDBService<LensConfig>.Instance!.Context.CodeFirst.InitTables<LensConfig>();
-            if (!BaseDBService<LensConfig>.Instance.Context.DbMaintenance.IsAnyTable(nameof(LensConfig), false))
+            // ----- 红光 2X 镜头 -----
+            var redLens2xCali = new PixelSizeCaliResult
             {
-                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
-                LogService.Instance.Error($"{str}:LensConfig", ModuleName);
-                return;
-            }
+                Success = false,
+                PixelSizeX = 0,
+                PixelSizeY = 0,
+                RotationDeg = 0,
+                RmsError = 0,
+                MaxError = 0,
+                HomMat2D = new double[6] { 1, 0, 0, 0, 1, 0 },
+                PointCount = 0
+            };
+            int redLens2xCaliId = BaseDBService<PixelSizeCaliResult>.Instance!
+                .AsInsertable(redLens2xCali).ExecuteReturnIdentity();
 
-
-            // ==================== Step 3: 插入初始数据 ====================
-
-            // 获取所有相机类型和镜头倍率
-            var cameraTypes = Enum.GetValues<CameraType>();
-            var magnifications = Enum.GetValues<Magnification>();
-
-            // 遍历每种相机类型，创建对应的转塔和镜头
-            foreach (CameraType cameraType in cameraTypes)
+            var redLens2x = new LensConfig
             {
-                // ----- 3.1 为当前相机类型创建转塔配置 -----
-                var turretConfig = new TurretConfig()
-                {
-                    CameraType = cameraType,
-                    Name = $"{cameraType}_Turret",
-                    Enable = true,
-                    LensCount = magnifications.Length,
-                    CurrentLensIndex = 1,
-                    TurretBrand = ETurretBrand.MFOPT,
-                    Protocol = Protocol.SerialPort,
-                    // TCP 默认配置
-                    TcpIpAddress = "192.168.0.100",
-                    TcpPort = 5000,
-                    // 串口默认配置
-                    SerialPort = cameraType == CameraType.RedLightCamera ? 3 : 4,
-                    SerialPortBaudRate = 9600,
-                    SerialPortDataBits = 8,
-                    SerialPortParity = Parity.None,
-                    SerialPortStopBits = StopBits.One,
-                    SerialPortHandshake = Handshake.None,
-                    // 运动参数
-                    VelocitySet = 600,
-                    PulseLength = 384,
-                    SwitchTimeout = 5000,
-                    StabilizationDelay = 200
-                };
+                TurretId = redTurretId,
+                PixelSizeCaliID = redLens2xCaliId,
+                Name = "红光2X镜头",
+                Enable = true,
+                Magnification = Magnification.Lens_2X,
+                Pos = 1000,
+                IsReference = true,
+                OffsetX = 0.0,
+                OffsetY = 0.0,
+                OffsetZ = 0.0,
+                OffsetAngle = 0.0
+            };
+            BaseDBService<LensConfig>.Instance!.AsInsertable(redLens2x).ExecuteCommand();
 
-                // ExecuteReturnIdentity 返回插入后的自增主键ID
-                int turretId = BaseDBService<TurretConfig>.Instance!.AsInsertable(turretConfig).ExecuteReturnIdentity();
-                if (turretId == 0)
-                {
-                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                    LogService.Instance.Error($"{str}:TurretConfig - {cameraType}", ModuleName);
-                    return;
-                }
+            // ----- 红光 5X 镜头 -----
+            var redLens5xCali = new PixelSizeCaliResult
+            {
+                Success = false,
+                PixelSizeX = 0.0013,
+                PixelSizeY = 0.0013,
+                RotationDeg = 0,
+                RmsError = 0,
+                MaxError = 0,
+                HomMat2D = new double[6] { 1, 0, 0, 0, 1, 0 },
+                PointCount = 0
+            };
+            int redLens5xCaliId = BaseDBService<PixelSizeCaliResult>.Instance!
+                .AsInsertable(redLens5xCali).ExecuteReturnIdentity();
 
-                // ----- 3.2 为当前转塔的每个倍率创建镜头配置 -----
-                int lensPosition = 1; // 镜头位置索引（从1开始）
+            var redLens5x = new LensConfig
+            {
+                TurretId = redTurretId,
+                PixelSizeCaliID = redLens5xCaliId,
+                Name = "红光5X镜头",
+                Enable = true,
+                Magnification = Magnification.Lens_5X,
+                Pos = 2000,
+                IsReference = false,
+                OffsetX = 0.15,
+                OffsetY = 0.08,
+                OffsetZ = 0.5,
+                OffsetAngle = 0.02
+            };
+            BaseDBService<LensConfig>.Instance!.AsInsertable(redLens5x).ExecuteCommand();
 
-                foreach (Magnification magnification in magnifications)
-                {
-                    // 3.2.1 先插入 PixelSizeCaliResult（每个镜头对应一个独立的标定结果）
-                    var pixelSizeCaliResult = new PixelSizeCaliResult
-                    {
-                        Success = false,
-                        ErrorMessage = string.Empty,
-                        PixelSizeX = 0,
-                        PixelSizeY = 0,
-                        RotationDeg = 0,
-                        RmsError = 0,
-                        MaxError = 0,
-                        HomMat2D = new double[6] { 1, 0, 0, 0, 1, 0 }, // 单位矩阵
-                        PointCount = 0
-                    };
+            // ----- 红光 10X 镜头 -----
+            var redLens10xCali = new PixelSizeCaliResult
+            {
+                Success = false,
+                PixelSizeX = 0.00065,
+                PixelSizeY = 0.00065,
+                RotationDeg = 0,
+                RmsError = 0,
+                MaxError = 0,
+                HomMat2D = new double[6] { 1, 0, 0, 0, 1, 0 },
+                PointCount = 0
+            };
+            int redLens10xCaliId = BaseDBService<PixelSizeCaliResult>.Instance!
+                .AsInsertable(redLens10xCali).ExecuteReturnIdentity();
 
-                    int pixelCaliId = BaseDBService<PixelSizeCaliResult>.Instance!
-                        .AsInsertable(pixelSizeCaliResult)
-                        .ExecuteReturnIdentity();
+            var redLens10x = new LensConfig
+            {
+                TurretId = redTurretId,
+                PixelSizeCaliID = redLens10xCaliId,
+                Name = "红光10X镜头",
+                Enable = true,
+                Magnification = Magnification.Lens_10X,
+                Pos = 3000,
+                IsReference = false,
+                OffsetX = 0.25,
+                OffsetY = 0.12,
+                OffsetZ = 1.2,
+                OffsetAngle = 0.05
+            };
+            BaseDBService<LensConfig>.Instance!.AsInsertable(redLens10x).ExecuteCommand();
 
-                    if (pixelCaliId == 0)
-                    {
-                        var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                        LogService.Instance.Error($"{str}:PixelSizeCaliResult - {cameraType}_{magnification}", ModuleName);
-                        return;
-                    }
+            // =====================================================================
+            // 【白光相机转塔】
+            // =====================================================================
+            var whiteTurret = new TurretConfig
+            {
+                CameraType = CameraType.WhiteLightCamera,
+                Name = "白光相机转塔",
+                Enable = true,
+                LensCount = 3,
+                CurrentLensIndex = Magnification.Lens_2X,
+                TurretBrand = ETurretBrand.MFOPT,
+                Protocol = Protocol.SerialPort,
+                TcpIpAddress = "192.168.1.101",
+                TcpPort = 5001,
+                SerialPort = 4,                     // COM4
+                SerialPortBaudRate = 115200,        // 不同波特率
+                SerialPortDataBits = 8,
+                SerialPortParity = Parity.None,
+                SerialPortStopBits = StopBits.One,
+                SerialPortHandshake = Handshake.None,
+                VelocitySet = 800,                  // 不同速度
+                PulseLength = 512,
+                SwitchTimeout = 6000,
+                StabilizationDelay = 300
+            };
+            int whiteTurretId = BaseDBService<TurretConfig>.Instance!
+                .AsInsertable(whiteTurret).ExecuteReturnIdentity();
 
-                    // 3.2.2 插入 LensConfig，关联 TurretId 和 PixelSizeCaliID
-                    var lensConfig = new LensConfig()
-                    {
-                        // 关联外键
-                        TurretId = turretId,
-                        PixelSizeCaliID = pixelCaliId,
+            // ----- 白光 2X 镜头 -----
+            var whiteLens2xCali = new PixelSizeCaliResult
+            {
+                Success = false,
+                PixelSizeX = 0.0033,
+                PixelSizeY = 0.0033,
+                RotationDeg = 0,
+                RmsError = 0,
+                MaxError = 0,
+                HomMat2D = new double[6] { 1, 0, 0, 0, 1, 0 },
+                PointCount = 0
+            };
+            int whiteLens2xCaliId = BaseDBService<PixelSizeCaliResult>.Instance!
+                .AsInsertable(whiteLens2xCali).ExecuteReturnIdentity();
 
-                        // 基本信息
-                        Name = $"{cameraType}_{magnification}",
-                        Enable = true,
-                        Magnification = magnification,
-                        Pos = 1000, 
+            var whiteLens2x = new LensConfig
+            {
+                TurretId = whiteTurretId,
+                PixelSizeCaliID = whiteLens2xCaliId,
+                Name = "白光2X镜头",
+                Enable = true,
+                Magnification = Magnification.Lens_2X,
+                Pos = 1200,
+                IsReference = true,
+                OffsetX = 0.0,
+                OffsetY = 0.0,
+                OffsetZ = 0.0,
+                OffsetAngle = 0.0
+            };
+            BaseDBService<LensConfig>.Instance!.AsInsertable(whiteLens2x).ExecuteCommand();
 
-                        // 偏移量（默认为0，后续标定时更新）
-                        OffsetX = 0.0,
-                        OffsetY = 0.0,
-                        OffsetZ = 0.0,
-                        OffsetAngle = 0.0,
+            // ----- 白光 5X 镜头 -----
+            var whiteLens5xCali = new PixelSizeCaliResult
+            {
+                Success = false,
+                PixelSizeX = 0.00132,
+                PixelSizeY = 0.00132,
+                RotationDeg = 0,
+                RmsError = 0,
+                MaxError = 0,
+                HomMat2D = new double[6] { 1, 0, 0, 0, 1, 0 },
+                PointCount = 0
+            };
+            int whiteLens5xCaliId = BaseDBService<PixelSizeCaliResult>.Instance!
+                .AsInsertable(whiteLens5xCali).ExecuteReturnIdentity();
 
-                        // 第一个镜头设为基准镜头
-                        IsReference = lensPosition == 1
-                    };
+            var whiteLens5x = new LensConfig
+            {
+                TurretId = whiteTurretId,
+                PixelSizeCaliID = whiteLens5xCaliId,
+                Name = "白光5X镜头",
+                Enable = true,
+                Magnification = Magnification.Lens_5X,
+                Pos = 2400,
+                IsReference = false,
+                OffsetX = 0.18,
+                OffsetY = 0.10,
+                OffsetZ = 0.6,
+                OffsetAngle = 0.03
+            };
+            BaseDBService<LensConfig>.Instance!.AsInsertable(whiteLens5x).ExecuteCommand();
 
-                    int lensNum = BaseDBService<LensConfig>.Instance!.AsInsertable(lensConfig).ExecuteCommand();
-                    if (lensNum == 0)
-                    {
-                        var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                        LogService.Instance.Error($"{str}:LensConfig - {cameraType}_{magnification}", ModuleName);
-                        return;
-                    }
+            // ----- 白光 10X 镜头 -----
+            var whiteLens10xCali = new PixelSizeCaliResult
+            {
+                Success = false,
+                PixelSizeX = 0.00066,
+                PixelSizeY = 0.00066,
+                RotationDeg = 0,
+                RmsError = 0,
+                MaxError = 0,
+                HomMat2D = new double[6] { 1, 0, 0, 0, 1, 0 },
+                PointCount = 0
+            };
+            int whiteLens10xCaliId = BaseDBService<PixelSizeCaliResult>.Instance!
+                .AsInsertable(whiteLens10xCali).ExecuteReturnIdentity();
 
-                    lensPosition++;
-                }
-            }
+            var whiteLens10x = new LensConfig
+            {
+                TurretId = whiteTurretId,
+                PixelSizeCaliID = whiteLens10xCaliId,
+                Name = "白光10X镜头",
+                Enable = true,
+                Magnification = Magnification.Lens_10X,
+                Pos = 3600,
+                IsReference = false,
+                OffsetX = 0.30,
+                OffsetY = 0.15,
+                OffsetZ = 1.5,
+                OffsetAngle = 0.08
+            };
+            BaseDBService<LensConfig>.Instance!.AsInsertable(whiteLens10x).ExecuteCommand();
 
             LogService.Instance.Info("TurretConfig, LensConfig, PixelSizeCaliResult 初始化完成", ModuleName);
         }

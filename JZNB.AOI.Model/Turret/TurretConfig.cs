@@ -77,14 +77,16 @@ namespace JZNB.AOI.Model.Turret
         #region 当前状态
 
         /// <summary>
-        /// 当前选中的镜头位置索引 (1-based)
+        /// 当前选中的镜头位置索引
         /// </summary>
-        private int currentLensIndex = 1;
-        public int CurrentLensIndex
+        private Magnification currentLensIndex;
+
+        public Magnification CurrentLensIndex
         {
             get { return currentLensIndex; }
             set { currentLensIndex = value; }
         }
+
 
         /// <summary>
         /// 转塔是否已连接（运行时状态）
@@ -275,7 +277,7 @@ namespace JZNB.AOI.Model.Turret
         /// </summary>
         [SugarColumn(IsIgnore = true)]
         public LensConfig CurrentLens =>
-            LensList?.FirstOrDefault(l => l.LensId == CurrentLensIndex);
+            LensList?.FirstOrDefault(l => l.Magnification == CurrentLensIndex);
 
         /// <summary>
         /// 获取基准镜头

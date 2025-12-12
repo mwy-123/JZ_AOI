@@ -58,7 +58,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// <summary>
         /// 转塔对象
         /// </summary>
-        public TurretTable TurretTable { get; set; }
+        public MFTurret? MFTurret { get; set; }
 
         /// <summary>
         /// 软触发等待事件

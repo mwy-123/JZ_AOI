@@ -262,7 +262,7 @@ namespace JZNB.AOI.Model.Turret
 
         public override string ToString()
         {
-            return $"{Name} ({Magnification}X) - 位置:{LensId} - Pos:{Pos}";
+            return $"{Magnification}";
         }
 
         #endregion

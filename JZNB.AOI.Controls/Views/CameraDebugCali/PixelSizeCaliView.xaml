@@ -104,10 +104,10 @@
                                                 Foreground="{DynamicResource SecondaryTextBrush}"/>
 
                             <Slider Grid.Column="1" 
-                            Value="{Binding SelectedCamera.LightTable.CurrentIntensity}" 
-                            Minimum="{Binding SelectedCamera.LightTable.LightInfo.MinIntensity}"
-                            Maximum="{Binding SelectedCamera.LightTable.LightInfo.MaxIntensity}"
-                            IsEnabled="{Binding SelectedCamera.LightTable.IsConnected}"
+                            Value="{Binding SelectedCamera.LightControl.CurrentIntensity}" 
+                            Minimum="{Binding SelectedCamera.LightControl.LightInfo.MinIntensity}"
+                            Maximum="{Binding SelectedCamera.LightControl.LightInfo.MaxIntensity}"
+                            IsEnabled="{Binding SelectedCamera.LightControl.IsConnected}"
                             TickPlacement="None"
                             VerticalAlignment="Center"
                             Margin="6,0"/>
@@ -120,10 +120,10 @@
                                                 Margin="0,0,8,0"/>
 
                             <hc:NumericUpDown Grid.Column="3" 
-                                      Value="{Binding SelectedCamera.LightTable.CurrentIntensity}" 
-                                      Minimum="{Binding SelectedCamera.LightTable.LightInfo.MinIntensity}"
-                                      Maximum="{Binding SelectedCamera.LightTable.LightInfo.MaxIntensity}"
-                                      IsEnabled="{Binding SelectedCamera.LightTable.IsConnected}"
+                                      Value="{Binding SelectedCamera.LightControl.CurrentIntensity}" 
+                                      Minimum="{Binding SelectedCamera.LightControl.LightInfo.MinIntensity}"
+                                      Maximum="{Binding SelectedCamera.LightControl.LightInfo.MaxIntensity}"
+                                      IsEnabled="{Binding SelectedCamera.LightControl.IsConnected}"
                                       Width="90"
                                       Height="26"/>
                         </Grid>
@@ -204,6 +204,7 @@
                                                            Foreground="{DynamicResource PrimaryBrush}"/>
                             <TextBlock Text="标定步距" 
                                                Margin="8,0,0,0"
+                                               FontSize="12"
                                                VerticalAlignment="Center"
                                                FontWeight="Medium"/>
                         </StackPanel>
@@ -212,10 +213,12 @@
                                                   Minimum="0"
                                                   Maximum="5"
                                                   Increment="0.1"
-                                                  DecimalPlaces="6"
+                                                  MinWidth="80"
+                                                  DecimalPlaces="2"
                                                   Margin="15,0"
                                                   Style="{StaticResource NumericUpDownExtend}"/>
                         <TextBlock Grid.Column="2" 
+                                           FontSize="12"
                                            Text="mm" 
                                            VerticalAlignment="Center"
                                            Foreground="{DynamicResource SecondaryTextBrush}"/>
@@ -325,22 +328,10 @@
                   MaxHeight="200"
                   Style="{StaticResource DataGridBaseStyle}">
                             <DataGrid.Columns>
-                                <!-- 镜头ID -->
-                                <DataGridTextColumn Header="ID" 
-                                    Binding="{Binding LensId}" 
-                                    Width="50">
-                                    <DataGridTextColumn.ElementStyle>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="HorizontalAlignment" Value="Center"/>
-                                            <Setter Property="VerticalAlignment" Value="Center"/>
-                                        </Style>
-                                    </DataGridTextColumn.ElementStyle>
-                                </DataGridTextColumn>
-
                                 <!-- 倍率 -->
                                 <DataGridTextColumn Header="倍率" 
-                                    Binding="{Binding MagnificationText}" 
-                                    Width="60">
+                                    Binding="{Binding MagnificationEnum}" 
+                                    Width="90">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -428,7 +419,8 @@
                         <camera:SwitchScopesView
                             Lens="{Binding Lens}"
                             SelectLens="{Binding SelectLens}"
-                            LensSelectChangedCommand="{Binding LensSelectChangedCommand}"/>
+                            LensSelectChangedCommand="{Binding LensSelectChangedCommand}"
+                            ComboBoxWidth="120"/>
 
 
                         <!-- 采集控制模块 -->

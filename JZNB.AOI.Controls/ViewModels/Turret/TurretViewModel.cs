@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Emgu.CV.Flann;
 using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
+using JZNB.AOI.Globals.Turret;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.Turret;

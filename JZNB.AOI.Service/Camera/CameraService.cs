@@ -9,6 +9,7 @@ using JZNB.AOI.Model.Light;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.Light;
+using JZNB.AOI.Service.Turret;
 using Microsoft.Extensions.DependencyInjection;
 using PHAI.SEMI.AOI.DAL;
 using System;
@@ -62,6 +63,8 @@ namespace JZNB.AOI.Service.Camera
 
 
         private ILightService lightService;
+
+        private ITurretService turretService;
         #endregion
 
         #region 属性
@@ -145,6 +148,8 @@ namespace JZNB.AOI.Service.Camera
         public CameraService()
         {
             lightService = NavService.Services?.GetService<ILightService>();
+            turretService = NavService.Services?.GetService<ITurretService>();
+
             // 默认注册 Bopixel 工厂
             RegisterFactory("Bopixel", new BopixelCameraFactory());
             LogService.Instance.Info("[CameraService] 相机服务已初始化", LogSource);
@@ -401,6 +406,10 @@ namespace JZNB.AOI.Service.Camera
             if (lightService.HasLight(camera.Config.CameraType))
             {
                 camera.LightControl = lightService.GetLight(camera.Config.CameraType);
+            }
+            if (turretService.HasTurret(camera.Config.CameraType))
+            {
+                camera.MFTurret = turretService.GetTurret(camera.Config.CameraType);
             }
 
 
