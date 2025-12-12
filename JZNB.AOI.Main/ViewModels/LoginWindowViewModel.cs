@@ -9,7 +9,6 @@ using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.User;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Logging;
-using PHAI.SEMI.AOI.DAL;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;

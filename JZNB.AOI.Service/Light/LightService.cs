@@ -7,7 +7,6 @@ using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.DbService;
 using Microsoft.Extensions.DependencyInjection;
-using PHAI.SEMI.AOI.DAL;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;

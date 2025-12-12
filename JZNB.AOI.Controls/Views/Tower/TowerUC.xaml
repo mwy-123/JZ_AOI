@@ -1,0 +1,44 @@
+﻿<UserControl x:Class="JZNB.AOI.Controls.Views.Tower.TowerUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Tower"
+             mc:Ignorable="d" 
+             d:DesignHeight="120" d:DesignWidth="20">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="*"/>    
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <Rectangle x:Name="LedRed" Fill="Red" 
+                    Grid.Row="0"
+                    Stroke="Black" StrokeThickness="1"
+                    RadiusX="2" RadiusY="2"
+                    Margin="1"/>
+        <Rectangle x:Name="LedGreen" Fill="Green" 
+                    Grid.Row="1"
+                    Stroke="Black" StrokeThickness="1"
+                    RadiusX="2" RadiusY="2"
+                    Margin="1"/>
+        <Rectangle x:Name="LedYellow" Fill="Yellow" 
+                    Grid.Row="2"
+                    Stroke="Black" StrokeThickness="1"
+                    RadiusX="2" RadiusY="2"
+                    Margin="1"/>
+        <Rectangle x:Name="LedBlue" Fill="Blue" 
+            Grid.Row="3"
+            Stroke="Black" StrokeThickness="1"
+            RadiusX="2" RadiusY="2"
+            Margin="1"/>
+        <Button Grid.Column="1" Grid.RowSpan="4" VerticalAlignment="Center" x:Name="btnBuzzer">
+            <Image Name="BuzzerImage" Grid.Row="0" Source="{StaticResource BuzzerOffImage}" Stretch="Uniform"  Margin="1"/>
+        </Button>
+    </Grid>
+</UserControl>

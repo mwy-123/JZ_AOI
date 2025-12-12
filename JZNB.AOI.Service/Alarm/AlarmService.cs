@@ -7,7 +7,6 @@ using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.Dialog;
 using Microsoft.Extensions.DependencyInjection;
 using NetTaste;
-using PHAI.SEMI.AOI.DAL;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;

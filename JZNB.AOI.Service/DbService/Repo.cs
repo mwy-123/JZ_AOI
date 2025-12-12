@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using JZNB.AOI.Common;
 using SqlSugar;
 
-namespace PHAI.SEMI.AOI.DAL
+namespace JZNB.AOI.Service.DbService
 {
     /// <summary>
     /// 数据库仓库服务

@@ -1,6 +1,5 @@
 using Dm.filter;
 using JZNB.AOI.Common;
-using PHAI.SEMI.AOI.DAL;
 using SqlSugar;
 using JZNB.AOI.Logging;
 using System;

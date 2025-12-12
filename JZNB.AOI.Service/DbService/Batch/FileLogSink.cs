@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using JZNB.AOI.Logging;
 using Microsoft.IdentityModel.Tokens;
 
-namespace PHAI.SEMI.AOI.DAL.Batch
+namespace JZNB.AOI.Service.DbService.Batch
 {
     public sealed class FileLogSink : ILogSink
     {

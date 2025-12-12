@@ -5,8 +5,9 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using JZNB.AOI.Logging;
+using JZNB.AOI.Service.DbService.Batch;
 
-namespace PHAI.SEMI.AOI.DAL.Batch
+namespace JZNB.AOI.Service.Batch
 {
     /// <summary>
     /// 队列批量写入协调器：负责入队、聚合缓冲与双触发（数量阈值/时间阈值），并并行调用多个 ILogSink 写入器。

@@ -50,7 +50,6 @@ using JZNB.AOI.Service.User;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Logging;
 using OpenCvSharp;
-using PHAI.SEMI.AOI.DAL;
 using Secs4Net;
 using SqlSugar;
 using System.Configuration;

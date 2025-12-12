@@ -3,8 +3,8 @@ using JZNB.AOI.Common;
 
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.DbModel.Base;
+using JZNB.AOI.Service.DbService;
 using Microsoft.IdentityModel.Tokens;
-using PHAI.SEMI.AOI.DAL;
 
 
 namespace JZNB.AOI.Controls.ViewModels.User

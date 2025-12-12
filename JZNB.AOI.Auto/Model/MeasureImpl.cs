@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -21,6 +22,7 @@ using System.Threading.Tasks;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Media3D;
 using static Emgu.Util.Platform;
+using static OpenCvSharp.FileStorage;
 
 namespace JZNB.AOI.Auto.Model
 {
@@ -115,6 +117,9 @@ namespace JZNB.AOI.Auto.Model
                     LogService.Instance.Error("Can not grabe one image", ModuleName);
                     return false;
                 }
+                var bmp = frame.ToBitmap();
+                var filePath = Path.Combine(Commons.AcquireImagesDir, "MarkTemplate");
+                bmp.Save(filePath);
 
                 JZRect rect = new JZRect();
                 rect.x = 300;
@@ -389,7 +394,7 @@ namespace JZNB.AOI.Auto.Model
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
-                var result = motion.GoToPosition(RoughMarkPosition);
+                var result = motion!.GoToPosition(RoughMarkPosition);
                 if (!result)
                 {
                     return false;
@@ -464,11 +469,19 @@ namespace JZNB.AOI.Auto.Model
                         motion.AxisY!.MoveRelative(ypos);
                         LogService.Instance.Info($"Current Postion:X:{motion.AxisX!.GetPosition()},Y:{motion.AxisY.GetPosition()}");
 
-                        if (!cam.TriggerOnce())
+                        var frame = cam.GrabOne(5000);
+                        if (frame == null)
                         {
-                            LogService.Instance.Error("Trigger failed", ModuleName);
+                            LogService.Instance.Error("Can not grabe one image", ModuleName);
                             return false;
                         }
+                        //dieRow_3_dieCol_24_siteRow_0_siteCol_0_stageX - 131.900454757992_stageY--34.3368641321157_stageZ--55.380946322486.bmp
+                        var bmp = frame.ToBitmap();
+                        var posx = motion.AxisX.GetPosition();
+                        var posy = motion.AxisY.GetPosition();
+
+                        var filePath = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{j+1}_dieCol_{i+1}_stageX-{posx}_stageY-{posy}.bmp");
+                        bmp.Save(filePath);
                     }
                 }
                 str = Utils.TryFindResource("EndStr", "End");

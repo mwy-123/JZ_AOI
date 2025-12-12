@@ -3,7 +3,7 @@ using JZNB.AOI.Globals.Light;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.Turret;
-using PHAI.SEMI.AOI.DAL;
+using JZNB.AOI.Service.DbService;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;

@@ -165,14 +165,12 @@ namespace JZNB.AOI.Common
 
         //结果文件目录
 
-
-        //配方目录
         //配方目录
         public static string RecipeDir = Directory.GetCurrentDirectory() + @"\Recipes";
 
 
         //获取图像目录
-        public static string AcquireImages = Directory.GetCurrentDirectory() + @"\AcquireImages";
+        public static string AcquireImagesDir = Directory.GetCurrentDirectory() + @"\AcquireImages";
 
         //BASE数据库链接字符串
         public static string? BaseDBConnStr { get; set; } = AppSettingHelper.GetAppSettingByKey("BaseDBConnStr");

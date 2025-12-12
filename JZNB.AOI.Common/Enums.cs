@@ -1072,4 +1072,23 @@ namespace JZNB.AOI.Common
         [Description("10X")]
         Lens_10X = 10
     }
+
+    /// <summary>
+    /// 喇叭状态
+    /// </summary>
+    public enum eBuzzerState
+    {
+        OFF,
+        ON,
+    }
+
+    /// <summary>
+    /// LED状态
+    /// </summary>
+    public enum eLedState
+    {
+        OFF,
+        ON,
+        BLINK
+    };
 }

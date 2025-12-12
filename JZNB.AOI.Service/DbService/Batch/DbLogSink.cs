@@ -4,7 +4,7 @@ using SqlSugar;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace PHAI.SEMI.AOI.DAL.Batch
+namespace JZNB.AOI.Service.DbService.Batch
 {
     public sealed class DbLogSink : ILogSink
     {

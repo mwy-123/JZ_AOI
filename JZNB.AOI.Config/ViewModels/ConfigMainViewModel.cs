@@ -8,7 +8,7 @@ using JZNB.AOI.Controls.ViewModels.User;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.DbModel.Base;
-using PHAI.SEMI.AOI.DAL;
+using JZNB.AOI.Service.DbService;
 using SqlSugar;
 using System.Windows.Controls;
 

@@ -16,4 +16,7 @@
     <BitmapImage x:Key="LoadPort" UriSource="../Assets/Images/Animation/lp.png"/>
     <BitmapImage x:Key="Foup" UriSource="../Assets/Images/Animation/foup.png"/>
 
+    <BitmapImage x:Key="BuzzerOnImage" UriSource="../Assets/Images/BuzzerOn.png" />
+    <BitmapImage x:Key="BuzzerOffImage" UriSource="../Assets/Images/BuzzerOff.png" />
+
 </ResourceDictionary>
