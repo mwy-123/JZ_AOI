@@ -88,7 +88,12 @@
                     <!-- 采集控制模块 -->
                     <local:GrabView
                         Margin="2,0,2,0"
-                        SingleGrabCommand="{Binding StartGrabCommand}"
+                        IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
+                        SingleGrabCommand="{Binding SingleGrabCommand}"
+                        ContinuousGrabCommand="{Binding ContinuousGrabCommand}"
+                        StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}"
+                        StopIOGrabCommand="{Binding StopContinuousGrabCommand}"
+                        IOGrabCommand="{Binding IOGrabCommand}"
                         SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
 
                     <!-- 图像操作模块 -->
@@ -119,8 +124,8 @@
                 Margin="8,4,4,8"
                 FrameData="{Binding CurrentFrameData, Mode=TwoWay}"
                 IsBusy="{Binding IsBusy}"
-                IsConnected="{Binding SelectedCamera.IsConnected, Mode=TwoWay}"
-                IsGrabbing="{Binding SelectedCamera.IsGrabbing, Mode=TwoWay}"
+                IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
+                IsGrabbing="{Binding SelectedCamera.IsGrabbing}"
                 SelectCamera ="{Binding SelectedCamera}"
                 IsDrawingRoi="{Binding IsDrawingRoi}"
                 StatusText="{Binding StatusText}"
@@ -207,7 +212,7 @@
 
                     <!-- 相机信息模块 -->
                     <local:CameraInfoView
-                        IsConnected="{Binding SelectedCamera.IsConnected, Mode=TwoWay}"
+                        IsConnected="{Binding CurrentCameraIsConnected}"
                         SelectedCamera="{Binding SelectedCamera}"
                         CameraName="{Binding SelectedCamera.Config.Name, FallbackValue=-}"
                         ModelName="{Binding SelectedCamera.Config.ModelName}"

@@ -1,4 +1,5 @@
-﻿using JZNB.AOI.Common;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using JZNB.AOI.Common;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Globals.Light;
 using JZNB.AOI.Globals.Turret;
@@ -19,7 +20,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
     /// <summary>
     /// Bopixel 采集卡相机
     /// </summary>
-    public class BopixelCamera : ICamera
+    public class BopixelCamera : ObservableObject,ICamera
     {
         #region 私有字段
 
@@ -131,10 +132,11 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
             set { }
         }
 
+
+
         public bool IsGrabbing
         {
             get => _adapter.IsCapturing;
-            set { }
         }
 
         public string Id => $"Bopixel_Card{_config.CardIndex}_Cam{_config.CameraIndex}";
@@ -285,11 +287,12 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                     // 使用配置的固件模式和链路配置打开
                     if (!_adapter.Open(_config.FirmwareMode, _config.LinkConfiguration))
                     {
+                        OnPropertyChanged(nameof(IsConnected));
                         OnError(-1, $"打开设备失败: {_adapter.GetLastError()}");
                         Status = CameraStatus.Error;
                         return false;
                     }
-
+                    OnPropertyChanged(nameof(IsConnected));
                     RefreshCameraInfo();
                     Status = CameraStatus.Connected;
                     LogService.Instance.Info($"[{Id}] 连接成功", "Bopixel");
@@ -297,6 +300,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                 }
                 catch (Exception ex)
                 {
+                    OnPropertyChanged(nameof(IsConnected));
                     OnError(-1, $"连接异常: {ex.Message}");
                     Status = CameraStatus.Error;
                     return false;
@@ -319,10 +323,11 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
 
                     if (!_adapter.Close())
                     {
+                        OnPropertyChanged(nameof(IsConnected));
                         OnError(-1, $"关闭设备失败: {_adapter.GetLastError()}");
                         return false;
                     }
-
+                    OnPropertyChanged(nameof(IsConnected));
                     Status = CameraStatus.Disconnected;
                     LogService.Instance.Info($"[{Id}] 已断开连接", "Bopixel");
                     return true;

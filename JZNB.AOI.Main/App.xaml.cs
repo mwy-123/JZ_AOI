@@ -689,103 +689,6 @@ namespace JZNB.AOI.Main
             }
             #endregion
 
-
-            #region BopixelCameraConfig
-            if (BaseDBService<BopixelCameraConfig>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(BopixelCameraConfig), false))
-            {
-                if (!BaseDBService<BopixelCameraConfig>.Instance!.Context.DbMaintenance.DropTable(nameof(BopixelCameraConfig)))
-                {
-                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
-                    LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
-                    return;
-                }
-            }
-
-            //IsAnyTable: 判断数据库中是否存在某张表
-            if (!BaseDBService<BopixelCameraConfig>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(BopixelCameraConfig), false))
-            {
-                //若不存在 BopixelCameraConfig 表格  创建
-                //根据 BopixelCameraConfig 模型特性创建对应表结构
-                BaseDBService<BopixelCameraConfig>.Instance!.Context.CodeFirst.InitTables<BopixelCameraConfig>();
-                if (!BaseDBService<BopixelCameraConfig>.Instance.Context.DbMaintenance.IsAnyTable(nameof(BopixelCameraConfig), false))
-                {
-                    var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
-                    LogService.Instance.Error($"{str}:AlarmMode", ModuleName);
-                    return;
-                }
-
-                var getRedInfo = BaseDBService<LightInfo>.Instance.Context.Queryable<LightInfo>().Where(r => r.CameraType == CameraType.RedLightCamera).First();
-
-                BopixelCameraConfig bopixelCameraConfig = new BopixelCameraConfig
-                {
-                    Name = "RedLightCamera",
-                    CardIndex = 1,
-                    CameraIndex = 0,
-                    ConnectionType = ConnectionType.FrameGrabber,
-                    TransportLayerType = "CXP",
-                    IsAvailable = true,
-                    CameraType = CameraType.RedLightCamera,
-                    FirmwareMode = "AAAA",
-                    LinkConfiguration = "Auto",
-                    BufferCount = 32,
-                    PixelFmat = PixelFmat.Mono12,
-                    ExposureTime = 1000.0,
-                    Gain = 0.0,
-                    FrameRate = 100.0,
-                    TriggerMode = TriggerMode.Off,
-                    TriggerSource = TriggerSource.Software,
-                    TriggerActivation = TriggerActivation.RisingEdge,
-                    DeviceFramePeriod = 10000.0,
-                    DeviceExposureTime = 1000.0,
-                    DevicePulseNumber = 1
-                };
-
-                if (BaseDBService<BopixelCameraConfig>.Instance!.AsInsertable(bopixelCameraConfig).ExecuteCommand() == 0)
-                {
-                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                    LogService.Instance.Error($"{str}:BopixelCameraConfig", ModuleName);
-                    return;
-                }
-
-                var getWhiteInfo = BaseDBService<LightInfo>.Instance.Context.Queryable<LightInfo>().Where(r => r.CameraType == CameraType.WhiteLightCamera).First();
-
-
-
-                BopixelCameraConfig bopixelCameraConfig2 = new BopixelCameraConfig
-                {
-                    Name = "WhiteLightCamera",
-                    CardIndex = 0,
-                    CameraIndex = 0,
-                    ConnectionType = ConnectionType.FrameGrabber,
-                    TransportLayerType = "CXP",
-                    CameraType = CameraType.WhiteLightCamera,
-                    IsAvailable = true,
-                    FirmwareMode = "AABB",
-                    LinkConfiguration = "Auto",
-                    BufferCount = 32,
-                    PixelFmat = PixelFmat.Mono12,
-                    ExposureTime = 1000.0,
-                    Gain = 0.0,
-                    FrameRate = 100.0,
-                    TriggerMode = TriggerMode.Off,
-                    TriggerSource = TriggerSource.Software,
-                    TriggerActivation = TriggerActivation.RisingEdge,
-                    DeviceFramePeriod = 10000.0,
-                    DeviceExposureTime = 1000.0,
-                    DevicePulseNumber = 1
-                };
-
-                if (BaseDBService<BopixelCameraConfig>.Instance!.AsInsertable(bopixelCameraConfig2).ExecuteCommand() == 0)
-                {
-                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                    LogService.Instance.Error($"{str}:BopixelCameraConfig", ModuleName);
-                    return;
-                }
-            }
-
-            #endregion
-
-
             #region AxisInfo
             //IsAnyTable: 判断数据库中是否存在某张表
             if (BaseDBService<AxisInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(AxisInfo), false))
@@ -1066,6 +969,79 @@ namespace JZNB.AOI.Main
 
         private void InitTurretAndLensDatabase()
         {
+            #region BopixelCameraConfig
+            if (!BaseDBService<BopixelCameraConfig>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(BopixelCameraConfig), false))
+            {
+                //若不存在 BopixelCameraConfig 表格  创建
+                //根据 BopixelCameraConfig 模型特性创建对应表结构
+                BaseDBService<BopixelCameraConfig>.Instance!.Context.CodeFirst.InitTables<BopixelCameraConfig>();
+
+                BopixelCameraConfig bopixelCameraConfig = new BopixelCameraConfig
+                {
+                    Name = "RedLightCamera",
+                    CardIndex = 0,
+                    CameraIndex = 0,
+                    ConnectionType = ConnectionType.FrameGrabber,
+                    TransportLayerType = "CXP",
+                    IsAvailable = true,
+                    CameraType = CameraType.RedLightCamera,
+                    FirmwareMode = "AABB",
+                    LinkConfiguration = "Auto",
+                    BufferCount = 32,
+                    PixelFmat = PixelFmat.Mono12,
+                    ExposureTime = 1000.0,
+                    Gain = 0.0,
+                    FrameRate = 100.0,
+                    TriggerMode = TriggerMode.Off,
+                    TriggerSource = TriggerSource.Software,
+                    TriggerActivation = TriggerActivation.RisingEdge,
+                    DeviceFramePeriod = 10000.0,
+                    DeviceExposureTime = 1000.0,
+                    DevicePulseNumber = 1
+                };
+
+                if (BaseDBService<BopixelCameraConfig>.Instance!.AsInsertable(bopixelCameraConfig).ExecuteCommand() == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:BopixelCameraConfig", ModuleName);
+                    return;
+                }
+
+                BopixelCameraConfig bopixelCameraConfig2 = new BopixelCameraConfig
+                {
+                    Name = "WhiteLightCamera",
+                    CardIndex = 0,
+                    CameraIndex = 1,
+                    ConnectionType = ConnectionType.FrameGrabber,
+                    TransportLayerType = "CXP",
+                    CameraType = CameraType.WhiteLightCamera,
+                    IsAvailable = true,
+                    FirmwareMode = "AABB",
+                    LinkConfiguration = "Auto",
+                    BufferCount = 32,
+                    PixelFmat = PixelFmat.Mono12,
+                    ExposureTime = 1000.0,
+                    Gain = 0.0,
+                    FrameRate = 100.0,
+                    TriggerMode = TriggerMode.Off,
+                    TriggerSource = TriggerSource.Software,
+                    TriggerActivation = TriggerActivation.RisingEdge,
+                    DeviceFramePeriod = 10000.0,
+                    DeviceExposureTime = 1000.0,
+                    DevicePulseNumber = 1
+                };
+
+                if (BaseDBService<BopixelCameraConfig>.Instance!.AsInsertable(bopixelCameraConfig2).ExecuteCommand() == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:BopixelCameraConfig", ModuleName);
+                    return;
+                }
+            }
+
+            #endregion
+
+            #region 转塔镜头参数
             // ==================== Step 1: 创建表（如果不存在）====================
 
             // 1.1 创建 PixelSizeCaliResult 表
@@ -1165,8 +1141,8 @@ namespace JZNB.AOI.Main
             var redLens5xCali = new PixelSizeCaliResult
             {
                 Success = false,
-                PixelSizeX = 0.0013,
-                PixelSizeY = 0.0013,
+                PixelSizeX = 0,
+                PixelSizeY = 0,
                 RotationDeg = 0,
                 RmsError = 0,
                 MaxError = 0,
@@ -1185,10 +1161,10 @@ namespace JZNB.AOI.Main
                 Magnification = Magnification.Lens_5X,
                 Pos = 2000,
                 IsReference = false,
-                OffsetX = 0.15,
-                OffsetY = 0.08,
-                OffsetZ = 0.5,
-                OffsetAngle = 0.02
+                OffsetX = 0,
+                OffsetY = 0,
+                OffsetZ = 0,
+                OffsetAngle = 0
             };
             BaseDBService<LensConfig>.Instance!.AsInsertable(redLens5x).ExecuteCommand();
 
@@ -1196,8 +1172,8 @@ namespace JZNB.AOI.Main
             var redLens10xCali = new PixelSizeCaliResult
             {
                 Success = false,
-                PixelSizeX = 0.00065,
-                PixelSizeY = 0.00065,
+                PixelSizeX = 0,
+                PixelSizeY = 0,
                 RotationDeg = 0,
                 RmsError = 0,
                 MaxError = 0,
@@ -1216,10 +1192,10 @@ namespace JZNB.AOI.Main
                 Magnification = Magnification.Lens_10X,
                 Pos = 3000,
                 IsReference = false,
-                OffsetX = 0.25,
-                OffsetY = 0.12,
-                OffsetZ = 1.2,
-                OffsetAngle = 0.05
+                OffsetX = 0,
+                OffsetY = 0,
+                OffsetZ = 0,
+                OffsetAngle = 0
             };
             BaseDBService<LensConfig>.Instance!.AsInsertable(redLens10x).ExecuteCommand();
 
@@ -1238,9 +1214,9 @@ namespace JZNB.AOI.Main
                 TcpIpAddress = "192.168.1.101",
                 TcpPort = 5001,
                 SerialPort = 4,                     // COM4
-                SerialPortBaudRate = 115200,        // 不同波特率
+                SerialPortBaudRate = 115200,
                 SerialPortDataBits = 8,
-                SerialPortParity = Parity.None,
+                SerialPortParity = Parity.Even,
                 SerialPortStopBits = StopBits.One,
                 SerialPortHandshake = Handshake.None,
                 VelocitySet = 800,                  // 不同速度
@@ -1255,8 +1231,8 @@ namespace JZNB.AOI.Main
             var whiteLens2xCali = new PixelSizeCaliResult
             {
                 Success = false,
-                PixelSizeX = 0.0033,
-                PixelSizeY = 0.0033,
+                PixelSizeX = 0,
+                PixelSizeY = 0,
                 RotationDeg = 0,
                 RmsError = 0,
                 MaxError = 0,
@@ -1286,8 +1262,8 @@ namespace JZNB.AOI.Main
             var whiteLens5xCali = new PixelSizeCaliResult
             {
                 Success = false,
-                PixelSizeX = 0.00132,
-                PixelSizeY = 0.00132,
+                PixelSizeX = 0,
+                PixelSizeY = 0,
                 RotationDeg = 0,
                 RmsError = 0,
                 MaxError = 0,
@@ -1306,10 +1282,10 @@ namespace JZNB.AOI.Main
                 Magnification = Magnification.Lens_5X,
                 Pos = 2400,
                 IsReference = false,
-                OffsetX = 0.18,
-                OffsetY = 0.10,
-                OffsetZ = 0.6,
-                OffsetAngle = 0.03
+                OffsetX = 0,
+                OffsetY = 0,
+                OffsetZ = 0,
+                OffsetAngle = 0
             };
             BaseDBService<LensConfig>.Instance!.AsInsertable(whiteLens5x).ExecuteCommand();
 
@@ -1317,8 +1293,8 @@ namespace JZNB.AOI.Main
             var whiteLens10xCali = new PixelSizeCaliResult
             {
                 Success = false,
-                PixelSizeX = 0.00066,
-                PixelSizeY = 0.00066,
+                PixelSizeX = 0,
+                PixelSizeY = 0,
                 RotationDeg = 0,
                 RmsError = 0,
                 MaxError = 0,
@@ -1337,13 +1313,14 @@ namespace JZNB.AOI.Main
                 Magnification = Magnification.Lens_10X,
                 Pos = 3600,
                 IsReference = false,
-                OffsetX = 0.30,
-                OffsetY = 0.15,
-                OffsetZ = 1.5,
-                OffsetAngle = 0.08
+                OffsetX = 0,
+                OffsetY = 0,
+                OffsetZ = 0,
+                OffsetAngle = 0
             };
             BaseDBService<LensConfig>.Instance!.AsInsertable(whiteLens10x).ExecuteCommand();
 
+            #endregion
             LogService.Instance.Info("TurretConfig, LensConfig, PixelSizeCaliResult 初始化完成", ModuleName);
         }
 

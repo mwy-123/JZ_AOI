@@ -27,34 +27,6 @@ namespace JZNB.AOI.Controls.Views.Camera
     /// </summary>
     public partial class GrabView : UserControl, INotifyPropertyChanged
     {
-        #region 私有字段
-
-        /// <summary>
-        /// 默认的单次采集命令实例
-        /// </summary>
-        private ICommand defaultSingleGrabCommand;
-
-        /// <summary>
-        /// 默认的实时采集开始命令实例
-        /// </summary>
-        private ICommand defaultContinuousGrabCommand;
-
-        /// <summary>
-        /// 默认的实时采集停止命令实例
-        /// </summary>
-        private ICommand defaultStopContinuousGrabCommand;
-
-        /// <summary>
-        /// 默认的IO采集开始命令实例
-        /// </summary>
-        private ICommand defaultIOGrabCommand;
-
-        /// <summary>
-        /// 默认的IO采集停止命令实例
-        /// </summary>
-        private ICommand defaultStopIOGrabCommand;
-
-        #endregion
 
         #region 依赖属性
         /// <summary>
@@ -83,8 +55,7 @@ namespace JZNB.AOI.Controls.Views.Camera
                 nameof(SingleGrabCommand),
                 typeof(ICommand),
                 typeof(GrabView),
-                new PropertyMetadata(null, (d, e) =>
-                ((GrabView)d).OnPropertyChanged(nameof(CheckSingleGrabCommand))));
+                new PropertyMetadata(null));
 
         public ICommand? SingleGrabCommand
         {
@@ -100,8 +71,7 @@ namespace JZNB.AOI.Controls.Views.Camera
                 nameof(ContinuousGrabCommand),
                 typeof(ICommand),
                 typeof(GrabView),
-                new PropertyMetadata(null, (d, e) =>
-                ((GrabView)d).OnPropertyChanged(nameof(CheckContinuousGrabCommand))));
+                new PropertyMetadata(null));
 
         public ICommand? ContinuousGrabCommand
         {
@@ -117,8 +87,7 @@ namespace JZNB.AOI.Controls.Views.Camera
                 nameof(StopContinuousGrabCommand),
                 typeof(ICommand),
                 typeof(GrabView),
-                new PropertyMetadata(null, (d, e) =>
-                ((GrabView)d).OnPropertyChanged(nameof(CheckStopContinuousGrabCommand))));
+                new PropertyMetadata(null));
 
         public ICommand? StopContinuousGrabCommand
         {
@@ -134,8 +103,7 @@ namespace JZNB.AOI.Controls.Views.Camera
                 nameof(IOGrabCommand), 
                 typeof(ICommand), 
                 typeof(GrabView), 
-                new PropertyMetadata(null, (d, e) =>
-                ((GrabView)d).OnPropertyChanged(nameof(CheckIOGrabCommand))));
+                new PropertyMetadata(null));
 
         public ICommand? IOGrabCommand
         {
@@ -151,8 +119,7 @@ namespace JZNB.AOI.Controls.Views.Camera
                 nameof(StopIOGrabCommand), 
                 typeof(ICommand), 
                 typeof(GrabView), 
-                new PropertyMetadata(null, (d, e) =>
-                ((GrabView)d).OnPropertyChanged(nameof(CheckStopIOGrabCommand))));
+                new PropertyMetadata(null));
 
         public ICommand? StopIOGrabCommand
         {
@@ -176,33 +143,6 @@ namespace JZNB.AOI.Controls.Views.Camera
             get => (ICommand?)GetValue(SelectionChangedCommandProperty);
             set => SetValue(SelectionChangedCommandProperty, value);
         }
-
-
-        /// <summary>
-        /// 有效的单次采集命令 - 优先使用外部绑定的命令，否则使用默认命令
-        /// </summary>
-        public ICommand CheckSingleGrabCommand => SingleGrabCommand ?? defaultSingleGrabCommand;
-
-        /// <summary>
-        /// 有效的实时采集开始命令 - 优先使用外部绑定的命令，否则使用默认命令
-        /// </summary>
-        public ICommand CheckContinuousGrabCommand => ContinuousGrabCommand ?? defaultContinuousGrabCommand;
-
-        /// <summary>
-        /// 有效的实时采集停止命令 - 优先使用外部绑定的命令，否则使用默认命令
-        /// </summary>
-        public ICommand CheckStopContinuousGrabCommand => StopContinuousGrabCommand ?? defaultStopContinuousGrabCommand;
-
-        /// <summary>
-        /// 有效的IO采集开始命令 - 优先使用外部绑定的命令，否则使用默认命令
-        /// </summary>
-        public ICommand CheckIOGrabCommand => IOGrabCommand ?? defaultIOGrabCommand;
-
-        /// <summary>
-        /// 有效的IO采集停止命令 - 优先使用外部绑定的命令，否则使用默认命令
-        /// </summary>
-        public ICommand CheckStopIOGrabCommand => StopIOGrabCommand ?? defaultStopIOGrabCommand;
-
 
 
         /// <summary>
@@ -332,6 +272,23 @@ namespace JZNB.AOI.Controls.Views.Camera
             get => (bool)GetValue(IsIOStopVisibleProperty);
             private set => SetValue(IsIOStopVisibleProperty, value);
         }
+
+        /// <summary>
+        /// 当前相机是否已连接
+        /// </summary>
+        public static readonly DependencyProperty IsConnectedProperty =
+            DependencyProperty.Register(
+                nameof(IsConnected), 
+                typeof(bool), 
+                typeof(GrabView), 
+                new FrameworkPropertyMetadata(false,OnConnectChanged));
+
+
+        public bool IsConnected
+        {
+            get { return (bool)GetValue(IsConnectedProperty); }
+            set { SetValue(IsConnectedProperty, value); }
+        }
         #endregion
 
         #region 路由事件
@@ -374,12 +331,6 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         public GrabView()
         {
-            // 初始化默认命令
-            defaultSingleGrabCommand = new RelayCommand(ExecuteSingleGrab);
-            defaultContinuousGrabCommand = new RelayCommand(ExecuteContinuousGrab);
-            defaultStopContinuousGrabCommand = new RelayCommand(ExecuteStopContinuousGrab);
-            defaultIOGrabCommand = new RelayCommand(ExecuteIOGrab);
-            defaultStopIOGrabCommand = new RelayCommand(ExecuteStopIOGrab);
             InitializeComponent();
         }
 
@@ -422,204 +373,29 @@ namespace JZNB.AOI.Controls.Views.Camera
         }
 
         /// <summary>
+        /// 当前相机连接状态变更回调
+        /// </summary>
+        /// <param name="d"></param>
+        /// <param name="e"></param>
+        private static void OnConnectChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is not GrabView control) return;
+
+            control.UpdateButtonStates();
+        }
+
+        /// <summary>
         /// 更新按钮状态
         /// </summary>
         private void UpdateButtonStates()
         {
-            bool isConnected = SelectedCamera?.IsConnected ?? false;
-            
-            IsSingleGrabEnabled = isConnected && SelectedCamera.Config.CollectMode != CollectMode.Software;
-            IsContinuousGrabEnabled = isConnected && SelectedCamera.Config.CollectMode != CollectMode.FreeRun;
+            IsSingleGrabEnabled = IsConnected && SelectedCamera.Config.CollectMode != CollectMode.Software;
+            IsContinuousGrabEnabled = IsConnected && SelectedCamera.Config.CollectMode != CollectMode.FreeRun;
             IsContinuousStartVisible = SelectedCamera.Config.CollectMode != CollectMode.FreeRun;
             IsContinuousStopVisible = SelectedCamera.Config.CollectMode == CollectMode.FreeRun;
-            IsIOGrabEnabled = isConnected && SelectedCamera.Config.CollectMode != CollectMode.Hardware;
+            IsIOGrabEnabled = IsConnected && SelectedCamera.Config.CollectMode != CollectMode.Hardware;
             IsIOStartVisible = SelectedCamera.Config.CollectMode != CollectMode.Hardware;
             IsIOStopVisible = SelectedCamera.Config.CollectMode == CollectMode.Hardware;
-        }
-
-        /// <summary>
-        /// 执行单次采集命令
-        /// </summary>
-        private async void ExecuteSingleGrab()
-        {
-            if (SelectedCamera == null || !SelectedCamera.IsConnected)
-            {
-                return;
-            }
-
-            try
-            {
-                SelectedCamera.Config.CollectMode = CollectMode.Software;
-                UpdateButtonStates();
-
-                switch (SelectedCamera)
-                {
-                    case BopixelCamera bopixelCamera:
-                        if (bopixelCamera.ConfigureSoftwareTriggerMode(framePeriodUs:SelectedCamera
-                            .Config.DeviceFramePeriod, exposurePulseUs:SelectedCamera.Config.ExposureTime))
-                        {
-                            SelectedCamera.Config.TriggerMode = TriggerMode.On;
-                            SelectedCamera.Config.TriggerSource = TriggerSource.Software;
-                        }
-                        break;
-                }
-
-                bool result = await Task.Run(() => SelectedCamera.StartGrabbing());
-                if (result)
-                {
-                    SelectedCamera.IsGrabbing = true;
-                }
-                else
-                {
-                    MessageBox.Show("启动采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
-
-                SelectedCamera.TriggerOnce();
-
-                SelectedCamera.Config.CollectMode = CollectMode.None;
-                UpdateButtonStates();
-            }
-            catch (Exception ex)
-            {
-                SelectedCamera.Config.CollectMode = CollectMode.None;
-                UpdateButtonStates();
-                LogService.Instance.Error($"单次采集失败: {ex.Message}", "GrabView");
-            }
-        }
-
-        /// <summary>
-        /// 执行实时采集开始命令
-        /// </summary>
-        private async void ExecuteContinuousGrab()
-        {
-            if (SelectedCamera == null || !SelectedCamera.IsConnected)
-            {
-                return;
-            }
-
-            try
-            {
-                SelectedCamera.Config.CollectMode = CollectMode.FreeRun;
-                UpdateButtonStates();
-
-                // 设置自由运行模式
-                switch (SelectedCamera)
-                {
-                    case BopixelCamera bopixelCamera:
-                        if (bopixelCamera.ConfigureFreeRunMode())
-                        {
-                            bopixelCamera.Config.TriggerMode = TriggerMode.Off;
-                        }
-                        break;
-                }
-
-                bool result = await Task.Run(() => SelectedCamera.StartGrabbing());
-                if (result)
-                {
-                    SelectedCamera.IsGrabbing = true;
-                }
-                else
-                {
-                    MessageBox.Show("启动采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
-            }
-            catch (Exception ex)
-            {
-                SelectedCamera.Config.CollectMode = CollectMode.None;
-                UpdateButtonStates();
-                // 这里可以添加日志记录
-            }
-        }
-
-        /// <summary>
-        /// 执行实时采集停止命令
-        /// </summary>
-        private async void ExecuteStopContinuousGrab()
-        {
-            if (SelectedCamera == null || !SelectedCamera.IsConnected)
-            {
-                return;
-            }
-
-            try
-            {
-                // 停止采集
-                bool result = await Task.Run(() => SelectedCamera.StopGrabbing());
-
-                if (result)
-                {
-                    SelectedCamera.IsGrabbing = false;
-                }
-                else
-                {
-                    MessageBox.Show("停止采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
-                SelectedCamera.Config.CollectMode = CollectMode.None;
-                UpdateButtonStates();
-            }
-            catch (Exception ex)
-            {
-                SelectedCamera.Config.CollectMode = CollectMode.None;
-                UpdateButtonStates();
-                // 这里可以添加日志记录
-            }
-        }
-
-        /// <summary>
-        /// 执行IO采集开始命令
-        /// </summary>
-        private async void ExecuteIOGrab()
-        {
-            if (SelectedCamera == null || !SelectedCamera.IsConnected)
-            {
-                return;
-            }
-
-            try
-            {
-                SelectedCamera.Config.CollectMode = CollectMode.Hardware;
-                UpdateButtonStates();
-
-                switch (SelectedCamera)
-                {
-                    case BopixelCamera bopixelCamera:
-                        if (bopixelCamera.ConfigureCameraIoHardwareTriggerMode("Line1"))
-                        {
-                            SelectedCamera.Config.TriggerMode = TriggerMode.On;
-                            SelectedCamera.Config.TriggerSource = TriggerSource.Line1;
-                        }
-                        break;
-                }
-
-                bool result = await Task.Run(() => SelectedCamera.StartGrabbing());
-                if (result)
-                {
-                    SelectedCamera.IsGrabbing = true;
-                }
-                else
-                {
-                    MessageBox.Show("启动采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
-            }
-            catch (Exception ex)
-            {
-                SelectedCamera.Config.CollectMode = CollectMode.None;
-                UpdateButtonStates();
-                // 这里可以添加日志记录
-            }
-        }
-
-        /// <summary>
-        /// 执行IO采集停止命令
-        /// </summary>
-        private async void ExecuteStopIOGrab()
-        {
-            if (SelectedCamera == null || !SelectedCamera.IsConnected)
-            {
-                return;
-            }
-
-            ExecuteStopContinuousGrab();
         }
 
         #endregion

@@ -1,4 +1,5 @@
-﻿using JZNB.AOI.Common;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using JZNB.AOI.Common;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.Light;
@@ -11,7 +12,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
     /// <summary>
     /// Bopixel 采集卡相机配置
     /// </summary>
-    public class BopixelCameraConfig : ICameraConfig
+    public class BopixelCameraConfig : ObservableObject ,ICameraConfig
     {
         #region 基本参数
 
