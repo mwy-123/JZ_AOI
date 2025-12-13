@@ -123,10 +123,6 @@ namespace JZNB.AOI.Globals
         /// </summary>
         public static List<AxisInfo> AxisInfos { get; set; }=new List<AxisInfo>();
 
-        /// <summary>
-        /// 切换器信息
-        /// </summary>
-        public static List<TurretInfo> TurretInfos { get; set; } = new List<TurretInfo>();
 
     }
 }

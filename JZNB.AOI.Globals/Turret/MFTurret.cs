@@ -157,13 +157,13 @@ namespace JZNB.AOI.Globals.Turret
             }
         }
 
-        public bool SetAxisParam(TurretInfo param)
+        public bool SetAxisParam(TurretConfig param)
         {
             try
             {
                 SetVelocityFilter(10);
                 SetStartVelocity(100);
-                SetVelocity((ushort)param.RunVelocity);
+                SetVelocity((ushort)param.VelocitySet);
                 return true;
             }
             catch (Exception ex)

@@ -128,11 +128,9 @@ namespace JZNB.AOI.Main
             str = Utils.TryFindResource("EFEMConnectedStr", "EFEM connected");
             LogService.Instance.Info(str, "EFEM");
             #endregion
-
-
+            #region motion
             if (GlobalData.CommonConfig.ACSEnable)
             {
-                #region motion
                 GlobalData.MotionParams = BaseDBService<MotionParam>.Instance!.AsQueryable().ToList();
                 GlobalData.AxisInfos = BaseDBService<AxisInfo>.Instance!.AsQueryable().ToList();
                 var motion = NavService.Services?.GetRequiredService<IMotionService>();
@@ -211,8 +209,8 @@ namespace JZNB.AOI.Main
                     return;
                 }
                 motion!.AxisR!.SetParam(para);
-                #endregion
             }
+            #endregion
         }
         void RegisterServices()
         {
@@ -271,7 +269,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<IMeasure, MeasureImpl>();
             NavService.Container.AddSingleton<ICaliService, CaliService>();
             NavService.Container.AddSingleton<PxielSizeCaliViewModel>();
-            
+
             NavService.Container.AddSingleton<MotionParamConfigViewModel>();
 
             RegisterEFEMService();
@@ -709,24 +707,18 @@ namespace JZNB.AOI.Main
                 LogService.Instance.Error($"{str}:AxisInfo", ModuleName);
                 return;
             }
-            var names = Enum.GetNames(typeof(eAxisName));
-            for (int i = 0; i < names.Length; i++)
+
+            List<AxisInfo> info = new List<AxisInfo>();
+            info.add(new AxisInfo() { AxisName = eAxisName.X.toString(), AxisNumber = 1, HomeBufferIndex = 0 });
+            info.add(new AxisInfo() { AxisName = eAxisName.Y.toString(), AxisNumber = 0, HomeBufferIndex = 1 });
+            info.add(new AxisInfo() { AxisName = eAxisName.Z.toString(), AxisNumber = 4, HomeBufferIndex = 2 });
+            info.add(new AxisInfo() { AxisName = eAxisName.R.toString(), AxisNumber = 6, HomeBufferIndex = 5 });
+            if (BaseDBService<AxisInfo>.Instance!.AsInsertable(info).ExecuteCommand() == 0)
             {
-                //插入初始数据
-                if (BaseDBService<AxisInfo>.Instance!.AsInsertable(new AxisInfo()
-                {
-                    AxisNumber = i + 1,
-                    AxisName = names[i],
-                    HomeBufferIndex = i + 1
-
-                }).ExecuteCommand() == 0)
-                {
-                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                    LogService.Instance.Error($"{str}:AxisInfo", ModuleName);
-                    return;
-                }
+                var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                LogService.Instance.Error($"{str}:AxisInfo", ModuleName);
+                return;
             }
-
             #endregion
 
             #region MotionParam
@@ -749,30 +741,102 @@ namespace JZNB.AOI.Main
                 LogService.Instance.Error($"{str}:MotionParam", ModuleName);
                 return;
             }
-            foreach (var type in Enum.GetNames(typeof(eType)))
+            List<MotionParam> motion = new List<MotionParam>();
+            #region HIGH
+            motion.add(new MotionParam()
             {
-                foreach (var name in Enum.GetNames(typeof(eAxisName)))
-                {
-                    //插入初始数据
-                    int num = BaseDBService<MotionParam>.Instance!.AsInsertable(new MotionParam()
-                    {
-                        Type = type,
-                        AxisName = name,
-
-                    }).ExecuteCommand();
-                    if (num == 0)
-                    {
-                        var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                        LogService.Instance.Error($"{str}:MotionInfo", ModuleName);
-                        return;
-                    }
-                }
+                Type = eType.HIGH.toString(),
+                AxisName = eAxisName.X.toString(),
+                Velocity = 1000,
+                Acceleration = 500,
+                Deceleration = 500,
+                KillDeceleration = 500,
+                Jerk = 200
+            });
+            motion.add(new MotionParam()
+            {
+                Type = eType.HIGH.toString(),
+                AxisName = eAxisName.Y.toString(),
+                Velocity = 1000,
+                Acceleration = 500,
+                Deceleration = 500,
+                KillDeceleration = 500,
+                Jerk = 200
+            });
+            motion.add(new MotionParam()
+            {
+                Type = eType.HIGH.toString(),
+                AxisName = eAxisName.Z.toString(),
+                Velocity = 1000,
+                Acceleration = 500,
+                Deceleration = 500,
+                KillDeceleration = 500,
+                Jerk = 200
+            });
+            motion.add(new MotionParam()
+            {
+                Type = eType.HIGH.toString(),
+                AxisName = eAxisName.R.toString(),
+                Velocity = 1000,
+                Acceleration = 500,
+                Deceleration = 500,
+                KillDeceleration = 500,
+                Jerk = 200
+            });
+            #endregion
+            #region LOW
+            motion.add(new MotionParam()
+            {
+                Type = eType.LOW.toString(),
+                AxisName = eAxisName.X.toString(),
+                Velocity = 500,
+                Acceleration = 500,
+                Deceleration = 500,
+                KillDeceleration = 500,
+                Jerk = 200
+            });
+            motion.add(new MotionParam()
+            {
+                Type = eType.LOW.toString(),
+                AxisName = eAxisName.Y.toString(),
+                Velocity = 500,
+                Acceleration = 500,
+                Deceleration = 500,
+                KillDeceleration = 500,
+                Jerk = 200
+            });
+            motion.add(new MotionParam()
+            {
+                Type = eType.LOW.toString(),
+                AxisName = eAxisName.Z.toString(),
+                Velocity = 500,
+                Acceleration = 500,
+                Deceleration = 500,
+                KillDeceleration = 500,
+                Jerk = 200
+            });
+            motion.add(new MotionParam()
+            {
+                Type = eType.LOW.toString(),
+                AxisName = eAxisName.R.toString(),
+                Velocity = 500,
+                Acceleration = 500,
+                Deceleration = 500,
+                KillDeceleration = 500,
+                Jerk = 200
+            });
+            #endregion
+            if (BaseDBService<MotionParam>.Instance!.AsInsertable(motion).ExecuteCommand() == 0)
+            {
+                var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                LogService.Instance.Error($"{str}:MotionParam", ModuleName);
+                return;
             }
             #endregion
 
 
             InitTurretAndLensDatabase();
-            }
+        }
         private void InitJobDataBase()
         {
 
