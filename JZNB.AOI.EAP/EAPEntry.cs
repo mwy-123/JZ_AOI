@@ -53,6 +53,8 @@ namespace JZNB.AOI.EAP
 
         private static object locker = new object();
 
+        public uint DATAID { get; set; } = 0;
+
         public static EAPEntry Instance
         {
             get
@@ -107,7 +109,7 @@ namespace JZNB.AOI.EAP
         /// </summary>
         public eControlState ControlState
         {
-            get { return _ControlState; }  
+            get { return _ControlState; }
             set
             {
                 if (_ControlState != value)
@@ -348,11 +350,60 @@ namespace JZNB.AOI.EAP
 
             var message = new SecsMessage(5, 1, true)
             {
-                Name = "AlarmReportSend",
-                SecsItem = alarmItem 
+                Name = "ALARMREPORT",
+                SecsItem = alarmItem
             };
             var response = secsGem!.SendAsync(message);
         }
+
+        #region ReportEvent
+        public void ReportCommonEvent(eEventName eventName)
+        {
+            var eventInfo = GlobalData.EAPEvents.FirstOrDefault(m => m.Name == eventName.toString());
+            if(eventInfo==null)
+            {
+                LogService.Instance.Error($"Can not find event:{eventName.toString()}",ModuleName);
+                return;
+            }
+            if(!eventInfo.Enable)
+            {
+                LogService.Instance.Error($"This event is not enabled:{eventName.toString()}", ModuleName);
+                return;
+            }
+            var dataID = DATAID + 1;
+            var ceid = eventInfo.CEID;
+
+
+            var reportIDs = GlobalData.EAPEventReport.Where(m => m.EventID == ceid).Select(m => m.ReportID).ToList();
+            List<Item> reportItems = new List<Item>();
+            reportIDs.ForEach(rptID =>
+            {
+                var vids = GlobalData.EAPVariables.Where(m => m.ReportID == rptID).ToList();
+                List<Item> vidValueItems = new List<Item>();
+                vids.ForEach(vid =>
+                {
+                    vidValueItems!.add(GetVID(vid.VarID));
+                });
+                var item = Item.L(
+                        Item.U4(rptID),
+                        Item.L(vidValueItems)
+                        ); 
+                reportItems.Add(item);
+            });
+            var responsItem = Item.L(
+                Item.U4(dataID),
+                Item.U4(ceid),
+                Item.L(reportItems)
+
+                );
+            var message = new SecsMessage(6, 11, true)
+            {
+                Name = "EVENTREPORT",
+                SecsItem = responsItem
+            };
+            var response = secsGem!.SendAsync(message);
+        }
+        #endregion
 
 
 
@@ -438,7 +489,7 @@ namespace JZNB.AOI.EAP
             List<Item> items = new List<Item>();
             foreach (var ev in evs)
             {
-                items.Add(Item.U4(ev.CEID));  
+                items.Add(Item.U4(ev.CEID));
             }
             return Item.L(items);
         }
@@ -930,7 +981,7 @@ namespace JZNB.AOI.EAP
             List<Item> items = new List<Item>();
             for (int i = 0; i < ids.Count; i++)
             {
-                var tmp = GetVID((int)ids[i]);
+                var tmp = GetVID(ids[i]);
                 if (tmp == null)
                 {
                     LogService.Instance.Warn("Can not find ID:", ids[i].ToString());
@@ -952,7 +1003,7 @@ namespace JZNB.AOI.EAP
             List<Item> items = new List<Item>();
             for (int i = 0; i < ids.Count; i++)
             {
-                var tmp = GetVID((int)ids[i]);
+                var tmp = GetVID(ids[i]);
                 if (tmp == null)
                 {
                     LogService.Instance.Warn("Can not find ID:", ids[i].ToString());
@@ -1069,7 +1120,7 @@ namespace JZNB.AOI.EAP
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        private Item? GetVID(int id)
+        private Item? GetVID(uint id)
         {
             Item? item = null;
             var vid = GlobalData.EAPVariables.FirstOrDefault(m => m.VarID == id);

@@ -22,11 +22,11 @@ namespace JZNB.AOI.Model.DbModel.Job.EAP
         public string Name { get; set; } = "";
 
         public string Description { get; set; } = "";
-        public string Value { get; set; } = "";
+        public string Value { get; set; } = "0";
         public string ValueFormat { get; set; } = "";
-        public string MinValue { get; set; } = "";
+        public string MinValue { get; set; } = "-100";
 
-        public string MaxValue { get; set; } = "";
+        public string MaxValue { get; set; } = "100";
         public string DefValue { get; set; } = "";
 
         public string Unit { get; set; } = "";

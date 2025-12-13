@@ -321,8 +321,7 @@ namespace JZNB.AOI.Auto.ViewModel
         [RelayCommand(CanExecute = nameof(CanExecute))]
         private void RunJob()
         {
-            //测试ACS,采集图像和算法
-
+            //测试ACS,采集图像和算法   
             measure.RunMeasure();
 
             //

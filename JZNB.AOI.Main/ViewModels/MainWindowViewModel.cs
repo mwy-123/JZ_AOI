@@ -219,6 +219,9 @@ namespace JZNB.AOI.Main.ViewModels
 
             WeakReferenceMessenger.Default.Register<object, string>(this, Commons.TOKEN_UPDATE_HOST, (sender, data) =>
             {
+                //测试EAP主动上报
+                //EAPEntry.Instance.ReportCommonEvent(eEventName.MachineStateChanged);
+
                 ControlState = (eControlState)data;
                 LogService.Debug($"ControlState is {ControlState}");
             });

@@ -1254,6 +1254,7 @@ namespace JZNB.AOI.Main
                 Name = eVariableName.MachineState.ToString(),
                 Type = "SV",
                 ValueFormat = SecsFormat.I1.ToString()
+                 
             });
             GlobalData.EAPVariables.Add(new VariableInfo()
             {
