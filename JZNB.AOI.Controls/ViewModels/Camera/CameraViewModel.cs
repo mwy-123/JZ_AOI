@@ -41,6 +41,8 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
         private readonly ICameraService? CameraService;
 
+
+
         private ILightService lightService;
 
         public ILightService LightService
@@ -49,12 +51,13 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
             {
                 if (lightService == null)
                 {
-                    lightService = NavService.Services?.GetRequiredService<ILightService>();
+                    lightService = NavService.Services?.GetService<ILightService>();
                 }
-                return lightService; 
+                return lightService;
             }
-            set { lightService = value; OnPropertyChanged(); }
+            set { lightService = value;  OnPropertyChanged(); }
         }
+
 
         #endregion
 
@@ -65,8 +68,26 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         [ObservableProperty]
         private ObservableCollection<ICamera> cameras = new();
 
-        [ObservableProperty]
         private ICamera? selectedCamera;
+        public ICamera? SelectedCamera
+        {
+            get => selectedCamera;
+            set
+            {
+                if (selectedCamera != null)
+                {
+                    selectedCamera.FrameArrived -= FrameArrived;
+                }
+
+                if (SetProperty(ref selectedCamera, value))
+                {
+                    if (selectedCamera != null)
+                    {
+                        selectedCamera.FrameArrived += FrameArrived;
+                    }
+                }
+            }
+        }
 
         /// <summary>
         /// 当前选择的光源
@@ -78,7 +99,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         private bool currentCameraIsConnected;
 
         [ObservableProperty]
-        private FrameData ? currentFrameData;
+        private FrameData? currentFrameData;
 
         [ObservableProperty]
         private string statusText = "未连接";
@@ -1697,7 +1718,10 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         #endregion
 
         #region 相机事件处理
-
+        private void FrameArrived(object? sender, FrameData e)
+        {
+            CurrentFrameData = e;
+        }
         private void OnCameraAdded(object? sender, ICamera camera)
         {
             dispatcher.BeginInvoke(() =>
