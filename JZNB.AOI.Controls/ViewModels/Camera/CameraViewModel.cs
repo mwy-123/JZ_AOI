@@ -41,6 +41,8 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
         private readonly ICameraService? CameraService;
 
+
+
         private ILightService lightService;
 
         public ILightService LightService
@@ -49,12 +51,13 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
             {
                 if (lightService == null)
                 {
-                    lightService = NavService.Services?.GetRequiredService<ILightService>();
+                    lightService = NavService.Services?.GetService<ILightService>();
                 }
-                return lightService; 
+                return lightService;
             }
-            set { lightService = value; OnPropertyChanged(); }
+            set { lightService = value;  OnPropertyChanged(); }
         }
+
 
         #endregion
 
@@ -65,8 +68,26 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         [ObservableProperty]
         private ObservableCollection<ICamera> cameras = new();
 
-        [ObservableProperty]
         private ICamera? selectedCamera;
+        public ICamera? SelectedCamera
+        {
+            get => selectedCamera;
+            set
+            {
+                if (selectedCamera != null)
+                {
+                    selectedCamera.FrameArrived -= FrameArrived;
+                }
+
+                if (SetProperty(ref selectedCamera, value))
+                {
+                    if (selectedCamera != null)
+                    {
+                        selectedCamera.FrameArrived += FrameArrived;
+                    }
+                }
+            }
+        }
 
         /// <summary>
         /// 当前选择的光源
@@ -75,10 +96,10 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         private RedLightController selectLightTable;
 
         [ObservableProperty]
-        private HObject? currentImage;
+        private bool currentCameraIsConnected;
 
         [ObservableProperty]
-        private FrameData ? currentFrameData;
+        private FrameData? currentFrameData;
 
         [ObservableProperty]
         private string statusText = "未连接";
@@ -98,9 +119,15 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         #endregion
 
         #region 光源相关属性
+        /// <summary>
+        /// 是否开启
+        /// </summary>
         [ObservableProperty]
         private bool isLightOn;
 
+        /// <summary>
+        /// 亮度值
+        /// </summary>
         [ObservableProperty]
         private int intensity;
 
@@ -109,6 +136,77 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
         [ObservableProperty]
         private bool isTriggerMode;
+
+
+        private bool isSingleGrabEnabled;
+        /// <summary>
+        /// 单次采集是否可用
+        /// </summary>
+        public bool IsSingleGrabEnabled
+        {
+            get { return isSingleGrabEnabled; }
+            set { isSingleGrabEnabled = value; OnPropertyChanged(); }
+        }
+
+        private bool isContinuousGrabEnabled;
+        /// <summary>
+        /// 连续采集是否可用
+        /// </summary>
+        public bool IsContinuousGrabEnabled
+        {
+            get { return isContinuousGrabEnabled; }
+            set { isContinuousGrabEnabled = value; OnPropertyChanged(); }
+        }
+
+        private bool isContinuousStartVisible;
+        /// <summary>
+        /// 连续采集是否可见
+        /// </summary>
+        public bool IsContinuousStartVisible
+        {
+            get { return isContinuousStartVisible; }
+            set { isContinuousStartVisible = value; OnPropertyChanged(); }
+        }
+
+        private bool isContinuousStopVisible;
+        /// <summary>
+        /// 停止连续采集是否可见
+        /// </summary>
+        public bool IsContinuousStopVisible
+        {
+            get { return isContinuousStopVisible; }
+            set { isContinuousStopVisible = value; OnPropertyChanged(); }
+        }
+
+        private bool isIOGrabEnabled;
+        /// <summary>
+        /// IO采集是否可见
+        /// </summary>
+        public bool IsIOGrabEnabled
+        {
+            get { return isIOGrabEnabled; }
+            set { isIOGrabEnabled = value; OnPropertyChanged(); }
+        }
+
+        private bool isIOStartVisible;
+        /// <summary>
+        /// IO采集是否可见
+        /// </summary>
+        public bool IsIOStartVisible
+        {
+            get { return isIOStartVisible; }
+            set { isIOStartVisible = value; OnPropertyChanged(); }
+        }
+
+        private bool isIOStopVisible;
+        /// <summary>
+        /// 停止IO采集是否可见
+        /// </summary>
+        public bool IsIOStopVisible
+        {
+            get { return isIOStopVisible; }
+            set { isIOStopVisible = value; OnPropertyChanged(); }
+        }
         #endregion
 
         #region ROI相关属性
@@ -345,7 +443,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         /// </summary>
         private void SendDrawRoiRequest(RoiType roiType, string color = "green")
         {
-            if (CurrentImage == null)
+            if (CurrentFrameData == null)
             {
                 MessageBox.Show("请先获取或加载图像", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
@@ -1024,7 +1122,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         [RelayCommand]
         private void SaveTemplate()
         {
-            if (CurrentImage == null)
+            if (CurrentFrameData == null)
             {
                 MessageBox.Show("请先获取图像", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
@@ -1064,7 +1162,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         /// </summary>
         private void SaveTemplateToFile(string filePath, List<RoiItem> roiList)
         {
-            if (CurrentImage == null || roiList == null || roiList.Count == 0)
+            if (CurrentFrameData == null || roiList == null || roiList.Count == 0)
             {
                 LogService.Instance.Warn("保存模板失败：图像为空或ROI列表为空", LogSource);
                 return;
@@ -1107,7 +1205,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
                         throw new Exception("ROI区域合并后为空，无法创建模板");
                     }
 
-                    HOperatorSet.ReduceDomain(CurrentImage, mergedRegion, out reducedImage);
+                    HOperatorSet.ReduceDomain(CurrentFrameData.ToHObject(), mergedRegion, out reducedImage);
 
                     HOperatorSet.CreateShapeModel(reducedImage, "auto",
                         -0.39, 0.79, "auto", "auto", "use_polarity",
@@ -1129,6 +1227,65 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         #endregion
 
         #region 公共方法
+        /// <summary>
+        /// 设置采集状态
+        /// </summary>
+        public void SetGrabState()
+        {
+            if (SelectedCamera == null || !SelectedCamera.IsConnected)
+            {
+                IsSingleGrabEnabled = false;
+                IsContinuousGrabEnabled = false;
+                IsIOGrabEnabled = false;
+
+                IsContinuousStartVisible = true;
+                IsIOGrabEnabled = true;
+
+                IsContinuousStopVisible = false;
+                IsIOStopVisible = false;
+            }
+
+            else if (SelectedCamera.IsConnected && !SelectedCamera.IsGrabbing)
+            {
+                IsSingleGrabEnabled = true;
+                IsContinuousGrabEnabled = true;
+                IsIOGrabEnabled = true;
+
+                IsContinuousStartVisible = true;
+                IsIOGrabEnabled = true;
+
+                IsContinuousStopVisible = false;
+                IsIOStopVisible = false;
+            }
+
+            else if (SelectedCamera.IsGrabbing && SelectedCamera.Config.TriggerSource == TriggerSource.LinkTrigger0)
+            {
+                IsSingleGrabEnabled = false;
+                IsContinuousGrabEnabled = false;
+                IsIOGrabEnabled = false;
+
+                IsContinuousStartVisible = false;
+                IsContinuousStopVisible = true;
+
+                IsIOStartVisible = true;
+                IsIOStopVisible = false;
+            }
+
+            else if (
+                SelectedCamera.IsGrabbing && 
+                (SelectedCamera.Config.TriggerSource == TriggerSource.Line0 || SelectedCamera.Config.TriggerSource == TriggerSource.Line1))
+            {
+                IsSingleGrabEnabled = false;
+                IsContinuousGrabEnabled = false;
+                IsIOGrabEnabled = false;
+
+                IsContinuousStartVisible = true;
+                IsContinuousStopVisible = false;
+
+                IsIOStartVisible = false;
+                IsIOStopVisible = true;
+            }
+        }
 
         /// <summary>
         /// 更新状态信息
@@ -1137,6 +1294,8 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         {
             if (SelectedCamera == null)
             {
+                CurrentCameraIsConnected = false;
+
                 StatusText = "未选择相机";
             }
             else if (SelectedCamera.IsGrabbing)
@@ -1145,10 +1304,12 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
             }
             else if (SelectedCamera.IsConnected)
             {
+                CurrentCameraIsConnected = true;
                 StatusText = "已连接";
             }
             else
             {
+                CurrentCameraIsConnected = false;
                 StatusText = "未连接";
             }
         }
@@ -1159,7 +1320,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         [RelayCommand]
         private void SaveImage()
         {
-            if (CurrentImage == null) return;
+            if (CurrentFrameData == null) return;
 
             var dialog = new Microsoft.Win32.SaveFileDialog
             {
@@ -1183,7 +1344,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
                             _ => "bmp"
                         };
 
-                        HOperatorSet.WriteImage(CurrentImage, format, 0, dialog.FileName);
+                        HOperatorSet.WriteImage(CurrentFrameData.ToHObject(), format, 0, dialog.FileName);
                         LogService.Instance.Info($"图像已保存到: {dialog.FileName}", LogSource);
                     }
                     catch (Exception ex)
@@ -1214,10 +1375,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
                     lock (imageLock)
                     {
-                        CurrentImage?.Dispose();
-                        CurrentImage = image;
-
-                        CurrentFrameData = FrameData.FromHObject(CurrentImage);
+                        CurrentFrameData = FrameData.FromHObject(image);
                     }
 
                     HOperatorSet.GetImageSize(image, out HTuple width, out HTuple height);
@@ -1260,7 +1418,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         private void OnCameraSelectionChanged(RoutedPropertyChangedEventArgs<ICamera>? args)
         {
             UpdateStatusText();
-
+            SetGrabState();
             if (args?.NewValue != null)
             {
                 LogService.Instance.Info($"相机切换到: {args.NewValue.Config.Name}", LogSource);
@@ -1274,6 +1432,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         private void OnConnectionStateChanged(RoutedPropertyChangedEventArgs<bool> e)
         {
             UpdateStatusText();
+            SetGrabState();
         }
 
         #endregion
@@ -1333,6 +1492,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
                     MessageBox.Show("相机连接失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
                 UpdateStatusText();
+                SetGrabState();
             }
             finally
             {
@@ -1359,6 +1519,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
                 }
 
                 UpdateStatusText();
+                SetGrabState();
             }
             finally
             {
@@ -1367,32 +1528,49 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         }
 
         /// <summary>
-        /// 开始采集
+        /// 执行单次采集命令
         /// </summary>
         [RelayCommand]
-        private async Task StartGrabAsync()
+        private async Task SingleGrab()
         {
-            if (SelectedCamera == null || !SelectedCamera.IsConnected || IsBusy) return;
+            if (SelectedCamera == null || !SelectedCamera.IsConnected)
+            {
+                return;
+            }
 
             try
             {
-                IsBusy = true;
-                FrameCount = 0;
-                Interlocked.Exchange(ref frameCountForFps, 0);
+                SelectedCamera.Config.CollectMode = CollectMode.Software;
 
+                switch (SelectedCamera)
+                {
+                    case BopixelCamera bopixelCamera:
+                        if (bopixelCamera.ConfigureSoftwareTriggerMode(framePeriodUs: SelectedCamera
+                            .Config.DeviceFramePeriod, exposurePulseUs: SelectedCamera.Config.ExposureTime))
+                        {
+                            SelectedCamera.Config.TriggerMode = TriggerMode.On;
+                            SelectedCamera.Config.TriggerSource = TriggerSource.Software;
+                        }
+                        break;
+                }
+                
                 bool result = await Task.Run(() => SelectedCamera.StartGrabbing());
-
                 if (!result)
                 {
                     MessageBox.Show("启动采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
-                UpdateStatusText();
+                
+                SelectedCamera.TriggerOnce();
+
+                SelectedCamera.Config.CollectMode = CollectMode.None;
             }
-            finally
+            catch (Exception ex)
             {
-                IsBusy = false;
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+                LogService.Instance.Error($"单次采集失败: {ex.Message}", LogSource);
             }
         }
+
 
         /// <summary>
         /// 停止采集
@@ -1410,10 +1588,120 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
                 string isstop = result ? "成功" : "失败";
                 LogService.Instance.Info($"{SelectedCamera.Config.Name} 停止采集 {isstop}", LogSource);
                 UpdateStatusText();
+                SetGrabState();
             }
             finally
             {
                 IsBusy = false;
+            }
+        }
+
+        /// <summary>
+        /// 执行实时采集开始命令
+        /// </summary>
+        [RelayCommand]
+        private async Task ContinuousGrab()
+        {
+            if (SelectedCamera == null || !SelectedCamera.IsConnected)
+            {
+                return;
+            }
+
+            try
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.FreeRun;
+
+                // 设置自由运行模式
+                switch (SelectedCamera)
+                {
+                    case BopixelCamera bopixelCamera:
+                        if (bopixelCamera.ConfigureFreeRunMode())
+                        {
+                            bopixelCamera.Config.TriggerSource = TriggerSource.LinkTrigger0;
+                        }
+                        break;
+                }
+                SetGrabState();
+                bool result = await Task.Run(() => SelectedCamera.StartGrabbing());
+                if (!result)
+                {
+                    MessageBox.Show("启动采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+
+                LogService.Instance.Error($"实时采集失败: {ex.Message}", LogSource);
+            }
+        }
+
+        /// <summary>
+        /// 执行实时采集停止命令
+        /// </summary>
+        [RelayCommand]
+        private async Task StopContinuousGrab()
+        {
+            if (SelectedCamera == null || !SelectedCamera.IsConnected)
+            {
+                return;
+            }
+
+            try
+            {
+                // 停止采集
+                bool result = await Task.Run(() => SelectedCamera.StopGrabbing());
+
+                if (!result)
+                {
+                    MessageBox.Show("停止采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+                SetGrabState();
+            }
+            catch (Exception ex)
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+                LogService.Instance.Error($"停止采集失败: {ex.Message}", LogSource);
+            }
+        }
+
+        /// <summary>
+        /// 执行IO采集开始命令
+        /// </summary>
+        [RelayCommand]
+        private async Task IOGrab()
+        {
+            if (SelectedCamera == null || !SelectedCamera.IsConnected)
+            {
+                return;
+            }
+
+            try
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.Hardware;
+
+                switch (SelectedCamera)
+                {
+                    case BopixelCamera bopixelCamera:
+                        if (bopixelCamera.ConfigureCameraIoHardwareTriggerMode("Line1"))
+                        {
+                            SelectedCamera.Config.TriggerMode = TriggerMode.On;
+                            SelectedCamera.Config.TriggerSource = TriggerSource.Line1;
+                        }
+                        break;
+                }
+                SetGrabState();
+                bool result = await Task.Run(() => SelectedCamera.StartGrabbing());
+                if (!result)
+                {
+                    MessageBox.Show("启动采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+                LogService.Instance.Error($"IO采集失败: {ex.Message}", LogSource);
             }
         }
 
@@ -1572,7 +1860,10 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         #endregion
 
         #region 相机事件处理
-
+        private void FrameArrived(object? sender, FrameData e)
+        {
+            CurrentFrameData = e;
+        }
         private void OnCameraAdded(object? sender, ICamera camera)
         {
             dispatcher.BeginInvoke(() =>
@@ -1654,12 +1945,6 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
                 foreach (var roi in RoiList)
                     roi.Dispose();
                 RoiList.Clear();
-
-                lock (imageLock)
-                {
-                    CurrentImage?.Dispose();
-                    CurrentImage = null;
-                }
             }
 
             disposed = true;

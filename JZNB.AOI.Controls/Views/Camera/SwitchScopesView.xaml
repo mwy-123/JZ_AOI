@@ -7,7 +7,8 @@
              xmlns:icon="http://metro.mahapps.com/winfx/xaml/iconpacks"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Camera"
-             mc:Ignorable="d" >
+             mc:Ignorable="d" 
+             x:Name="Root">
     <UserControl.Resources>
         <Style x:Key="ToolBarButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonDefault}">
             <Setter Property="Width" Value="36"/>
@@ -40,9 +41,8 @@
         <hc:ComboBox 
             x:Name="LensComboBox" 
             Width="{Binding ComboBoxWidth, ElementName=Root, FallbackValue=100}" 
-            ItemsSource="{Binding CameraSource,ElementName=Root}"
-            DisplayMemberPath="{Binding DisplayMemberPath,ElementName=Root}"
-            SelectedItem="{Binding SelectedCamera, ElementName=Root, Mode=TwoWay}"
+            ItemsSource="{Binding Lens,ElementName=Root}"
+            SelectedItem="{Binding  SelectLens, ElementName=Root, Mode=TwoWay}"
             Style="{StaticResource ToolBarComboBoxStyle}"/>
     </StackPanel>
 </UserControl>

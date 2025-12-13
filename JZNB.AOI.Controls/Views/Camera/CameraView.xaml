@@ -88,7 +88,21 @@
                     <!-- 采集控制模块 -->
                     <local:GrabView
                         Margin="2,0,2,0"
-                        SingleGrabCommand="{Binding StartGrabCommand}"
+                        IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
+                        
+                        IsSingleGrabEnabled="{Binding IsSingleGrabEnabled}"
+                        IsContinuousGrabEnabled="{Binding IsContinuousGrabEnabled}"
+                        IsContinuousStartVisible="{Binding IsContinuousStartVisible}"
+                        IsContinuousStopVisible="{Binding IsContinuousStopVisible}"
+                        IsIOGrabEnabled="{Binding IsIOGrabEnabled}"
+                        IsIOStartVisible="{Binding IsIOStartVisible}"
+                        IsIOStopVisible="{Binding IsIOStopVisible}"
+                        
+                        SingleGrabCommand="{Binding SingleGrabCommand}"
+                        ContinuousGrabCommand="{Binding ContinuousGrabCommand}"
+                        StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}"
+                        StopIOGrabCommand="{Binding StopContinuousGrabCommand}"
+                        IOGrabCommand="{Binding IOGrabCommand}"
                         SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
 
                     <!-- 图像操作模块 -->
@@ -119,8 +133,8 @@
                 Margin="8,4,4,8"
                 FrameData="{Binding CurrentFrameData, Mode=TwoWay}"
                 IsBusy="{Binding IsBusy}"
-                IsConnected="{Binding SelectedCamera.IsConnected, Mode=TwoWay}"
-                IsGrabbing="{Binding SelectedCamera.IsGrabbing, Mode=TwoWay}"
+                IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
+                IsGrabbing="{Binding SelectedCamera.IsGrabbing}"
                 SelectCamera ="{Binding SelectedCamera}"
                 IsDrawingRoi="{Binding IsDrawingRoi}"
                 StatusText="{Binding StatusText}"
@@ -157,6 +171,7 @@
                     <local:RedLightControlView  ShowTitle="True"
                                 Title="红外光源"
                                 LightService="{Binding LightService}"
+                                SelectLightTable="{Binding SelectedCamera.LightControl, Mode=TwoWay}"
                                 IsLightOn="{Binding IsLightOn}"
                                 Intensity="{Binding Intensity}"
                                 IsNormallyOnMode="{Binding IsNormallyOnMode}"
@@ -207,7 +222,7 @@
 
                     <!-- 相机信息模块 -->
                     <local:CameraInfoView
-                        IsConnected="{Binding SelectedCamera.IsConnected, Mode=TwoWay}"
+                        IsConnected="{Binding CurrentCameraIsConnected}"
                         SelectedCamera="{Binding SelectedCamera}"
                         CameraName="{Binding SelectedCamera.Config.Name, FallbackValue=-}"
                         ModelName="{Binding SelectedCamera.Config.ModelName}"

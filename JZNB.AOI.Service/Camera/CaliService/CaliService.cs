@@ -86,12 +86,12 @@ namespace JZNB.AOI.Service.Camera.CaliService
                 caliMode.IsPatternTrained = true;
                 caliMode.TrainImage = grayImage.Clone();
                 caliMode.TrainRegion = region.Clone();
-                caliMode.PatternAngle = 0;
+                caliMode.PatternAngle = 0; 
 
                 // 清除临时对象
                 imageReduced.Dispose();
 
-                LogService.Instance.Info($"形状模板创建成功，模板ID: {modelId.I}，中心: ({centerRow.D:F2}, {centerCol.D:F2})", LogSource);
+                LogService.Instance.Info($"形状模板创建成功，模板ID: {modelId}，中心: ({centerRow}, {centerCol})", LogSource);
                 return true;
             }
             catch (Exception ex)

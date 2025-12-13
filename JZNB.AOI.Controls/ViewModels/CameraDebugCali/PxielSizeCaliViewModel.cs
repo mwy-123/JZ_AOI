@@ -279,7 +279,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
                     if (SelectedCamera is BopixelCamera bopixelCamera)
                     {
-                        var turretConfig = bopixelCamera.TurretTable?.TurretConfig;
+                        var turretConfig = bopixelCamera.MFTurret?.TurretConfig;
                         if (turretConfig?.LensList != null)
                         {
                             foreach (var lensConfig in turretConfig.EnabledLensList)
@@ -288,14 +288,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
                                 // 同时更新像素尺寸表格
                                 var caliResult = lensConfig.PixelSizeCaliResult;
-                                PixelSize2DCollection.Add(new PixelSize2DData
-                                {
-                                    MagnificationEnum = lensConfig.Magnification,
-                                    PixelSizeX = caliResult?.PixelSizeX ?? 0,
-                                    PixelSizeY = caliResult?.PixelSizeY ?? 0,
-                                    IsCalibrated = caliResult?.Success ?? false,
-                                    RmsError = caliResult?.RmsError ?? 0
-                                });
+                                LoadPixelSizeDataGrid(lensConfig);
                             }
 
                             // 默认选择当前镜头
@@ -308,6 +301,18 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             {
                 LogService.Instance.Error($"更新镜头列表失败: {ex.Message}", LogSource);
             }
+        }
+
+        private void LoadPixelSizeDataGrid(LensConfig lensConfig)
+        {
+            PixelSize2DCollection.Add(new PixelSize2DData
+            {
+                MagnificationEnum = lensConfig.Magnification,
+                PixelSizeX = lensConfig.PixelSizeCaliResult?.PixelSizeX ?? 0,
+                PixelSizeY = lensConfig.PixelSizeCaliResult?.PixelSizeY ?? 0,
+                IsCalibrated = lensConfig.PixelSizeCaliResult?.Success ?? false,
+                RmsError = lensConfig.PixelSizeCaliResult?.RmsError ?? 0
+            });
         }
 
         /// <summary>
@@ -354,20 +359,12 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
                 if (SelectedCamera is BopixelCamera bopixelCamera)
                 {
-                    var turretConfig = bopixelCamera.TurretTable?.TurretConfig;
+                    var turretConfig = bopixelCamera.MFTurret?.TurretConfig;
                     if (turretConfig?.LensList != null)
                     {
                         foreach (var lensConfig in turretConfig.EnabledLensList)
                         {
-                            var caliResult = lensConfig.PixelSizeCaliResult;
-                            PixelSize2DCollection.Add(new PixelSize2DData
-                            {
-                                MagnificationEnum = lensConfig.Magnification,
-                                PixelSizeX = caliResult?.PixelSizeX ?? 0,
-                                PixelSizeY = caliResult?.PixelSizeY ?? 0,
-                                IsCalibrated = caliResult?.Success ?? false,
-                                RmsError = caliResult?.RmsError ?? 0
-                            });
+                            LoadPixelSizeDataGrid(lensConfig);
                         }
                     }
                 }

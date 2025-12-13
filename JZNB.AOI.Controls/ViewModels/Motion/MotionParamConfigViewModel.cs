@@ -2,6 +2,7 @@
 using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Model.DbModel.Base;
+using JZNB.AOI.Service.DbService;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -17,14 +18,18 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         private List<MotionParam> highSpeedParam;
         [ObservableProperty]
         private List<MotionParam> lowSpeedParam;
-        [ObservableProperty]
-        private List<MotionParam> homeSpeedParam;
 
         public MotionParamConfigViewModel()
         {
             HighSpeedParam = new List<MotionParam>();
             LowSpeedParam = new List<MotionParam>();
-            HomeSpeedParam = new List<MotionParam>();
+            if (!GlobalData.CommonConfig.ACSEnable) return;
+            var motionParams = BaseDBService<MotionParam>.Instance!.AsQueryable().ToList();
+            if (motionParams != null)
+            {
+                HighSpeedParam = motionParams!.Where(x => x.Type == eType.HIGH.ToString()).ToList();
+                LowSpeedParam = motionParams!.Where(x => x.Type == eType.LOW.ToString()).ToList();
+            }
         }
 
     }

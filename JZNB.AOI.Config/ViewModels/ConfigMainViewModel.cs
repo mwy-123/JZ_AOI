@@ -107,7 +107,6 @@ namespace JZNB.AOI.Config.ViewModels
                 var motionParams = new List<MotionParam>();
                 motionParams.AddRange(_motionParamConfigVM!.HighSpeedParam);
                 motionParams.AddRange(_motionParamConfigVM!.LowSpeedParam);
-                motionParams.AddRange(_motionParamConfigVM!.HomeSpeedParam);
                 if (!BaseDBService<MotionParam>.Instance!.Context.DbMaintenance.TruncateTable(nameof(MotionParam)))
                 {
                     var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
@@ -156,7 +155,6 @@ namespace JZNB.AOI.Config.ViewModels
                         {
                             _motionParamConfigVM!.HighSpeedParam = motionParams!.Where(x => x.Type == eType.HIGH.ToString()).ToList();
                             _motionParamConfigVM!.LowSpeedParam = motionParams!.Where(x => x.Type == eType.LOW.ToString()).ToList();
-                            _motionParamConfigVM!.HomeSpeedParam = motionParams!.Where(x => x.Type == eType.HOME.ToString()).ToList();
                             var str = Utils.TryFindResource("ReadACSConfigSucceedStr", "Read ACS Config Succeed");
                             LogService.Info(str, ModuleName);
                         }

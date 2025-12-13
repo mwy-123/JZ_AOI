@@ -8,13 +8,14 @@ using System.Text;
 using System.Threading.Tasks;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Globals.Camera.Adapter;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace JZNB.AOI.Globals.Camera.Bopixels
 {
     /// <summary>
     /// Bopixel 相机适配器（使用共享的SDK资源管理器）
     /// </summary>
-    public class BopixelAdapter : ICameraAdapter
+    public class BopixelAdapter : ObservableObject,ICameraAdapter
     {
         #region 私有字段
 
@@ -265,7 +266,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
 
                 try
                 {
-                    // 先发送停止命令（参考BoPixelSSW5M6X1）
+                    // 先发送停止命令
                     Bopixel.scap_set_command(_hCapture, Bopixel.scap_level.scap_camera, "AcquisitionStop");
 
                     bool result = Bopixel.scap_stop_capture(_hCapture);

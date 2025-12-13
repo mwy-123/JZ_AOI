@@ -49,7 +49,7 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref whiteLightEnable, value); OnPropertyChanged(); }
         }
 
-        private bool acsEnable = false;
+        private bool acsEnable = true;
         public bool ACSEnable
         {
             get { return acsEnable; }

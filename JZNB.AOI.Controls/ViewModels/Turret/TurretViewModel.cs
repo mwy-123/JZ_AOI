@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Emgu.CV.Flann;
 using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
+using JZNB.AOI.Globals.Turret;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.Turret;
@@ -67,7 +68,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
 
         private DispatcherTimer? _timer;
         ITurretService iTurret;
-        MFTurret? switcher;
+        MFTurret? mfTurret;
 
         TurretConfig? turretParam = new TurretConfig();
         public TurretViewModel(ITurretService turret)
@@ -81,12 +82,12 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
             try
             {
                 if (iTurret == null) return;
-                this.switcher = iTurret.GetTurret((CameraType)Enum.Parse(typeof(CameraType), SelectedSwitcher));
-                this.turretParam = switcher?.TurretConfig;
+                this.mfTurret = iTurret.GetTurret((CameraType)Enum.Parse(typeof(CameraType), SelectedSwitcher));
+                this.turretParam = mfTurret?.TurretConfig;
                 if (turretParam == null) return;
                 TbSetPos1 = turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_5X)!.Pos;
                 TbSetPos2 = turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_10X)!.Pos;
-                TextComm = switcher.IsConnected ? "连接" : "断开";
+                TextComm = mfTurret!.IsConnected ? "断开" : "连接";
             }
             catch (Exception ex)
             {
@@ -108,9 +109,9 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         }
         private void Timer_Tick(object sender, EventArgs e)
         {
-            if (switcher != null)
-                TbActualPos = switcher.ReadPosition();
-            _timer.Stop();
+            if (mfTurret != null)
+                TbActualPos = mfTurret.ReadPosition();
+            _timer!.Stop();
         }
         /// <summary>
         /// 通讯
@@ -119,16 +120,16 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         public void BtnCommunicate()
         {
 
-            if (TextComm == "连接" && switcher.Connect())
+            if (!mfTurret!.IsConnected && mfTurret!.Connect())
             {
                 LogService.Info("转塔通讯连接成功");
                 TextComm = "断开";
                 InitializeTimer();
 
             }
-            else if (TextComm == "断开")
+            else if (mfTurret!.IsConnected)
             {
-                switcher.Disconnect();
+                mfTurret!.Disconnect();
                 LogService.Info("转塔通讯断开成功");
                 TextComm = "连接";
                 _timer!.Stop();
@@ -140,7 +141,8 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnMoveAbs()
         {
-            switcher.MoveAbsolute(TbAbsolutePosition);
+            if (mfTurret == null || !mfTurret!.IsConnected) return;
+            mfTurret!.MoveAbsolute(TbAbsolutePosition);
         }
         /// <summary>
         /// 正 相对运动
@@ -148,8 +150,8 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnMovePositive()
         {
-
-            switcher.MoveRelative(TbRelativeDistance);
+            if (mfTurret == null || !mfTurret!.IsConnected) return;
+            mfTurret!.MoveRelative(TbRelativeDistance);
 
         }
         /// <summary>
@@ -158,7 +160,8 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnMoveNegative()
         {
-            switcher.MoveRelative(-TbRelativeDistance);
+            if (mfTurret == null || !mfTurret!.IsConnected) return;
+            mfTurret!.MoveRelative(-TbRelativeDistance);
         }
         /// <summary>
         /// 使能
@@ -166,7 +169,8 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnEnable()
         {
-            switcher.Enable();
+            if (mfTurret == null || !mfTurret!.IsConnected) return;
+            mfTurret!.Enable();
 
         }
         /// <summary>
@@ -175,7 +179,8 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnFree()
         {
-            switcher.Free();
+            if (mfTurret == null || !mfTurret!.IsConnected) return;
+            mfTurret!.Free();
         }
         /// <summary>
         /// 暂停
@@ -183,7 +188,8 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnPause()
         {
-            switcher.Pause();
+            if (mfTurret == null || !mfTurret!.IsConnected) return;
+            mfTurret!.Pause();
         }
         /// <summary>
         /// 置零
@@ -191,7 +197,8 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnSetZero()
         {
-            switcher.SetZero();
+            if (mfTurret == null || !mfTurret!.IsConnected) return;
+            mfTurret!.SetZero();
         }
         /// <summary>
         /// 归零
@@ -199,8 +206,11 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnGoHome()
         {
-
-            switcher.Home();
+            if (mfTurret == null || !mfTurret!.IsConnected) return;
+            if (mfTurret!.Home())
+                LogService.Instance.Info(SelectedSwitcher + " home success");
+            else
+                LogService.Instance.Info(SelectedSwitcher + " home fail");
         }
         /// <summary>
         /// 设置孔位1
@@ -208,14 +218,15 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnSetPos1()
         {
-            turretParam!.LensList.FirstOrDefault(e => e.Magnification.ToString() == "5X")!.Pos = switcher.ReadPosition();
-            TbSetPos1 = turretParam!.LensList.FirstOrDefault(e => e.Magnification.ToString() == "5X")!.Pos;
-            if (BaseDBService<TurretInfo>.Instance!.AsUpdateable()
-                     .SetColumns(it => it.Pos2 == TbSetPos1)
-                     .Where(it => it.Index == 1)
+            if (mfTurret == null || !mfTurret!.IsConnected) return;
+            turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_5X)!.Pos = mfTurret!.ReadPosition();
+            TbSetPos1 = turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_5X)!.Pos;
+            if (BaseDBService<LensConfig>.Instance!.AsUpdateable()
+                     .SetColumns(it => it.Pos == TbSetPos1)
+                     .Where(it => it.Magnification == Magnification.Lens_5X)
                      .ExecuteCommand() == 1)
             {
-                LogService.Instance.Warn("Set Pos1 Fail");
+                LogService.Instance.Warn("Set 5X Lens Fail");
             }
         }
         /// <summary>
@@ -224,16 +235,15 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnSetPos2()
         {
-
-            turretParam!.LensList.FirstOrDefault(e => e.Magnification.ToString() == "10X")!.Pos = switcher.ReadPosition();
-            TbSetPos2 = turretParam!.LensList.FirstOrDefault(e => e.Magnification.ToString() == "10X")!.Pos;
-
-            if (BaseDBService<TurretInfo>.Instance!.AsUpdateable()
-                       .SetColumns(it => it.Pos2 == TbSetPos2)
-                       .Where(it => it.Index == 1)
-                       .ExecuteCommand() == 1)
+            if (mfTurret == null || !mfTurret!.IsConnected) return;
+            turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_10X)!.Pos = mfTurret!.ReadPosition();
+            TbSetPos2 = turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_10X)!.Pos;
+            if (BaseDBService<LensConfig>.Instance!.AsUpdateable()
+                     .SetColumns(it => it.Pos == TbSetPos1)
+                     .Where(it => it.Magnification == Magnification.Lens_10X)
+                     .ExecuteCommand() == 1)
             {
-                LogService.Instance.Warn("Set Pos2 Fail");
+                LogService.Instance.Warn("Set 10X Lens Fail");
             }
 
         }
@@ -243,7 +253,8 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnMovePos1()
         {
-            switcher.MoveAbsolute(turretParam!.LensList.FirstOrDefault(e => e.Magnification.ToString() == "5X")!.Pos);
+            if (mfTurret == null || !mfTurret!.IsConnected) return;
+            mfTurret!.MoveAbsolute(turretParam!.LensList.FirstOrDefault(e => e.Magnification.ToString() == "5X")!.Pos);
         }
         /// <summary>
         /// 运动孔位2
@@ -251,7 +262,8 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [RelayCommand]
         public void BtnMovePos2()
         {
-            switcher.MoveAbsolute(turretParam!.LensList.FirstOrDefault(e => e.Magnification.ToString() == "10X")!.Pos);
+            if (mfTurret == null || !mfTurret!.IsConnected) return;
+            mfTurret!.MoveAbsolute(turretParam!.LensList.FirstOrDefault(e => e.Magnification.ToString() == "10X")!.Pos);
         }
     }
 }

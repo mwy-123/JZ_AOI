@@ -24,7 +24,7 @@
     </UserControl.Resources>
     <StackPanel Orientation="Horizontal">
         <!-- 单次采集按钮 -->
-        <Button Command="{Binding CheckSingleGrabCommand, ElementName=Root}"
+        <Button Command="{Binding SingleGrabCommand, ElementName=Root}"
                 Style="{StaticResource ActionButtonStyle}"
                 Background="#9C27B0"
                 IsEnabled="{Binding IsSingleGrabEnabled, ElementName=Root}"
@@ -37,7 +37,7 @@
         </Button>
 
         <!-- 实时采集按钮 -->
-        <Button Command="{Binding CheckContinuousGrabCommand, ElementName=Root}"
+        <Button Command="{Binding ContinuousGrabCommand, ElementName=Root}"
                 Style="{StaticResource ActionButtonStyle}"
                 Background="{StaticResource InfoBrush}"
                 IsEnabled="{Binding IsContinuousGrabEnabled, ElementName=Root}"
@@ -51,7 +51,7 @@
         </Button>
 
         <!-- 停止实时采集按钮 -->
-        <Button Command="{Binding CheckStopContinuousGrabCommand, ElementName=Root}"
+        <Button Command="{Binding StopContinuousGrabCommand, ElementName=Root}"
                 Style="{StaticResource ActionButtonStyle}"
                 Background="{StaticResource DangerBrush}"
                 Visibility="{Binding IsContinuousStopVisible, ElementName=Root, Converter={StaticResource BoolToVis}}"
@@ -64,7 +64,7 @@
         </Button>
 
         <!-- IO采集按钮 -->
-        <Button Command="{Binding CheckIOGrabCommand, ElementName=Root}"
+        <Button Command="{Binding IOGrabCommand, ElementName=Root}"
                 Style="{StaticResource ActionButtonStyle}"
                 Background="#FF5722"
                 IsEnabled="{Binding IsIOGrabEnabled, ElementName=Root}"
@@ -78,7 +78,7 @@
         </Button>
 
         <!-- 停止IO采集按钮 -->
-        <Button Command="{Binding CheckStopIOGrabCommand, ElementName=Root}"
+        <Button Command="{Binding StopIOGrabCommand, ElementName=Root}"
                 Style="{StaticResource ActionButtonStyle}"
                 Background="{StaticResource DangerBrush}"
                 Visibility="{Binding IsIOStopVisible, ElementName=Root, Converter={StaticResource BoolToVis}}"

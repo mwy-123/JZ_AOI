@@ -1,5 +1,6 @@
 ﻿using JZNB.AOI.Common;
 using JZNB.AOI.Globals.Light;
+using JZNB.AOI.Globals.Turret;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.Light;
@@ -41,6 +42,12 @@ namespace JZNB.AOI.Service.Turret
                 {
                     if (con != null)
                     {
+                        var listLens = BaseDBService<LensConfig>.Instance?.Context
+                            .Queryable<LensConfig>()
+                            .Where(l => l.TurretId == con.TurretId)
+                            .Includes( s => s.PixelSizeCaliResult)
+                            .ToList();
+                        con.LensList.AddRange(listLens);
                         MFTurret lightTable = new MFTurret(con);
                         var Type = lightTable.TurretConfig!.CameraType;
                         _turrets.TryAdd(Type, lightTable);
@@ -67,6 +74,17 @@ namespace JZNB.AOI.Service.Turret
         {
             return _turrets.Values.ToList();
         }
+
+        /// <summary>
+        /// 获取指定的转塔是否存在
+        /// </summary>
+        /// <param name="cameraType"></param>
+        /// <returns></returns>
+        public bool HasTurret(CameraType cameraType)
+        {
+            return _turrets.ContainsKey(cameraType);
+        }
+
         /// <summary>
         /// 连接指定转塔
         /// </summary>

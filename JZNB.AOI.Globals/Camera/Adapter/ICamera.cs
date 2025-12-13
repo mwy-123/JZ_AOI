@@ -45,7 +45,7 @@ namespace JZNB.AOI.Globals.Camera.Adapter
         ITriggerModeLight? TriggerModeLight { get; }
 
 
-        TurretTable? TurretTable { get; set; }
+        MFTurret? MFTurret { get; set; }
 
         /// <summary>
         /// 是否已连接
@@ -55,7 +55,7 @@ namespace JZNB.AOI.Globals.Camera.Adapter
         /// <summary>
         /// 是否正在采集
         /// </summary>
-        bool IsGrabbing { get; set; }
+        bool IsGrabbing { get;}
 
         /// <summary>
         /// 连接相机

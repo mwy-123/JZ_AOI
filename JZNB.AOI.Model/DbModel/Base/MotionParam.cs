@@ -12,7 +12,6 @@ namespace JZNB.AOI.Model.DbModel.Base
     {
         HIGH,
         LOW,
-        HOME
     }
     public enum eAxisName
     {
