@@ -169,12 +169,12 @@ namespace JZNB.AOI.Controls.Views.Camera
                 nameof(IsSingleGrabEnabled),
                 typeof(bool),
                 typeof(GrabView),
-                new PropertyMetadata(false));
+                new FrameworkPropertyMetadata(false,FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
         public bool IsSingleGrabEnabled
         {
             get => (bool)GetValue(IsSingleGrabEnabledProperty);
-            private set => SetValue(IsSingleGrabEnabledProperty, value);
+            set => SetValue(IsSingleGrabEnabledProperty, value);
         }
 
         /// <summary>
@@ -185,12 +185,12 @@ namespace JZNB.AOI.Controls.Views.Camera
                 nameof(IsContinuousGrabEnabled),
                 typeof(bool),
                 typeof(GrabView),
-                new PropertyMetadata(false));
+                new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
         public bool IsContinuousGrabEnabled
         {
             get => (bool)GetValue(IsContinuousGrabEnabledProperty);
-            private set => SetValue(IsContinuousGrabEnabledProperty, value);
+             set => SetValue(IsContinuousGrabEnabledProperty, value);
         }
 
         /// <summary>
@@ -201,12 +201,12 @@ namespace JZNB.AOI.Controls.Views.Camera
                 nameof(IsContinuousStartVisible),
                 typeof(bool),
                 typeof(GrabView),
-                new PropertyMetadata(true));
+                new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
         public bool IsContinuousStartVisible
         {
             get => (bool)GetValue(IsContinuousStartVisibleProperty);
-            private set => SetValue(IsContinuousStartVisibleProperty, value);
+             set => SetValue(IsContinuousStartVisibleProperty, value);
         }
 
         /// <summary>
@@ -217,12 +217,12 @@ namespace JZNB.AOI.Controls.Views.Camera
                 nameof(IsContinuousStopVisible),
                 typeof(bool),
                 typeof(GrabView),
-                new PropertyMetadata(false));
+                new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
         public bool IsContinuousStopVisible
         {
             get => (bool)GetValue(IsContinuousStopVisibleProperty);
-            private set => SetValue(IsContinuousStopVisibleProperty, value);
+             set => SetValue(IsContinuousStopVisibleProperty, value);
         }
 
         /// <summary>
@@ -233,12 +233,12 @@ namespace JZNB.AOI.Controls.Views.Camera
                 nameof(IsIOGrabEnabled),
                 typeof(bool),
                 typeof(GrabView),
-                new PropertyMetadata(false));
+                new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
         public bool IsIOGrabEnabled
         {
             get => (bool)GetValue(IsIOGrabEnabledProperty);
-            private set => SetValue(IsIOGrabEnabledProperty, value);
+             set => SetValue(IsIOGrabEnabledProperty, value);
         }
 
         /// <summary>
@@ -249,12 +249,12 @@ namespace JZNB.AOI.Controls.Views.Camera
                 nameof(IsIOStartVisible),
                 typeof(bool),
                 typeof(GrabView),
-                new PropertyMetadata(true));
+                new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
         public bool IsIOStartVisible
         {
             get => (bool)GetValue(IsIOStartVisibleProperty);
-            private set => SetValue(IsIOStartVisibleProperty, value);
+            set => SetValue(IsIOStartVisibleProperty, value);
         }
 
         /// <summary>
@@ -265,12 +265,12 @@ namespace JZNB.AOI.Controls.Views.Camera
                 nameof(IsIOStopVisible),
                 typeof(bool),
                 typeof(GrabView),
-                new PropertyMetadata(false));
+                new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
         public bool IsIOStopVisible
         {
             get => (bool)GetValue(IsIOStopVisibleProperty);
-            private set => SetValue(IsIOStopVisibleProperty, value);
+            set => SetValue(IsIOStopVisibleProperty, value);
         }
 
         /// <summary>
@@ -350,9 +350,6 @@ namespace JZNB.AOI.Controls.Views.Camera
             var oldCamera = e.OldValue as ICamera;
             var newCamera = e.NewValue as ICamera;
 
-            // 3. 更新按钮状态
-            control.UpdateButtonStates();
-
             // 1. 触发路由事件（保持向后兼容）
             var routedArgs = new RoutedPropertyChangedEventArgs<ICamera>(
                 oldCamera,
@@ -380,22 +377,6 @@ namespace JZNB.AOI.Controls.Views.Camera
         private static void OnConnectChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is not GrabView control) return;
-
-            control.UpdateButtonStates();
-        }
-
-        /// <summary>
-        /// 更新按钮状态
-        /// </summary>
-        private void UpdateButtonStates()
-        {
-            IsSingleGrabEnabled = IsConnected && SelectedCamera.Config.CollectMode != CollectMode.Software;
-            IsContinuousGrabEnabled = IsConnected && SelectedCamera.Config.CollectMode != CollectMode.FreeRun;
-            IsContinuousStartVisible = SelectedCamera.Config.CollectMode != CollectMode.FreeRun;
-            IsContinuousStopVisible = SelectedCamera.Config.CollectMode == CollectMode.FreeRun;
-            IsIOGrabEnabled = IsConnected && SelectedCamera.Config.CollectMode != CollectMode.Hardware;
-            IsIOStartVisible = SelectedCamera.Config.CollectMode != CollectMode.Hardware;
-            IsIOStopVisible = SelectedCamera.Config.CollectMode == CollectMode.Hardware;
         }
 
         #endregion

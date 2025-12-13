@@ -89,6 +89,15 @@
                     <local:GrabView
                         Margin="2,0,2,0"
                         IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
+                        
+                        IsSingleGrabEnabled="{Binding IsSingleGrabEnabled}"
+                        IsContinuousGrabEnabled="{Binding IsContinuousGrabEnabled}"
+                        IsContinuousStartVisible="{Binding IsContinuousStartVisible}"
+                        IsContinuousStopVisible="{Binding IsContinuousStopVisible}"
+                        IsIOGrabEnabled="{Binding IsIOGrabEnabled}"
+                        IsIOStartVisible="{Binding IsIOStartVisible}"
+                        IsIOStopVisible="{Binding IsIOStopVisible}"
+                        
                         SingleGrabCommand="{Binding SingleGrabCommand}"
                         ContinuousGrabCommand="{Binding ContinuousGrabCommand}"
                         StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}"
