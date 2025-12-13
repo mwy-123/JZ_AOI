@@ -288,6 +288,8 @@
                                                VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
+
+                            <Button Content="保存当前ROI" Command="{Binding SaveSelectRoiCommand}"/>
                         </UniformGrid>
 
                     </StackPanel>
@@ -428,9 +430,25 @@
                                 Background="Transparent"
                                 Padding="0,0,15,0"
                                 Margin="10,0,10,0">
-                            <camera:GrabView 
-                                Margin="2,0,2,0"
-                                SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
+                            <!-- 采集控制模块 -->
+                            <camera:GrabView
+                        Margin="2,0,2,0"
+                        IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
+                        
+                        IsSingleGrabEnabled="{Binding IsSingleGrabEnabled}"
+                        IsContinuousGrabEnabled="{Binding IsContinuousGrabEnabled}"
+                        IsContinuousStartVisible="{Binding IsContinuousStartVisible}"
+                        IsContinuousStopVisible="{Binding IsContinuousStopVisible}"
+                        IsIOGrabEnabled="{Binding IsIOGrabEnabled}"
+                        IsIOStartVisible="{Binding IsIOStartVisible}"
+                        IsIOStopVisible="{Binding IsIOStopVisible}"
+                        
+                        SingleGrabCommand="{Binding SingleGrabCommand}"
+                        ContinuousGrabCommand="{Binding ContinuousGrabCommand}"
+                        StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}"
+                        StopIOGrabCommand="{Binding StopContinuousGrabCommand}"
+                        IOGrabCommand="{Binding IOGrabCommand}"
+                        SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
                         </Border>
 
                         <!-- 图像操作模块 -->

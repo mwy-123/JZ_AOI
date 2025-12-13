@@ -109,9 +109,9 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         }
         private void Timer_Tick(object sender, EventArgs e)
         {
-            if (mfTurret != null)
-                TbActualPos = mfTurret.ReadPosition();
-            _timer!.Stop();
+            if (mfTurret == null)
+                _timer!.Stop();
+            TbActualPos = mfTurret!.ReadPosition();
         }
         /// <summary>
         /// 通讯

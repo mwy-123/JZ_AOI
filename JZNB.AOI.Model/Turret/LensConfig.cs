@@ -128,6 +128,8 @@ namespace JZNB.AOI.Model.Turret
         }
 
         #endregion
+        [SugarColumn(IsIgnore = true)]
+        public RoiItem CurrentItem { get; set; }
 
         public int PixelSizeCaliID { get; set; }
 

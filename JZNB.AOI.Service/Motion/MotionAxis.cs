@@ -42,7 +42,7 @@ namespace JZNB.AOI.Service.Motion
                 // 停止缓冲区
                 Channel.StopBuffer(buffer);
                 // 运行回原点程序
-                Channel.RunBuffer((ProgramBuffer)AxisNumber, null);
+                Channel.RunBuffer(buffer, null);
                 // 等待程序编译完成
                 int retryCount = 0;
                 ProgramStates state;

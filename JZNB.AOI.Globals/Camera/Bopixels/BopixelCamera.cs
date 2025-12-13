@@ -972,6 +972,11 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         #endregion
 
         #region 高级参数访问
+        public RoiItem? GetRoiItem()
+        {
+            return MFTurret?.TurretConfig?.CurrentLens.CurrentItem;
+        }
+
 
         public bool SetParameter(string feature, long value, ParameterLevel level = ParameterLevel.Camera)
         {

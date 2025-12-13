@@ -86,6 +86,8 @@ namespace JZNB.AOI.Globals.Camera.Adapter
 
         string GetKey();
 
+        RoiItem? GetRoiItem();
+
         /// <summary>
         /// 图像帧到达事件
         /// </summary>

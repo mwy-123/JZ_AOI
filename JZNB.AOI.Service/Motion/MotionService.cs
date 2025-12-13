@@ -103,10 +103,10 @@ namespace JZNB.AOI.Service.Motion
             {
                 return false;
             }
-            if (!AxisR!.MoveAbsolute(pos.R))
-            {
-                return false;
-            }
+            //if (!AxisR!.MoveAbsolute(pos.R))
+            //{
+            //    return false;
+            //}
             return true;
         }
         public bool HomeAllAxises()

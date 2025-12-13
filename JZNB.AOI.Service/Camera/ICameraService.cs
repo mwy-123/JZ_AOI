@@ -252,7 +252,6 @@ namespace JZNB.AOI.Service.Camera
         /// <returns>切换是否成功</returns>
         bool SwitchToLens(string cameraKey, string lensKey);
 
-
         #endregion
 
         #region Bopixel 特定操作

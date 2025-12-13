@@ -632,8 +632,8 @@ namespace JZNB.AOI.Main
                         Communicate = Protocol.TCP,               // 通讯方式：TCP
 
                         // ===== TCP连接参数 =====
-                        TcpIpAddress = "192.168.0.2",             // 红光控制器IP地址
-                        TcpPort = 40001,                          // 红光控制器端口
+                        TcpIpAddress = "192.168.0.7",             // 红光控制器IP地址
+                        TcpPort = 10000,                          // 红光控制器端口
 
                         // ===== Modbus通讯参数 =====
                         SlaveId = 1,                              // Modbus从站地址

@@ -72,6 +72,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 if (selectedCamera != null)
                 {
                     selectedCamera.FrameArrived -= FrameArrived;
+                    selectedCamera.Disconnect();
                 }
 
                 if (SetProperty(ref selectedCamera, value))
@@ -81,6 +82,8 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                         selectedCamera.FrameArrived += FrameArrived;
                     }
                     UpdateLensList();
+                    selectedCamera.Connect();
+                    SetGrabState();
                 }
             }
         }
@@ -143,6 +146,145 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         private string templateSavePath = "";
 
         #endregion
+
+        #region 光源相关属性
+        /// <summary>
+        /// 是否开启
+        /// </summary>
+        [ObservableProperty]
+        private bool isLightOn;
+
+        private bool isSingleGrabEnabled;
+        /// <summary>
+        /// 单次采集是否可用
+        /// </summary>
+        public bool IsSingleGrabEnabled
+        {
+            get { return isSingleGrabEnabled; }
+            set { isSingleGrabEnabled = value; OnPropertyChanged(); }
+        }
+
+        private bool isContinuousGrabEnabled;
+        /// <summary>
+        /// 连续采集是否可用
+        /// </summary>
+        public bool IsContinuousGrabEnabled
+        {
+            get { return isContinuousGrabEnabled; }
+            set { isContinuousGrabEnabled = value; OnPropertyChanged(); }
+        }
+
+        private bool isContinuousStartVisible;
+        /// <summary>
+        /// 连续采集是否可见
+        /// </summary>
+        public bool IsContinuousStartVisible
+        {
+            get { return isContinuousStartVisible; }
+            set { isContinuousStartVisible = value; OnPropertyChanged(); }
+        }
+
+        private bool isContinuousStopVisible;
+        /// <summary>
+        /// 停止连续采集是否可见
+        /// </summary>
+        public bool IsContinuousStopVisible
+        {
+            get { return isContinuousStopVisible; }
+            set { isContinuousStopVisible = value; OnPropertyChanged(); }
+        }
+
+        private bool isIOGrabEnabled;
+        /// <summary>
+        /// IO采集是否可见
+        /// </summary>
+        public bool IsIOGrabEnabled
+        {
+            get { return isIOGrabEnabled; }
+            set { isIOGrabEnabled = value; OnPropertyChanged(); }
+        }
+
+        private bool isIOStartVisible;
+        /// <summary>
+        /// IO采集是否可见
+        /// </summary>
+        public bool IsIOStartVisible
+        {
+            get { return isIOStartVisible; }
+            set { isIOStartVisible = value; OnPropertyChanged(); }
+        }
+
+        private bool isIOStopVisible;
+        /// <summary>
+        /// 停止IO采集是否可见
+        /// </summary>
+        public bool IsIOStopVisible
+        {
+            get { return isIOStopVisible; }
+            set { isIOStopVisible = value; OnPropertyChanged(); }
+        }
+
+        /// <summary>
+        /// 设置采集状态
+        /// </summary>
+        public void SetGrabState()
+        {
+            if (SelectedCamera == null || !SelectedCamera.IsConnected)
+            {
+                IsSingleGrabEnabled = false;
+                IsContinuousGrabEnabled = false;
+                IsIOGrabEnabled = false;
+
+                IsContinuousStartVisible = true;
+                IsIOGrabEnabled = true;
+
+                IsContinuousStopVisible = false;
+                IsIOStopVisible = false;
+            }
+
+            else if (SelectedCamera.IsConnected && !SelectedCamera.IsGrabbing)
+            {
+                IsSingleGrabEnabled = true;
+                IsContinuousGrabEnabled = true;
+                IsIOGrabEnabled = true;
+
+                IsContinuousStartVisible = true;
+                IsIOGrabEnabled = true;
+
+                IsContinuousStopVisible = false;
+                IsIOStopVisible = false;
+            }
+
+            else if (SelectedCamera.IsGrabbing && SelectedCamera.Config.TriggerSource == TriggerSource.LinkTrigger0)
+            {
+                IsSingleGrabEnabled = false;
+                IsContinuousGrabEnabled = false;
+                IsIOGrabEnabled = false;
+
+                IsContinuousStartVisible = false;
+                IsContinuousStopVisible = true;
+
+                IsIOStartVisible = true;
+                IsIOStopVisible = false;
+            }
+
+            else if (
+                SelectedCamera.IsGrabbing &&
+                (SelectedCamera.Config.TriggerSource == TriggerSource.Line0 || SelectedCamera.Config.TriggerSource == TriggerSource.Line1))
+            {
+                IsSingleGrabEnabled = false;
+                IsContinuousGrabEnabled = false;
+                IsIOGrabEnabled = false;
+
+                IsContinuousStartVisible = true;
+                IsContinuousStopVisible = false;
+
+                IsIOStartVisible = false;
+                IsIOStopVisible = true;
+            }
+        }
+        #endregion
+
 
         #region 标定相关属性
 
@@ -1165,6 +1307,184 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             }
         }
 
+
+        /// <summary>
+        /// 执行单次采集命令
+        /// </summary>
+        [RelayCommand]
+        private async Task SingleGrab()
+        {
+            if (SelectedCamera == null || !SelectedCamera.IsConnected)
+            {
+                return;
+            }
+
+            try
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.Software;
+
+                switch (SelectedCamera)
+                {
+                    case BopixelCamera bopixelCamera:
+                        if (bopixelCamera.ConfigureSoftwareTriggerMode(framePeriodUs: SelectedCamera
+                            .Config.DeviceFramePeriod, exposurePulseUs: SelectedCamera.Config.ExposureTime))
+                        {
+                            SelectedCamera.Config.TriggerMode = TriggerMode.On;
+                            SelectedCamera.Config.TriggerSource = TriggerSource.Software;
+                        }
+                        break;
+                }
+
+                bool result = await Task.Run(() => SelectedCamera.StartGrabbing());
+                if (!result)
+                {
+                    MessageBox.Show("启动采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+
+                SelectedCamera.TriggerOnce();
+
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+            }
+            catch (Exception ex)
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+                LogService.Instance.Error($"单次采集失败: {ex.Message}", LogSource);
+            }
+        }
+
+
+        /// <summary>
+        /// 停止采集
+        /// </summary>
+        [RelayCommand]
+        private async Task StopGrabAsync()
+        {
+            if (SelectedCamera == null || IsBusy) return;
+
+            try
+            {
+                IsBusy = true;
+                bool result = await Task.Run(() => SelectedCamera.StopGrabbing());
+
+                string isstop = result ? "成功" : "失败";
+                LogService.Instance.Info($"{SelectedCamera.Config.Name} 停止采集 {isstop}", LogSource);
+                SetGrabState();
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
+        /// <summary>
+        /// 执行实时采集开始命令
+        /// </summary>
+        [RelayCommand]
+        private async Task ContinuousGrab()
+        {
+            if (SelectedCamera == null || !SelectedCamera.IsConnected)
+            {
+                return;
+            }
+
+            try
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.FreeRun;
+
+                // 设置自由运行模式
+                switch (SelectedCamera)
+                {
+                    case BopixelCamera bopixelCamera:
+                        if (bopixelCamera.ConfigureFreeRunMode())
+                        {
+                            bopixelCamera.Config.TriggerSource = TriggerSource.LinkTrigger0;
+                        }
+                        break;
+                }
+                SetGrabState();
+                bool result = await Task.Run(() => SelectedCamera.StartGrabbing());
+                if (!result)
+                {
+                    MessageBox.Show("启动采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+
+                LogService.Instance.Error($"实时采集失败: {ex.Message}", LogSource);
+            }
+        }
+
+        /// <summary>
+        /// 执行实时采集停止命令
+        /// </summary>
+        [RelayCommand]
+        private async Task StopContinuousGrab()
+        {
+            if (SelectedCamera == null || !SelectedCamera.IsConnected)
+            {
+                return;
+            }
+
+            try
+            {
+                // 停止采集
+                bool result = await Task.Run(() => SelectedCamera.StopGrabbing());
+
+                if (!result)
+                {
+                    MessageBox.Show("停止采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+                SetGrabState();
+            }
+            catch (Exception ex)
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+                LogService.Instance.Error($"停止采集失败: {ex.Message}", LogSource);
+            }
+        }
+
+        /// <summary>
+        /// 执行IO采集开始命令
+        /// </summary>
+        [RelayCommand]
+        private async Task IOGrab()
+        {
+            if (SelectedCamera == null || !SelectedCamera.IsConnected)
+            {
+                return;
+            }
+
+            try
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.Hardware;
+
+                switch (SelectedCamera)
+                {
+                    case BopixelCamera bopixelCamera:
+                        if (bopixelCamera.ConfigureCameraIoHardwareTriggerMode("Line1"))
+                        {
+                            SelectedCamera.Config.TriggerMode = TriggerMode.On;
+                            SelectedCamera.Config.TriggerSource = TriggerSource.Line1;
+                        }
+                        break;
+                }
+                SetGrabState();
+                bool result = await Task.Run(() => SelectedCamera.StartGrabbing());
+                if (!result)
+                {
+                    MessageBox.Show("启动采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+                LogService.Instance.Error($"IO采集失败: {ex.Message}", LogSource);
+            }
+        }
+
         #endregion
 
         #region 消息处理
@@ -1397,6 +1717,11 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         #endregion
 
         #region ROI 文件操作命令
+        [RelayCommand]
+        public void SaveSelectRoi()
+        {
+            SelectedCamera!.MFTurret!.TurretConfig!.CurrentLens.CurrentItem = SelectedRoi;
+        }
 
         /// <summary>
         /// 保存ROI到文件

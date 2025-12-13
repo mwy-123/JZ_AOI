@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -39,7 +40,7 @@ namespace JZNB.AOI.Auto.Model
         /// <summary>
         /// Notch坐标，作为寻找Mark点的位置，正常应该由recipe导入
         /// </summary>
-        public PositionInfo RoughMarkPosition { get; set; } = new PositionInfo() { X = 100, Y = 100, Z = 0 };
+        public PositionInfo RoughMarkPosition { get; set; } = new PositionInfo() { X = 112.7996, Y = 332.9588, Z = -33.1419, R = 6.395 };
 
         /// <summary>
         /// 开始扫描的位置
@@ -79,24 +80,24 @@ namespace JZNB.AOI.Auto.Model
         /// <summary>
         /// Y方向像素当量
         /// </summary>
-        public double ScaleY{ get; set; } = 1;
+        public double ScaleY { get; set; } = 1;
         /// <summary>
         /// Mark的模板
         /// </summary>
-        public JZMat MarkTemplate { get; set; }= new JZMat();
+        public JZMat MarkTemplate { get; set; } = new JZMat();
         public bool RunMeasure()
         {
-          
+
             try
             {
                 //TestAlgo();
 
-                var algo = new AlgoTest();
+                //var algo = new AlgoTest();
                 //algo.MeasureAB1MatchShapeHTest();
                 //algo.MeasureAB1DieShiftTest();
                 //algo.MeasureAB1GapTest();
                 //algo.MeasureAB1MatchNCCHTest();
-                algo.MeasureAB1MatchTest();
+                //algo.MeasureAB1MatchTest();
                 //algo.MeasureAB1SOHTest();
                 //algo.MeasureAB1TTVTest();
                 //algo.MeasureAB1WarpageTest();
@@ -111,6 +112,10 @@ namespace JZNB.AOI.Auto.Model
                     LogService.Instance.Error(str, ModuleName);
                     return false;
                 }
+                if (!cam.Connect())
+                {
+                    return false;
+                }
                 var frame = cam.GrabOne(5000);
                 if (frame == null)
                 {
@@ -118,27 +123,35 @@ namespace JZNB.AOI.Auto.Model
                     return false;
                 }
                 var bmp = frame.ToBitmap();
-                var filePath = Path.Combine(Commons.AcquireImagesDir, "MarkTemplate");
-                bmp.Save(filePath);
-
+                if (!Directory.Exists(Commons.AcquireImagesDir))
+                {
+                    Directory.CreateDirectory(Commons.AcquireImagesDir);
+                }
+                var filePath = Path.Combine(Commons.AcquireImagesDir, "MarkTemplate.bmp");
+                bmp.Save(filePath,ImageFormat.Bmp);
+                //var roi = cam.GetRoiItem();
+                //if (roi == null)
+                //{
+                //    return false;
+                //};
                 JZRect rect = new JZRect();
-                rect.x = 300;
-                rect.y = 300;
-                rect.width = 2100;
-                rect.height = 2100;
-               
-                if (!CreateMarkTemplate(frame.ToJZMat(),rect))
+                rect.x = 949;
+                rect.y = 282;
+                rect.width = 895;
+                rect.height = 1266;
+
+                if (!CreateMarkTemplate(frame.ToJZMat(), rect))
                 {
                     return false;
                 }
 
 
-                if (!GetRoughXYOffset(out double offsetX,out double offsetY))
+                if (!GetRoughXYOffset(out double offsetX, out double offsetY))
                 {
-                   return false;
+                    return false;
                 }
-               
-                RoughOffsetX = offsetX; 
+
+                RoughOffsetX = offsetX;
                 RoughOffsetY = offsetY;
                 LogService.Instance.Info($"RoughOffsetX is {RoughOffsetX},RoughOffsetY is {RoughOffsetY}");
 
@@ -162,11 +175,11 @@ namespace JZNB.AOI.Auto.Model
                 LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}:{ex}", ModuleName);
                 return false;
             }
-           
+
 
         }
 
-        public bool CreateMarkTemplate(JZMat imageMat,JZRect rect)
+        public bool CreateMarkTemplate(JZMat imageMat, JZRect rect)
         {
             var algo = IntPtr.Zero;
             try
@@ -306,7 +319,7 @@ namespace JZNB.AOI.Auto.Model
 
             for (int i = 0; i < 10; i++)
             {
-                 imgInArray[i] = imgIn.Clone();
+                imgInArray[i] = imgIn.Clone();
             }
 
             int size = Marshal.SizeOf(typeof(Mat)) * 10;
@@ -385,7 +398,7 @@ namespace JZNB.AOI.Auto.Model
         /// 获取当前晶圆的位置偏移量
         /// </summary>
         /// <returns></returns>
-        public bool GetRoughXYOffset(out double offsetX,out double offsetY)
+        public bool GetRoughXYOffset(out double offsetX, out double offsetY)
         {
             offsetX = 0;
             offsetY = 0;
@@ -446,9 +459,9 @@ namespace JZNB.AOI.Auto.Model
                     return false;
                 }
                 StartScanPosition.X = RoughMarkPosition.X + RoughOffsetX;
-                StartScanPosition.Y = RoughMarkPosition.Y - Diameter / 2+RoughOffsetY;
+                StartScanPosition.Y = RoughMarkPosition.Y - Diameter / 2 + RoughOffsetY;
                 StartScanPosition.Z = RoughMarkPosition.Z;
-              
+
 
                 var result = motion!.GoToPosition(StartScanPosition);
                 if (!result)
@@ -480,7 +493,7 @@ namespace JZNB.AOI.Auto.Model
                         var posx = motion.AxisX.GetPosition();
                         var posy = motion.AxisY.GetPosition();
 
-                        var filePath = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{j+1}_dieCol_{i+1}_stageX-{posx}_stageY-{posy}.bmp");
+                        var filePath = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{j + 1}_dieCol_{i + 1}_stageX-{posx}_stageY-{posy}.bmp");
                         bmp.Save(filePath);
                     }
                 }

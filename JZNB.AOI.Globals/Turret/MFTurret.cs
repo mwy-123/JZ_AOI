@@ -72,13 +72,13 @@ namespace JZNB.AOI.Globals.Turret
             if (!SetVelocityFilter(1000)) return false;
             Thread.Sleep(100);
             if (!GoHomeHigh()) return false;
-            if (WaitMove()) return false;
-            if (MoveRelative(-10000)) return false;
+            if (!WaitMove()) return false;
+            if (!MoveRelative(-5000)) return false;
             Thread.Sleep(100);
-            if (SetVelocityFilter(5)) return false;
-            if (GoHomeHigh()) return false;
-            if (WaitMove()) return false;
-            if (SetZero()) return false;
+            if (!SetVelocityFilter(10)) return false;
+            if (!GoHomeHigh()) return false;
+            if (!WaitMove(60000)) return false;
+            if (!SetZero()) return false;
             return true;
         }
 
@@ -261,10 +261,10 @@ namespace JZNB.AOI.Globals.Turret
         /// <summary>
         /// 等待运动完成
         /// </summary>
-        private bool WaitMove()
+        private bool WaitMove(int timeout=10000)
         {
             int tick = Environment.TickCount;
-            while (Environment.TickCount - tick < 10000)
+            while (Environment.TickCount - tick < timeout)
             {
                 bool bIsMove = Math.Abs(ReadPositionSet() - ReadPosition()) < 2;
                 if (bIsMove && ReadSpeed() == 0)
