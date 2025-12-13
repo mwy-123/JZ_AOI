@@ -600,7 +600,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                 success &= _adapter.SetString("TriggerMode", "Off", ParameterLevel.Camera);
 
                 // 4. 相机层：设置触发源（兼容不同相机）
-                if (!_adapter.SetString("TriggerSource", "Line1", ParameterLevel.Camera))
+                if (!_adapter.SetString("TriggerSource", "LinkTrigger0", ParameterLevel.Camera))
                 {
                     _adapter.SetString("TriggerSource", "CXPin", ParameterLevel.Camera);
                 }

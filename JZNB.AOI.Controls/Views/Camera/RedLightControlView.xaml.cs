@@ -83,23 +83,19 @@ namespace JZNB.AOI.Controls.Views.Camera
         }
 
 
-
-
-
-
         public static readonly DependencyProperty SelectLightTableProperty =
             DependencyProperty.Register(
                 nameof(SelectLightTable), 
-                typeof(RedLightController), 
+                typeof(ILightControl), 
                 typeof(RedLightControlView), 
                 new FrameworkPropertyMetadata(null,FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
         /// <summary>
         /// 当前选择的光源对象
         /// </summary>
-        public RedLightController SelectLightTable
+        public ILightControl SelectLightTable
         {
-            get { return (RedLightController)GetValue(SelectLightTableProperty); }
+            get { return (ILightControl)GetValue(SelectLightTableProperty); }
             set { SetValue(SelectLightTableProperty, value); }
         }
 
@@ -598,7 +594,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
             try
             {
-                SelectLightTable.SetTriggerMode(true);
+                //SelectLightTable.SetTriggerMode(true);
                 IsNormallyOnMode = true;
                 IsTriggerMode = false;
             }
@@ -614,9 +610,13 @@ namespace JZNB.AOI.Controls.Views.Camera
 
             try
             {
-                SelectLightTable.SetTriggerMode(false);
-                IsNormallyOnMode = false;
-                IsTriggerMode = true;
+                //if (true)
+                //{
+
+                //}
+                //SelectLightTable.SetTriggerMode(false);
+                //IsNormallyOnMode = false;
+                //IsTriggerMode = true;
             }
             catch (Exception ex)
             {

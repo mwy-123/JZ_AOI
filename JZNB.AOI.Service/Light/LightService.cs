@@ -152,6 +152,7 @@ namespace JZNB.AOI.Service.Light
                         if (RegisterLight(lightControl))
                         {
                             registeredCount++;
+                            lightControl.Connect();
                             LogService.Instance.Info($"注册光源成功: {config.CameraType} (品牌: {config.LightBrand})", MODULE_NAME);
                         }
                     }

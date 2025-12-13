@@ -77,7 +77,7 @@ namespace JZNB.AOI.Main
             LogService.Instance.Init();
             var str = Utils.TryFindResource<string>("AppStartStr", "Application started");
             LogService.Instance.Info(str, ModuleName);
-            //InitDatabase();
+            InitDatabase();
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
             DispatcherUnhandledException += App_DispatcherUnhandledException;
             Exit += App_Exit;
@@ -606,85 +606,82 @@ namespace JZNB.AOI.Main
 
             #region Light
             //IsAnyTable: 判断数据库中是否存在某张表
-            if (BaseDBService<LightInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(LightInfo), false))
+            if (!BaseDBService<LightInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(LightInfo), false))
             {
-                if (!BaseDBService<LightInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(LightInfo)))
+
+                //根据 LightInfo 模型特性创建对应表结构 
+                BaseDBService<LightInfo>.Instance!.Context.CodeFirst.InitTables<LightInfo>();
+                if (!BaseDBService<LightInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(LightInfo), false))
                 {
-                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
                     LogService.Instance.Error($"{str}:LightInfo", ModuleName);
                     return;
                 }
-            }
 
-            //根据 LightInfo 模型特性创建对应表结构 
-            BaseDBService<LightInfo>.Instance!.Context.CodeFirst.InitTables<LightInfo>();
-            if (!BaseDBService<LightInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(LightInfo), false))
-            {
-                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
-                LogService.Instance.Error($"{str}:LightInfo", ModuleName);
-                return;
-            }
-
-            var isExistRedlight = BaseDBService<LightInfo>.Instance.Context.Queryable<LightInfo>().Where(r => r.CameraType == CameraType.RedLightCamera).First();
-            if (isExistRedlight == null)
-            {
-                //AsInsertable:插入初始数据
-                int num = BaseDBService<LightInfo>.Instance!.AsInsertable(new LightInfo()
+                var isExistRedlight = BaseDBService<LightInfo>.Instance.Context.Queryable<LightInfo>().Where(r => r.CameraType == CameraType.RedLightCamera).First();
+                if (isExistRedlight == null)
                 {
-                    // ===== 基本信息 =====
-                    LightID = 1,                              // 外部关联ID
-                    Enable = true,                            // 启用光源控制器
-                    CameraType = CameraType.RedLightCamera,           // 光源类型：红光
-                    LightBrand = LightBrand.RedLight,         // 光源厂商
-                    Communicate = Protocol.TCP,               // 通讯方式：TCP
+                    //AsInsertable:插入初始数据
+                    int num = BaseDBService<LightInfo>.Instance!.AsInsertable(new LightInfo()
+                    {
+                        // ===== 基本信息 =====
+                        LightID = 1,                              // 外部关联ID
+                        Enable = true,                            // 启用光源控制器
+                        CameraType = CameraType.RedLightCamera,           // 光源类型：红光
+                        LightBrand = LightBrand.RedLight,         // 光源厂商
+                        Communicate = Protocol.TCP,               // 通讯方式：TCP
 
-                    // ===== TCP连接参数 =====
-                    TcpIpAddress = "192.168.0.2",             // 红光控制器IP地址
-                    TcpPort = 40001,                          // 红光控制器端口
+                        // ===== TCP连接参数 =====
+                        TcpIpAddress = "192.168.0.2",             // 红光控制器IP地址
+                        TcpPort = 40001,                          // 红光控制器端口
 
-                    // ===== Modbus通讯参数 =====
-                    SlaveId = 1,                              // Modbus从站地址
-                    ChannelNum = 1,                           // 控制器通道号
-                }).ExecuteCommand();
-                //判断插入是否成功
-                if (num == 0)
+                        // ===== Modbus通讯参数 =====
+                        SlaveId = 1,                              // Modbus从站地址
+                        ChannelNum = 1,                           // 控制器通道号
+                    }).ExecuteCommand();
+                    //判断插入是否成功
+                    if (num == 0)
+                    {
+                        var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                        LogService.Instance.Error($"{str}:LightInfo", ModuleName);
+                        return;
+                    }
+                }
+
+
+                var isExistWhitelight = BaseDBService<LightInfo>.Instance.Context.Queryable<LightInfo>().Where(r => r.CameraType == CameraType.WhiteLightCamera).First();
+                if (isExistWhitelight == null)
                 {
-                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                    LogService.Instance.Error($"{str}:LightInfo", ModuleName);
-                    return;
+                    //AsInsertable:插入初始数据
+                    int num = BaseDBService<LightInfo>.Instance!.AsInsertable(new LightInfo()
+                    {
+                        // ===== 基本信息 =====
+                        LightID = 2,                              // 外部关联ID
+                        Enable = true,                            // 启用光源控制器
+                        CameraType = CameraType.WhiteLightCamera,           // 光源类型：红光
+                        LightBrand = LightBrand.WhiteLight,         // 光源厂商
+                        Communicate = Protocol.TCP,               // 通讯方式：TCP
+
+                        // ===== TCP连接参数 =====
+                        TcpIpAddress = "192.168.0.2",             // 红光控制器IP地址
+                        TcpPort = 40001,                          // 红光控制器端口
+
+                        // ===== Modbus通讯参数 =====
+                        SlaveId = 2,                              // Modbus从站地址
+                        ChannelNum = 2,                           // 控制器通道号
+                    }).ExecuteCommand();
+                    //判断插入是否成功
+                    if (num == 0)
+                    {
+                        var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                        LogService.Instance.Error($"{str}:LightInfo", ModuleName);
+                        return;
+                    }
                 }
             }
 
 
-            var isExistWhitelight = BaseDBService<LightInfo>.Instance.Context.Queryable<LightInfo>().Where(r => r.CameraType == CameraType.WhiteLightCamera).First();
-            if (isExistWhitelight == null)
-            {
-                //AsInsertable:插入初始数据
-                int num = BaseDBService<LightInfo>.Instance!.AsInsertable(new LightInfo()
-                {
-                    // ===== 基本信息 =====
-                    LightID = 2,                              // 外部关联ID
-                    Enable = true,                            // 启用光源控制器
-                    CameraType = CameraType.WhiteLightCamera,           // 光源类型：红光
-                    LightBrand = LightBrand.RedLight,         // 光源厂商
-                    Communicate = Protocol.TCP,               // 通讯方式：TCP
 
-                    // ===== TCP连接参数 =====
-                    TcpIpAddress = "192.168.0.2",             // 红光控制器IP地址
-                    TcpPort = 40001,                          // 红光控制器端口
-
-                    // ===== Modbus通讯参数 =====
-                    SlaveId = 2,                              // Modbus从站地址
-                    ChannelNum = 2,                           // 控制器通道号
-                }).ExecuteCommand();
-                //判断插入是否成功
-                if (num == 0)
-                {
-                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                    LogService.Instance.Error($"{str}:LightInfo", ModuleName);
-                    return;
-                }
-            }
             #endregion
 
             #region AxisInfo
