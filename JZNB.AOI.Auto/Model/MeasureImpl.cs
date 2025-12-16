@@ -92,7 +92,7 @@ namespace JZNB.AOI.Auto.Model
             {
                 //TestAlgo();
 
-                //var algo = new AlgoTest();
+                var algo = new AlgoTest();
                 //algo.MeasureAB1MatchShapeHTest();
                 //algo.MeasureAB1DieShiftTest();
                 //algo.MeasureAB1GapTest();
