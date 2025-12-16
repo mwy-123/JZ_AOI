@@ -67,39 +67,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             set
             {
                 SetValue(SelectedCameraProperty, value);
-                SelectedCameraKey = SelectedCamera?.GetKey();
             }
-        }
-        /// <summary>
-        /// 选中的相机Key
-        /// </summary>
-        public static readonly DependencyProperty SelectedCameraKeyProperty =
-            DependencyProperty.Register(
-                nameof(SelectedCameraKey),
-                typeof(string),                   // 属性类型 单个相机对象
-                typeof(SelectCameraView),
-                new FrameworkPropertyMetadata(  // 使用Framework元数据（功能更多）
-                    null,
-                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,  // 默认双向绑定
-                    OnSelectedCameraChanged));   // 值变更回调函数
-
-        public string SelectedCameraKey
-        {
-            get => (string)GetValue(SelectedCameraKeyProperty);
-            set 
-            {
-                if (value == null)
-                    return;
-                if(value != SelectedCameraKey)
-                {
-                    SetValue(SelectedCameraKeyProperty, value);
-                }
-                if(SelectedCamera.GetKey() != value)
-                {
-                    SelectedCamera = cameraService.GetCamera(value);
-                }
-                
-            } 
         }
 
         /// <summary>
@@ -475,8 +443,6 @@ namespace JZNB.AOI.Controls.Views.Camera
             }
 
         }
-
-
         private static void OnCameraKeysChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is SelectCameraView control && e.NewValue is List<string>)

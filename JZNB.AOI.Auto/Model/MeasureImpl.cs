@@ -40,12 +40,12 @@ namespace JZNB.AOI.Auto.Model
         /// <summary>
         /// Notch坐标，作为寻找Mark点的位置，正常应该由recipe导入
         /// </summary>
-        public PositionInfo RoughMarkPosition { get; set; } = new PositionInfo() { X = 112.7996, Y = 332.9588, Z = -33.1419, R = 6.395 };
+        public Position RoughMarkPosition { get; set; } = new Position() { X = 100, Y = 100, Z = 0 };
 
         /// <summary>
         /// 开始扫描的位置
         /// </summary>
-        public PositionInfo StartScanPosition { get; set; } = new PositionInfo();
+        public Position StartScanPosition { get; set; } = new Position();
 
         /// <summary>
         /// 直径

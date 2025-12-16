@@ -14,5 +14,10 @@ namespace JZNB.AOI.Recipe.Model
             Name = "WaferCenter";
             DisplayName = "Wafer center";
         }
+
+        public override void InitMarks()
+        {
+            throw new NotImplementedException();
+        }
     }
 }

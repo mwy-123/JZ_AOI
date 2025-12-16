@@ -8,6 +8,8 @@ namespace JZNB.AOI.Model
 {
     public class MarkPosition: Position
     {
+        public int Index { get; set; }
+        public string Name { get; set; }
         //坐标系相对相机
         public string CameraKey { get; set; }
 
@@ -23,13 +25,50 @@ namespace JZNB.AOI.Model
 
         public JZRect ROI { get; set;}
   
-        public JZMat Tempelate { get; set;}
+        public JZMat Template { get; set;}
 
         public double VisionThreshold { get; set;}
 
         //模板中心在原图图像中的像素位置
-        public Position2D TempelatePos { get; set; }
+        public Position2D TemplatePos { get; set; }
 
+        public string TemplatePath = "";
+        public void SetTemplate(string path)
+        {
+            Template = LoadJZMatFromFile(path);
+        }
+        public void SetTemplate()
+        {
+            if(TemplatePath == "" || TemplatePath == string.Empty)
+            {
+                return; 
+            }
+            Template = LoadJZMatFromFile(TemplatePath);
+        }
+
+        public JZMat GetTemplate()
+        {
+            if (TemplatePath != "" || TemplatePath != string.Empty && Template.RawData == IntPtr.Zero)
+            {
+                try
+                {
+                    Template = LoadJZMatFromFile(TemplatePath);
+                }
+                catch(Exception e)
+                {
+                    Logging.LogService.Instance.Error(e.ToString(), "TemplateModule");
+                    Template = new JZMat();
+                }
+            }
+            return Template;
+        }
+
+        public void SaveTemplate(string path)
+        {
+            TemplatePath = path;
+            Bitmap bitmap = Template.ToBitmap();
+            bitmap.Save(path, ImageFormat.Bmp);
+        }
         /// <summary>
         /// 将指定路径的图像文件转换为JZMat对象
         /// </summary>

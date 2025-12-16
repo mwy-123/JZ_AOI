@@ -16,7 +16,7 @@ namespace JZNB.AOI.Algo
         private static readonly string[] SupportedFormats = {
         ".tif", ".tiff", ".gif", ".bmp", ".jpg", ".jpeg",
         ".jp2", ".png", ".pcx", ".pgm", ".ppm", ".pbm", ".xwd", ".ima"
-    };
+        };
 
         /// <summary>
         /// 获取目录中的所有图像文件

@@ -16,59 +16,104 @@
                 <ColumnDefinition Width="auto"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="0">
-                <StackPanel Margin="10" Orientation="Horizontal">
-                    <Button Content="{DynamicResource GetWaferMap}" Margin="5,0"/>
-                    <Button Content="{DynamicResource Cancel}" Margin="5,0"/>
-                    <Button Content="{DynamicResource ImportWaferMap}" Margin="5,0"/>
-                    <Button Content="{DynamicResource ExportWaferMap}" Margin="5,0"/>
-                </StackPanel>
-                <GroupBox Margin="10,5" Style="{DynamicResource BaseStyle}" Header="{DynamicResource WaferMapRowColumn}">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Margin="20,0,0,0" Text="{DynamicResource RowStr}" VerticalAlignment="Center"/>
-                        <TextBlock Margin="5" Text=":" VerticalAlignment="Center"/>
-                        <TextBox Width="50" Margin="5" Text="{Binding MapRow}"/>
-                        <TextBlock Margin="15,0,0,0" Text="{DynamicResource ColumnStr}" VerticalAlignment="Center"/>
-                        <TextBlock Margin="5" Text=":" VerticalAlignment="Center"/>
-                        <TextBox Width="50" Margin="5" Text="{Binding MapColumn}"/>
-                    </StackPanel> 
-                </GroupBox>
-                <GroupBox Margin="10,5" Style="{DynamicResource BaseStyle}" Header="{DynamicResource StartPosition}">
-                    <StackPanel>
-                        <StackPanel Margin="5" Orientation="Horizontal">
-                            <TextBlock Text="{DynamicResource X_mm}" VerticalAlignment="Center"/>
-                            <TextBlock Margin="5,0" Text=":" VerticalAlignment="Center"/>
-                            <TextBox Text="{Binding StartPosition.X}" Width="100"/>
-                        </StackPanel>
-                        <StackPanel Margin="5" Orientation="Horizontal">
-                            <TextBlock Text="{DynamicResource Y_mm}" VerticalAlignment="Center"/>
-                            <TextBlock Margin="5,0" Text=":" VerticalAlignment="Center"/>
-                            <TextBox Text="{Binding StartPosition.Y}" Width="100"/>
-                        </StackPanel>
-                      
-                    </StackPanel>
-                </GroupBox>
-                
-                <GroupBox Margin="10,5" Style="{DynamicResource BaseStyle}" Header="{DynamicResource UnitSize}">
-                    <StackPanel>
-                        <StackPanel Margin="5" Orientation="Horizontal">
-                            <TextBlock Text="{DynamicResource X_mm}" VerticalAlignment="Center"/>
-                            <TextBlock Margin="5,0" Text=":" VerticalAlignment="Center"/>
-                            <TextBox Text="{Binding StartPosition.X}" Width="100"/>
-                        </StackPanel>
-                        <StackPanel Margin="5" Orientation="Horizontal">
-                            <TextBlock Text="{DynamicResource Y_mm}" VerticalAlignment="Center"/>
-                            <TextBlock Margin="5,0" Text=":" VerticalAlignment="Center"/>
-                            <TextBox Text="{Binding StartPosition.Y}" Width="100"/>
-                        </StackPanel>
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions >
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TabControl >
+                    <TabItem Header="Map info">
+                        <StackPanel >
+                            <StackPanel Margin="10" Orientation="Horizontal">
+                                <Button Content="{DynamicResource GetWaferMap}" Command="{Binding GetWaferMapCommand}" Margin="5,0"/>
+                                <Button Content="{DynamicResource Cancel}" Command="{Binding CancelGetWaferMapCommand}" Margin="5,0"/>
+                                <Button Content="{DynamicResource ImportWaferMap}" Command="{Binding ImportWaferMapCommand}" Margin="5,0"/>
+                                <Button Content="{DynamicResource ExportWaferMap}" Command="{Binding ExportWaferMapCommand}" Margin="5,0"/>
+                            </StackPanel>
+                            <GroupBox Margin="10,5" Style="{DynamicResource BaseStyle}" Header="{DynamicResource WaferMapRowColumn}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Margin="20,0,0,0" Text="{DynamicResource RowStr}" VerticalAlignment="Center"/>
+                                    <TextBlock Margin="5" Text=":" VerticalAlignment="Center"/>
+                                    <TextBox Width="50" Margin="5" Text="{Binding MapRow}"/>
+                                    <TextBlock Margin="15,0,0,0" Text="{DynamicResource ColumnStr}" VerticalAlignment="Center"/>
+                                    <TextBlock Margin="5" Text=":" VerticalAlignment="Center"/>
+                                    <TextBox Width="50" Margin="5" Text="{Binding MapColumn}"/>
+                                </StackPanel>
+                            </GroupBox>
+                            <GroupBox Margin="10,5" Style="{DynamicResource BaseStyle}" Header="{DynamicResource StartPosition}">
+                                <StackPanel>
+                                    <StackPanel Margin="5" Orientation="Horizontal">
+                                        <TextBlock Text="{DynamicResource X_mm}" VerticalAlignment="Center"/>
+                                        <TextBlock Margin="5,0" Text=":" VerticalAlignment="Center"/>
+                                        <TextBox Text="{Binding StartPosition.X}" Width="100"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="5" Orientation="Horizontal">
+                                        <TextBlock Text="{DynamicResource Y_mm}" VerticalAlignment="Center"/>
+                                        <TextBlock Margin="5,0" Text=":" VerticalAlignment="Center"/>
+                                        <TextBox Text="{Binding StartPosition.Y}" Width="100"/>
+                                    </StackPanel>
 
-                    </StackPanel>
-                </GroupBox>
-                <StackPanel Margin="10,5" Orientation="Horizontal">
-                    <Button Margin="20,0" Content="{DynamicResource SetROI}" Command="{Binding SetUnitRoiCommand}"/>
-                    <Button Margin="20,0" Content="{DynamicResource GetUnitSize}" Command="{Binding GetUnitSizeCommand}"/>
-                </StackPanel>
-            </StackPanel>
+                                </StackPanel>
+                            </GroupBox>
+
+                            <GroupBox Margin="10,5" Style="{DynamicResource BaseStyle}" Header="{DynamicResource UnitSize}">
+                                <StackPanel>
+                                    <StackPanel Margin="5" Orientation="Horizontal">
+                                        <TextBlock Text="{DynamicResource X_mm}" VerticalAlignment="Center"/>
+                                        <TextBlock Margin="5,0" Text=":" VerticalAlignment="Center"/>
+                                        <TextBox Text="{Binding UnitSize.X}" Width="100"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="5" Orientation="Horizontal">
+                                        <TextBlock Text="{DynamicResource Y_mm}" VerticalAlignment="Center"/>
+                                        <TextBlock Margin="5,0" Text=":" VerticalAlignment="Center"/>
+                                        <TextBox Text="{Binding UnitSize.Y}" Width="100"/>
+                                    </StackPanel>
+
+                                </StackPanel>
+                            </GroupBox>
+                            <StackPanel Margin="10,5" Orientation="Horizontal">
+                                <Button Margin="20,0" Content="{DynamicResource SetROI}" Command="{Binding SetUnitRoiCommand}"/>
+                                <Button Margin="20,0" Content="{DynamicResource GetUnitSize}" Command="{Binding GetUnitSizeCommand}"/>
+                            </StackPanel>
+                            <GroupBox Margin="10,5" Style="{DynamicResource BaseStyle}" Header="{Binding TipsHeader}" Visibility="{Binding TipsVisibility}">
+                                <StackPanel>
+                                    <TextBox IsReadOnly="True" TextWrapping="Wrap"  Text="{Binding TipsText}"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button Margin="5" Content="{Binding TeachButtonContent}" Command="{Binding TeachNextCommand}"/>
+                                        <Button Margin="5" Content="{DynamicResource Cancel}" Command="{Binding TeachCancelCommand}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </GroupBox>
+                        </StackPanel>
+                    </TabItem>
+                    <TabItem Header="Unit info">
+                        <StackPanel >
+                            <StackPanel Orientation="Horizontal" Margin="5">
+                                <Button Margin="5" Content="{DynamicResource Move}" Command="{Binding MoveToSeletedUnitCommand}" />
+                                <Button Margin="5" Content="{DynamicResource Save}" Command="{Binding SaveUnitImageCommand}" />
+                                <Button Margin="5" Content="{DynamicResource LoadStr}" Command="{Binding LoadUnitImageCommand}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="5">
+                                <TextBlock Margin="5" Text="{DynamicResource RepeatEdgePixels}" VerticalAlignment="Center"/>
+                                <TextBlock Text=":" VerticalAlignment="Center"/>
+                                <TextBox Margin="5" Text="{Binding RepeatEdgePixels}" VerticalAlignment="Center" Width="60" />
+                                <TextBlock Text="%" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="5">
+                                <TextBlock Margin="5" Text="{DynamicResource JumpDistance}" VerticalAlignment="Center"/>
+                                <TextBlock  Text=":" VerticalAlignment="Center"/>
+                                <TextBox  Margin="5" Width="60" Text="{Binding JumpDistance}" VerticalAlignment="Center"/>
+                                
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="5" HorizontalAlignment="Right">
+                                <Button Margin="5" Content="{DynamicResource Move}" Command="{Binding MoveToStartPosCommand}" />
+
+                                <Button Margin="5" Content="{DynamicResource GetUnitMap}" Command="{Binding GetUnitMapCommand}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </TabItem>
+                </TabControl>
+            </Grid>
             <Grid Margin="5" Grid.Column="1">
                 <TabControl SelectedItem="{Binding SelectedTabItem}">
                     <TabItem Header="{DynamicResource WaferMap}">

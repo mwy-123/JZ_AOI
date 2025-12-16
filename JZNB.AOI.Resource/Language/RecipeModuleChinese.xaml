@@ -69,4 +69,19 @@
     <sys:String x:Key="GetUnitSize">获取Unit尺寸</sys:String>
     <sys:String x:Key="WaferMap">晶圆图</sys:String>
     <sys:String x:Key="VisionView">视觉窗体</sys:String>
+    <sys:String x:Key="FindUnitLeftTopTips">选择一个Unit将相机十字准星移动到这个Unit的左上角位置然后点击Next按钮</sys:String>
+    <sys:String x:Key="FindUnitRightBottomTips">选择一个Unit将相机十字准星移动到这个Unit的右下角角位置然后点击OK按钮</sys:String>
+    <sys:String x:Key="GetUnitSizeTips">Unit尺寸示教</sys:String>
+    <sys:String x:Key="CreateMark">创建Mark点</sys:String>
+    <sys:String x:Key="IndexStr">序号</sys:String>
+    <sys:String x:Key="SelectReferenceMark">选择参考点</sys:String>
+    <sys:String x:Key="AddUnit">新增Unit</sys:String>
+    <sys:String x:Key="AddDie">新增Die</sys:String>
+    <sys:String x:Key="GetUnitMap">获取Unit图像</sys:String>
+    <sys:String x:Key="AddMark">新增Mark</sys:String>
+    <sys:String x:Key="RepeatEdgePixels">重复边缘像素</sys:String>
+    <sys:String x:Key="JumpDistance">跃程</sys:String>
+    <sys:String x:Key="LoadStr">加载</sys:String>
+
+
 </ResourceDictionary>

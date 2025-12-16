@@ -23,25 +23,52 @@ namespace JZNB.AOI.Recipe.Model.RecipeModel
             set { SetProperty(ref _offsetRange, value); }
         }
 
-        private MarkPosition _offsetMark;
-        public MarkPosition OffsetMark
-        {
-            get { return _offsetMark; }
-            set { SetProperty(ref _offsetMark, value); }
-        }
 
-        private List<MarkPosition> _checkMarks = new List<MarkPosition>();
-        public List<MarkPosition> CheckMarks
-        {
-            get { return _checkMarks; }
-            set { SetProperty(ref _checkMarks, value); }
-        }
-        
 
+
+   
         public WaferOffsetAlignmentByMark()
         {
             Name = "WaferOffsetAlignmentByMark";
             DisplayName = "Wafer Offset Alignment By Mark";
+            InitMarks();
+        }
+
+        public override void InitMarks()
+        {
+            MarkPosition OffsetMark = new MarkPosition();
+            Marks.Add("OffsetMark", OffsetMark); 
+        }
+
+        public void SetCheckMark(List<MarkPosition> checks)
+        {
+            foreach (var item in Marks)
+            {
+                if (item.Key.StartsWith("CheckMark"))
+                {
+                    Marks.Remove(item.Key);
+                }
+            }
+            int i = 0;
+            foreach (var check in checks)
+            {
+                string key = "CheckMark" + i.ToString();
+                AddMark(key, check);
+            }
+
+        }
+
+        public List<MarkPosition> GetCheckMarks()
+        {
+            List<MarkPosition> CheckMarks = new List<MarkPosition>();
+            foreach (var mark in Marks)
+            {
+                if (mark.Key.StartsWith("CheckMark"))
+                {
+                    CheckMarks.Add(mark.Value);
+                }
+            }
+            return CheckMarks;
         }
 
     }

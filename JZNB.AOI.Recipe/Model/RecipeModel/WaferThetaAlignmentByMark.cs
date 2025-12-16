@@ -11,34 +11,46 @@ namespace JZNB.AOI.Recipe.Model
 {
     public class WaferThetaAlignmentByMark : RecipeModuleBase
     {
-
-        /// <summary>
-        /// 左Mark点
-        /// </summary>
+        private MarkPosition _leftMark;
         public MarkPosition LeftMark
         {
-            get { return _leftMark; }
-            set { SetProperty(ref _leftMark, value); }
+            get
+            {
+                return _leftMark;
+            }
+            set
+            {
+                SetProperty(ref _leftMark, value);
+                Marks["LeftMark"] = value;
+            }
         }
-        private MarkPosition _leftMark = new MarkPosition();
-
-
-        /// <summary>
-        /// 右Mark点
-        /// </summary>
+        private MarkPosition _rightMark;
         public MarkPosition RightMark
         {
-            get { return _rightMark; }
-            set { SetProperty(ref _rightMark, value); }
+            get
+            {
+                return _rightMark;
+            }
+            set
+            {
+                SetProperty(ref _rightMark, value);
+                Marks["RightMark"] = value;
+            }
         }
-        private MarkPosition _rightMark = new MarkPosition();
-
-
-
         public WaferThetaAlignmentByMark()
         {
             Name = "WaferThetaAlignmentByMark";
             DisplayName = "Wafer theta alignment by mark";
+            InitMarks();
+            LeftMark = GetMarkByKey("LeftMark");
+            RightMark = GetMarkByKey("RightMark");
+        }
+
+        public override void InitMarks()
+        {
+            AddMark("LeftMark",new MarkPosition());
+            AddMark("RightMark",new MarkPosition());
+
         }
     }
 }

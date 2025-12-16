@@ -1,12 +1,16 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using JZ.AOI.Common;
+using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
+using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Model;
+using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Recipe.Model;
 using JZNB.AOI.Recipe.Model.RecipeModel;
 using JZNB.AOI.Service;
-
+using JZNB.AOI.Service.VisionService;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
@@ -19,15 +23,26 @@ using static JZNB.AOI.Service.Motion.IMotionService;
 
 namespace JZNB.AOI.Recipe.ViewModel
 {
-    public partial class DieShiftEditViewModel : ViewModelBase, IRecipeEditViewModel
+    public partial class DieShiftEditViewModel : RecipeEditViewModelBase, IRecipeEditViewModel
     {
         private DieShift _dieShift;
-        private MeasureRecipe _currentRecipe;
         public event Action<MeasureRecipe> SaveRecipeDataEvent;
+
+        [ObservableProperty]
+        private ICamera _selectedCamera;
+
+        [ObservableProperty]
+        private FrameData _curImageSource;
+
+        [ObservableProperty]
+        private double _visionThreshold;
+
+        [ObservableProperty]
+        private int _brightFieldValue;
 
 
         [ObservableProperty]
-        private ObservableCollection<Position> _dieMarks = new ObservableCollection<Position>();
+        private ObservableCollection<Position> _dieShiftMarks = new ObservableCollection<Position>();
         [ObservableProperty]
         private ObservableCollection<Position> _benchmarks = new ObservableCollection<Position>();
 
@@ -35,7 +50,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         private Position _selectedBenchmark;
 
         [ObservableProperty]
-        private Position _selectedDieMark;
+        private Position _selectedDieShiftMark;
 
         [ObservableProperty]
         private string _cameraKey;
@@ -73,13 +88,12 @@ namespace JZNB.AOI.Recipe.ViewModel
         [RelayCommand]
         private void AddDieMark()
         {
-            MarkPosition mark = new MarkPosition();
-            //记录相机坐标系，位置
-            mark.CameraKey = CameraKey;
-            /*mark.X = _motionService.GetPosition(EnumAxis.X);
-            mark.Y = _motionService.GetPosition(EnumAxis.Y);
-            mark.Z = _motionService.GetPosition(EnumAxis.Z);
-            mark.Theta = _motionService.GetPosition(EnumAxis.T);*/
+            var messageResult = MessageBox.Show("确认mark点前请先创建mark点模板", "Tips:", MessageBoxButton.OKCancel);
+            if (messageResult != MessageBoxResult.OK)
+            {
+                return;
+            }
+            SendCreateROIMessage(CreateReferenceMarkROIMessage);
 
         }
 
@@ -99,13 +113,92 @@ namespace JZNB.AOI.Recipe.ViewModel
         [RelayCommand]
         private void DeleteDieMark()
         {
-            if(SelectedDieMark != null && DieMarks.Any(item => item == SelectedDieMark))
+            if(SelectedDieShiftMark != null && DieShiftMarks.Any(item => item == SelectedDieShiftMark))
             {
-                DieMarks.Remove(SelectedDieMark);
+                DieShiftMarks.Remove(SelectedDieShiftMark);
             }
         }
-        
-            
+
+        private const string CreateReferenceMarkROIMessage = "CreateReferenceMarkROI";
+
+        private void SendCreateROIMessage(string roiName)
+        {
+            // Stop grabbing
+            _cameraService.StopGrabbingAll();
+            CurImageSource = _cameraService.GetImageByCameraKey(SelectedCamera.GetKey());
+
+            if (SelectedCamera.GetKey() != string.Empty)
+            {
+                CurImageSource = _cameraService.GetImageByCameraKey(SelectedCamera.GetKey());
+            }
+
+            if (CurImageSource.Data == null)
+            {
+                return;
+            }
+            // 创建请求
+            var request = new RoiDrawRequest
+            {
+                RequestId = new Guid(roiName),
+                RoiType = RoiType.Rectangle,
+                Color = "Red",
+            };
+
+            // 发送消息给ImageDisplayView
+            WeakReferenceMessenger.Default.Send(new DrawRoiRequestMessage(request), Commons.TOKEN_DRAW_ROI_REQUEST);  // 消息频道
+        }
+        private void ResloveRoi(object recipient, RoiDrawCompletedMessage message)
+        {
+            if (!message.Value.Success)
+            {
+                return;
+            }
+            if (message.Value.RequestId.ToString() != CreateReferenceMarkROIMessage)
+            {
+                return;
+            }
+
+            RoiItem roi = message.Value.RoiItem;
+            JZMat img = CurImageSource.ToJZMat();
+            EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
+            JZRect rect = new JZRect();
+            ModePara modelpara = new ModePara
+            {
+                lowthre = 50,
+                highthre = 150,
+                dis = 100,
+                levels = 360,
+                dp = 2,
+                maxBufferSize = 1000,
+            };
+            JZMat tempelate;
+            OpenCVAlgService.CreateTemplate(_algTool, everyDieNoMat, img, rect, modelpara, out tempelate);
+
+            double imgPosx = 0, imgPosy = 0;
+            int res = OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, img, tempelate, out imgPosx, out imgPosy);
+
+            MarkPosition markPosition = new MarkPosition();
+
+            markPosition.CameraKey = SelectedCamera.GetKey();
+            markPosition.LensKey = "";
+            markPosition.VisionThreshold = VisionThreshold;
+            markPosition.LightValue = BrightFieldValue;
+
+            markPosition.X = _axisX.GetPosition();
+            markPosition.Y = _axisY.GetPosition();
+            markPosition.Z = _axisZ.GetPosition();
+            markPosition.Theta = _axisR.GetPosition();
+
+            markPosition.Template = tempelate;
+            markPosition.TemplatePos.X = imgPosx;
+            markPosition.TemplatePos.Y = imgPosy;
+            markPosition.Index = DieShiftMarks.Count;
+            DieShiftMarks.Add(markPosition);
+            SelectedDieShiftMark = markPosition;
+
+
+        }
+
 
         public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe)
         {
@@ -131,8 +224,7 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         public bool SaveRecipeData()
         {
-            _dieShift.DieMark = _dieMarks.ToList();
-            _dieShift.DieMark = _dieMarks.ToList();
+           
             
 
             return true;
@@ -141,7 +233,7 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         public void UnLoadedView(object sender, RoutedEventArgs e)
         {
-     
+            base.UnLoadedView();
         }
     }
 }

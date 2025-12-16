@@ -33,7 +33,7 @@ namespace JZNB.AOI.Controls.Views.Map
             this.DataContext = this;
         }
 
-        public double Scale { get; set; } = 1;
+        public double   Scale { get; set; } = 1;
 
 
         public bool CanZoom

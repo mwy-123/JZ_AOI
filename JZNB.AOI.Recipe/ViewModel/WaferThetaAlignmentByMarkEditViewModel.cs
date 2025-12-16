@@ -39,19 +39,19 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         //右mask点拍照位置
         [ObservableProperty]
-        private Position _rightPosition;
+        private Common.Position _rightPosition;
 
         //左mask点拍照位置
         [ObservableProperty]
-        private Position _letfPosition;
+        private Common.Position _letfPosition;
 
         //左mask点在图片的像素位置
         [ObservableProperty]
-        private Position _letfImgPosition;
+        private Common.Position _letfImgPosition;
 
         //右mask点在图片的像素位置
         [ObservableProperty]
-        private Position _rightImgPosition;
+        private Common.Position _rightImgPosition;
 
         //模板匹配的分数
         [ObservableProperty]
@@ -64,7 +64,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         private ICameraService _cameraService ;
 
         [ObservableProperty]
-        private string _selectedCamera;
+        private ICamera _selectedCamera;
 
         private OpenCVAlgService _openCVAlgService;
         private IMotionService motionService;
@@ -78,12 +78,6 @@ namespace JZNB.AOI.Recipe.ViewModel
             _openCVAlgService = NavService.Services?.GetService<OpenCVAlgService>();
             _cameraService = NavService.Services?.GetService<ICameraService>();
             motionService = NavService.Services?.GetService<IMotionService>();
-
-            //创建算法工具句柄
-            if (_algTool == IntPtr.Zero)
-            {
-                _algTool = OpenCVAlgService.CreateMeasuerTool();
-            }
 
             AxisX = motionService.AxisX;
             AxisY = motionService.AxisY;
@@ -132,7 +126,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         {
             // Stop grabbing
             _cameraService.StopGrabbingAll();
-            ImageSource =  _cameraService.GetImageByCameraKey(SelectedCamera);
+            ImageSource =  _cameraService.GetImageByCameraKey(SelectedCamera.GetKey());
             if (ImageSource.Data == null)
             {
                 return;
@@ -174,7 +168,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             RoiItem roi = message.Value.RoiItem;
             JZMat img = ImageSource.ToJZMat();
             EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
-            JZRect rect = new JZRect();
+            JZRect rect = roi.GetRectROI();
             ModePara modelpara = new ModePara
             {
                 lowthre = 50,
@@ -188,7 +182,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             JZMat tempelate = new JZMat();
             OpenCVAlgService.CreateTemplate(_algTool, everyDieNoMat, img, rect, modelpara, out tempelate);
 
-            Position markStagePos = new Position();
+            Common.Position markStagePos = new Common.Position();
             markStagePos.X = AxisX.GetPosition();
             markStagePos.Y = AxisY.GetPosition();
             markStagePos.Z = AxisZ.GetPosition();
@@ -209,7 +203,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 markPosition = _waferThetaAlignmentByMark.RightMark;
             }
 
-            markPosition.CameraKey = SelectedCamera;
+            markPosition.CameraKey = SelectedCamera.GetKey();
             markPosition.LensKey = "";
             markPosition.VisionThreshold = VisionThreshold;
             markPosition.LightValue = BrightFieldValue;
@@ -219,9 +213,9 @@ namespace JZNB.AOI.Recipe.ViewModel
             markPosition.Z = markStagePos.Z;
             markPosition.Theta = markStagePos.Theta;
 
-            markPosition.Tempelate = tempelate;
-            markPosition.TempelatePos.X = imgPosx;
-            markPosition.TempelatePos.Y = imgPosy;
+            markPosition.Template = tempelate;
+            markPosition.TemplatePos.X = imgPosx;
+            markPosition.TemplatePos.Y = imgPosy;
 
         }
 
@@ -245,6 +239,14 @@ namespace JZNB.AOI.Recipe.ViewModel
         [RelayCommand]
         private void TestFindLeftMark()
         {
+            if (ImageSource == null)
+            {
+                return;
+            }
+            if(ImageSource.Data == null)
+            {
+                return;
+            }
             JZMat img = ImageSource.ToJZMat();
             EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
             double x =0, y=0;
@@ -275,20 +277,20 @@ namespace JZNB.AOI.Recipe.ViewModel
         [RelayCommand]
         private void TestWaferThetaAlignmentCommand()
         {
-            PositionInfo leftStagePos = new PositionInfo();
+            Position leftStagePos = new Position();
             MarkPosition leftMark = _waferThetaAlignmentByMark.LeftMark;
             MarkPosition rightMark = _waferThetaAlignmentByMark.RightMark;
 
             leftStagePos.X = _waferThetaAlignmentByMark.LeftMark.X;
             leftStagePos.Y = _waferThetaAlignmentByMark.LeftMark.Y;
             leftStagePos.Z = _waferThetaAlignmentByMark.LeftMark.Z;
-            leftStagePos.R = _waferThetaAlignmentByMark.LeftMark.Theta;
+            leftStagePos.Theta = _waferThetaAlignmentByMark.LeftMark.Theta;
 
-            PositionInfo rightStagePos = new PositionInfo();
+            Position rightStagePos = new Position();
             rightStagePos.X = _waferThetaAlignmentByMark.RightMark.X;
             rightStagePos.Y = _waferThetaAlignmentByMark.RightMark.Y;
             rightStagePos.Z = _waferThetaAlignmentByMark.RightMark.Z;
-            rightStagePos.R = _waferThetaAlignmentByMark.RightMark.Theta;
+            rightStagePos.Theta = _waferThetaAlignmentByMark.RightMark.Theta;
 
             motionService.GoToPosition(leftStagePos);
             //wait
@@ -307,12 +309,12 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
             EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
             everyDieNoMat.index = 0;
-            if (OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, leftIamge, leftMark.Tempelate,leftIamgePos) != 0)
+            if (OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, leftIamge, leftMark.Template,leftIamgePos) != 0)
             {
                 //模板匹配失败
             }
             everyDieNoMat.index = 1;
-            if (OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, rightIamge, rightMark.Tempelate, rightIamgePos) != 0)
+            if (OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, rightIamge, rightMark.Template, rightIamgePos) != 0)
             {
                 //模板匹配失败
             }
@@ -339,8 +341,12 @@ namespace JZNB.AOI.Recipe.ViewModel
                 LogService.Error("WaferInfoEditViewModel LoadRecipeData Error: wafer info dose not match recipe");
                 return;
             }
+            if (_algTool == IntPtr.Zero)
+            {
+                _algTool = OpenCVAlgService.CreateMeasuerTool();
+            }
             LetfPosition = _waferThetaAlignmentByMark.LeftMark;
-            RightPosition = _waferThetaAlignmentByMark.LeftMark;
+            RightPosition = _waferThetaAlignmentByMark.RightMark;
         }
 
         public bool RunTeach()

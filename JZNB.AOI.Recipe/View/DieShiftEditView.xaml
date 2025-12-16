@@ -20,7 +20,7 @@
                 
                 
                 <TabControl>
-                    <TabItem Header="{DynamicResource SelectBenchmark}">
+                    <TabItem Header="{DynamicResource SelectReferenceMark}">
                         <StackPanel>
                             <DataGrid Margin="5" ItemsSource="{Binding Benchmarks}" SelectedItem="{Binding SelectedBenchmark}" AutoGenerateColumns="False" IsReadOnly="True">
                                 <DataGrid.Columns>
@@ -60,19 +60,16 @@
                                 </DataGrid.Columns>
                             </DataGrid>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <Button Content="{DynamicResource Move}" Command="{Binding DataContext.MoveBenchmarkCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" Margin="2" Padding="10,3" Background="#4CAF50" Foreground="White"/>
+                                <Button Content="{DynamicResource Move}" Command="{Binding MoveReferenceMarkCommand}" CommandParameter="{Binding}" Margin="2" Padding="10,3" Background="#4CAF50" Foreground="White"/>
                                 <Button Content="{DynamicResource Delete}" Command="{Binding DataContext.DeleteBenchmarkCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" Margin="2" Padding="10,3" Background="#F44336" Foreground="White"/>
-                                <Button Background="DeepSkyBlue" Margin="5" Padding="10,3" Foreground="White" HorizontalAlignment="Right" Content="{DynamicResource AddStr}" Command="{Binding AddBenchmarkCommand}"/>
+                                <Button Content="{DynamicResource AddUnit}" Command="{Binding AddBenchmarkCommand}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />
+                                <Button Content="{DynamicResource AddMark}" Command="{Binding AddUnitMarkCommand}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />
                             </StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="5">
-                                <Button  Content="{DynamicResource CreatePattern}" Command="{Binding CreatePatternCommand}"/>
-                            </StackPanel>
-
                         </StackPanel>
                     </TabItem>
                     <TabItem Header="{DynamicResource SelectDieMark}">
                         <StackPanel>
-                            <DataGrid Margin="5" ItemsSource="{Binding DieMarks}" SelectedItem="{Binding SelectedDieMark}" AutoGenerateColumns="False" IsReadOnly="True">
+                            <DataGrid Margin="5" ItemsSource="{Binding DieShiftMarks}" SelectedItem="{Binding SelectedDieShiftMark}" AutoGenerateColumns="False" IsReadOnly="True">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="{DynamicResource X_mm}" Binding="{Binding X, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
                                         <DataGridTextColumn.ElementStyle>
@@ -112,7 +109,7 @@
                                 <Button Content="{DynamicResource Move}" Command="{Binding DataContext.MoveDieMarkCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" Margin="2" Padding="10,3" Background="#4CAF50" Foreground="White"/>
                                 <Button Content="{DynamicResource Delete}" Command="{Binding DataContext.DeleteDieMarkCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" Margin="2" Padding="10,3" Background="#F44336" Foreground="White"/>
 
-                                <Button Margin="5" HorizontalAlignment="Right" Content="{DynamicResource AddStr}" Command="{Binding AddDieMarkCommand}"/>
+                                <Button Background="DeepSkyBlue" Margin="5" HorizontalAlignment="Right" Content="{DynamicResource AddDie}" Command="{Binding AddDieMarkCommand}"/>
 
                             </StackPanel>
                            </StackPanel>

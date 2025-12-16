@@ -1,7 +1,12 @@
-﻿using JZNB.AOI.Common;
+﻿using Dm.util;
+using JZNB.AOI.Algo.Structs;
+using JZNB.AOI.Common;
+using JZNB.AOI.Model;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -23,42 +28,7 @@ namespace JZNB.AOI.Recipe.Model
                 }
             }
         }
-        //die的量测点
-        private List<Position> _dieMark = new List<Position>();
-        public List<Position> DieMark
-        { 
-            get { return _dieMark; }
-            set 
-            {
-                if (value != _dieMark)
-                {
-                    _dieMark = value;
-                    OnPropertyChanged();
-                }
-            }
-        }
-        public List<object> DieTemplate = new List<object>();
 
-        #region 视觉参数
-        public string Lenskey { get; set; }
-
-        public string CameraKey {  get; set; }
-        #endregion
-        //基准点
-        private List<Position> _benchmark = new List<Position>();
-        public List<Position> Benchmark
-        {
-            get { return _benchmark; }
-            set
-            {
-                if (value != _benchmark)
-                {
-                    _benchmark = value;
-                    OnPropertyChanged();
-                }
-            }
-        }
-        public List<object> BenchTemplate = new List<object>();
 
         private double _shiftRange;
         public double ShiftRange
@@ -71,11 +41,69 @@ namespace JZNB.AOI.Recipe.Model
             }
         }
 
+        public const string MarkListKey = "DieMark";
 
+
+        private List<DieInfo> _measureDies;
+        public List<DieInfo> MeasureDies
+        {
+            get => _measureDies;
+            set
+            {
+                SetProperty(ref _measureDies, value);
+            }
+        }
+
+        private List<UnitInfo> _referenceUnits;
+        public List<UnitInfo> ReferenceUnits
+        { 
+            get => _referenceUnits;
+            set
+            {
+                SetProperty(ref _referenceUnits, value);
+            }
+        }
         public DieShift()
         {
             Name = "DieShift";
             DisplayName = "Die Shift";
+            
+        }
+        public void SaveMarkTempelates(string dirPath)
+        {
+            foreach (var die in _measureDies)
+            {
+                string name = die.LeftTopPosition.TemplatePath;
+                var templateName = die.LeftTopPosition?.GetType().GetCustomAttribute<TemplateNameAttribute>().TemplateName+".bmp";
+                var path = Path.Combine(dirPath, templateName);
+
+                die.LeftTopPosition.SaveTemplate(path);
+            }
+
+            foreach (var unit in _referenceUnits)
+            {
+                string name = unit.LeftTopPosition.TemplatePath;
+                var templateName = unit.LeftTopPosition?.GetType().GetCustomAttribute<TemplateNameAttribute>().TemplateName + ".bmp";
+                var path = Path.Combine(dirPath, templateName);
+
+                unit.LeftTopPosition.SaveTemplate(path);
+            }
+        }
+
+        public void LoadMarkTempelates(string dirPath)
+        {
+            foreach (var die in _measureDies)
+            {
+                die.LeftTopPosition.Template = die.LeftTopPosition.GetTemplate();
+            }
+
+            foreach (var unit in _referenceUnits)
+            {
+                unit.LeftTopPosition.Template = unit.LeftTopPosition.GetTemplate();
+            }
+        }
+        public override void InitMarks()
+        {
             
         }
     }

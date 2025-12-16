@@ -8,6 +8,7 @@ using Emgu.CV.Dnn;
 using JZ.AOI.Common;
 using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
+using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.Camera;
@@ -55,8 +56,11 @@ namespace JZNB.AOI.Recipe.ViewModel
         [ObservableProperty]
         private Position2D _offsetValue = new Position2D();
 
+        /*[ObservableProperty]
+        private string _selectedCamera;*/
+
         [ObservableProperty]
-        private string _selectedCamera;
+        private ICamera _selectedCamera;
 
         [ObservableProperty]
         private FrameData _curImageSource;
@@ -108,20 +112,20 @@ namespace JZNB.AOI.Recipe.ViewModel
                 return;
             }
             JZMat img = CurImageSource.ToJZMat();
-            MarkPosition markPosition = _waferOffsetAlignmentByMark.OffsetMark;
+            MarkPosition markPosition = _waferOffsetAlignmentByMark.GetMarkByKey("OffsetMark");
             if(markPosition == null)
             {
                 MessageBox.Show("请先配置Mark点！", "Tips:", MessageBoxButton.OK);
                 return;
             }
-            if (markPosition.Tempelate.RawData == IntPtr.Zero)
+            if (markPosition.Template.RawData == IntPtr.Zero)
             {
                 MessageBox.Show("请先配置模板点！", "Tips:", MessageBoxButton.OK);
                 return;
             }
             EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
             double imgPosx = 0, imgPosy = 0;
-            int res = OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, img, markPosition.Tempelate, out imgPosx, out imgPosy);
+            int res = OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, img, markPosition.Template, out imgPosx, out imgPosy);
             if(res != 0)
             {
                 MessageBox.Show("模板匹配失败，请检查模板！", "Tips:", MessageBoxButton.OK);
@@ -129,14 +133,14 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
             var offset = new Position2D();
             var scale = new Position2D();
-            OffsetValue.X = (imgPosx - markPosition.TempelatePos.X)* scale.X;
-            OffsetValue.Y = (imgPosy - markPosition.TempelatePos.Y)* scale.Y;
+            OffsetValue.X = (imgPosx - markPosition.TemplatePos.X)* scale.X;
+            OffsetValue.Y = (imgPosy - markPosition.TemplatePos.Y)* scale.Y;
         }
 
         [RelayCommand]
         private void TestOffsetAlignment()
         {
-            MarkPosition offsetMark = _waferOffsetAlignmentByMark.OffsetMark;
+            MarkPosition offsetMark = _waferOffsetAlignmentByMark.GetMarkByKey("OffsetMark");
             if (CurImageSource == null)
             {
                 MessageBox.Show("请先采集图片!", "Tips:", MessageBoxButton.OK);
@@ -147,23 +151,23 @@ namespace JZNB.AOI.Recipe.ViewModel
                 MessageBox.Show("请先配置Mark点！", "Tips:", MessageBoxButton.OK);
                 return;
             }
-            if (offsetMark.Tempelate.RawData == IntPtr.Zero)
+            if (offsetMark.Template.RawData == IntPtr.Zero)
             {
                 MessageBox.Show("请先配置模板点！", "Tips:", MessageBoxButton.OK);
                 return;
             }
             //移动到目标位置然后采图
-            PositionInfo positionInfo = new PositionInfo();
+            Position positionInfo = new Position();
             positionInfo.X = offsetMark.X;
             positionInfo.Y = offsetMark.Y;
             positionInfo.Z = offsetMark.Z;
-            positionInfo.R = offsetMark.Theta;
+            positionInfo.Theta = offsetMark.Theta;
             _motionService.GoToPosition(positionInfo);
             //_cameraService.CaptureImage(SelectedCamera);
             JZMat img = CurImageSource.ToJZMat();
             EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
             double imgPosx = 0, imgPosy = 0;
-            int res = OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, img, offsetMark.Tempelate, out imgPosx, out imgPosy);
+            int res = OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, img, offsetMark.Template, out imgPosx, out imgPosy);
             if (res != 0)
             {
                 MessageBox.Show("模板匹配失败，请检查模板！", "Tips:", MessageBoxButton.OK);
@@ -214,10 +218,11 @@ namespace JZNB.AOI.Recipe.ViewModel
         {
             // Stop grabbing
             _cameraService.StopGrabbingAll();
+            CurImageSource = _cameraService.GetImageByCameraKey(SelectedCamera.GetKey());
 
-            if(SelectedCamera != string.Empty)
+            if(SelectedCamera.GetKey() != string.Empty)
             {
-                CurImageSource = _cameraService.GetImageByCameraKey(SelectedCamera);
+                CurImageSource = _cameraService.GetImageByCameraKey(SelectedCamera.GetKey());
             }
 
             if (CurImageSource.Data == null)
@@ -279,14 +284,14 @@ namespace JZNB.AOI.Recipe.ViewModel
 
             if (IsCreateCheckROI)
             {
-                markPosition = _waferOffsetAlignmentByMark.OffsetMark;
+                markPosition = _waferOffsetAlignmentByMark.GetMarkByKey("OffsetMark");
             }
             else
             {
                 markPosition = SelectedCheckMark;
             }
 
-            markPosition.CameraKey = SelectedCamera;
+            markPosition.CameraKey = SelectedCamera.GetKey();
             markPosition.LensKey = "";
             markPosition.VisionThreshold = VisionThreshold;
             markPosition.LightValue = BrightFieldValue;
@@ -296,9 +301,9 @@ namespace JZNB.AOI.Recipe.ViewModel
             markPosition.Z = _axisZ.GetPosition();
             markPosition.Theta = _axisR.GetPosition();
 
-            markPosition.Tempelate = tempelate;
-            markPosition.TempelatePos.X = imgPosx;
-            markPosition.TempelatePos.Y = imgPosy;
+            markPosition.Template = tempelate;
+            markPosition.TemplatePos.X = imgPosx;
+            markPosition.TemplatePos.Y = imgPosy;
 
         }
         public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe)
@@ -319,13 +324,13 @@ namespace JZNB.AOI.Recipe.ViewModel
                 return;
             }
       
-            if(_waferOffsetAlignmentByMark.OffsetMark == null)
+            if(_waferOffsetAlignmentByMark.GetMarkByKey("OffsetMark") == null)
             {
-                _waferOffsetAlignmentByMark.OffsetMark = new MarkPosition();
+                _waferOffsetAlignmentByMark.AddMark("OffsetMark",new MarkPosition());
             }
       
-            OffsetMark = _waferOffsetAlignmentByMark.OffsetMark;
-            foreach(var item in _waferOffsetAlignmentByMark.CheckMarks)
+            OffsetMark = _waferOffsetAlignmentByMark.GetMarkByKey("OffsetMark");
+            foreach(var item in _waferOffsetAlignmentByMark.GetCheckMarks())
             {
                 CheckMarks.Add(item);
             }
@@ -358,11 +363,8 @@ namespace JZNB.AOI.Recipe.ViewModel
                 return false;
             }
             _waferOffsetAlignmentByMark.OffsetRange = OffsetRange;
-            _waferOffsetAlignmentByMark.CheckMarks.Clear();
-            foreach (var item in CheckMarks)
-            {
-                _waferOffsetAlignmentByMark.CheckMarks.Add(item);
-            }
+            _waferOffsetAlignmentByMark.SetCheckMark(CheckMarks.ToList());
+       
             SaveRecipeDataEvent?.Invoke(_currentRecipe);
             return true;
         }

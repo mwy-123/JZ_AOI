@@ -25,6 +25,7 @@ namespace JZNB.AOI.Recipe.Model
 
 
         public string RecipeFullPath { get; set; } = string.Empty;
+        public string RecipeAttachmentPath { get; set; } = string.Empty;
         private DateTime _createDate = DateTime.Now;
         private DateTime _updateDate = DateTime.Now;
         private WaferInfo _waferInfo = new WaferInfo();
@@ -48,7 +49,6 @@ namespace JZNB.AOI.Recipe.Model
         }
         private WaferThetaAlignmentByMark _waferThetaAlignmentByMark = new WaferThetaAlignmentByMark();
 
-
         public WaferOffsetAlignmentByMark WaferOffsetAlignmentByMark
         {
             get { return _waferOffsetAlignmentByMark; }
@@ -63,13 +63,13 @@ namespace JZNB.AOI.Recipe.Model
             set { _waferMapInfo = value; }
         }
 
+        private DieShift _dieShift = new DieShift();
+
         public DieShift DieShift
         {
             get { return _dieShift; }
             set { _dieShift = value; }
         }
-
-        private DieShift _dieShift = new DieShift();
 
         public static MeasureRecipe RunningLoad(string filePath)
         {
@@ -83,13 +83,26 @@ namespace JZNB.AOI.Recipe.Model
                 Logging.LogService.Instance.Error("Recipe file not exists");
                 return null;
             }
-            return LoadReicipe(filePath);
+            try
+            {
+                var recipe = LoadReicipe(filePath);
+                recipe.LoadMarkTempelate();
+                return recipe;
+            }
+            catch (Exception ex)
+            {
+                Logging.LogService.Instance.Error($"反序列化XML文件到对象时发生错误: {ex.Message}","LoadRecipe");
+                return null;
+            }
+     
+            
         }
         private static MeasureRecipe LoadReicipe(string filePath)
         {
             try
             {
                 MeasureRecipe recipe = XmlSerializationHelper.DeserializeFromXml<MeasureRecipe>(filePath);
+                recipe.LoadMarkTempelate();
                 recipe.RecipeFullPath = filePath;
                 return recipe;
             }
@@ -98,7 +111,21 @@ namespace JZNB.AOI.Recipe.Model
                 throw new Exception($"反序列化XML文件到对象时发生错误: {ex.Message}", ex);
             }
         }
+        private void SaveMarkTemplate()
+        {
+            WaferThetaAlignmentByMark.SaveMarkTempelates(RecipeAttachmentPath);
+            WaferOffsetAlignmentByMark.SaveMarkTempelates(RecipeAttachmentPath);
+            WaferMapInfo.SaveMarkTempelates(RecipeAttachmentPath);
 
+            DieShift.SaveMarkTempelates(RecipeAttachmentPath);
+        }
+        private void LoadMarkTempelate()
+        {
+            WaferThetaAlignmentByMark.LoadMarkTempelates (RecipeAttachmentPath);
+            WaferOffsetAlignmentByMark.LoadMarkTempelates(RecipeAttachmentPath);
+            WaferMapInfo.LoadMarkTempelates(RecipeAttachmentPath);
+            DieShift.LoadMarkTempelates(RecipeAttachmentPath);
+        }
         public bool SaveRecipe()
         {
             if(RecipeFullPath == string.Empty)
@@ -108,6 +135,8 @@ namespace JZNB.AOI.Recipe.Model
             try
             {
                 XmlSerializationHelper.SerializeToXml<MeasureRecipe>(this, RecipeFullPath);
+                //保存各个mark点模板
+                SaveMarkTemplate();
                 return true;
             }
             catch (Exception ex)

@@ -2,6 +2,7 @@
 using JZNB.AOI.Common;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -37,6 +38,43 @@ namespace JZNB.AOI.Model
             get { return _stagePosition; }
             set { SetProperty(ref _stagePosition, value); }
         }
+
+        private MarkPosition _leftTopPosition;
+
+        [TemplateName("LeftTopPosition")]
+        public MarkPosition LeftTopPosition
+        {
+            get { return _leftTopPosition; }
+            set { SetProperty(ref _leftTopPosition, value); }
+        }
+
+        private MarkPosition _rightBottomPosition;
+
+        [TemplateName("RightBottomPosition")]
+        public MarkPosition RightBottomPosition
+        {
+            get { return _rightBottomPosition; }
+            set { SetProperty(ref _rightBottomPosition, value); }
+
+        }
+
+        private MarkPosition _rightTopPosition;
+
+        [TemplateName("RightTopPosition")]
+        public MarkPosition RightTopPosition
+        {
+            get { return _rightTopPosition; }
+            set { SetProperty(ref _rightTopPosition, value); }
+        }
+
+        private MarkPosition _leftBottomPosition;
+        [TemplateName("LeftBottomPosition")]
+        public MarkPosition LeftBottomPosition
+        {
+            get { return _leftBottomPosition; }
+            set { SetProperty(ref _leftBottomPosition, value); }
+        }
+
 
         private List<DieInfo> _dieInfos;
         public List<DieInfo> DieInfos
@@ -74,6 +112,41 @@ namespace JZNB.AOI.Model
         {
             get { return _diePosition; }
             set { SetProperty(ref _diePosition, value); }
+        }
+
+        private MarkPosition _leftTopPosition;
+
+        [TemplateName ("LeftTopPosition")]
+        public MarkPosition LeftTopPosition
+        {
+            get { return _leftTopPosition; }
+            set { SetProperty(ref _leftTopPosition, value); }
+        }
+
+        private MarkPosition _rightBottomPosition;
+
+        [TemplateName("RightBottomPosition")]
+        public MarkPosition RightBottomPosition
+        {
+            get { return _rightBottomPosition; }
+            set { SetProperty(ref _rightBottomPosition, value); }
+
+        }
+        private MarkPosition _rightTopPosition;
+
+        [TemplateName("RightTopPosition")]
+        public MarkPosition RightTopPosition
+        {
+            get { return _rightTopPosition; }
+            set { SetProperty(ref _rightTopPosition, value); }
+        }
+
+        private MarkPosition _leftBottomPosition;
+        [TemplateName("LeftBottomPosition")]
+        public MarkPosition LeftBottomPosition
+        {
+            get { return _leftBottomPosition; }
+            set { SetProperty(ref _leftBottomPosition, value); }
         }
 
         private bool _isGood;

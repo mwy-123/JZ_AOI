@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using HalconDotNet;
+using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
 using JZNB.AOI.Logging;
 using System;
@@ -614,6 +615,16 @@ namespace JZNB.AOI.Model.Camera
             }
 
             RebuildRegion();
+        }
+
+        public JZRect GetRectROI()
+        {
+            var rect = new JZRect();
+            rect.x = (int)X;
+            rect.y = (int)Y;
+            rect.width = (int)Width;
+            rect.height = (int)Height;
+            return rect;
         }
 
         #endregion

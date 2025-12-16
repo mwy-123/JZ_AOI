@@ -88,7 +88,7 @@ namespace JZNB.AOI.Service.Motion
                 Channel.CloseComm();
             }
         }
-        public bool GoToPosition(PositionInfo pos)
+        public bool GoToPosition(Position pos)
         {
 
             if (!AxisZ!.MoveAbsolute(pos.Z))
@@ -103,10 +103,10 @@ namespace JZNB.AOI.Service.Motion
             {
                 return false;
             }
-            //if (!AxisR!.MoveAbsolute(pos.R))
-            //{
-            //    return false;
-            //}
+            if (!AxisR!.MoveAbsolute(pos.Theta))
+            {
+                return false;
+            }
             return true;
         }
         public bool HomeAllAxises()

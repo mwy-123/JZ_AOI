@@ -1,4 +1,5 @@
 ﻿
+using JZNB.AOI.Common;
 using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.Motion;
@@ -97,7 +98,7 @@ namespace JZNB.AOI.Service.Motion
         /// </summary>
         /// <param name="pos">位置信息</param>
         /// <returns></returns>
-        bool GoToPosition(PositionInfo pos);
+        bool GoToPosition(Position pos);
 
         #region 设置输出信号
 

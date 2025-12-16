@@ -7,7 +7,7 @@
              xmlns:cameraControls="clr-namespace:JZNB.AOI.Controls.Views.Camera;assembly=JZNB.AOI.Controls"
              xmlns:controls="clr-namespace:JZNB.AOI.Controls;assembly=JZNB.AOI.Controls"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="1200">
+             d:DesignHeight="600" d:DesignWidth="1200">
     <Border Background="{DynamicResource BackgroundBrush}">
         <Grid>
             <Grid.ColumnDefinitions>

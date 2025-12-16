@@ -28,6 +28,7 @@
     <sys:String x:Key="Move">Move</sys:String>
     <sys:String x:Key="Delete">Delete</sys:String>
     <sys:String x:Key="CreatePattern">Create pattern</sys:String>
+    <sys:String x:Key="CreateMark">Create Mark</sys:String>
     <sys:String x:Key="CreateMask">Create mask</sys:String>
     <sys:String x:Key="TestRecognize">Test recognize</sys:String>
     <sys:String x:Key="ScoreStr">Score</sys:String>
@@ -70,4 +71,18 @@
     <sys:String x:Key="GetUnitSize">Get Unit Size</sys:String>
     <sys:String x:Key="WaferMap">Wafer Map</sys:String>
     <sys:String x:Key="VisionView">Vision View</sys:String>
+    <sys:String x:Key="FindUnitLeftTopTips">Select a Unit and move the crosshair of the camera to the left top corner of the unit then click Next button</sys:String>
+    <sys:String x:Key="FindUnitRightBottomTips">Select a Unit and move the crosshair of the camera to the right bottom corner of the unit then click OK button</sys:String>
+    <sys:String x:Key="GetUnitSizeTips">Unit Size Teach</sys:String>
+    <sys:String x:Key="IndexStr">Index</sys:String>
+    <sys:String x:Key="SelectReferenceMark">Select Reference Marks</sys:String>
+    <sys:String x:Key="AddUnit">Add Unit</sys:String>
+    <sys:String x:Key="AddDie">Add Die</sys:String>
+    <sys:String x:Key="AddMark">Add Mark</sys:String>
+    <sys:String x:Key="GetUnitMap">Get Unit Map</sys:String>
+    <sys:String x:Key="RepeatEdgePixels">Repeat edge pixels</sys:String>
+    <sys:String x:Key="JumpDistance">Jump distance</sys:String>
+    <sys:String x:Key="LoadStr">Load</sys:String>
+
+
 </ResourceDictionary>
