@@ -102,6 +102,7 @@ namespace JZNB.AOI.Auto.Model
                 //algo.MeasureAB1TTVTest();
                 //algo.MeasureAB1WarpageTest();
 
+                algo.MeasureAB1CalBigImgAndAllRowsColsTest();
                 //拍照拿个Mark图
                 var str = "";
                 var cam = camera!.GetCamera(CameraType.WhiteLightCamera);

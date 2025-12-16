@@ -205,5 +205,14 @@ namespace JZNB.AOI.Algo
                 double AngleStart, double AngleExtent, double MinScore, double NumMatch, double MaxOverlap,
                string SubPixel, double NumLevels, double Greediness, ref double x, ref double y, ref double angle, ref double score);
 
+
+        [DllImport("MeasureAB1.dll", CharSet = CharSet.Auto, CallingConvention = CallingConvention.Cdecl)]
+
+        //MeasureAB1_DefectDetectExecute_DieShift(IntPtr pD, EveryDieNoMat[] sIdx, JZMat[] img, int len, double[] ArrayXToCenter, double[] ArrayYToCenter, int LenOut);
+
+        public static extern int MeasureAB1_CalBigImgAndAllRowsCols(IntPtr pD, JZMat[] img, int len, double[] JiX, double[] JiY,
+
+    double scale, double pixelsize, double overlap, IntPtr outBigImg, double[] AllRows, double[] AllCols);
+
     }
 }
