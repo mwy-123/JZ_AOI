@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -16,7 +17,7 @@ namespace JZNB.AOI.Algo
     {
         public void MeasureAB1DieShiftTest()
         {
-            Console.WriteLine("c#工程调用算法");
+            Debug.WriteLine("c#工程调用算法");
 
             IntPtr pD = MeasureAB1.MeasureAB1_Create();
 
@@ -82,11 +83,11 @@ namespace JZNB.AOI.Algo
 
             if (imageFiles.Count == 0)
             {
-                Console.WriteLine($"在目录 {imageDir} 中未找到图像文件");
+                Debug.WriteLine($"在目录 {imageDir} 中未找到图像文件");
                 return;
             }
 
-            Console.WriteLine($"找到 {imageFiles.Count} 个图像文件");
+            Debug.WriteLine($"找到 {imageFiles.Count} 个图像文件");
 
             // 按文件名排序
             //imageFiles.Sort();
@@ -104,14 +105,14 @@ namespace JZNB.AOI.Algo
 
             if (ImageProcessor.ReadAllImage(imageDir, out List<EveryDieNoMat> allDie, out List<JZMat> allJZMat) == 0)
             {
-                Console.WriteLine($"成功处理 {allDie.Count} 个图像");
+                Debug.WriteLine($"成功处理 {allDie.Count} 个图像");
 
                 // 可以在这里使用allDie列表进行后续处理
                 for (int i = 0; i < allDie.Count; i = i + 1)
                 {
                     EveryDieNoMat die = allDie[i];
 
-                    Console.WriteLine($"Index: {die.index}, " +
+                    Debug.WriteLine($"Index: {die.index}, " +
                     $"Row: {die.IndexRow}, Col: {die.IndexCol}, " +
                     $"SiteRow: {die.IndexSiteRow}, SiteCol: {die.IndexSiteCol}, " +
                     $"StageX: {die.IndexStageX}, StageY: {die.IndexStageY}");
@@ -133,10 +134,10 @@ namespace JZNB.AOI.Algo
                     //MeasureAB1.MeasureAB1_LoadImgNoMat(pD, everydieNoMat, jzMat);
                 }
             }
-            Console.WriteLine("所有图像数据加载完成");
+            Debug.WriteLine("所有图像数据加载完成");
             MeasureAB1.DefectDetectSetParam(pD, "3.json");
 
-            Console.WriteLine("c#解析完成");
+            Debug.WriteLine("c#解析完成");
 
             // List<EveryDieNoMat> allDie, out List<JZMat> allJZMat;
             // List<JZMat> m_LoadedImage = new JZMat[allDie.Count];
@@ -189,16 +190,16 @@ namespace JZNB.AOI.Algo
             }
             int return_value = MeasureAB1.MeasureAB1_DefectDetectExecute_DieShift(pD, allDie2, allJZMat3, allDie.Count, ArrayXToCenter, ArrayYToCenter, LenOut);
 
-            Console.WriteLine("输出结果");
+            Debug.WriteLine("输出结果");
             for (int i = 0; i < 113; i++)
             {
 
-                Console.WriteLine($"ArrayXToCenter[i] =: {ArrayXToCenter[i]}");
-                Console.WriteLine($"ArrayYToCenter[i] =: {ArrayYToCenter[i]}");
-                Console.WriteLine("c#解析完成");
+                Debug.WriteLine($"ArrayXToCenter[i] =: {ArrayXToCenter[i]}");
+                Debug.WriteLine($"ArrayYToCenter[i] =: {ArrayYToCenter[i]}");
+                Debug.WriteLine("c#解析完成");
             }
 
-            Console.WriteLine("c#DieShift量测完成");
+            Debug.WriteLine("c#DieShift量测完成");
 
 
 
@@ -207,7 +208,7 @@ namespace JZNB.AOI.Algo
 
         public void MeasureAB1SOHTest()
         {
-            Console.WriteLine("c#工程调用SOH算法");
+            Debug.WriteLine("c#工程调用SOH算法");
 
             IntPtr pD = MeasureAB1.MeasureAB1_Create();
 
@@ -251,11 +252,11 @@ namespace JZNB.AOI.Algo
                 // 输出结果
                 for (int i = 0; i < 3; i++)
                 {
-                    Console.WriteLine($"input[{i}]: index={structIn2[i].index}");
+                    Debug.WriteLine($"input[{i}]: index={structIn2[i].index}");
                 }
                 for (int i = 0; i < 3; i++)
                 {
-                    //Console.WriteLine($"Output[{i}]: index={structOut2[i].index}");
+                    //Debug.WriteLine($"Output[{i}]: index={structOut2[i].index}");
                 }
             }
             finally
@@ -300,11 +301,11 @@ namespace JZNB.AOI.Algo
                 // 输出结果
                 for (int i = 0; i < 3; i++)
                 {
-                    Console.WriteLine($"input[{i}]: index={ptsIn[i].x}");
+                    Debug.WriteLine($"input[{i}]: index={ptsIn[i].x}");
                 }
                 for (int i = 0; i < 3; i++)
                 {
-                    //Console.WriteLine($"Output[{i}]: index={ptsOut[i].x}");
+                    //Debug.WriteLine($"Output[{i}]: index={ptsOut[i].x}");
                 }
             }
             finally
@@ -327,10 +328,10 @@ namespace JZNB.AOI.Algo
 
 
 
-            Console.WriteLine("所有图像数据加载完成");
+            Debug.WriteLine("所有图像数据加载完成");
             MeasureAB1.DefectDetectSetParam(pD, "3.json");
 
-            Console.WriteLine("c#解析完成");
+            Debug.WriteLine("c#解析完成");
 
             //// List<EveryDieNoMat> allDie, out List<JZMat> allJZMat;
             //// List<JZMat> m_LoadedImage = new JZMat[allDie.Count];
@@ -371,33 +372,33 @@ namespace JZNB.AOI.Algo
                 IntPtr itemPtr2 = new IntPtr(pts_soh2ptr.ToInt64() + structSize2 * i);
                 pts_soh2[i] = Marshal.PtrToStructure<point3d>(itemPtr2);
 
-                Console.WriteLine($"pts_soh0[i].x =: {pts_soh0[i].x}");
-                Console.WriteLine($"pts_soh0[i].y =: {pts_soh0[i].y}");
-                Console.WriteLine($"pts_soh0[i].z =: {pts_soh0[i].z}");
+                Debug.WriteLine($"pts_soh0[i].x =: {pts_soh0[i].x}");
+                Debug.WriteLine($"pts_soh0[i].y =: {pts_soh0[i].y}");
+                Debug.WriteLine($"pts_soh0[i].z =: {pts_soh0[i].z}");
 
-                Console.WriteLine($"pts_soh1[i].x =: {pts_soh1[i].x}");
-                Console.WriteLine($"pts_soh1[i].y =: {pts_soh1[i].y}");
-                Console.WriteLine($"pts_soh1[i].z =: {pts_soh1[i].z}");
+                Debug.WriteLine($"pts_soh1[i].x =: {pts_soh1[i].x}");
+                Debug.WriteLine($"pts_soh1[i].y =: {pts_soh1[i].y}");
+                Debug.WriteLine($"pts_soh1[i].z =: {pts_soh1[i].z}");
 
-                Console.WriteLine($"pts_soh2[i].x =: {pts_soh2[i].x}");
-                Console.WriteLine($"pts_soh2[i].y =: {pts_soh2[i].y}");
-                Console.WriteLine($"pts_soh2[i].z =: {pts_soh2[i].z}");
+                Debug.WriteLine($"pts_soh2[i].x =: {pts_soh2[i].x}");
+                Debug.WriteLine($"pts_soh2[i].y =: {pts_soh2[i].y}");
+                Debug.WriteLine($"pts_soh2[i].z =: {pts_soh2[i].z}");
             }
             //OutputSOHResult outputSOH;
             len = 100;
             IntPtr pts_outputsohptr = Marshal.AllocHGlobal(structSize3 * len);
             int return_value = MeasureAB1.MeasureAB1_DefectDetectExecute_SOH(pD, pts_soh0, pts_soh1, pts_soh2, len, out pts_outputsohptr);
 
-            Console.WriteLine("输出结果");
+            Debug.WriteLine("输出结果");
             for (int i = 0; i < len; i++)
             {
                 IntPtr itemPtr3 = new IntPtr(pts_outputsohptr.ToInt64() + structSize2 * i);
                 pts_outputsoh[i] = Marshal.PtrToStructure<point3d>(itemPtr3);
-                Console.WriteLine($" i =: {i}");
-                Console.WriteLine($"pts_outputsoh[i].z =: {pts_outputsoh[i].z}");
+                Debug.WriteLine($" i =: {i}");
+                Debug.WriteLine($"pts_outputsoh[i].z =: {pts_outputsoh[i].z}");
             }
 
-            Console.WriteLine("c#端soh量测完成");
+            Debug.WriteLine("c#端soh量测完成");
 
 
 
@@ -406,7 +407,7 @@ namespace JZNB.AOI.Algo
 
         public void MeasureAB1TTVTest()
         {
-            Console.WriteLine("c#工程调用TTV算法");
+            Debug.WriteLine("c#工程调用TTV算法");
 
             IntPtr pD = MeasureAB1.MeasureAB1_Create();
 
@@ -450,11 +451,11 @@ namespace JZNB.AOI.Algo
                 // 输出结果
                 for (int i = 0; i < 3; i++)
                 {
-                    Console.WriteLine($"input[{i}]: index={structIn2[i].index}");
+                    Debug.WriteLine($"input[{i}]: index={structIn2[i].index}");
                 }
                 for (int i = 0; i < 3; i++)
                 {
-                    //Console.WriteLine($"Output[{i}]: index={structOut2[i].index}");
+                    //Debug.WriteLine($"Output[{i}]: index={structOut2[i].index}");
                 }
             }
             finally
@@ -499,11 +500,11 @@ namespace JZNB.AOI.Algo
                 // 输出结果
                 for (int i = 0; i < 3; i++)
                 {
-                    Console.WriteLine($"input[{i}]: index={ptsIn[i].x}");
+                    Debug.WriteLine($"input[{i}]: index={ptsIn[i].x}");
                 }
                 for (int i = 0; i < 3; i++)
                 {
-                    //Console.WriteLine($"Output[{i}]: index={ptsOut[i].x}");
+                    //Debug.WriteLine($"Output[{i}]: index={ptsOut[i].x}");
                 }
             }
             finally
@@ -526,10 +527,10 @@ namespace JZNB.AOI.Algo
 
 
 
-            Console.WriteLine("所有图像数据加载完成");
+            Debug.WriteLine("所有图像数据加载完成");
             MeasureAB1.DefectDetectSetParam(pD, "3.json");
 
-            Console.WriteLine("c#解析完成");
+            Debug.WriteLine("c#解析完成");
 
             //// List<EveryDieNoMat> allDie, out List<JZMat> allJZMat;
             //// List<JZMat> m_LoadedImage = new JZMat[allDie.Count];
@@ -565,30 +566,30 @@ namespace JZNB.AOI.Algo
                 IntPtr itemPtr1 = new IntPtr(pts_ttv_down_ptr.ToInt64() + structSize2 * i);
                 pts_ttv_down[i] = Marshal.PtrToStructure<point3d>(itemPtr1);
 
-                Console.WriteLine($"i =: {i}");
-                Console.WriteLine($"pts_ttv_up[i].x =: {pts_ttv_up[i].x}");
-                Console.WriteLine($"pts_ttv_up[i].y =: {pts_ttv_up[i].y}");
-                Console.WriteLine($"pts_ttv_up[i].z =: {pts_ttv_up[i].z}");
+                Debug.WriteLine($"i =: {i}");
+                Debug.WriteLine($"pts_ttv_up[i].x =: {pts_ttv_up[i].x}");
+                Debug.WriteLine($"pts_ttv_up[i].y =: {pts_ttv_up[i].y}");
+                Debug.WriteLine($"pts_ttv_up[i].z =: {pts_ttv_up[i].z}");
 
-                Console.WriteLine($"pts_ttv_down[i].x =: {pts_ttv_down[i].x}");
-                Console.WriteLine($"pts_ttv_down[i].y =: {pts_ttv_down[i].y}");
-                Console.WriteLine($"pts_ttv_down[i].z =: {pts_ttv_down[i].z}");
+                Debug.WriteLine($"pts_ttv_down[i].x =: {pts_ttv_down[i].x}");
+                Debug.WriteLine($"pts_ttv_down[i].y =: {pts_ttv_down[i].y}");
+                Debug.WriteLine($"pts_ttv_down[i].z =: {pts_ttv_down[i].z}");
             }
 
             //OutputSOHResult outputSOH;
             IntPtr pts_ttv_output_ptr = Marshal.AllocHGlobal(structSize3 * 3600);
             int return_value = MeasureAB1.MeasureAB1_DefectDetectExecute_TTV(pD, pts_ttv_up, pts_ttv_down, 3600, out pts_ttv_output_ptr);
 
-            Console.WriteLine("输出结果");
+            Debug.WriteLine("输出结果");
             for (int i = 0; i < 3600; i++)
             {
                 IntPtr itemPtr3 = new IntPtr(pts_ttv_output_ptr.ToInt64() + structSize3 * i);
                 pts_ttv_output[i] = Marshal.PtrToStructure<point3d>(itemPtr3);
-                Console.WriteLine($" i =: {i}");
-                Console.WriteLine($"pts_ttv_output[i].z =: {pts_ttv_output[i].z}");
+                Debug.WriteLine($" i =: {i}");
+                Debug.WriteLine($"pts_ttv_output[i].z =: {pts_ttv_output[i].z}");
             }
 
-            Console.WriteLine("c#端ttv量测完成");
+            Debug.WriteLine("c#端ttv量测完成");
 
 
 
@@ -597,7 +598,7 @@ namespace JZNB.AOI.Algo
 
         public void MeasureAB1WarpageTest()
         {
-            Console.WriteLine("c#工程调用Warpage算法");
+            Debug.WriteLine("c#工程调用Warpage算法");
 
             IntPtr pD = MeasureAB1.MeasureAB1_Create();
 
@@ -641,11 +642,11 @@ namespace JZNB.AOI.Algo
                 // 输出结果
                 for (int i = 0; i < 3; i++)
                 {
-                    Console.WriteLine($"input[{i}]: index={structIn2[i].index}");
+                    Debug.WriteLine($"input[{i}]: index={structIn2[i].index}");
                 }
                 for (int i = 0; i < 3; i++)
                 {
-                    //Console.WriteLine($"Output[{i}]: index={structOut2[i].index}");
+                    //Debug.WriteLine($"Output[{i}]: index={structOut2[i].index}");
                 }
             }
             finally
@@ -690,11 +691,11 @@ namespace JZNB.AOI.Algo
                 // 输出结果
                 for (int i = 0; i < 3; i++)
                 {
-                    Console.WriteLine($"input[{i}]: index={ptsIn[i].x}");
+                    Debug.WriteLine($"input[{i}]: index={ptsIn[i].x}");
                 }
                 for (int i = 0; i < 3; i++)
                 {
-                    //Console.WriteLine($"Output[{i}]: index={ptsOut[i].x}");
+                    //Debug.WriteLine($"Output[{i}]: index={ptsOut[i].x}");
                 }
             }
             finally
@@ -717,10 +718,10 @@ namespace JZNB.AOI.Algo
 
 
 
-            Console.WriteLine("所有图像数据加载完成");
+            Debug.WriteLine("所有图像数据加载完成");
             MeasureAB1.DefectDetectSetParam(pD, "3.json");
 
-            Console.WriteLine("c#解析完成");
+            Debug.WriteLine("c#解析完成");
 
             //// List<EveryDieNoMat> allDie, out List<JZMat> allJZMat;
             //// List<JZMat> m_LoadedImage = new JZMat[allDie.Count];
@@ -761,17 +762,17 @@ namespace JZNB.AOI.Algo
                 IntPtr itemPtr2 = new IntPtr(pts_soh2ptr.ToInt64() + structSize2 * i);
                 pts_soh2[i] = Marshal.PtrToStructure<point3d>(itemPtr2);
 
-                Console.WriteLine($"pts_soh0[i].x =: {pts_soh0[i].x}");
-                Console.WriteLine($"pts_soh0[i].y =: {pts_soh0[i].y}");
-                Console.WriteLine($"pts_soh0[i].z =: {pts_soh0[i].z}");
+                Debug.WriteLine($"pts_soh0[i].x =: {pts_soh0[i].x}");
+                Debug.WriteLine($"pts_soh0[i].y =: {pts_soh0[i].y}");
+                Debug.WriteLine($"pts_soh0[i].z =: {pts_soh0[i].z}");
 
-                Console.WriteLine($"pts_soh1[i].x =: {pts_soh1[i].x}");
-                Console.WriteLine($"pts_soh1[i].y =: {pts_soh1[i].y}");
-                Console.WriteLine($"pts_soh1[i].z =: {pts_soh1[i].z}");
+                Debug.WriteLine($"pts_soh1[i].x =: {pts_soh1[i].x}");
+                Debug.WriteLine($"pts_soh1[i].y =: {pts_soh1[i].y}");
+                Debug.WriteLine($"pts_soh1[i].z =: {pts_soh1[i].z}");
 
-                Console.WriteLine($"pts_soh2[i].x =: {pts_soh2[i].x}");
-                Console.WriteLine($"pts_soh2[i].y =: {pts_soh2[i].y}");
-                Console.WriteLine($"pts_soh2[i].z =: {pts_soh2[i].z}");
+                Debug.WriteLine($"pts_soh2[i].x =: {pts_soh2[i].x}");
+                Debug.WriteLine($"pts_soh2[i].y =: {pts_soh2[i].y}");
+                Debug.WriteLine($"pts_soh2[i].z =: {pts_soh2[i].z}");
             }
             //OutputSOHResult outputSOH;
             len = 100;
@@ -779,17 +780,17 @@ namespace JZNB.AOI.Algo
             double pts_outputwarpage = 0;
             int return_value = MeasureAB1.MeasureAB1_DefectDetectExecute_Warpage(pD, pts_soh0, pts_soh1, pts_soh2, len, out pts_outputwarpage);
 
-            Console.WriteLine("输出结果");
-            Console.WriteLine($" pts_outputwarpage =: {pts_outputwarpage}");
+            Debug.WriteLine("输出结果");
+            Debug.WriteLine($" pts_outputwarpage =: {pts_outputwarpage}");
             //for (int i = 0; i < len; i++)
             //{
             //    IntPtr itemPtr3 = new IntPtr(pts_outputsohptr.ToInt64() + structSize2 * i);
             //    pts_outputsoh[i] = Marshal.PtrToStructure<point3d>(itemPtr3);
-            //    Console.WriteLine($" i =: {i }");
-            //    Console.WriteLine($"pts_outputsoh[i].z =: {pts_outputsoh[i].z }");
+            //    Debug.WriteLine($" i =: {i }");
+            //    Debug.WriteLine($"pts_outputsoh[i].z =: {pts_outputsoh[i].z }");
             //}
 
-            Console.WriteLine("c#端warpage量测完成");
+            Debug.WriteLine("c#端warpage量测完成");
 
 
 
@@ -798,7 +799,7 @@ namespace JZNB.AOI.Algo
 
         public void MeasureAB1GapTest()
         {
-            Console.WriteLine("c#工程调用Gap量测算法");
+            Debug.WriteLine("c#工程调用Gap量测算法");
 
             IntPtr pD = MeasureAB1.MeasureAB1_Create();
 
@@ -864,11 +865,11 @@ namespace JZNB.AOI.Algo
 
             if (imageFiles.Count == 0)
             {
-                Console.WriteLine($"在目录 {imageDir} 中未找到图像文件");
+                Debug.WriteLine($"在目录 {imageDir} 中未找到图像文件");
                 return;
             }
 
-            Console.WriteLine($"找到 {imageFiles.Count} 个图像文件");
+            Debug.WriteLine($"找到 {imageFiles.Count} 个图像文件");
 
             // 按文件名排序
             //imageFiles.Sort();
@@ -886,14 +887,14 @@ namespace JZNB.AOI.Algo
 
             if (ImageProcessor.ReadAllImage(imageDir, out List<EveryDieNoMat> allDie, out List<JZMat> allJZMat) == 0)
             {
-                Console.WriteLine($"成功处理 {allDie.Count} 个图像");
+                Debug.WriteLine($"成功处理 {allDie.Count} 个图像");
 
                 // 可以在这里使用allDie列表进行后续处理
                 for (int i = 0; i < allDie.Count; i = i + 1)
                 {
                     EveryDieNoMat die = allDie[i];
 
-                    Console.WriteLine($"Index: {die.index}, " +
+                    Debug.WriteLine($"Index: {die.index}, " +
                     $"Row: {die.IndexRow}, Col: {die.IndexCol}, " +
                     $"SiteRow: {die.IndexSiteRow}, SiteCol: {die.IndexSiteCol}, " +
                     $"StageX: {die.IndexStageX}, StageY: {die.IndexStageY}");
@@ -915,10 +916,10 @@ namespace JZNB.AOI.Algo
                     //MeasureAB1.MeasureAB1_LoadImgNoMat(pD, everydieNoMat, jzMat);
                 }
             }
-            Console.WriteLine("所有图像数据加载完成");
+            Debug.WriteLine("所有图像数据加载完成");
             MeasureAB1.DefectDetectSetParam(pD, "3.json");
 
-            Console.WriteLine("c#解析完成");
+            Debug.WriteLine("c#解析完成");
 
             // List<EveryDieNoMat> allDie, out List<JZMat> allJZMat;
             // List<JZMat> m_LoadedImage = new JZMat[allDie.Count];
@@ -970,15 +971,15 @@ namespace JZNB.AOI.Algo
             }
             int return_value = MeasureAB1.MeasureAB1_DefectDetectExecute_Gap(pD, allDie2, allJZMat3, allDie.Count, gapHeightSiteRow0SiteCol0, LenOut);
 
-            Console.WriteLine("输出结果");
+            Debug.WriteLine("输出结果");
             for (int i = 0; i < LenOut; i++)
             {
 
-                Console.WriteLine($"gapHeightSiteRow0SiteCol0[i] =: {gapHeightSiteRow0SiteCol0[i]}");
-                Console.WriteLine("c#解析完成");
+                Debug.WriteLine($"gapHeightSiteRow0SiteCol0[i] =: {gapHeightSiteRow0SiteCol0[i]}");
+                Debug.WriteLine("c#解析完成");
             }
 
-            Console.WriteLine("c#端gap量测完成");
+            Debug.WriteLine("c#端gap量测完成");
 
 
 
@@ -991,14 +992,14 @@ namespace JZNB.AOI.Algo
 
             if (ImageProcessor.ReadAllImage(imageDir, out List<EveryDieNoMat> allDie, out List<JZMat> allJZMat) == 0)
             {
-                Console.WriteLine($"成功处理 {allDie.Count} 个图像");
+                Debug.WriteLine($"成功处理 {allDie.Count} 个图像");
 
                 // 可以在这里使用allDie列表进行后续处理
                 for (int i = 0; i < allDie.Count; i = i + 1)
                 {
                     EveryDieNoMat die = allDie[i];
 
-                    Console.WriteLine($"Index: {die.index}, " +
+                    Debug.WriteLine($"Index: {die.index}, " +
                     $"Row: {die.IndexRow}, Col: {die.IndexCol}, " +
                     $"SiteRow: {die.IndexSiteRow}, SiteCol: {die.IndexSiteCol}, " +
                     $"StageX: {die.IndexStageX}, StageY: {die.IndexStageY}");
@@ -1020,7 +1021,7 @@ namespace JZNB.AOI.Algo
                     //MeasureAB1.MeasureAB1_LoadImgNoMat(pD, everydieNoMat, jzMat);
                 }
             }
-            Console.WriteLine("所有图像数据加载完成");
+            Debug.WriteLine("所有图像数据加载完成");
 
             EveryDieNoMat[] allDie2 = new EveryDieNoMat[allDie.Count];
             JZMat[] allJZMat2 = new JZMat[allJZMat.Count];
@@ -1064,7 +1065,7 @@ namespace JZNB.AOI.Algo
                         rect.height = 2100;
 
                         MeasureAB1.MeasureAB1_TestCreateTemplate(pD, everydieNoMat, jZMat, rect, modelpara, JZtemplate_0_/*, out shape_model_0_*/);
-                        Console.WriteLine("end create222222222");
+                        Debug.WriteLine("end create222222222");
                         JZtemplate = JZtemplate_0_;
                         //shape_model = shape_model_0_;
 
@@ -1079,7 +1080,7 @@ namespace JZNB.AOI.Algo
             }
             catch (AccessViolationException ex)
             {
-                Console.WriteLine($"堆栈跟踪：\n{ex.StackTrace}");
+                Debug.WriteLine($"堆栈跟踪：\n{ex.StackTrace}");
                 // 查看哪些方法导致了异常
             }
 
@@ -1094,21 +1095,21 @@ namespace JZNB.AOI.Algo
 
 
 
-            //Console.WriteLine("输出结果");
+            //Debug.WriteLine("输出结果");
             //for (int i = 0; i < 113; i++)
             //{
 
-            //    Console.WriteLine($"ArrayXToCenter[i] =: {ArrayXToCenter[i] }");
-            //    Console.WriteLine($"ArrayYToCenter[i] =: {ArrayYToCenter[i] }");
-            //    Console.WriteLine("c#解析完成");
+            //    Debug.WriteLine($"ArrayXToCenter[i] =: {ArrayXToCenter[i] }");
+            //    Debug.WriteLine($"ArrayYToCenter[i] =: {ArrayYToCenter[i] }");
+            //    Debug.WriteLine("c#解析完成");
             //}
 
-            Console.WriteLine("c#DieShift量测完成");
+            Debug.WriteLine("c#DieShift量测完成");
         }
 
         public void MeasureAB1MatchNCCHTest()
         {
-            Console.WriteLine("C#  NCCTEST");
+            Debug.WriteLine("C#  NCCTEST");
             IntPtr pD = MeasureAB1.MeasureAB1_Create();
 
             string imageDir = @"E:\Backup\项目\ab1项目\Algo\Image251212";
@@ -1148,16 +1149,16 @@ namespace JZNB.AOI.Algo
             double x = 0, y = 0, angle = 0, score = 0;
             MeasureAB1.MeasureAB1_TestFindTemplateNCCH(pD, jzmat, "4.ncm", AngleStart, AngleExtent,
                   MinScore, NumMatch, MaxOverlap, SubPixel, NumLevels, ref x, ref y, ref angle, ref score);
-            Console.WriteLine("x={0}", x);
-            Console.WriteLine("y={0}", y);
-            Console.WriteLine("angle={0}", angle);
-            Console.WriteLine("score={0}", score);
+            Debug.WriteLine("x={0}", x);
+            Debug.WriteLine("y={0}", y);
+            Debug.WriteLine("angle={0}", angle);
+            Debug.WriteLine("score={0}", score);
             MeasureAB1.MeasureAB1_Delete(pD);
         }
 
         public void MeasureAB1MatchShapeHTest()
         {
-            Console.WriteLine("C#  ShapeTEST");
+            Debug.WriteLine("C#  ShapeTEST");
             IntPtr pD = MeasureAB1.MeasureAB1_Create();
 
             string imageDir = @"E:\Backup\项目\ab1项目\Algo\Image251212";
@@ -1201,10 +1202,10 @@ namespace JZNB.AOI.Algo
             double x = 0, y = 0, angle = 0, score = 0;
             MeasureAB1.MeasureAB1_TestFindTemplateShapeH(pD, jzmat, "11.shm", AngleStart, AngleExtent,
                   MinScore, NumMatch, MaxOverlap, SubPixel, NumLevels, Greediness, ref x, ref y, ref angle, ref score);
-            Console.WriteLine("x={0}", x);
-            Console.WriteLine("y={0}", y);
-            Console.WriteLine("angle={0}", angle);
-            Console.WriteLine("score={0}", score);
+            Debug.WriteLine("x={0}", x);
+            Debug.WriteLine("y={0}", y);
+            Debug.WriteLine("angle={0}", angle);
+            Debug.WriteLine("score={0}", score);
             MeasureAB1.MeasureAB1_Delete(pD);
         }
 
@@ -1266,7 +1267,8 @@ namespace JZNB.AOI.Algo
 
             //Bitmap bitmap = new Bitmap("E:/image20251108-2/1.bmp");
 
-            string imageDir = @"E:\Backup\项目\ab1项目\Algo\AlgoImages\AB1-IMG\IMG塑封片20251108-2";
+            //string imageDir = @"E:\Backup\项目\ab1项目\Algo\AlgoImages\row3col24";
+            string imageDir = @"E:\Backup\项目\ab1项目\Algo\AlgoImages\row3col24_noRowCol";
 
 
             //arrayAllDie = new List<EveryDieNoMat>();
@@ -1276,11 +1278,11 @@ namespace JZNB.AOI.Algo
 
             if (imageFiles.Count == 0)
             {
-                Console.WriteLine($"在目录 {imageDir} 中未找到图像文件");
+                Debug.WriteLine($"在目录 {imageDir} 中未找到图像文件");
                 return;
             }
 
-            Console.WriteLine($"找到 {imageFiles.Count} 个图像文件");
+            Debug.WriteLine($"找到 {imageFiles.Count} 个图像文件");
 
             // 按文件名排序
             //imageFiles.Sort();
@@ -1298,14 +1300,14 @@ namespace JZNB.AOI.Algo
 
             if (ImageProcessor.ReadAllImage(imageDir, out List<EveryDieNoMat> allDie, out List<JZMat> allJZMat) == 0)
             {
-                Console.WriteLine($"成功处理 {allDie.Count} 个图像");
+                Debug.WriteLine($"成功处理 {allDie.Count} 个图像");
 
                 // 可以在这里使用allDie列表进行后续处理
                 for (int i = 0; i < allDie.Count; i = i + 1)
                 {
                     EveryDieNoMat die = allDie[i];
 
-                    Console.WriteLine($"Index: {die.index}, " +
+                    Debug.WriteLine($"Index: {die.index}, " +
                     $"Row: {die.IndexRow}, Col: {die.IndexCol}, " +
                     $"SiteRow: {die.IndexSiteRow}, SiteCol: {die.IndexSiteCol}, " +
                     $"StageX: {die.IndexStageX}, StageY: {die.IndexStageY}");
@@ -1327,10 +1329,10 @@ namespace JZNB.AOI.Algo
                     //MeasureAB1.MeasureAB1_LoadImgNoMat(pD, everydieNoMat, jzMat);
                 }
             }
-            Console.WriteLine("所有图像数据加载完成");
+            Debug.WriteLine("所有图像数据加载完成");
             MeasureAB1.DefectDetectSetParam(pD, "3.json");
 
-            Console.WriteLine("c#解析完成");
+            Debug.WriteLine("c#解析完成");
 
             // List<EveryDieNoMat> allDie, out List<JZMat> allJZMat;
             // List<JZMat> m_LoadedImage = new JZMat[allDie.Count];
@@ -1398,15 +1400,15 @@ namespace JZNB.AOI.Algo
             double overlap = 0.2;
             int return_value2 = MeasureAB1.MeasureAB1_CalBigImgAndAllRowsCols(pD, allJZMat3, len, ArrayJiX, ArrayJiY, scale, pixelsize, overlap, outBigImgPtr, ArrayRows, ArrayCols);
 
-            Console.WriteLine("输出结果");
+            Debug.WriteLine("输出结果");
             for (int i = 0; i < len; i++)
             {
 
-                Console.WriteLine($"ArrayRows[i] =: {ArrayRows[i]}");
-                Console.WriteLine($"                       ArrayCols[i] =: {ArrayCols[i]}");
+                Debug.WriteLine($"ArrayRows[i] =: {ArrayRows[i]}");
+                Debug.WriteLine($"                       ArrayCols[i] =: {ArrayCols[i]}");
             }
 
-            Console.WriteLine("c#拼接大图和行列号计算完成");
+            Debug.WriteLine("c#拼接大图和行列号计算完成");
 
             JZRect rect = new JZRect();
             // IntPtr itemPtr = new IntPtr(outBigImgPtr.ToInt64() + structSizeJZMat );
@@ -1418,12 +1420,17 @@ namespace JZNB.AOI.Algo
             MeasureAB1.JZMat2Mat(outBigImg, BigImgMat.CvPtr);
             Cv2.ImWrite("d:\\bigimg.bmp", BigImgMat);
 
-            Console.WriteLine("c#保存拼接大图完成");
+            Debug.WriteLine("c#保存拼接大图完成");
 
-            rect.x = 985;
-            rect.y = 524;
-            rect.width = 1035 - 985;
-            rect.height = 574 - 524;
+            //rect.x = 985;
+            //rect.y = 524;
+            //rect.width = 1035 - 985;
+            //rect.height = 574 - 524;
+
+            rect.x = 10;
+            rect.y = 10;
+            rect.width = 100;
+            rect.height = 100;
 
 
             string level = "auto";
@@ -1448,10 +1455,10 @@ namespace JZNB.AOI.Algo
             double x = 0, y = 0, angle = 0, score = 0;
             MeasureAB1.MeasureAB1_TestFindTemplateNCCH(pD, jzmat2, "4.ncm", AngleStart, AngleExtent,
                   MinScore, NumMatch, MaxOverlap, SubPixel, NumLevels, ref x, ref y, ref angle, ref score);
-            Console.WriteLine("x={0}", x);
-            Console.WriteLine("y={0}", y);
-            Console.WriteLine("angle={0}", angle);
-            Console.WriteLine("score={0}", score);
+            Debug.WriteLine("x={0}", x);
+            Debug.WriteLine("y={0}", y);
+            Debug.WriteLine("angle={0}", angle);
+            Debug.WriteLine("score={0}", score);
 
             MeasureAB1.MeasureAB1_Delete(pD);
         }
