@@ -1,4 +1,5 @@
 ﻿using JZNB.AOI.Common;
+using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.Light;
 using JZNB.AOI.Globals.Turret;
 using JZNB.AOI.Logging;
@@ -50,6 +51,17 @@ namespace JZNB.AOI.Service.Turret
                         con.LensList.AddRange(listLens);
                         MFTurret lightTable = new MFTurret(con);
                         var Type = lightTable.TurretConfig!.CameraType;
+
+                        if (Type == CameraType.RedLightCamera && GlobalData.CommonConfig.RedSwitcherEnable)
+                        {
+                            Task.Run(() => lightTable.Connect());
+                        }
+
+                        if (Type == CameraType.WhiteLightCamera && GlobalData.CommonConfig.WhiteSwitcherEnable)
+                        {
+                            Task.Run(() => lightTable.Connect());
+                        }
+
                         _turrets.TryAdd(Type, lightTable);
                     }
                 }

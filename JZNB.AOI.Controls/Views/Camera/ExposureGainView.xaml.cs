@@ -1,18 +1,8 @@
 ﻿using JZNB.AOI.Globals.Camera.Adapter;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace JZNB.AOI.Controls.Views.Camera
 {
@@ -22,15 +12,16 @@ namespace JZNB.AOI.Controls.Views.Camera
     public partial class ExposureGainView : UserControl
     {
         #region 依赖属性
+
         /// <summary>
         /// 选中的相机
         /// </summary>
         public static readonly DependencyProperty SelectedCameraProperty =
             DependencyProperty.Register(
                 nameof(SelectedCamera),
-                typeof(ICamera),                   // 属性类型 单个相机对象
+                typeof(ICamera),
                 typeof(ExposureGainView),
-                new FrameworkPropertyMetadata(  // 使用Framework元数据（功能更多）
+                new FrameworkPropertyMetadata(
                     null,
                     FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
@@ -39,7 +30,6 @@ namespace JZNB.AOI.Controls.Views.Camera
             get => (ICamera?)GetValue(SelectedCameraProperty);
             set => SetValue(SelectedCameraProperty, value);
         }
-
 
         /// <summary>
         /// 曝光时间
@@ -208,37 +198,102 @@ namespace JZNB.AOI.Controls.Views.Camera
         }
 
         /// <summary>
-        /// 标签列宽度
+        /// 布局方向 (Vertical=垂直两行, Horizontal=水平一行)
         /// </summary>
-        public static readonly DependencyProperty LabelWidthProperty =
+        public static readonly DependencyProperty OrientationProperty =
             DependencyProperty.Register(
-                nameof(LabelWidth),
-                typeof(GridLength),
+                nameof(Orientation),
+                typeof(Orientation),
                 typeof(ExposureGainView),
-                new PropertyMetadata(new GridLength(70)));
-
-        public GridLength LabelWidth
-        {
-            get => (GridLength)GetValue(LabelWidthProperty);
-            set => SetValue(LabelWidthProperty, value);
-        }
-
-
+                new PropertyMetadata(Orientation.Vertical));
 
         /// <summary>
-        /// TextBox列宽度
+        /// 布局方向 (Vertical=垂直两行, Horizontal=水平一行)
+        /// </summary>
+        public Orientation Orientation
+        {
+            get => (Orientation)GetValue(OrientationProperty);
+            set => SetValue(OrientationProperty, value);
+        }
+
+        /// <summary>
+        /// TextBox宽度
         /// </summary>
         public static readonly DependencyProperty TextBoxWidthProperty =
             DependencyProperty.Register(
                 nameof(TextBoxWidth),
-                typeof(GridLength),
+                typeof(double),
                 typeof(ExposureGainView),
-                new PropertyMetadata(new GridLength(1, GridUnitType.Star))); // 默认值设为*
+                new PropertyMetadata(120.0));
 
-        public GridLength TextBoxWidth
+        public double TextBoxWidth
         {
-            get { return (GridLength)GetValue(TextBoxWidthProperty); }
-            set { SetValue(TextBoxWidthProperty, value); }
+            get => (double)GetValue(TextBoxWidthProperty);
+            set => SetValue(TextBoxWidthProperty, value);
+        }
+
+        /// <summary>
+        /// 标签宽度
+        /// </summary>
+        public static readonly DependencyProperty LabelWidthProperty =
+            DependencyProperty.Register(
+                nameof(LabelWidth),
+                typeof(double),
+                typeof(ExposureGainView),
+                new PropertyMetadata(70.0));
+
+        public double LabelWidth
+        {
+            get => (double)GetValue(LabelWidthProperty);
+            set => SetValue(LabelWidthProperty, value);
+        }
+
+        /// <summary>
+        /// 是否显示应用按钮
+        /// </summary>
+        public static readonly DependencyProperty ShowApplyButtonProperty =
+            DependencyProperty.Register(
+                nameof(ShowApplyButton),
+                typeof(bool),
+                typeof(ExposureGainView),
+                new PropertyMetadata(true));
+
+        public bool ShowApplyButton
+        {
+            get => (bool)GetValue(ShowApplyButtonProperty);
+            set => SetValue(ShowApplyButtonProperty, value);
+        }
+
+        /// <summary>
+        /// 按钮宽度
+        /// </summary>
+        public static readonly DependencyProperty ButtonWidthProperty =
+            DependencyProperty.Register(
+                nameof(ButtonWidth),
+                typeof(double),
+                typeof(ExposureGainView),
+                new PropertyMetadata(45.0));
+
+        public double ButtonWidth
+        {
+            get => (double)GetValue(ButtonWidthProperty);
+            set => SetValue(ButtonWidthProperty, value);
+        }
+
+        /// <summary>
+        /// 项目间距
+        /// </summary>
+        public static readonly DependencyProperty ItemSpacingProperty =
+            DependencyProperty.Register(
+                nameof(ItemSpacing),
+                typeof(double),
+                typeof(ExposureGainView),
+                new PropertyMetadata(8.0));
+
+        public double ItemSpacing
+        {
+            get => (double)GetValue(ItemSpacingProperty);
+            set => SetValue(ItemSpacingProperty, value);
         }
 
         #endregion

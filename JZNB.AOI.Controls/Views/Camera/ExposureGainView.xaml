@@ -4,7 +4,6 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:hc="https://handyorg.github.io/handycontrol"
-             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
              xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Camera"
              mc:Ignorable="d" 
              x:Name="Root">
@@ -13,27 +12,25 @@
             <!-- 参数标签样式 -->
             <Style x:Key="ParamLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource TextBlockDefault}">
                 <Setter Property="VerticalAlignment" Value="Center"/>
-                <Setter Property="Margin" Value="0,0,8,0"/>
+                <Setter Property="Margin" Value="0,0,6,0"/>
                 <Setter Property="FontSize" Value="12"/>
             </Style>
 
             <!-- 参数文本框样式 -->
             <Style x:Key="ParamTextBoxStyle" TargetType="hc:TextBox" BasedOn="{StaticResource TextBoxExtend}">
-                <Setter Property="Height" Value="32"/>
-                <Setter Property="MinHeight" Value="32"/>
-                <Setter Property="Margin" Value="0,4"/>
-                <Setter Property="Padding" Value="8,6"/>
+                <Setter Property="Height" Value="28"/>
+                <Setter Property="MinHeight" Value="28"/>
+                <Setter Property="Padding" Value="6,4"/>
                 <Setter Property="VerticalContentAlignment" Value="Center"/>
                 <Setter Property="HorizontalContentAlignment" Value="Left"/>
-                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="FontSize" Value="12"/>
                 <Setter Property="hc:BorderElement.CornerRadius" Value="3"/>
                 <Setter Property="hc:InfoElement.ShowClearButton" Value="True"/>
             </Style>
 
             <!-- 小型操作按钮样式 -->
             <Style x:Key="SmallActionButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonDefault}">
-                <Setter Property="Margin" Value="2"/>
-                <Setter Property="Padding" Value="8,4"/>
+                <Setter Property="Padding" Value="6,4"/>
                 <Setter Property="Height" Value="28"/>
                 <Setter Property="FontSize" Value="11"/>
                 <Setter Property="hc:BorderElement.CornerRadius" Value="3"/>
@@ -46,62 +43,90 @@
                 <Setter Property="Margin" Value="0,8,0,8"/>
                 <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
             </Style>
+
+            <!-- 曝光组样式 - 根据方向自动调整间距 -->
+            <Style x:Key="ExposureGroupStyle" TargetType="StackPanel">
+                <Setter Property="Orientation" Value="Horizontal"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="Margin" Value="0"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Orientation, ElementName=Root}" Value="Vertical">
+                        <Setter Property="Margin" Value="0,0,0,0"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Orientation, ElementName=Root}" Value="Horizontal">
+                        <Setter Property="Margin" Value="0,0,0,0"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <!-- 间距样式 -->
+            <Style x:Key="SpacerStyle" TargetType="Border">
+                <Setter Property="Width" Value="0"/>
+                <Setter Property="Height" Value="0"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Orientation, ElementName=Root}" Value="Vertical">
+                        <Setter Property="Width" Value="0"/>
+                        <Setter Property="Height" Value="{Binding ItemSpacing, ElementName=Root}"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Orientation, ElementName=Root}" Value="Horizontal">
+                        <Setter Property="Width" Value="{Binding ItemSpacing, ElementName=Root}"/>
+                        <Setter Property="Height" Value="0"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
 
-
     <StackPanel>
-        <!-- 标题 -->
-        <TextBlock Text="{Binding Title, ElementName=Root, FallbackValue=曝光与增益}" 
-                   Style="{StaticResource SectionTitleStyle}"
-                   Visibility="{Binding ShowTitle, ElementName=Root, Converter={StaticResource Boolean2VisibilityConverter}}"/>
-
         <!-- 内容区域 -->
         <Border BorderBrush="{DynamicResource BorderBrush}" 
                 BorderThickness="0,0,0,1" 
-                Padding="0,0,0,12" 
+                Padding="0,0,0,10" 
                 Margin="0,0,0,8">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="{Binding LabelWidth, ElementName=Root, FallbackValue=70}"/>
-                    <ColumnDefinition Width="{Binding TextBoxWidth, ElementName=Root}"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
 
-                <!-- 曝光时间 -->
-                <TextBlock Grid.Row="0" Grid.Column="0" 
-                           Text="{Binding ExposureLabel, ElementName=Root, FallbackValue=曝光(μs):}" 
-                           Style="{StaticResource ParamLabelStyle}"/>
-                <hc:TextBox Grid.Row="0" Grid.Column="1" 
-                            Text="{Binding ExposureTime, ElementName=Root, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                            Style="{StaticResource ParamTextBoxStyle}"
-                            IsEnabled="{Binding IsEnabled, ElementName=Root}"/>
-                <Button Grid.Row="0" Grid.Column="2" 
-                        Command="{Binding ApplyExposureCommand, ElementName=Root}"
-                        Style="{StaticResource SmallActionButtonStyle}"
-                        Content="{Binding ApplyButtonText, ElementName=Root, FallbackValue=应用}" 
-                        Margin="8,4,0,4"
-                        IsEnabled="{Binding IsEnabled, ElementName=Root}"/>
+            <!-- 主布局容器 - 方向由 Orientation 属性控制 -->
+            <StackPanel Orientation="{Binding Orientation, ElementName=Root}">
 
-                <!-- 增益 -->
-                <TextBlock Grid.Row="1" Grid.Column="0" 
-                           Text="{Binding GainLabel, ElementName=Root, FallbackValue=增益:}" 
-                           Style="{StaticResource ParamLabelStyle}"/>
-                <hc:TextBox Grid.Row="1" Grid.Column="1" 
-                            Text="{Binding Gain, ElementName=Root, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                            Style="{StaticResource ParamTextBoxStyle}"
+                <!-- 曝光时间组 -->
+                <StackPanel Style="{StaticResource ExposureGroupStyle}">
+                    <TextBlock Text="{Binding ExposureLabel, ElementName=Root, FallbackValue=曝光(μs):}" 
+                               Style="{StaticResource ParamLabelStyle}"
+                               Width="{Binding LabelWidth, ElementName=Root}"/>
+                    <hc:TextBox Text="{Binding ExposureTime, ElementName=Root, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                Style="{StaticResource ParamTextBoxStyle}"
+                                Width="{Binding TextBoxWidth, ElementName=Root}"
+                                IsEnabled="{Binding IsEnabled, ElementName=Root}"/>
+                    <Button Command="{Binding ApplyExposureCommand, ElementName=Root}"
+                            Style="{StaticResource SmallActionButtonStyle}"
+                            Content="{Binding ApplyButtonText, ElementName=Root, FallbackValue=应用}" 
+                            Width="{Binding ButtonWidth, ElementName=Root}"
+                            Margin="6,0,0,0"
+                            Visibility="{Binding ShowApplyButton, ElementName=Root, Converter={StaticResource Boolean2VisibilityConverter}}"
                             IsEnabled="{Binding IsEnabled, ElementName=Root}"/>
-                <Button Grid.Row="1" Grid.Column="2" 
-                        Command="{Binding ApplyGainCommand, ElementName=Root}"
-                        Style="{StaticResource SmallActionButtonStyle}"
-                        Content="{Binding ApplyButtonText, ElementName=Root, FallbackValue=应用}" 
-                        Margin="8,4,0,4"
-                        IsEnabled="{Binding IsEnabled, ElementName=Root}"/>
-            </Grid>
+                </StackPanel>
+
+                <!-- 间距 -->
+                <Border Style="{StaticResource SpacerStyle}"/>
+
+                <!-- 增益组 -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding GainLabel, ElementName=Root, FallbackValue=增益:}" 
+                               Style="{StaticResource ParamLabelStyle}"
+                               Width="{Binding LabelWidth, ElementName=Root}"/>
+                    <hc:TextBox Text="{Binding Gain, ElementName=Root, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                Style="{StaticResource ParamTextBoxStyle}"
+                                Width="{Binding TextBoxWidth, ElementName=Root}"
+                                IsEnabled="{Binding IsEnabled, ElementName=Root}"/>
+                    <Button Command="{Binding ApplyGainCommand, ElementName=Root}"
+                            Style="{StaticResource SmallActionButtonStyle}"
+                            Content="{Binding ApplyButtonText, ElementName=Root, FallbackValue=应用}" 
+                            Width="{Binding ButtonWidth, ElementName=Root}"
+                            Margin="6,0,0,0"
+                            Visibility="{Binding ShowApplyButton, ElementName=Root, Converter={StaticResource Boolean2VisibilityConverter}}"
+                            IsEnabled="{Binding IsEnabled, ElementName=Root}"/>
+                </StackPanel>
+
+            </StackPanel>
         </Border>
     </StackPanel>
 </UserControl>

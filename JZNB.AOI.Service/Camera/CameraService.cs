@@ -1,5 +1,6 @@
 ﻿using Dm.util;
 using JZNB.AOI.Common;
+using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.Camera;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Globals.Camera.Bopixels;
@@ -317,6 +318,22 @@ namespace JZNB.AOI.Service.Camera
             try
             {
                 var camera = factory.CreateCamera(config);
+                if (config.CameraType == CameraType.RedLightCamera && GlobalData.CommonConfig.RedCameraEnable)
+                {
+                    Task.Run(() =>
+                    {
+                        camera.Connect();
+                    });
+                }
+
+                if (config.CameraType == CameraType.WhiteLightCamera && GlobalData.CommonConfig.WhiteCameraEnable)
+                {
+                    Task.Run(() =>
+                    {
+                        camera.Connect();
+                    });
+                }
+
                 RegisterCamera(camera);
                 return camera;
             }
@@ -411,7 +428,6 @@ namespace JZNB.AOI.Service.Camera
             {
                 camera.MFTurret = turretService.GetTurret(camera.Config.CameraType);
             }
-
 
             if (_cameras.TryAdd(camera.Config.Name, camera))
             {
@@ -968,7 +984,7 @@ namespace JZNB.AOI.Service.Camera
         /// <param name="lensKey">镜头唯一标识</param>
         /// <returns>double (像素当量值，单位如 mm/pixel</returns>
         public double GetPixelEquivalentByCameraAndLens(string cameraKey, string lensKey)
-        { 
+        {
             return 0.0;
         }
 

@@ -1228,62 +1228,67 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
         #region 公共方法
         /// <summary>
-        /// 设置采集状态
+        /// 设置采集状态 - 统一管理所有采集按钮的启用和可见状态
         /// </summary>
         public void SetGrabState()
         {
+            // 情况1: 相机未选择或未连接 - 所有按钮禁用，显示开始按钮
             if (SelectedCamera == null || !SelectedCamera.IsConnected)
             {
+                // 禁用所有采集按钮
                 IsSingleGrabEnabled = false;
                 IsContinuousGrabEnabled = false;
                 IsIOGrabEnabled = false;
 
+                // 显示开始按钮，隐藏停止按钮
                 IsContinuousStartVisible = true;
-                IsIOGrabEnabled = true;
-
                 IsContinuousStopVisible = false;
+                IsIOStartVisible = true;
                 IsIOStopVisible = false;
+                return;
             }
 
-            else if (SelectedCamera.IsConnected && !SelectedCamera.IsGrabbing)
+            // 情况2: 已连接但未采集 - 所有开始按钮可用
+            if (!SelectedCamera.IsGrabbing)
             {
                 IsSingleGrabEnabled = true;
                 IsContinuousGrabEnabled = true;
                 IsIOGrabEnabled = true;
 
                 IsContinuousStartVisible = true;
-                IsIOGrabEnabled = true;
-
                 IsContinuousStopVisible = false;
-                IsIOStopVisible = false;
-            }
-
-            else if (SelectedCamera.IsGrabbing && SelectedCamera.Config.TriggerSource == TriggerSource.LinkTrigger0)
-            {
-                IsSingleGrabEnabled = false;
-                IsContinuousGrabEnabled = false;
-                IsIOGrabEnabled = false;
-
-                IsContinuousStartVisible = false;
-                IsContinuousStopVisible = true;
-
                 IsIOStartVisible = true;
                 IsIOStopVisible = false;
+                return;
             }
 
-            else if (
-                SelectedCamera.IsGrabbing && 
-                (SelectedCamera.Config.TriggerSource == TriggerSource.Line0 || SelectedCamera.Config.TriggerSource == TriggerSource.Line1))
-            {
-                IsSingleGrabEnabled = false;
-                IsContinuousGrabEnabled = false;
-                IsIOGrabEnabled = false;
+            // 情况3: 正在采集 - 根据触发源决定显示哪个停止按钮
+            // 禁用所有开始按钮
+            IsSingleGrabEnabled = false;
+            IsContinuousGrabEnabled = false;
+            IsIOGrabEnabled = false;
 
+            var triggerSource = SelectedCamera.Config.TriggerSource;
+
+            // 判断是实时采集（自由运行/软触发）还是IO采集
+            bool isIOTrigger = triggerSource == TriggerSource.Line0 ||
+                               triggerSource == TriggerSource.Line1;
+
+            if (isIOTrigger)
+            {
+                // IO采集中 - 显示IO停止按钮
                 IsContinuousStartVisible = true;
                 IsContinuousStopVisible = false;
-
                 IsIOStartVisible = false;
                 IsIOStopVisible = true;
+            }
+            else
+            {
+                // 实时采集中（LinkTrigger0, Software等）- 显示实时停止按钮
+                IsContinuousStartVisible = false;
+                IsContinuousStopVisible = true;
+                IsIOStartVisible = true;
+                IsIOStopVisible = false;
             }
         }
 
@@ -1540,6 +1545,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
             try
             {
+                IsBusy = true;
                 SelectedCamera.Config.CollectMode = CollectMode.Software;
 
                 switch (SelectedCamera)
@@ -1553,21 +1559,34 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
                         }
                         break;
                 }
-                
+
                 bool result = await Task.Run(() => SelectedCamera.StartGrabbing());
                 if (!result)
                 {
                     MessageBox.Show("启动采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
-                
+
                 SelectedCamera.TriggerOnce();
 
+                // 等待一小段时间让图像到达
+                await Task.Delay(20);
+
+                // 停止采集
+                await Task.Run(() => SelectedCamera.StopGrabbing());
+
                 SelectedCamera.Config.CollectMode = CollectMode.None;
+
+                //  更新状态
+                SetGrabState();
             }
             catch (Exception ex)
             {
                 SelectedCamera.Config.CollectMode = CollectMode.None;
                 LogService.Instance.Error($"单次采集失败: {ex.Message}", LogSource);
+            }
+            finally
+            {
+                IsBusy = false;
             }
         }
 
@@ -1621,8 +1640,9 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
                         }
                         break;
                 }
-                SetGrabState();
+                
                 bool result = await Task.Run(() => SelectedCamera.StartGrabbing());
+                SetGrabState();
                 if (!result)
                 {
                     MessageBox.Show("启动采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -1691,8 +1711,9 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
                         }
                         break;
                 }
-                SetGrabState();
+                
                 bool result = await Task.Run(() => SelectedCamera.StartGrabbing());
+                SetGrabState();
                 if (!result)
                 {
                     MessageBox.Show("启动采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);

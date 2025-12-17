@@ -257,7 +257,8 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<InOutViewModel>();
 
             NavService.Container.AddSingleton<AxisViewModel>();
-
+            NavService.Container.AddSingleton<RotationCenterCaliViewMoel>();
+            
             NavService.Container.AddSingleton<SingleAxisViewModel>();
             NavService.Container.AddSingleton<IMotionService, MotionService>();
             NavService.Container.AddSingleton<TurretViewModel>();

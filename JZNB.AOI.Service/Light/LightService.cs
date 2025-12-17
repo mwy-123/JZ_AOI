@@ -1,4 +1,5 @@
 ﻿using JZNB.AOI.Common;
+using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Globals.Light;
 using JZNB.AOI.Logging;
@@ -199,6 +200,22 @@ namespace JZNB.AOI.Service.Light
                 }
 
                 var lightType = lightControl.LightInfo.CameraType;
+
+                if (lightType == CameraType.RedLightCamera && GlobalData.CommonConfig.RedLightEnable)
+                {
+                    Task.Run(() =>
+                    {
+                        lightControl.Connect();
+                    });
+                }
+
+                if (lightType == CameraType.WhiteLightCamera && GlobalData.CommonConfig.WhiteLightEnable)
+                {
+                    Task.Run(() =>
+                    {
+                        lightControl.Connect();
+                    });
+                }
 
                 // 创建操作锁
                 _operationLocks.TryAdd(lightType, new SemaphoreSlim(1, 1));

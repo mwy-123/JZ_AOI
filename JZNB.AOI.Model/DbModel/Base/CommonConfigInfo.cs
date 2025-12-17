@@ -15,6 +15,9 @@ namespace JZNB.AOI.Model.DbModel.Base
 
 
         private bool efemEnable = false;
+        /// <summary>
+        /// 是否启用EFEM
+        /// </summary>
         public bool EFEMEnable
         {
             get { return efemEnable; }
@@ -22,6 +25,9 @@ namespace JZNB.AOI.Model.DbModel.Base
         }
 
         private bool redCameraEnable = false;
+        /// <summary>
+        /// 是否启用红光相机
+        /// </summary>
         public bool RedCameraEnable
         {
             get { return redCameraEnable; }
@@ -29,6 +35,9 @@ namespace JZNB.AOI.Model.DbModel.Base
         }
 
         private bool whiteCameraEnable = false;
+        /// <summary>
+        /// 是否启用白光相机
+        /// </summary>
         public bool WhiteCameraEnable
         {
             get { return whiteCameraEnable; }
@@ -36,6 +45,9 @@ namespace JZNB.AOI.Model.DbModel.Base
         }
 
         private bool redLightEnable = false;
+        /// <summary>
+        /// 是否启用红光光源
+        /// </summary>
         public bool RedLightEnable
         {
             get { return redLightEnable; }
@@ -43,6 +55,9 @@ namespace JZNB.AOI.Model.DbModel.Base
         }
 
         private bool whiteLightEnable = false;
+        /// <summary>
+        /// 是否启用白光光源
+        /// </summary>
         public bool WhiteLightEnable
         {
             get { return whiteLightEnable; }
@@ -50,6 +65,9 @@ namespace JZNB.AOI.Model.DbModel.Base
         }
 
         private bool acsEnable = true;
+        /// <summary>
+        /// 是否启用ACS
+        /// </summary>
         public bool ACSEnable
         {
             get { return acsEnable; }
@@ -57,6 +75,9 @@ namespace JZNB.AOI.Model.DbModel.Base
         }
 
         private bool redSwitcherEnable = false;
+        /// <summary>
+        /// 是否启用红光转塔
+        /// </summary>
         public bool RedSwitcherEnable
         {
             get { return redSwitcherEnable; }
@@ -64,6 +85,9 @@ namespace JZNB.AOI.Model.DbModel.Base
         }
 
         private bool whiteSwitcherEnable = false;
+        /// <summary>
+        /// 是否启用白光转塔
+        /// </summary>
         public bool WhiteSwitcherEnable
         {
             get { return whiteSwitcherEnable; }
