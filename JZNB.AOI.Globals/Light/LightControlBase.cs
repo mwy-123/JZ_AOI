@@ -43,7 +43,7 @@ namespace JZNB.AOI.Globals.Light
 
         public virtual int CurrentIntensity
         {
-            get => _lightControlInfo.Intensity;
+            get => GetIntensity();
             set
             {
                 if (_lightControlInfo.Intensity != value)
@@ -338,7 +338,7 @@ namespace JZNB.AOI.Globals.Light
         protected void RaiseStatusChanged()
         {
             OnStatusChanged?.Invoke(_lightControlInfo);
-            HandleLightStatus?.Invoke(_lightControlInfo); // 兼容旧代码
+            HandleLightStatus?.Invoke(_lightControlInfo); 
         }
 
         /// <summary>
