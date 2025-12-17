@@ -1,9 +1,6 @@
-﻿using Cognex.VisionPro;
-using Cognex.VisionPro.PMAlign;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using Dm.util;
 using Emgu.CV.Dnn;
 using JZ.AOI.Common;
 using JZNB.AOI.Algo.Structs;

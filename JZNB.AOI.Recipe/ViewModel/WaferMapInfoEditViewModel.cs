@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using Dm.util;
 using Emgu.CV.XFeatures2D;
 using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
@@ -60,7 +61,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         private string _tipsHeader;
 
         [ObservableProperty]
-        private int _repeatEdgePixels;
+        private int _overlap;
 
         [ObservableProperty]
         private UnitInfo _selectedUnit;
@@ -336,15 +337,72 @@ namespace JZNB.AOI.Recipe.ViewModel
         [RelayCommand]
         private void GetUnitMap()
         {
+            //获取像素当量 um
             double sacle = _cameraService.GetPixelEquivalentByCameraAndLens(SelectedCamera.GetKey(), "");
-            double cameraWidth = _cameraService.GetPixelEquivalentByCameraAndLens(SelectedCamera.GetKey(), "");
-            double cameraHeight = _cameraService.GetPixelEquivalentByCameraAndLens(SelectedCamera.GetKey(), "");
-            
-            var pos = _waferMapInfo.UnitSize;
 
+            //获取相机视野大小 mm
+            double cameraWidth = _cameraService.GetPixelEquivalentByCameraAndLens(SelectedCamera.GetKey(), "") * sacle/1000;
+            double cameraHeight = _cameraService.GetPixelEquivalentByCameraAndLens(SelectedCamera.GetKey(), "")* sacle / 1000;
+
+            var jump = JumpDistance * sacle / 1000;
+
+            //获取重复像素
+            double repeat = Overlap * sacle / 1000;
+            
+            //获取waferMapInfo的UnitSize
+            var size = _waferMapInfo.UnitSize;
+
+            //获取waferMapInfo的起始位置
             var startPos = GetUnitMapStartPos();
-            List<Position2D> positions = new List<Position2D>();
-            positions.Add(GetUnitMapStartPos());
+
+            List<Position3D> positions = new List<Position3D>();
+            positions.Add(new Position3D(startPos.X,startPos.Y));
+
+            double nextY = startPos.Y;
+            double endY = nextY - repeat;
+
+            while (endY < size.Y)
+            {
+                double nextX = startPos.X;
+                double endX = nextX - repeat;
+                while (endX < size.X)
+                {
+                    
+                    nextX = endX + cameraWidth;
+                    positions.Add(new Position3D() { X = nextX, Y = nextY });
+                }
+                nextY = endY + cameraHeight;
+            }
+            ;
+
+            //测高
+            foreach (var position in positions)
+            {
+                double heightMeasureXOffset = 0;
+                double heightMeasureYOffset = 0;
+                Position2D position2D = new Position2D(position.X, position.Y);
+                position2D.X = position2D.X + heightMeasureXOffset;
+                position2D.Y = position2D.Y + heightMeasureYOffset;
+
+                _motionService.GoToPosition(new Position(position2D.X, position2D.Y));
+
+                double zOffset = 0;
+                double height = 0;
+                position.Z = position.Z + height + zOffset;
+            }
+            List<JZMat> images = new List<JZMat>();
+            //拍照
+            foreach (var position in positions)
+            {
+                _motionService.GoToPosition(new Position(position.X, position.Y, position.Z));
+                var frameData = _cameraService.GetImageByCameraKey(SelectedCamera.GetKey());
+                var jzMat = frameData.ToJZMat();
+                images.Add(jzMat);
+            }
+            //调用算法接口合成大图
+            //OpenCVAlgService.MeasureAB1_CalBigImgAndAllRowsCols(_algTool, images);
+            
+
         }
 
         public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe)

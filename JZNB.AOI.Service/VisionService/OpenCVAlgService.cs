@@ -29,6 +29,20 @@ namespace JZNB.AOI.Service.VisionService
             return ret;
         }
 
+        public static int DefectDetectSetParam1(IntPtr algTool,out DieShiftPara detect_param)
+        {
+            try 
+            {
+                return MeasureAB1.DefectDetectSetParam1(algTool,out detect_param);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                detect_param = new DieShiftPara();
+                return -1;
+            }
+        }
+
         /// <summary>
         /// 创建视觉模板
         /// </summary>
@@ -62,6 +76,12 @@ namespace JZNB.AOI.Service.VisionService
             y = 0;
             int res = MeasureAB1.MeasureAB1_TestFindTemplate(algTool, sIdx, img, template, out  x, out y);
             return res;
+        }
+
+        public static int MeasureAB1_CalBigImgAndAllRowsCols(IntPtr algTool,List<JZMat> imgs,int len, double[] stageX, double[] stageY, double scale,double pixelSize, double overlap, IntPtr outBigImg, double[] allRows, double[] allCols)
+        {
+            JZMat[] jZMats = imgs.ToArray();
+            return MeasureAB1.MeasureAB1_CalBigImgAndAllRowsCols(algTool, jZMats, len, stageX, stageY, scale, pixelSize, overlap, outBigImg,allRows ,allCols);
         }
 
         /// <summary>

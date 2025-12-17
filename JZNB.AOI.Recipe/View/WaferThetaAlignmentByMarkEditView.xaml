@@ -4,10 +4,11 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.Views"
+             xmlns:motionControls="clr-namespace:JZNB.AOI.Controls.Views.Motion;assembly=JZNB.AOI.Controls"
              xmlns:cameraControls="clr-namespace:JZNB.AOI.Controls.Views.Camera;assembly=JZNB.AOI.Controls"
              xmlns:controls="clr-namespace:JZNB.AOI.Controls;assembly=JZNB.AOI.Controls"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="1000">
+             d:DesignHeight="800" d:DesignWidth="1200">
     <Border Background="{DynamicResource BackgroundBrush}">
         <Grid>
             <Grid.ColumnDefinitions>
@@ -71,6 +72,9 @@
                     <TextBlock VerticalAlignment="Center" Text="°"/>
                     <Button Margin="20,0" Content="{DynamicResource ThetaAlignment}" Command="{Binding ThetaAlignmentCommand}"/>
                 </StackPanel>
+                <Grid Margin="20">
+                    <motionControls:SingleAxisUC/>
+                </Grid>
             </StackPanel>
             <Grid Grid.Column="1">
                 <Grid.RowDefinitions>

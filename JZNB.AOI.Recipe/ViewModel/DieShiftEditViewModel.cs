@@ -147,6 +147,8 @@ namespace JZNB.AOI.Recipe.ViewModel
             // 发送消息给ImageDisplayView
             WeakReferenceMessenger.Default.Send(new DrawRoiRequestMessage(request), Commons.TOKEN_DRAW_ROI_REQUEST);  // 消息频道
         }
+       private const string CreateRefenceMarkROIMessage = "CreateBenchmarkROI";
+
         private void ResloveRoi(object recipient, RoiDrawCompletedMessage message)
         {
             if (!message.Value.Success)
@@ -215,6 +217,12 @@ namespace JZNB.AOI.Recipe.ViewModel
                 LogService.Error("DieShiftViewModel LoadRecipeData Error: wafer info dose not match recipe");
                 return;
             }
+
+            if (_algTool == IntPtr.Zero)
+            {
+                _algTool = OpenCVAlgService.CreateMeasuerTool();
+            }
+            WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage>(this, ResloveRoi);
         }
 
         public bool RunTeach()

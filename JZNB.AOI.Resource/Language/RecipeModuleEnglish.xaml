@@ -80,6 +80,7 @@
     <sys:String x:Key="AddDie">Add Die</sys:String>
     <sys:String x:Key="AddMark">Add Mark</sys:String>
     <sys:String x:Key="GetUnitMap">Get Unit Map</sys:String>
+    <sys:String x:Key="UnitMap">Unit Map</sys:String>
     <sys:String x:Key="RepeatEdgePixels">Repeat edge pixels</sys:String>
     <sys:String x:Key="JumpDistance">Jump distance</sys:String>
     <sys:String x:Key="LoadStr">Load</sys:String>

@@ -78,6 +78,7 @@
     <sys:String x:Key="AddUnit">新增Unit</sys:String>
     <sys:String x:Key="AddDie">新增Die</sys:String>
     <sys:String x:Key="GetUnitMap">获取Unit图像</sys:String>
+    <sys:String x:Key="UnitMap">Unit Map</sys:String>
     <sys:String x:Key="AddMark">新增Mark</sys:String>
     <sys:String x:Key="RepeatEdgePixels">重复边缘像素</sys:String>
     <sys:String x:Key="JumpDistance">跃程</sys:String>
