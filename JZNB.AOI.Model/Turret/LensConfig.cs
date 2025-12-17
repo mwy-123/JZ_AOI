@@ -1,6 +1,8 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using JZNB.AOI.Common;
 using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Camera.NinePointCali;
+using JZNB.AOI.Model.Camera.RotationCenterCali;
 using SqlSugar;
 using System;
 
@@ -62,7 +64,7 @@ namespace JZNB.AOI.Model.Turret
         /// <summary>
         /// 倍率 (如: 1.0, 2.5, 5.0, 10.0)
         /// </summary>
-        private Magnification magnification = Magnification.Lens_2X;
+        private Magnification magnification = Magnification.Lens_5X;
         public Magnification Magnification
         {
             get { return magnification; }
@@ -133,22 +135,30 @@ namespace JZNB.AOI.Model.Turret
 
         public int PixelSizeCaliID { get; set; }
 
+        public int RotationCenterCaliID { get; set; }
+
         #region 像素当量（像素坐标与机械坐标转换）
         //NavigateType.OneToOne：表示 “一对一” 关系（一个用户对应一个角色）
         //nameof(RoleId)：指定关联的外键字段为当前类的 RoleId，即通过 UserInfo.RoleId 与 RoleInfo.RoleId 进行关联
         /// <summary>
-        /// 导航属性 RoleInfo
+        /// 九点标定结果
         /// </summary>
         [Navigate(NavigateType.OneToOne, nameof(PixelSizeCaliID))]
         public PixelSizeCaliResult PixelSizeCaliResult { get; set; }
+
+        /// <summary>
+        /// 旋转中心标定结果
+        /// </summary>
+        [Navigate(NavigateType.OneToOne, nameof(RotationCenterCaliID))]
+        public RotationCenterCaliResult RotationCenterCaliResult { get; set; }
         #endregion
 
         #region 视野信息（运行时计算）
 
-    /// <summary>
-    /// 视野宽度 (mm) - 根据图像宽度和像素当量计算
-    /// </summary>
-    [SugarColumn(IsIgnore = true)]
+        /// <summary>
+        /// 视野宽度 (mm) - 根据图像宽度和像素当量计算
+        /// </summary>
+        [SugarColumn(IsIgnore = true)]
         public double FieldOfViewX { get; set; }
 
         /// <summary>

@@ -6,6 +6,7 @@
              xmlns:hc="https://handyorg.github.io/handycontrol"
              xmlns:icon="http://metro.mahapps.com/winfx/xaml/iconpacks"
              xmlns:axis="clr-namespace:JZNB.AOI.Controls.Views.Motion"
+             xmlns:sv="http://sharpvectors.codeplex.com/svgc/"
              xmlns:camera="clr-namespace:JZNB.AOI.Controls.Views.Camera"
              xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.CameraDebugCali"
              xmlns:vm ="clr-namespace:JZNB.AOI.Controls.ViewModels.CameraDebugCali"
@@ -32,7 +33,7 @@
 
     <Grid Margin="10">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="320" MinWidth="280"/>
+            <ColumnDefinition Width="500" MinWidth="500"/>
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
@@ -101,14 +102,25 @@
                 </hc:Card>
 
                 <hc:Card Margin="0,0,5,0">
-                    <!-- 曝光与增益模块 -->
-                    <camera:ExposureGainView
+                    <StackPanel>
+                        <!-- 亮度控制 -->
+                        <DockPanel Margin="0,0,0,15">
+                            <!-- 相机图标 -->
+                            <sv:SvgIcon Fill="{DynamicResource PrimaryBrush }" UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/SetExposure.svg" Width="20" Height="20" Margin="5,0,5,0"/>
+                            <TextBlock Text="曝光增益设置" 
+                                       FontSize="14" 
+                                       FontWeight="Bold"
+                                       Margin="8,0,0,0"
+                                       VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <!-- 曝光与增益模块 -->
+                        <camera:ExposureGainView Margin="5,0,0,0"
                         ExposureTime="{Binding SelectedCamera.Config.ExposureTime, Mode=TwoWay}"
                         Gain="{Binding SelectedCamera.Config.Gain, Mode=TwoWay}"
                         ApplyExposureCommand="{Binding ApplyExposureCommand}"
-                        ApplyGainCommand="{Binding ApplyGainCommand}"
-                        ShowTitle="True"
-                        Title="曝光与增益"/>
+                        ApplyGainCommand="{Binding ApplyGainCommand}"/>
+
+                    </StackPanel>
                 </hc:Card>
 
                 <!-- 轴控制卡片 -->
@@ -119,7 +131,7 @@
                         <DockPanel Margin="0,0,0,10">
                             <icon:PackIconMaterial Kind="AxisArrow" 
                                                    Width="20" Height="20"
-                                                   Foreground="{DynamicResource SuccessBrush}"
+                                                   Foreground="{DynamicResource PrimaryBrush}"
                                                    VerticalAlignment="Center"/>
                             <TextBlock Text="轴控制" 
                                        FontSize="14" 
@@ -127,13 +139,25 @@
                                        Margin="8,0,0,0"
                                        VerticalAlignment="Center"/>
                         </DockPanel>
-                        <axis:SingleAxisUC Margin="2"/>
+                        <axis:SingleAxisUC Margin="2,2,2,10"/>
                     </StackPanel>
                 </hc:Card>
 
                 <hc:Card Margin="0,2,2,10">
-                    <!-- ROI绘制模块 -->
-                    <camera:RoiDrawingView
+                    <StackPanel>
+                        <!-- 亮度控制 -->
+                        <DockPanel Margin="0,0,0,15">
+                            <sv:SvgIcon Fill="{DynamicResource PrimaryBrush }" UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/DrawRoi.svg" Width="20" Height="20" Margin="5,0,5,0"/>
+                            <TextBlock Text="绘制ROI" 
+                                       FontSize="14" 
+                                       FontWeight="Bold"
+                                       Margin="8,0,0,0"
+                                       VerticalAlignment="Center"/>
+                        </DockPanel>
+                        
+                        
+                        <!-- ROI绘制模块 -->
+                        <camera:RoiDrawingView
                         RoiList="{Binding RoiList, Mode=TwoWay}"
                         IsDrawingRoi="{Binding IsDrawingRoi, Mode=TwoWay}"
                         SelectedRoi="{Binding SelectedRoi, Mode=TwoWay}"
@@ -156,9 +180,10 @@
                         SaveRoiCommand="{Binding SaveRoiCommand}"
                         LoadRoiCommand="{Binding LoadRoiCommand}"
                         ShowTitle="True"/>
+                    </StackPanel>
                 </hc:Card>
 
-                <!-- 像元尺寸显示 -->
+                <!-- 标定步距 -->
                 <Border 
                                 CornerRadius="4" 
                                 Padding="15,12">
@@ -195,7 +220,7 @@
                     </Grid>
                 </Border>
 
-                <!-- 校准操作卡片 -->
+                <!-- 校准操作 -->
                 <hc:Card Margin="0,2,2,10"
                          Effect="{StaticResource EffectShadow2}"
                          BorderThickness="0">
@@ -203,7 +228,7 @@
                         <DockPanel Margin="0,0,0,15">
                             <icon:PackIconMaterial Kind="TuneVariant" 
                                                    Width="20" Height="20"
-                                                   Foreground="{DynamicResource WarningBrush}"
+                                                   Foreground="{DynamicResource PrimaryBrush}"
                                                    VerticalAlignment="Center"/>
                             <TextBlock Text="校准操作" 
                                        FontSize="14" 
@@ -289,21 +314,22 @@
                         </DockPanel>
 
                         <DataGrid ItemsSource="{Binding PixelSize2DCollection}"
-                  AutoGenerateColumns="False"
-                  CanUserAddRows="False"
-                  CanUserDeleteRows="False"
-                  IsReadOnly="True"
-                  HeadersVisibility="Column"
-                  GridLinesVisibility="Horizontal"
-                  RowHeaderWidth="0"
-                  MinHeight="120"
-                  MaxHeight="200"
-                  Style="{StaticResource DataGridBaseStyle}">
+                                          AutoGenerateColumns="False"
+                                          CanUserAddRows="False"
+                                          CanUserDeleteRows="False"
+                                          IsReadOnly="True"
+                                          HeadersVisibility="Column"
+                                          GridLinesVisibility="Horizontal"
+                                          RowHeaderWidth="0"
+                                          MinHeight="120"
+                                          MaxHeight="200"
+                                          Style="{StaticResource DataGridBaseStyle}"
+                                          HorizontalScrollBarVisibility="Hidden">
                             <DataGrid.Columns>
                                 <!-- 倍率 -->
                                 <DataGridTextColumn Header="倍率" 
                                     Binding="{Binding MagnificationEnum}" 
-                                    Width="90">
+                                    Width="30*">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -316,7 +342,7 @@
                                 <!-- 实测值X -->
                                 <DataGridTextColumn Header="实测值X(mm)" 
                                     Binding="{Binding PixelSizeX, StringFormat={}{0:F6}}" 
-                                    Width="*">
+                                    Width="45*">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -330,7 +356,7 @@
                                 <!-- 实测值Y -->
                                 <DataGridTextColumn Header="实测值Y(mm)" 
                                     Binding="{Binding PixelSizeY, StringFormat={}{0:F6}}" 
-                                    Width="*">
+                                    Width="45*">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="HorizontalAlignment" Value="Center"/>

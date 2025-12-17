@@ -26,7 +26,7 @@ namespace JZNB.AOI.Controls.Views.CameraDebugCali
         public RotationCenterCaliView()
         {
             InitializeComponent();
-            DataContext = NavService.Services?.GetService<RotationCenterCaliViewMoel>();
+            DataContext = NavService.Services?.GetService<RotationCenterCaliViewModel>();
         }
     }
 }

@@ -2,7 +2,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace JZNB.AOI.Model.Camera
+namespace JZNB.AOI.Model.Camera.NinePointCali
 {
     /// <summary>
     /// 标定模式数据 - 用于N点像素尺寸标定

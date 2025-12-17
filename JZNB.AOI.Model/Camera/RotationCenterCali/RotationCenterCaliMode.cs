@@ -155,6 +155,7 @@ namespace JZNB.AOI.Model.Camera.RotationCenterCali
         public int GetTotalPointCount()
         {
             if (AngleStep <= 0) return 0;
+            //计算总步数（向上取整后+1）
             return (int)Math.Ceiling((EndAngle - StartAngle) / AngleStep) + 1;
         }
 

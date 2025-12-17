@@ -36,6 +36,7 @@ namespace JZNB.AOI.Globals.Light
             {
                 _lightControlInfo = value ?? new LightControlInfo();
                 OnStatusChanged?.Invoke(_lightControlInfo);
+                OnPropertyChanged();
             }
         }
 
@@ -51,6 +52,7 @@ namespace JZNB.AOI.Globals.Light
                     _lightControlInfo.Intensity = value;
                     SetIntensity(value);
                 }
+                OnPropertyChanged();
             }
         }
 
@@ -64,6 +66,7 @@ namespace JZNB.AOI.Globals.Light
                     _lightControlInfo.IsOn = value;
                     SetSwitch(value);
                 }
+                OnPropertyChanged();
             }
         }
 

@@ -27,7 +27,7 @@ using JZNB.AOI.Main.Views;
 using JZNB.AOI.Manual.ViewModels;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Alarm;
-using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Camera.NinePointCali;
 using JZNB.AOI.Model.DbModel;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.DbModel.Job;
@@ -257,7 +257,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<InOutViewModel>();
 
             NavService.Container.AddSingleton<AxisViewModel>();
-            NavService.Container.AddSingleton<RotationCenterCaliViewMoel>();
+            NavService.Container.AddSingleton<RotationCenterCaliViewModel>();
             
             NavService.Container.AddSingleton<SingleAxisViewModel>();
             NavService.Container.AddSingleton<IMotionService, MotionService>();
@@ -1149,7 +1149,7 @@ namespace JZNB.AOI.Main
                 Name = "红光相机转塔",
                 Enable = true,
                 LensCount = 3,
-                CurrentLensIndex = Magnification.Lens_2X,
+                CurrentLensIndex = Magnification.Lens_5X,
                 TurretBrand = ETurretBrand.MFOPT,
                 Protocol = Protocol.SerialPort,
                 TcpIpAddress = "192.168.1.100",
@@ -1167,37 +1167,6 @@ namespace JZNB.AOI.Main
             };
             int redTurretId = BaseDBService<TurretConfig>.Instance!
                 .AsInsertable(redTurret).ExecuteReturnIdentity();
-
-            // ----- 红光 2X 镜头 -----
-            var redLens2xCali = new PixelSizeCaliResult
-            {
-                Success = false,
-                PixelSizeX = 0,
-                PixelSizeY = 0,
-                RotationDeg = 0,
-                RmsError = 0,
-                MaxError = 0,
-                HomMat2D = new double[6] { 1, 0, 0, 0, 1, 0 },
-                PointCount = 0
-            };
-            int redLens2xCaliId = BaseDBService<PixelSizeCaliResult>.Instance!
-                .AsInsertable(redLens2xCali).ExecuteReturnIdentity();
-
-            var redLens2x = new LensConfig
-            {
-                TurretId = redTurretId,
-                PixelSizeCaliID = redLens2xCaliId,
-                Name = "红光2X镜头",
-                Enable = true,
-                Magnification = Magnification.Lens_2X,
-                Pos = 1000,
-                IsReference = true,
-                OffsetX = 0.0,
-                OffsetY = 0.0,
-                OffsetZ = 0.0,
-                OffsetAngle = 0.0
-            };
-            BaseDBService<LensConfig>.Instance!.AsInsertable(redLens2x).ExecuteCommand();
 
             // ----- 红光 5X 镜头 -----
             var redLens5xCali = new PixelSizeCaliResult
@@ -1270,7 +1239,7 @@ namespace JZNB.AOI.Main
                 Name = "白光相机转塔",
                 Enable = true,
                 LensCount = 3,
-                CurrentLensIndex = Magnification.Lens_2X,
+                CurrentLensIndex = Magnification.Lens_5X,
                 TurretBrand = ETurretBrand.MFOPT,
                 Protocol = Protocol.SerialPort,
                 TcpIpAddress = "192.168.1.101",
@@ -1288,37 +1257,6 @@ namespace JZNB.AOI.Main
             };
             int whiteTurretId = BaseDBService<TurretConfig>.Instance!
                 .AsInsertable(whiteTurret).ExecuteReturnIdentity();
-
-            // ----- 白光 2X 镜头 -----
-            var whiteLens2xCali = new PixelSizeCaliResult
-            {
-                Success = false,
-                PixelSizeX = 0,
-                PixelSizeY = 0,
-                RotationDeg = 0,
-                RmsError = 0,
-                MaxError = 0,
-                HomMat2D = new double[6] { 1, 0, 0, 0, 1, 0 },
-                PointCount = 0
-            };
-            int whiteLens2xCaliId = BaseDBService<PixelSizeCaliResult>.Instance!
-                .AsInsertable(whiteLens2xCali).ExecuteReturnIdentity();
-
-            var whiteLens2x = new LensConfig
-            {
-                TurretId = whiteTurretId,
-                PixelSizeCaliID = whiteLens2xCaliId,
-                Name = "白光2X镜头",
-                Enable = true,
-                Magnification = Magnification.Lens_2X,
-                Pos = 1200,
-                IsReference = true,
-                OffsetX = 0.0,
-                OffsetY = 0.0,
-                OffsetZ = 0.0,
-                OffsetAngle = 0.0
-            };
-            BaseDBService<LensConfig>.Instance!.AsInsertable(whiteLens2x).ExecuteCommand();
 
             // ----- 白光 5X 镜头 -----
             var whiteLens5xCali = new PixelSizeCaliResult

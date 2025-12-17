@@ -1,6 +1,6 @@
 ﻿using HalconDotNet;
 using JZNB.AOI.Logging;
-using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Camera.NinePointCali;
 using JZNB.AOI.Model.Camera.RotationCenterCali;
 
 namespace JZNB.AOI.Service.Camera.CaliService
@@ -323,11 +323,13 @@ namespace JZNB.AOI.Service.Camera.CaliService
                     try { HOperatorSet.ClearShapeModel(caliMode.ShapeModelID); } catch { }
                 }
 
-                // 转换为灰度图
+                // 检查图像是几通道的（彩色图是3通道，灰度图是1通道）
                 HOperatorSet.CountChannels(image, out HTuple channels);
                 HObject grayImage;
                 if (channels.I > 1)
                 {
+                    // 如果是彩色图（通道数>1），转换为灰度图
+                    // 因为形状匹配只需要灰度信息，不需要颜色
                     HOperatorSet.Rgb1ToGray(image, out grayImage);
                 }
                 else
@@ -336,31 +338,35 @@ namespace JZNB.AOI.Service.Camera.CaliService
                 }
 
                 // 裁剪ROI区域
+                // 只保留region区域内的图像数据，其他区域被排除
                 HOperatorSet.ReduceDomain(grayImage, region, out HObject imageReduced);
 
                 // 获取区域中心
                 HOperatorSet.AreaCenter(region, out HTuple area, out HTuple centerRow, out HTuple centerCol);
+
+                // 保存模板中心坐标到标定数据模型对象中
                 caliMode.PatternCenterRow = centerRow.D;
                 caliMode.PatternCenterCol = centerCol.D;
 
                 // 创建形状模板 - 旋转中心标定需要支持较大的角度范围
                 // 因为R轴旋转后，特征点在图像中的方向可能会变化
                 HOperatorSet.CreateShapeModel(
-                    imageReduced,
-                    "auto",           // NumLevels
-                    -Math.PI,         // AngleStart - 支持-180°
-                    2 * Math.PI,      // AngleExtent - 支持360°范围
-                    "auto",           // AngleStep
-                    "none",           // Optimization
-                    "use_polarity",   // Metric
-                    "auto",           // Contrast
-                    "auto",           // MinContrast
-                    out HTuple modelId);
+                    imageReduced, // 输入图像（已裁剪到ROI区域）
+                    "auto",              // NumLevels: 金字塔层数，"auto"让Halcon自动选择
+                    -Math.PI,           // AngleStart: 起始角度 = -180° (支持反方向旋转)
+                    2 * Math.PI,       // AngleExtent: 角度范围 = 360° (支持任意方向)
+                    "auto",               // AngleStep: 角度步长，"auto"自动选择
+                    "none",              // Optimization: 优化方式，"none"不优化
+                    "use_polarity",   // Metric: 使用极性（区分黑白边缘方向）
+                    "auto",               // Contrast: 对比度阈值，自动选择
+                    "auto",                // MinContrast: 最小对比度，自动选择
+                    out HTuple modelId);  // 输出：模板ID（句柄）
 
-                caliMode.ShapeModelID = modelId;
-                caliMode.IsPatternTrained = true;
-                caliMode.TrainImage = grayImage.Clone();
-                caliMode.TrainRegion = region.Clone();
+                // ==================== 保存模板信息 ====================
+                caliMode.ShapeModelID = modelId;                // 保存模板ID
+                caliMode.IsPatternTrained = true;                    // 标记模板已训练
+                caliMode.TrainImage = grayImage.Clone();     // 保存训练图像（用于显示）
+                caliMode.TrainRegion = region.Clone();          // 保存训练区域（用于显示）
 
                 imageReduced.Dispose();
 
@@ -381,6 +387,7 @@ namespace JZNB.AOI.Service.Camera.CaliService
         public bool FindRotationCenterPattern(HObject image, RotationCenterCaliMode caliMode,
             out double row, out double col, out double angle, out double score)
         {
+            // 初始化输出参数为0
             row = col = angle = score = 0;
 
             try
@@ -405,29 +412,31 @@ namespace JZNB.AOI.Service.Camera.CaliService
 
                 // 执行形状匹配 - 支持全角度范围
                 HOperatorSet.FindShapeModel(
-                    grayImage,
-                    caliMode.ShapeModelID,
-                    -Math.PI,             // AngleStart
-                    2 * Math.PI,          // AngleExtent
-                    0.6,                  // MinScore - 适当降低以适应旋转后的变化
-                    1,                    // NumMatches
-                    0,                    // MaxOverlap
-                    "least_squares_high", // SubPixel
-                    0,                    // NumLevels
-                    0.9,                  // Greediness
-                    out HTuple rowResult,
-                    out HTuple colResult,
-                    out HTuple angleResult,
-                    out HTuple scoreResult);
+                    grayImage,                                                     // 待搜索的图像
+                    caliMode.ShapeModelID,                              // 模板ID（之前创建的）
+                    -Math.PI,                                                       // AngleStart: 搜索起始角度 = -180°
+                    2 * Math.PI,                                                   // AngleExtent: 搜索角度范围 = 360°
+                    0.6,                                                                // MinScore: 最低匹配分数阈值 (0.6 = 60%)
+                    1,                                                                  // NumMatches: 最多返回1个匹配结果
+                    0,                                                                  // MaxOverlap: 最大重叠率（0表示不允许重叠）
+                    "least_squares_high",                                   // SubPixel: 亚像素精度模式（高精度）
+                    0,                                                                  // NumLevels: 金字塔层数 0=使用创建时的设置
+                    0.9,                                                               // Greediness: 贪婪度（0.9=较贪婪，速度快）
+                    out HTuple rowResult,                   // 输出：匹配位置的行坐标
+                    out HTuple colResult,                    // 输出：匹配位置的列坐标
+                    out HTuple angleResult,                // 输出：匹配的旋转角度（弧度）
+                    out HTuple scoreResult);                // 输出：匹配分数（0~1） 
 
                 grayImage.Dispose();
 
+                // ==================== 判断匹配结果 ====================
+                // 检查是否找到匹配，且分数大于阈值
                 if (rowResult.Length > 0 && scoreResult.D > 0.6)
                 {
-                    row = rowResult.D;
-                    col = colResult.D;
-                    angle = angleResult.D;
-                    score = scoreResult.D;
+                    row = rowResult.D;          // 行坐标（Y）
+                    col = colResult.D;            // 列坐标（X）
+                    angle = angleResult.D;    // 旋转角度（弧度）
+                    score = scoreResult.D;    // 匹配得分
 
                     LogService.Instance.Debug($"旋转中心模板匹配成功: Row={row:F4}, Col={col:F4}, Angle={angle * 180 / Math.PI:F2}°, Score={score:F4}", LogSource);
                     return true;
@@ -446,8 +455,14 @@ namespace JZNB.AOI.Service.Camera.CaliService
         }
 
         /// <summary>
-        /// 计算旋转中心 - 使用最小二乘圆拟合
+        /// 计算旋转中心
         /// </summary>
+        /// <param name="caliMode">旋转中心标定 模型数据</param>
+        /// <param name="imageWidth">图像宽</param>
+        /// <param name="imageHeight">图像高</param>
+        /// <param name="pixelSizeX">像素当量X</param>
+        /// <param name="pixelSizeY">像素当量Y</param>
+        /// <returns></returns>
         public RotationCenterCaliResult CalculateRotationCenter(
             RotationCenterCaliMode caliMode,
             int imageWidth, int imageHeight,
@@ -457,6 +472,7 @@ namespace JZNB.AOI.Service.Camera.CaliService
 
             try
             {
+                // 获取采集的点数量
                 int n = caliMode.PointCount;
 
                 // 至少需要3个点才能拟合圆
@@ -469,87 +485,72 @@ namespace JZNB.AOI.Service.Camera.CaliService
                 }
 
                 // 使用Halcon进行圆拟合
+                // 将List转换为Halcon的HTuple类型
                 HTuple rows = new HTuple(caliMode.PixelRows.ToArray());
                 HTuple cols = new HTuple(caliMode.PixelCols.ToArray());
 
-                // 方法1: 使用 gen_contour_polygon_xld + fit_circle_contour_xld
+                // 根据点坐标生成一条XLD轮廓（连接所有点）
                 HOperatorSet.GenContourPolygonXld(out HObject contour, rows, cols);
 
+                // 对轮廓进行圆拟合
                 HOperatorSet.FitCircleContourXld(
-                    contour,
+                    contour,        // 输入轮廓
                     "algebraic",    // Algorithm: algebraic (代数方法) 或 "geometric" (几何方法)
                     -1,             // MaxNumPoints: -1表示使用所有点
                     0,              // MaxClosureDist: 不闭合
                     0,              // ClippingEndPoints: 不裁剪端点
                     3,              // Iterations: 迭代次数
                     2,              // ClippingFactor: 裁剪因子
-                    out HTuple centerRow,
-                    out HTuple centerCol,
-                    out HTuple radius,
-                    out HTuple startPhi,
-                    out HTuple endPhi,
-                    out HTuple pointOrder);
+                    out HTuple centerRow,    // 输出：圆心行坐标
+                    out HTuple centerCol,     // 输出：圆心列坐标
+                    out HTuple radius,          // 输出：圆半径
+                    out HTuple startPhi,       // 输出：起始角度（未使用）
+                    out HTuple endPhi,        // 输出：结束角度（未使用）
+                    out HTuple pointOrder); // 输出：点顺序（未使用）
 
                 contour.Dispose();
 
                 // 检查拟合结果
                 if (centerRow.Length == 0 || radius.D <= 0)
                 {
-                    // 如果Halcon拟合失败，使用自定义的最小二乘法
-                    LogService.Instance.Warn("Halcon圆拟合失败，尝试使用最小二乘法", LogSource);
-
-                    var lsResult = FitCircleLeastSquares(
-                        caliMode.PixelCols.ToArray(),
-                        caliMode.PixelRows.ToArray());
-
-                    if (!lsResult.success)
-                    {
-                        result.Success = false;
-                        result.ErrorMessage = "圆拟合失败：点分布可能接近共线";
-                        return result;
-                    }
-
-                    result.CenterCol = lsResult.centerX;
-                    result.CenterRow = lsResult.centerY;
-                    result.FitRadius = lsResult.radius;
+                    LogService.Instance.Error("旋转中心圆拟合失败：未能计算出有效的圆心和半径", LogSource);
+                    return result;
                 }
-                else
-                {
-                    result.CenterRow = centerRow.D;
-                    result.CenterCol = centerCol.D;
-                    result.FitRadius = radius.D;
-                }
+
 
                 // 计算拟合误差
                 CalculateRotationCenterErrors(caliMode, result);
 
-                // 计算相对于图像中心的偏移 (mm)
+                // 图像中心坐标
                 double imageCenterCol = imageWidth / 2.0;
                 double imageCenterRow = imageHeight / 2.0;
 
+                // 计算偏移量（单位：mm）
+                // 正X = 旋转中心在图像中心右侧
+                // 正Y = 旋转中心在图像中心下方
                 result.OffsetX = (result.CenterCol - imageCenterCol) * pixelSizeX;
                 result.OffsetY = (result.CenterRow - imageCenterRow) * pixelSizeY;
                 result.FitRadiusMm = result.FitRadius * (pixelSizeX + pixelSizeY) / 2.0;
 
                 // 保存标定参数
-                result.StartAngle = caliMode.StartAngle;
-                result.EndAngle = caliMode.EndAngle;
-                result.AngleStep = caliMode.AngleStep;
-                result.PixelSizeX = pixelSizeX;
-                result.PixelSizeY = pixelSizeY;
-                result.PointCount = n;
-                result.CalibrationTime = DateTime.Now;
+                result.StartAngle = caliMode.StartAngle;    // 起始角度
+                result.EndAngle = caliMode.EndAngle;      // 结束角度
+                result.AngleStep = caliMode.AngleStep;    // 角度步长
+                result.PixelSizeX = pixelSizeX;                     // 像素尺寸X
+                result.PixelSizeY = pixelSizeY;                     // 像素尺寸Y
+                result.PointCount = n;                                // 标定点数量
+                result.CalibrationTime = DateTime.Now;   // 标定时间
 
-                // 保存标定点数据
+                // 保存标定点数据（用于后续可视化和验证）
                 result.PixelColList = caliMode.PixelCols.ToArray();
                 result.PixelRowList = caliMode.PixelRows.ToArray();
                 result.AngleList = caliMode.RotationAngles.ToArray();
 
-                // 更新标定模式状态
+                // ==================== 更新标定模式状态 ====================
                 caliMode.CenterRow = result.CenterRow;
                 caliMode.CenterCol = result.CenterCol;
                 caliMode.FitRadius = result.FitRadius;
-                caliMode.IsCalibrated = true;
+                caliMode.IsCalibrated = true;   // 标记标定完成
 
                 result.Success = true;
 
@@ -571,141 +572,6 @@ namespace JZNB.AOI.Service.Camera.CaliService
         }
 
         /// <summary>
-        /// 最小二乘法圆拟合
-        /// 原理: (x-a)² + (y-b)² = r²
-        /// 展开: x² + y² = 2ax + 2by + (r² - a² - b²)
-        /// 令 c = r² - a² - b²，则可用线性最小二乘法求解
-        /// </summary>
-        private (bool success, double centerX, double centerY, double radius) FitCircleLeastSquares(
-            double[] x, double[] y)
-        {
-            try
-            {
-                int n = x.Length;
-                if (n < 3) return (false, 0, 0, 0);
-
-                // 构建矩阵 A * [a, b, c]' = B
-                // 其中每行为: [2*xi, 2*yi, 1] * [a, b, c]' = xi² + yi²
-                double sumX = 0, sumY = 0, sumX2 = 0, sumY2 = 0;
-                double sumXY = 0, sumX3 = 0, sumY3 = 0;
-                double sumX2Y = 0, sumXY2 = 0;
-
-                for (int i = 0; i < n; i++)
-                {
-                    double xi = x[i], yi = y[i];
-                    double xi2 = xi * xi, yi2 = yi * yi;
-
-                    sumX += xi;
-                    sumY += yi;
-                    sumX2 += xi2;
-                    sumY2 += yi2;
-                    sumXY += xi * yi;
-                    sumX3 += xi2 * xi;
-                    sumY3 += yi2 * yi;
-                    sumX2Y += xi2 * yi;
-                    sumXY2 += xi * yi2;
-                }
-
-                // 使用正规方程求解
-                // [sumX2,  sumXY,  sumX ]   [a]   [sumX3 + sumXY2]
-                // [sumXY,  sumY2,  sumY ] * [b] = [sumX2Y + sumY3]
-                // [sumX,   sumY,   n    ]   [c]   [sumX2 + sumY2 ]
-
-                double[,] A = new double[3, 3]
-                {
-                    { sumX2, sumXY, sumX },
-                    { sumXY, sumY2, sumY },
-                    { sumX, sumY, n }
-                };
-
-                double[] B = new double[3]
-                {
-                    sumX3 + sumXY2,
-                    sumX2Y + sumY3,
-                    sumX2 + sumY2
-                };
-
-                // 求解线性方程组 (使用高斯消元法)
-                double[] solution = SolveLinearSystem(A, B);
-                if (solution == null) return (false, 0, 0, 0);
-
-                double a = solution[0] / 2;  // 圆心X
-                double b = solution[1] / 2;  // 圆心Y
-                double c = solution[2];
-                double r = Math.Sqrt(a * a + b * b + c);  // 半径
-
-                if (r <= 0 || double.IsNaN(r)) return (false, 0, 0, 0);
-
-                return (true, a, b, r);
-            }
-            catch
-            {
-                return (false, 0, 0, 0);
-            }
-        }
-
-        /// <summary>
-        /// 高斯消元法求解3x3线性方程组
-        /// </summary>
-        private double[] SolveLinearSystem(double[,] A, double[] B)
-        {
-            int n = 3;
-            double[,] augmented = new double[n, n + 1];
-
-            // 构建增广矩阵
-            for (int i = 0; i < n; i++)
-            {
-                for (int j = 0; j < n; j++)
-                    augmented[i, j] = A[i, j];
-                augmented[i, n] = B[i];
-            }
-
-            // 高斯消元
-            for (int col = 0; col < n; col++)
-            {
-                // 选主元
-                int maxRow = col;
-                for (int row = col + 1; row < n; row++)
-                {
-                    if (Math.Abs(augmented[row, col]) > Math.Abs(augmented[maxRow, col]))
-                        maxRow = row;
-                }
-
-                // 交换行
-                for (int k = col; k <= n; k++)
-                {
-                    double temp = augmented[col, k];
-                    augmented[col, k] = augmented[maxRow, k];
-                    augmented[maxRow, k] = temp;
-                }
-
-                // 检查是否奇异
-                if (Math.Abs(augmented[col, col]) < 1e-10)
-                    return null;
-
-                // 消元
-                for (int row = col + 1; row < n; row++)
-                {
-                    double factor = augmented[row, col] / augmented[col, col];
-                    for (int k = col; k <= n; k++)
-                        augmented[row, k] -= factor * augmented[col, k];
-                }
-            }
-
-            // 回代
-            double[] result = new double[n];
-            for (int row = n - 1; row >= 0; row--)
-            {
-                result[row] = augmented[row, n];
-                for (int col = row + 1; col < n; col++)
-                    result[row] -= augmented[row, col] * result[col];
-                result[row] /= augmented[row, row];
-            }
-
-            return result;
-        }
-
-        /// <summary>
         /// 计算旋转中心拟合误差
         /// </summary>
         private void CalculateRotationCenterErrors(RotationCenterCaliMode caliMode, RotationCenterCaliResult result)
@@ -716,17 +582,25 @@ namespace JZNB.AOI.Service.Camera.CaliService
                 double sumSquaredError = 0;
                 double maxError = 0;
 
+                // 遍历每个标定点
                 for (int i = 0; i < n; i++)
                 {
                     double dx = caliMode.PixelCols[i] - result.CenterCol;
                     double dy = caliMode.PixelRows[i] - result.CenterRow;
+
+                    // 欧几里得距离  得到标定点到拟合圆心的距离
                     double distance = Math.Sqrt(dx * dx + dy * dy);
+
+                    // 计算到圆周的误差（标定点到拟合圆心的距离 - 圆半径）
                     double error = Math.Abs(distance - result.FitRadius);
 
+                    // 累加误差平方
                     sumSquaredError += error * error;
+
+                    // 更新最大误差
                     maxError = Math.Max(maxError, error);
                 }
-
+                // 计算RMS误差（均方根误差）
                 result.RmsError = Math.Sqrt(sumSquaredError / n);
                 result.MaxError = maxError;
             }
@@ -745,17 +619,33 @@ namespace JZNB.AOI.Service.Camera.CaliService
         {
             try
             {
+                //获取标定点的数量
                 int n = caliMode.PointCount;
+                //创建误差数组
                 double[] errors = new double[n];
 
+                //遍历每个标定点，计算误差
                 for (int i = 0; i < n; i++)
                 {
+                    //计算X方向差值
                     double dx = caliMode.PixelCols[i] - result.CenterCol;
-                    double dy = caliMode.PixelRows[i] - result.CenterRow;
-                    double distance = Math.Sqrt(dx * dx + dy * dy);
-                    errors[i] = distance - result.FitRadius;  // 正值表示点在圆外，负值表示在圆内
-                }
 
+                    //计算Y方向差值
+                    double dy = caliMode.PixelRows[i] - result.CenterRow;
+
+                    //计算点到圆心的距离
+                    double distance = Math.Sqrt(dx * dx + dy * dy);
+
+                    //用得到的点到圆心的距离减去拟合半径，得到误差
+                    errors[i] = distance - result.FitRadius;
+                    // result.FitRadius = 拟合圆的半径
+                    // 误差 = 实际距离 - 理想半径
+                    //
+                    // 如果 distance > FitRadius → 误差为正 → 点在圆外
+                    // 如果 distance < FitRadius → 误差为负 → 点在圆内
+                    // 如果 distance = FitRadius → 误差为0  → 点完美落在圆上
+                }
+                // 返回所有点的误差，供调用者分析
                 return errors;
             }
             catch (Exception ex)

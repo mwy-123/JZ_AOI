@@ -49,10 +49,6 @@
     </UserControl.Resources>
 
     <StackPanel>
-        <!-- 标题 -->
-        <TextBlock Text="{Binding Title, ElementName=Root, FallbackValue=ROI绘制}" 
-                   Style="{StaticResource SectionTitleStyle}"
-                   Visibility="{Binding ShowTitle, ElementName=Root, Converter={StaticResource BoolToVis}}"/>
 
         <!-- 内容区域 -->
         <Border BorderBrush="{DynamicResource BorderBrush}" 

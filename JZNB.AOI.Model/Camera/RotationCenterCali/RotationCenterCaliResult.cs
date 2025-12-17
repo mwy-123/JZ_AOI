@@ -1,4 +1,5 @@
-﻿using SqlSugar;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using SqlSugar;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace JZNB.AOI.Model.Camera.RotationCenterCali
 {
-    public class RotationCenterCaliResult
+    public class RotationCenterCaliResult : ObservableObject
     {
         /// <summary>
         /// 主键ID

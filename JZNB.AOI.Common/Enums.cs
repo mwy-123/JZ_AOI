@@ -1054,11 +1054,11 @@ namespace JZNB.AOI.Common
     /// </summary>
     public enum Magnification
     {
-        /// <summary>
-        /// 2倍镜头
-        /// </summary>
-        [Description("2X")]
-        Lens_2X = 2, 
+        ///// <summary>
+        ///// 2倍镜头
+        ///// </summary>
+        //[Description("2X")]
+        //Lens_2X = 2, 
 
         /// <summary>
         /// 5倍镜头

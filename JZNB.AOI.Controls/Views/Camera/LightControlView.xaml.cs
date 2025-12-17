@@ -14,11 +14,11 @@ namespace JZNB.AOI.Controls.Views.Camera
     /// <summary>
     /// 红外光源控制模块 - 提供光源开关、亮度调节、触发模式设置功能
     /// </summary>
-    public partial class RedLightControlView : UserControl, INotifyPropertyChanged
+    public partial class LightControlView : UserControl, INotifyPropertyChanged
     {
         #region 私有字段
 
-        private readonly string LogSource = "RedLightControlView";
+        private readonly string LogSource = "LightControlView";
 
         private ICommand _defaultLightOnCommand;
         private ICommand _defaultLightOffCommand;
@@ -37,7 +37,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             DependencyProperty.Register(
                 nameof(ShowTitle),
                 typeof(bool),
-                typeof(RedLightControlView),
+                typeof(LightControlView),
                 new PropertyMetadata(true));
 
         public bool ShowTitle
@@ -53,7 +53,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             DependencyProperty.Register(
                 nameof(Title),
                 typeof(string),
-                typeof(RedLightControlView),
+                typeof(LightControlView),
                 new PropertyMetadata("红外光源"));
 
         public string Title
@@ -73,7 +73,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             DependencyProperty.Register(
                 nameof(LightService),
                 typeof(ILightService),
-                typeof(RedLightControlView),
+                typeof(LightControlView),
                 new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnLightServiceChanged));
 
         public ILightService LightService
@@ -87,7 +87,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             DependencyProperty.Register(
                 nameof(SelectLightTable), 
                 typeof(ILightControl), 
-                typeof(RedLightControlView), 
+                typeof(LightControlView), 
                 new FrameworkPropertyMetadata(null,FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
         /// <summary>
@@ -110,7 +110,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             DependencyProperty.Register(
                 nameof(IsLightOn),
                 typeof(bool),
-                typeof(RedLightControlView),
+                typeof(LightControlView),
                 new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnIsLightOnChanged));
 
         /// <summary>
@@ -129,7 +129,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             DependencyProperty.Register(
                 nameof(IsLightOnEnabled),
                 typeof(bool),
-                typeof(RedLightControlView),
+                typeof(LightControlView),
                 new PropertyMetadata(true));
 
 
@@ -149,7 +149,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             DependencyProperty.Register(
                 nameof(IsLightOffEnabled),
                 typeof(bool),
-                typeof(RedLightControlView),
+                typeof(LightControlView),
                 new PropertyMetadata(false));
 
 
@@ -173,7 +173,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             DependencyProperty.Register(
                 nameof(Intensity),
                 typeof(int),
-                typeof(RedLightControlView),
+                typeof(LightControlView),
                 new FrameworkPropertyMetadata(128, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnIntensityChanged));
 
 
@@ -193,7 +193,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             DependencyProperty.Register(
                 nameof(MinIntensity),
                 typeof(int),
-                typeof(RedLightControlView),
+                typeof(LightControlView),
                 new PropertyMetadata(0));
 
 
@@ -213,7 +213,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             DependencyProperty.Register(
                 nameof(MaxIntensity),
                 typeof(int),
-                typeof(RedLightControlView),
+                typeof(LightControlView),
                 new PropertyMetadata(255));
 
 
@@ -237,7 +237,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             DependencyProperty.Register(
                 nameof(IsNormallyOnMode),
                 typeof(bool),
-                typeof(RedLightControlView),
+                typeof(LightControlView),
                 new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnTriggerModeChanged));
 
 
@@ -257,7 +257,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             DependencyProperty.Register(
                 nameof(IsTriggerMode),
                 typeof(bool),
-                typeof(RedLightControlView),
+                typeof(LightControlView),
                 new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
 
@@ -295,8 +295,8 @@ namespace JZNB.AOI.Controls.Views.Camera
             DependencyProperty.Register(
                 nameof(LightOnCommand),
                 typeof(ICommand),
-                typeof(RedLightControlView),
-                new PropertyMetadata(null, (d, e) => ((RedLightControlView)d).OnPropertyChanged(nameof(EffectiveLightOnCommand))));
+                typeof(LightControlView),
+                new PropertyMetadata(null, (d, e) => ((LightControlView)d).OnPropertyChanged(nameof(EffectiveLightOnCommand))));
 
         public ICommand LightOnCommand
         {
@@ -311,8 +311,8 @@ namespace JZNB.AOI.Controls.Views.Camera
             DependencyProperty.Register(
                 nameof(LightOffCommand),
                 typeof(ICommand),
-                typeof(RedLightControlView),
-                new PropertyMetadata(null, (d, e) => ((RedLightControlView)d).OnPropertyChanged(nameof(EffectiveLightOffCommand))));
+                typeof(LightControlView),
+                new PropertyMetadata(null, (d, e) => ((LightControlView)d).OnPropertyChanged(nameof(EffectiveLightOffCommand))));
 
         public ICommand LightOffCommand
         {
@@ -327,8 +327,8 @@ namespace JZNB.AOI.Controls.Views.Camera
             DependencyProperty.Register(
                 nameof(SetIntensityCommand),
                 typeof(ICommand),
-                typeof(RedLightControlView),
-                new PropertyMetadata(null, (d, e) => ((RedLightControlView)d).OnPropertyChanged(nameof(EffectiveSetIntensityCommand))));
+                typeof(LightControlView),
+                new PropertyMetadata(null, (d, e) => ((LightControlView)d).OnPropertyChanged(nameof(EffectiveSetIntensityCommand))));
 
         public ICommand SetIntensityCommand
         {
@@ -343,8 +343,8 @@ namespace JZNB.AOI.Controls.Views.Camera
             DependencyProperty.Register(
                 nameof(SetNormalModeCommand),
                 typeof(ICommand),
-                typeof(RedLightControlView),
-                new PropertyMetadata(null, (d, e) => ((RedLightControlView)d).OnPropertyChanged(nameof(EffectiveSetNormalModeCommand))));
+                typeof(LightControlView),
+                new PropertyMetadata(null, (d, e) => ((LightControlView)d).OnPropertyChanged(nameof(EffectiveSetNormalModeCommand))));
 
         public ICommand SetNormalModeCommand
         {
@@ -359,8 +359,8 @@ namespace JZNB.AOI.Controls.Views.Camera
             DependencyProperty.Register(
                 nameof(SetTriggerModeCommand),
                 typeof(ICommand),
-                typeof(RedLightControlView),
-                new PropertyMetadata(null, (d, e) => ((RedLightControlView)d).OnPropertyChanged(nameof(EffectiveSetTriggerModeCommand))));
+                typeof(LightControlView),
+                new PropertyMetadata(null, (d, e) => ((LightControlView)d).OnPropertyChanged(nameof(EffectiveSetTriggerModeCommand))));
 
         public ICommand SetTriggerModeCommand
         {
@@ -390,7 +390,7 @@ namespace JZNB.AOI.Controls.Views.Camera
                 nameof(LightSwitchStateChanged),
                 RoutingStrategy.Bubble,
                 typeof(RoutedPropertyChangedEventHandler<bool>),
-                typeof(RedLightControlView));
+                typeof(LightControlView));
 
         public event RoutedPropertyChangedEventHandler<bool> LightSwitchStateChanged
         {
@@ -406,7 +406,7 @@ namespace JZNB.AOI.Controls.Views.Camera
                 nameof(IntensityChanged),
                 RoutingStrategy.Bubble,
                 typeof(RoutedPropertyChangedEventHandler<int>),
-                typeof(RedLightControlView));
+                typeof(LightControlView));
 
         public event RoutedPropertyChangedEventHandler<int> IntensityChanged
         {
@@ -422,7 +422,7 @@ namespace JZNB.AOI.Controls.Views.Camera
                 nameof(TriggerModeChanged),
                 RoutingStrategy.Bubble,
                 typeof(RoutedPropertyChangedEventHandler<bool>),
-                typeof(RedLightControlView));
+                typeof(LightControlView));
 
         public event RoutedPropertyChangedEventHandler<bool> TriggerModeChanged
         {
@@ -434,7 +434,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         #region 构造函数
 
-        public RedLightControlView()
+        public LightControlView()
         {
             InitializeDefaultCommands();
             InitializeComponent();
@@ -467,7 +467,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         private static void OnLightServiceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            if (d is RedLightControlView control && e.NewValue is RedLightController lightTable)
+            if (d is LightControlView control && e.NewValue is RedLightController lightTable)
             {
 
             }
@@ -475,7 +475,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         private static void OnIsLightOnChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            if (d is RedLightControlView control)
+            if (d is LightControlView control)
             {
                 control.UpdateLightSwitchButtonState();
                 control.OnPropertyChanged(nameof(LightStatusText));
@@ -491,7 +491,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         private static void OnIntensityChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            if (d is RedLightControlView control)
+            if (d is LightControlView control)
             {
                 var args = new RoutedPropertyChangedEventArgs<int>(
                     (int)e.OldValue,
@@ -503,7 +503,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         private static void OnTriggerModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            if (d is RedLightControlView control)
+            if (d is LightControlView control)
             {
                 bool isNormallyOn = (bool)e.NewValue;
                 control.IsTriggerMode = !isNormallyOn;

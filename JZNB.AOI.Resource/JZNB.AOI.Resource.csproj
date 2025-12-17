@@ -11,6 +11,7 @@
     <None Remove="Assets\Fonts\digital_display.ttf" />
     <None Remove="Assets\Fonts\iconfont.ttf" />
     <None Remove="Assets\Images\Admin.svg" />
+    <None Remove="Assets\Images\AngleStep.svg" />
     <None Remove="Assets\Images\Animation\aligner.png" />
     <None Remove="Assets\Images\Animation\door.png" />
     <None Remove="Assets\Images\Animation\Flipper.png" />
@@ -33,7 +34,9 @@
     <None Remove="Assets\Images\delete.svg" />
     <None Remove="Assets\Images\dir.svg" />
     <None Remove="Assets\Images\Disconnect.svg" />
+    <None Remove="Assets\Images\DrawRoi.svg" />
     <None Remove="Assets\Images\edit.svg" />
+    <None Remove="Assets\Images\EndAngle.svg" />
     <None Remove="Assets\Images\Engineer.svg" />
     <None Remove="Assets\Images\file.svg" />
     <None Remove="Assets\Images\Lens.svg" />
@@ -45,6 +48,8 @@
     <None Remove="Assets\Images\remove.svg" />
     <None Remove="Assets\Images\run.svg" />
     <None Remove="Assets\Images\save.svg" />
+    <None Remove="Assets\Images\SetExposure.svg" />
+    <None Remove="Assets\Images\StartAngle.svg" />
     <None Remove="Assets\Images\STOP2.png" />
     <None Remove="Assets\Images\UserAdd.svg" />
     <None Remove="Assets\Images\wafer.png" />
@@ -65,6 +70,7 @@
     <Resource Include="Assets\Fonts\iconfont.ttf" />
     <Resource Include="Assets\Images\add.svg" />
     <Resource Include="Assets\Images\Admin.svg" />
+    <Resource Include="Assets\Images\AngleStep.svg" />
     <Resource Include="Assets\Images\baojing.svg" />
     <Resource Include="Assets\Images\BuzzerOff.png" />
     <Resource Include="Assets\Images\BuzzerOn.png" />
@@ -74,7 +80,9 @@
     <Resource Include="Assets\Images\delete.svg" />
     <Resource Include="Assets\Images\dir.svg" />
     <Resource Include="Assets\Images\Disconnect.svg" />
+    <Resource Include="Assets\Images\DrawRoi.svg" />
     <Resource Include="Assets\Images\edit.svg" />
+    <Resource Include="Assets\Images\EndAngle.svg" />
     <Resource Include="Assets\Images\Engineer.svg" />
     <Resource Include="Assets\Images\file.svg" />
     <Resource Include="Assets\Images\Lens.svg" />
@@ -98,6 +106,8 @@
     <Resource Include="Assets\Images\remove.svg" />
     <Resource Include="Assets\Images\run.svg" />
     <Resource Include="Assets\Images\save.svg" />
+    <Resource Include="Assets\Images\SetExposure.svg" />
+    <Resource Include="Assets\Images\StartAngle.svg" />
     <Resource Include="Assets\Images\STOP2.png" />
     <Resource Include="Assets\Images\UserAdd.svg" />
     <Resource Include="Assets\Images\wafer.png" />

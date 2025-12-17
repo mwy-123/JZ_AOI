@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="JZNB.AOI.Controls.Views.Camera.RedLightControlView"
+﻿<UserControl x:Class="JZNB.AOI.Controls.Views.Camera.LightControlView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
@@ -61,7 +61,7 @@
                                         Foreground="{DynamicResource PrimaryBrush}"
                                         VerticalAlignment="Center"
                                         Margin="0,0,6,0"/>
-            <TextBlock Text="{Binding Title, ElementName=Root, FallbackValue=红外光源}" 
+            <TextBlock Text="{Binding Title, ElementName=Root, FallbackValue=Light}" 
                        Style="{StaticResource SectionTitleStyle}"
                        Margin="0"/>
         </StackPanel>
@@ -74,7 +74,7 @@
             <StackPanel>
 
                 <!-- 光源开关 -->
-                <TextBlock Text="光源开关:" Style="{StaticResource SmallLabelStyle}"/>
+                <TextBlock Text="光源开关:" Style="{StaticResource SmallLabelStyle}" HorizontalAlignment="Left"/>
                 <Grid Margin="0,0,0,8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -119,7 +119,7 @@
                 </Grid>
 
                 <!-- 亮度控制 -->
-                <TextBlock Text="亮度控制:" Style="{StaticResource SmallLabelStyle}"/>
+                <TextBlock Text="亮度控制:" Style="{StaticResource SmallLabelStyle}" HorizontalAlignment="Left"/>
                 <Grid Margin="0,0,0,8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -173,7 +173,7 @@
                 </Grid>
 
                 <!-- 触发模式 -->
-                <TextBlock Text="触发模式:" Style="{StaticResource SmallLabelStyle}"/>
+                <TextBlock Text="触发模式:" Style="{StaticResource SmallLabelStyle}" HorizontalAlignment="Left"/>
                 <WrapPanel>
                     <Button Command="{Binding EffectiveSetNormalModeCommand, ElementName=Root}"
                             IsEnabled="{Binding SelectLightTable.IsConnected, ElementName=Root}"

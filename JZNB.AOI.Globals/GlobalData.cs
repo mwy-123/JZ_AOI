@@ -123,7 +123,5 @@ namespace JZNB.AOI.Globals
         /// 轴信息
         /// </summary>
         public static List<AxisInfo> AxisInfos { get; set; }=new List<AxisInfo>();
-
-        public static RoiItem CurrentRoiItem { get; set; }
     }
 }

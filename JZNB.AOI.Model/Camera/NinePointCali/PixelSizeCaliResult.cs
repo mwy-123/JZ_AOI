@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JZNB.AOI.Model.Camera
+namespace JZNB.AOI.Model.Camera.NinePointCali
 {
     /// <summary>
     /// 九点标定结果

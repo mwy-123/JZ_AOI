@@ -42,7 +42,16 @@
                     </Setter.Value>
                 </Setter>
             </Style>
+
+            <!-- 分区标题样式 -->
+            <Style x:Key="SectionTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource TextBlockDefault}">
+                <Setter Property="FontWeight" Value="DemiBold"/>
+                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="Margin" Value="0,8,0,8"/>
+                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+            </Style>
         </ResourceDictionary>
+
     </UserControl.Resources>
 
     <!-- 根容器 Grid -->
@@ -157,19 +166,32 @@
                              HorizontalScrollBarVisibility="Disabled"
                              IsInertiaEnabled="True">
                 <StackPanel Margin="12">
-
-                    <!-- 曝光与增益模块 -->
-                    <local:ExposureGainView
+                    <StackPanel Orientation="Vertical" >
+                        <!-- 标题区域 -->
+                        <StackPanel Orientation="Horizontal"  VerticalAlignment="Center" HorizontalAlignment="Center"
+                    Visibility="{Binding ShowTitle, ElementName=Root, Converter={StaticResource BoolToVis}}">
+                            <iconPacks:PackIconMaterial Kind="Lightbulb" 
+                                        Width="14" Height="14" 
+                                        Foreground="{DynamicResource PrimaryBrush}"
+                                        VerticalAlignment="Center"
+                                        Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding Title, ElementName=Root, FallbackValue=Light}" 
+                        Style="{DynamicResource  SectionTitleStyle}"/>
+                        </StackPanel>
+                        <!-- 曝光与增益模块 -->
+                        <local:ExposureGainView
                         ExposureTime="{Binding SelectedCamera.Config.ExposureTime, Mode=TwoWay}"
                         Gain="{Binding SelectedCamera.Config.Gain, Mode=TwoWay}"
                         ApplyExposureCommand="{Binding ApplyExposureCommand}"
                         ApplyGainCommand="{Binding ApplyGainCommand}"
                         ShowTitle="True"
                         Title="曝光与增益"/>
+                    </StackPanel>
+
 
                     <!-- 红外光源控制 -->
-                    <local:RedLightControlView  ShowTitle="True"
-                                Title="红外光源"
+                    <local:LightControlView  ShowTitle="True"
+                                Title="{Binding SelectedCamera.Config.CameraType}"
                                 LightService="{Binding LightService}"
                                 SelectLightTable="{Binding SelectedCamera.LightControl, Mode=TwoWay}"
                                 MinIntensity="{Binding SelectedCamera.LightControl.LightInfo.MinIntensity, Mode=TwoWay}"

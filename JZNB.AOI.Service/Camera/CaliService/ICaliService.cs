@@ -1,5 +1,5 @@
 ﻿using HalconDotNet;
-using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Camera.NinePointCali;
 using JZNB.AOI.Model.Camera.RotationCenterCali;
 using System;
 using System.Collections.Generic;

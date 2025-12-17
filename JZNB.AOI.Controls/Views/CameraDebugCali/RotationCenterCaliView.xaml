@@ -8,8 +8,9 @@
              xmlns:icon="http://metro.mahapps.com/winfx/xaml/iconpacks"
              xmlns:axis="clr-namespace:JZNB.AOI.Controls.Views.Motion"
              xmlns:camera="clr-namespace:JZNB.AOI.Controls.Views.Camera"
+             xmlns:sv="http://sharpvectors.codeplex.com/svgc/"
              xmlns:vm ="clr-namespace:JZNB.AOI.Controls.ViewModels.CameraDebugCali"
-             d:DataContext="{d:DesignInstance Type=vm:RotationCenterCaliViewMoel}"
+             d:DataContext="{d:DesignInstance Type=vm:RotationCenterCaliViewModel}"
              mc:Ignorable="d" 
              d:DesignHeight="1400" d:DesignWidth="2000">
     <UserControl.Resources>
@@ -31,7 +32,7 @@
 
     <Grid Margin="10">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="320" MinWidth="280"/>
+            <ColumnDefinition Width="500" MinWidth="500"/>
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
@@ -88,56 +89,37 @@
                                        Margin="8,0,0,0"
                                        VerticalAlignment="Center"/>
                         </DockPanel>
-                        <Grid >
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-
-                            <icon:PackIconMaterial Kind="BatteryLow" 
-                                                Width="14" Height="14" 
-                                                VerticalAlignment="Center"
-                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
-
-                            <Slider Grid.Column="1" 
-                            Value="{Binding SelectedCamera.LightControl.CurrentIntensity}" 
-                            Minimum="{Binding SelectedCamera.LightControl.LightInfo.MinIntensity}"
-                            Maximum="{Binding SelectedCamera.LightControl.LightInfo.MaxIntensity}"
-                            IsEnabled="{Binding SelectedCamera.LightControl.IsConnected}"
-                            TickPlacement="None"
-                            VerticalAlignment="Center"
-                            Margin="6,0"/>
-
-                            <icon:PackIconMaterial Grid.Column="2" 
-                                                Kind="BatteryHigh" 
-                                                Width="14" Height="14" 
-                                                VerticalAlignment="Center"
-                                                Foreground="{DynamicResource SecondaryTextBrush}"
-                                                Margin="0,0,8,0"/>
-
-                            <hc:NumericUpDown Grid.Column="3" 
-                                      Value="{Binding SelectedCamera.LightControl.CurrentIntensity}" 
-                                      Minimum="{Binding SelectedCamera.LightControl.LightInfo.MinIntensity}"
-                                      Maximum="{Binding SelectedCamera.LightControl.LightInfo.MaxIntensity}"
-                                      IsEnabled="{Binding SelectedCamera.LightControl.IsConnected}"
-                                      Width="90"
-                                      Height="26"/>
-                        </Grid>
+                        <camera:LightIntensityView
+                                ShowMinMaxIcons="True"
+                                CurrentIntensity="{Binding SelectedCamera.LightControl.CurrentIntensity, Mode=TwoWay}"
+                                MinIntensity="{Binding SelectedCamera.LightControl.LightInfo.MinIntensity}"
+                                MaxIntensity="{Binding SelectedCamera.LightControl.LightInfo.MaxIntensity}"
+                                IsConnected="{Binding SelectedCamera.LightControl.IsConnected}"
+                                NumericBoxWidth="90"
+                                NumericBoxHeight="26"/>
                     </StackPanel>
                 </hc:Card>
 
                 <hc:Card Margin="0,0,5,0">
-                    <!-- 曝光与增益模块 -->
-                    <camera:ExposureGainView
+                    <StackPanel>
+                        <!-- 亮度控制 -->
+                        <DockPanel Margin="0,0,0,15">
+                            <!-- 相机图标 -->
+                            <sv:SvgIcon Fill="{DynamicResource PrimaryBrush }" UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/SetExposure.svg" Width="20" Height="20" Margin="5,0,5,0"/>
+                            <TextBlock Text="曝光增益设置" 
+                                       FontSize="14" 
+                                       FontWeight="Bold"
+                                       Margin="8,0,0,0"
+                                       VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <!-- 曝光与增益模块 -->
+                        <camera:ExposureGainView Margin="5,0,0,0"
                         ExposureTime="{Binding SelectedCamera.Config.ExposureTime, Mode=TwoWay}"
                         Gain="{Binding SelectedCamera.Config.Gain, Mode=TwoWay}"
                         ApplyExposureCommand="{Binding ApplyExposureCommand}"
-                        ApplyGainCommand="{Binding ApplyGainCommand}"
-                        ShowTitle="True"
-                        Title="曝光与增益"/>
+                        ApplyGainCommand="{Binding ApplyGainCommand}"/>
+
+                    </StackPanel>
                 </hc:Card>
 
                 <!-- 轴控制卡片 -->
@@ -148,7 +130,7 @@
                         <DockPanel Margin="0,0,0,10">
                             <icon:PackIconMaterial Kind="AxisArrow" 
                                                    Width="20" Height="20"
-                                                   Foreground="{DynamicResource SuccessBrush}"
+                                                   Foreground="{DynamicResource PrimaryBrush}"
                                                    VerticalAlignment="Center"/>
                             <TextBlock Text="轴控制" 
                                        FontSize="14" 
@@ -161,8 +143,20 @@
                 </hc:Card>
 
                 <hc:Card Margin="0,2,2,10">
-                    <!-- ROI绘制模块 -->
-                    <camera:RoiDrawingView
+                    <StackPanel>
+                        <!-- 亮度控制 -->
+                        <DockPanel Margin="0,0,0,15">
+                            <sv:SvgIcon Fill="{DynamicResource PrimaryBrush }" UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/DrawRoi.svg" Width="20" Height="20" Margin="5,0,5,0"/>
+                            <TextBlock Text="绘制ROI" 
+                                       FontSize="14" 
+                                       FontWeight="Bold"
+                                       Margin="8,0,0,0"
+                                       VerticalAlignment="Center"/>
+                        </DockPanel>
+
+
+                        <!-- ROI绘制模块 -->
+                        <camera:RoiDrawingView
                         RoiList="{Binding RoiList, Mode=TwoWay}"
                         IsDrawingRoi="{Binding IsDrawingRoi, Mode=TwoWay}"
                         SelectedRoi="{Binding SelectedRoi, Mode=TwoWay}"
@@ -185,44 +179,119 @@
                         SaveRoiCommand="{Binding SaveRoiCommand}"
                         LoadRoiCommand="{Binding LoadRoiCommand}"
                         ShowTitle="True"/>
+                    </StackPanel>
                 </hc:Card>
 
-                <!-- 像元尺寸显示 -->
-                <Border CornerRadius="4" Padding="15,12">
-                    <Grid>
+                <!-- 标定角度参数 - 修正绑定 -->
+                <StackPanel Orientation="Vertical">
+                    <!-- 起始角度 -->
+                    <Grid Margin="5,5,5,5">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="40*"/>
+                            <ColumnDefinition Width="50*"/>
+                            <ColumnDefinition Width="20*"/>
                         </Grid.ColumnDefinitions>
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <icon:PackIconMaterial Kind="MapMarkerDistance" 
-                                                           Width="18" Height="18"
-                                                           Foreground="{DynamicResource PrimaryBrush}"/>
-                            <TextBlock Text="标定步距" 
-                                               Margin="8,0,0,0"
-                                               FontSize="12"
-                                               VerticalAlignment="Center"
-                                               FontWeight="Medium"/>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                            <sv:SvgIcon Fill="{DynamicResource PrimaryBrush}" 
+                        UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/StartAngle.svg" 
+                        Width="20" Height="20"/>
+                            <TextBlock Text="起始角度" 
+                       Margin="8,0,0,0"
+                       FontSize="12"
+                       VerticalAlignment="Center"
+                       FontWeight="Medium"/>
                         </StackPanel>
+                        <!-- 修正：绑定到 StartAngle -->
                         <hc:NumericUpDown Grid.Column="1" 
-                                                  Value="{Binding MoveDistance, Mode=TwoWay}"
-                                                  Minimum="0"
-                                                  Maximum="5"
-                                                  Increment="0.1"
-                                                  MinWidth="80"
-                                                  DecimalPlaces="2"
-                                                  Margin="15,0"
-                                                  Style="{StaticResource NumericUpDownExtend}"/>
+                          Value="{Binding StartAngle, Mode=TwoWay}"
+                          Minimum="0"
+                          Maximum="360"
+                          Increment="1"
+                          MinWidth="100"
+                          MaxWidth="100"
+                          DecimalPlaces="0"
+                          Margin="15,0"
+                          Style="{StaticResource NumericUpDownExtend}"/>
                         <TextBlock Grid.Column="2" 
-                                           FontSize="12"
-                                           Text="mm" 
-                                           VerticalAlignment="Center"
-                                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+                   FontSize="12"
+                   Text="°" 
+                   VerticalAlignment="Center"
+                   Foreground="{DynamicResource SecondaryTextBrush}"/>
                     </Grid>
-                </Border>
 
-                <!-- 校准操作卡片 -->
+                    <!-- 结束角度 -->
+                    <Grid Margin="5,0,5,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="40*"/>
+                            <ColumnDefinition Width="50*"/>
+                            <ColumnDefinition Width="20*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                            <sv:SvgIcon Fill="{DynamicResource PrimaryBrush}" 
+                        UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/EndAngle.svg" 
+                        Width="20" Height="20"/>
+                            <TextBlock Text="结束角度" 
+                       Margin="8,0,0,0"
+                       FontSize="12"
+                       VerticalAlignment="Center"
+                       FontWeight="Medium"/>
+                        </StackPanel>
+                        <!-- 修正：绑定到 EndAngle -->
+                        <hc:NumericUpDown Grid.Column="1" 
+                          Value="{Binding EndAngle, Mode=TwoWay}"
+                          Minimum="0"
+                          Maximum="360"
+                          Increment="1"
+                          MinWidth="100"
+                          MaxWidth="100"
+                          DecimalPlaces="0"
+                          Margin="15,0"
+                          Style="{StaticResource NumericUpDownExtend}"/>
+                        <TextBlock Grid.Column="2" 
+                   FontSize="12"
+                   Text="°" 
+                   VerticalAlignment="Center"
+                   Foreground="{DynamicResource SecondaryTextBrush}"/>
+                    </Grid>
+
+                    <!-- 角度步长 -->
+                    <Grid Margin="5,0,5,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="40*"/>
+                            <ColumnDefinition Width="50*"/>
+                            <ColumnDefinition Width="20*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                            <sv:SvgIcon Fill="{DynamicResource PrimaryBrush}" 
+                        UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/AngleStep.svg" 
+                        Width="20" Height="20"/>
+                            <!-- 修正：文字改为"角度步长" -->
+                            <TextBlock Text="角度步长" 
+                       Margin="8,0,0,0"
+                       FontSize="12"
+                       VerticalAlignment="Center"
+                       FontWeight="Medium"/>
+                        </StackPanel>
+                        <!-- 修正：绑定到 AngleStep -->
+                        <hc:NumericUpDown Grid.Column="1" 
+                          Value="{Binding AngleStep, Mode=TwoWay}"
+                          Minimum="1"
+                          Maximum="90"
+                          Increment="5"
+                          MinWidth="100"
+                          MaxWidth="100"
+                          DecimalPlaces="0"
+                          Margin="15,0"
+                          Style="{StaticResource NumericUpDownExtend}"/>
+                        <TextBlock Grid.Column="2" 
+                   FontSize="12"
+                   Text="°" 
+                   VerticalAlignment="Center"
+                   Foreground="{DynamicResource SecondaryTextBrush}"/>
+                    </Grid>
+                </StackPanel>
+
+                <!-- 校准操作 -->
                 <hc:Card Margin="0,2,2,10"
                          Effect="{StaticResource EffectShadow2}"
                          BorderThickness="0">
@@ -230,7 +299,7 @@
                         <DockPanel Margin="0,0,0,15">
                             <icon:PackIconMaterial Kind="TuneVariant" 
                                                    Width="20" Height="20"
-                                                   Foreground="{DynamicResource WarningBrush}"
+                                                   Foreground="{DynamicResource PrimaryBrush}"
                                                    VerticalAlignment="Center"/>
                             <TextBlock Text="校准操作" 
                                        FontSize="14" 
@@ -292,43 +361,57 @@
 
 
 
-                <!-- 像元尺寸数据表格卡片 -->
-                <hc:Card Effect="{StaticResource EffectShadow2}"
-         BorderThickness="0">
+                <!-- 旋转中心标定数据表格 -->
+                <hc:Card Effect="{StaticResource EffectShadow2}" BorderThickness="0">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,10">
                             <icon:PackIconMaterial Kind="Table" 
                                    Width="20" Height="20"
                                    Foreground="{DynamicResource PrimaryBrush}"
                                    VerticalAlignment="Center"/>
-                            <TextBlock Text="像元尺寸 - 2D" 
+                            <TextBlock Text="标定点数据" 
                        FontSize="14" 
                        FontWeight="Bold"
                        Margin="8,0,0,0"
                        VerticalAlignment="Center"/>
-                            <TextBlock Text="(单位：mm/pixel)" 
+                            <TextBlock Text="{Binding CalibrationStatus}" 
                        FontSize="12"
-                       Margin="5,0,0,0"
+                       Margin="15,0,0,0"
                        VerticalAlignment="Center"
                        Foreground="{DynamicResource SecondaryTextBrush}"/>
                         </DockPanel>
 
-                        <DataGrid ItemsSource="{Binding PixelSize2DCollection}"
-                  AutoGenerateColumns="False"
-                  CanUserAddRows="False"
-                  CanUserDeleteRows="False"
-                  IsReadOnly="True"
-                  HeadersVisibility="Column"
-                  GridLinesVisibility="Horizontal"
-                  RowHeaderWidth="0"
-                  MinHeight="120"
-                  MaxHeight="200"
-                  Style="{StaticResource DataGridBaseStyle}">
+                        <!-- 绑定到 CalibrationPointsCollection -->
+                        <DataGrid ItemsSource="{Binding CalibrationPointsCollection}"
+                                  AutoGenerateColumns="False"
+                                  CanUserAddRows="False"
+                                  CanUserDeleteRows="False"
+                                  IsReadOnly="True"
+                                  HeadersVisibility="Column"
+                                  GridLinesVisibility="Horizontal"
+                                  RowHeaderWidth="0"
+                                  MinHeight="150"
+                                  MaxHeight="250"
+                                  Style="{StaticResource DataGridBaseStyle}"
+                                  HorizontalScrollBarVisibility="Hidden">
+
                             <DataGrid.Columns>
-                                <!-- 倍率 -->
-                                <DataGridTextColumn Header="倍率" 
-                                    Binding="{Binding MagnificationEnum}" 
-                                    Width="90">
+                                <!-- 序号 -->
+                                <DataGridTextColumn Header="序号" 
+                                    Binding="{Binding Index}" 
+                                    Width="15*">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="HorizontalAlignment" Value="Center"/>
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+
+                                <!-- 角度 -->
+                                <DataGridTextColumn Header="角度" 
+                                    Binding="{Binding Angle, StringFormat={}{0:F2}}" 
+                                    Width="20*">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -338,30 +421,46 @@
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
 
-                                <!-- 实测值X -->
-                                <DataGridTextColumn Header="实测值X(mm)" 
-                                    Binding="{Binding PixelSizeX, StringFormat={}{0:F6}}" 
-                                    Width="*">
+                                <!-- 到圆心距离 -->
+                                <DataGridTextColumn Header="到圆心距离" 
+                                    Binding="{Binding DistanceToCenter, StringFormat={}{0:F2}}" 
+                                    Width="25*">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="HorizontalAlignment" Value="Center"/>
                                             <Setter Property="VerticalAlignment" Value="Center"/>
                                             <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
-                                            <Setter Property="FontWeight" Value="Medium"/>
                                         </Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
 
-                                <!-- 实测值Y -->
-                                <DataGridTextColumn Header="实测值Y(mm)" 
-                                    Binding="{Binding PixelSizeY, StringFormat={}{0:F6}}" 
-                                    Width="*">
+                                <!-- 半径误差 -->
+                                <DataGridTextColumn Header="误差" 
+                                    Binding="{Binding RadiusError, StringFormat={}{0:F3}}" 
+                                    Width="25*">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="HorizontalAlignment" Value="Center"/>
                                             <Setter Property="VerticalAlignment" Value="Center"/>
-                                            <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
-                                            <Setter Property="FontWeight" Value="Medium"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsValid}" Value="False">
+                                                    <Setter Property="Foreground" Value="Red"/>
+                                                    <Setter Property="FontWeight" Value="Bold"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+
+                                <!-- 匹配分数 -->
+                                <DataGridTextColumn Header="匹配分数" 
+                                    Binding="{Binding MatchScore, StringFormat={}{0:F3}}" 
+                                    Width="15*">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="HorizontalAlignment" Value="Center"/>
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
                                         </Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
