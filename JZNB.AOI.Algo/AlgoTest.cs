@@ -10,6 +10,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Size = OpenCvSharp.Size;
 
 namespace JZNB.AOI.Algo
 {
@@ -1268,7 +1269,7 @@ namespace JZNB.AOI.Algo
             //Bitmap bitmap = new Bitmap("E:/image20251108-2/1.bmp");
 
             //string imageDir = @"E:\Backup\项目\ab1项目\Algo\AlgoImages\row3col24";
-            string imageDir = @"E:\Backup\项目\ab1项目\Algo\AlgoImages\row3col24_noRowCol";
+            string imageDir = @"E:\Backup\项目\ab1项目\Algo\AlgoImages\AB1-IMG\IMG塑封片20251108-2";
 
 
             //arrayAllDie = new List<EveryDieNoMat>();
@@ -1352,7 +1353,12 @@ namespace JZNB.AOI.Algo
                 string filePath = imageFiles[index];
 
                 // 读取图像
-                Mat image = Cv2.ImRead(filePath, ImreadModes.Grayscale);
+                //Mat image = Cv2.ImRead(filePath, ImreadModes.Grayscale);
+                Mat temp = Cv2.ImRead(filePath, ImreadModes.Grayscale);
+                Mat image = new Mat();
+                Cv2.Resize(temp, image, new Size(temp.Width * 0.005, temp.Height * 0.005));//dxm resize
+
+
                 JZMat jzmat;
                 MeasureAB1.Mat2JZMat(image.CvPtr, out jzmat);
                 //    allDie2[i] = allDie[i];
@@ -1371,7 +1377,7 @@ namespace JZNB.AOI.Algo
             {
                 Mat testmat = list3[index];//.
                 //int kkk = testmat.Ptr<OpenCvSharp.Vec3b>(433, 391)[0];
-                byte ttt = testmat.Get<byte>(433, 391);
+                //byte ttt = testmat.Get<byte>(433, 391);
                 Cv2.ImWrite("d:\\new2\\" + index.ToString() + ".bmp", array3[index]);
             }
             int LenOut = 113;
@@ -1389,7 +1395,7 @@ namespace JZNB.AOI.Algo
                 ArrayJiY[index] = allDie2[index].IndexStageY;
             }
 
-            double scale = 0.01;
+            double scale = 1;//old:0.01 前面resize以后，这里改为1
             double pixelsize = 0.0006;
             //JZMat outBigImg = new JZMat();
             int structSizeJZMat = Marshal.SizeOf(typeof(JZMat));

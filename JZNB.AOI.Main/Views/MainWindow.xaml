@@ -14,6 +14,15 @@
         MinHeight="850" MinWidth="1350" WindowState="Maximized"
         Title="{Binding Title}" Height="450" Width="800">
     
+    <WindowChrome.WindowChrome>
+        <WindowChrome 
+        CaptionHeight="30"
+        ResizeBorderThickness="6"
+        GlassFrameThickness="0"
+        CornerRadius="0"
+        UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
     <Border BorderBrush="LightGray" BorderThickness="1">
         <Grid>
             <Grid.RowDefinitions>
@@ -83,16 +92,16 @@
                         <!-- 最小化、最大化、关闭按钮 -->
                         <StackPanel VerticalAlignment="Top" HorizontalAlignment="Right" Orientation="Horizontal">
                             <Button Content="&#xe650;" Template="{StaticResource IconFontButtonTemplate}" 
-                Background="Transparent" Tag="#333" 
-                Command="{Binding MinimizeCommand}" 
+                Background="Transparent" Tag="#333" WindowChrome.IsHitTestVisibleInChrome="True"
+                Command="{Binding MinimizeCommand}"
                 CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}"/>
                             <Button Content="&#xe653;" Template="{StaticResource IconFontButtonTemplate}" 
-                Background="Transparent" Tag="#333" 
-                Command="{Binding MaximizeCommand}"
+                Background="Transparent" Tag="#333" WindowChrome.IsHitTestVisibleInChrome="True"
+                Command="{Binding MaximizeCommand}" 
                 CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}"/>
                             <Button Content="&#xe71f;" Background="{StaticResource AccentBrush}" 
                 Template="{StaticResource IconFontButtonTemplate}" Tag="White"  
-                Command="{Binding CloseWindowCommand}"
+                Command="{Binding CloseWindowCommand}" WindowChrome.IsHitTestVisibleInChrome="True"
                 CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}"/>
                         </StackPanel>
 
