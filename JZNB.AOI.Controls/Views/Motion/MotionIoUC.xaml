@@ -15,8 +15,16 @@
         <local:InOutUC HorizontalAlignment="Left" />
         <Border BorderThickness="0,0,0,3"
                 BorderBrush="Black" />
-        <local:AxisUC Grid.Row="1"
-                      HorizontalAlignment="Left"
-                      Margin="0 10 0 0" />
+        <StackPanel Grid.Row="1" Orientation="Horizontal">
+            <local:AxisUC Grid.Row="1"
+                          HorizontalAlignment="Left"
+                          Margin="0 10 10 0" />
+            <ScrollViewer>
+                <local:MovePointListUC Width="600" VerticalAlignment="Top"
+                                       />
+            </ScrollViewer>
+            
+        </StackPanel>
+        
     </Grid>
 </UserControl>

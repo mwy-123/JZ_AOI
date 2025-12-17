@@ -18,11 +18,14 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         private List<MotionParam> highSpeedParam;
         [ObservableProperty]
         private List<MotionParam> lowSpeedParam;
+        [ObservableProperty]
+        private List<AxisInfo> axisInfo;
 
         public MotionParamConfigViewModel()
         {
             HighSpeedParam = new List<MotionParam>();
             LowSpeedParam = new List<MotionParam>();
+            axisInfo=new List<AxisInfo>();
             if (!GlobalData.CommonConfig.ACSEnable) return;
             var motionParams = BaseDBService<MotionParam>.Instance!.AsQueryable().ToList();
             if (motionParams != null)
@@ -30,6 +33,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                 HighSpeedParam = motionParams!.Where(x => x.Type == eType.HIGH.ToString()).ToList();
                 LowSpeedParam = motionParams!.Where(x => x.Type == eType.LOW.ToString()).ToList();
             }
+            axisInfo= BaseDBService<AxisInfo>.Instance!.AsQueryable().ToList();
         }
 
     }

@@ -1,0 +1,175 @@
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using HalconDotNet;
+using JZNB.AOI.Common;
+using JZNB.AOI.Globals;
+using JZNB.AOI.Logging;
+using JZNB.AOI.Model.Base;
+using JZNB.AOI.Model.DbModel.Base;
+using JZNB.AOI.Model.Motion;
+using JZNB.AOI.Service.DbService;
+using JZNB.AOI.Service.Motion;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace JZNB.AOI.Controls.ViewModels.Motion
+{
+    public partial class MovePointListViewModel : ViewModelBase
+    {
+        [ObservableProperty]
+        private ObservableCollection<MovePointInfo> movePointInfo;
+        [ObservableProperty]
+        private MovePointInfo selectedMovePoint;
+
+        [ObservableProperty]
+        private string selectedAxisInedx = "ALL";
+
+        [ObservableProperty]
+        private ObservableCollection<string> axisInedx;
+        public string ModuleName { get; set; } = "MovePointListVM";
+
+        IMotionService motion;
+        public MovePointListViewModel(IMotionService motion)
+        {
+            this.motion = motion;
+            MovePointInfo = new ObservableCollection<MovePointInfo>();
+            SelectedMovePoint = new MovePointInfo();
+
+            var pointInfo = BaseDBService<MovePointInfo>.Instance!.AsQueryable().ToList();
+            foreach (var point in pointInfo)
+            {
+                MovePointInfo.Add(point);
+            }
+            AxisInedx = new ObservableCollection<string>() { "ALL", "X", "Y", "Z", "R" };
+        }
+
+        [RelayCommand]
+        public void AddPoint()
+        {
+            MovePointInfo.Add(new MovePointInfo()
+            {
+                PointName = "Point" + (MovePointInfo.Count + 1).ToString(),
+                XPoint = 0,
+                YPoint = 0,
+                ZPoint = 0,
+                RPoint = 0,
+            });
+        }
+
+        [RelayCommand]
+        public void DeletePoint()
+        {
+            MovePointInfo.Remove(SelectedMovePoint);
+        }
+        [RelayCommand]
+        public void ClearPoints()
+        {
+            MovePointInfo.Clear();
+        }
+        [RelayCommand]
+        public void ReadPoint()
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(SelectedAxisInedx))
+                {
+                    return;
+                }
+                if (SelectedAxisInedx == "ALL")
+                {
+                    SelectedMovePoint.XPoint = Math.Round(motion.AxisX!.GetPosition(), 4);
+                    SelectedMovePoint.YPoint = Math.Round(motion.AxisY!.GetPosition(), 4);
+                    SelectedMovePoint.ZPoint = Math.Round(motion.AxisZ!.GetPosition(), 4);
+                    SelectedMovePoint.RPoint = Math.Round(motion.AxisR!.GetPosition(), 4);
+                }
+                else
+                {
+                    switch (SelectedAxisInedx)
+                    {
+                        case "X":
+                            SelectedMovePoint.XPoint = Math.Round(motion.AxisX!.GetPosition(), 4);
+                            break;
+                        case "Y":
+                            SelectedMovePoint.YPoint = Math.Round(motion.AxisY!.GetPosition(), 4);
+                            break;
+                        case "Z":
+                            SelectedMovePoint.ZPoint = Math.Round(motion.AxisZ!.GetPosition(), 4);
+                            break;
+                        case "R":
+                            SelectedMovePoint.RPoint = Math.Round(motion.AxisR!.GetPosition(), 4);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LogService.Info($"Aixs {SelectedAxisInedx} read pos fail!");
+            }
+            
+        }
+        [RelayCommand]
+        public void StartMove()
+        {
+            if (string.IsNullOrEmpty(SelectedAxisInedx))
+            {
+                return;
+            }
+            try
+            {
+                Position info = new Position()
+                {
+                    X = SelectedMovePoint.XPoint,
+                    Y = SelectedMovePoint.YPoint,
+                    Z = SelectedMovePoint.ZPoint,
+                    Theta = SelectedMovePoint.RPoint,
+                };
+                if (SelectedAxisInedx == "ALL")
+                {
+                    motion.GoToPosition(info);
+                }
+                if (SelectedAxisInedx switch
+                {
+                    "X" => motion.AxisX!.MoveAbsolute(info.X),
+                    "Y" => motion.AxisY!.MoveAbsolute(info.Y),
+                    "Z" => motion.AxisZ!.MoveAbsolute(info.Z),
+                    "R" => motion.AxisR!.MoveAbsolute(info.Theta),
+                    _ => false
+                })
+                {
+                    LogService.Info($"Aixs {SelectedAxisInedx} abs move fail!");
+                }
+            }
+            catch (Exception ex)
+            {
+
+                LogService.Info($"Aixs {SelectedAxisInedx} abs move fail!");
+            }
+        }
+
+        [RelayCommand]
+        public void SavePoints()
+        {
+            if (!BaseDBService<MovePointInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(MovePointInfo)))
+            {
+                
+                LogService.Error($"save MovePoint fail", ModuleName);
+                return;
+            }
+
+            if (BaseDBService<MovePointInfo>.Instance!.AsInsertable(MovePointInfo.ToList()).ExecuteCommand() > 0)
+            {
+                LogService.Info("Save MovePoint success", ModuleName);
+            }
+            else
+            {
+                LogService.Error("save MovePoint fail", ModuleName);
+            }
+        }
+    }
+}

@@ -33,6 +33,7 @@ using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.Model.DbModel.Job.EAP;
 using JZNB.AOI.Model.Light;
+using JZNB.AOI.Model.Motion;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
@@ -181,28 +182,28 @@ namespace JZNB.AOI.Main
 
 
 
-                var para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.X.toString());
+                var para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.X.toString() && m.Type == eType.LOW.toString());
                 if (para == null)
                 {
                     LogService.Instance.Error("Can not find axis X parameter");
                     return;
                 }
                 motion!.AxisX!.SetParam(para);
-                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Y.toString());
+                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Y.toString() && m.Type == eType.LOW.toString());
                 if (para == null)
                 {
                     LogService.Instance.Error("Can not find axis Y parameter");
                     return;
                 }
                 motion!.AxisY!.SetParam(para);
-                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Z.toString());
+                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Z.toString() && m.Type == eType.LOW.toString());
                 if (para == null)
                 {
                     LogService.Instance.Error("Can not find axis Z parameter");
                     return;
                 }
                 motion!.AxisZ!.SetParam(para);
-                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.R.toString());
+                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.R.toString() && m.Type == eType.LOW.toString());
                 if (para == null)
                 {
                     LogService.Instance.Error("Can not find axis R parameter");
@@ -272,6 +273,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<PxielSizeCaliViewModel>();
 
             NavService.Container.AddSingleton<MotionParamConfigViewModel>();
+            NavService.Container.AddSingleton<MovePointListViewModel>();
 
             RegisterEFEMService();
         }
@@ -830,6 +832,32 @@ namespace JZNB.AOI.Main
                 LogService.Instance.Error($"{str}:MotionParam", ModuleName);
                 return;
             }
+            #endregion
+
+            #region MovePointInfo
+            if (!BaseDBService<MovePointInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(MovePointInfo), false))
+            {
+                //IsAnyTable: 判断数据库中是否存在某张表
+                if (BaseDBService<MovePointInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(MovePointInfo), false))
+                {
+                    if (!BaseDBService<MovePointInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(MovePointInfo)))
+                    {
+                        var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                        LogService.Instance.Error($"{str}:AxisInfo", ModuleName);
+                        return;
+                    }
+                }
+                //根据 AxisInfo 模型特性创建对应表结构
+
+                BaseDBService<MovePointInfo>.Instance!.Context.CodeFirst.InitTables<MovePointInfo>();
+                if (!BaseDBService<MovePointInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(MovePointInfo), false))
+                {
+                    var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                    LogService.Instance.Error($"{str}:AxisInfo", ModuleName);
+                    return;
+                }
+            }
+                
             #endregion
 
 

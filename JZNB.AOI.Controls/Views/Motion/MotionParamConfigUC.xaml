@@ -60,23 +60,17 @@
             </DataGrid>
         </GroupBox>
         <GroupBox Grid.Row="2"
-                  Header="HOME SPEED PARAM">
-            <DataGrid ItemsSource="{Binding HomeSpeedParam}"
+                  Header="Axis Info">
+            <DataGrid ItemsSource="{Binding AxisInfo}"
                       AutoGenerateColumns="False">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="AxisName"
                                         IsReadOnly="True"
                                         Binding="{Binding AxisName}" />
-                    <DataGridTextColumn Header="Velocity"
-                                        Binding="{Binding Velocity}" />
-                    <DataGridTextColumn Header="Acceleration"
-                                        Binding="{Binding Acceleration}" />
-                    <DataGridTextColumn Header="Deceleration"
-                                        Binding="{Binding  Deceleration}" />
-                    <DataGridTextColumn Header="KillDeceleration"
-                                        Binding="{Binding KillDeceleration}" />
-                    <DataGridTextColumn Header="Jerk"
-                                        Binding="{Binding Jerk}" />
+                    <DataGridTextColumn Header="AxisNumber"
+                                        Binding="{Binding AxisNumber}" />
+                    <DataGridTextColumn Header="AxisBufferIndex"
+                                        Binding="{Binding HomeBufferIndex}" />
                 </DataGrid.Columns>
             </DataGrid>
         </GroupBox>

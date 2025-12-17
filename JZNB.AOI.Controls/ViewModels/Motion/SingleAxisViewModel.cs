@@ -128,6 +128,10 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
 
                     string nAxis = strAxis[0].ToString();
                     var axis = GetAxis(nAxis);
+                    if (!axis.CheckServoEnable())
+                    {
+                        axis.EnableServo(true);
+                    }
                     bool axisDir = strAxis[1].ToString() == "+" ? true : false;//true为正方向
 
                     double dbpos = Convert.ToDouble(SelectedPos);
@@ -178,6 +182,10 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             {
                 string nAxis = strAxis[0].ToString();
                 var axis = GetAxis(nAxis);
+                if (!axis.CheckServoEnable())
+                {
+                    axis.EnableServo(true);
+                }
                 bool axisDir = strAxis[1].ToString() == "+" ? true : false;//true为正方向
 
                 if (motion != null)
