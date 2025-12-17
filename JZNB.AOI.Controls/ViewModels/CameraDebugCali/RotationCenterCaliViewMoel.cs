@@ -104,7 +104,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         private ulong frameCount;
 
         /// <summary>
-        /// 是否繁忙
+        /// 是否在操作
         /// </summary>
         [ObservableProperty]
         private bool isBusy;

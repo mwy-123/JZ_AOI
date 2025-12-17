@@ -32,7 +32,7 @@
 
     <Grid Margin="10">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="500" MinWidth="500"/>
+            <ColumnDefinition Width="400" MinWidth="400"/>
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
@@ -48,7 +48,7 @@
                          Effect="{StaticResource EffectShadow2}"
                          BorderThickness="0">
                     <StackPanel>
-                        <DockPanel Margin="0,0,0,10">
+                        <DockPanel Margin="5,5,0,5">
                             <icon:PackIconMaterial Kind="InformationOutline" 
                                                    Width="20" Height="20"
                                                    Foreground="{DynamicResource PrimaryBrush}"
@@ -75,10 +75,10 @@
                     </StackPanel>
                 </hc:Card>
 
-                <hc:Card Margin="2">
+                <hc:Card Margin="0,5,0,5">
                     <StackPanel Orientation="Vertical">
                         <!-- 亮度控制 -->
-                        <DockPanel Margin="0,0,0,15">
+                        <DockPanel Margin="0,5,0,0">
                             <icon:PackIconMaterial Kind="Lightbulb" 
                                                    Width="20" Height="20"
                                                    Foreground="{DynamicResource PrimaryBrush}"
@@ -96,14 +96,15 @@
                                 MaxIntensity="{Binding SelectedCamera.LightControl.LightInfo.MaxIntensity}"
                                 IsConnected="{Binding SelectedCamera.LightControl.IsConnected}"
                                 NumericBoxWidth="90"
-                                NumericBoxHeight="26"/>
+                                NumericBoxHeight="26"
+                            Margin="0,0,0,10"/>
                     </StackPanel>
                 </hc:Card>
 
-                <hc:Card Margin="0,0,5,0">
+                <hc:Card Margin="0,5,0,5">
                     <StackPanel>
                         <!-- 亮度控制 -->
-                        <DockPanel Margin="0,0,0,15">
+                        <DockPanel Margin="0,5,0,5">
                             <!-- 相机图标 -->
                             <sv:SvgIcon Fill="{DynamicResource PrimaryBrush }" UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/SetExposure.svg" Width="20" Height="20" Margin="5,0,5,0"/>
                             <TextBlock Text="曝光增益设置" 
@@ -113,10 +114,11 @@
                                        VerticalAlignment="Center"/>
                         </DockPanel>
                         <!-- 曝光与增益模块 -->
-                        <camera:ExposureGainView Margin="5,0,0,0"
+                        <camera:ExposureGainView Margin="15,0,0,0"
                         ExposureTime="{Binding SelectedCamera.Config.ExposureTime, Mode=TwoWay}"
                         Gain="{Binding SelectedCamera.Config.Gain, Mode=TwoWay}"
                         ApplyExposureCommand="{Binding ApplyExposureCommand}"
+                        TextBoxWidth="220"
                         ApplyGainCommand="{Binding ApplyGainCommand}"/>
 
                     </StackPanel>
@@ -127,7 +129,7 @@
                          Effect="{StaticResource EffectShadow2}"
                          BorderThickness="0">
                     <StackPanel>
-                        <DockPanel Margin="0,0,0,10">
+                        <DockPanel Margin="5,5,0,5">
                             <icon:PackIconMaterial Kind="AxisArrow" 
                                                    Width="20" Height="20"
                                                    Foreground="{DynamicResource PrimaryBrush}"
@@ -145,7 +147,7 @@
                 <hc:Card Margin="0,2,2,10">
                     <StackPanel>
                         <!-- 亮度控制 -->
-                        <DockPanel Margin="0,0,0,15">
+                        <DockPanel Margin="0,5,0,5">
                             <sv:SvgIcon Fill="{DynamicResource PrimaryBrush }" UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/DrawRoi.svg" Width="20" Height="20" Margin="5,0,5,0"/>
                             <TextBlock Text="绘制ROI" 
                                        FontSize="14" 
@@ -296,7 +298,7 @@
                          Effect="{StaticResource EffectShadow2}"
                          BorderThickness="0">
                     <StackPanel>
-                        <DockPanel Margin="0,0,0,15">
+                        <DockPanel Margin="5,5,0,5">
                             <icon:PackIconMaterial Kind="TuneVariant" 
                                                    Width="20" Height="20"
                                                    Foreground="{DynamicResource PrimaryBrush}"
@@ -364,7 +366,7 @@
                 <!-- 旋转中心标定数据表格 -->
                 <hc:Card Effect="{StaticResource EffectShadow2}" BorderThickness="0">
                     <StackPanel>
-                        <DockPanel Margin="0,0,0,10">
+                        <DockPanel Margin="5,5,0,5">
                             <icon:PackIconMaterial Kind="Table" 
                                    Width="20" Height="20"
                                    Foreground="{DynamicResource PrimaryBrush}"
@@ -437,7 +439,7 @@
                                 <!-- 半径误差 -->
                                 <DataGridTextColumn Header="误差" 
                                     Binding="{Binding RadiusError, StringFormat={}{0:F3}}" 
-                                    Width="25*">
+                                    Width="15*">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -453,7 +455,7 @@
                                 </DataGridTextColumn>
 
                                 <!-- 匹配分数 -->
-                                <DataGridTextColumn Header="匹配分数" 
+                                <DataGridTextColumn Header="分数" 
                                     Binding="{Binding MatchScore, StringFormat={}{0:F3}}" 
                                     Width="15*">
                                     <DataGridTextColumn.ElementStyle>

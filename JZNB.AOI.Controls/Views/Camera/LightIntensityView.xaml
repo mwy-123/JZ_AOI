@@ -61,6 +61,7 @@
                     TickFrequency="{Binding TickFrequency, ElementName=Root}"
                     TickPlacement="None"
                     VerticalAlignment="Center"
+                    Width="{Binding SliderWidth, ElementName=Root}"
                     Margin="6,0"/>
 
             <!-- 最大值图标 -->
@@ -78,7 +79,9 @@
                               Increment="{Binding Increment, ElementName=Root}"
                               DecimalPlaces="{Binding DecimalPlaces, ElementName=Root}"
                               IsEnabled="{Binding IsConnected, ElementName=Root}"
-                              Width="{Binding NumericBoxWidth, ElementName=Root}"
+                              Width="{Binding NumericBoxWidth, ElementName=Root,FallbackValue=80}"
+                              MinWidth="80"
+                              MaxHeight=" 80"
                               Height="{Binding NumericBoxHeight, ElementName=Root}"/>
 
             <!-- 单位 -->

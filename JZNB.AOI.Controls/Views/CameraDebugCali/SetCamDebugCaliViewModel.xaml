@@ -10,19 +10,19 @@
         <TabControl>
             <TabControl TabStripPlacement="Left"
                         FontSize="30">
-                <TabItem Header="相机九点标定">
+                <TabItem Header="九点标定">
                     <local:PixelSizeCaliView/>
                 </TabItem>
-                <TabItem Header="相机旋转中心标定">
+                <TabItem Header="旋转中心标定">
                     <local:RotationCenterCaliView/>
                 </TabItem>
                 <TabItem Header="标定板位置调整">
 
                 </TabItem>
-                <TabItem Header="相机角度调整">
+                <TabItem Header="角度调整">
 
                 </TabItem>
-                <TabItem Header="相机垂直度确认">
+                <TabItem Header="垂直度确认">
 
                 </TabItem>
 
