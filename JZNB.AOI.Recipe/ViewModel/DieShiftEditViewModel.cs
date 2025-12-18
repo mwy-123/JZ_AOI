@@ -7,6 +7,7 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Turret;
 using JZNB.AOI.Recipe.Model;
 using JZNB.AOI.Recipe.Model.RecipeModel;
 using JZNB.AOI.Service;
@@ -30,6 +31,8 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         [ObservableProperty]
         private ICamera _selectedCamera;
+        [ObservableProperty]
+        private LensConfig _selectedLens;
 
         [ObservableProperty]
         private FrameData _curImageSource;
@@ -41,21 +44,28 @@ namespace JZNB.AOI.Recipe.ViewModel
         private int _brightFieldValue;
 
 
-        [ObservableProperty]
+/*      [ObservableProperty]
         private ObservableCollection<Position> _dieShiftMarks = new ObservableCollection<Position>();
         [ObservableProperty]
-        private ObservableCollection<Position> _benchmarks = new ObservableCollection<Position>();
+        private ObservableCollection<Position> _referenceMarks = new ObservableCollection<Position>();*/
 
         [ObservableProperty]
-        private Position _selectedBenchmark;
+        private ObservableCollection<UnitInfo> _referenceUnit = new ObservableCollection<UnitInfo>();
 
         [ObservableProperty]
-        private Position _selectedDieShiftMark;
+        private UnitInfo _selectedReferenceUnit;
 
         [ObservableProperty]
-        private string _cameraKey;
+        private ObservableCollection<MarkPosition> _referenceUnitMarks = new ObservableCollection<MarkPosition>();
 
-       // private MotionService _motionService;
+        [ObservableProperty]
+        private ObservableCollection<DieInfo> _measureDies = new ObservableCollection<DieInfo>();
+
+        [ObservableProperty]
+        private DieInfo _selectedMeasureDie;
+
+
+        // private MotionService _motionService;
         public DieShiftEditViewModel()
         {
             Title = "Die shift edit";
@@ -77,10 +87,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         [RelayCommand]
         private void DeleteBenchmark()
         {
-            if (SelectedBenchmark != null && Benchmarks.Any(item => item == SelectedBenchmark))
-            {
-                Benchmarks.Remove(SelectedBenchmark);
-            }
+            
         }
 
 
@@ -113,10 +120,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         [RelayCommand]
         private void DeleteDieMark()
         {
-            if(SelectedDieShiftMark != null && DieShiftMarks.Any(item => item == SelectedDieShiftMark))
-            {
-                DieShiftMarks.Remove(SelectedDieShiftMark);
-            }
+            
         }
 
         private const string CreateReferenceMarkROIMessage = "CreateReferenceMarkROI";
@@ -194,9 +198,9 @@ namespace JZNB.AOI.Recipe.ViewModel
             markPosition.Template = tempelate;
             markPosition.TemplatePos.X = imgPosx;
             markPosition.TemplatePos.Y = imgPosy;
-            markPosition.Index = DieShiftMarks.Count;
+/*            markPosition.Index = DieShiftMarks.Count;
             DieShiftMarks.Add(markPosition);
-            SelectedDieShiftMark = markPosition;
+            SelectedDieShiftMark = markPosition;*/
 
 
         }

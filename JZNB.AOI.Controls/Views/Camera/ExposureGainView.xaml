@@ -88,7 +88,7 @@
             <StackPanel Orientation="{Binding Orientation, ElementName=Root}">
 
                 <!-- 曝光时间组 -->
-                <StackPanel Style="{StaticResource ExposureGroupStyle}">
+                <StackPanel Orientation="Horizontal" Style="{StaticResource ExposureGroupStyle}">
                     <TextBlock Text="{Binding ExposureLabel, ElementName=Root, FallbackValue=曝光(μs):}" 
                                Style="{StaticResource ParamLabelStyle}"
                                Width="{Binding LabelWidth, ElementName=Root}"/>
@@ -109,7 +109,7 @@
                 <Border Style="{StaticResource SpacerStyle}"/>
 
                 <!-- 增益组 -->
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel Margin="3" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="{Binding GainLabel, ElementName=Root, FallbackValue=增益:}" 
                                Style="{StaticResource ParamLabelStyle}"
                                Width="{Binding LabelWidth, ElementName=Root}"/>

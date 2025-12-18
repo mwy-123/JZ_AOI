@@ -20,6 +20,7 @@ using JZNB.AOI.Service.VisionService;
 
 using MessageBox = System.Windows.MessageBox;
 using System.Drawing;
+using JZNB.AOI.Model.Turret;
 
 namespace JZNB.AOI.Recipe.ViewModel
 {
@@ -32,6 +33,9 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         [ObservableProperty]
         private double _visionThreshold = 50;
+
+        [ObservableProperty]
+        private LensConfig _selectedLens;
 
         //光源亮度
         [ObservableProperty]
@@ -56,6 +60,8 @@ namespace JZNB.AOI.Recipe.ViewModel
         //模板匹配的分数
         [ObservableProperty]
         private double _patternScore;
+
+    
 
         //校正的角度
         [ObservableProperty]

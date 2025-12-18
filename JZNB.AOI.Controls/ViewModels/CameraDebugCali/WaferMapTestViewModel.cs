@@ -1,0 +1,254 @@
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using JZNB.AOI.Common;
+using JZNB.AOI.NavContainer;
+using JZNB.AOI.Service.Camera;
+using JZNB.AOI.Service.Motion;
+using Microsoft.Extensions.DependencyInjection;
+using System;
+using System.Collections.Generic;
+using System.Drawing.Imaging;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
+{
+    public partial class WaferMapTestViewModel:ViewModelBase
+    {
+        [ObservableProperty]
+        private double _jump = 100;
+        [ObservableProperty]
+        private double _overlap = 5;
+        [ObservableProperty]
+        private double _waferR = 150;
+
+        [ObservableProperty]
+        private double _chuckX;
+        [ObservableProperty]
+        private double _chuckY;
+        [ObservableProperty]
+        private bool _isSelectedWaferCenter = true;
+
+        [ObservableProperty]
+        private double _waferX;
+        [ObservableProperty]
+        private double _waferY;
+
+        [ObservableProperty]
+        private bool _canMove = true;
+
+        //um-px
+        private double _cameraScale = 0.689;
+        //px
+        private double _cameraWidth = 2448;
+        //px
+        private double _cameraHeight = 2048;
+
+        private IMotionService _motionService;
+
+        private ICameraService _cameraService;
+        public WaferMapTestViewModel() 
+        {
+            _motionService = NavService.Services?.GetService<IMotionService>();
+            _cameraService = NavService.Services?.GetService<ICameraService>();
+
+        }
+
+        [RelayCommand]
+        private void GetChuckCenter()
+        {
+
+        }
+
+        [RelayCommand]
+        private void GetWaferCenter()
+        {
+
+        }
+        [RelayCommand]
+        private void GoToStart()
+        {
+            double centerX = 0;
+            double centerY = 0;
+            if(_isSelectedWaferCenter)
+            {
+                centerX = WaferX;
+                centerY = WaferY;
+            }
+            else
+            {
+                centerX = ChuckX;
+                centerY = ChuckY;
+            }
+            //计算跃程mm
+            double jumpMM = Jump * _cameraScale / 1000;
+
+            double startX = centerX - WaferR -  jumpMM;
+            double startY = centerY - WaferR - jumpMM;
+
+            _motionService.GoToPosition(new Position() { X = startX, Y = startY});
+            _canNext = true;
+        }
+        [RelayCommand]
+        private void GoToEnd()
+        {
+            double centerX = 0;
+            double centerY = 0;
+            if (_isSelectedWaferCenter)
+            {
+                centerX = WaferX;
+                centerY = WaferY;
+            }
+            else
+            {
+                centerX = ChuckX;
+                centerY = ChuckY;
+            }
+            //计算跃程mm
+            double jumpMM = Jump * _cameraScale / 1000;
+
+            double endX = centerX + WaferR + jumpMM;
+            double endY = centerY + WaferR + jumpMM;
+
+            _motionService.GoToPosition(new Position() { X = endX, Y = endY });
+            _canNext = false;
+
+        }
+        bool _canNext = false;
+        [RelayCommand]
+        private void GoToNext()
+        {
+            if(!_canNext)
+            {
+                return;
+            }
+        }
+
+        [RelayCommand]
+        private async Task GetWaferMap()
+        {
+            _canMove = false;
+            string dirPath = "D:\\AB1Config\\Templates";
+            if (!System.IO.Directory.Exists(dirPath))
+            {
+                System.IO.Directory.CreateDirectory(dirPath);
+            }
+            string newDirPath = dirPath+"\\" + DateTime.Now.ToString("yyyyMMddHHmmss");
+            if(!System.IO.Directory.Exists(newDirPath))
+            {
+                System.IO.Directory.CreateDirectory(newDirPath);
+            }
+            string dataFileName = "PuzzlePoints.txt";
+            if (!System.IO.File.Exists(newDirPath + "\\" + dataFileName))
+            {
+                System.IO.File.Create(newDirPath + "\\" + dataFileName);
+            }
+            
+
+            var poss = GetWaferMapPos();
+            int count = 0;
+            foreach (var pos in poss)
+            {
+                _motionService.GoToPosition(new Position() { X = pos.X, Y = pos.Y });
+                var img = _cameraService.GetImageByCameraKey("");
+                string imgName = count.ToString()+".jpg";
+                var bmp = img.ToBitmap();
+                bmp.Save(Path.Combine(newDirPath, imgName),ImageFormat.Jpeg);
+                string text = count.ToString()+"," + pos.X + "," + pos.Y;
+                using (StreamWriter outputFile = new StreamWriter(Path.Combine(newDirPath, dataFileName), true))
+                {
+                    outputFile.WriteLine(text);
+                }
+                count++;
+            }
+            _canMove = true;
+        }
+
+        private List<Position2D> GetWaferMapPos()
+        {
+           
+
+            double overlap = Overlap / 100;
+            double centerX = 0;
+            double centerY = 0;
+            if (_isSelectedWaferCenter)
+            {
+                centerX = WaferX;
+                centerY = WaferY;
+            }
+            else
+            {
+                centerX = ChuckX;
+                centerY = ChuckY;
+            }
+            //计算跃程mm
+            double jumpMM = Jump * _cameraScale / 1000;
+
+            double endX = centerX + WaferR + jumpMM;
+            double endY = centerY + WaferR + jumpMM;
+
+            double startX = centerX - WaferR - jumpMM;
+            double startY = centerY - WaferR - jumpMM;
+
+            double widthMM = endX - startX;
+            double heightMM = endY - startY;
+
+            double cameraWidthMM = _cameraWidth * _cameraScale/1000 * (1 - overlap);
+            double cameraHeightMM = _cameraHeight * _cameraScale/1000 * (1 - overlap);
+
+            int columns = (int)Math.Ceiling((double)widthMM / cameraWidthMM);
+            int rows = (int)Math.Ceiling((double)heightMM / cameraHeightMM);
+
+            double[] posX;
+            if (columns % 2 == 0)
+            {
+                posX = new double[columns];
+                for (int i = 0; i < columns; i++)
+                {
+                    posX[i] = startX + i * cameraWidthMM;
+                }
+            }
+            else
+            {
+                posX = new double[columns + 1];
+                for (int i = 0; i < columns; i++)
+                {
+                    posX[i] = startX + i * cameraWidthMM;
+                }
+                posX[columns] = endX;
+            }
+            ;
+            double[] posY;
+            if (rows % 2 == 0)
+            {
+                posY = new double[rows];
+                for (int i = 0; i < rows; i++)
+                {
+                    posY[i] = startY + i * cameraHeightMM;
+                }
+            }
+            else
+            {
+                posY = new double[rows + 1];
+
+                for (int i = 0; i < rows; i++)
+                {
+                    posY[i] = startY + i * cameraHeightMM;
+                }
+                posY[rows] = endY;
+            }
+            ;
+            List<Position2D> waferMapPos = new List<Position2D>();
+            for (int i = 0; i < posY.Length; i++)
+            {
+                for (int j = 0; j < posX.Length; j++)
+                {
+                    waferMapPos.Add(new Position2D() { X = posX[j], Y = posY[i] });
+                }
+            }
+            return waferMapPos;
+        }
+    }
+}

@@ -32,6 +32,11 @@ namespace JZNB.AOI.Model
             set { SetProperty(ref _column, value); }
         }
 
+        public bool IsActive { get; set;}
+
+        public double Width { get; set; }
+        public double Height { get; set; }
+
         private Position2D _stagePosition;
         public Position2D StagePosition
         {

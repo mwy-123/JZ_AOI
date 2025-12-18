@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using JZ.AOI.Common;
 using JZNB.AOI.Common;
+using JZNB.AOI.Model.Turret;
 using JZNB.AOI.Recipe.Model;
 using System.Windows;
 
@@ -13,6 +14,9 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         [ObservableProperty]
         private WaferSize _waferSize;
+
+        [ObservableProperty]
+        private LensConfig _selectedLens;
 
         [ObservableProperty]
         private FiducialType _fiducialType;

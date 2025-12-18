@@ -4,9 +4,12 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:controls="clr-namespace:JZNB.AOI.Controls;assembly=JZNB.AOI.Controls"
+             xmlns:motionControls="clr-namespace:JZNB.AOI.Controls.Views.Motion;assembly=JZNB.AOI.Controls"
+             xmlns:cameraControls="clr-namespace:JZNB.AOI.Controls.Views.Camera;assembly=JZNB.AOI.Controls"
+             xmlns:recipeView ="clr-namespace:JZNB.AOI.Controls.Views.Recipe;assembly=JZNB.AOI.Controls"
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.Views"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
+             d:DesignHeight="800" d:DesignWidth="1200">
     <Border Background="{StaticResource BackgroundBrush}">
         <Grid>
             <Grid.ColumnDefinitions>
@@ -21,8 +24,14 @@
                 <TabControl>
                     <TabItem Header="{DynamicResource SelectReferenceMark}">
                         <StackPanel>
-                            <ListBox ItemsSource="{Binding ReferenceDie}" SelectedItem="{Binding SelectedReferenceDie}"/>
-                            <DataGrid Margin="5" ItemsSource="{Binding Benchmarks}" SelectedItem="{Binding SelectedBenchmark}" AutoGenerateColumns="False" IsReadOnly="True">
+                            <ListBox ItemsSource="{Binding ReferenceUnit}" SelectedItem="{Binding SelectedReferenceUnit}"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="{DynamicResource Move}" Command="{Binding MoveReferenceMarkCommand}" CommandParameter="{Binding}" Margin="2" Padding="10,3" Background="#4CAF50" Foreground="White"/>
+                                <Button Content="{DynamicResource Delete}" Command="{Binding DataContext.DeleteBenchmarkCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" Margin="2" Padding="10,3" Background="#F44336" Foreground="White"/>
+                                <Button Content="{DynamicResource AddUnit}" Command="{Binding AddBenchmarkCommand}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />
+                                <Button Content="{DynamicResource AddMark}" Command="{Binding AddUnitMarkCommand}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />
+                            </StackPanel>
+                            <DataGrid Margin="5" ItemsSource="{Binding ReferenceUnitMarks}" SelectedItem="{Binding SelectedReferenceUnitMarks}" AutoGenerateColumns="False" IsReadOnly="True">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="{DynamicResource X_mm}" Binding="{Binding X, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
                                         <DataGridTextColumn.ElementStyle>
@@ -70,7 +79,7 @@
                     </TabItem>
                     <TabItem Header="{DynamicResource SelectDieMark}">
                         <StackPanel>
-                            <ListBox ItemsSource="{Binding MeasureDie}" SelectedItem="{Binding SelectedMeasureDieDie}"/>
+                            <ListBox ItemsSource="{Binding MeasureDies}" SelectedItem="{Binding SelectedMeasureDie}"/>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                 <Button Content="{DynamicResource Delete}" Command="{Binding DataContext.DeleteDieMarkCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" Margin="2" Padding="10,3" Background="#F44336" Foreground="White"/>
                                 <Button Background="DeepSkyBlue" Margin="5" HorizontalAlignment="Right" Content="{DynamicResource AddDie}" Command="{Binding AddDieMarkCommand}"/>
@@ -123,10 +132,26 @@
 
             <Grid Grid.Column="1">
                 <TabControl> 
-                    <TabItem Header="{DynamicResource VisionView}"> 
-                        
+                    <TabItem Header="{DynamicResource VisionView}">
+                        <Grid >
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <StackPanel Orientation="Horizontal" Grid.Row="0">
+                                <cameraControls:SelectCameraView AutoLoadCameras="True" SelectedCamera="{Binding SelectedCamera}"/>
+                                <cameraControls:SwitchScopesView SelectLens="{Binding SelectedLens}"/>
+                                <cameraControls:GrabView SelectedCamera="{Binding SelectedCamera}" />
+
+                            </StackPanel>
+
+                            <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding ImageSource}"  Grid.Row="1"/>
+
+
+                        </Grid>
                     </TabItem>
                     <TabItem Header="{DynamicResource WaferMap}">
+                        <recipeView:WaferMapControl/>
                     </TabItem>
                     <TabItem Header="{DynamicResource UnitMap}"> 
                     </TabItem>

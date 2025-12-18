@@ -26,12 +26,7 @@
                     <TextBox Margin="{Binding OffsetRange}" Width="60"/>
                     <TextBlock Margin="10,0" Text="{DynamicResource Unit_um}" VerticalAlignment="Center"/>
                 </StackPanel>
-                <StackPanel Orientation="Horizontal"  Margin="10">
-                    <TextBlock Margin="5" Text="{DynamicResource ThresholdStr}" VerticalAlignment="Center" />
-                    <TextBlock Text=":" VerticalAlignment="Center"/>
-                    <TextBox Margin="5" Text="{Binding Threshold}"  Width="50"/>
-
-                </StackPanel>
+           
                 <Grid  Margin="5">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition/>
@@ -112,10 +107,18 @@
                     <RowDefinition Height="auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <StackPanel Orientation="Horizontal" Grid.Row="0">
-                    <cameraControls:SelectCameraView AutoLoadCameras="True" SelectedCamera="{Binding SelectedCamera}"/>
-                    <cameraControls:GrabView SelectedCamera="{Binding SelectedCamera}" />
+                <StackPanel Grid.Row="0">
+                    <StackPanel Orientation="Horizontal" >
+                        <cameraControls:SelectCameraView AutoLoadCameras="True" SelectedCamera="{Binding SelectedCamera}"/>
+                        <cameraControls:SwitchScopesView/>
+                        <cameraControls:GrabView SelectedCamera="{Binding SelectedCamera}" />
+                        
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" >
+                        <cameraControls:ExposureGainView TextBoxWidth="50" Orientation="Horizontal" />
+                    </StackPanel>
                 </StackPanel>
+              
                 <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurImageSource}"  Grid.Row="1"/>
             </Grid>
         </Grid>

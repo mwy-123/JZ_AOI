@@ -1091,4 +1091,11 @@ namespace JZNB.AOI.Common
         ON,
         BLINK
     };
+    public enum NotchDirection
+    {
+        Top,
+        Bottom,
+        Left,
+        Right
+    };
 }

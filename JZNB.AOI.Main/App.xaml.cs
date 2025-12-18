@@ -15,6 +15,7 @@ using JZNB.AOI.Controls.ViewModels.Recipe;
 using JZNB.AOI.Controls.ViewModels.Sensor;
 using JZNB.AOI.Controls.ViewModels.Turret;
 using JZNB.AOI.Controls.ViewModels.User;
+using JZNB.AOI.Controls.Views.CameraDebugCali;
 using JZNB.AOI.Controls.Views.EFEM;
 using JZNB.AOI.Controls.Views.User;
 using JZNB.AOI.Globals;
@@ -274,6 +275,8 @@ namespace JZNB.AOI.Main
 
             NavService.Container.AddSingleton<MotionParamConfigViewModel>();
             NavService.Container.AddSingleton<MovePointListViewModel>();
+            NavService.Container.AddSingleton<WaferMapTestView>();
+            NavService.Container.AddSingleton<WaferMapTestViewModel>();
 
             RegisterEFEMService();
         }
