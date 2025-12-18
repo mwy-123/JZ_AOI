@@ -22,6 +22,7 @@ using System.Collections.ObjectModel;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Reflection.PortableExecutable;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -1038,6 +1039,30 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         }
 
         #endregion
+
+
+        public (double MachineX, double MachineY) GetPiexToMachine(FrameData image,int pixeX, int pixeY)
+        {
+
+            HTuple hv_Mat = new HTuple();
+            HTuple ResMachineX, ResMachineY;
+            hv_Mat.Dispose();
+            HOperatorSet.ReadTuple("C:/Users/Admin/Desktop/GrayMat.tup", out hv_Mat);
+
+            double currentMachineX = MotionService!.AxisX!.GetPosition();
+            double currentMachineY = MotionService!.AxisY!.GetPosition();
+
+            int imageWidth = (int)image.Width / 2;
+            int imageHeight = (int)image.Height / 2;
+
+            HOperatorSet.AffineTransPoint2d(hv_Mat, pixeX - imageHeight, pixeY - imageWidth, out ResMachineX, out ResMachineY);
+
+            double MachineX = currentMachineX - ResMachineX;
+            double MachineY = currentMachineY - ResMachineY;
+            hv_Mat.Dispose();
+            ResMachineX.Dispose(); ResMachineY.Dispose();
+            return (MachineX, MachineY);
+        }
 
         #region 镜头切换命令
 

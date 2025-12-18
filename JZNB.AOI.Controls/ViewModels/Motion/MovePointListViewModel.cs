@@ -44,7 +44,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             {
                 MovePointInfo.Add(point);
             }
-            AxisInedx = new ObservableCollection<string>() { "ALL", "X", "Y", "Z", "R" };
+            AxisInedx = new ObservableCollection<string>() { "ALL", "XY", "XYZ", "X", "Y", "Z", "R" };
         }
 
         [RelayCommand]
@@ -109,9 +109,9 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             }
             catch (Exception ex)
             {
-                LogService.Info($"Aixs {SelectedAxisInedx} read pos fail!");
+                LogService.Info($"Aixs {SelectedAxisInedx} read pos fail!", ModuleName);
             }
-            
+
         }
         [RelayCommand]
         public void StartMove()
@@ -122,33 +122,56 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             }
             try
             {
-                Position info = new Position()
+                switch (SelectedAxisInedx)
                 {
-                    X = SelectedMovePoint.XPoint,
-                    Y = SelectedMovePoint.YPoint,
-                    Z = SelectedMovePoint.ZPoint,
-                    Theta = SelectedMovePoint.RPoint,
-                };
-                if (SelectedAxisInedx == "ALL")
-                {
-                    motion.GoToPosition(info);
-                }
-                if (SelectedAxisInedx switch
-                {
-                    "X" => motion.AxisX!.MoveAbsolute(info.X),
-                    "Y" => motion.AxisY!.MoveAbsolute(info.Y),
-                    "Z" => motion.AxisZ!.MoveAbsolute(info.Z),
-                    "R" => motion.AxisR!.MoveAbsolute(info.Theta),
-                    _ => false
-                })
-                {
-                    LogService.Info($"Aixs {SelectedAxisInedx} abs move fail!");
+                    case "ALL":
+                        Position pos = new Position()
+                        {
+                            X = SelectedMovePoint.XPoint,
+                            Y = SelectedMovePoint.YPoint,
+                            Z = SelectedMovePoint.ZPoint,
+                            Theta = SelectedMovePoint.RPoint,
+                        };
+                        motion.AxesAbsMove(pos);
+                        break;
+                    case "XY":
+                        Position2D pos2D = new Position2D()
+                        {
+                            X = SelectedMovePoint.XPoint,
+                            Y = SelectedMovePoint.YPoint,
+                        };
+                        motion.AxesAbsMove(pos2D);
+                        break;
+                    case "XYZ":
+                        Position3D pos3D = new Position3D()
+                        {
+                            X = SelectedMovePoint.XPoint,
+                            Y = SelectedMovePoint.YPoint,
+                            Z = SelectedMovePoint.ZPoint,
+                        };
+                        motion.AxesAbsMove(pos3D);
+                        break;
+                    case "X":
+                        motion.AxisX!.MoveAbsolute(SelectedMovePoint.XPoint);
+                        break;
+                    case "Y":
+                        motion.AxisY!.MoveAbsolute(SelectedMovePoint.YPoint);
+                        break;
+                    case "Z":
+                        motion.AxisZ!.MoveAbsolute(SelectedMovePoint.ZPoint);
+                        break;
+                    case "R":
+                        motion.AxisR!.MoveAbsolute(SelectedMovePoint.RPoint);
+                        break;
+                    default:
+                        LogService.Info($"Aixs {SelectedAxisInedx} abs move fail!", ModuleName);
+                        break;
                 }
             }
             catch (Exception ex)
             {
 
-                LogService.Info($"Aixs {SelectedAxisInedx} abs move fail!");
+                LogService.Info($"Aixs {SelectedAxisInedx} abs move fail!" + ex.Message, ModuleName);
             }
         }
 
@@ -157,7 +180,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         {
             if (!BaseDBService<MovePointInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(MovePointInfo)))
             {
-                
+
                 LogService.Error($"save MovePoint fail", ModuleName);
                 return;
             }

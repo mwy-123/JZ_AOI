@@ -715,6 +715,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                     MessageBox.Show("模板创建失败，请检查ROI区域是否包含足够的特征",
                         "错误", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
+                GetPiexToMachine(CurrentFrameData, (int)CaliMode.PatternCenterRow, (int)CaliMode.PatternCenterCol);
             }
             catch (Exception ex)
             {
@@ -828,7 +829,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 calibrationCts = null;
             }
         }
-
+        int idex = 0;
         /// <summary>
         /// 执行N点标定核心逻辑
         /// </summary>
@@ -836,7 +837,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         {
             // 清除之前的标定点
             CaliMode.ClearPointPairs();
-
+            idex = 0;
             // 获取当前位置作为中心
             double centerX = MotionService!.AxisX!.GetPosition();
             double centerY = MotionService!.AxisY!.GetPosition();
@@ -886,12 +887,13 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
                         // 3. 拍照
                         dispatcher.Invoke(() => CalibrationStatus = $"[{magText}] 第 {pointIndex}/{TotalPoints} 点 - 拍照中...");
-
+                        idex++;
                         HObject? capturedImage = await GrabImageAsync(cancellationToken);
                         if (capturedImage == null)
                         {
                             throw new Exception($"点{pointIndex}拍照失败");
                         }
+
 
                         // 4. 模板匹配
                         dispatcher.Invoke(() => CalibrationStatus = $"[{magText}] 第 {pointIndex}/{TotalPoints} 点 - 匹配中...");
@@ -1083,6 +1085,17 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                         LogService.Instance.Error("拍照失败：未获取到图像", LogSource);
                         return null;
                     }
+
+                    var bmp = capturedFrame.ToBitmap();
+                    if (!Directory.Exists(Commons.AcquireImagesDir))
+                    {
+                        Directory.CreateDirectory(Commons.AcquireImagesDir);
+                    }
+                    var posx = MotionService!.AxisX.GetPosition();
+                    var posy = MotionService!.AxisY.GetPosition();
+
+                    var filePath = Path.Combine(Commons.AcquireImagesDir, $"{idex}_X_{posx}--Y_{posy}.bmp");
+                    bmp.Save(filePath, ImageFormat.Bmp);
 
                     dispatcher.Invoke(() => CurrentFrameData = capturedFrame);
 
@@ -2158,6 +2171,33 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         }
 
         #endregion
+
+        public (double MachineX, double MachineY) GetPiexToMachine(FrameData image, int pixeX, int pixeY)
+        {
+
+            HTuple hv_Mat = new HTuple();
+            HTuple ResMachineX, ResMachineY;
+            hv_Mat.Dispose();
+            HOperatorSet.ReadTuple("C:/Users/Admin/Desktop/GrayMat.tup", out hv_Mat);
+
+            double currentMachineX = MotionService!.AxisX!.GetPosition();
+            double currentMachineY = MotionService!.AxisY!.GetPosition();
+
+            int imageWidth = (int)image.Width / 2;
+            int imageHeight = (int)image.Height / 2;
+
+            HOperatorSet.AffineTransPoint2d(hv_Mat, pixeX - imageHeight, pixeY - imageWidth, out ResMachineX, out ResMachineY);
+
+            double MachineX = currentMachineX - ResMachineX;
+            double MachineY = currentMachineY - ResMachineY;
+            hv_Mat.Dispose();
+            ResMachineX.Dispose(); ResMachineY.Dispose();
+            MotionService.AxisX.MoveAbsolute(MachineX);
+            MotionService.AxisY.MoveAbsolute(MachineY);
+
+            return (MachineX, MachineY);
+
+        }
 
         #region 事件处理
 

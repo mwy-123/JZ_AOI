@@ -113,7 +113,7 @@ namespace JZNB.AOI.Service.Camera.CaliService
                     caliMode.ShapeModelID,
                     -0.1,
                     0.2,
-                    0.7,
+                    0.5,
                     1,
                     0,
                     "least_squares_high",

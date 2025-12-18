@@ -10,9 +10,8 @@
         d:DataContext="{d:DesignInstance Type=vm:MainWindowViewModel}"
          FontFamily="Microsoft YaHei" FontWeight="ExtraLight" 
         WindowStyle="None"  WindowStartupLocation="CenterScreen" Background="White"
-         AllowsTransparency="True" Foreground="{StaticResource PrimaryTextBrush}"
-        Title="{Binding Title}" Height="810" Width="1560">
-    <!--MinHeight="850" MinWidth="1350"-->
+        ResizeMode="NoResize" AllowsTransparency="True" Foreground="{StaticResource PrimaryTextBrush}"
+        MinHeight="850" MinWidth="1350" Title="{Binding Title}" Height="810" Width="1560">
     <Border BorderBrush="LightGray" BorderThickness="1">
         <Grid>
             <Grid.RowDefinitions>

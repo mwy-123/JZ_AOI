@@ -1,4 +1,5 @@
 ﻿using Dm.util;
+using HalconDotNet;
 using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.Camera;
@@ -998,6 +999,9 @@ namespace JZNB.AOI.Service.Camera
         {
             return true;
         }
+
+
+
         #endregion
 
         #region Bopixel 特定操作

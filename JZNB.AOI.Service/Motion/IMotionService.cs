@@ -100,6 +100,13 @@ namespace JZNB.AOI.Service.Motion
         /// <returns></returns>
         bool GoToPosition(Position pos);
 
+        /// <summary>
+        /// 多轴绝对运动
+        /// </summary>
+        /// <param name="pos">按照点位类型</param>
+        /// <returns></returns>
+        bool AxesAbsMove(object pos);
+
         #region 设置输出信号
 
         /// <summary>

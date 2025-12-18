@@ -77,7 +77,7 @@ namespace JZNB.AOI.Service.Motion
                 LogService.Instance.Warn("ACS通讯异常" + ex.Message);
                 return false;
             }
-            
+
         }
 
         public void Disconnect()
@@ -136,7 +136,61 @@ namespace JZNB.AOI.Service.Motion
                 return false;
             }
         }
+        /// <summary>
+        /// 多轴绝对运动
+        /// </summary>
+        /// <param name="pos">按照点位类型</param>
+        /// <returns></returns>
+        public bool AxesAbsMove(object pos)
+        {
+            try
+            {
+                Axis[] arry;
+                double[] tarPos;
+                if (pos is Position)
+                {
+                    Position position = (Position)pos;
+                    arry = new Axis[] { AxisX!.Axis, AxisY!.Axis, AxisZ!.Axis, AxisR!.Axis ,Axis.ACSC_NONE};
+                    tarPos = new double[] { position.X, position.Y, position.Z, position.Theta };
 
+                }
+                else if (pos is Position3D)
+                {
+                    Position3D position3D = (Position3D)pos;
+                    arry = new Axis[] { AxisX!.Axis, AxisY!.Axis, AxisZ!.Axis, Axis.ACSC_NONE };
+                    tarPos = new double[] { position3D.X, position3D.Y, position3D.Z };
+                }
+                else if (pos is Position2D)
+                {
+                    Position2D position2D = (Position2D)pos;
+                    arry = new Axis[] { AxisX!.Axis, AxisY!.Axis, Axis.ACSC_NONE };
+                    tarPos = new double[] { position2D.X, position2D.Y };
+
+                }
+                else
+                {
+                    LogService.Instance.Warn("点位类型异常，转换失败", logModule);
+                    return false;
+                }
+
+                Channel.ToPointM(MotionFlags.ACSC_NONE, arry, tarPos);
+
+                AxisX.WaitMotion();
+                AxisY.WaitMotion();
+                AxisZ!.WaitMotion();
+                AxisR!.WaitMotion();
+                Channel.EndSequenceM(arry);
+                return true;
+
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Warn("多轴绝对运动失败" + ex.Message, logModule);
+                return false;
+
+            }
+
+        }
         public bool acs_axis_position_mapping(string fly_axis_name, List<double> X_POINT_DATA, List<double> Y_POINT_DATA, List<double> Z_POINT_DATA, double Base_Point1, double Base_Point2, double increament_XZ, double increament_XY)
         {
             double divisor = 0;
@@ -770,7 +824,7 @@ namespace JZNB.AOI.Service.Motion
 
             if (!GetIoInfo(iOInfo.IDeviceSafeEMG, out int card, out int bit)) return false;
             return ReadInputBit(card, bit);
-           
+
         }
         /// <summary>
         /// 获取设备安全门

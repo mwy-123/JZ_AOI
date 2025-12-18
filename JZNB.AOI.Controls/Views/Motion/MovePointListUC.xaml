@@ -107,7 +107,7 @@
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
                 <DataGridTextColumn Header="X"
-                                    Width="50"
+                                    Width="55"
                                     Binding="{Binding XPoint}">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="TextBlock">
@@ -119,7 +119,7 @@
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
                 <DataGridTextColumn Header="Y"
-                                    Width="50"
+                                    Width="55"
                                     Binding="{Binding YPoint}">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="TextBlock">
@@ -131,7 +131,7 @@
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
                 <DataGridTextColumn Header="Z"
-                                    Width="50"
+                                    Width="55"
                                     Binding="{Binding ZPoint}">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="TextBlock">
@@ -143,7 +143,7 @@
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
                 <DataGridTextColumn Header="R"
-                                    Width="50"
+                                    Width="55"
                                     Binding="{Binding RPoint}">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="TextBlock">
