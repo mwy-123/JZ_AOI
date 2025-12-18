@@ -44,7 +44,11 @@ namespace JZNB.AOI.Globals.Light
 
         public virtual int CurrentIntensity
         {
-            get => GetIntensity();
+            get
+            { 
+                GetIntensity();
+                return _lightControlInfo.Intensity;
+            }
             set
             {
                 if (_lightControlInfo.Intensity != value)

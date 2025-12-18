@@ -32,6 +32,7 @@ namespace JZNB.AOI.Service.Camera.CaliService
                     try { HOperatorSet.ClearShapeModel(caliMode.ShapeModelID); } catch { }
                 }
 
+                //统计输入图像的通道数
                 HOperatorSet.CountChannels(image, out HTuple channels);
                 HObject grayImage;
                 if (channels.I > 1)
@@ -87,6 +88,7 @@ namespace JZNB.AOI.Service.Camera.CaliService
         {
             row = col = angle = score = 0;
 
+            HObject hv_Model = new HObject();
             try
             {
                 if (!caliMode.IsPatternTrained || caliMode.ShapeModelID == null)
@@ -131,6 +133,8 @@ namespace JZNB.AOI.Service.Camera.CaliService
                     angle = angleResult.D;
                     score = scoreResult.D;
 
+
+                    HOperatorSet.GetShapeModelContours(out hv_Model, caliMode.ShapeModelID, 1);
                     LogService.Instance.Debug($"模板匹配成功: Row={row:F4}, Col={col:F4}, Score={score:F4}", LogSource);
                     return true;
                 }

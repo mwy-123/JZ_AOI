@@ -6,7 +6,8 @@
              xmlns:hc="https://handyorg.github.io/handycontrol"
              xmlns:icon="http://metro.mahapps.com/winfx/xaml/iconpacks"
              xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Camera"
-             mc:Ignorable="d" >
+             mc:Ignorable="d" 
+             x:Name="Root">
     <UserControl.Resources>
         <ResourceDictionary>
             <!-- 标题样式 -->
@@ -61,7 +62,6 @@
                     TickFrequency="{Binding TickFrequency, ElementName=Root}"
                     TickPlacement="None"
                     VerticalAlignment="Center"
-                    Width="{Binding SliderWidth, ElementName=Root}"
                     Margin="6,0"/>
 
             <!-- 最大值图标 -->

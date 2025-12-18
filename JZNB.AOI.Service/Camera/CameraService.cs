@@ -1823,6 +1823,7 @@ namespace JZNB.AOI.Service.Camera
                     try
                     {
                         UnsubscribeCameraEvents(camera);
+                        camera.Disconnect();
                         camera.Dispose();
                     }
                     catch (Exception ex)

@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using Emgu.CV.Aruco;
 using HalconDotNet;
 using HandyControl.Controls;
 using JZNB.AOI.Common;
@@ -10,6 +11,7 @@ using JZNB.AOI.Globals.Camera.Bopixels;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.Camera.NinePointCali;
+using JZNB.AOI.Model.Camera.RotationCenterCali;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Resource.Converters;
@@ -21,11 +23,14 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Drawing;
+using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media.Media3D;
 using System.Windows.Threading;
 using MessageBox = HandyControl.Controls.MessageBox;
 
@@ -33,6 +38,65 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 {
     public partial class PxielSizeCaliViewModel : ViewModelBase
     {
+
+        private int selectRow;
+
+        public int SelectRow
+        {
+            get { return selectRow; }
+            set { selectRow = value; OnPropertyChanged(); }
+        }
+
+
+        private int selectCol;
+
+        public int SelectCol
+        {
+            get { return selectCol; }
+            set { selectCol = value; OnPropertyChanged(); }
+        }
+
+        [ObservableProperty]
+        private ObservableCollection<string> selectDiePos = new ObservableCollection<string>
+        {
+            "左上角",
+            "右下角"
+        };
+
+        [ObservableProperty]
+        private string currentDiePos;
+
+        [RelayCommand]
+        public void TestSaveImage()
+        {
+            if (CurrentFrameData == null)
+            {
+                LogService.Instance.Error("当前图片数据为空", LogSource);
+                return;
+            }
+
+            if (SelectRow == null || SelectCol == null || string.IsNullOrEmpty(CurrentDiePos))
+            {
+                LogService.Instance.Error("选择数据为空", LogSource);
+                return;
+            }
+
+            var bmp = CurrentFrameData.ToBitmap();
+            if (!Directory.Exists(Commons.AcquireImagesDir))
+            {
+                Directory.CreateDirectory(Commons.AcquireImagesDir);
+            }
+            
+
+            var posx = MotionService!.AxisX!.GetPosition();
+            var posy = MotionService!.AxisY!.GetPosition();
+
+            var filePath = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{SelectRow}_dieCol_{SelectCol}_stageX_{posx}_stageY_{posy}{CurrentDiePos}.bmp");
+            bmp.Save(filePath, ImageFormat.Bmp);
+
+        }
+
+
         #region 字段
 
         private readonly Dispatcher dispatcher;
@@ -87,7 +151,13 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                     // 更新镜头列表
                     UpdateLensList();
 
-                    // ✅ 更新采集按钮状态
+                    if (SelectedCamera != null)
+                    {
+                        // ✅ 更新采集按钮状态
+                        bool res = SelectedCamera!.Adapter.SetString("ReverseX", "true", ParameterLevel.Camera);
+                        res = SelectedCamera!.Adapter.SetString("ReverseY", "true", ParameterLevel.Camera);
+                    }
+
                     SetGrabState();
                 }
             }
@@ -784,6 +854,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 {
                     foreach (int yOffset in offsets)
                     {
+                        //关键节点检查取消请求：如果外部要求取消，直接抛异常终止任务
                         cancellationToken.ThrowIfCancellationRequested();
 
                         pointIndex++;
@@ -829,6 +900,8 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                             capturedImage, CaliMode,
                             out double matchRow, out double matchCol,
                             out double matchAngle, out double matchScore);
+
+
 
                         capturedImage.Dispose();
 

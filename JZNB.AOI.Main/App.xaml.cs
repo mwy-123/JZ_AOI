@@ -358,6 +358,26 @@ namespace JZNB.AOI.Main
                 return;
             }
 
+            #region CommonConfigInfo
+            
+             if (!BaseDBService<CommonConfigInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CommonConfigInfo), false))
+            {
+                //若不存在 CommonConfigInfo 表格  创建
+                //根据 CommonConfigInfo 模型特性创建对应表结构
+                BaseDBService<CommonConfigInfo>.Instance!.Context.CodeFirst.InitTables<CommonConfigInfo>();
+
+                CommonConfigInfo commonConfigInfo = new CommonConfigInfo();
+
+                if (BaseDBService<CommonConfigInfo>.Instance!.AsInsertable(commonConfigInfo).ExecuteCommand() == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:CommonConfigInfo", ModuleName);
+                    return;
+                }
+            }
+            GlobalData.CommonConfig = BaseDBService<CommonConfigInfo>.Instance!.Context.Queryable<CommonConfigInfo>().First();
+            #endregion
+
             #region RoleInfo_UserInfo
             //IsAnyTable: 判断数据库中是否存在某张表
             if (BaseDBService<RoleInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(RoleInfo), false))
@@ -514,33 +534,6 @@ namespace JZNB.AOI.Main
                     LogService.Instance.Error($"{str}:UserInfo", ModuleName);
                     return;
                 }
-            }
-            #endregion
-
-            #region CommonConfigInfo
-            //IsAnyTable: 判断数据库中是否存在某张表
-            if (BaseDBService<CommonConfigInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CommonConfigInfo), false))
-            {
-                if (!BaseDBService<CommonConfigInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(CommonConfigInfo)))
-                {
-                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
-                    LogService.Instance.Error($"{str}:CommonConfigInfo", ModuleName);
-                    return;
-                }
-            }
-            //根据 CommonConfigInfo 模型特性创建对应表结构
-            BaseDBService<CommonConfigInfo>.Instance!.Context.CodeFirst.InitTables<CommonConfigInfo>();
-            if (!BaseDBService<CommonConfigInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(CommonConfigInfo), false))
-            {
-                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
-                LogService.Instance.Error($"{str}:CommonConfigInfo", ModuleName);
-                return;
-            }
-            if (BaseDBService<CommonConfigInfo>.Instance!.AsInsertable(new CommonConfigInfo()).ExecuteCommand() == 0)
-            {
-                var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                LogService.Instance.Error($"{str}:CommonConfigInfo", ModuleName);
-                return;
             }
             #endregion
 

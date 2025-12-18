@@ -114,7 +114,7 @@ namespace JZNB.AOI.Service.Motion
             if (!IsConnected) return false;
             try
             {
-                double speed = dir ? MotionInfo!.Velocity : -MotionInfo!.Velocity;
+                double speed = dir ? /*MotionInfo!.Velocity*/10 : -10/*MotionInfo!.Velocity*/;
                 Channel!.Jog(MotionFlags.ACSC_AMF_VELOCITY, Axis, speed);
                 return true;
             }
@@ -129,7 +129,7 @@ namespace JZNB.AOI.Service.Motion
         {
             try
             {
-                Channel!.WaitMotionEnd((Axis)AxisNumber, timeout);
+                Channel!.WaitMotionEnd((Axis)AxisNumber, 10000);
                 return true;
             }
             catch (Exception ex)

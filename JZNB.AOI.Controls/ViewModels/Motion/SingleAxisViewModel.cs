@@ -89,7 +89,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         {
             this.motion = motion;
             Unit = new ObservableCollection<string>() { "um", "mm", "cm" };
-            Pos = new ObservableCollection<string>() { "0.1", "0.5", "1", "3", "5", "10", "50", "100" };
+            Pos = new ObservableCollection<string>() { "0.01", "0.1", "34.1997", "23.596", "0.5", "1", "3", "5", "10", "50", "100" };
             InitializeTimer();
         }
 

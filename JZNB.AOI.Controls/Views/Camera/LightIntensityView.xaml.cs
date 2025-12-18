@@ -121,6 +121,8 @@ namespace JZNB.AOI.Controls.Views.Camera
             set => SetValue(NumericBoxWidthProperty, value);
         }
 
+
+
         /// <summary>
         /// 数值输入框高度
         /// </summary>

@@ -1,4 +1,5 @@
-﻿using JZNB.AOI.Common;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Globals.Light;
@@ -22,7 +23,7 @@ namespace JZNB.AOI.Service.Light
     /// 光源服务实现类
     /// 提供光源的注册、连接、控制、配置管理等完整功能
     /// </summary>
-    public class LightService : ILightService
+    public class LightService : ObservableObject, ILightService
     {
         #region 常量
 

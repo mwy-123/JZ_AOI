@@ -154,14 +154,14 @@
                                       Value="{Binding Intensity, ElementName=Root}" 
                                       Minimum="{Binding MinIntensity, ElementName=Root}"
                                       Maximum="{Binding MaxIntensity, ElementName=Root}"
-                                      IsEnabled="{Binding LightService.IsConnected, ElementName=Root}"
+                                      IsEnabled="{Binding SelectLightTable.IsConnected, ElementName=Root}"
                                       Width="70"
                                       Height="26"/>
 
                     <Button Grid.Column="4" 
                             Command="{Binding EffectiveSetIntensityCommand, ElementName=Root}"
                             Style="{StaticResource SmallActionButtonStyle}"
-                            IsEnabled="{Binding LightService.IsConnected, ElementName=Root}"
+                            IsEnabled="{Binding SelectLightTable.IsConnected, ElementName=Root}"
                             ToolTip="应用亮度"
                             Margin="6,2,0,2">
                         <StackPanel Orientation="Horizontal">
@@ -195,7 +195,7 @@
                     </Button>
 
                     <Button Command="{Binding EffectiveSetTriggerModeCommand, ElementName=Root}"
-                            IsEnabled="{Binding LightService.IsConnected, ElementName=Root}"
+                            IsEnabled="{Binding SelectLightTable.IsConnected, ElementName=Root}"
                             ToolTip="触发模式">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource SmallActionButtonStyle}">

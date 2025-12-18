@@ -145,6 +145,38 @@
                     </StackPanel>
                 </hc:Card>
 
+                <hc:Card Margin="2">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                        <TextBlock Text="行:" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        <hc:NumericUpDown Grid.Column="3" 
+                                      Value="{Binding SelectRow, Mode=TwoWay}" 
+                                      Minimum="0"
+                                      Maximum="9000"
+                                      Width="50"
+                                      Height="26"/>
+
+                        <TextBlock Text="列:" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="5,0,0,0"/>
+                        <hc:NumericUpDown Grid.Column="3" 
+                                      Value="{Binding SelectCol, Mode=TwoWay}" 
+                                      Minimum="0"
+                                      Maximum="9000"
+                                      Width="50"
+                                      Height="26"/>
+                        <TextBlock Text="选择:" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="5,0,0,0"/>
+                        <hc:ComboBox 
+                            x:Name="CameraComboBox" 
+                            Width="70" 
+                            ItemsSource="{Binding SelectDiePos}"
+                            SelectedItem="{Binding CurrentDiePos,Mode=TwoWay}"/>
+
+                        <Button Command="{Binding TestSaveImageCommand}"
+                                Content="保存"
+                                Margin="10,0,0,0"
+                                Width="50"
+                                ToolTip="保存图片"/>
+                    </StackPanel>
+                </hc:Card>
+                
                 <hc:Card Margin="0,2,2,10">
                     <StackPanel>
                         <!-- 亮度控制 -->

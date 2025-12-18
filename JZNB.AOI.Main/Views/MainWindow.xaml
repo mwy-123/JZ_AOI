@@ -10,19 +10,9 @@
         d:DataContext="{d:DesignInstance Type=vm:MainWindowViewModel}"
          FontFamily="Microsoft YaHei" FontWeight="ExtraLight" 
         WindowStyle="None"  WindowStartupLocation="CenterScreen" Background="White"
-        ResizeMode="NoResize" AllowsTransparency="True" Foreground="{StaticResource PrimaryTextBrush}"
-        MinHeight="850" MinWidth="1350" WindowState="Maximized"
-        Title="{Binding Title}" Height="450" Width="800">
-    
-    <WindowChrome.WindowChrome>
-        <WindowChrome 
-        CaptionHeight="30"
-        ResizeBorderThickness="6"
-        GlassFrameThickness="0"
-        CornerRadius="0"
-        UseAeroCaptionButtons="False"/>
-    </WindowChrome.WindowChrome>
-
+         AllowsTransparency="True" Foreground="{StaticResource PrimaryTextBrush}"
+        Title="{Binding Title}" Height="810" Width="1560">
+    <!--MinHeight="850" MinWidth="1350"-->
     <Border BorderBrush="LightGray" BorderThickness="1">
         <Grid>
             <Grid.RowDefinitions>
@@ -58,7 +48,7 @@
                                       ItemsSource="{Binding LogInfos}" Style="{StaticResource LogDataGridStyle}">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="{DynamicResource DateTimeStr}"  Width="160" Binding="{Binding DateTime,StringFormat='yyyy-MM-dd HH:mm:ss:fff'}"/>
-                                    <DataGridTextColumn Header="{DynamicResource TypeStr}"  Width="80" Binding="{Binding LogType}"/>                                   
+                                    <DataGridTextColumn Header="{DynamicResource TypeStr}"  Width="80" Binding="{Binding LogType}"/>
                                     <DataGridTextColumn Header="{DynamicResource LogStr}" Width="*" Binding="{Binding Message}"/>
                                 </DataGrid.Columns>
                             </DataGrid>
