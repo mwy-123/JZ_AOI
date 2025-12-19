@@ -1268,8 +1268,8 @@ namespace JZNB.AOI.Algo
 
             //Bitmap bitmap = new Bitmap("E:/image20251108-2/1.bmp");
 
-            //string imageDir = @"E:\Backup\项目\ab1项目\Algo\AlgoImages\row3col24";
-            string imageDir = @"E:\Backup\项目\ab1项目\Algo\AlgoImages\AB1-IMG\IMG塑封片20251108-2";
+            //string imageDir = @"E:/image20251108-2/row3col24";
+            string imageDir = @"E:\Backup\项目\ab1项目\Algo\AlgoImages\缩放图";
 
 
             //arrayAllDie = new List<EveryDieNoMat>();
@@ -1353,32 +1353,27 @@ namespace JZNB.AOI.Algo
                 string filePath = imageFiles[index];
 
                 // 读取图像
-                //Mat image = Cv2.ImRead(filePath, ImreadModes.Grayscale);
-                Mat temp = Cv2.ImRead(filePath, ImreadModes.Grayscale);
-                Mat image = new Mat();
-                Cv2.Resize(temp, image, new Size(temp.Width * 0.005, temp.Height * 0.005));//dxm resize
-
-
+                Mat image = Cv2.ImRead(filePath, ImreadModes.Grayscale);
                 JZMat jzmat;
                 MeasureAB1.Mat2JZMat(image.CvPtr, out jzmat);
                 //    allDie2[i] = allDie[i];
                 allJZMat2[index] = jzmat;
 
-                Cv2.ImWrite("d:\\new1\\" + index.ToString() + ".bmp", image);
+                //Cv2.ImWrite("d:\\new1\\" + index.ToString() + ".bmp", image);
 
                 Mat image2 = new Mat();
                 MeasureAB1.JZMat2Mat(jzmat, image2.CvPtr);
-                Cv2.ImWrite("d:\\new2\\" + index.ToString() + ".bmp", image2);
+                //Cv2.ImWrite("d:\\new2\\" + index.ToString() + ".bmp", image2);
                 list3.Add(image2.Clone());
                 array3[index] = image2.Clone();
-                Cv2.ImWrite("d:\\new2\\" + index.ToString() + ".bmp", array3[index]);
+                //Cv2.ImWrite("d:\\new2\\" + index.ToString() + ".bmp", array3[index]);
             }
             for (int index = 0; index < allDie.Count /* imageFiles.Count*/; index++)
             {
                 Mat testmat = list3[index];//.
                 //int kkk = testmat.Ptr<OpenCvSharp.Vec3b>(433, 391)[0];
                 //byte ttt = testmat.Get<byte>(433, 391);
-                Cv2.ImWrite("d:\\new2\\" + index.ToString() + ".bmp", array3[index]);
+                //Cv2.ImWrite("d:\\new2\\" + index.ToString() + ".bmp", array3[index]);
             }
             int LenOut = 113;
             double[] ArrayXToCenter = new double[LenOut];
@@ -1395,76 +1390,73 @@ namespace JZNB.AOI.Algo
                 ArrayJiY[index] = allDie2[index].IndexStageY;
             }
 
-            double scale = 1;//old:0.01 前面resize以后，这里改为1
-            double pixelsize = 0.0006;
+            double scale = 1;
+            double pixelsize = 0.0006 / 0.01;
             //JZMat outBigImg = new JZMat();
-            int structSizeJZMat = Marshal.SizeOf(typeof(JZMat));
-            IntPtr outBigImgPtr = Marshal.AllocHGlobal(structSizeJZMat);
+            //int structSizeJZMat = Marshal.SizeOf(typeof(Mat));
+            //IntPtr outBigImgPtr = Marshal.AllocHGlobal(structSizeJZMat );
             double[] ArrayRows = new double[allDie.Count];
             double[] ArrayCols = new double[allDie.Count];
             int len = allDie.Count;
             double overlap = 0.2;
-            int return_value2 = MeasureAB1.MeasureAB1_CalBigImgAndAllRowsCols(pD, allJZMat3, len, ArrayJiX, ArrayJiY, scale, pixelsize, overlap, outBigImgPtr, ArrayRows, ArrayCols);
-
-            Debug.WriteLine("输出结果");
-            for (int i = 0; i < len; i++)
-            {
-
-                Debug.WriteLine($"ArrayRows[i] =: {ArrayRows[i]}");
-                Debug.WriteLine($"                       ArrayCols[i] =: {ArrayCols[i]}");
-            }
-
+            Mat imgOut = new Mat();
+            int return_value2 = MeasureAB1.MeasureAB1_CalBigImgAndAllRowsCols(pD, allJZMat3, len, ArrayJiX, ArrayJiY, scale, pixelsize, overlap, imgOut.CvPtr, ArrayRows, ArrayCols);
+            Cv2.ImWrite("d:\\bigimg.bmp", imgOut);
             Debug.WriteLine("c#拼接大图和行列号计算完成");
+            //Debug.WriteLine("输出结果");
+            //for (int i = 0; i < len; i++)
+            //{
 
-            JZRect rect = new JZRect();
+            //    Debug.WriteLine($"ArrayRows[i] =: {ArrayRows[i]}");
+            //    Debug.WriteLine($"                       ArrayCols[i] =: {ArrayCols[i]}");
+            //}
+
+
+
+            //JZRect rect = new JZRect();
             // IntPtr itemPtr = new IntPtr(outBigImgPtr.ToInt64() + structSizeJZMat );
-            JZMat outBigImg = Marshal.PtrToStructure<JZMat>(outBigImgPtr);
+            //JZMat outBigImg = Marshal.PtrToStructure<JZMat>(outBigImgPtr);
 
             //IntPtr itemPtr = new IntPtr(outBigImgPtr.ToInt64() );
             //JZMat outBigImg = Marshal.PtrToStructure<JZMat>(itemPtr);
-            Mat BigImgMat = new Mat();
-            MeasureAB1.JZMat2Mat(outBigImg, BigImgMat.CvPtr);
-            Cv2.ImWrite("d:\\bigimg.bmp", BigImgMat);
+            //Mat BigImgMat = new Mat();
+            //MeasureAB1.JZMat2Mat(outBigImg, BigImgMat.CvPtr);
+            //Cv2.ImWrite("d:\\bigimg.bmp", imgOut);
 
-            Debug.WriteLine("c#保存拼接大图完成");
+            //Debug.WriteLine("c#保存拼接大图完成");
 
             //rect.x = 985;
             //rect.y = 524;
             //rect.width = 1035 - 985;
             //rect.height = 574 - 524;
 
-            rect.x = 10;
-            rect.y = 10;
-            rect.width = 100;
-            rect.height = 100;
 
+            //string level = "auto";
+            //double AngleStart = 0;
+            //double AngleExtent = 0;
+            //string AngleStep = "auto";
+            //string Metric = "use_polarity";
 
-            string level = "auto";
-            double AngleStart = 0;
-            double AngleExtent = 0;
-            string AngleStep = "auto";
-            string Metric = "use_polarity";
+            //Mat outBigImg2 = Cv2.ImRead("d:\\bigimg.bmp", ImreadModes.Grayscale);
+            //JZMat jzmat2;
+            //MeasureAB1.Mat2JZMat(outBigImg2.CvPtr, out jzmat2);
 
-            Mat outBigImg2 = Cv2.ImRead("d:\\bigimg.bmp", ImreadModes.Grayscale);
-            JZMat jzmat2;
-            MeasureAB1.Mat2JZMat(outBigImg2.CvPtr, out jzmat2);
+            //MeasureAB1.MeasureAB1_TestCreateTemplateNCCH(pD, jzmat2, rect, level, AngleStart, AngleExtent, AngleStep, Metric, "4.ncm");
 
-            MeasureAB1.MeasureAB1_TestCreateTemplateNCCH(pD, jzmat2, rect, level, AngleStart, AngleExtent, AngleStep, Metric, "4.ncm");
-
-            AngleStart = 0;
-            AngleExtent = 0;
-            double MinScore = 0.5;
-            double NumMatch = 100;
-            double MaxOverlap = 0.5;
-            string SubPixel = "true";
-            double NumLevels = 0;
-            double x = 0, y = 0, angle = 0, score = 0;
-            MeasureAB1.MeasureAB1_TestFindTemplateNCCH(pD, jzmat2, "4.ncm", AngleStart, AngleExtent,
-                  MinScore, NumMatch, MaxOverlap, SubPixel, NumLevels, ref x, ref y, ref angle, ref score);
-            Debug.WriteLine("x={0}", x);
-            Debug.WriteLine("y={0}", y);
-            Debug.WriteLine("angle={0}", angle);
-            Debug.WriteLine("score={0}", score);
+            //AngleStart = 0;
+            //AngleExtent = 0;
+            //double MinScore = 0.5;
+            //double NumMatch = 100;
+            //double MaxOverlap = 0.5;
+            //string SubPixel = "true";
+            //double NumLevels = 0;
+            //double x = 0, y = 0, angle = 0, score = 0;
+            //MeasureAB1.MeasureAB1_TestFindTemplateNCCH(pD, jzmat2, "4.ncm", AngleStart, AngleExtent,
+            //      MinScore, NumMatch, MaxOverlap, SubPixel, NumLevels, ref x, ref y, ref angle, ref score);
+            //Debug.WriteLine("x={0}", x);
+            //Debug.WriteLine("y={0}", y);
+            //Debug.WriteLine("angle={0}", angle);
+            //Debug.WriteLine("score={0}", score);
 
             MeasureAB1.MeasureAB1_Delete(pD);
         }

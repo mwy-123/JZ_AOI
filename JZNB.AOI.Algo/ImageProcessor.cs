@@ -210,7 +210,7 @@ namespace JZNB.AOI.Algo
 
                     arrayAllDie.Add(everyDie);
 
-                    Bitmap imageBitmap = new Bitmap(filePath);
+                    Bitmap imageBitmap = new Bitmap(filePath);                    
                     JZMat image = imageBitmap.BmpConvertToMat();
                     arrayJZMat.Add(image);
                 }

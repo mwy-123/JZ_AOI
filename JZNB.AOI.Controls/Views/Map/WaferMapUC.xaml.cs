@@ -1,6 +1,8 @@
-﻿using JZNB.AOI.Common;
+﻿using HalconDotNet;
+using JZNB.AOI.Common;
 using JZNB.AOI.Model.Map;
 using OpenCvSharp;
+using SharpVectors.Dom.Svg;
 using SqlSugar.Extensions;
 using System;
 using System.Collections.Generic;
@@ -30,10 +32,13 @@ namespace JZNB.AOI.Controls.Views.Map
         public WaferMapUC()
         {
             InitializeComponent();
+
             this.DataContext = this;
+
+
         }
 
-        public double   Scale { get; set; } = 1;
+        public double Scale { get; set; } = 1;
 
 
         public bool CanZoom
@@ -148,8 +153,8 @@ namespace JZNB.AOI.Controls.Views.Map
                                 Index = index,
                                 Width = Diameter / Columns,
                                 Height = Diameter / Rows,
-                                Row = centerRow-row,
-                                Column = col-centerCol,
+                                Row = centerRow - row,
+                                Column = col - centerCol,
                                 PosX = row,
                                 PosY = col,
                                 DieShift = random.Next(1, 10),
@@ -179,7 +184,7 @@ namespace JZNB.AOI.Controls.Views.Map
                     }
                 });
             });
-           
+
         }
 
         private void grid_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
