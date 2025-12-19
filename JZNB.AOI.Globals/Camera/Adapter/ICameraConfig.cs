@@ -151,7 +151,7 @@ namespace JZNB.AOI.Globals.Camera.Adapter
         /// <summary>
         /// 触发激活方式
         /// </summary>
-        TriggerActivation TriggerActivation { get; set; }
+        LineInverter LineInverter { get; set; }
 
         /// <summary>
         /// 触发周期(微秒)

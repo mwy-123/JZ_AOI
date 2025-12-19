@@ -748,12 +748,17 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
 
                 bool success = true;
 
+                //设备层设置
+                success &= _adapter.SetString("DeviceTriggerMode", "Hardware", ParameterLevel.Device);
+
+
+
                 // 相机层配置
+                success &= SetTriggerActivation(LineInverter.True);
                 success &= _adapter.SetString("TriggerMode", "On", ParameterLevel.Camera);
                 success &= _adapter.SetString("TriggerSource", lineSource, ParameterLevel.Camera);
 
-                // 设备层：关闭CXP触发
-                success &= _adapter.SetString("DeviceTriggerMode", "Null", ParameterLevel.Device);
+
 
                 if (success)
                 {
@@ -791,23 +796,20 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// <summary>
         /// 配置触发激活边沿
         /// </summary>
-        public bool SetTriggerActivation(TriggerActivation activation)
+        public bool SetTriggerActivation(LineInverter lineInverter)
         {
             if (!IsConnected) return false;
 
-            string activationStr = activation switch
+            string activationStr = lineInverter switch
             {
-                TriggerActivation.RisingEdge => "RisingEdge",
-                TriggerActivation.FallingEdge => "FallingEdge",
-                TriggerActivation.AnyEdge => "AnyEdge",
-                TriggerActivation.LevelHigh => "LevelHigh",
-                TriggerActivation.LevelLow => "LevelLow",
-                _ => "RisingEdge"
+                LineInverter.True => "true",
+                LineInverter.False => "false",
+                _ => "false"
             };
 
-            if (_adapter.SetString("TriggerActivation", activationStr, ParameterLevel.Camera))
+            if (_adapter.SetString("LineInverter", activationStr, ParameterLevel.Camera))
             {
-                _config.TriggerActivation = activation;
+                _config.LineInverter = lineInverter;
                 return true;
             }
             return false;

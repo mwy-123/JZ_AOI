@@ -52,6 +52,7 @@
                         <Button Content="Next pos" Command="{Binding GoToNextCommand}" IsEnabled="{Binding CanMove}" Margin="10,5"/>
                         <Button Content="Get Wafer Images" Command="{Binding GetWaferMapCommand}" IsEnabled="{Binding CanMove}" Margin="10,5"/>
                     </StackPanel>
+                    <Button Content="cancel" Command="{Binding CancelCommand}"/>
                 </StackPanel>
             </GroupBox>
         </StackPanel>

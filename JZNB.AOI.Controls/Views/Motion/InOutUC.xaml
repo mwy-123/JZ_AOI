@@ -349,10 +349,10 @@
                                 Tag="{Binding IOInfo.OFourColorLightRed}"
                                 Content="{DynamicResource oFourColorLightRed}" />
                         <Button Style="{StaticResource IoButtonStyle}"
-                                Foreground="{Binding IOState.OtFourColorLightBlue,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Foreground="{Binding IOState.OFourColorLightBlue,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Command="{Binding SetOutSignalCommand}"
                                 CommandParameter="2.3"
-                                Tag="{Binding IOInfo.OtFourColorLightBlue}"
+                                Tag="{Binding IOInfo.OFourColorLightBlue}"
                                 Content="{DynamicResource otFourColorLightBlue}" />
                         <Button Style="{StaticResource IoButtonStyle}"
                                 Foreground="{Binding IOState.OFourColorLightBuzzer,Converter={StaticResource BoolToACSIOStateConverter}}"

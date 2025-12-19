@@ -125,45 +125,88 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 return;
             }
         }
+        [ObservableProperty]
+        bool _isCancel = false;
+        [RelayCommand]
+        private void Cancel()
+        {
+            _isCancel = true;
+        }
 
         [RelayCommand]
-        private async Task GetWaferMap()
+        private  void GetWaferMap()
         {
+            _isCancel = false;
             _canMove = false;
-            string dirPath = "D:\\AB1Config\\Templates";
-            if (!System.IO.Directory.Exists(dirPath))
-            {
-                System.IO.Directory.CreateDirectory(dirPath);
-            }
-            string newDirPath = dirPath+"\\" + DateTime.Now.ToString("yyyyMMddHHmmss");
-            if(!System.IO.Directory.Exists(newDirPath))
-            {
-                System.IO.Directory.CreateDirectory(newDirPath);
-            }
-            string dataFileName = "PuzzlePoints.txt";
-            if (!System.IO.File.Exists(newDirPath + "\\" + dataFileName))
-            {
-                System.IO.File.Create(newDirPath + "\\" + dataFileName);
-            }
-            
-
-            var poss = GetWaferMapPos();
-            int count = 0;
-            foreach (var pos in poss)
-            {
-                _motionService.GoToPosition(new Position() { X = pos.X, Y = pos.Y });
-                var img = _cameraService.GetImageByCameraKey("");
-                string imgName = count.ToString()+".jpg";
-                var bmp = img.ToBitmap();
-                bmp.Save(Path.Combine(newDirPath, imgName),ImageFormat.Jpeg);
-                string text = count.ToString()+"," + pos.X + "," + pos.Y;
-                using (StreamWriter outputFile = new StreamWriter(Path.Combine(newDirPath, dataFileName), true))
+            Task.Run(() => {
+     
+                string dirPath = "D:\\AB1Config\\Templates";
+                if (!System.IO.Directory.Exists(dirPath))
                 {
-                    outputFile.WriteLine(text);
+                    System.IO.Directory.CreateDirectory(dirPath);
                 }
-                count++;
-            }
-            _canMove = true;
+                string newDirPath = dirPath + "\\" + DateTime.Now.ToString("yyyyMMddHHmmss");
+                if (!System.IO.Directory.Exists(newDirPath))
+                {
+                    System.IO.Directory.CreateDirectory(newDirPath);
+                }
+                string dataFileName = "PuzzlePoints.txt";
+
+
+                var poss = GetWaferMapPos();
+                ;
+                int count = 0;
+                foreach (var pos in poss)
+                {
+                    if (IsCancel)
+                    {
+                        _canMove = true;
+                        return;
+                    }
+                    try
+                    {
+
+                        _motionService.AxesAbsMove(new Position() { X = pos.X, Y = pos.Y,Z =-33.19});
+                        var img = _cameraService.GetImageByCameraKey("WhiteLightCamera");
+                        if (img == null)
+                        {
+                            _canMove = true;
+                            return;
+                        }
+                        string imgName = count.ToString() + ".jpg";
+                        var bmp = img.ToBitmap();
+                        bmp.Save(Path.Combine(newDirPath, imgName), ImageFormat.Jpeg);
+                        string text = count.ToString() + "," + pos.X + "," + pos.Y;
+
+                        // 追加单行文本
+                        string filePath = Path.Combine(newDirPath, dataFileName);
+
+
+                        // 使用追加模式写入文件
+                        using (StreamWriter writer = new StreamWriter(filePath, true, Encoding.UTF8))
+                        {
+                            writer.WriteLine(text);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _canMove = true;
+                        return;
+                    }
+
+                    /*          using (StreamWriter outputFile = new StreamWriter(Path.Combine(newDirPath, dataFileName), true))
+                              {
+                                  outputFile.WriteLine(text);
+                              }*/
+                    count++;
+                }
+                _canMove = true;
+
+
+            });
+               
+ 
+            
         }
 
         private List<Position2D> GetWaferMapPos()

@@ -116,6 +116,39 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         [RelayCommand]
         public void StartMove()
         {
+            #region PEG测试
+            //List<double> x = new List<double>();
+            //List<double> z = new List<double>();
+
+            //for (int i = 1; i < 11; i++)
+            //{
+            //    x.Add((i * 5));
+
+            //}
+
+            //z.Add(-1.06);
+            //z.Add(-1.01);
+            //z.Add(-1.05);
+            //z.Add(-1.03);
+            //z.Add(-1.05);
+            //z.Add(-1.1);
+            //z.Add(-1.08);
+            //z.Add(-1.09);
+            //z.Add(-1.07);
+            //z.Add(-1.3);
+
+            //////X,Y,Z运动到飞拍点位起点
+            ////motion.AxisX.MoveAbsolute(x[0]);
+            ////motion.AxisZ.MoveAbsolute(-1.1);
+            //////写入飞拍的数据和Z轴位置跟随数据，开启PEG功能
+            //motion.InterpolationMoveYZ(x, z);
+            ////X轴运动到飞拍的终点
+            ////motion.AxisX.MoveAbsolute(x.LastOrDefault());
+            //////关闭PEG功能和XZ的位置映射关系
+            ////motion.ClosePEGAndLocationMapping();
+            //return;
+            #endregion
+
             if (string.IsNullOrEmpty(SelectedAxisInedx))
             {
                 return;

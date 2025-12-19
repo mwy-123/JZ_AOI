@@ -107,6 +107,31 @@ namespace JZNB.AOI.Service.Motion
         /// <returns></returns>
         bool AxesAbsMove(object pos);
 
+        /// <summary>
+        /// 插补运动 XZ平面
+        /// </summary>
+        /// <param name="pointX">X轴点位集合</param>
+        /// <param name="pointZ">Z轴点位集合</param>
+        /// <returns></returns>
+        bool InterpolationMoveXZ(List<double> pointX, List<double> pointZ);
+
+        /// <summary>
+        /// 插补运动 YZ平面
+        /// </summary>
+        /// <param name="pointY">X轴点位集合</param>
+        /// <param name="pointZ">Z轴点位集合</param>
+        /// <returns></returns>
+        bool InterpolationMoveYZ(List<double> pointY, List<double> pointZ);
+
+        /// <summary>
+        /// 关闭PEG功能和位置映射关系
+        /// </summary>
+        /// <returns></returns>
+        bool ClosePEGAndLocationMapping();
+
+
+
+
         #region 设置输出信号
 
         /// <summary>

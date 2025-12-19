@@ -116,14 +116,16 @@ namespace JZNB.AOI.Config.ViewModels
 
                 if (BaseDBService<MotionParam>.Instance!.AsInsertable(motionParams).ExecuteCommand() > 0)
                 {
-                    var str = Utils.TryFindResource("SaveACSConfigSucceedStr", "Save ACS Config Succeed");
-                    LogService.Info(str, ModuleName);
+                    //var str = Utils.TryFindResource("SaveACSConfigSucceedStr", "Save ACS Config Succeed");
+                    LogService.Info("Save ACS Config Succeed", ModuleName);
                 }
                 else
                 {
-                    var str = Utils.TryFindResource("SaveACSConfigFailedStr", "Save ACS Config Failed");
-                    LogService.Error(str, ModuleName);
+                    //var str = Utils.TryFindResource("SaveACSConfigFailedStr", "Save ACS Config Failed");
+                    LogService.Error("Save ACS Config Failed", ModuleName);
+                    //LogService.Error(str, ModuleName);
                 }
+                GlobalData.MotionParams = motionParams;
             }
             #endregion
         }

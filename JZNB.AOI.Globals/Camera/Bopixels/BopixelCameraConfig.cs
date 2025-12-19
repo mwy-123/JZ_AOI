@@ -208,7 +208,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// <summary>
         /// 触发激活方式
         /// </summary>
-        public TriggerActivation TriggerActivation { get; set; }
+        public LineInverter LineInverter { get; set; } = LineInverter.True;
 
 
         /// <summary>
@@ -304,7 +304,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                 MaxGain = MaxGain,
                 TriggerMode = TriggerMode,
                 TriggerSource = TriggerSource,
-                TriggerActivation = TriggerActivation,
+                LineInverter = LineInverter,
                 DeviceFramePeriod = DeviceFramePeriod,
                 DeviceExposureTime = DeviceExposureTime,
                 DevicePulseNumber = DevicePulseNumber,

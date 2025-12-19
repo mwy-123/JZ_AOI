@@ -84,19 +84,19 @@ namespace JZNB.AOI.Controls.Views.Camera
         /// </summary>
         public static readonly DependencyProperty TriggerActivationProperty =
             DependencyProperty.Register(
-                nameof(TriggerActivation),
-                typeof(TriggerActivation),
+                nameof(LineInverter),
+                typeof(LineInverter),
                 typeof(TriggerModeView),
                 new FrameworkPropertyMetadata(
-                    TriggerActivation.RisingEdge,
+                    LineInverter.True,
                     FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
         /// <summary>
         /// 触发激活方式
         /// </summary>
-        public TriggerActivation TriggerActivation
+        public LineInverter TriggerActivation
         {
-            get => (TriggerActivation)GetValue(TriggerActivationProperty);
+            get => (LineInverter)GetValue(TriggerActivationProperty);
             set => SetValue(TriggerActivationProperty, value);
         }
 
@@ -231,9 +231,9 @@ namespace JZNB.AOI.Controls.Views.Camera
                 nameof(TriggerActivations),
                 typeof(Array),
                 typeof(TriggerModeView),
-                new PropertyMetadata(Enum.GetValues(typeof(TriggerActivation))));
+                new PropertyMetadata(Enum.GetValues(typeof(LineInverter))));
 
-        /// <summary>
+        /// <summary>   
         /// 触发激活方式枚举源
         /// </summary>
         public Array TriggerActivations

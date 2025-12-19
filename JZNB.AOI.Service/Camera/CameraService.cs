@@ -953,7 +953,10 @@ namespace JZNB.AOI.Service.Camera
         /// <returns>FrameData (图像帧数据</returns>
         public FrameData GetImageByCameraKey(string cameraKey)
         {
-            return new FrameData();
+            var cam = GetCamera(cameraKey);
+            var data = cam.GrabOne(500);
+            return data;
+
         }
 
 

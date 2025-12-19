@@ -743,41 +743,41 @@ namespace JZNB.AOI.Main
             {
                 Type = eType.HIGH.toString(),
                 AxisName = eAxisName.X.toString(),
-                Velocity = 1000,
-                Acceleration = 500,
-                Deceleration = 500,
-                KillDeceleration = 500,
-                Jerk = 200
+                Velocity = 500,
+                Acceleration = 5000,
+                Deceleration = 5000,
+                KillDeceleration = 5000,
+                Jerk = 2000
             });
             motion.add(new MotionParam()
             {
                 Type = eType.HIGH.toString(),
                 AxisName = eAxisName.Y.toString(),
-                Velocity = 1000,
-                Acceleration = 500,
-                Deceleration = 500,
-                KillDeceleration = 500,
-                Jerk = 200
+                Velocity = 500,
+                Acceleration = 5000,
+                Deceleration = 5000,
+                KillDeceleration = 5000,
+                Jerk = 2000
             });
             motion.add(new MotionParam()
             {
                 Type = eType.HIGH.toString(),
                 AxisName = eAxisName.Z.toString(),
-                Velocity = 1000,
-                Acceleration = 500,
-                Deceleration = 500,
-                KillDeceleration = 500,
-                Jerk = 200
+                Velocity = 500,
+                Acceleration = 5000,
+                Deceleration = 5000,
+                KillDeceleration = 5000,
+                Jerk = 2000
             });
             motion.add(new MotionParam()
             {
                 Type = eType.HIGH.toString(),
                 AxisName = eAxisName.R.toString(),
-                Velocity = 1000,
-                Acceleration = 500,
-                Deceleration = 500,
-                KillDeceleration = 500,
-                Jerk = 200
+                Velocity = 500,
+                Acceleration = 5000,
+                Deceleration = 5000,
+                KillDeceleration = 5000,
+                Jerk = 2000
             });
             #endregion
             #region LOW
@@ -785,41 +785,41 @@ namespace JZNB.AOI.Main
             {
                 Type = eType.LOW.toString(),
                 AxisName = eAxisName.X.toString(),
-                Velocity = 500,
-                Acceleration = 500,
-                Deceleration = 500,
-                KillDeceleration = 500,
-                Jerk = 200
+                Velocity = 100,
+                Acceleration = 5000,
+                Deceleration = 5000,
+                KillDeceleration = 5000,
+                Jerk = 2000
             });
             motion.add(new MotionParam()
             {
                 Type = eType.LOW.toString(),
                 AxisName = eAxisName.Y.toString(),
-                Velocity = 500,
-                Acceleration = 500,
-                Deceleration = 500,
-                KillDeceleration = 500,
-                Jerk = 200
+                Velocity = 100,
+                Acceleration = 5000,
+                Deceleration = 5000,
+                KillDeceleration = 5000,
+                Jerk = 2000
             });
             motion.add(new MotionParam()
             {
                 Type = eType.LOW.toString(),
                 AxisName = eAxisName.Z.toString(),
-                Velocity = 500,
-                Acceleration = 500,
-                Deceleration = 500,
-                KillDeceleration = 500,
-                Jerk = 200
+                Velocity = 100,
+                Acceleration = 5000,
+                Deceleration = 5000,
+                KillDeceleration = 5000,
+                Jerk = 2000
             });
             motion.add(new MotionParam()
             {
                 Type = eType.LOW.toString(),
                 AxisName = eAxisName.R.toString(),
-                Velocity = 500,
-                Acceleration = 500,
-                Deceleration = 500,
-                KillDeceleration = 500,
-                Jerk = 200
+                Velocity = 100,
+                Acceleration = 5000,
+                Deceleration = 5000,
+                KillDeceleration = 5000,
+                Jerk = 2000
             });
             #endregion
             if (BaseDBService<MotionParam>.Instance!.AsInsertable(motion).ExecuteCommand() == 0)
@@ -1080,7 +1080,7 @@ namespace JZNB.AOI.Main
                     FrameRate = 100.0,
                     TriggerMode = TriggerMode.Off,
                     TriggerSource = TriggerSource.Software,
-                    TriggerActivation = TriggerActivation.RisingEdge,
+                    LineInverter = LineInverter.True,
                     DeviceFramePeriod = 10000.0,
                     DeviceExposureTime = 1000.0,
                     DevicePulseNumber = 1
@@ -1111,7 +1111,7 @@ namespace JZNB.AOI.Main
                     FrameRate = 100.0,
                     TriggerMode = TriggerMode.Off,
                     TriggerSource = TriggerSource.Software,
-                    TriggerActivation = TriggerActivation.RisingEdge,
+                    LineInverter = LineInverter.True,
                     DeviceFramePeriod = 10000.0,
                     DeviceExposureTime = 1000.0,
                     DevicePulseNumber = 1

@@ -240,7 +240,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
         public Array TriggerModes => Enum.GetValues(typeof(TriggerMode));
         public Array TriggerSources => Enum.GetValues(typeof(TriggerSource));
-        public Array TriggerActivations => Enum.GetValues(typeof(TriggerActivation));
+        public Array TriggerActivations => Enum.GetValues(typeof(LineInverter));
         public Array RoiTypes => Enum.GetValues(typeof(RoiType));
 
         public ObservableCollection<string> HardwareTriggerPorts { get; } = new()
@@ -1704,7 +1704,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
                 switch (SelectedCamera)
                 {
                     case BopixelCamera bopixelCamera:
-                        if (bopixelCamera.ConfigureCameraIoHardwareTriggerMode("Line1"))
+                        if (bopixelCamera.ConfigureCameraIoHardwareTriggerMode())
                         {
                             SelectedCamera.Config.TriggerMode = TriggerMode.On;
                             SelectedCamera.Config.TriggerSource = TriggerSource.Line1;

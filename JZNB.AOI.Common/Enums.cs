@@ -770,34 +770,19 @@ namespace JZNB.AOI.Common
     }
 
     /// <summary>
-    /// 触发激活方式
+    /// 触发极性反转 -> 设置触发上升沿还是下降沿
     /// </summary>
-    public enum TriggerActivation
+    public enum LineInverter
     {
         /// <summary>
-        /// 上升沿
+        /// 反转
         /// </summary>
-        RisingEdge,
+        True,
 
         /// <summary>
-        /// 下降沿
+        /// 不反转
         /// </summary>
-        FallingEdge,
-
-        /// <summary>
-        /// 任意边沿
-        /// </summary>
-        AnyEdge,
-
-        /// <summary>
-        /// 高电平
-        /// </summary>
-        LevelHigh,
-
-        /// <summary>
-        /// 低电平
-        /// </summary>
-        LevelLow
+        False,
     }
 
     /// <summary>

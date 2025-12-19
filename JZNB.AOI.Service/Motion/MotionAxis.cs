@@ -83,7 +83,8 @@ namespace JZNB.AOI.Service.Motion
                     EnableServo(true);
                 }
                 // 执行绝对运动
-                Channel!.ExtToPoint(MotionFlags.ACSC_NONE, Axis, pos, MotionInfo!.Velocity, MotionInfo!.Velocity / 3);
+                //Channel!.ExtToPoint(MotionFlags.ACSC_NONE, Axis, pos, MotionInfo!.Velocity, 0);
+                Channel!.ToPoint(MotionFlags.ACSC_NONE, Axis, pos);
                 WaitMotion();
                 return true;
             }
@@ -99,7 +100,7 @@ namespace JZNB.AOI.Service.Motion
             if (!IsConnected) return false;
             try
             {
-                Channel!.ExtToPoint(MotionFlags.ACSC_AMF_RELATIVE, Axis, pos, MotionInfo!.Velocity, MotionInfo!.Velocity / 3);
+                Channel!.ToPoint(MotionFlags.ACSC_AMF_RELATIVE, Axis, pos);
                 return true;
             }
             catch (Exception ex)
