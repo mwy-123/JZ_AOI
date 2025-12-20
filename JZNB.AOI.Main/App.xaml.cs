@@ -957,7 +957,7 @@ namespace JZNB.AOI.Main
                     FrameRate = 100.0,
                     TriggerMode = TriggerMode.Off,
                     TriggerSource = TriggerSource.Software,
-                    TriggerActivation = TriggerActivation.RisingEdge,
+                    LineInverter = LineInverter.True,
                     DeviceFramePeriod = 10000.0,
                     DeviceExposureTime = 1000.0,
                     DevicePulseNumber = 1
@@ -988,7 +988,7 @@ namespace JZNB.AOI.Main
                     FrameRate = 100.0,
                     TriggerMode = TriggerMode.Off,
                     TriggerSource = TriggerSource.Software,
-                    TriggerActivation = TriggerActivation.RisingEdge,
+                    LineInverter = LineInverter.True,
                     DeviceFramePeriod = 10000.0,
                     DeviceExposureTime = 1000.0,
                     DevicePulseNumber = 1
@@ -1022,12 +1022,11 @@ namespace JZNB.AOI.Main
                     LogService.Instance.Error($"{str}:RotationCenterCaliResult", ModuleName);
                     return;
                 }
-
-                #endregion
-
-                InitTurretAndLensDatabase();
             }
-        }
+
+            #endregion
+
+
             InitTurretAndLensDatabase();
 
 
@@ -1072,6 +1071,7 @@ namespace JZNB.AOI.Main
             });
 
             #endregion
+
         }
         private void InitJobDataBase()
         {
