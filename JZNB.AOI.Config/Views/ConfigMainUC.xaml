@@ -9,6 +9,7 @@
              xmlns:common="clr-namespace:JZNB.AOI.Controls.Views.Common;assembly=JZNB.AOI.Controls"
              xmlns:motion="clr-namespace:JZNB.AOI.Controls.Views.Motion;assembly=JZNB.AOI.Controls"
              xmlns:vm="clr-namespace:JZNB.AOI.Config.ViewModels"
+             xmlns:tower="clr-namespace:JZNB.AOI.Controls.Views.Tower;assembly=JZNB.AOI.Controls"
              mc:Ignorable="d" 
              d:DataContext="{d:DesignInstance Type=vm:ConfigMainViewModel}"
              d:DesignHeight="1000" d:DesignWidth="1600">
@@ -40,8 +41,12 @@
                 <common:CommonConfigUC />
             </TabItem>
 
-            <TabItem Header="EFEM" Tag="EFEM">
+            <TabItem Header="EFEM">
                 <efem:EFEMConfigUC />
+            </TabItem>
+
+            <TabItem Header="Tower Control">
+                <tower:TowerConfigUC />
             </TabItem>
 
             <TabItem Header="ACS" Tag="ACS">

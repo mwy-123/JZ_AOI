@@ -1,4 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using JZNB.AOI.Model.DbModel.Tower;
 using SqlSugar;
 using System;
 using System.Collections.Generic;
@@ -117,6 +118,10 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref english, value); OnPropertyChanged(); }
         }
 
+        public CommonConfigInfo Clone()
+        {
+            return (CommonConfigInfo)this.MemberwiseClone();
+        }
 
     }
 }

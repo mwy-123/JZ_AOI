@@ -10,4 +10,5 @@
     <cvt:DateTimeToStringConverter x:Key="DateTimeToStringConverter" />
     <cvt:BoolToEFEMIOStateConverter x:Key="BoolToEFEMIOStateConverter" />
     <cvt:BoolToACSIOStateConverter x:Key="BoolToACSIOStateConverter" />
+    <cvt:TowerStateConverter x:Key="TowerStateConverter" />
 </ResourceDictionary>

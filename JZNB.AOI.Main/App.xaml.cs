@@ -13,9 +13,11 @@ using JZNB.AOI.Controls.ViewModels.Job;
 using JZNB.AOI.Controls.ViewModels.Motion;
 using JZNB.AOI.Controls.ViewModels.Recipe;
 using JZNB.AOI.Controls.ViewModels.Sensor;
+using JZNB.AOI.Controls.ViewModels.Tower;
 using JZNB.AOI.Controls.ViewModels.Turret;
 using JZNB.AOI.Controls.ViewModels.User;
 using JZNB.AOI.Controls.Views.CameraDebugCali;
+using JZNB.AOI.Controls.Views.Common;
 using JZNB.AOI.Controls.Views.EFEM;
 using JZNB.AOI.Controls.Views.User;
 using JZNB.AOI.Globals;
@@ -34,6 +36,7 @@ using JZNB.AOI.Model.DbModel;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.Model.DbModel.Job.EAP;
+using JZNB.AOI.Model.DbModel.Tower;
 using JZNB.AOI.Model.Light;
 using JZNB.AOI.Model.Motion;
 using JZNB.AOI.Model.Turret;
@@ -59,6 +62,7 @@ using System.Configuration;
 using System.Configuration.Internal;
 using System.Data;
 using System.IO.Ports;
+using System.Runtime.Serialization;
 using System.Windows;
 using System.Windows.Ink;
 using System.Windows.Media;
@@ -81,6 +85,7 @@ namespace JZNB.AOI.Main
             var str = Utils.TryFindResource<string>("AppStartStr", "Application started");
             LogService.Instance.Info(str, ModuleName);
             InitDatabase();
+            InitGlobalData();
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
             DispatcherUnhandledException += App_DispatcherUnhandledException;
             Exit += App_Exit;
@@ -90,6 +95,49 @@ namespace JZNB.AOI.Main
             InitHardware();
 
             StartApplication();
+        }
+
+        /// <summary>
+        /// 从数据库获取全局配置
+        /// </summary>
+        private void InitGlobalData()
+        {
+            #region Common
+            var commonConfig = BaseDBService<CommonConfigInfo>.Instance!.AsQueryable().First();
+            if (commonConfig == null)
+            {
+                var str = Utils.TryFindResource("CannotFindStr", "Cannot Find");
+                LogService.Instance.Error($"{str} Common");
+                return;
+            }
+            GlobalData.CommonConfig = commonConfig;
+            #endregion
+
+            #region EFEM
+            var efemConfig = BaseDBService<EFEMConfigInfo>.Instance!.AsQueryable().First();
+            if (efemConfig == null)
+            {
+                var str = Utils.TryFindResource("CannotFindStr", "Cannot Find");
+                LogService.Instance.Error($"{str} EFEM Config");
+                return;
+            }
+            GlobalData.EFEM = efemConfig;
+            #endregion
+
+            #region Tower
+            var towerConfig = BaseDBService<TowerConfigInfo>.Instance!.AsQueryable().ToList();
+            if (towerConfig == null)
+            {
+                var str = Utils.TryFindResource("CannotFindStr", "Cannot Find");
+                LogService.Instance.Error($"{str} Tower Config");
+                return;
+            }
+            GlobalData.TowerConfigs.clear();
+            GlobalData.TowerConfigs.AddRange(towerConfig);
+
+            #endregion
+
+
         }
         private void StartApplication()
         {
@@ -274,7 +322,7 @@ namespace JZNB.AOI.Main
 
             NavService.Container.AddSingleton<AxisViewModel>();
             NavService.Container.AddSingleton<RotationCenterCaliViewModel>();
-            
+
             NavService.Container.AddSingleton<SingleAxisViewModel>();
             NavService.Container.AddSingleton<IMotionService, MotionService>();
             NavService.Container.AddSingleton<TurretViewModel>();
@@ -291,6 +339,9 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<MovePointListViewModel>();
             NavService.Container.AddSingleton<WaferMapTestView>();
             NavService.Container.AddSingleton<WaferMapTestViewModel>();
+
+
+            NavService.Container.AddSingleton<TowerConfigViewModel>();
 
             RegisterEFEMService();
         }
@@ -375,24 +426,35 @@ namespace JZNB.AOI.Main
                 return;
             }
 
-            #region CommonConfigInfo
+            #region CommonConfig
 
-            if (!BaseDBService<CommonConfigInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CommonConfigInfo), false))
+            //IsAnyTable: 判断数据库中是否存在某张表
+            if (BaseDBService<CommonConfigInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CommonConfigInfo), false))
             {
-                //若不存在 CommonConfigInfo 表格  创建
-                //根据 CommonConfigInfo 模型特性创建对应表结构
-                BaseDBService<CommonConfigInfo>.Instance!.Context.CodeFirst.InitTables<CommonConfigInfo>();
-
-                CommonConfigInfo commonConfigInfo = new CommonConfigInfo();
-
-                if (BaseDBService<CommonConfigInfo>.Instance!.AsInsertable(commonConfigInfo).ExecuteCommand() == 0)
+                if (!BaseDBService<CommonConfigInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(CommonConfigInfo)))
                 {
-                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
                     LogService.Instance.Error($"{str}:CommonConfigInfo", ModuleName);
                     return;
                 }
             }
-            GlobalData.CommonConfig = BaseDBService<CommonConfigInfo>.Instance!.Context.Queryable<CommonConfigInfo>().First();
+            //根据 CommonConfigInfo 模型特性创建对应表结构
+            BaseDBService<TowerConfigInfo>.Instance!.Context.CodeFirst.InitTables<CommonConfigInfo>();
+            if (!BaseDBService<CommonConfigInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(CommonConfigInfo), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                LogService.Instance.Error($"{str}:CommonConfigInfo", ModuleName);
+                return;
+            }
+
+            if (BaseDBService<CommonConfigInfo>.Instance!.AsInsertable(new CommonConfigInfo()).ExecuteCommand() == 0)
+            {
+                var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                LogService.Instance.Error($"{str}:CommonConfigInfo", ModuleName);
+                return;
+            }
+
+
             #endregion
 
             #region RoleInfo_UserInfo
@@ -577,7 +639,7 @@ namespace JZNB.AOI.Main
             if (BaseDBService<EFEMConfigInfo>.Instance!.AsInsertable(new EFEMConfigInfo()).ExecuteCommand() == 0)
             {
                 var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                LogService.Instance.Error($"{str}:CommonConfigInfo", ModuleName);
+                LogService.Instance.Error($"{str}:EFEMConfigInfo", ModuleName);
                 return;
             }
             #endregion
@@ -965,6 +1027,51 @@ namespace JZNB.AOI.Main
 
                 InitTurretAndLensDatabase();
             }
+        }
+            InitTurretAndLensDatabase();
+
+
+            #region Tower
+
+            //IsAnyTable: 判断数据库中是否存在某张表
+            if (BaseDBService<TowerConfigInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(TowerConfigInfo), false))
+            {
+                if (!BaseDBService<TowerConfigInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(TowerConfigInfo)))
+                {
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    LogService.Instance.Error($"{str}:TowerConfigInfo", ModuleName);
+                    return;
+                }
+            }
+            //根据 TowerConfigInfo 模型特性创建对应表结构
+            BaseDBService<TowerConfigInfo>.Instance!.Context.CodeFirst.InitTables<TowerConfigInfo>();
+            if (!BaseDBService<TowerConfigInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(TowerConfigInfo), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                LogService.Instance.Error($"{str}:TowerConfigInfo", ModuleName);
+                return;
+            }
+            var towerStates = Enum.GetNames(typeof(eTowerState)).ToList();
+            towerStates.ForEach(state =>
+            {
+                if (BaseDBService<TowerConfigInfo>.Instance!.AsInsertable(new TowerConfigInfo()
+                {
+                    TowerState = state,
+                    BlueLedState = eLedState.OFF.toString(),
+                    GreenLedState = eLedState.OFF.toString(),
+                    YellowLedState = eLedState.OFF.toString(),
+                    RedLedState = eLedState.OFF.toString(),
+                    BuzzerState = eBuzzerState.OFF.toString(),
+
+                }).ExecuteCommand() == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:TowerConfigInfo", ModuleName);
+                    return;
+                }
+            });
+
+            #endregion
         }
         private void InitJobDataBase()
         {
@@ -1394,7 +1501,7 @@ namespace JZNB.AOI.Main
                 Name = eVariableName.MachineState.ToString(),
                 Type = "SV",
                 ValueFormat = SecsFormat.I1.ToString()
-                 
+
             });
             GlobalData.EAPVariables.Add(new VariableInfo()
             {

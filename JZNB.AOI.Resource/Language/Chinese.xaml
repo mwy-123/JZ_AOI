@@ -185,6 +185,19 @@
     <sys:String x:Key="ShowCrackStr">显示Crack</sys:String>
     <sys:String x:Key="CannotFindMapFileStr">好不到Map文件</sys:String>
     <sys:String x:Key="CannotFindMapTupleFileStr">找不到Map参数文件</sys:String>
+    <sys:String x:Key="FoupOnStr">有料盒</sys:String>
+    <sys:String x:Key="FoupOffStr">无料盒</sys:String>
+    <sys:String x:Key="IdleStr">空闲</sys:String>
+    <sys:String x:Key="RedLedStr">红灯</sys:String>
+    <sys:String x:Key="GreenLedStr">绿灯</sys:String>
+    <sys:String x:Key="YellowLedStr">黄灯</sys:String>
+    <sys:String x:Key="BlueLedStr">蓝灯</sys:String>
+    <sys:String x:Key="BuzzerStr">报警器</sys:String>
+    <sys:String x:Key="LedOnStr">亮</sys:String>
+    <sys:String x:Key="LedOffStr">灭</sys:String>
+    <sys:String x:Key="LedBlinkStr">闪烁</sys:String>
+    <sys:String x:Key="SaveTowerConfigSucceedStr">保存塔灯配置成功</sys:String>
+    <sys:String x:Key="SaveTowerConfigFailedStr">保存塔灯配置失败</sys:String>
 
 
 

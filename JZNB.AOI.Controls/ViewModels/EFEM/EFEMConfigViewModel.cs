@@ -14,5 +14,11 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
     {
         [ObservableProperty]
         private EFEMConfigInfo _EFEM = GlobalData.EFEM!;
+
+
+        public EFEMConfigViewModel()
+        {
+            EFEM = GlobalData.EFEM.Clone();
+        }
     }
 }

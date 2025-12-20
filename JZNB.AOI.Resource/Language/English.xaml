@@ -178,6 +178,20 @@
     <sys:String x:Key="ShowCrackStr">Show Crack</sys:String>
     <sys:String x:Key="CannotFindMapFileStr">Can not Find Map File</sys:String>
     <sys:String x:Key="CannotFindMapTupleFileStr">Can not Find Map Tuple File</sys:String>
+    <sys:String x:Key="FoupOnStr">Foup On</sys:String>
+    <sys:String x:Key="FoupOffStr">Foup Off</sys:String>
+    <sys:String x:Key="IdleStr">Idle</sys:String>
+    <sys:String x:Key="RedLedStr">Red</sys:String>
+    <sys:String x:Key="GreenLedStr">Green</sys:String>
+    <sys:String x:Key="YellowLedStr">Yellow</sys:String>
+    <sys:String x:Key="BlueLedStr">Blue</sys:String>
+    <sys:String x:Key="BuzzerStr">Buzzer</sys:String>
+    <sys:String x:Key="LedOnStr">ON</sys:String>
+    <sys:String x:Key="LedOffStr">OFF</sys:String>
+    <sys:String x:Key="LedBlinkStr">BLINK</sys:String>
+    <sys:String x:Key="SaveTowerConfigSucceedStr">Save Tower Config Succeed</sys:String>
+    <sys:String x:Key="SaveTowerConfigFailedStr">Save Tower Config Failed</sys:String>
+
     
    
 

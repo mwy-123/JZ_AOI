@@ -4,10 +4,12 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.Common;
 using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Motion;
+using JZNB.AOI.Controls.ViewModels.Tower;
 using JZNB.AOI.Controls.ViewModels.User;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.DbModel.Base;
+using JZNB.AOI.Model.DbModel.Tower;
 using JZNB.AOI.Service.DbService;
 using SqlSugar;
 using System.Windows.Controls;
@@ -22,23 +24,26 @@ namespace JZNB.AOI.Config.ViewModels
         /// 当前选择的Tab项
         /// </summary>
         [ObservableProperty]
-        private TabItem selectedItem;
+        private TabItem? selectedItem;
 
         private readonly CommonConfigViewModel? _commonConfigVM;
         private readonly EFEMConfigViewModel? _efemConfigVM;
         private readonly UserManageViewModel? _userManagerVM;
         private readonly MotionParamConfigViewModel? _motionParamConfigVM;
+        private readonly TowerConfigViewModel? _towerConfigVM;
 
         public ConfigMainViewModel(
             EFEMConfigViewModel efemConfigViewModel,
             CommonConfigViewModel commonConfigViewModel,
             UserManageViewModel userManagerViewModel,
-            MotionParamConfigViewModel motionParamConfigViewModel)
+            MotionParamConfigViewModel motionParamConfigViewModel,
+            TowerConfigViewModel towerConfigViewModel)
         {
             _efemConfigVM = efemConfigViewModel;
             _commonConfigVM = commonConfigViewModel;
             _userManagerVM = userManagerViewModel;
             _motionParamConfigVM = motionParamConfigViewModel;
+            _towerConfigVM = towerConfigViewModel;
         }
 
         [RelayCommand]
@@ -127,6 +132,34 @@ namespace JZNB.AOI.Config.ViewModels
                 }
                 GlobalData.MotionParams = motionParams;
             }
+            #endregion
+
+            #region Tower
+            GlobalData.TowerConfigs.Clear();
+            GlobalData.TowerConfigs.Add(_towerConfigVM!.IdleConfig); 
+            GlobalData.TowerConfigs.Add(_towerConfigVM!.RunConfig); 
+            GlobalData.TowerConfigs.Add(_towerConfigVM!.FoupOnConfig); 
+            GlobalData.TowerConfigs.Add(_towerConfigVM!.FoupOffConfig);
+            GlobalData.TowerConfigs.Add(_towerConfigVM!.AlarmConfig);
+            if (!BaseDBService<TowerConfigInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(TowerConfigInfo)))
+            {
+                var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
+                LogService.Error($"{str}:TowerConfigInfo", ModuleName);
+                return;
+            }
+            if (BaseDBService<TowerConfigInfo>.Instance!.AsInsertable(GlobalData.TowerConfigs!).ExecuteCommand() > 0)
+            {
+                var str = Utils.TryFindResource("SaveTowerConfigSucceedStr", "Save Tower Config Succeed");
+                LogService.Info(str, ModuleName);
+            }
+            else
+            {
+                var str = Utils.TryFindResource("SaveTowerConfigFailedStr", "Save Tower Config Failed");
+                LogService.Error(str, ModuleName);
+                return;
+            }
+
+
             #endregion
         }
 

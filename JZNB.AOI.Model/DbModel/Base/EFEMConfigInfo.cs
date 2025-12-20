@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using Dm.util;
 using JZNB.AOI.Common;
+using JZNB.AOI.Model.DbModel.Tower;
 using SqlSugar;
 using System;
 using System.Collections.Generic;
@@ -81,6 +82,10 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref brand, value); OnPropertyChanged(); }
         }
 
+        public EFEMConfigInfo Clone()
+        {
+            return (EFEMConfigInfo)this.MemberwiseClone();
+        }
 
     }
 }

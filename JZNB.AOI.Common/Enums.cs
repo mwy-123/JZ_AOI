@@ -1076,6 +1076,16 @@ namespace JZNB.AOI.Common
         ON,
         BLINK
     };
+
+
+    public enum eTowerState
+    {
+        IDLE,
+        RUN,
+        FOUPON,
+        FOUPOFF,
+        ALARM
+    }
     public enum NotchDirection
     {
         Top,
@@ -1083,4 +1093,6 @@ namespace JZNB.AOI.Common
         Left,
         Right
     };
+
+    
 }
