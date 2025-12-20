@@ -5,6 +5,7 @@ using JZNB.AOI.Logging;
 using System;
 using System.Collections.Generic;
 using System.Formats.Tar;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
@@ -54,8 +55,23 @@ namespace JZNB.AOI.Algo
             HTuple? hv_phyY = null;
             try
             {
+                if (!File.Exists(stitchingMapPath))
+                {
+                    
+                    str = Utils.TryFindResource("CannotFindMapFileStr", "Can not Find Map File");
+                    LogService.Instance.Info($"{str}:{stitchingMapPath}", ModuleName);
+                    return false;
+                }
 
-                HOperatorSet.ReadImage(out HObject ho_Tileimg, "E:/Backup/项目/ab1项目/Algo/石峰/TieImg2D/TileImg.bmp");
+                if (!File.Exists(stitchingMapParamTuplePath))
+                {
+
+                    str = Utils.TryFindResource("CannotFindMapTupleFileStr", "Can not Find Map Tuple File");
+                    LogService.Instance.Info($"{str}:{stitchingMapPath}", ModuleName);
+                    return false;
+                }
+
+                HOperatorSet.ReadImage(out HObject ho_Tileimg,stitchingMapPath);
                 using (HDevDisposeHelper dh = new HDevDisposeHelper())
                 {
                     HOperatorSet.GenRectangle2(out ho_ROI_0, 120.806, 1926.5, (new HTuple(86.7034)).TupleRad()
@@ -72,8 +88,8 @@ namespace JZNB.AOI.Algo
 
                 HOperatorSet.GenCrossContourXld(out ho_Cross, hv_Row, hv_Column, 60, 0.75);
 
-                HOperatorSet.ReadTuple("E:/Backup/项目/ab1项目/Algo/石峰/TieImg2D/TileMat.tup",
-           out hv_mat);
+
+                HOperatorSet.ReadTuple(stitchingMapParamTuplePath,out hv_mat);
 
                 //HOperatorSet.AffineTransPoint2d(hv_mat, 2380, 2104, out hv_plcy, out hv_plcx);
 

@@ -183,6 +183,8 @@
     <sys:String x:Key="ShowDieShiftStr">显示DieShift</sys:String>
     <sys:String x:Key="ShowSOHStr">显示SOH</sys:String>
     <sys:String x:Key="ShowCrackStr">显示Crack</sys:String>
+    <sys:String x:Key="CannotFindMapFileStr">好不到Map文件</sys:String>
+    <sys:String x:Key="CannotFindMapTupleFileStr">找不到Map参数文件</sys:String>
 
 
 

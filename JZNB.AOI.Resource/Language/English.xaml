@@ -176,6 +176,8 @@
     <sys:String x:Key="ShowDieShiftStr">Show DieShift</sys:String>
     <sys:String x:Key="ShowSOHStr">Show SOH</sys:String>
     <sys:String x:Key="ShowCrackStr">Show Crack</sys:String>
+    <sys:String x:Key="CannotFindMapFileStr">Can not Find Map File</sys:String>
+    <sys:String x:Key="CannotFindMapTupleFileStr">Can not Find Map Tuple File</sys:String>
     
    
 

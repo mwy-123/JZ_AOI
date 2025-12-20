@@ -123,9 +123,6 @@ namespace JZNB.AOI.Controls.Views.Map
 
         public ObservableCollection<MapDie> Dies { get; set; } = new ObservableCollection<MapDie>();
 
-
-        public List<MapPixelInfo> Map { get; set; }
-
         // 初始化晶粒
         private void InitializeDies()
         {
