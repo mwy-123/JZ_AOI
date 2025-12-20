@@ -42,6 +42,14 @@ namespace JZNB.AOI.Auto.Model
         /// </summary>
         public Position RoughMarkPosition { get; set; } = new Position() { X = 100, Y = 100, Z = 0 };
 
+
+ 
+        public Position ThetaCalLeftMarkPosition { get; set; } = new Position() { X = 44.5176, Y = 240.3017, Z = -33.19 };
+        public Position ThetaCalRightMarkPosition { get; set; } = new Position() { X = 327.736, Y = 240.5017, Z = -33.19 };
+
+        public JZMat ThetaCalLeftMarkTemplate { get; set; } = new JZMat();
+        public JZMat ThetaCalRightMarkTemplate { get; set; } = new JZMat();
+
         /// <summary>
         /// 开始扫描的位置
         /// </summary>
@@ -92,7 +100,7 @@ namespace JZNB.AOI.Auto.Model
             {
                 //TestAlgo();
 
-                var algo = new AlgoTest();
+                //var algo = new AlgoTest();
                 //algo.MeasureAB1MatchShapeHTest();
                 //algo.MeasureAB1DieShiftTest();
                 //algo.MeasureAB1GapTest();
@@ -106,56 +114,75 @@ namespace JZNB.AOI.Auto.Model
                 return true;
                 //拍照拿个Mark图
                 var str = "";
-                var cam = camera!.GetCamera(CameraType.WhiteLightCamera);
-                if (cam == null)
-                {
-                    EAPEntry.Instance.ReportAlarm(AlarmType.CameraAlarm);
-                    str = Utils.TryFindResource("CannotFindCameraStr", "Cannot Find Camera");
-                    LogService.Instance.Error(str, ModuleName);
-                    return false;
-                }
-                if (!cam.Connect())
-                {
-                    return false;
-                }
-                var frame = cam.GrabOne(5000);
-                if (frame == null)
-                {
-                    LogService.Instance.Error("Can not grabe one image", ModuleName);
-                    return false;
-                }
-                var bmp = frame.ToBitmap();
-                if (!Directory.Exists(Commons.AcquireImagesDir))
-                {
-                    Directory.CreateDirectory(Commons.AcquireImagesDir);
-                }
-                var filePath = Path.Combine(Commons.AcquireImagesDir, "MarkTemplate.bmp");
-                bmp.Save(filePath,ImageFormat.Bmp);
-                //var roi = cam.GetRoiItem();
-                //if (roi == null)
-                //{
-                //    return false;
-                //};
                 JZRect rect = new JZRect();
                 rect.x = 949;
                 rect.y = 282;
                 rect.width = 895;
                 rect.height = 1266;
 
-                if (!CreateMarkTemplate(frame.ToJZMat(), rect))
+                ModePara modelpara = new ModePara
                 {
-                    return false;
-                }
+                    lowthre = 50,
+                    highthre = 150,
+                    dis = 100,
+                    levels = 360,
+                    dp = 2,
+                    maxBufferSize = 1000,
+                };
+
+                //if (GoToPostionAndCreateTemplate(ThetaCalLeftMarkPosition,nameof(ThetaCalLeftMarkPosition),new EveryDieNoMat(),rect,modelpara,out ThetaCalLeftMarkTemplate))
 
 
-                if (!GetRoughXYOffset(out double offsetX, out double offsetY))
-                {
-                    return false;
-                }
+                //var cam = camera!.GetCamera(CameraType.WhiteLightCamera);
+                //if (cam == null)
+                //{
+                //    EAPEntry.Instance.ReportAlarm(AlarmType.CameraAlarm);
+                //    str = Utils.TryFindResource("CannotFindCameraStr", "Cannot Find Camera");
+                //    LogService.Instance.Error(str, ModuleName);
+                //    return false;
+                //}
+                //if (!cam.Connect())
+                //{
+                //    return false;
+                //}
+                //var frame = cam.GrabOne(5000);
+                //if (frame == null)
+                //{
+                //    LogService.Instance.Error("Can not grabe one image", ModuleName);
+                //    return false;
+                //}
+                //var bmp = frame.ToBitmap();
+                //if (!Directory.Exists(Commons.AcquireImagesDir))
+                //{
+                //    Directory.CreateDirectory(Commons.AcquireImagesDir);
+                //}
+                //var filePath = Path.Combine(Commons.AcquireImagesDir, "MarkTemplate.bmp");
+                //bmp.Save(filePath,ImageFormat.Bmp);
+                //var roi = cam.GetRoiItem();
+                //if (roi == null)
+                //{
+                //    return false;
+                //};
+                //JZRect rect = new JZRect();
+                //rect.x = 949;
+                //rect.y = 282;
+                //rect.width = 895;
+                //rect.height = 1266;
 
-                RoughOffsetX = offsetX;
-                RoughOffsetY = offsetY;
-                LogService.Instance.Info($"RoughOffsetX is {RoughOffsetX},RoughOffsetY is {RoughOffsetY}");
+                //if (!CreateMarkTemplate(frame.ToJZMat(), rect))
+                //{
+                //    return false;
+                //}
+
+
+                //if (!GetRoughXYOffset(out double offsetX, out double offsetY))
+                //{
+                //    return false;
+                //}
+
+                //RoughOffsetX = offsetX;
+                //RoughOffsetY = offsetY;
+                //LogService.Instance.Info($"RoughOffsetX is {RoughOffsetX},RoughOffsetY is {RoughOffsetY}");
 
                 //扫描map图
                 if (!ScanWafer())
@@ -180,6 +207,95 @@ namespace JZNB.AOI.Auto.Model
 
 
         }
+
+        public bool GoToPostionAndCreateTemplate(Position pos,string templateName, EveryDieNoMat dieNoMat, JZRect rect, ModePara modelpara,ref JZMat template)
+        {
+            var algo = IntPtr.Zero;
+            try
+            {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
+
+                var result = motion!.GoToPosition(pos);
+                if (!result)
+                {
+                    return false;
+                }
+
+                var cam = camera!.GetCamera(CameraType.WhiteLightCamera);
+                if (cam == null)
+                {
+                    EAPEntry.Instance.ReportAlarm(AlarmType.CameraAlarm);
+                    str = Utils.TryFindResource("CannotFindCameraStr", "Cannot Find Camera");
+                    LogService.Instance.Error(str, ModuleName);
+                    return false;
+                }               
+
+                if (!cam.Connect())
+                {
+                    return false;
+                }
+                var frame = cam.GrabOne(5000);
+                if (frame == null)
+                {
+                    LogService.Instance.Error("Can not grabe one image", ModuleName);
+                    return false;
+                }
+                var bmp = frame.ToBitmap();
+                if (!Directory.Exists(Commons.AcquireImagesDir))
+                {
+                    Directory.CreateDirectory(Commons.AcquireImagesDir);
+                }
+                var filePath = Path.Combine(Commons.AcquireImagesDir, $"{templateName}.bmp");
+                bmp.Save(filePath, ImageFormat.Bmp);
+                //var roi = cam.GetRoiItem();
+                //if (roi == null)
+                //{
+                //    return false;
+                //};
+                //JZRect rect = new JZRect();
+                //rect.x = 949;
+                //rect.y = 282;
+                //rect.width = 895;
+                //rect.height = 1266;
+
+                algo = MeasureAB1.MeasureAB1_Create();
+
+                //EveryDieNoMat everydieNoMat = new EveryDieNoMat();
+
+                //ModePara modelpara = new ModePara
+                //{
+                //    lowthre = 50,
+                //    highthre = 150,
+                //    dis = 100,
+                //    levels = 360,
+                //    dp = 2,
+                //    maxBufferSize = 1000,
+                //};
+
+                MeasureAB1.MeasureAB1_TestCreateTemplate(algo, dieNoMat, frame.ToJZMat(), rect, modelpara, template);
+                return true;
+
+            }
+            catch (Exception ex)
+            {
+                EAPEntry.Instance.ReportAlarm(AlarmType.SoftwareAlarm);
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}:{ex}", ModuleName);
+                return false;
+            }
+            finally
+            {
+                if (algo != IntPtr.Zero)
+                {
+                    LogService.Instance.Debug("MeasureAB1_Delete", ModuleName);
+                    MeasureAB1.MeasureAB1_Delete(algo);
+                }
+
+            }
+
+        }
+
+        
 
         public bool CreateMarkTemplate(JZMat imageMat, JZRect rect)
         {
