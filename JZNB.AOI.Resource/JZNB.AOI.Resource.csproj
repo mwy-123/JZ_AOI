@@ -44,6 +44,8 @@
     <None Remove="Assets\Images\logo.png" />
     <None Remove="Assets\Images\logo2.jpg" />
     <None Remove="Assets\Images\Operator.svg" />
+    <None Remove="Assets\Images\PosMags.svg" />
+    <None Remove="Assets\Images\PosMove.svg" />
     <None Remove="Assets\Images\query.svg" />
     <None Remove="Assets\Images\remove.svg" />
     <None Remove="Assets\Images\run.svg" />
@@ -102,6 +104,8 @@
     <Resource Include="Assets\Images\logo.png" />
     <Resource Include="Assets\Images\logo2.jpg" />
     <Resource Include="Assets\Images\Operator.svg" />
+    <Resource Include="Assets\Images\PosMags.svg" />
+    <Resource Include="Assets\Images\PosMove.svg" />
     <Resource Include="Assets\Images\query.svg" />
     <Resource Include="Assets\Images\remove.svg" />
     <Resource Include="Assets\Images\run.svg" />

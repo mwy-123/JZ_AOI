@@ -17,8 +17,10 @@ using JZNB.AOI.NavContainer;
 using JZNB.AOI.Resource.Converters;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Camera.CaliService;
+using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.Motion;
 using Microsoft.Extensions.DependencyInjection;
+using SqlSugar;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -26,6 +28,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -196,7 +199,6 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             {
                 if (SetProperty(ref selectLens, value))
                 {
-                    UpdateCurrentLensInfo();
                 }
             }
         }
@@ -375,30 +377,6 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         private CaliMode caliMode = new();
 
         /// <summary>
-        /// 计算得到的像元尺寸X (mm/pixel)
-        /// </summary>
-        [ObservableProperty]
-        private double pixelSizeX;
-
-        /// <summary>
-        /// 计算得到的像元尺寸Y (mm/pixel)
-        /// </summary>
-        [ObservableProperty]
-        private double pixelSizeY;
-
-        /// <summary>
-        /// RMS误差
-        /// </summary>
-        [ObservableProperty]
-        private double rmsError;
-
-        /// <summary>
-        /// 旋转角度 (度)
-        /// </summary>
-        [ObservableProperty]
-        private double rotationDeg;
-
-        /// <summary>
         /// 模板显示区域
         /// </summary>
         [ObservableProperty]
@@ -538,39 +516,6 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         }
 
         /// <summary>
-        /// 更新当前镜头信息显示
-        /// </summary>
-        private void UpdateCurrentLensInfo()
-        {
-            try
-            {
-                if (SelectLens?.PixelSizeCaliResult != null)
-                {
-                    var result = SelectLens.PixelSizeCaliResult;
-                    PixelSizeX = result.PixelSizeX;
-                    PixelSizeY = result.PixelSizeY;
-                    RotationDeg = result.RotationDeg;
-                    RmsError = result.RmsError;
-                }
-                else
-                {
-                    PixelSizeX = 0;
-                    PixelSizeY = 0;
-                    RotationDeg = 0;
-                    RmsError = 0;
-                }
-
-                CalibrationStatus = SelectLens != null
-                    ? $"当前镜头: {SelectLens.Magnification.GetDescription()}"
-                    : "未选择镜头";
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance.Warn($"更新镜头信息失败: {ex.Message}", LogSource);
-            }
-        }
-
-        /// <summary>
         /// 刷新像素尺寸表格显示
         /// </summary>
         private void RefreshPixelSizeTable()
@@ -615,10 +560,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 // 需要先判断Z轴位置是否安全
                 // await TurretService.SwitchLensAsync(SelectLens);
 
-                await Task.Delay(100); // 模拟切换延时
-
-                // 更新显示
-                UpdateCurrentLensInfo();
+                await Task.Delay(100); 
 
                 CalibrationStatus = $"已切换到 {magText} 镜头";
                 LogService.Instance.Info($"切换到镜头: {magText}", LogSource);
@@ -974,12 +916,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 // 8. 更新UI显示
                 dispatcher.Invoke(() =>
                 {
-                    PixelSizeX = result.PixelSizeX;
-                    PixelSizeY = result.PixelSizeY;
-                    RotationDeg = result.RotationDeg;
-                    RmsError = result.RmsError;
 
-                    // 临时保存到当前镜头（未持久化）
                     if (SelectLens != null)
                     {
                         SelectLens.PixelSizeCaliResult = result;
@@ -993,11 +930,11 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                     MessageBox.Show(
                         $"N点标定完成！\n\n" +
                         $"镜头: {magText}\n" +
-                        $"像素尺寸X: {PixelSizeX:F8} mm/pixel\n" +
-                        $"像素尺寸Y: {PixelSizeY:F8} mm/pixel\n" +
-                        $"旋转角度: {RotationDeg:F4}°\n" +
-                        $"RMS误差: {RmsError:F4} pixel\n" +
-                        $"最大误差: {result.MaxError:F4} pixel\n\n" +
+                        $"像素尺寸X: {SelectLens!.PixelSizeCaliResult.PixelSizeX:F8} mm/pixel\n" +
+                        $"像素尺寸Y: {SelectLens!.PixelSizeCaliResult.PixelSizeY:F8} mm/pixel\n" +
+                        $"旋转角度: {SelectLens!.PixelSizeCaliResult.RotationDeg:F4}°\n" +
+                        $"RMS误差: {SelectLens!.PixelSizeCaliResult.RmsError:F4} pixel\n" +
+                        $"最大误差: {SelectLens!.PixelSizeCaliResult.MaxError:F4} pixel\n\n" +
                         $"点击\"保存\"按钮将结果保存到镜头配置。",
                         "标定成功",
                         MessageBoxButton.OK,
@@ -1144,28 +1081,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
                 string magText = SelectLens.Magnification.GetDescription();
 
-                // 更新镜头配置
-                SelectLens.PixelSizeCaliResult = new PixelSizeCaliResult
-                {
-                    Success = true,
-                    PixelSizeX = PixelSizeX,
-                    PixelSizeY = PixelSizeY,
-                    RotationDeg = RotationDeg,
-                    RmsError = RmsError,
-                    PointCount = CaliMode.PointCount
-                };
-
-                // 保存变换矩阵
-                if (CaliMode.HomMat2D != null && CaliMode.HomMat2D.Length >= 6)
-                {
-                    SelectLens.PixelSizeCaliResult.HomMat2D = new double[6];
-                    for (int i = 0; i < 6; i++)
-                    {
-                        SelectLens.PixelSizeCaliResult.HomMat2D[i] = CaliMode.HomMat2D[i].D;
-                    }
-                }
-
-                // 保存到数据库（预留接口）
+                // 保存到数据库
                 SaveLensConfigToDatabase(SelectLens);
 
                 // 刷新显示
@@ -1176,7 +1092,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                     "保存成功", MessageBoxButton.OK, MessageBoxImage.Information);
 
                 LogService.Instance.Info($"标定结果已保存: {magText}, " +
-                    $"PixelSizeX={PixelSizeX:F8}, PixelSizeY={PixelSizeY:F8}", LogSource);
+                    $"PixelSizeX={SelectLens!.PixelSizeCaliResult.PixelSizeX:F8}, PixelSizeY={SelectLens!.PixelSizeCaliResult.PixelSizeY:F8}", LogSource);
             }
             catch (Exception ex)
             {
@@ -1187,65 +1103,31 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         }
 
         /// <summary>
-        /// 保存镜头配置到数据库（预留接口）
+        /// 保存镜头配置到数据库
         /// </summary>
         private void SaveLensConfigToDatabase(LensConfig lensConfig)
         {
             // TODO: 实现数据库保存逻辑
             string magText = lensConfig.Magnification.GetDescription();
-            LogService.Instance.Info($"镜头配置保存（待实现数据库）: {magText}", LogSource);
-        }
 
-        /// <summary>
-        /// 手动输入像素尺寸保存命令
-        /// </summary>
-        [RelayCommand]
-        private void SaveManualInput()
-        {
-            try
+            var res = BaseDBService<LensConfig>.Instance!.Context.Updateable(lensConfig).ExecuteCommand();
+            if (res > 0)
             {
-                if (ManualPixelSizeInput <= 0)
-                {
-                    MessageBox.Show("请输入有效的像素尺寸值（大于0）", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
-                }
-
-                if (SelectLens == null)
-                {
-                    MessageBox.Show("未选择镜头", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-                    return;
-                }
-
-                string magText = SelectLens.Magnification.GetDescription();
-
-                // 更新像素尺寸
-                SelectLens.PixelSizeCaliResult = new PixelSizeCaliResult
-                {
-                    Success = true,
-                    PixelSizeX = ManualPixelSizeInput,
-                    PixelSizeY = ManualPixelSizeInput,
-                    RotationDeg = 0,
-                    RmsError = 0,
-                    PointCount = 0
-                };
-
-                // 保存到数据库
-                SaveLensConfigToDatabase(SelectLens);
-
-                // 更新显示
-                PixelSizeX = ManualPixelSizeInput;
-                PixelSizeY = ManualPixelSizeInput;
-                RefreshPixelSizeTable();
-
-                MessageBox.Show($"手动输入的像素尺寸已保存到 {magText}\n\n值: {ManualPixelSizeInput:F8} mm/pixel",
-                    "保存成功", MessageBoxButton.OK, MessageBoxImage.Information);
-
-                LogService.Instance.Info($"手动输入像素尺寸已保存: {magText}, PixelSize={ManualPixelSizeInput:F8}", LogSource);
+                LogService.Instance.Info($"镜头配置保存成功: {magText}", LogSource);
             }
-            catch (Exception ex)
+            else
             {
-                LogService.Instance.Error($"保存手动输入失败: {ex.Message}", LogSource);
-                MessageBox.Show($"保存失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                LogService.Instance.Info($"镜头配置保存失败: {magText}", LogSource);
+            }
+
+            res = BaseDBService<PixelSizeCaliResult>.Instance!.Context.Updateable(lensConfig.PixelSizeCaliResult).ExecuteCommand();
+            if (res > 0)
+            {
+                LogService.Instance.Info($"镜头标定结果配置保存成功: {magText}", LogSource);
+            }
+            else
+            {
+                LogService.Instance.Info($"镜头配置保存失败: {magText}", LogSource);
             }
         }
 
@@ -1851,11 +1733,6 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         #endregion
 
         #region ROI 文件操作命令
-        [RelayCommand]
-        public void SaveSelectRoi()
-        {
-            SelectedCamera!.MFTurret!.TurretConfig!.CurrentLens.CurrentItem = SelectedRoi;
-        }
 
         /// <summary>
         /// 保存ROI到文件
@@ -2174,11 +2051,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
         public (double MachineX, double MachineY) GetPiexToMachine(FrameData image, int pixeX, int pixeY)
         {
-
-            HTuple hv_Mat = new HTuple();
             HTuple ResMachineX, ResMachineY;
-            hv_Mat.Dispose();
-            HOperatorSet.ReadTuple("C:/Users/Admin/Desktop/GrayMat.tup", out hv_Mat);
 
             double currentMachineX = MotionService!.AxisX!.GetPosition();
             double currentMachineY = MotionService!.AxisY!.GetPosition();
@@ -2186,11 +2059,11 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             int imageWidth = (int)image.Width / 2;
             int imageHeight = (int)image.Height / 2;
 
-            HOperatorSet.AffineTransPoint2d(hv_Mat, pixeX - imageHeight, pixeY - imageWidth, out ResMachineX, out ResMachineY);
+            HOperatorSet.AffineTransPoint2d(SelectLens!.PixelSizeCaliResult.Mat2D, pixeX - imageHeight, pixeY - imageWidth, out ResMachineX, out ResMachineY);
 
             double MachineX = currentMachineX - ResMachineX;
             double MachineY = currentMachineY - ResMachineY;
-            hv_Mat.Dispose();
+
             ResMachineX.Dispose(); ResMachineY.Dispose();
             MotionService.AxisX.MoveAbsolute(MachineX);
             MotionService.AxisY.MoveAbsolute(MachineY);

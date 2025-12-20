@@ -1,5 +1,8 @@
-﻿using HalconDotNet;
+﻿using CommunityToolkit.Mvvm.Messaging;
+using HalconDotNet;
+using JZNB.AOI.Common;
 using JZNB.AOI.Logging;
+using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.Camera.NinePointCali;
 using JZNB.AOI.Model.Camera.RotationCenterCali;
 
@@ -87,7 +90,8 @@ namespace JZNB.AOI.Service.Camera.CaliService
             out double row, out double col, out double angle, out double score)
         {
             row = col = angle = score = 0;
-
+            HTuple hv_HomMat2D = new HTuple();
+            HObject ho_ContoursAffineTrans = new HObject();
             HObject hv_Model = new HObject();
             try
             {
@@ -135,6 +139,28 @@ namespace JZNB.AOI.Service.Camera.CaliService
 
 
                     HOperatorSet.GetShapeModelContours(out hv_Model, caliMode.ShapeModelID, 1);
+                    hv_HomMat2D.Dispose();
+                    //计算从"原始位置"到"匹配位置"的变换矩阵
+                    HOperatorSet.VectorAngleToRigid(0, 0, 0, rowResult, colResult, angleResult, out hv_HomMat2D);
+                    ho_ContoursAffineTrans.Dispose();
+                    //将模板轮廓按照变换矩阵进行旋转和平移
+                    HOperatorSet.AffineTransContourXld(hv_Model, out ho_ContoursAffineTrans,
+                        hv_HomMat2D);
+
+                    // 创建请求
+                    var caliData = new CaliData
+                    {
+                        Image = image.Clone(),
+                        ContoursAffineTrans = ho_ContoursAffineTrans,
+                        SourceId = LogSource,
+                        Guid = Guid.NewGuid()
+                    };
+
+                    // 发送消息给ImageDisplayView
+                    WeakReferenceMessenger.Default.Send(
+                        new ShowCaliRoiMessage(caliData),  // 消息内容
+                        Commons.TOKEN_CALI_ROI);  // 消息频道
+
                     LogService.Instance.Debug($"模板匹配成功: Row={row:F4}, Col={col:F4}, Score={score:F4}", LogSource);
                     return true;
                 }
@@ -148,6 +174,12 @@ namespace JZNB.AOI.Service.Camera.CaliService
             {
                 LogService.Instance.Error($"模板匹配异常: {ex.Message}", LogSource);
                 return false;
+            }
+            finally
+            {
+                image.Dispose();
+                hv_HomMat2D.Dispose();
+                ho_ContoursAffineTrans.Dispose();
             }
         }
 
@@ -309,6 +341,66 @@ namespace JZNB.AOI.Service.Camera.CaliService
         #region 旋转中心标定
 
         /// <summary>
+        /// 根据机械坐标使用halcon 拟圆  得出大概的机械圆心坐标
+        /// </summary>
+        /// <param name="rotationCenterCaliMode"></param>
+        /// <returns></returns>
+        public (double x, double y) QuasiCircle(RotationCenterCaliMode rotationCenterCaliMode)
+        {
+            (HTuple rows, HTuple cols) = rotationCenterCaliMode.GetThickHTuple();
+
+            HObject contour = null;
+            try
+            {
+                // 步骤1：从机械坐标点生成 XLD 轮廓
+                // rows 对应 Y 坐标，cols 对应 X 坐标
+                HOperatorSet.GenContourPolygonXld(out contour, rows, cols);
+
+                // 步骤2：使用代数方法拟合圆
+                // Algorithm 参数说明：
+                //   "algebraic" - 代数拟合，计算速度快，适合粗定位
+                //   "ahuber"    - 带 Huber 权重的代数拟合，对离群点更鲁棒
+                //   "atukey"    - 带 Tukey 权重的代数拟合，对离群点最鲁棒
+                //   "geometric" - 几何拟合，更精确但计算量大
+                HOperatorSet.FitCircleContourXld(
+                    contour,
+                    "algebraic",    // Algorithm: 代数拟合算法
+                    -1,             // MaxNumPoints: -1表示使用所有点
+                    0,              // MaxClosureDist: 最大闭合距离，0表示不闭合
+                    0,              // ClippingEndPoints: 裁剪端点数，0表示不裁剪
+                    3,              // Iterations: 迭代次数
+                    2,              // ClippingFactor: 裁剪因子
+                    out HTuple centerRow,
+                    out HTuple centerCol,
+                    out HTuple radius,
+                    out HTuple startPhi,
+                    out HTuple endPhi,
+                    out HTuple pointOrder);
+
+                // 步骤3：验证拟合结果
+                if (centerRow.Length == 0 || centerCol.Length == 0 || radius.Length == 0)
+                {
+                    throw new InvalidOperationException("圆拟合失败，无法获取圆心坐标");
+                }
+
+                // 将拟合半径保存到标定模式中，用于后续验证
+                rotationCenterCaliMode.FitRadius = radius.D;
+
+                // 返回圆心坐标 (X=Col, Y=Row)
+                return (centerCol.D, centerRow.D);
+            }
+            catch (Exception hex)
+            {
+                throw new InvalidOperationException($"HALCON圆拟合出错: {hex.Message}", hex);
+            }
+            finally
+            {
+                contour?.Dispose();
+            }
+        }
+
+
+        /// <summary>
         /// 创建旋转中心标定模板
         /// </summary>
         public bool CreateRotationCenterPattern(HObject image, HObject region, RotationCenterCaliMode caliMode)
@@ -394,6 +486,10 @@ namespace JZNB.AOI.Service.Camera.CaliService
             // 初始化输出参数为0
             row = col = angle = score = 0;
 
+            HObject ho_ModelContours = null;
+            HObject ho_ContoursAffineTrans = new HObject();
+            HTuple hv_HomMat2D = new HTuple();
+
             try
             {
                 if (!caliMode.IsPatternTrained || caliMode.ShapeModelID == null)
@@ -402,27 +498,15 @@ namespace JZNB.AOI.Service.Camera.CaliService
                     return false;
                 }
 
-                // 转换为灰度图
-                HOperatorSet.CountChannels(image, out HTuple channels);
-                HObject grayImage;
-                if (channels.I > 1)
-                {
-                    HOperatorSet.Rgb1ToGray(image, out grayImage);
-                }
-                else
-                {
-                    grayImage = image.Clone();
-                }
-
                 // 执行形状匹配 - 支持全角度范围
                 HOperatorSet.FindShapeModel(
-                    grayImage,                                                     // 待搜索的图像
+                    image,                                                     // 待搜索的图像
                     caliMode.ShapeModelID,                              // 模板ID（之前创建的）
                     -Math.PI,                                                       // AngleStart: 搜索起始角度 = -180°
                     2 * Math.PI,                                                   // AngleExtent: 搜索角度范围 = 360°
                     0.6,                                                                // MinScore: 最低匹配分数阈值 (0.6 = 60%)
                     1,                                                                  // NumMatches: 最多返回1个匹配结果
-                    0,                                                                  // MaxOverlap: 最大重叠率（0表示不允许重叠）
+                    0.5,                                                                // MaxOverlap: 最大重叠率
                     "least_squares_high",                                   // SubPixel: 亚像素精度模式（高精度）
                     0,                                                                  // NumLevels: 金字塔层数 0=使用创建时的设置
                     0.9,                                                               // Greediness: 贪婪度（0.9=较贪婪，速度快）
@@ -430,8 +514,6 @@ namespace JZNB.AOI.Service.Camera.CaliService
                     out HTuple colResult,                    // 输出：匹配位置的列坐标
                     out HTuple angleResult,                // 输出：匹配的旋转角度（弧度）
                     out HTuple scoreResult);                // 输出：匹配分数（0~1） 
-
-                grayImage.Dispose();
 
                 // ==================== 判断匹配结果 ====================
                 // 检查是否找到匹配，且分数大于阈值
@@ -443,6 +525,32 @@ namespace JZNB.AOI.Service.Camera.CaliService
                     score = scoreResult.D;    // 匹配得分
 
                     LogService.Instance.Debug($"旋转中心模板匹配成功: Row={row:F4}, Col={col:F4}, Angle={angle * 180 / Math.PI:F2}°, Score={score:F4}", LogSource);
+
+                    HOperatorSet.GetShapeModelContours(out ho_ModelContours, caliMode.ShapeModelID, 1);
+
+
+                    hv_HomMat2D.Dispose();
+                    //计算从"原始位置"到"匹配位置"的变换矩阵
+                    HOperatorSet.VectorAngleToRigid(0, 0, 0, rowResult, colResult, angleResult, out hv_HomMat2D);
+                    ho_ContoursAffineTrans.Dispose();
+                    //将模板轮廓按照变换矩阵进行旋转和平移
+                    HOperatorSet.AffineTransContourXld(ho_ModelContours, out ho_ContoursAffineTrans,
+                        hv_HomMat2D);
+
+                    // 创建请求
+                    var caliData = new CaliData
+                    {
+                        Image = image.Clone(),
+                        ContoursAffineTrans = ho_ContoursAffineTrans,
+                        SourceId = LogSource,
+                        Guid = Guid.NewGuid()
+                    };
+
+                    // 发送消息给ImageDisplayView
+                    WeakReferenceMessenger.Default.Send(
+                        new ShowCaliRoiMessage(caliData),  // 消息内容
+                        Commons.TOKEN_CALI_ROI);  // 消息频道
+
                     return true;
                 }
                 else
@@ -455,6 +563,10 @@ namespace JZNB.AOI.Service.Camera.CaliService
             {
                 LogService.Instance.Error($"旋转中心模板匹配异常: {ex.Message}", LogSource);
                 return false;
+            }
+            finally
+            {
+                image.Dispose();
             }
         }
 
@@ -477,7 +589,7 @@ namespace JZNB.AOI.Service.Camera.CaliService
             try
             {
                 // 获取采集的点数量
-                int n = caliMode.PointCount;
+                int n = caliMode.ThickPointCount;
 
                 // 至少需要3个点才能拟合圆
                 if (n < 3)
@@ -488,10 +600,8 @@ namespace JZNB.AOI.Service.Camera.CaliService
                     return result;
                 }
 
-                // 使用Halcon进行圆拟合
-                // 将List转换为Halcon的HTuple类型
-                HTuple rows = new HTuple(caliMode.PixelRows.ToArray());
-                HTuple cols = new HTuple(caliMode.PixelCols.ToArray());
+                (HTuple rows,HTuple cols) = caliMode.GetThickHTuple();
+
 
                 // 根据点坐标生成一条XLD轮廓（连接所有点）
                 HOperatorSet.GenContourPolygonXld(out HObject contour, rows, cols);
@@ -529,39 +639,23 @@ namespace JZNB.AOI.Service.Camera.CaliService
                 double imageCenterCol = imageWidth / 2.0;
                 double imageCenterRow = imageHeight / 2.0;
 
-                // 计算偏移量（单位：mm）
-                // 正X = 旋转中心在图像中心右侧
-                // 正Y = 旋转中心在图像中心下方
-                result.OffsetX = (result.CenterCol - imageCenterCol) * pixelSizeX;
-                result.OffsetY = (result.CenterRow - imageCenterRow) * pixelSizeY;
-                result.FitRadiusMm = result.FitRadius * (pixelSizeX + pixelSizeY) / 2.0;
-
                 // 保存标定参数
                 result.StartAngle = caliMode.StartAngle;    // 起始角度
                 result.EndAngle = caliMode.EndAngle;      // 结束角度
                 result.AngleStep = caliMode.AngleStep;    // 角度步长
-                result.PixelSizeX = pixelSizeX;                     // 像素尺寸X
-                result.PixelSizeY = pixelSizeY;                     // 像素尺寸Y
                 result.PointCount = n;                                // 标定点数量
                 result.CalibrationTime = DateTime.Now;   // 标定时间
-
-                // 保存标定点数据（用于后续可视化和验证）
-                result.PixelColList = caliMode.PixelCols.ToArray();
-                result.PixelRowList = caliMode.PixelRows.ToArray();
-                result.AngleList = caliMode.RotationAngles.ToArray();
 
                 // ==================== 更新标定模式状态 ====================
                 caliMode.CenterRow = result.CenterRow;
                 caliMode.CenterCol = result.CenterCol;
-                caliMode.FitRadius = result.FitRadius;
                 caliMode.IsCalibrated = true;   // 标记标定完成
 
                 result.Success = true;
 
                 LogService.Instance.Info($"旋转中心标定完成: " +
                     $"Center=({result.CenterCol:F2}, {result.CenterRow:F2}) pixel, " +
-                    $"Offset=({result.OffsetX:F4}, {result.OffsetY:F4}) mm, " +
-                    $"Radius={result.FitRadius:F2} pixel ({result.FitRadiusMm:F4} mm), " +
+                    $"Radius= ({result.FitRadiusMm:F4} mm), " +
                     $"RMS={result.RmsError:F4} pixel, Points={n}", LogSource);
 
                 return result;
@@ -582,15 +676,17 @@ namespace JZNB.AOI.Service.Camera.CaliService
         {
             try
             {
-                int n = caliMode.PointCount;
+                int n = caliMode.ThickPointCount;
                 double sumSquaredError = 0;
                 double maxError = 0;
+
+                (List<double> cols, List<double> rows) = caliMode.GetThickLists();
 
                 // 遍历每个标定点
                 for (int i = 0; i < n; i++)
                 {
-                    double dx = caliMode.PixelCols[i] - result.CenterCol;
-                    double dy = caliMode.PixelRows[i] - result.CenterRow;
+                    double dx = cols[i] - result.CenterCol;
+                    double dy = rows[i] - result.CenterRow;
 
                     // 欧几里得距离  得到标定点到拟合圆心的距离
                     double distance = Math.Sqrt(dx * dx + dy * dy);
@@ -624,18 +720,20 @@ namespace JZNB.AOI.Service.Camera.CaliService
             try
             {
                 //获取标定点的数量
-                int n = caliMode.PointCount;
+                int n = caliMode.ThickPointCount;
                 //创建误差数组
                 double[] errors = new double[n];
+
+                (List<double> cols, List<double> rows) = caliMode.GetThickLists();
 
                 //遍历每个标定点，计算误差
                 for (int i = 0; i < n; i++)
                 {
                     //计算X方向差值
-                    double dx = caliMode.PixelCols[i] - result.CenterCol;
+                    double dx = cols[i] - result.CenterCol;
 
                     //计算Y方向差值
-                    double dy = caliMode.PixelRows[i] - result.CenterRow;
+                    double dy = rows[i] - result.CenterRow;
 
                     //计算点到圆心的距离
                     double distance = Math.Sqrt(dx * dx + dy * dy);
@@ -656,66 +754,6 @@ namespace JZNB.AOI.Service.Camera.CaliService
             {
                 LogService.Instance.Error($"验证旋转中心失败: {ex.Message}", LogSource);
                 return Array.Empty<double>();
-            }
-        }
-
-        /// <summary>
-        /// 生成拟合圆轮廓（用于可视化显示）
-        /// </summary>
-        public HObject GenerateFitCircleContour(RotationCenterCaliResult result)
-        {
-            try
-            {
-                HOperatorSet.GenCircleContourXld(
-                    out HObject circleContour,
-                    result.CenterRow,
-                    result.CenterCol,
-                    result.FitRadius,
-                    0,
-                    2 * Math.PI,
-                    "positive",
-                    1);
-
-                return circleContour;
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance.Error($"生成拟合圆轮廓失败: {ex.Message}", LogSource);
-                HOperatorSet.GenEmptyObj(out HObject emptyObj);
-                return emptyObj;
-            }
-        }
-
-        /// <summary>
-        /// 生成标定点轮廓（用于可视化显示）
-        /// </summary>
-        public HObject GenerateCalibrationPointsContour(RotationCenterCaliMode caliMode)
-        {
-            try
-            {
-                HOperatorSet.GenEmptyObj(out HObject pointsRegion);
-
-                for (int i = 0; i < caliMode.PointCount; i++)
-                {
-                    // 生成十字标记
-                    HOperatorSet.GenCrossContourXld(
-                        out HObject cross,
-                        caliMode.PixelRows[i],
-                        caliMode.PixelCols[i],
-                        10,  // 十字大小
-                        0);  // 角度
-
-                    HOperatorSet.ConcatObj(pointsRegion, cross, out pointsRegion);
-                    cross.Dispose();
-                }
-
-                return pointsRegion;
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance.Error($"生成标定点轮廓失败: {ex.Message}", LogSource);
-                HOperatorSet.GenEmptyObj(out HObject emptyObj);
-                return emptyObj;
             }
         }
 

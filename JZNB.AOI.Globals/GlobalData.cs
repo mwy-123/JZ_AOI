@@ -1,5 +1,6 @@
 ﻿using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Camera.RotationCenterCali;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.Model.DbModel.Job.EAP;
@@ -123,5 +124,7 @@ namespace JZNB.AOI.Globals
         /// 轴信息
         /// </summary>
         public static List<AxisInfo> AxisInfos { get; set; }=new List<AxisInfo>();
+
+        public static RotationCenterCaliResult RotationCenterCaliResult = new();
     }
 }

@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using Dm;
 using HalconDotNet;
 using JZNB.AOI.Common;
+using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Globals.Camera.Bopixels;
 using JZNB.AOI.Logging;
@@ -82,15 +83,10 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                         selectedCamera.FrameArrived += FrameArrived;
                     }
                     UpdateLensList();
-                    OnPropertyChanged(nameof(CurrentCameraIsConnected));
                 }
             }
         }
 
-        /// <summary>
-        /// 当前相机是否已连接
-        /// </summary>
-        public bool CurrentCameraIsConnected => SelectedCamera?.IsConnected ?? false;
 
         /// <summary>
         /// 当前图像数据
@@ -110,6 +106,76 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         [ObservableProperty]
         private bool isBusy;
 
+
+        private bool isSingleGrabEnabled;
+        /// <summary>
+        /// 单次采集是否可用
+        /// </summary>
+        public bool IsSingleGrabEnabled
+        {
+            get { return isSingleGrabEnabled; }
+            set { isSingleGrabEnabled = value; OnPropertyChanged(); }
+        }
+
+        private bool isContinuousGrabEnabled;
+        /// <summary>
+        /// 连续采集是否可用
+        /// </summary>
+        public bool IsContinuousGrabEnabled
+        {
+            get { return isContinuousGrabEnabled; }
+            set { isContinuousGrabEnabled = value; OnPropertyChanged(); }
+        }
+
+        private bool isContinuousStartVisible;
+        /// <summary>
+        /// 连续采集是否可见
+        /// </summary>
+        public bool IsContinuousStartVisible
+        {
+            get { return isContinuousStartVisible; }
+            set { isContinuousStartVisible = value; OnPropertyChanged(); }
+        }
+
+        private bool isContinuousStopVisible;
+        /// <summary>
+        /// 停止连续采集是否可见
+        /// </summary>
+        public bool IsContinuousStopVisible
+        {
+            get { return isContinuousStopVisible; }
+            set { isContinuousStopVisible = value; OnPropertyChanged(); }
+        }
+
+        private bool isIOGrabEnabled;
+        /// <summary>
+        /// IO采集是否可见
+        /// </summary>
+        public bool IsIOGrabEnabled
+        {
+            get { return isIOGrabEnabled; }
+            set { isIOGrabEnabled = value; OnPropertyChanged(); }
+        }
+
+        private bool isIOStartVisible;
+        /// <summary>
+        /// IO采集是否可见
+        /// </summary>
+        public bool IsIOStartVisible
+        {
+            get { return isIOStartVisible; }
+            set { isIOStartVisible = value; OnPropertyChanged(); }
+        }
+
+        private bool isIOStopVisible;
+        /// <summary>
+        /// 停止IO采集是否可见
+        /// </summary>
+        public bool IsIOStopVisible
+        {
+            get { return isIOStopVisible; }
+            set { isIOStopVisible = value; OnPropertyChanged(); }
+        }
         #endregion
 
         #region 镜头相关属性
@@ -131,7 +197,6 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             {
                 if (SetProperty(ref selectLens, value))
                 {
-                    UpdateCurrentLensInfo();
                 }
             }
         }
@@ -168,95 +233,17 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         [ObservableProperty]
         private RotationCenterCaliResult? rotationCenterCaliResult;
 
-        /// <summary>
-        /// 起始角度 (度)
-        /// </summary>
-        [ObservableProperty]
-        private double startAngle = 0;
+        private RotaionCenterThickPos selectedCalibrationPosition;
 
         /// <summary>
-        /// 结束角度 (度)
+        /// 当前选择的粗定位点位
         /// </summary>
-        [ObservableProperty]
-        private double endAngle = 360;
+        public RotaionCenterThickPos SelectedCalibrationPosition
+        {
+            get { return selectedCalibrationPosition; }
+            set { selectedCalibrationPosition = value; OnPropertyChanged(); }
+        }
 
-        /// <summary>
-        /// 角度步长 (度)
-        /// </summary>
-        [ObservableProperty]
-        private double angleStep = 30;
-
-        /// <summary>
-        /// 稳定等待时间 (ms)
-        /// </summary>
-        [ObservableProperty]
-        private int stabilizationDelay = 300;
-
-        /// <summary>
-        /// 旋转中心像素行坐标
-        /// </summary>
-        [ObservableProperty]
-        private double centerRow;
-
-        /// <summary>
-        /// 旋转中心像素列坐标
-        /// </summary>
-        [ObservableProperty]
-        private double centerCol;
-
-        /// <summary>
-        /// 旋转中心X偏移 (mm)
-        /// </summary>
-        [ObservableProperty]
-        private double offsetX;
-
-        /// <summary>
-        /// 旋转中心Y偏移 (mm)
-        /// </summary>
-        [ObservableProperty]
-        private double offsetY;
-
-        /// <summary>
-        /// 拟合圆半径 (pixel)
-        /// </summary>
-        [ObservableProperty]
-        private double fitRadius;
-
-        /// <summary>
-        /// 拟合圆半径 (mm)
-        /// </summary>
-        [ObservableProperty]
-        private double fitRadiusMm;
-
-        /// <summary>
-        /// RMS误差 (pixel)
-        /// </summary>
-        [ObservableProperty]
-        private double rmsError;
-
-        /// <summary>
-        /// 最大误差 (pixel)
-        /// </summary>
-        [ObservableProperty]
-        private double maxError;
-
-        /// <summary>
-        /// 像素尺寸X (mm/pixel) - 从当前镜头获取
-        /// </summary>
-        [ObservableProperty]
-        private double pixelSizeX;
-
-        /// <summary>
-        /// 像素尺寸Y (mm/pixel) - 从当前镜头获取
-        /// </summary>
-        [ObservableProperty]
-        private double pixelSizeY;
-
-        /// <summary>
-        /// 旋转角度 (度) - 像素尺寸标定的旋转角度
-        /// </summary>
-        [ObservableProperty]
-        private double rotationDeg;
 
         /// <summary>
         /// 当前标定点索引
@@ -305,9 +292,6 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
             // 注册消息
             RegisterMessages();
-
-            // 初始化标定模式参数
-            UpdateCaliModeParameters();
         }
 
         /// <summary>
@@ -333,45 +317,6 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         #endregion
 
         #region 参数更新方法
-
-        /// <summary>
-        /// 当起始角度改变时更新标定模式
-        /// </summary>
-        partial void OnStartAngleChanged(double value)
-        {
-            UpdateCaliModeParameters();
-            OnPropertyChanged(nameof(TotalPoints));
-        }
-
-        /// <summary>
-        /// 当结束角度改变时更新标定模式
-        /// </summary>
-        partial void OnEndAngleChanged(double value)
-        {
-            UpdateCaliModeParameters();
-            OnPropertyChanged(nameof(TotalPoints));
-        }
-
-        /// <summary>
-        /// 当角度步长改变时更新标定模式
-        /// </summary>
-        partial void OnAngleStepChanged(double value)
-        {
-            UpdateCaliModeParameters();
-            OnPropertyChanged(nameof(TotalPoints));
-        }
-
-        /// <summary>
-        /// 更新标定模式参数
-        /// </summary>
-        private void UpdateCaliModeParameters()
-        {
-            RotationCenterCaliMode.StartAngle = StartAngle;
-            RotationCenterCaliMode.EndAngle = EndAngle;
-            RotationCenterCaliMode.AngleStep = AngleStep;
-            RotationCenterCaliMode.StabilizationDelay = StabilizationDelay;
-        }
-
         /// <summary>
         /// 更新镜头列表
         /// </summary>
@@ -402,62 +347,115 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 LogService.Instance.Error($"更新镜头列表失败: {ex.Message}", LogSource);
             }
         }
-
-        /// <summary>
-        /// 更新当前镜头信息显示
-        /// </summary>
-        private void UpdateCurrentLensInfo()
-        {
-            try
-            {
-                if (SelectLens?.PixelSizeCaliResult != null)
-                {
-                    var result = SelectLens.PixelSizeCaliResult;
-                    PixelSizeX = result.PixelSizeX;
-                    PixelSizeY = result.PixelSizeY;
-                    RotationDeg = result.RotationDeg;
-                }
-                else
-                {
-                    PixelSizeX = 0;
-                    PixelSizeY = 0;
-                    RotationDeg = 0;
-                }
-
-                // 更新旋转中心标定结果显示
-                if (SelectLens?.RotationCenterCaliResult != null)
-                {
-                    var rcResult = SelectLens.RotationCenterCaliResult;
-                    CenterRow = rcResult.CenterRow;
-                    CenterCol = rcResult.CenterCol;
-                    OffsetX = rcResult.OffsetX;
-                    OffsetY = rcResult.OffsetY;
-                    FitRadius = rcResult.FitRadius;
-                    FitRadiusMm = rcResult.FitRadiusMm;
-                    RmsError = rcResult.RmsError;
-                    MaxError = rcResult.MaxError;
-                }
-                else
-                {
-                    CenterRow = CenterCol = 0;
-                    OffsetX = OffsetY = 0;
-                    FitRadius = FitRadiusMm = 0;
-                    RmsError = MaxError = 0;
-                }
-
-                CalibrationStatus = SelectLens != null
-                    ? $"当前镜头: {SelectLens.Magnification.GetDescription()}"
-                    : "未选择镜头";
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance.Warn($"更新镜头信息失败: {ex.Message}", LogSource);
-            }
-        }
-
         #endregion
 
         #region 标定核心命令
+
+        #region 粗标定
+
+        /// <summary>
+        /// 添加点位
+        /// </summary>
+        /// <returns></returns>
+        [RelayCommand]
+        public void AddCurrentPos()
+        {
+            double x = MotionService!.AxisX!.GetPosition();
+            double y = MotionService!.AxisY!.GetPosition();
+
+            RotationCenterCaliMode.AddPoint(x, y);
+        }
+
+
+        /// <summary>
+        /// 移动到该点位
+        /// </summary>
+        /// <param name="position"></param>
+        /// <returns></returns>
+        [RelayCommand]
+        public async Task MoveToSelectedPos(RotaionCenterThickPos? position)
+        {
+            // 优先使用传入的参数，否则使用选中项
+            var targetPos = position ?? SelectedCalibrationPosition;
+
+            if (targetPos == null)
+            {
+                LogService.Instance.Error("未选择需要运动的点位", LogSource);
+                MessageBox.Show("请选择要移动的点位", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            try
+            {
+                IsBusy = true;
+                CalibrationStatus = $"正在移动到点位 {targetPos.Index}...";
+
+                // 将同步的运动操作放到后台线程执行，不阻塞UI
+                bool res = await Task.Run(() => MotionService!.AxesAbsMove(targetPos));
+
+                if (res)
+                {
+                    CalibrationStatus = $"已到达点位 {targetPos.Index}";
+                    LogService.Instance.Info($"成功移动到点位 {targetPos.Index}: X={targetPos.X:F3}, Y={targetPos.Y:F3}", LogSource);
+                }
+                else
+                {
+                    CalibrationStatus = $"移动到点位 {targetPos.Index} 失败";
+                    MessageBox.Show($"运动到点位 {targetPos.Index} 失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                    LogService.Instance.Error($"运动到点位 {targetPos.Index} 失败", LogSource);
+                }
+            }
+            catch (Exception ex)
+            {
+                CalibrationStatus = $"移动失败: {ex.Message}";
+                LogService.Instance.Error($"移动到点位异常: {ex.Message}", LogSource);
+                MessageBox.Show($"移动失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
+        /// <summary>
+        /// 开始粗标定
+        /// </summary>
+        /// <returns></returns>
+        [RelayCommand]
+        public async Task StartThickCali()
+        {
+            (RotationCenterCaliResult!.CenterCol, RotationCenterCaliResult!.CenterRow) = CaliService!.QuasiCircle(RotationCenterCaliMode);
+
+            MotionService!.AxesAbsMove(new Position2D(x: RotationCenterCaliResult!.CenterCol, y: RotationCenterCaliResult!.CenterRow));
+        }
+
+        [RelayCommand]
+        public void UpdateSelectedPos(RotaionCenterThickPos? position)
+        {
+            if (position == null) return;
+
+            position.X = MotionService!.AxisX!.GetPosition();  // 获取当前X轴位置
+            position.Y = MotionService!.AxisY!.GetPosition();;  // 获取当前Y轴位置
+        }
+
+        [RelayCommand]
+        public void DelSelectedPos(RotaionCenterThickPos? position)
+        {
+            if (position == null) return;
+            var selpos = RotationCenterCaliMode.ThickCaliPos.Where(s => s.Index == position!.Index).First();
+            if (selpos != null)
+            {
+                RotationCenterCaliMode.ThickCaliPos.Remove(selpos);
+            }
+        }
+
+        [RelayCommand]
+        public void DelAllPos(RotaionCenterThickPos? position)
+        {
+            RotationCenterCaliMode.ThickCaliPos.Clear();
+        }
+        #endregion
+
 
         /// <summary>
         /// 创建模板命令
@@ -500,17 +498,13 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 if (success)
                 {
                     CalibrationStatus = "模板创建成功";
-
-                    // 更新参数
-                    UpdateCaliModeParameters();
-
                     MessageBox.Show(
                         $"旋转中心标定模板创建成功！\n\n" +
                         $"模板中心: ({RotationCenterCaliMode.PatternCenterRow:F2}, {RotationCenterCaliMode.PatternCenterCol:F2})\n\n" +
                         $"标定参数:\n" +
-                        $"  起始角度: {StartAngle}°\n" +
-                        $"  结束角度: {EndAngle}°\n" +
-                        $"  角度步长: {AngleStep}°\n" +
+                        $"  起始角度: {RotationCenterCaliMode!.StartAngle}°\n" +
+                        $"  结束角度: {RotationCenterCaliMode!.EndAngle}°\n" +
+                        $"  角度步长: {RotationCenterCaliMode!.AngleStep}°\n" +
                         $"  总标定点数: {TotalPoints}\n\n" +
                         "现在可以点击\"校准\"按钮开始自动标定。",
                         "成功", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -553,13 +547,6 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 return;
             }
 
-            // 检查R轴是否存在
-            if (MotionService.AxisR == null)
-            {
-                MessageBox.Show("R轴（旋转轴）未配置", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
-
             if (SelectedCamera == null || !SelectedCamera.IsConnected)
             {
                 MessageBox.Show("相机未连接", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -579,7 +566,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             }
 
             // 检查像素尺寸是否已标定
-            if (PixelSizeX <= 0 || PixelSizeY <= 0)
+            if (SelectLens.PixelSizeCaliResult.PixelSizeX <= 0 || SelectLens.PixelSizeCaliResult.PixelSizeY <= 0)
             {
                 var result = MessageBox.Show(
                     "当前镜头像素尺寸未标定或为0，将无法计算毫米单位的偏移量。\n\n是否继续？",
@@ -589,6 +576,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
                 if (result != MessageBoxResult.Yes)
                     return;
+                return;
             }
 
             // 检查是否正在标定
@@ -600,18 +588,15 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
             string magText = SelectLens.Magnification.GetDescription();
 
-            // 更新参数
-            UpdateCaliModeParameters();
-
             // 确认开始标定
             var confirmResult = MessageBox.Show(
                 $"即将开始旋转中心标定\n\n" +
                 $"当前镜头: {magText}\n" +
-                $"起始角度: {StartAngle}°\n" +
-                $"结束角度: {EndAngle}°\n" +
-                $"角度步长: {AngleStep}°\n" +
+                $"起始角度: {RotationCenterCaliMode!.StartAngle}°\n" +
+                $"结束角度: {RotationCenterCaliMode!.EndAngle}°\n" +
+                $"角度步长: {RotationCenterCaliMode!.AngleStep}°\n" +
                 $"总标定点数: {TotalPoints}\n" +
-                $"稳定等待: {StabilizationDelay} ms\n\n" +
+                $"稳定等待: {RotationCenterCaliMode!.StabilizationDelay} ms\n\n" +
                 $"R轴将旋转到各个角度进行拍照和匹配，请确保：\n" +
                 $"1. R轴旋转范围安全\n" +
                 $"2. 样品固定牢靠\n" +
@@ -675,8 +660,8 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
             string magText = SelectLens!.Magnification.GetDescription();
             LogService.Instance.Info(
-                $"开始旋转中心标定 [{magText}]，起始角度={StartAngle}°, " +
-                $"结束角度={EndAngle}°, 步长={AngleStep}°, 总点数={TotalPoints}", LogSource);
+                $"开始旋转中心标定 [{magText}]，起始角度={RotationCenterCaliMode!.StartAngle}°, " +
+                $"结束角度={RotationCenterCaliMode!.EndAngle}°, 步长={RotationCenterCaliMode!.AngleStep}°, 总点数={TotalPoints}", LogSource);
 
             int pointIndex = 0;
             int totalPoints = TotalPoints;
@@ -684,7 +669,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             try
             {
                 // 遍历所有角度
-                for (double angle = StartAngle; angle <= EndAngle; angle += AngleStep)
+                for (double angle = RotationCenterCaliMode!.StartAngle; angle <= RotationCenterCaliMode!.EndAngle; angle += RotationCenterCaliMode!.AngleStep)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
 
@@ -710,7 +695,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                     LogService.Instance.Debug($"标定点{pointIndex}: 实际角度 {actualAngle}°", LogSource);
 
                     // 2. 等待稳定
-                    await Task.Delay(StabilizationDelay, cancellationToken);
+                    await Task.Delay(RotationCenterCaliMode!.StabilizationDelay, cancellationToken);
 
                     // 3. 拍照
                     dispatcher.Invoke(() => CalibrationStatus = $"[{magText}] 第 {pointIndex}/{totalPoints} 点 - 拍照中...");
@@ -748,7 +733,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                     }
 
                     // 5. 记录标定点
-                    RotationCenterCaliMode.AddPoint(actualAngle, matchRow, matchCol, matchScore);
+                    RotationCenterCaliMode.AddPoint(matchCol, matchRow);
 
                     // 6. 更新UI显示
                     int currentIndex = pointIndex;
@@ -783,14 +768,14 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 dispatcher.Invoke(() => CalibrationStatus = "正在计算旋转中心...");
 
                 // 获取图像尺寸
-                int imageWidth = (int)CurrentFrameData.Width;
+                int imageWidth = (int)CurrentFrameData!.Width;
                 int imageHeight = (int)CurrentFrameData.Height;
 
                 var result = CaliService!.CalculateRotationCenter(
                     RotationCenterCaliMode,
                     imageWidth, imageHeight,
-                    PixelSizeX > 0 ? PixelSizeX : 0.01,  // 默认值
-                    PixelSizeY > 0 ? PixelSizeY : 0.01);
+                    SelectLens.PixelSizeCaliResult.PixelSizeX > 0 ? SelectLens.PixelSizeCaliResult.PixelSizeX : 0.01,  // 默认值
+                    SelectLens.PixelSizeCaliResult.PixelSizeY > 0 ? SelectLens.PixelSizeCaliResult.PixelSizeY : 0.01);
 
                 if (!result.Success)
                 {
@@ -810,8 +795,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                         continueResult = MessageBox.Show(
                             $"RMS误差较大: {result.RmsError:F4} pixel\n\n" +
                             $"旋转中心: ({result.CenterCol:F2}, {result.CenterRow:F2}) pixel\n" +
-                            $"偏移量: X={result.OffsetX:F4}mm, Y={result.OffsetY:F4}mm\n" +
-                            $"拟合半径: {result.FitRadius:F2} pixel\n\n" +
+                            $"拟合半径: {result.FitRadiusMm:F2} pixel\n\n" +
                             "是否仍要使用此标定结果？",
                             "RMS误差警告",
                             MessageBoxButton.YesNo,
@@ -827,34 +811,19 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 // 11. 更新UI显示
                 dispatcher.Invoke(() =>
                 {
-                    RotationCenterCaliResult = result;
-                    CenterRow = result.CenterRow;
-                    CenterCol = result.CenterCol;
-                    OffsetX = result.OffsetX;
-                    OffsetY = result.OffsetY;
-                    FitRadius = result.FitRadius;
-                    FitRadiusMm = result.FitRadiusMm;
-                    RmsError = result.RmsError;
-                    MaxError = result.MaxError;
-
                     // 临时保存到当前镜头（未持久化）
-                    if (SelectLens != null)
-                    {
-                        SelectLens.RotationCenterCaliResult = result;
-                    }
+
+                    GlobalData.RotationCenterCaliResult = result;
 
                     CalibrationStatus = $"[{magText}] 标定完成!";
 
                     MessageBox.Show(
                         $"旋转中心标定完成！\n\n" +
                         $"镜头: {magText}\n" +
-                        $"旋转中心: ({CenterCol:F2}, {CenterRow:F2}) pixel\n" +
-                        $"相对图像中心偏移:\n" +
-                        $"  X: {OffsetX:F4} mm\n" +
-                        $"  Y: {OffsetY:F4} mm\n" +
-                        $"拟合半径: {FitRadius:F2} pixel ({FitRadiusMm:F4} mm)\n" +
-                        $"RMS误差: {RmsError:F4} pixel\n" +
-                        $"最大误差: {MaxError:F4} pixel\n" +
+                        $"旋转中心: ({GlobalData.RotationCenterCaliResult.CenterCol:F2}, {GlobalData.RotationCenterCaliResult.CenterRow:F2}) pixel\n" +
+                        $"拟合半径:  ({GlobalData.RotationCenterCaliResult.FitRadiusMm:F4} mm)\n" +
+                        $"RMS误差: {GlobalData.RotationCenterCaliResult.RmsError:F4} pixel\n" +
+                        $"最大误差: {GlobalData.RotationCenterCaliResult.MaxError:F4} pixel\n" +
                         $"标定点数: {result.PointCount}\n\n" +
                         $"点击\"保存\"按钮将结果保存到镜头配置。",
                         "标定成功",
@@ -864,8 +833,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
                 LogService.Instance.Info(
                     $"旋转中心标定完成 [{magText}]: Center=({result.CenterCol:F2}, {result.CenterRow:F2}), " +
-                    $"Offset=({result.OffsetX:F4}, {result.OffsetY:F4})mm, " +
-                    $"Radius={result.FitRadius:F2}px, RMS={result.RmsError:F4}px", LogSource);
+                    $"Radius={result.FitRadiusMm:F2}mm, RMS={result.RmsError:F4}px", LogSource);
             }
             catch (OperationCanceledException)
             {
@@ -996,29 +964,13 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                     return;
                 }
 
-                if (SelectLens == null)
-                {
-                    MessageBox.Show("未选择镜头", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-                    return;
-                }
-
-                string magText = SelectLens.Magnification.GetDescription();
-
-                // 保存到镜头配置
-                SelectLens.RotationCenterCaliResult = RotationCenterCaliResult;
+                GlobalData.RotationCenterCaliResult = RotationCenterCaliResult;
 
                 // 保存到数据库（预留接口）
                 SaveRotationCenterToDatabase(SelectLens);
-
-                CalibrationStatus = $"[{magText}] 旋转中心标定结果已保存";
                 MessageBox.Show(
-                    $"旋转中心标定结果已保存到 {magText} 镜头配置\n\n" +
-                    $"旋转中心: ({CenterCol:F2}, {CenterRow:F2}) pixel\n" +
-                    $"偏移量: X={OffsetX:F4}mm, Y={OffsetY:F4}mm",
+                    $"旋转中心: ({GlobalData.RotationCenterCaliResult.CenterCol:F2}, {GlobalData.RotationCenterCaliResult.CenterRow:F2}) pixel\n",
                     "保存成功", MessageBoxButton.OK, MessageBoxImage.Information);
-
-                LogService.Instance.Info($"旋转中心标定结果已保存: {magText}, " +
-                    $"Center=({CenterCol:F2}, {CenterRow:F2})", LogSource);
             }
             catch (Exception ex)
             {
@@ -1041,7 +993,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         #endregion
 
 
-        public (double MachineX, double MachineY) GetPiexToMachine(FrameData image,int pixeX, int pixeY)
+        public (double MachineX, double MachineY) GetPiexToMachine(FrameData image, int pixeX, int pixeY)
         {
 
             HTuple hv_Mat = new HTuple();
@@ -1082,8 +1034,6 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
                 await Task.Delay(100);
 
-                UpdateCurrentLensInfo();
-
                 CalibrationStatus = $"已切换到 {magText} 镜头";
                 LogService.Instance.Info($"切换到镜头: {magText}", LogSource);
             }
@@ -1109,7 +1059,6 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             try
             {
                 IsBusy = true;
-                OnPropertyChanged(nameof(CurrentCameraIsConnected));
             }
             catch (Exception ex)
             {
@@ -1498,8 +1447,76 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
         #endregion
 
-        #region 事件处理
 
+        #region 公共方法
+        /// <summary>
+        /// 设置采集状态 - 统一管理所有采集按钮的启用和可见状态
+        /// </summary>
+        public void SetGrabState()
+        {
+            // 情况1: 相机未选择或未连接 - 所有按钮禁用，显示开始按钮
+            if (SelectedCamera == null || !SelectedCamera.IsConnected)
+            {
+                // 禁用所有采集按钮
+                IsSingleGrabEnabled = false;
+                IsContinuousGrabEnabled = false;
+                IsIOGrabEnabled = false;
+
+                // 显示开始按钮，隐藏停止按钮
+                IsContinuousStartVisible = true;
+                IsContinuousStopVisible = false;
+                IsIOStartVisible = true;
+                IsIOStopVisible = false;
+                return;
+            }
+
+            // 情况2: 已连接但未采集 - 所有开始按钮可用
+            if (!SelectedCamera.IsGrabbing)
+            {
+                IsSingleGrabEnabled = true;
+                IsContinuousGrabEnabled = true;
+                IsIOGrabEnabled = true;
+
+                IsContinuousStartVisible = true;
+                IsContinuousStopVisible = false;
+                IsIOStartVisible = true;
+                IsIOStopVisible = false;
+                return;
+            }
+
+            // 情况3: 正在采集 - 根据触发源决定显示哪个停止按钮
+            // 禁用所有开始按钮
+            IsSingleGrabEnabled = false;
+            IsContinuousGrabEnabled = false;
+            IsIOGrabEnabled = false;
+
+            var triggerSource = SelectedCamera.Config.TriggerSource;
+
+            // 判断是实时采集（自由运行/软触发）还是IO采集
+            bool isIOTrigger = triggerSource == TriggerSource.Line0 ||
+                               triggerSource == TriggerSource.Line1;
+
+            if (isIOTrigger)
+            {
+                // IO采集中 - 显示IO停止按钮
+                IsContinuousStartVisible = true;
+                IsContinuousStopVisible = false;
+                IsIOStartVisible = false;
+                IsIOStopVisible = true;
+            }
+            else
+            {
+                // 实时采集中（LinkTrigger0, Software等）- 显示实时停止按钮
+                IsContinuousStartVisible = false;
+                IsContinuousStopVisible = true;
+                IsIOStartVisible = true;
+                IsIOStopVisible = false;
+            }
+        }
+        #endregion
+
+
+        #region 事件处理
         private void FrameArrived(object? sender, FrameData e)
         {
             CurrentFrameData = e;

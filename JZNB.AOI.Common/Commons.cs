@@ -134,7 +134,11 @@ namespace JZNB.AOI.Common
         /// </summary>
         public static string TOKEN_IMAGE_GRID = "IMAGE_GRID";
 
-
+        
+        /// <summary>
+        /// 显示标定匹配的特征点
+        /// </summary>
+        public static string TOKEN_CALI_ROI = "CALI_ROI";
 
         //**********************************新增的ROI相关Token **********************************//
         /// <summary>

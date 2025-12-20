@@ -317,8 +317,6 @@
                                                VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
-
-                            <Button Content="保存当前ROI" Command="{Binding SaveSelectRoiCommand}"/>
                         </UniformGrid>
 
                     </StackPanel>

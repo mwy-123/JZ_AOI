@@ -769,10 +769,48 @@ namespace JZNB.AOI.Controls.Views.Camera
                     Dispatcher.Invoke(() => RenderFrame(useFlush: true));
                 });
 
-
+            WeakReferenceMessenger.Default.Register<ShowCaliRoiMessage, string>(
+                this,
+                Commons.TOKEN_CALI_ROI,
+                (data, message) =>
+                {
+                    Dispatcher.Invoke(() => ShowCaliRoi(message.Value));
+                });     
 
             _isMessagesRegistered = true;
             LogService.Instance.Debug("ImageDisplayView 消息已注册", LogSource);
+        }
+
+        private void ShowCaliRoi(CaliData caliData)
+        {
+            if (caliData.Image == null || caliData.ContoursAffineTrans == null) return;
+
+            HTuple hv_Width, hv_Height;
+
+            try
+            {
+                // 先显示图像（设置窗口显示范围）
+                HOperatorSet.GetImageSize(caliData.Image, out hv_Width, out hv_Height);
+                HOperatorSet.SetPart(HWindow, 0, 0, hv_Height - 1, hv_Width - 1);
+                HOperatorSet.DispObj(caliData.Image, HWindow);
+
+                // 设置轮廓颜色和线宽
+                HOperatorSet.SetColor(HWindow, "green");
+                HOperatorSet.SetLineWidth(HWindow, 2);
+
+                // 显示轮廓
+                HOperatorSet.DispObj(caliData.ContoursAffineTrans, HWindow);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"报错{ex}", LogSource);
+                return;
+            }
+            finally
+            {
+                caliData.Image.Dispose();
+                caliData.ContoursAffineTrans.Dispose();
+            }
         }
 
         /// <summary>

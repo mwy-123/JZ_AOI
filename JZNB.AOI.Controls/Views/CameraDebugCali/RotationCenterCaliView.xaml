@@ -8,12 +8,14 @@
              xmlns:icon="http://metro.mahapps.com/winfx/xaml/iconpacks"
              xmlns:axis="clr-namespace:JZNB.AOI.Controls.Views.Motion"
              xmlns:camera="clr-namespace:JZNB.AOI.Controls.Views.Camera"
+             xmlns:convert="clr-namespace:JZNB.AOI.Resource.Converters;assembly=JZNB.AOI.Resource"
              xmlns:sv="http://sharpvectors.codeplex.com/svgc/"
              xmlns:vm ="clr-namespace:JZNB.AOI.Controls.ViewModels.CameraDebugCali"
              d:DataContext="{d:DesignInstance Type=vm:RotationCenterCaliViewModel}"
              mc:Ignorable="d" 
-             d:DesignHeight="1400" d:DesignWidth="2000">
+             d:DesignHeight="1800" d:DesignWidth="2000">
     <UserControl.Resources>
+        <convert:Int2BooleanConverter x:Key="Int2BooleanConverter"/>
         <!-- 按钮样式 -->
         <Style x:Key="ActionButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonPrimary}">
             <Setter Property="MinWidth" Value="100"/>
@@ -140,13 +142,218 @@
                                        Margin="8,0,0,0"
                                        VerticalAlignment="Center"/>
                         </DockPanel>
-                        <axis:SingleAxisUC Margin="2"/>
+                        <axis:SingleAxisUC Margin="0,0,0,5"/>
+                    </StackPanel>
+                </hc:Card>
+
+                <!-- 标定点位管理 -->
+                <hc:Card Margin="0,0,0,10" Effect="{StaticResource EffectShadow2}" BorderThickness="0">
+                    <StackPanel>
+                        <!-- 标题栏 -->
+                        <DockPanel Margin="5,5,0,5">
+                            <sv:SvgIcon Fill="{DynamicResource PrimaryBrush}" 
+                        UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/PosMags.svg" 
+                        Width="20" Height="20" Margin="5,0,5,0"/>
+                            <TextBlock Text="粗定位" 
+                       FontSize="14" 
+                       FontWeight="Bold"
+                       Margin="8,0,0,0"
+                       VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding RotationCenterCaliMode.ThickCaliPos.Count, StringFormat='共 {0} 个点位'}" 
+                       FontSize="12"
+                       Margin="15,0,0,0"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource SecondaryTextBrush}"/>
+                        </DockPanel>
+
+                        <!-- 精简后的主按钮（仅保留添加点位、开始标定） -->
+                        <UniformGrid Columns="2" Margin="0,5,0,10">
+                            <Button Command="{Binding AddCurrentPosCommand}"
+                    Style="{StaticResource ButtonSuccess}"
+                    Margin="2"
+                    Width="120"
+                    Height="36"
+                    hc:BorderElement.CornerRadius="4"
+                    ToolTip="添加当前机械位置作为标定点">
+                                <StackPanel Orientation="Horizontal">
+                                    <icon:PackIconMaterial Kind="PlusCircle" 
+                                           Width="16" Height="16"
+                                           VerticalAlignment="Center"/>
+                                    <TextBlock Text="添加当前位置" 
+                               Margin="5,0,0,0"
+                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Command="{Binding StartThickCaliCommand}"
+                                    Style="{StaticResource ButtonPrimary}"
+                                    Margin="2"
+                                    Width="120"
+                                    Height="36"
+                                    hc:BorderElement.CornerRadius="4"
+                                    ToolTip="开始执行旋转中心粗标定流程">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <icon:PackIconMaterial Kind="CheckCircle" 
+                                                           Width="16" Height="16"
+                                                           VerticalAlignment="Center"/>
+                                                    <TextBlock Text="开始粗校准" 
+                                               Margin="5,0,0,0"
+                                               VerticalAlignment="Center"/>
+                                                </StackPanel>
+                            </Button>
+                        </UniformGrid>
+
+                        <!-- 标定点位DataGrid（新增右键菜单+行内移动按钮） -->
+                        <DataGrid x:Name="CalibrationPosDataGrid"
+                                  ItemsSource="{Binding RotationCenterCaliMode.ThickCaliPos}"
+                                  SelectedItem="{Binding SelectedCalibrationPosition, Mode=TwoWay}"
+                                  AutoGenerateColumns="False"
+                                  CanUserAddRows="False"
+                                  CanUserDeleteRows="False"
+                                  Margin="0,5,0,0"
+                                  RowHeight="35"
+                                  hc:BorderElement.CornerRadius="4"
+                                  SelectionMode="Single">
+
+                            <!-- DataGrid右键菜单 -->
+                            <DataGrid.ContextMenu>
+                                <ContextMenu Width="150">
+                                    <!-- 更新选中坐标 -->
+                                    <MenuItem Header="更新坐标" 
+                                            Command="{Binding PlacementTarget.DataContext.UpdateSelectedPosCommand, 
+                                            RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                            CommandParameter="{Binding PlacementTarget.SelectedItem, 
+                                            RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                            IsEnabled="{Binding PlacementTarget.SelectedItem, 
+                                            RelativeSource={RelativeSource AncestorType=ContextMenu}, 
+                                            Converter={StaticResource Object2BooleanConverter}}">
+                                        <MenuItem.Icon>
+                                            <icon:PackIconMaterial Kind="Update" Width="16" Height="16"/>
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                    <!-- 删除选中坐标 -->
+                                    <MenuItem Header="删除坐标" 
+                                            Command="{Binding PlacementTarget.DataContext.DelSelectedPosCommand, 
+                                            RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                            CommandParameter="{Binding PlacementTarget.SelectedItem, 
+                                            RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                            IsEnabled="{Binding PlacementTarget.SelectedItem, 
+                                            RelativeSource={RelativeSource AncestorType=ContextMenu}, 
+                                            Converter={StaticResource Object2BooleanConverter}}">
+                                        <MenuItem.Icon>
+                                            <icon:PackIconMaterial Kind="Delete" Width="16" Height="16" Foreground="Red"/>
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                    <Separator/>
+
+                                    <!-- 删除所有坐标 -->
+                                    <MenuItem Header="删除所有坐标" 
+                                          Command="{Binding PlacementTarget.DataContext.DelAllPosCommand, 
+                                                    RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                          IsEnabled="{Binding PlacementTarget.DataContext.CalibrationPositions.Count, 
+                                                      RelativeSource={RelativeSource AncestorType=ContextMenu}, 
+                                                      Converter={StaticResource Int2BooleanConverter}}">
+                                        <MenuItem.Icon>
+                                            <icon:PackIconMaterial Kind="DeleteForever" Width="16" Height="16" Foreground="Red"/>
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                </ContextMenu>
+                            </DataGrid.ContextMenu>
+
+
+                            <DataGrid.Columns>
+
+                                <DataGridTextColumn Header="序号" 
+                                    Binding="{Binding Index}" 
+                                    Width="10*">
+                                    <DataGridTextColumn.HeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader">
+                                            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridTextColumn.HeaderStyle>
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="HorizontalAlignment" Value="Center"/>
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+
+
+                                <DataGridTextColumn Header="X轴" 
+                                    Binding="{Binding X, StringFormat=F3}" 
+                                    Width="20*">
+                                    <DataGridTextColumn.HeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader">
+                                            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridTextColumn.HeaderStyle>
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="HorizontalAlignment" Value="Center"/>
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+
+                                <DataGridTextColumn Header="Y轴" 
+                                    Binding="{Binding Y, StringFormat=F3}" 
+                                    Width="20*">
+                                    <DataGridTextColumn.HeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader">
+                                            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridTextColumn.HeaderStyle>
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="HorizontalAlignment" Value="Center"/>
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+
+                                <!-- 行内移动按钮列 -->
+                                <DataGridTemplateColumn Header="操作" Width="17*">
+                                    <DataGridTemplateColumn.HeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader">
+                                            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridTemplateColumn.HeaderStyle>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <!-- 关键修改在这里 -->
+                                                <Button Command="{Binding DataContext.MoveToSelectedPosCommand, 
+                                          RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}"
+                                                    Style="{StaticResource ButtonInfo}"
+                                                    Width="70"
+                                                    HorizontalAlignment="Left"
+                                                    Height="28"
+                                                    hc:BorderElement.CornerRadius="4">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <sv:SvgIcon Fill="{DynamicResource WhiteBrush}" 
+                                    UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/PosMove.svg" 
+                                    Width="14" Height="14" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="移动" 
+                                   Margin="3,0,0,0"
+                                   VerticalAlignment="Center"
+                                   FontSize="12"/>
+                                                    </StackPanel>
+                                                </Button>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
                     </StackPanel>
                 </hc:Card>
 
                 <hc:Card Margin="0,2,2,10">
                     <StackPanel>
-                        <!-- 亮度控制 -->
                         <DockPanel Margin="0,5,0,5">
                             <sv:SvgIcon Fill="{DynamicResource PrimaryBrush }" UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/DrawRoi.svg" Width="20" Height="20" Margin="5,0,5,0"/>
                             <TextBlock Text="绘制ROI" 
@@ -205,7 +412,7 @@
                         </StackPanel>
                         <!-- 修正：绑定到 StartAngle -->
                         <hc:NumericUpDown Grid.Column="1" 
-                          Value="{Binding StartAngle, Mode=TwoWay}"
+                          Value="{Binding RotationCenterCaliMode.StartAngle, Mode=TwoWay}"
                           Minimum="0"
                           Maximum="360"
                           Increment="1"
@@ -240,7 +447,7 @@
                         </StackPanel>
                         <!-- 修正：绑定到 EndAngle -->
                         <hc:NumericUpDown Grid.Column="1" 
-                          Value="{Binding EndAngle, Mode=TwoWay}"
+                          Value="{Binding RotationCenterCaliMode.EndAngle, Mode=TwoWay}"
                           Minimum="0"
                           Maximum="360"
                           Increment="1"
@@ -276,7 +483,7 @@
                         </StackPanel>
                         <!-- 修正：绑定到 AngleStep -->
                         <hc:NumericUpDown Grid.Column="1" 
-                          Value="{Binding AngleStep, Mode=TwoWay}"
+                          Value="{Binding RotationCenterCaliMode.AngleStep, Mode=TwoWay}"
                           Minimum="1"
                           Maximum="90"
                           Increment="5"

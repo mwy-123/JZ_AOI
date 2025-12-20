@@ -7,6 +7,7 @@ using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Globals.Camera.Bopixels;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Camera.NinePointCali;
 using JZNB.AOI.Model.Light;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
@@ -23,6 +24,7 @@ using System.Linq.Expressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using System.Windows.Media.Media3D;
 
 namespace JZNB.AOI.Service.Camera
 {
@@ -119,7 +121,6 @@ namespace JZNB.AOI.Service.Camera
         public IReadOnlyCollection<string> RegisteredConfigTypes => _configTypeRegistry.Keys.ToList();
         #endregion
 
-
         #region 事件
 
         /// <inheritdoc />
@@ -161,6 +162,48 @@ namespace JZNB.AOI.Service.Camera
 
             // 从数据库加载相机数据并创建实例
             InitCamera();
+
+            //HTuple hv_Mat = new HTuple();
+            //hv_Mat.Dispose();
+            //HOperatorSet.ReadTuple("C:/Users/admin/Pictures/GrayMat.tup", out hv_Mat);
+            //double a = hv_Mat[0].D;
+            //double b = hv_Mat[1].D;
+            //double c = hv_Mat[3].D;
+            //double d = hv_Mat[4].D;
+
+            //var cam = GetCamera(CameraType.WhiteLightCamera);
+            //var lens = cam!.MFTurret!.TurretConfig!.LensList.Where(s => s.Magnification == Magnification.Lens_5X).First();
+
+            //lens!.PixelSizeCaliResult.PixelSizeX = Math.Sqrt(a * a + c * c);
+            //lens!.PixelSizeCaliResult.PixelSizeY = Math.Sqrt(b * b + d * d);
+            //lens!.PixelSizeCaliResult.RotationDeg = Math.Atan2(c, a) * 180.0 / Math.PI;
+            //lens!.PixelSizeCaliResult.HomMat2D = new double[6];
+            //for (int i = 0; i < 6; i++)
+            //{
+            //    lens!.PixelSizeCaliResult.HomMat2D[i] = hv_Mat[i].D;
+            //}
+
+            //var res = BaseDBService<LensConfig>.Instance!.Context.Updateable(lens).ExecuteCommand();
+            //if (res > 0)
+            //{
+            //    LogService.Instance.Info($"镜头配置保存成功 ", LogSource);
+            //}
+            //else
+            //{
+            //    LogService.Instance.Info($"镜头配置保存失败", LogSource);
+            //}
+
+            //res = BaseDBService<PixelSizeCaliResult>.Instance!.Context.Updateable(lens.PixelSizeCaliResult).ExecuteCommand();
+            //if (res > 0)
+            //{
+            //    LogService.Instance.Info($"镜头标定结果配置保存成功", LogSource);
+            //}
+            //else
+            //{
+            //    LogService.Instance.Info($"镜头配置保存失败", LogSource);
+            //}
+
+            //lens!.PixelSizeCaliResult.DoublesToMat2D();
         }
 
         /// <inheritdoc />

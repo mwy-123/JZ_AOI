@@ -57,6 +57,8 @@ namespace JZNB.AOI.Service.Camera.CaliService
 
         #region 旋转中心标定
 
+        (double x, double y) QuasiCircle(RotationCenterCaliMode rotationCenterCaliMode);
+
         /// <summary>
         /// 创建旋转中心标定模板
         /// </summary>
@@ -100,21 +102,6 @@ namespace JZNB.AOI.Service.Camera.CaliService
         /// <param name="result">标定结果</param>
         /// <returns>验证结果（各点到拟合圆的距离误差）</returns>
         double[] ValidateRotationCenter(RotationCenterCaliMode caliMode, RotationCenterCaliResult result);
-
-        /// <summary>
-        /// 生成拟合圆轮廓（用于可视化显示）
-        /// </summary>
-        /// <param name="result">标定结果</param>
-        /// <returns>圆轮廓HObject</returns>
-        HObject GenerateFitCircleContour(RotationCenterCaliResult result);
-
-        /// <summary>
-        /// 生成标定点轮廓（用于可视化显示）
-        /// </summary>
-        /// <param name="caliMode">标定模式数据</param>
-        /// <returns>点轮廓HObject</returns>
-        HObject GenerateCalibrationPointsContour(RotationCenterCaliMode caliMode);
-
         #endregion
     }
 }

@@ -29,6 +29,7 @@ using JZNB.AOI.Manual.ViewModels;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Alarm;
 using JZNB.AOI.Model.Camera.NinePointCali;
+using JZNB.AOI.Model.Camera.RotationCenterCali;
 using JZNB.AOI.Model.DbModel;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.DbModel.Job;
@@ -110,6 +111,17 @@ namespace JZNB.AOI.Main
         private void InitHardware()
         {
             var str = "";
+
+            #region RotationCenterCaliResult
+            var rotationCali = BaseDBService<RotationCenterCaliResult>.Instance!.AsQueryable().First();
+            if (rotationCali == null)
+            {
+                LogService.Instance.Error("未能找到旋转中心标定数据表", ModuleName);
+                return;
+            }
+            GlobalData.RotationCenterCaliResult = rotationCali;
+
+            #endregion
 
             #region efem
             var configInfo = BaseDBService<EFEMConfigInfo>.Instance!.AsQueryable().First();
@@ -213,6 +225,8 @@ namespace JZNB.AOI.Main
                 motion!.AxisR!.SetParam(para);
             }
             #endregion
+
+
         }
         void RegisterServices()
         {
@@ -362,8 +376,8 @@ namespace JZNB.AOI.Main
             }
 
             #region CommonConfigInfo
-            
-             if (!BaseDBService<CommonConfigInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CommonConfigInfo), false))
+
+            if (!BaseDBService<CommonConfigInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CommonConfigInfo), false))
             {
                 //若不存在 CommonConfigInfo 表格  创建
                 //根据 CommonConfigInfo 模型特性创建对应表结构
@@ -853,11 +867,104 @@ namespace JZNB.AOI.Main
                     return;
                 }
             }
-                
+
             #endregion
 
+            #region BopixelCameraConfig
+            if (!BaseDBService<BopixelCameraConfig>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(BopixelCameraConfig), false))
+            {
+                //若不存在 BopixelCameraConfig 表格  创建
+                //根据 BopixelCameraConfig 模型特性创建对应表结构
+                BaseDBService<BopixelCameraConfig>.Instance!.Context.CodeFirst.InitTables<BopixelCameraConfig>();
 
-            InitTurretAndLensDatabase();
+                BopixelCameraConfig bopixelCameraConfig = new BopixelCameraConfig
+                {
+                    Name = "RedLightCamera",
+                    CardIndex = 0,
+                    CameraIndex = 0,
+                    ConnectionType = ConnectionType.FrameGrabber,
+                    TransportLayerType = "CXP",
+                    IsAvailable = true,
+                    CameraType = CameraType.RedLightCamera,
+                    FirmwareMode = "AABB",
+                    LinkConfiguration = "Auto",
+                    BufferCount = 32,
+                    PixelFmat = PixelFmat.Mono12,
+                    ExposureTime = 1000.0,
+                    Gain = 0.0,
+                    FrameRate = 100.0,
+                    TriggerMode = TriggerMode.Off,
+                    TriggerSource = TriggerSource.Software,
+                    TriggerActivation = TriggerActivation.RisingEdge,
+                    DeviceFramePeriod = 10000.0,
+                    DeviceExposureTime = 1000.0,
+                    DevicePulseNumber = 1
+                };
+
+                if (BaseDBService<BopixelCameraConfig>.Instance!.AsInsertable(bopixelCameraConfig).ExecuteCommand() == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:BopixelCameraConfig", ModuleName);
+                    return;
+                }
+
+                BopixelCameraConfig bopixelCameraConfig2 = new BopixelCameraConfig
+                {
+                    Name = "WhiteLightCamera",
+                    CardIndex = 0,
+                    CameraIndex = 1,
+                    ConnectionType = ConnectionType.FrameGrabber,
+                    TransportLayerType = "CXP",
+                    CameraType = CameraType.WhiteLightCamera,
+                    IsAvailable = true,
+                    FirmwareMode = "AABB",
+                    LinkConfiguration = "Auto",
+                    BufferCount = 32,
+                    PixelFmat = PixelFmat.Mono12,
+                    ExposureTime = 1000.0,
+                    Gain = 0.0,
+                    FrameRate = 100.0,
+                    TriggerMode = TriggerMode.Off,
+                    TriggerSource = TriggerSource.Software,
+                    TriggerActivation = TriggerActivation.RisingEdge,
+                    DeviceFramePeriod = 10000.0,
+                    DeviceExposureTime = 1000.0,
+                    DevicePulseNumber = 1
+                };
+
+                if (BaseDBService<BopixelCameraConfig>.Instance!.AsInsertable(bopixelCameraConfig2).ExecuteCommand() == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:BopixelCameraConfig", ModuleName);
+                    return;
+                }
+            }
+
+            #endregion
+
+            #region RotationCenterResult
+            if (!BaseDBService<RotationCenterCaliResult>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(RotationCenterCaliResult), false))
+            {
+                //若不存在 RotationCenterCaliResult 表格  创建
+                //根据 RotationCenterCaliResult 模型特性创建对应表结构
+                BaseDBService<RotationCenterCaliResult>.Instance!.Context.CodeFirst.InitTables<RotationCenterCaliResult>();
+
+                RotationCenterCaliResult rotationCenterCaliResult = new RotationCenterCaliResult
+                {
+
+                };
+
+                if (BaseDBService<RotationCenterCaliResult>.Instance!.AsInsertable(rotationCenterCaliResult).ExecuteCommand() == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:RotationCenterCaliResult", ModuleName);
+                    return;
+                }
+
+                #endregion
+
+                InitTurretAndLensDatabase();
+            }
         }
         private void InitJobDataBase()
         {
@@ -1055,78 +1162,6 @@ namespace JZNB.AOI.Main
 
         private void InitTurretAndLensDatabase()
         {
-            #region BopixelCameraConfig
-            if (!BaseDBService<BopixelCameraConfig>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(BopixelCameraConfig), false))
-            {
-                //若不存在 BopixelCameraConfig 表格  创建
-                //根据 BopixelCameraConfig 模型特性创建对应表结构
-                BaseDBService<BopixelCameraConfig>.Instance!.Context.CodeFirst.InitTables<BopixelCameraConfig>();
-
-                BopixelCameraConfig bopixelCameraConfig = new BopixelCameraConfig
-                {
-                    Name = "RedLightCamera",
-                    CardIndex = 0,
-                    CameraIndex = 0,
-                    ConnectionType = ConnectionType.FrameGrabber,
-                    TransportLayerType = "CXP",
-                    IsAvailable = true,
-                    CameraType = CameraType.RedLightCamera,
-                    FirmwareMode = "AABB",
-                    LinkConfiguration = "Auto",
-                    BufferCount = 32,
-                    PixelFmat = PixelFmat.Mono12,
-                    ExposureTime = 1000.0,
-                    Gain = 0.0,
-                    FrameRate = 100.0,
-                    TriggerMode = TriggerMode.Off,
-                    TriggerSource = TriggerSource.Software,
-                    LineInverter = LineInverter.True,
-                    DeviceFramePeriod = 10000.0,
-                    DeviceExposureTime = 1000.0,
-                    DevicePulseNumber = 1
-                };
-
-                if (BaseDBService<BopixelCameraConfig>.Instance!.AsInsertable(bopixelCameraConfig).ExecuteCommand() == 0)
-                {
-                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                    LogService.Instance.Error($"{str}:BopixelCameraConfig", ModuleName);
-                    return;
-                }
-
-                BopixelCameraConfig bopixelCameraConfig2 = new BopixelCameraConfig
-                {
-                    Name = "WhiteLightCamera",
-                    CardIndex = 0,
-                    CameraIndex = 1,
-                    ConnectionType = ConnectionType.FrameGrabber,
-                    TransportLayerType = "CXP",
-                    CameraType = CameraType.WhiteLightCamera,
-                    IsAvailable = true,
-                    FirmwareMode = "AABB",
-                    LinkConfiguration = "Auto",
-                    BufferCount = 32,
-                    PixelFmat = PixelFmat.Mono12,
-                    ExposureTime = 1000.0,
-                    Gain = 0.0,
-                    FrameRate = 100.0,
-                    TriggerMode = TriggerMode.Off,
-                    TriggerSource = TriggerSource.Software,
-                    LineInverter = LineInverter.True,
-                    DeviceFramePeriod = 10000.0,
-                    DeviceExposureTime = 1000.0,
-                    DevicePulseNumber = 1
-                };
-
-                if (BaseDBService<BopixelCameraConfig>.Instance!.AsInsertable(bopixelCameraConfig2).ExecuteCommand() == 0)
-                {
-                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                    LogService.Instance.Error($"{str}:BopixelCameraConfig", ModuleName);
-                    return;
-                }
-            }
-
-            #endregion
-
             #region 转塔镜头参数
             // ==================== Step 1: 创建表（如果不存在）====================
 

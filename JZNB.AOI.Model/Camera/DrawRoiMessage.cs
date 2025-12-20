@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Messaging.Messages;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using HalconDotNet;
 
 namespace JZNB.AOI.Model.Camera
 {
@@ -92,33 +93,20 @@ namespace JZNB.AOI.Model.Camera
     }
 
 
-    //public class CrossGridLinesMessage : ValueChangedMessage<CrossGridLinesSend>
-    //{
-    //    // 构造函数：接收RoiDrawRequest类型的参数，传递给父类构造函数
-    //    public CrossGridLinesMessage(CrossGridLinesSend Sendmsg) : base(Sendmsg) { }
-    //}
+    public class ShowCaliRoiMessage : ValueChangedMessage<CaliData>
+    { 
+        public ShowCaliRoiMessage(CaliData data) : base(data) { }
+    }
 
-    ///// <summary>
-    ///// ROI绘制请求数据
-    ///// </summary>
-    //public class CrossGridLinesSend
-    //{
-    //    public bool IsState { get; set; }
 
-    //    /// <summary>
-    //    /// 绘制颜色
-    //    /// </summary>
-    //    public string Color { get; set; } = "red";
+    public class CaliData
+    { 
+        public HObject Image { get; set; }
 
-    //    /// <summary>
-    //    /// 请求ID（用于唯一匹配请求-响应，保证唯一性）
-    //    /// </summary>
-    //    public Guid RequestId { get; set; } = Guid.NewGuid();
+        public HObject ContoursAffineTrans { get; set; }
 
-    //    /// <summary>
-    //    /// 发送来源标识（用于识别发送者模块，可读性强）
-    //    /// 例如: "CameraViewModel_Main", "TemplateEditor_1", "InspectionModule"
-    //    /// </summary>
-    //    public string SendSource { get; set; } = string.Empty;
-    //}
+        public Guid Guid { get; set; } = Guid.NewGuid();
+
+        public string SourceId { get; set; } = string.Empty;
+    }
 }

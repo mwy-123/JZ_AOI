@@ -145,12 +145,6 @@ namespace JZNB.AOI.Model.Turret
         /// </summary>
         [Navigate(NavigateType.OneToOne, nameof(PixelSizeCaliID))]
         public PixelSizeCaliResult PixelSizeCaliResult { get; set; }
-
-        /// <summary>
-        /// 旋转中心标定结果
-        /// </summary>
-        [Navigate(NavigateType.OneToOne, nameof(RotationCenterCaliID))]
-        public RotationCenterCaliResult RotationCenterCaliResult { get; set; }
         #endregion
 
         #region 视野信息（运行时计算）
