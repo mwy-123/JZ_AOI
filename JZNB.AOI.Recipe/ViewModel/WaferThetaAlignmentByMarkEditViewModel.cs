@@ -132,6 +132,10 @@ namespace JZNB.AOI.Recipe.ViewModel
         {
             // Stop grabbing
             _cameraService.StopGrabbingAll();
+            if(SelectedCamera == null)
+            {
+                return;
+            }
             ImageSource =  _cameraService.GetImageByCameraKey(SelectedCamera.GetKey());
             if (ImageSource.Data == null)
             {

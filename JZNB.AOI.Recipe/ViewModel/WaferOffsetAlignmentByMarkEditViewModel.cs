@@ -109,7 +109,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 return;
             }
             JZMat img = CurImageSource.ToJZMat();
-            MarkPosition markPosition = _waferOffsetAlignmentByMark.GetMarkByKey("OffsetMark");
+            MarkPosition markPosition = _waferOffsetAlignmentByMark.OffsetMark;
             if(markPosition == null)
             {
                 MessageBox.Show("请先配置Mark点！", "Tips:", MessageBoxButton.OK);
@@ -137,7 +137,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         [RelayCommand]
         private void TestOffsetAlignment()
         {
-            MarkPosition offsetMark = _waferOffsetAlignmentByMark.GetMarkByKey("OffsetMark");
+            MarkPosition offsetMark = _waferOffsetAlignmentByMark.OffsetMark;
             if (CurImageSource == null)
             {
                 MessageBox.Show("请先采集图片!", "Tips:", MessageBoxButton.OK);
@@ -281,7 +281,7 @@ namespace JZNB.AOI.Recipe.ViewModel
 
             if (IsCreateCheckROI)
             {
-                markPosition = _waferOffsetAlignmentByMark.GetMarkByKey("OffsetMark");
+                markPosition = _waferOffsetAlignmentByMark.OffsetMark;
             }
             else
             {
@@ -321,13 +321,13 @@ namespace JZNB.AOI.Recipe.ViewModel
                 return;
             }
       
-            if(_waferOffsetAlignmentByMark.GetMarkByKey("OffsetMark") == null)
+            if(_waferOffsetAlignmentByMark.OffsetMark == null)
             {
-                _waferOffsetAlignmentByMark.AddMark("OffsetMark",new MarkPosition());
+                _waferOffsetAlignmentByMark.OffsetMark = new MarkPosition();
             }
       
-            OffsetMark = _waferOffsetAlignmentByMark.GetMarkByKey("OffsetMark");
-            foreach(var item in _waferOffsetAlignmentByMark.GetCheckMarks())
+            OffsetMark = _waferOffsetAlignmentByMark.OffsetMark;
+            foreach(var item in _waferOffsetAlignmentByMark.CheckMarks)
             {
                 CheckMarks.Add(item);
             }
@@ -360,8 +360,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 return false;
             }
             _waferOffsetAlignmentByMark.OffsetRange = OffsetRange;
-            _waferOffsetAlignmentByMark.SetCheckMark(CheckMarks.ToList());
-       
+            _waferOffsetAlignmentByMark.CheckMarks = CheckMarks.ToList();
             SaveRecipeDataEvent?.Invoke(_currentRecipe);
             return true;
         }

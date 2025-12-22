@@ -19,7 +19,7 @@ namespace JZNB.AOI.Service.Camera.CaliService
         /// <param name="region">训练区域 (ROI)</param>
         /// <param name="caliMode">标定模式对象</param>
         /// <returns>是否成功</returns>
-        bool CreateShapeModel(HObject image, HObject region, CaliMode caliMode);
+        bool CreateShapeModel(HObject image, HObject region, NineCaliMode caliMode);
 
         /// <summary>
         /// 执行模板匹配
@@ -31,7 +31,7 @@ namespace JZNB.AOI.Service.Camera.CaliService
         /// <param name="angle">匹配到的角度</param>
         /// <param name="score">匹配分数</param>
         /// <returns>是否匹配成功</returns>
-        bool FindShapeModel(HObject image, CaliMode caliMode,
+        bool FindShapeModel(HObject image, NineCaliMode caliMode,
             out double row, out double col, out double angle, out double score);
 
         /// <summary>
@@ -39,19 +39,19 @@ namespace JZNB.AOI.Service.Camera.CaliService
         /// </summary>
         /// <param name="caliMode">包含点对数据的标定模式对象</param>
         /// <returns>标定结果</returns>
-        PixelSizeCaliResult CalculatePixelSize(CaliMode caliMode);
+        PixelSizeCaliResult CalculatePixelSize(NineCaliMode caliMode);
 
         /// <summary>
         /// 像素坐标转世界坐标
         /// </summary>
         Task<(double worldX, double worldY)> PixelToWorld(
-            double pixelRow, double pixelCol, CaliMode caliMode);
+            double pixelRow, double pixelCol, NineCaliMode caliMode);
 
         /// <summary>
         /// 世界坐标转像素坐标
         /// </summary>
         Task<(double pixelRow, double pixelCol)> WorldToPixel(
-            double worldX, double worldY, CaliMode caliMode);
+            double worldX, double worldY, NineCaliMode caliMode);
         #endregion
 
 
@@ -92,8 +92,7 @@ namespace JZNB.AOI.Service.Camera.CaliService
         /// <returns>标定结果</returns>
         RotationCenterCaliResult CalculateRotationCenter(
             RotationCenterCaliMode caliMode,
-            int imageWidth, int imageHeight,
-            double pixelSizeX, double pixelSizeY);
+            int imageWidth, int imageHeight, PixelSizeCaliResult pixelSizeCaliResult);
 
         /// <summary>
         /// 验证旋转中心标定结果

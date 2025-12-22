@@ -79,37 +79,45 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                 {
                     return;
                 }
-                if (SelectedAxisInedx == "ALL")
+
+                switch (SelectedAxisInedx)
                 {
-                    SelectedMovePoint.XPoint = Math.Round(motion.AxisX!.GetPosition(), 4);
-                    SelectedMovePoint.YPoint = Math.Round(motion.AxisY!.GetPosition(), 4);
-                    SelectedMovePoint.ZPoint = Math.Round(motion.AxisZ!.GetPosition(), 4);
-                    SelectedMovePoint.RPoint = Math.Round(motion.AxisR!.GetPosition(), 4);
-                }
-                else
-                {
-                    switch (SelectedAxisInedx)
-                    {
-                        case "X":
-                            SelectedMovePoint.XPoint = Math.Round(motion.AxisX!.GetPosition(), 4);
-                            break;
-                        case "Y":
-                            SelectedMovePoint.YPoint = Math.Round(motion.AxisY!.GetPosition(), 4);
-                            break;
-                        case "Z":
-                            SelectedMovePoint.ZPoint = Math.Round(motion.AxisZ!.GetPosition(), 4);
-                            break;
-                        case "R":
-                            SelectedMovePoint.RPoint = Math.Round(motion.AxisR!.GetPosition(), 4);
-                            break;
-                        default:
-                            break;
-                    }
+                    case "ALL":
+                        SelectedMovePoint.XPoint = Math.Round(motion.AxisX!.GetPosition(), 4);
+                        SelectedMovePoint.YPoint = Math.Round(motion.AxisY!.GetPosition(), 4);
+                        SelectedMovePoint.ZPoint = Math.Round(motion.AxisZ!.GetPosition(), 4);
+                        SelectedMovePoint.RPoint = Math.Round(motion.AxisR!.GetPosition(), 4);
+                        break;
+                    case "XY":
+                        SelectedMovePoint.XPoint = Math.Round(motion.AxisX!.GetPosition(), 4);
+                        SelectedMovePoint.YPoint = Math.Round(motion.AxisY!.GetPosition(), 4);
+                        break;
+                    case "XYZ":
+                        SelectedMovePoint.XPoint = Math.Round(motion.AxisX!.GetPosition(), 4);
+                        SelectedMovePoint.YPoint = Math.Round(motion.AxisY!.GetPosition(), 4);
+                        SelectedMovePoint.ZPoint = Math.Round(motion.AxisZ!.GetPosition(), 4);
+                        break;
+                    case "X":
+                        SelectedMovePoint.XPoint = Math.Round(motion.AxisX!.GetPosition(), 4);
+                        break;
+                    case "Y":
+                        SelectedMovePoint.YPoint = Math.Round(motion.AxisY!.GetPosition(), 4);
+                        break;
+                    case "Z":
+                        SelectedMovePoint.ZPoint = Math.Round(motion.AxisZ!.GetPosition(), 4);
+                        break;
+                    case "R":
+                        SelectedMovePoint.RPoint = Math.Round(motion.AxisR!.GetPosition(), 4);
+                        break;
+                    default:
+                        LogService.Info($"Aixs {SelectedAxisInedx} read pos fail!");
+                        break;
                 }
             }
+
             catch (Exception ex)
             {
-                LogService.Info($"Aixs {SelectedAxisInedx} read pos fail!", ModuleName);
+                LogService.Info($"Aixs {SelectedAxisInedx} read pos fail!");
             }
 
         }

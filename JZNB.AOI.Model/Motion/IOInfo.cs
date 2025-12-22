@@ -261,7 +261,5 @@ namespace JZNB.AOI.Model.Motion
 
         #endregion
 
-
-
     }
 }

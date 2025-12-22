@@ -57,56 +57,21 @@ namespace JZNB.AOI.Recipe.Model
             }
         }
 
-        private Dictionary<string, MarkPosition> _marks = new Dictionary<string, MarkPosition>();
-        public Dictionary<string, MarkPosition> Marks
+        private string _recipeAttachmentPath;
+        public string RecipeAttachmentPath
         {
-            get => _marks;
-            set => SetProperty(ref _marks, value);
-        }
-        public MarkPosition GetMarkByKey(string key)
-        {
-            key = Name + "_" + key;
-            if (_marks.ContainsKey(key))
+            get { return _recipeAttachmentPath; }
+            set
             {
-                return _marks[key];
-            }
-            return null;
-        }
-
-        public void SaveMarkTempelates(string documentPath)
-        {
-           foreach(var mark in Marks)
-           {
-               string fileName = mark.Key+ ".bmp";
-               mark.Value.SaveTemplate(Path.Combine(documentPath, fileName));
-           }
-        }
-        public void LoadMarkTempelates(string documentPath)
-        {
-            foreach (var mark in Marks)
-            {
-                string fileName = mark.Key + ".bmp";
-                string filePath = Path.Combine(documentPath, fileName);
-                try 
-                {
-                    mark.Value.Template = MarkPosition.LoadJZMatFromFile(filePath);
-                    mark.Value.TemplatePath = filePath;
-                }
-                catch (Exception)
-                {
-                    Logging.LogService.Instance.Error("加载模板失败：" + filePath,"LoadRecipe");
-                    continue;
-                }
+                SetProperty(ref _recipeAttachmentPath, value);
             }
         }
-        public void AddMark(string key, MarkPosition mark)
+        /*public RecipeModuleBase(string attachmentPath)
         {
-            key = Name+ "_" + key;
-            if (!_marks.ContainsKey(key))
-            {
-                _marks.Add(key, mark);
-            }
-        }
+            RecipeAttachmentPath = attachmentPath;
+        }*/
+        public abstract void SaveMarkTempelates(string documentPath);
+        public abstract void LoadMarkTempelates(string documentPath);
         public abstract void InitMarks();
         public bool Run()
         {

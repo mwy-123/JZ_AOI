@@ -43,7 +43,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             AxisStateY = new ACSAxisState();
             AxisStateZ = new ACSAxisState();
             AxisStateR = new ACSAxisState();
-
+            
             InitializeTimer();
         }
         private void InitializeTimer()
@@ -144,9 +144,11 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                 _ => false
             })
             {
+                LogService.Info($"Aixs {axisName} servo success!");
+            }
+            else
                 LogService.Info($"Aixs {axisName} servo fail!");
 
-            }
         }
         [RelayCommand]
         private void AxisHome(string axisName)

@@ -88,6 +88,10 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 LogService.Instance.Error("当前图片数据为空", LogSource);
                 return;
             }
+            bool matchSuccess = CaliService!.FindShapeModel(
+                capturedImage, (NineCaliMode)CaliMode,
+                out double matchRow, out double matchCol,
+                out double matchAngle, out double matchScore);
 
             if (SelectRow == null || SelectCol == null || string.IsNullOrEmpty(CurrentDiePos))
             {
@@ -164,14 +168,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
                     // 更新镜头列表
                     UpdateLensList();
-
-                    if (SelectedCamera != null)
-                    {
-                        // ✅ 更新采集按钮状态
-                        bool res = SelectedCamera!.Adapter.SetString("ReverseX", "true", ParameterLevel.Camera);
-                        res = SelectedCamera!.Adapter.SetString("ReverseY", "true", ParameterLevel.Camera);
-                    }
-
+                    //设置采集按钮状态
                     SetGrabState();
                 }
             }
@@ -385,7 +382,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         /// 标定模式数据
         /// </summary>
         [ObservableProperty]
-        private CaliMode caliMode = new();
+        private NineCaliMode caliMode = new();
 
         /// <summary>
         /// 模板显示区域
@@ -684,7 +681,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 HOperatorSet.ReduceDomain(ho_ImageReduced, ho_SelectedRegions, out ho_ModelImage);
 
                 // 创建形状模板
-                bool success = CaliService.CreateShapeModel(image, ho_ModelImage, CaliMode);
+                bool success = CaliService.CreateShapeModel(image, ho_ModelImage, (NineCaliMode)CaliMode);
 
                 if (success)
                 {
@@ -908,7 +905,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                         dispatcher.Invoke(() => CalibrationStatus = $"[{magText}] 第 {pointIndex}/{TotalPoints} 点 - 匹配中...");
 
                         bool matchSuccess = CaliService!.FindShapeModel(
-                            capturedImage, CaliMode,
+                            capturedImage, (NineCaliMode)CaliMode,
                             out double matchRow, out double matchCol,
                             out double matchAngle, out double matchScore);
 
@@ -950,7 +947,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
                 // 7. 计算像素尺寸
                 dispatcher.Invoke(() => CalibrationStatus = "正在计算像素尺寸...");
-                var result = CaliService!.CalculatePixelSize(CaliMode);
+                var result = CaliService!.CalculatePixelSize((NineCaliMode)CaliMode);
 
                 if (!result.Success)
                 {
@@ -1325,48 +1322,6 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                         SelectedCamera = Cameras[0];
                     }
                 });
-            }
-            finally
-            {
-                IsBusy = false;
-            }
-        }
-
-        [RelayCommand]
-        private async Task ConnectAsync()
-        {
-            if (SelectedCamera == null || IsBusy) return;
-
-            try
-            {
-                IsBusy = true;
-                bool result = await Task.Run(() => SelectedCamera.Connect());
-
-                if (!result)
-                {
-                    MessageBox.Show("相机连接失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
-            }
-            finally
-            {
-                IsBusy = false;
-            }
-        }
-
-        [RelayCommand]
-        private async Task DisconnectAsync()
-        {
-            if (SelectedCamera == null || IsBusy) return;
-
-            try
-            {
-                IsBusy = true;
-                bool result = await Task.Run(() => SelectedCamera.Disconnect());
-
-                if (result)
-                {
-                    LogService.Instance.Info($"{SelectedCamera.Config.Name} 关闭成功", LogSource);
-                }
             }
             finally
             {

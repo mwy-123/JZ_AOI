@@ -19,5 +19,15 @@ namespace JZNB.AOI.Recipe.Model
         {
             throw new NotImplementedException();
         }
+
+        public override void LoadMarkTempelates(string documentPath)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void SaveMarkTempelates(string documentPath)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

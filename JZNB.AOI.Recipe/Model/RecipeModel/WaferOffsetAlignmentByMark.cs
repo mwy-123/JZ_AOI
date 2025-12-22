@@ -5,6 +5,7 @@ using JZNB.AOI.Model;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -23,10 +24,21 @@ namespace JZNB.AOI.Recipe.Model.RecipeModel
             set { SetProperty(ref _offsetRange, value); }
         }
 
+        public MarkPosition _offsetMark;
+        public MarkPosition OffsetMark
+        {
+            get { return _offsetMark; }
+            set { SetProperty(ref _offsetMark, value); }
+        }
 
 
+        public List<MarkPosition> _check = new List<MarkPosition>();
+        public List<MarkPosition> CheckMarks
+        {
+            get { return _check; }
+            set { SetProperty(ref _check, value); }
+        }
 
-   
         public WaferOffsetAlignmentByMark()
         {
             Name = "WaferOffsetAlignmentByMark";
@@ -36,41 +48,32 @@ namespace JZNB.AOI.Recipe.Model.RecipeModel
 
         public override void InitMarks()
         {
-            MarkPosition OffsetMark = new MarkPosition();
-            Marks.Add("OffsetMark", OffsetMark); 
+            _offsetMark = new MarkPosition() { Name = "OffsetMark" };
         }
 
-        public void SetCheckMark(List<MarkPosition> checks)
+        public override void SaveMarkTempelates(string documentPath)
         {
-            foreach (var item in Marks)
+            string subDir = "WaferOffsetAlignmentByMark";
+            _offsetMark.Name = "OffsetMark";
+            _offsetMark.TemplatePath = Path.Combine(documentPath, subDir, _offsetMark.Name + ".bmp");
+            _offsetMark.SaveTemplate();
+            foreach (var item in _check)
             {
-                if (item.Key.StartsWith("CheckMark"))
-                {
-                    Marks.Remove(item.Key);
-                }
+                item.Name = item.Name + "_" + item.Index;
+                item.TemplatePath = Path.Combine(documentPath, subDir, item.Name + ".bmp");
+                item.SaveTemplate();
             }
-            int i = 0;
-            foreach (var check in checks)
-            {
-                string key = "CheckMark" + i.ToString();
-                AddMark(key, check);
-            }
-
         }
 
-        public List<MarkPosition> GetCheckMarks()
+        public override void LoadMarkTempelates(string documentPath)
         {
-            List<MarkPosition> CheckMarks = new List<MarkPosition>();
-            foreach (var mark in Marks)
+            string subDir = "WaferOffsetAlignmentByMark";
+            _offsetMark.LoadTemplate();
+            foreach (var item in _check)
             {
-                if (mark.Key.StartsWith("CheckMark"))
-                {
-                    CheckMarks.Add(mark.Value);
-                }
+                item.LoadTemplate();
             }
-            return CheckMarks;
         }
-
     }
 
 }

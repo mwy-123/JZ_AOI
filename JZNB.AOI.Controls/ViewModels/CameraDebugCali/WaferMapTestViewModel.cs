@@ -136,10 +136,9 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         [RelayCommand]
         private  void GetWaferMap()
         {
-            _isCancel = false;
+            IsCancel = false;
             _canMove = false;
             Task.Run(() => {
-     
                 string dirPath = "D:\\AB1Config\\Templates";
                 if (!System.IO.Directory.Exists(dirPath))
                 {
@@ -201,11 +200,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                     count++;
                 }
                 _canMove = true;
-
-
             });
-               
- 
             
         }
 

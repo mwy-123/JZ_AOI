@@ -1,17 +1,16 @@
 ﻿<UserControl x:Class="JZNB.AOI.Controls.Views.Recipe.WaferMapControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Recipe"
-             xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
-             mc:Ignorable="d" 
+             xmlns:i ="http://schemas.microsoft.com/xaml/behaviors"
              MinWidth="600" MinHeight="600">
     <Border ClipToBounds="True">
             <!-- Viewbox 保证控件可以缩放而保持比例 -->
             <!--<Viewbox Stretch="Uniform">
             </Viewbox>-->
-            <Canvas MouseLeftButtonDown="WaferMapCanvas_MouseLeftButtonDown"   PreviewMouseWheel="WaferMapCanvas_PreviewMouseWheel" PreviewMouseRightButtonDown="WaferMapCanvas_PreviewMouseRightButtonDown" Background="LightGray" x:Name="WaferMapCanvas"  HorizontalAlignment="Center"  VerticalAlignment="Center">
+            <Canvas MouseLeftButtonDown="WaferMapCanvas_MouseLeftButtonDown" PreviewMouseWheel="WaferMapCanvas_PreviewMouseWheel" PreviewMouseRightButtonDown="WaferMapCanvas_PreviewMouseRightButtonDown" Background="LightGray" x:Name="WaferMapCanvas"  HorizontalAlignment="Center"  VerticalAlignment="Center">
+                <i:Interaction.Behaviors>
+                </i:Interaction.Behaviors>
                 <Canvas.RenderTransform>
                     <ScaleTransform x:Name="MapScaleTransform" />
                 </Canvas.RenderTransform>

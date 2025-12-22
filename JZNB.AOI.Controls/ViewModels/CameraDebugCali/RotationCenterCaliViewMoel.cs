@@ -83,6 +83,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                         selectedCamera.FrameArrived += FrameArrived;
                     }
                     UpdateLensList();
+                    SetGrabState();
                 }
             }
         }
@@ -424,9 +425,9 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         [RelayCommand]
         public async Task StartThickCali()
         {
-            (RotationCenterCaliResult!.CenterCol, RotationCenterCaliResult!.CenterRow) = CaliService!.QuasiCircle(RotationCenterCaliMode);
+            (RotationCenterCaliResult!.CenterX, RotationCenterCaliResult!.CenterY) = CaliService!.QuasiCircle(RotationCenterCaliMode);
 
-            MotionService!.AxesAbsMove2D(new Position2D(x: RotationCenterCaliResult!.CenterCol, y: RotationCenterCaliResult!.CenterRow));
+            MotionService!.AxesAbsMove2D(new Position2D(x: RotationCenterCaliResult!.CenterX, y: RotationCenterCaliResult!.CenterY));
         }
 
         [RelayCommand]
@@ -658,6 +659,9 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             // 获取当前R轴位置（标定完成后回到此位置）
             double originalRPosition = MotionService!.AxisR!.GetPosition();
 
+            RotationCenterCaliMode.CaliXYPos.X = MotionService!.AxisX!.GetPosition();
+            RotationCenterCaliMode.CaliXYPos.Y = MotionService!.AxisY!.GetPosition();
+
             string magText = SelectLens!.Magnification.GetDescription();
             LogService.Instance.Info(
                 $"开始旋转中心标定 [{magText}]，起始角度={RotationCenterCaliMode!.StartAngle}°, " +
@@ -773,9 +777,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
                 var result = CaliService!.CalculateRotationCenter(
                     RotationCenterCaliMode,
-                    imageWidth, imageHeight,
-                    SelectLens.PixelSizeCaliResult.PixelSizeX > 0 ? SelectLens.PixelSizeCaliResult.PixelSizeX : 0.01,  // 默认值
-                    SelectLens.PixelSizeCaliResult.PixelSizeY > 0 ? SelectLens.PixelSizeCaliResult.PixelSizeY : 0.01);
+                    imageWidth, imageHeight,SelectLens.PixelSizeCaliResult);
 
                 if (!result.Success)
                 {
@@ -794,7 +796,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                     {
                         continueResult = MessageBox.Show(
                             $"RMS误差较大: {result.RmsError:F4} pixel\n\n" +
-                            $"旋转中心: ({result.CenterCol:F2}, {result.CenterRow:F2}) pixel\n" +
+                            $"旋转中心: ({result.CenterX:F2}, {result.CenterY:F2}) pixel\n" +
                             $"拟合半径: {result.FitRadiusMm:F2} pixel\n\n" +
                             "是否仍要使用此标定结果？",
                             "RMS误差警告",
@@ -820,7 +822,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                     MessageBox.Show(
                         $"旋转中心标定完成！\n\n" +
                         $"镜头: {magText}\n" +
-                        $"旋转中心: ({GlobalData.RotationCenterCaliResult.CenterCol:F2}, {GlobalData.RotationCenterCaliResult.CenterRow:F2}) pixel\n" +
+                        $"旋转中心: ({GlobalData.RotationCenterCaliResult.CenterX:F2}, {GlobalData.RotationCenterCaliResult.CenterY:F2}) pixel\n" +
                         $"拟合半径:  ({GlobalData.RotationCenterCaliResult.FitRadiusMm:F4} mm)\n" +
                         $"RMS误差: {GlobalData.RotationCenterCaliResult.RmsError:F4} pixel\n" +
                         $"最大误差: {GlobalData.RotationCenterCaliResult.MaxError:F4} pixel\n" +
@@ -832,7 +834,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 });
 
                 LogService.Instance.Info(
-                    $"旋转中心标定完成 [{magText}]: Center=({result.CenterCol:F2}, {result.CenterRow:F2}), " +
+                    $"旋转中心标定完成 [{magText}]: Center=({result.CenterX:F2}, {result.CenterY:F2}), " +
                     $"Radius={result.FitRadiusMm:F2}mm, RMS={result.RmsError:F4}px", LogSource);
             }
             catch (OperationCanceledException)
@@ -861,8 +863,8 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                     var point = CalibrationPointsCollection[i];
 
                     // 计算到圆心的距离
-                    double dx = point.PixelCol - result.CenterCol;
-                    double dy = point.PixelRow - result.CenterRow;
+                    double dx = point.PixelCol - result.CenterX;
+                    double dy = point.PixelRow - result.CenterY;
                     point.DistanceToCenter = Math.Sqrt(dx * dx + dy * dy);
 
                     // 与拟合圆半径的误差
@@ -969,7 +971,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 // 保存到数据库（预留接口）
                 SaveRotationCenterToDatabase(SelectLens);
                 MessageBox.Show(
-                    $"旋转中心: ({GlobalData.RotationCenterCaliResult.CenterCol:F2}, {GlobalData.RotationCenterCaliResult.CenterRow:F2}) pixel\n",
+                    $"旋转中心: ({GlobalData.RotationCenterCaliResult.CenterX:F2}, {GlobalData.RotationCenterCaliResult.CenterY:F2}) pixel\n",
                     "保存成功", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
@@ -993,6 +995,13 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         #endregion
 
 
+        /// <summary>
+        /// 像素坐标转机械坐标验证
+        /// </summary>
+        /// <param name="image"></param>
+        /// <param name="pixeX"></param>
+        /// <param name="pixeY"></param>
+        /// <returns></returns>
         public (double MachineX, double MachineY) GetPiexToMachine(FrameData image, int pixeX, int pixeY)
         {
 
@@ -1203,6 +1212,200 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 IsBusy = false;
             }
         }
+
+        /// <summary>
+        /// 执行单次采集命令
+        /// </summary>
+        [RelayCommand]
+        private async Task SingleGrab()
+        {
+            if (SelectedCamera == null || !SelectedCamera.IsConnected)
+            {
+                return;
+            }
+
+            try
+            {
+                IsBusy = true;
+                SelectedCamera.Config.CollectMode = CollectMode.Software;
+
+                switch (SelectedCamera)
+                {
+                    case BopixelCamera bopixelCamera:
+                        if (bopixelCamera.ConfigureSoftwareTriggerMode(framePeriodUs: SelectedCamera
+                            .Config.DeviceFramePeriod, exposurePulseUs: SelectedCamera.Config.ExposureTime))
+                        {
+                            SelectedCamera.Config.TriggerMode = TriggerMode.On;
+                            SelectedCamera.Config.TriggerSource = TriggerSource.Software;
+                        }
+                        break;
+                }
+
+                bool result = await Task.Run(() => SelectedCamera.StartGrabbing());
+                if (!result)
+                {
+                    MessageBox.Show("启动采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+
+                SelectedCamera.TriggerOnce();
+
+                // 等待一小段时间让图像到达
+                await Task.Delay(20);
+
+                // 停止采集
+                await Task.Run(() => SelectedCamera.StopGrabbing());
+
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+
+                //  更新状态
+                SetGrabState();
+            }
+            catch (Exception ex)
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+                LogService.Instance.Error($"单次采集失败: {ex.Message}", LogSource);
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
+
+        /// <summary>
+        /// 停止采集
+        /// </summary>
+        [RelayCommand]
+        private async Task StopGrabAsync()
+        {
+            if (SelectedCamera == null || IsBusy) return;
+
+            try
+            {
+                IsBusy = true;
+                bool result = await Task.Run(() => SelectedCamera.StopGrabbing());
+
+                string isstop = result ? "成功" : "失败";
+                LogService.Instance.Info($"{SelectedCamera.Config.Name} 停止采集 {isstop}", LogSource);
+                SetGrabState();
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
+        /// <summary>
+        /// 执行实时采集开始命令
+        /// </summary>
+        [RelayCommand]
+        private async Task ContinuousGrab()
+        {
+            if (SelectedCamera == null || !SelectedCamera.IsConnected)
+            {
+                return;
+            }
+
+            try
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.FreeRun;
+
+                // 设置自由运行模式
+                switch (SelectedCamera)
+                {
+                    case BopixelCamera bopixelCamera:
+                        if (bopixelCamera.ConfigureFreeRunMode())
+                        {
+                            bopixelCamera.Config.TriggerSource = TriggerSource.LinkTrigger0;
+                        }
+                        break;
+                }
+
+                bool result = await Task.Run(() => SelectedCamera.StartGrabbing());
+                SetGrabState();
+                if (!result)
+                {
+                    MessageBox.Show("启动采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+
+                LogService.Instance.Error($"实时采集失败: {ex.Message}", LogSource);
+            }
+        }
+
+        /// <summary>
+        /// 执行实时采集停止命令
+        /// </summary>
+        [RelayCommand]
+        private async Task StopContinuousGrab()
+        {
+            if (SelectedCamera == null || !SelectedCamera.IsConnected)
+            {
+                return;
+            }
+
+            try
+            {
+                // 停止采集
+                bool result = await Task.Run(() => SelectedCamera.StopGrabbing());
+
+                if (!result)
+                {
+                    MessageBox.Show("停止采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+                SetGrabState();
+            }
+            catch (Exception ex)
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+                LogService.Instance.Error($"停止采集失败: {ex.Message}", LogSource);
+            }
+        }
+
+        /// <summary>
+        /// 执行IO采集开始命令
+        /// </summary>
+        [RelayCommand]
+        private async Task IOGrab()
+        {
+            if (SelectedCamera == null || !SelectedCamera.IsConnected)
+            {
+                return;
+            }
+
+            try
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.Hardware;
+
+                switch (SelectedCamera)
+                {
+                    case BopixelCamera bopixelCamera:
+                        if (bopixelCamera.ConfigureCameraIoHardwareTriggerMode("Line1"))
+                        {
+                            SelectedCamera.Config.TriggerMode = TriggerMode.On;
+                            SelectedCamera.Config.TriggerSource = TriggerSource.Line1;
+                        }
+                        break;
+                }
+
+                bool result = await Task.Run(() => SelectedCamera.StartGrabbing());
+                SetGrabState();
+                if (!result)
+                {
+                    MessageBox.Show("启动采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+                LogService.Instance.Error($"IO采集失败: {ex.Message}", LogSource);
+            }
+        }
+
 
         #endregion
 

@@ -2,12 +2,14 @@
 using JZNB.AOI.Common;
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.Xml.Serialization;
 
 
 namespace JZNB.AOI.Model
 {
     public class MarkPosition: Position
     {
+
         public int Index { get; set; }
         public string Name { get; set; }
         //坐标系相对相机
@@ -22,15 +24,15 @@ namespace JZNB.AOI.Model
         public RowColumn UnitRowColumn { get; set; }
 
         public RowColumn DieRowColumn { get; set; }
-
+        [XmlIgnore]
         public JZRect ROI { get; set;}
-  
+        [XmlIgnore]
         public JZMat Template { get; set;}
 
         public double VisionThreshold { get; set;}
 
         //模板中心在原图图像中的像素位置
-        public Position2D TemplatePos { get; set; }
+        public Position2D TemplatePos { get; set; } = new Position2D();
 
         public string TemplatePath = "";
         public void SetTemplate(string path)
@@ -69,6 +71,33 @@ namespace JZNB.AOI.Model
             Bitmap bitmap = Template.ToBitmap();
             bitmap.Save(path, ImageFormat.Bmp);
         }
+
+        public void SaveTemplate()
+        {
+            try
+            {
+                Bitmap bitmap = Template.ToBitmap();
+                if (bitmap == null)
+                    return;
+                bitmap.Save(TemplatePath, ImageFormat.Bmp);
+            }
+            catch(Exception e)
+            {
+                Logging.LogService.Instance.Error(e.ToString(), "TemplateModule");
+            }
+        }
+
+        public void LoadTemplate()
+        {
+            if (TemplatePath != "" || TemplatePath != string.Empty)
+            {
+                Template = LoadJZMatFromFile(TemplatePath);
+            }
+            else
+            {
+                Template = new JZMat();
+            }
+        }
         /// <summary>
         /// 将指定路径的图像文件转换为JZMat对象
         /// </summary>
@@ -85,12 +114,12 @@ namespace JZNB.AOI.Model
             int depth = 1;
             var pixelFormat = bmp.PixelFormat;
             // 根据像素格式确定图像深度
-            if (bmp.PixelFormat == System.Drawing.Imaging.PixelFormat.Format16bppGrayScale) depth = 2;
-            else if (bmp.PixelFormat == System.Drawing.Imaging.PixelFormat.Format24bppRgb) depth = 3;
+            if (bmp.PixelFormat == PixelFormat.Format16bppGrayScale) depth = 2;
+            else if (bmp.PixelFormat == PixelFormat.Format24bppRgb) depth = 3;
             mat.RawData = ptrBmp;
             // 解锁位图数据，释放资源
             bmp.UnlockBits(bmpData);
-            if (bmp.PixelFormat == System.Drawing.Imaging.PixelFormat.Format16bppGrayScale) depth = 2;
+            if (bmp.PixelFormat == PixelFormat.Format16bppGrayScale) depth = 2;
             mat.Depth = depth;
             return mat;
         }
