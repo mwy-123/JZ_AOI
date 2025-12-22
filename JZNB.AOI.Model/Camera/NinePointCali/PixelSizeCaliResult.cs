@@ -136,7 +136,7 @@ namespace JZNB.AOI.Model.Camera.NinePointCali
             {
                 if (mat2D == null)
                 {
-                    DoublesToMat2D();
+                    return null;
                 }
                 return mat2D; 
             }

@@ -580,10 +580,10 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         public static readonly DependencyProperty IsCalibratingProperty =
             DependencyProperty.Register(
-                nameof(IsCalibrating), 
-                typeof(bool), 
+                nameof(IsCalibrating),
+                typeof(bool),
                 typeof(ImageDisplayView),
-                new FrameworkPropertyMetadata(false,FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+                new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
         /// <summary>
         /// 是否正在标定
@@ -693,10 +693,7 @@ namespace JZNB.AOI.Controls.Views.Camera
         #region 构造函数
 
         public ImageDisplayView()
-        {            
-            // 注册原有消息
-            RegisterMessages();
-
+        {
             InitializeComponent();
 
             Loaded += OnLoaded;
@@ -793,7 +790,7 @@ namespace JZNB.AOI.Controls.Views.Camera
                 (data, message) =>
                 {
                     Dispatcher.Invoke(() => ShowCaliRoi(message.Value));
-                });     
+                });
 
             _isMessagesRegistered = true;
             LogService.Instance.Debug("ImageDisplayView 消息已注册", LogSource);
@@ -863,7 +860,7 @@ namespace JZNB.AOI.Controls.Views.Camera
         {
             if (d is ImageDisplayView view)
             {
-                 view.HandleFrameDataChangedAsync(e.OldValue as FrameData, e.NewValue as FrameData);
+                view.HandleFrameDataChangedAsync(e.OldValue as FrameData, e.NewValue as FrameData);
             }
         }
         #endregion
@@ -983,7 +980,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             bool success = roiItem != null && string.IsNullOrEmpty(errorMessage);
 
             //发送完成消息给 ViewModel
-            SendDrawCompletedMessage(_currentRequestId, currentRequestSource,success, roiItem, errorMessage);
+            SendDrawCompletedMessage(_currentRequestId, currentRequestSource, success, roiItem, errorMessage);
 
             // 触发路由事件
             if (success)
@@ -1009,7 +1006,7 @@ namespace JZNB.AOI.Controls.Views.Camera
         /// <param name="success">是否成功</param>
         /// <param name="roiItem">ROI数据</param>
         /// <param name="errorMessage">失败信息</param>
-        private void SendDrawCompletedMessage(Guid requestId,string requesSoures, bool success, RoiItem? roiItem, string? errorMessage)
+        private void SendDrawCompletedMessage(Guid requestId, string requesSoures, bool success, RoiItem? roiItem, string? errorMessage)
         {
             var result = new RoiDrawResult
             {
@@ -1072,11 +1069,15 @@ namespace JZNB.AOI.Controls.Views.Camera
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
             InitializeHalconWindow();
+
+            // 注册原有消息
+            RegisterMessages();
             LogService.Instance.Debug("ImageDisplayView 已加载", LogSource);
         }
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
+            UnregisterMessages();
             Cleanup();
             LogService.Instance.Debug("ImageDisplayView 已卸载", LogSource);
         }
@@ -1151,8 +1152,6 @@ namespace JZNB.AOI.Controls.Views.Camera
                 }
                 catch { }
             }
-
-            UnregisterMessages();
             _isHwindowInit = false;
         }
 
@@ -1307,7 +1306,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             {
                 HWindow.SetColor("red");
                 double labelRow = roi.CenterRow - 20;
-                if (labelRow <=0) labelRow = roi.CenterRow + 20;
+                if (labelRow <= 0) labelRow = roi.CenterRow + 20;
                 HWindow.SetTposition((int)labelRow, (int)roi.CenterCol);
                 HWindow.WriteString(roi.Name);
             }

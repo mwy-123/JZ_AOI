@@ -163,19 +163,17 @@ namespace JZNB.AOI.Service.Camera.CaliService
         /// <summary>
         /// 计算像素尺寸
         /// </summary>
-        public PixelSizeCaliResult CalculatePixelSize(NineCaliMode caliMode)
+        public bool CalculatePixelSize(NineCaliMode caliMode, PixelSizeCaliResult pixelSizeCaliResult)
         {
-            var result = new PixelSizeCaliResult();
-
             try
             {
                 int n = caliMode.PointCount;
                 if (n < 4)
                 {
-                    result.Success = false;
-                    result.ErrorMessage = $"标定点数量不足，需要至少4个点，当前: {n}";
-                    LogService.Instance.Error(result.ErrorMessage, LogSource);
-                    return result;
+                    pixelSizeCaliResult.Success = false;
+                    pixelSizeCaliResult.ErrorMessage = $"标定点数量不足，需要至少4个点，当前: {n}";
+                    LogService.Instance.Error(pixelSizeCaliResult.ErrorMessage, LogSource);
+                    return false;
                 }
 
                 HTuple pixelRows = new HTuple(caliMode.PixelYList.ToArray());
@@ -200,33 +198,33 @@ namespace JZNB.AOI.Service.Camera.CaliService
                 double c = homMat2D[3].D;
                 double d = homMat2D[4].D;
 
-                result.PixelSizeX = Math.Sqrt(a * a + c * c);
-                result.PixelSizeY = Math.Sqrt(b * b + d * d);
-                result.RotationDeg = Math.Atan2(c, a) * 180.0 / Math.PI;
+                pixelSizeCaliResult.PixelSizeX = Math.Sqrt(a * a + c * c);
+                pixelSizeCaliResult.PixelSizeY = Math.Sqrt(b * b + d * d);
+                pixelSizeCaliResult.RotationDeg = Math.Atan2(c, a) * 180.0 / Math.PI;
 
-                result.HomMat2D = new double[6];
+                pixelSizeCaliResult.HomMat2D = new double[6];
                 for (int i = 0; i < 6; i++)
                 {
-                    result.HomMat2D[i] = homMat2D[i].D;
+                    pixelSizeCaliResult.HomMat2D[i] = homMat2D[i].D;
                 }
 
                 //CalculateCalibrationErrors(caliMode, homMat2D, result);
 
-                result.PointCount = n;
-                result.Success = true;
+                pixelSizeCaliResult.PointCount = n;
+                pixelSizeCaliResult.Success = true;
                 caliMode.IsCalibrated = true;
 
-                LogService.Instance.Info($"像素尺寸标定完成: PixelSizeX={result.PixelSizeX:F8} mm, " +
-                    $"PixelSizeY={result.PixelSizeY:F8} mm, RMS={result.RmsError:F4} pixel", LogSource);
+                LogService.Instance.Info($"像素尺寸标定完成: PixelSizeX={pixelSizeCaliResult.PixelSizeX:F8} mm, " +
+                    $"PixelSizeY={pixelSizeCaliResult.PixelSizeY:F8} mm, RMS={pixelSizeCaliResult.RmsError:F4} pixel", LogSource);
 
-                return result;
+                return true;
             }
             catch (Exception ex)
             {
-                result.Success = false;
-                result.ErrorMessage = $"计算像素尺寸失败: {ex.Message}";
-                LogService.Instance.Error(result.ErrorMessage, LogSource);
-                return result;
+                pixelSizeCaliResult.Success = false;
+                pixelSizeCaliResult.ErrorMessage = $"计算像素尺寸失败: {ex.Message}";
+                LogService.Instance.Error(pixelSizeCaliResult.ErrorMessage, LogSource);
+                return false;
             }
         }
 

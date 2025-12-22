@@ -145,14 +145,24 @@ namespace JZNB.AOI.Recipe.ViewModel
                     System.IO.Directory.CreateDirectory(newDirPath);
                 }
                 string dataFileName = "PuzzlePoints.txt";
-
-                var scaleX = SelectedCamera.MFTurret.TurretConfig.CurrentLens.PixelSizeCaliResult.PixelSizeX;
-                var scaleY = SelectedCamera.MFTurret.TurretConfig.CurrentLens.PixelSizeCaliResult.PixelSizeY;
-                var cameraScale = new Position2D(scaleX, scaleY);
-                var cameraSize = new Position2D(SelectedCamera.Config.Width, SelectedCamera.Config.Height); 
-                double waferR = _currentRecipe.WaferInfo.WaferRadius;
-                var waferCenter =new Position2D(GlobalData.RotationCenterCaliResult.CenterX, GlobalData.RotationCenterCaliResult.CenterY) ;
-                var poss = GetWaferMapPos(waferR, cameraScale, cameraSize, waferCenter);
+                var poss = new List<Position2D>();
+                double scaleX = 0;
+                try 
+                {
+                    scaleX = SelectedCamera.MFTurret.TurretConfig.CurrentLens.PixelSizeCaliResult.PixelSizeX;
+                    var scaleY = SelectedCamera.MFTurret.TurretConfig.CurrentLens.PixelSizeCaliResult.PixelSizeY;
+                    var cameraScale = new Position2D(scaleX, scaleY);
+                    var cameraSize = new Position2D(SelectedCamera.Config.Width, SelectedCamera.Config.Height);
+                    double waferR = _currentRecipe.WaferInfo.WaferRadius;
+                    var waferCenter = new Position2D(GlobalData.RotationCenterCaliResult.CenterX, GlobalData.RotationCenterCaliResult.CenterY);
+                    poss = GetWaferMapPos(waferR, cameraScale, cameraSize, waferCenter);
+                }
+                catch
+                {
+                    _canMove = true;
+                    return;
+                }
+               
                 ;
                 int count = 0;
                 foreach (var pos in poss)

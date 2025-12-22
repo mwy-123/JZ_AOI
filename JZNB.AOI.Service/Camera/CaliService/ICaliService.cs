@@ -39,7 +39,7 @@ namespace JZNB.AOI.Service.Camera.CaliService
         /// </summary>
         /// <param name="caliMode">包含点对数据的标定模式对象</param>
         /// <returns>标定结果</returns>
-        PixelSizeCaliResult CalculatePixelSize(NineCaliMode caliMode);
+        bool CalculatePixelSize(NineCaliMode caliMode, PixelSizeCaliResult pixelSizeCaliResult);
 
         /// <summary>
         /// 像素坐标转世界坐标

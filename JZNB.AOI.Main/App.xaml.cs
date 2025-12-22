@@ -94,6 +94,8 @@ namespace JZNB.AOI.Main
             NavService.Build();
             InitHardware();
 
+            ICameraService cameraService = NavService.Services.GetService<ICameraService>();
+
             StartApplication();
         }
 
@@ -429,11 +431,11 @@ namespace JZNB.AOI.Main
             #region CommonConfig
 
             //IsAnyTable: 判断数据库中是否存在某张表
-            if (BaseDBService<CommonConfigInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CommonConfigInfo), false))
+            if (!BaseDBService<CommonConfigInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CommonConfigInfo), false))
             {
-                if (!BaseDBService<CommonConfigInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(CommonConfigInfo)))
+                if (BaseDBService<CommonConfigInfo>.Instance!.AsInsertable(new CommonConfigInfo()).ExecuteCommand() == 0)
                 {
-                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                     LogService.Instance.Error($"{str}:CommonConfigInfo", ModuleName);
                     return;
                 }
@@ -447,12 +449,7 @@ namespace JZNB.AOI.Main
                 return;
             }
 
-            if (BaseDBService<CommonConfigInfo>.Instance!.AsInsertable(new CommonConfigInfo()).ExecuteCommand() == 0)
-            {
-                var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                LogService.Instance.Error($"{str}:CommonConfigInfo", ModuleName);
-                return;
-            }
+
 
 
             #endregion

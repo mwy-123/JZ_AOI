@@ -77,12 +77,9 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             {
                 LogService.Instance.Error(".....");
             }
-            bool matchSuccess = CaliService!.FindShapeModel(
-                capturedImage, CaliMode,
-                out double matchRow, out double matchCol,
-                out double matchAngle, out double matchScore);
+           
 
-            GetPiexToMachine(CurrentFrameData, matchRow, matchCol);
+       
             //if (CurrentFrameData == null)
             //{
             //    LogService.Instance.Error("当前图片数据为空", LogSource);
@@ -431,7 +428,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         /// 稳定等待时间 (ms)
         /// </summary>
         [ObservableProperty]
-        private int stabilizationDelay = 200;
+        private int stabilizationDelay = 2000;
 
         /// <summary>
         /// 2D像素尺寸数据集合 (用于DataGrid显示)
@@ -912,7 +909,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                         dispatcher.Invoke(() => CalibrationStatus = $"[{magText}] 第 {pointIndex}/{TotalPoints} 点 - 匹配中...");
 
                         bool matchSuccess = CaliService!.FindShapeModel(
-                            capturedImage, (NineCaliMode)CaliMode,
+                            capturedImage, CaliMode,
                             out double matchRow, out double matchCol,
                             out double matchAngle, out double matchScore);
 
@@ -954,24 +951,24 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
                 // 7. 计算像素尺寸
                 dispatcher.Invoke(() => CalibrationStatus = "正在计算像素尺寸...");
-                var result = CaliService!.CalculatePixelSize((NineCaliMode)CaliMode);
+                bool res = CaliService!.CalculatePixelSize(CaliMode, SelectLens.PixelSizeCaliResult);
 
-                if (!result.Success)
+                if (!SelectLens.PixelSizeCaliResult.Success)
                 {
-                    throw new Exception(result.ErrorMessage);
+                    LogService.Instance.Error(SelectLens.PixelSizeCaliResult.ErrorMessage);
                 }
 
                 // 检查RMS误差
-                if (result.RmsError > 5.0)
+                if (SelectLens.PixelSizeCaliResult.RmsError > 5.0)
                 {
                     var continueResult = MessageBoxResult.No;
                     dispatcher.Invoke(() =>
                     {
                         continueResult = MessageBox.Show(
-                            $"RMS误差较大: {result.RmsError:F4} pixel\n\n" +
-                            $"像素尺寸X: {result.PixelSizeX:F8} mm\n" +
-                            $"像素尺寸Y: {result.PixelSizeY:F8} mm\n" +
-                            $"旋转角度: {result.RotationDeg:F4}°\n\n" +
+                            $"RMS误差较大: {SelectLens.PixelSizeCaliResult.RmsError:F4} pixel\n\n" +
+                            $"像素尺寸X: {SelectLens.PixelSizeCaliResult.PixelSizeX:F8} mm\n" +
+                            $"像素尺寸Y: {SelectLens.PixelSizeCaliResult.PixelSizeY:F8} mm\n" +
+                            $"旋转角度: {SelectLens.PixelSizeCaliResult.RotationDeg:F4}°\n\n" +
                             "是否仍要使用此标定结果？",
                             "RMS误差警告",
                             MessageBoxButton.YesNo,
@@ -987,11 +984,6 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 // 8. 更新UI显示
                 dispatcher.Invoke(() =>
                 {
-
-                    if (SelectLens != null)
-                    {
-                        SelectLens.PixelSizeCaliResult = result;
-                    }
 
                     // 刷新表格显示
                     RefreshPixelSizeTable();
@@ -1013,9 +1005,9 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 });
 
                 LogService.Instance.Info(
-                    $"N点标定完成 [{magText}]: PixelSizeX={result.PixelSizeX:F8}, " +
-                    $"PixelSizeY={result.PixelSizeY:F8}, Rotation={result.RotationDeg:F4}°, " +
-                    $"RMS={result.RmsError:F4}px", LogSource);
+                    $"N点标定完成 [{magText}]: PixelSizeX={SelectLens.PixelSizeCaliResult.PixelSizeX:F8}, " +
+                    $"PixelSizeY={SelectLens.PixelSizeCaliResult.PixelSizeY:F8}, Rotation={SelectLens.PixelSizeCaliResult.RotationDeg:F4}°, " +
+                    $"RMS={SelectLens.PixelSizeCaliResult.RmsError:F4}px", LogSource);
             }
             catch (OperationCanceledException)
             {

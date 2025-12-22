@@ -775,8 +775,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 int imageWidth = (int)CurrentFrameData!.Width;
                 int imageHeight = (int)CurrentFrameData.Height;
 
-                var result = CaliService!.CalculateRotationCenter(
-                    RotationCenterCaliMode,
+                var result = CaliService!.CalculateRotationCenter( RotationCenterCaliMode,
                     imageWidth, imageHeight,SelectLens.PixelSizeCaliResult);
 
                 if (!result.Success)

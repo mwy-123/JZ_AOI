@@ -9,13 +9,13 @@ namespace JZNB.AOI.Recipe.Model
     public partial class WaferInfo : RecipeModuleBase
     {
         [ObservableProperty]
-        private WaferSize _waferSize= WaferSize.Inch8;
+        private WaferSize _waferSize= WaferSize.Inch12;
 
         [ObservableProperty]
         private FiducialType _fiducialType = FiducialType.Notch;
 
         [ObservableProperty]
-        private double _waferRadius = 100;
+        private double _waferRadius = 150;
 
         [ObservableProperty]
         private uint _cycleCount = 1;
