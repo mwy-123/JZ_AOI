@@ -49,8 +49,6 @@ namespace JZNB.AOI.Service.Camera.CaliService
 
                 HOperatorSet.ReduceDomain(grayImage, region, out HObject imageReduced);
                 HOperatorSet.AreaCenter(region, out HTuple area, out HTuple centerRow, out HTuple centerCol);
-                caliMode.PatternCenterRow = centerRow.D;
-                caliMode.PatternCenterCol = centerCol.D;
 
                 HOperatorSet.CreateShapeModel(
                     imageReduced,
@@ -68,7 +66,6 @@ namespace JZNB.AOI.Service.Camera.CaliService
                 caliMode.IsPatternTrained = true;
                 caliMode.TrainImage = grayImage.Clone();
                 caliMode.TrainRegion = region.Clone();
-                caliMode.PatternAngle = 0;
 
                 imageReduced.Dispose();
 

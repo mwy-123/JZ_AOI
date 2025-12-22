@@ -647,7 +647,6 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
                     MessageBox.Show(
                         "模板创建成功！\n\n" +
-                        $"模板中心: ({CaliMode.PatternCenterRow:F2}, {CaliMode.PatternCenterCol:F2})\n\n" +
                         "现在可以点击\"校准\"按钮开始N点标定。",
                         "成功", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
@@ -657,7 +656,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                     MessageBox.Show("模板创建失败，请检查ROI区域是否包含足够的特征",
                         "错误", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
-                GetPiexToMachine(CurrentFrameData, (int)CaliMode.PatternCenterRow, (int)CaliMode.PatternCenterCol);
+                //GetPiexToMachine(CurrentFrameData, (int)CaliMode.PatternCenterRow, (int)CaliMode.PatternCenterCol);
             }
             catch (Exception ex)
             {
@@ -780,6 +779,9 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             // 清除之前的标定点
             CaliMode.ClearPointPairs();
             idex = 0;
+
+            HTuple hv_width, hv_height;
+
             // 获取当前位置作为中心
             double centerX = MotionService!.AxisX!.GetPosition();
             double centerY = MotionService!.AxisY!.GetPosition();
@@ -836,6 +838,13 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                             throw new Exception($"点{pointIndex}拍照失败");
                         }
 
+                        if (pointIndex == 1)
+                        {
+                            HOperatorSet.GetImageSize(capturedImage, out hv_width, out hv_height);
+                            CaliMode.PatternCenterCol = hv_height;
+                            CaliMode.PatternCenterRow = hv_width;
+                        }
+
 
                         // 4. 模板匹配
                         dispatcher.Invoke(() => CalibrationStatus = $"[{magText}] 第 {pointIndex}/{TotalPoints} 点 - 匹配中...");
@@ -866,7 +875,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                         }
 
                         // 5. 记录点对 (机械坐标, 像素坐标)
-                        CaliMode.AddPointPair(actualX, actualY, matchCol, matchRow);
+                        CaliMode.AddPointPair(pointIndex, actualX, actualY, matchRow, matchCol);
 
                         LogService.Instance.Info(
                             $"标定点{pointIndex}成功: 机械({actualX:F4}, {actualY:F4}) -> " +

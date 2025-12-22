@@ -1,6 +1,7 @@
 ﻿using HalconDotNet;
 using System;
 using System.Collections.Generic;
+using static OpenCvSharp.LineIterator;
 
 namespace JZNB.AOI.Model.Camera.NinePointCali
 {
@@ -32,23 +33,29 @@ namespace JZNB.AOI.Model.Camera.NinePointCali
         public HObject TrainRegion { get; set; }
 
         /// <summary>
-        /// 模板中心行坐标
+        /// 九点标定中心点的图像 中心行坐标
         /// </summary>
         public double PatternCenterRow { get; set; }
 
         /// <summary>
-        /// 模板中心列坐标
+        /// 九点标定中心点的图像 中心列坐标
         /// </summary>
         public double PatternCenterCol { get; set; }
-
-        /// <summary>
-        /// 模板训练时的角度
-        /// </summary>
-        public double PatternAngle { get; set; }
-
         #endregion
 
         #region 标定点对数据
+        /// <summary>
+        /// 九点标定中心点X轴位置
+        /// </summary>
+        public double CenterPosX { get; set; }
+
+
+        /// <summary>
+        /// 九点标定中心点Y轴位置
+        /// </summary>
+        public double CenterPosY { get; set; }
+
+
 
         /// <summary>
         /// 标定点对 - 世界坐标X (机械坐标，单位：mm)
@@ -107,12 +114,30 @@ namespace JZNB.AOI.Model.Camera.NinePointCali
         /// <summary>
         /// 添加标定点对
         /// </summary>
-        public void AddPointPair(double worldX, double worldY, double pixelX, double pixelY)
+        public void AddPointPair(int pointIndex,double worldX, double worldY, double pixelRow, double pixelCol)
         {
-            WorldXList.Add(worldX);
-            WorldYList.Add(worldY);
-            PixelXList.Add(pixelX);
-            PixelYList.Add(pixelY);
+            if (pointIndex == 1)
+            {
+                WorldXList.Add(0);
+                WorldYList.Add(0);
+
+                CenterPosX = worldX;
+                CenterPosY = worldY;
+
+                PixelXList.Add(pixelRow - PatternCenterRow);
+                PixelYList.Add(pixelCol - PatternCenterCol);
+            }
+
+            else
+            {
+                WorldXList.Add(worldX - CenterPosX);
+                WorldYList.Add(worldY - CenterPosY);
+
+
+                PixelXList.Add(pixelRow - PatternCenterRow);
+                PixelYList.Add(pixelCol - PatternCenterCol);
+
+            }
         }
 
         /// <summary>
