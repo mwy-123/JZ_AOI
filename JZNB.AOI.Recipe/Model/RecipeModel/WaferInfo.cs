@@ -15,6 +15,9 @@ namespace JZNB.AOI.Recipe.Model
         private FiducialType _fiducialType = FiducialType.Notch;
 
         [ObservableProperty]
+        private double _waferRadius = 100;
+
+        [ObservableProperty]
         private uint _cycleCount = 1;
 
         [ObservableProperty]
@@ -37,6 +40,14 @@ namespace JZNB.AOI.Recipe.Model
         }
 
         public override void InitMarks()
+        {
+        }
+
+        public override void LoadMarkTempelates(string documentPath)
+        {
+        }
+
+        public override void SaveMarkTempelates(string documentPath)
         {
         }
     }

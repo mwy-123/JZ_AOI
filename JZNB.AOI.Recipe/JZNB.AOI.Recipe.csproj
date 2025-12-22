@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\JZNB.AOI.Alarm\JZNB.AOI.Alarm.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.Algo\JZNB.AOI.Algo.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Common\JZNB.AOI.Common.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Config\JZNB.AOI.Config.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Globals\JZNB.AOI.Globals.csproj" />
@@ -46,6 +47,9 @@
     </Reference>
     <Reference Include="Cognex.VisionPro.PMAlign.Controls">
       <HintPath>..\JZNB.AOI.Resource\DLL\Cognex.VisionPro.PMAlign.Controls.dll</HintPath>
+    </Reference>
+    <Reference Include="halcondotnet">
+      <HintPath>..\JZNB.AOI.Resource\DLL\halcondotnet.dll</HintPath>
     </Reference>
   </ItemGroup>
 

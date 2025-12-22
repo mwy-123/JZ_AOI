@@ -1,8 +1,12 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using HalconDotNet;
 using JZ.AOI.Common;
 using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
 using JZNB.AOI.Model;
+using SharpVectors.Dom.Svg;
+using System.IO;
+using System.Windows;
 
 
 namespace JZNB.AOI.Recipe.Model
@@ -16,6 +20,7 @@ namespace JZNB.AOI.Recipe.Model
             get => _waferMapRowColumnInfo;
             set => SetProperty(ref _waferMapRowColumnInfo, value);
         }
+
         private int _mapRow;
         public int MapRow
         {
@@ -30,19 +35,7 @@ namespace JZNB.AOI.Recipe.Model
             set => SetProperty(ref _mapColumn, value);
         }
 
-        private Position3D _startPosition;
-        public Position3D StartPosition
-        {
-            get => _startPosition;
-            set => SetProperty(ref _startPosition, value);
-        }
 
-        private string _unitImagePath;
-        public string UnitImagePath
-        {
-            get => _unitImagePath;
-            set => SetProperty(ref _unitImagePath, value);
-        }
 
         //重复像素
         private int _overlaPixel;
@@ -66,7 +59,21 @@ namespace JZNB.AOI.Recipe.Model
             set => SetProperty(ref unitInfos, value);
         }
 
-        public string TemplateSavePath { get; set; }
+        public string RecipeMoudelDirectory { get; set; } = "WaferMapInfo";
+        public string UnitTemplateSaveName { get; set; } = "UnitTemplate.shm";
+        public string UnitMapSaveName { get; set; } = "UnitImage.bmp";
+        public string UnitMatSaveName { get; set; } = "UnitMat.tup";
+
+        public string WaferImageSaveName { get; set; } = "WaferImage.bmp";
+        public string WaferMatSaveName { get; set; } = "WaferMat.tup";
+        public string WaferImageFullPath { get; set; }
+        private string _unitImagePath;
+        public string UnitImagePath
+        {
+            get => _unitImagePath;
+            set => SetProperty(ref _unitImagePath, value);
+        }
+
         public WaferMapInfo()
         {
             Name = "WaferMapInfo";
@@ -76,8 +83,19 @@ namespace JZNB.AOI.Recipe.Model
 
         public override void InitMarks()
         {
-            MarkPosition OffsetMark = new MarkPosition();
-            Marks.Add("TemplateMark", OffsetMark);
+            
         }
+
+        public override void SaveMarkTempelates(string documentPath)
+        {
+
+        }
+
+        public override void LoadMarkTempelates(string documentPath)
+        {
+
+        }
+
+
     }
 }

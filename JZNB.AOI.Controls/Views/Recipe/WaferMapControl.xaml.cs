@@ -15,6 +15,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using System.Windows.Shapes;
+
 using static System.Formats.Asn1.AsnWriter;
 using Brush = System.Windows.Media.Brush;
 using Brushes = System.Windows.Media.Brushes;
@@ -33,10 +34,34 @@ namespace JZNB.AOI.Controls.Views.Recipe
             Loaded += WaferMapControl_Loaded; ;
       
         }
-        
-
 
         #region ItemsSource 依赖属性
+        public static readonly DependencyProperty SelectedUnitProperty =
+            DependencyProperty.Register(
+                nameof(SelectedUnit),
+                typeof(UnitInfo),
+                typeof(WaferMapControl),
+                new FrameworkPropertyMetadata(
+                    null,
+                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
+                    OnSelectedUnitChanged));
+
+        public UnitInfo SelectedUnit
+        {
+            get { return (UnitInfo)GetValue(SelectedUnitProperty); }
+            set { SetValue(SelectedUnitProperty, value); }
+        }
+        private static void OnSelectedUnitChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var control = d as WaferMapControl;
+            // 可以在这里添加集合变更时的逻辑
+            control?.OnSelectedUnitChanged(e.OldValue, e.NewValue);
+        }
+
+        private void OnSelectedUnitChanged(object oldValue, object newValue)
+        { 
+
+        }
         public IEnumerable ItemsSource
         {
             get { return (IEnumerable)GetValue(ItemsSourceProperty); }
@@ -82,8 +107,13 @@ namespace JZNB.AOI.Controls.Views.Recipe
                     }
                 }
                 ;
-                _rows = rowCol.Keys.Max();
-                _cols = rowCol.Values.Max();
+                if (rowCol.Count > 0)
+                {
+                    _rows = rowCol.Keys.Max();
+                    _cols = rowCol.Values.Max();
+                }
+
+        
 
 
                 /*var unitd = waferMapItems.FirstOrDefault();
@@ -284,7 +314,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
                 }
             }
         }
-        private Dictionary<string, UnitInfo> cellDics = new Dictionary<string, UnitInfo>();
+        private Dictionary<string,Tuple<int,int>> cellDics = new Dictionary<string, Tuple<int, int>>();
         private void DrawGridInsideCircleToRect(int rows, int cols )
         {
             cellDics.Clear();
@@ -310,6 +340,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
                     {
                         continue;
                     }
+            
                     double cellLeft = col * cellWidth;
                     double cellTop = row * cellHeight;
                     double cellRight = cellLeft + cellWidth;
@@ -346,8 +377,9 @@ namespace JZNB.AOI.Controls.Views.Recipe
                         };
                       
                         cellRect.Name = "cell"+i.ToString();
-                        cellDics.Add("cell" + i.ToString(), GetUninByRowCol(col,row));
+                        cellDics.Add("cell" + i.ToString(), new Tuple<int, int>(row, col));
                         cellRect.MouseLeftButtonDown += CellRect_MouseLeftButtonDown; ;
+                  
                         Canvas.SetLeft(cellRect, cellLeft);
                         Canvas.SetTop(cellRect, cellTop);
                         WaferMapCanvas.Children.Add(cellRect);
@@ -372,71 +404,19 @@ namespace JZNB.AOI.Controls.Views.Recipe
             // 可选：绘制完整的格子线（但只在圆形内可见）
             // 由于单元格已经绘制，这里可以跳过，或者添加更细的线
         }
-        private void DrawRectByStagePos()
+        private bool IsUnitActive( int row, int col)
         {
-
-            cellDics.Clear();
-            //mm
-            double waferR = 150;
-            double waferCenterX = 0;
-            double waferCenterY = 0;
-
-            //映射 圆心对圆心偏移量，倍数（对比半径）
-            double ofsetX = waferCenterX - _circleCenter.X;
-            double ofsetY = waferCenterY - _circleCenter.Y;
-            double scale = waferR / _circleRadius;
-            int i = 0;
-            if (ItemsSource is IEnumerable<UnitInfo>)
+     
+           if(ItemsSource is IEnumerable<UnitInfo>)
             {
                 foreach (UnitInfo item in ItemsSource)
-                {
-                    if (!item.IsActive)
-                    {
-                        continue;
-                    }
-                    double rectCanvensX = (item.StagePosition.X - waferCenterX) / scale - ofsetX;
-                    double rectCanvensY = (item.StagePosition.Y - waferCenterY) / scale - ofsetY;
-                    double rectWidth = item.Width / scale;
-                    double rectHeight = item.Height / scale;
-                    Rectangle rect = new Rectangle
-                    {
-                        Width = rectWidth,
-                        Height = rectHeight,
-                        Stroke = Brushes.Red,
-                        StrokeThickness = 0.5,
-                        Fill = Brushes.Transparent
-                    };
-                    double cellLeft = rectCanvensX - rectWidth / 2;
-                    double cellTop = rectCanvensY - rectHeight / 2;
-                    Canvas.SetLeft(rect, cellLeft);
-                    Canvas.SetTop(rect, cellTop);
-                    WaferMapCanvas.Children.Add(rect);
-
-                    rect.Name = "cell" + i.ToString();
-                    cellDics.Add("cell" + i.ToString(), item);
-                    rect.MouseLeftButtonDown += CellRect_MouseLeftButtonDown; ;
-                    i++;
-                }
-            }
-
-
-
-
-            // 可选：绘制完整的格子线（但只在圆形内可见）
-            // 由于单元格已经绘制，这里可以跳过，或者添加更细的线
-        }
-        private bool IsUnitActive(int row, int col)
-        {
-
-            if (ItemsSource is IEnumerable<UnitInfo>)
-            {
-                foreach (UnitInfo item in ItemsSource)
-                {
+                { 
                     if (item.Row == row && item.Column == col)
                     {
                         if (item.IsActive)
-                        {
+                        { 
                             return true;
+
                         }
                     }
                 }
@@ -447,25 +427,6 @@ namespace JZNB.AOI.Controls.Views.Recipe
                 return false;
             }
 
-        }
-        private UnitInfo GetUninByRowCol(int row, int col)
-        {
-            if (ItemsSource is IEnumerable<UnitInfo>)
-            {
-                foreach (UnitInfo item in ItemsSource)
-                {
-                    if (item.Row == row && item.Column == col)
-                    {
-                        return item;
-                    }
-                }
-                return null;
-
-            }
-            else
-            {
-                return null;
-            }
         }
         private void CellRect_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
@@ -582,7 +543,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
         int _rows;
         int _cols;
 
-        private NotchDirection _notchDirection = NotchDirection.Top;
+        private NotchDirection _notchType = NotchDirection.Top;
         private void DiawSector(NotchDirection notchType)
         { 
             //Path path = new Path();
@@ -640,6 +601,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
         private void DrawCircle()
         {
+            
             double canvasWidth = WaferMapCanvas.Width;
             double canvasHeight = WaferMapCanvas.Height;
 
@@ -647,7 +609,18 @@ namespace JZNB.AOI.Controls.Views.Recipe
             WaferCircle.RadiusX = radius;
             WaferCircle.RadiusY = radius;
             WaferCircle.Center = new Point(canvasWidth / 2, canvasHeight /2 );
+
+            /*WaferCircle.Width = radius*2;
+            WaferCircle.Height = radius*2;
+            WaferCircle.Fill = Brushes.White;
+            WaferCircle.Stroke = Brushes.Black;
+            WaferCircle.StrokeThickness = 2;*/
+            
             Point leftTop = new Point(0,0);
+
+            /*Canvas.set(WaferCircle, leftTop.X);
+            Canvas.SetTop(WaferCircle, leftTop.Y);*/
+
             _circleCenter.X = leftTop.X + radius;
             _circleCenter.Y = leftTop.Y + radius;
             _circleRadius = radius;
@@ -661,7 +634,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
             WaferMapCanvas.Height = canvasHeight;
             WaferMapCanvas.Background = Brushes.LightGray;
             DrawCircle();
-            if(_rows > 50|| _cols > 50)
+            if(_rows > 100|| _cols > 100)
             {
                 DrawGridInsideCircleToGrid(_rows, _cols);
             }
@@ -670,7 +643,6 @@ namespace JZNB.AOI.Controls.Views.Recipe
                 DrawGridInsideCircleToRect(_rows, _cols);
             }
             DiawSector(NotchDirection.Top);
-           
         }
 
         void DrawUnit(int row, int column,double width,double height)
@@ -712,7 +684,21 @@ namespace JZNB.AOI.Controls.Views.Recipe
                 return;
             var s = rect.Name;
             var re= cellDics[s];
-            //rect.Fill = Brushes.Red;
+            rect.Stroke = Brushes.Red;
+            SelectedUnit = GetUnitByRowCol(re.Item1, re.Item2);
+        }
+        private UnitInfo GetUnitByRowCol(int row, int column)
+        {
+            foreach(var item in ItemsSource)
+            {
+                var unit  = item as UnitInfo;
+                if(unit.Row == row && unit.Column == column)
+                {
+                    return unit;
+                }
+            }
+            return null;
+
         }
     }
 }

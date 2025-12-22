@@ -116,6 +116,7 @@
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" >
                         <cameraControls:ExposureGainView TextBoxWidth="50" Orientation="Horizontal" />
+                        <cameraControls:LightIntensityView Width="300"   />
                     </StackPanel>
                 </StackPanel>
               

@@ -1,11 +1,14 @@
 ﻿using JZ.AOI.Common;
 using JZNB.AOI.Algo.Structs;
+using JZNB.AOI.Common;
 using JZNB.AOI.Model;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Documents;
 
 namespace JZNB.AOI.Recipe.Model
 {
@@ -21,7 +24,6 @@ namespace JZNB.AOI.Recipe.Model
             set
             {
                 SetProperty(ref _leftMark, value);
-                Marks["LeftMark"] = value;
             }
         }
         private MarkPosition _rightMark;
@@ -34,7 +36,7 @@ namespace JZNB.AOI.Recipe.Model
             set
             {
                 SetProperty(ref _rightMark, value);
-                Marks["RightMark"] = value;
+              
             }
         }
         public WaferThetaAlignmentByMark()
@@ -42,15 +44,31 @@ namespace JZNB.AOI.Recipe.Model
             Name = "WaferThetaAlignmentByMark";
             DisplayName = "Wafer theta alignment by mark";
             InitMarks();
-            LeftMark = GetMarkByKey("LeftMark");
-            RightMark = GetMarkByKey("RightMark");
         }
 
         public override void InitMarks()
         {
-            AddMark("LeftMark",new MarkPosition());
-            AddMark("RightMark",new MarkPosition());
+            LeftMark = new MarkPosition() { Name = "LeftMark" };
+            RightMark = new MarkPosition() { Name = "RightMark" };
+        }
 
+        public override void SaveMarkTempelates(string documentPath)
+        {
+            string subDir = "WaferThetaAlignmentByMark";
+
+            string filePathLeft = Path.Combine(documentPath, subDir, LeftMark.Name, ".bmp");
+            string filePathRight = Path.Combine(documentPath, subDir, RightMark.Name, ".bmp");
+            LeftMark.TemplatePath = filePathLeft;
+            RightMark.TemplatePath = filePathRight;
+            LeftMark.SaveTemplate();
+            RightMark.SaveTemplate();
+        }
+
+        public override void LoadMarkTempelates(string documentPath)
+        {
+            string subDir = "WaferThetaAlignmentByMark";
+            LeftMark.LoadTemplate();
+            RightMark.LoadTemplate();
         }
     }
 }

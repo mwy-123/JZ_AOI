@@ -16,7 +16,7 @@ namespace JZNB.AOI.Recipe.Model
             set 
             {
                 SetProperty(ref _recipeName, value);
-                OnPropertyChanged(nameof(RecipeName));
+                RecipeAttachmentPath = Path.Combine("D:\\AB1Config\\RecipeAttachment", RecipeName);
             }
         }
        
@@ -25,9 +25,12 @@ namespace JZNB.AOI.Recipe.Model
 
 
         public string RecipeFullPath { get; set; } = string.Empty;
-        public string RecipeAttachmentPath { get; set; } = string.Empty;
+        public string RecipeAttachmentPath { get; set; }
+        public string RecipeRunningDirPath { get; set; } = "D:\\AB1Config\\RunningTimes";
         private DateTime _createDate = DateTime.Now;
         private DateTime _updateDate = DateTime.Now;
+
+
         private WaferInfo _waferInfo = new WaferInfo();
 
         public WaferInfo WaferInfo
@@ -64,7 +67,6 @@ namespace JZNB.AOI.Recipe.Model
         }
 
         private DieShift _dieShift = new DieShift();
-
         public DieShift DieShift
         {
             get { return _dieShift; }
@@ -94,9 +96,9 @@ namespace JZNB.AOI.Recipe.Model
                 Logging.LogService.Instance.Error($"反序列化XML文件到对象时发生错误: {ex.Message}","LoadRecipe");
                 return null;
             }
-     
             
         }
+
         private static MeasureRecipe LoadReicipe(string filePath)
         {
             try
@@ -111,12 +113,12 @@ namespace JZNB.AOI.Recipe.Model
                 throw new Exception($"反序列化XML文件到对象时发生错误: {ex.Message}", ex);
             }
         }
+
         private void SaveMarkTemplate()
         {
             WaferThetaAlignmentByMark.SaveMarkTempelates(RecipeAttachmentPath);
             WaferOffsetAlignmentByMark.SaveMarkTempelates(RecipeAttachmentPath);
             WaferMapInfo.SaveMarkTempelates(RecipeAttachmentPath);
-
             DieShift.SaveMarkTempelates(RecipeAttachmentPath);
         }
         private void LoadMarkTempelate()
@@ -134,6 +136,7 @@ namespace JZNB.AOI.Recipe.Model
             }
             try
             {
+            
                 XmlSerializationHelper.SerializeToXml<MeasureRecipe>(this, RecipeFullPath);
                 //保存各个mark点模板
                 SaveMarkTemplate();

@@ -43,7 +43,6 @@ namespace JZNB.AOI.Recipe.Model
 
         public const string MarkListKey = "DieMark";
 
-
         private List<DieInfo> _measureDies;
         public List<DieInfo> MeasureDies
         {
@@ -67,9 +66,25 @@ namespace JZNB.AOI.Recipe.Model
         {
             Name = "DieShift";
             DisplayName = "Die Shift";
+            InitMarks();
+        }
+
+        public override void InitMarks()
+        {
             
         }
-        public void SaveMarkTempelates(string dirPath)
+
+        public override void SaveMarkTempelates(string documentPath)
+        {
+
+        }
+
+        public override void LoadMarkTempelates(string documentPath)
+        {
+
+        }
+
+        /*public void SaveMarkTempelates(string dirPath)
         {
             foreach (var die in _measureDies)
             {
@@ -101,10 +116,6 @@ namespace JZNB.AOI.Recipe.Model
             {
                 unit.LeftTopPosition.Template = unit.LeftTopPosition.GetTemplate();
             }
-        }
-        public override void InitMarks()
-        {
-            
-        }
+        }*/
     }
 }
