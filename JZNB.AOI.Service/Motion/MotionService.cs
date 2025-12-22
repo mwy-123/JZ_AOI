@@ -11,9 +11,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
+using System.Timers;
 using System.Windows;
+using System.Windows.Documents;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace JZNB.AOI.Service.Motion
@@ -110,6 +113,58 @@ namespace JZNB.AOI.Service.Motion
             }
             return true;
         }
+
+        /// <summary>
+        /// 多轴绝对运动
+        /// </summary>
+        /// <param name="pos">点位</param>
+        /// <returns></returns>
+        public bool AxesAbsMove(object pos)
+        {
+            try
+            {
+                Axis[] arry;
+                double[] tarPos;
+                if (pos is Position)
+                {
+                    Position position = (Position)pos;
+                    arry = new Axis[] { AxisX!.Axis, AxisY!.Axis, AxisZ!.Axis, AxisR!.Axis, Axis.ACSC_NONE };
+                    tarPos = new double[] { position.X, position.Y, position.Z, position.Theta };
+                }
+                else if (pos is Position3D)
+                {
+                    Position3D position3D = (Position3D)pos;
+                    arry = new Axis[] { AxisX!.Axis, AxisY!.Axis, AxisZ!.Axis, Axis.ACSC_NONE };
+                    tarPos = new double[] { position3D.X, position3D.Y, position3D.Z };
+                }
+                else if (pos is Position2D)
+                {
+                    Position2D position2D = (Position2D)pos;
+                    arry = new Axis[] { AxisX!.Axis, AxisY!.Axis, Axis.ACSC_NONE };
+                    tarPos = new double[] { position2D.X, position2D.Y };
+                }
+                else
+                {
+                    LogService.Instance.Warn("点位类型异常，转换失败", logModule);
+                    return false;
+                }
+                Channel.ToPointM(MotionFlags.ACSC_NONE, arry, tarPos);
+                AxisX.WaitMotion();
+                AxisY.WaitMotion();
+                AxisZ!.WaitMotion();
+                AxisR!.WaitMotion();
+                Channel.EndSequenceM(arry);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Warn("多轴运动失败" + ex.Message, logModule);
+                return false;
+            }
+
+        }
+
+
         public bool HomeAllAxises()
         {
             try
@@ -137,6 +192,10 @@ namespace JZNB.AOI.Service.Motion
                 return false;
             }
         }
+
+
+
+        
         /// <summary>
         /// 多轴绝对运动2D
         /// </summary>
@@ -237,7 +296,6 @@ namespace JZNB.AOI.Service.Motion
                 double increamentXZ = 0;  //Z轴补偿数组对应于X轴间隔的距离
                 increamentXZ = Math.Abs(pointX[1] - pointX[0]);
                 bool dir = pointX[0] < pointX[1]; //true:正方向运行  false:负方向运行
-
 
                 //运动到开始点
                 AxisX!.MoveAbsolute(pointX[0] + (dir ? -1 : 1));

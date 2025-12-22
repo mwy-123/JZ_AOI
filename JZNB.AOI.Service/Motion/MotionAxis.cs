@@ -24,13 +24,15 @@ namespace JZNB.AOI.Service.Motion
 
         public Axis Axis { get; set; }
 
+        public string AxisName { get; set; }
+
         private int HomeBufferIndex { get; set; }
-        public MotionAxis(int axisNumber, int homeBufferIndex)
+        public MotionAxis(int axisNumber, int homeBufferIndex, string axisName)
         {
             AxisNumber = axisNumber;
             Axis = (Axis)axisNumber;
             HomeBufferIndex = homeBufferIndex;
-
+            AxisName = axisName;
         }
         public bool Home(int timeout = 10000)
         {
@@ -77,8 +79,8 @@ namespace JZNB.AOI.Service.Motion
         {
             if (!IsConnected) return false;
             try
-            { 
-                if(!CheckServoEnable())
+            {
+                if (!CheckServoEnable())
                 {
                     EnableServo(true);
                 }

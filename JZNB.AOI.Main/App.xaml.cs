@@ -209,7 +209,7 @@ namespace JZNB.AOI.Main
                     return;
                 }
 
-                var axisX = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex);
+                var axisX = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
 
 
                 tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.Y.toString());
@@ -219,7 +219,7 @@ namespace JZNB.AOI.Main
                     return;
                 }
 
-                var axisY = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex);
+                var axisY = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
 
 
                 tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.Z.toString());
@@ -229,7 +229,7 @@ namespace JZNB.AOI.Main
                     return;
                 }
 
-                var axisZ = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex);
+                var axisZ = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
 
                 tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.R.toString());
                 if (tmp == null)
@@ -238,7 +238,7 @@ namespace JZNB.AOI.Main
                     return;
                 }
 
-                var axisR = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex);
+                var axisR = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
                 motion.SetAllAxises(axisX, axisY, axisZ, axisR);
 
 
