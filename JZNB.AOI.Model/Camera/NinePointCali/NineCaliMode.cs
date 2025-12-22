@@ -8,7 +8,7 @@ namespace JZNB.AOI.Model.Camera.NinePointCali
     /// <summary>
     /// 标定模式数据 - 用于N点像素尺寸标定
     /// </summary>
-    public class CaliMode : IDisposable
+    public class NineCaliMode : IDisposable
     {
         #region 模板相关
 
@@ -180,7 +180,7 @@ namespace JZNB.AOI.Model.Camera.NinePointCali
             _disposed = true;
         }
 
-        ~CaliMode()
+        ~NineCaliMode()
         {
             Dispose(false);
         }
