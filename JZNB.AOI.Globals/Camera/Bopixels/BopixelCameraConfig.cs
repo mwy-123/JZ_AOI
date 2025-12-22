@@ -141,6 +141,17 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// </summary>
         public PixelFmat PixelFmat { get; set; }
 
+
+        /// <summary>
+        /// 图像显示是否需要X方向翻转
+        /// </summary>
+        public bool IsXFlip { get; set; } = true;
+
+
+        /// <summary>
+        /// 图像显示是否需要Y方向翻转
+        /// </summary>
+        public bool IsYFlip { get; set; } = true;
         #endregion
 
         #region 曝光与增益

@@ -40,13 +40,13 @@ namespace JZNB.AOI.Model.Camera.RotationCenterCali
         /// 拟合圆圆心行坐标 机械坐标
         /// </summary>
         [SugarColumn(IsNullable = true)]
-        public double CenterRow { get; set; }
+        public double CenterY { get; set; }
 
         /// <summary>
         /// 拟合圆圆心列坐标 - 机械坐标
         /// </summary>
         [SugarColumn(IsNullable = true)]
-        public double CenterCol { get; set; }
+        public double CenterX { get; set; }
 
         #endregion
 

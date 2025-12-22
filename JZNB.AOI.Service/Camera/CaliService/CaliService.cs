@@ -20,7 +20,7 @@ namespace JZNB.AOI.Service.Camera.CaliService
         /// <summary>
         /// 创建形状模板 - 使用高精度设置
         /// </summary>
-        public bool CreateShapeModel(HObject image, HObject region, CaliMode caliMode)
+        public bool CreateShapeModel(HObject image, HObject region, NineCaliMode caliMode)
         {
             try
             {
@@ -72,7 +72,7 @@ namespace JZNB.AOI.Service.Camera.CaliService
         /// <summary>
         /// 执行模板匹配 - 亚像素精度
         /// </summary>
-        public bool FindShapeModel(HObject image, CaliMode caliMode,
+        public bool FindShapeModel(HObject image, NineCaliMode caliMode,
             out double row, out double col, out double angle, out double score)
         {
             row = col = angle = score = 0;
@@ -163,7 +163,7 @@ namespace JZNB.AOI.Service.Camera.CaliService
         /// <summary>
         /// 计算像素尺寸
         /// </summary>
-        public PixelSizeCaliResult CalculatePixelSize(CaliMode caliMode)
+        public PixelSizeCaliResult CalculatePixelSize(NineCaliMode caliMode)
         {
             var result = new PixelSizeCaliResult();
 
@@ -230,7 +230,7 @@ namespace JZNB.AOI.Service.Camera.CaliService
             }
         }
 
-        private void CalculateCalibrationErrors(CaliMode caliMode, HTuple homMat2D, PixelSizeCaliResult result)
+        private void CalculateCalibrationErrors(NineCaliMode caliMode, HTuple homMat2D, PixelSizeCaliResult result)
         {
             try
             {
@@ -272,7 +272,7 @@ namespace JZNB.AOI.Service.Camera.CaliService
         }
 
         public Task<(double worldX, double worldY)> PixelToWorld(
-            double pixelRow, double pixelCol, CaliMode caliMode)
+            double pixelRow, double pixelCol, NineCaliMode caliMode)
         {
             return Task.Run(() =>
             {
@@ -293,7 +293,7 @@ namespace JZNB.AOI.Service.Camera.CaliService
         }
 
         public Task<(double pixelRow, double pixelCol)> WorldToPixel(
-            double worldX, double worldY, CaliMode caliMode)
+            double worldX, double worldY, NineCaliMode caliMode)
         {
             return Task.Run(() =>
             {
@@ -553,20 +553,18 @@ namespace JZNB.AOI.Service.Camera.CaliService
         /// <param name="caliMode">旋转中心标定 模型数据</param>
         /// <param name="imageWidth">图像宽</param>
         /// <param name="imageHeight">图像高</param>
-        /// <param name="pixelSizeX">像素当量X</param>
-        /// <param name="pixelSizeY">像素当量Y</param>
+        /// <param name="pixelSizeCaliResult">像素尺寸标定结果（包含仿射变换矩阵）</param>
         /// <returns></returns>
         public RotationCenterCaliResult CalculateRotationCenter(
             RotationCenterCaliMode caliMode,
-            int imageWidth, int imageHeight,
-            double pixelSizeX, double pixelSizeY)
+            int imageWidth, int imageHeight, PixelSizeCaliResult pixelSizeCaliResult)
         {
             var result = new RotationCenterCaliResult();
 
             try
             {
-                // 获取采集的点数量
-                int n = caliMode.ThickPointCount;
+                // 获取精标定采集的点数量（像素坐标点）
+                int n = caliMode.FineCaliPosCount;
 
                 // 至少需要3个点才能拟合圆
                 if (n < 3)
@@ -577,63 +575,116 @@ namespace JZNB.AOI.Service.Camera.CaliService
                     return result;
                 }
 
-                (HTuple rows,HTuple cols) = caliMode.GetThickHTuple();
+                // 检查像素尺寸标定结果是否有效
+                if (pixelSizeCaliResult == null || !pixelSizeCaliResult.Success || pixelSizeCaliResult.HomMat2D == null)
+                {
+                    result.Success = false;
+                    result.ErrorMessage = "像素尺寸标定结果无效，无法进行坐标转换";
+                    LogService.Instance.Error(result.ErrorMessage, LogSource);
+                    return result;
+                }
 
+                // 图像中心坐标
+                double imageCenterCol = imageWidth / 2.0;
+                double imageCenterRow = imageHeight / 2.0;
 
-                // 根据点坐标生成一条XLD轮廓（连接所有点）
+                // 确保仿射变换矩阵已初始化
+                HTuple mat2D = pixelSizeCaliResult.Mat2D;
+
+                // 存储转换后的机械坐标
+                List<double> realPlcXList = new List<double>();
+                List<double> realPlcYList = new List<double>();
+
+                // 遍历每个像素坐标点，转换为机械坐标
+                foreach (var point in caliMode.FineCaliPos)
+                {
+                    // point.X = Column (像素列坐标)
+                    // point.Y = Row (像素行坐标)
+                    double pixelCol = point.X;
+                    double pixelRow = point.Y;
+
+                    // 计算实际机械坐标：标定位置 - 偏移量
+                    double realPlcX;
+                    double realPlcY;
+
+                    (realPlcX, realPlcY) = pixelSizeCaliResult.PixelPosToMachinePos(
+                        pixelRow,
+                        pixelCol,
+                        imageCenterRow,
+                        imageCenterCol,
+                        caliMode.CaliXYPos.X,
+                        caliMode.CaliXYPos.Y);
+
+                    realPlcXList.Add(realPlcX);
+                    realPlcYList.Add(realPlcY);
+
+                    LogService.Instance.Debug($"像素({pixelCol:F2}, {pixelRow:F2}) -> 机械({realPlcX:F4}, {realPlcY:F4})", LogSource);
+                }
+
+                // 将机械坐标转换为 HTuple 用于圆拟合
+                // 注意：在 Halcon 中，Row 对应 Y，Col 对应 X
+                HTuple rows = new HTuple(realPlcYList.ToArray());  // Y 坐标作为 Row
+                HTuple cols = new HTuple(realPlcXList.ToArray());  // X 坐标作为 Col
+
+                // 根据机械坐标点生成 XLD 轮廓
                 HOperatorSet.GenContourPolygonXld(out HObject contour, rows, cols);
 
                 // 对轮廓进行圆拟合
                 HOperatorSet.FitCircleContourXld(
                     contour,        // 输入轮廓
-                    "algebraic",    // Algorithm: algebraic (代数方法) 或 "geometric" (几何方法)
+                    "algebraic",    // Algorithm: 代数拟合算法
                     -1,             // MaxNumPoints: -1表示使用所有点
                     0,              // MaxClosureDist: 不闭合
                     0,              // ClippingEndPoints: 不裁剪端点
                     3,              // Iterations: 迭代次数
                     2,              // ClippingFactor: 裁剪因子
-                    out HTuple centerRow,    // 输出：圆心行坐标
-                    out HTuple centerCol,     // 输出：圆心列坐标
-                    out HTuple radius,          // 输出：圆半径
-                    out HTuple startPhi,       // 输出：起始角度（未使用）
-                    out HTuple endPhi,        // 输出：结束角度（未使用）
-                    out HTuple pointOrder); // 输出：点顺序（未使用）
+                    out HTuple centerRow,    // 输出：圆心 Y 坐标（机械坐标）
+                    out HTuple centerCol,    // 输出：圆心 X 坐标（机械坐标）
+                    out HTuple radius,       // 输出：圆半径（mm）
+                    out HTuple startPhi,     // 输出：起始角度（未使用）
+                    out HTuple endPhi,       // 输出：结束角度（未使用）
+                    out HTuple pointOrder);  // 输出：点顺序（未使用）
 
                 contour.Dispose();
 
                 // 检查拟合结果
                 if (centerRow.Length == 0 || radius.D <= 0)
                 {
-                    LogService.Instance.Error("旋转中心圆拟合失败：未能计算出有效的圆心和半径", LogSource);
+                    result.Success = false;
+                    result.ErrorMessage = "旋转中心圆拟合失败：未能计算出有效的圆心和半径";
+                    LogService.Instance.Error(result.ErrorMessage, LogSource);
                     return result;
                 }
 
+                // ==================== 保存结果（机械坐标） ====================
+                // 注意：centerRow 对应 Y，centerCol 对应 X
+                result.CenterX = centerCol;           // 旋转中心 X 机械坐标
+                result.CenterY = centerRow;           // 旋转中心 Y 机械坐标
+                result.FitRadiusMm = radius;          // 拟合圆半径（mm）
+                result.FitRadius = radius;
 
-                // 计算拟合误差
-                CalculateRotationCenterErrors(caliMode, result);
-
-                // 图像中心坐标
-                double imageCenterCol = imageWidth / 2.0;
-                double imageCenterRow = imageHeight / 2.0;
+                // 计算拟合误差（基于机械坐标）
+                CalculateRotationCenterErrorsMachine(realPlcXList, realPlcYList, result);
 
                 // 保存标定参数
-                result.StartAngle = caliMode.StartAngle;    // 起始角度
-                result.EndAngle = caliMode.EndAngle;      // 结束角度
-                result.AngleStep = caliMode.AngleStep;    // 角度步长
-                result.PointCount = n;                                // 标定点数量
-                result.CalibrationTime = DateTime.Now;   // 标定时间
+                result.StartAngle = caliMode.StartAngle;
+                result.EndAngle = caliMode.EndAngle;
+                result.AngleStep = caliMode.AngleStep;
+                result.PointCount = n;
+                result.CalibrationTime = DateTime.Now;
 
                 // ==================== 更新标定模式状态 ====================
-                caliMode.CenterRow = result.CenterRow;
-                caliMode.CenterCol = result.CenterCol;
-                caliMode.IsCalibrated = true;   // 标记标定完成
+                caliMode.CenterRow = result.CenterY;
+                caliMode.CenterCol = result.CenterX;
+                caliMode.FitRadius = result.FitRadiusMm;
+                caliMode.IsCalibrated = true;
 
                 result.Success = true;
 
                 LogService.Instance.Info($"旋转中心标定完成: " +
-                    $"Center=({result.CenterCol:F2}, {result.CenterRow:F2}) pixel, " +
-                    $"Radius= ({result.FitRadiusMm:F4} mm), " +
-                    $"RMS={result.RmsError:F4} pixel, Points={n}", LogSource);
+                    $"Center=({result.CenterX:F4}, {result.CenterY:F4}) mm, " +
+                    $"Radius={result.FitRadiusMm:F4} mm, " +
+                    $"RMS={result.RmsError:F4} mm, Points={n}", LogSource);
 
                 return result;
             }
@@ -647,29 +698,30 @@ namespace JZNB.AOI.Service.Camera.CaliService
         }
 
         /// <summary>
-        /// 计算旋转中心拟合误差
+        /// 计算旋转中心拟合误差（基于机械坐标）
         /// </summary>
-        private void CalculateRotationCenterErrors(RotationCenterCaliMode caliMode, RotationCenterCaliResult result)
+        private void CalculateRotationCenterErrorsMachine(
+            List<double> realPlcXList, 
+            List<double> realPlcYList, 
+            RotationCenterCaliResult result)
         {
             try
             {
-                int n = caliMode.ThickPointCount;
+                int n = realPlcXList.Count;
                 double sumSquaredError = 0;
                 double maxError = 0;
-
-                (List<double> cols, List<double> rows) = caliMode.GetThickLists();
-
+        
                 // 遍历每个标定点
                 for (int i = 0; i < n; i++)
                 {
-                    double dx = cols[i] - result.CenterCol;
-                    double dy = rows[i] - result.CenterRow;
+                    double dx = realPlcXList[i] - result.CenterX;
+                    double dy = realPlcYList[i] - result.CenterY;
 
-                    // 欧几里得距离  得到标定点到拟合圆心的距离
+                    // 欧几里得距离：标定点到拟合圆心的距离
                     double distance = Math.Sqrt(dx * dx + dy * dy);
 
-                    // 计算到圆周的误差（标定点到拟合圆心的距离 - 圆半径）
-                    double error = Math.Abs(distance - result.FitRadius);
+                    // 计算到圆周的误差（距离 - 半径）
+                    double error = Math.Abs(distance - result.FitRadiusMm);
 
                     // 累加误差平方
                     sumSquaredError += error * error;
@@ -677,7 +729,8 @@ namespace JZNB.AOI.Service.Camera.CaliService
                     // 更新最大误差
                     maxError = Math.Max(maxError, error);
                 }
-                // 计算RMS误差（均方根误差）
+
+                // 计算RMS误差（均方根误差，单位：mm）
                 result.RmsError = Math.Sqrt(sumSquaredError / n);
                 result.MaxError = maxError;
             }
@@ -707,10 +760,10 @@ namespace JZNB.AOI.Service.Camera.CaliService
                 for (int i = 0; i < n; i++)
                 {
                     //计算X方向差值
-                    double dx = cols[i] - result.CenterCol;
+                    double dx = cols[i] - result.CenterX;
 
                     //计算Y方向差值
-                    double dy = rows[i] - result.CenterRow;
+                    double dy = rows[i] - result.CenterY;
 
                     //计算点到圆心的距离
                     double distance = Math.Sqrt(dx * dx + dy * dy);

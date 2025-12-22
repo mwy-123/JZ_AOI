@@ -134,13 +134,26 @@ namespace JZNB.AOI.Model.Camera.RotationCenterCali
         /// <summary>
         /// 每个位置的稳定等待时间 (ms)
         /// </summary>
-        private int sabilizationDelay = 300;
+        private int sabilizationDelay = 1500;
 
         public int StabilizationDelay
         {
             get { return sabilizationDelay; }
             set { sabilizationDelay = value; OnPropertyChanged(); }
         }
+
+
+        private Position2D caliXYPos = new();
+
+        /// <summary>
+        /// 旋转中心标定时 XY坐标
+        /// </summary>
+        public Position2D CaliXYPos
+        {
+            get { return caliXYPos; }
+            set { caliXYPos = value;  OnPropertyChanged(); }
+        }
+
         #endregion
 
         #region 标定点数据

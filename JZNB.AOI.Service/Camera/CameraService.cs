@@ -362,20 +362,22 @@ namespace JZNB.AOI.Service.Camera
             try
             {
                 var camera = factory.CreateCamera(config);
-                if (config.CameraType == CameraType.RedLightCamera && GlobalData.CommonConfig.RedCameraEnable)
-                {
-                    Task.Run(() =>
-                    {
-                        camera.Connect();
-                    });
-                }
 
-                if (config.CameraType == CameraType.WhiteLightCamera && GlobalData.CommonConfig.WhiteCameraEnable)
+                //判断是否需要连接
+                bool shouldAutoConnect =
+                    (config.CameraType == CameraType.RedLightCamera && GlobalData.CommonConfig.RedCameraEnable) ||
+                    (config.CameraType == CameraType.WhiteLightCamera && GlobalData.CommonConfig.WhiteCameraEnable);
+
+                if (shouldAutoConnect)
                 {
-                    Task.Run(() =>
+                    new Thread(() =>
                     {
                         camera.Connect();
-                    });
+
+                        // 图像显示 X/Y 方向翻转
+                        camera.Adapter.SetString("ReverseX", camera.Config.IsXFlip.ToString(), ParameterLevel.Camera);
+                        camera.Adapter.SetString("ReverseY", camera.Config.IsYFlip.ToString(), ParameterLevel.Camera);
+                    }).Start(); ;
                 }
 
                 RegisterCamera(camera);

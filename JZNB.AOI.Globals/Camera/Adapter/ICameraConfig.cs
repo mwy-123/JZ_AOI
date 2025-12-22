@@ -120,6 +120,17 @@ namespace JZNB.AOI.Globals.Camera.Adapter
         /// </summary>
         public double FrameRate { get; set; } 
 
+
+        /// <summary>
+        /// 图像显示是否需要X方向翻转
+        /// </summary>
+        public bool IsXFlip { get; set; }
+
+
+        /// <summary>
+        /// 图像显示是否需要Y方向翻转
+        /// </summary>
+        public bool IsYFlip { get; set; }
         #endregion
 
         #region 曝光与增益

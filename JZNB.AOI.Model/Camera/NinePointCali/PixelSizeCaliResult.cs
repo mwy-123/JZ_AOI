@@ -132,7 +132,14 @@ namespace JZNB.AOI.Model.Camera.NinePointCali
         [SugarColumn(IsIgnore = true)]
         public HTuple Mat2D
         {
-            get { return mat2D; }
+            get
+            {
+                if (mat2D == null)
+                {
+                    DoublesToMat2D();
+                }
+                return mat2D; 
+            }
             set { mat2D = value;  OnPropertyChanged(); }
         }
 
@@ -169,6 +176,76 @@ namespace JZNB.AOI.Model.Camera.NinePointCali
             }
 
             return Mat2D;
+        }
+
+        /// <summary>
+        /// 像素坐标转换为机械坐标
+        /// </summary>
+        /// <param name="pixelRow">像素行坐标 (Y方向)</param>
+        /// <param name="pixelCol">像素列坐标 (X方向)</param>
+        /// <param name="imageCenterRow">图像中心行坐标 (Height/2)</param>
+        /// <param name="imageCenterCol">图像中心列坐标 (Width/2)</param>
+        /// <param name="currentMachineX">当前机械X坐标</param>
+        /// <param name="currentMachineY">当前机械Y坐标</param>
+        /// <returns>转换后的机械坐标 (X, Y)</returns>
+        public (double X, double Y) PixelPosToMachinePos(
+            double pixelRow,
+            double pixelCol,
+            double imageCenterRow,
+            double imageCenterCol,
+            double currentMachineX,
+            double currentMachineY)
+        {
+            // 确保仿射变换矩阵已初始化
+            DoublesToMat2D();
+
+            // 计算像素坐标相对于图像中心的偏移量，并进行仿射变换
+            HOperatorSet.AffineTransPoint2d(
+                Mat2D,
+                pixelRow - imageCenterRow,
+                pixelCol - imageCenterCol,
+                out HTuple resMachineX,
+                out HTuple resMachineY);
+
+            // 当前机械坐标减去偏移量得到目标机械坐标
+            double machineX = currentMachineX - resMachineX;
+            double machineY = currentMachineY - resMachineY;
+
+            resMachineX.Dispose();
+            resMachineY.Dispose();
+
+            return (machineX, machineY);
+        }
+
+        /// <summary>
+        /// 像素坐标转换为机械坐标（使用图像）
+        /// </summary>
+        /// <param name="pixelRow">像素行坐标 (Y方向)</param>
+        /// <param name="pixelCol">像素列坐标 (X方向)</param>
+        /// <param name="Image">图像</param>
+        /// <param name="currentMachineX">当前机械X坐标</param>
+        /// <param name="currentMachineY">当前机械Y坐标</param>
+        /// <returns></returns>
+        public (double X, double Y) PixelPosToMachinePos(
+            double pixelRow,
+            double pixelCol,
+            HObject Image,
+            double currentMachineX,
+            double currentMachineY)
+        {
+            HTuple imageWidth, imageHeight;
+
+            HOperatorSet.GetImageSize(Image, out  imageWidth, out  imageHeight);
+            double imageCenterRow = imageHeight / 2.0;
+            double imageCenterCol = imageWidth / 2.0;
+
+            return PixelPosToMachinePos(
+                pixelRow,
+                pixelCol,
+                imageCenterRow,
+                imageCenterCol,
+                currentMachineX,
+                currentMachineY);
         }
     }
 }
