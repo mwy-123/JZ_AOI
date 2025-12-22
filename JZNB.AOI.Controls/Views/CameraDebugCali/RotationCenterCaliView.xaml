@@ -759,6 +759,7 @@
                     <!-- 图像显示视图 -->
                     <camera:ImageDisplayView
                             SelectCamera="{Binding SelectedCamera}"
+                            IsCalibrating="{Binding IsCalibrating, Mode=TwoWay}"
                             RoiList="{Binding RoiList}"
                             IsDrawingRoi="{Binding IsDrawingRoi, Mode=TwoWay}"
                             FrameData="{Binding CurrentFrameData}"/>

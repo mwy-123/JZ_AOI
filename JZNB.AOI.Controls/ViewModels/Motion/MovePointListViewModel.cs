@@ -153,59 +153,64 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             {
                 return;
             }
-            try
+            Task.Run(() =>
             {
-                switch (SelectedAxisInedx)
+                try
                 {
-                    case "ALL":
-                        Position pos = new Position()
-                        {
-                            X = SelectedMovePoint.XPoint,
-                            Y = SelectedMovePoint.YPoint,
-                            Z = SelectedMovePoint.ZPoint,
-                            Theta = SelectedMovePoint.RPoint,
-                        };
-                        motion.AxesAbsMove(pos);
-                        break;
-                    case "XY":
-                        Position2D pos2D = new Position2D()
-                        {
-                            X = SelectedMovePoint.XPoint,
-                            Y = SelectedMovePoint.YPoint,
-                        };
-                        motion.AxesAbsMove(pos2D);
-                        break;
-                    case "XYZ":
-                        Position3D pos3D = new Position3D()
-                        {
-                            X = SelectedMovePoint.XPoint,
-                            Y = SelectedMovePoint.YPoint,
-                            Z = SelectedMovePoint.ZPoint,
-                        };
-                        motion.AxesAbsMove(pos3D);
-                        break;
-                    case "X":
-                        motion.AxisX!.MoveAbsolute(SelectedMovePoint.XPoint);
-                        break;
-                    case "Y":
-                        motion.AxisY!.MoveAbsolute(SelectedMovePoint.YPoint);
-                        break;
-                    case "Z":
-                        motion.AxisZ!.MoveAbsolute(SelectedMovePoint.ZPoint);
-                        break;
-                    case "R":
-                        motion.AxisR!.MoveAbsolute(SelectedMovePoint.RPoint);
-                        break;
-                    default:
-                        LogService.Info($"Aixs {SelectedAxisInedx} abs move fail!", ModuleName);
-                        break;
-                }
-            }
-            catch (Exception ex)
-            {
 
-                LogService.Info($"Aixs {SelectedAxisInedx} abs move fail!" + ex.Message, ModuleName);
-            }
+                    switch (SelectedAxisInedx)
+                    {
+                        case "ALL":
+                            Position pos = new Position()
+                            {
+                                X = SelectedMovePoint.XPoint,
+                                Y = SelectedMovePoint.YPoint,
+                                Z = SelectedMovePoint.ZPoint,
+                                Theta = SelectedMovePoint.RPoint,
+                            };
+                            motion.AxesAbsMoveAll(pos);
+                            break;
+                        case "XY":
+                            Position2D pos2D = new Position2D()
+                            {
+                                X = SelectedMovePoint.XPoint,
+                                Y = SelectedMovePoint.YPoint,
+                            };
+                            motion.AxesAbsMove2D(pos2D);
+                            break;
+                        case "XYZ":
+                            Position3D pos3D = new Position3D()
+                            {
+                                X = SelectedMovePoint.XPoint,
+                                Y = SelectedMovePoint.YPoint,
+                                Z = SelectedMovePoint.ZPoint,
+                            };
+                            motion.AxesAbsMove3D(pos3D);
+                            break;
+                        case "X":
+                            motion.AxisX!.MoveAbsolute(SelectedMovePoint.XPoint);
+                            break;
+                        case "Y":
+                            motion.AxisY!.MoveAbsolute(SelectedMovePoint.YPoint);
+                            break;
+                        case "Z":
+                            motion.AxisZ!.MoveAbsolute(SelectedMovePoint.ZPoint);
+                            break;
+                        case "R":
+                            motion.AxisR!.MoveAbsolute(SelectedMovePoint.RPoint);
+                            break;
+                        default:
+                            LogService.Info($"Aixs {SelectedAxisInedx} abs move fail!", ModuleName);
+                            break;
+                    }
+                }
+                catch (Exception ex)
+                {
+
+                    LogService.Info($"Aixs {SelectedAxisInedx} abs move fail!" + ex.Message, ModuleName);
+                }
+            });
+
         }
 
         [RelayCommand]

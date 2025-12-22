@@ -142,6 +142,7 @@
                                        VerticalAlignment="Center"/>
                         </DockPanel>
                         <axis:SingleAxisUC Margin="2,2,2,10"/>
+                        <axis:MovePointListUC/>
                     </StackPanel>
                 </hc:Card>
 
@@ -500,6 +501,7 @@
                     <!-- 图像显示视图 -->
                     <camera:ImageDisplayView
                             SelectCamera="{Binding SelectedCamera}"
+                        IsCalibrating="{Binding IsCalibrating, Mode=TwoWay}"
                             RoiList="{Binding RoiList}"
                             IsDrawingRoi="{Binding IsDrawingRoi, Mode=TwoWay}"
                             FrameData="{Binding CurrentFrameData}"/>

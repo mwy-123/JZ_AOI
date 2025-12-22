@@ -101,11 +101,23 @@ namespace JZNB.AOI.Service.Motion
         bool GoToPosition(Position pos);
 
         /// <summary>
-        /// 多轴绝对运动
+        /// 多轴绝对运动2D
         /// </summary>
         /// <param name="pos">按照点位类型</param>
         /// <returns></returns>
-        bool AxesAbsMove(object pos);
+        bool AxesAbsMove2D(Position2D pos);
+        /// <summary>
+        /// 多轴绝对运动3D
+        /// </summary>
+        /// <param name="pos">按照点位类型</param>
+        /// <returns></returns>
+        bool AxesAbsMove3D(Position3D pos);
+        /// <summary>
+        /// 多轴绝对运动ALL
+        /// </summary>
+        /// <param name="pos">按照点位类型</param>
+        /// <returns></returns>
+        bool AxesAbsMoveAll(Position pos);
 
         /// <summary>
         /// 插补运动 XZ平面
@@ -265,7 +277,7 @@ namespace JZNB.AOI.Service.Motion
         /// </summary>
         /// <param name="value">true：夹 fasle：松开</param>
         /// <returns>是否执行成功</returns>
-         bool SetStageClipCylClip(bool value);
+        bool SetStageClipCylClip(bool value);
         /// <summary>
         /// 设置TTV轴错误清除
         /// </summary>

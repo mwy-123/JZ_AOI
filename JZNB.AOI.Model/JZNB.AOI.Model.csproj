@@ -10,9 +10,13 @@
 
   <ItemGroup>
     <Compile Remove="CameraDebugCali\**" />
+    <Compile Remove="Camera\CaliperTool\**" />
     <EmbeddedResource Remove="CameraDebugCali\**" />
+    <EmbeddedResource Remove="Camera\CaliperTool\**" />
     <None Remove="CameraDebugCali\**" />
+    <None Remove="Camera\CaliperTool\**" />
     <Page Remove="CameraDebugCali\**" />
+    <Page Remove="Camera\CaliperTool\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -34,7 +38,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Camera\CaliperTool\" />
     <Folder Include="Turret\" />
   </ItemGroup>
 

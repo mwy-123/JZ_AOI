@@ -608,6 +608,24 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         [RelayCommand]
         private void CreatePattern()
         {
+            HObject ho_Image, ho_ROI_0, ho_ImageReduced;
+            HObject ho_Region, ho_ConnectedRegions, ho_SelectedRegions;
+            HObject ho_ModelImage;
+
+            // Local control variables 
+
+            HTuple hv_WindowHandle = new HTuple(), hv_Row1 = new HTuple();
+            HTuple hv_Column1 = new HTuple(), hv_Row2 = new HTuple();
+            HTuple hv_Column2 = new HTuple(), hv_ModelID = new HTuple();
+            // Initialize local and output iconic variables 
+            HOperatorSet.GenEmptyObj(out ho_Image);
+            HOperatorSet.GenEmptyObj(out ho_ROI_0);
+            HOperatorSet.GenEmptyObj(out ho_ImageReduced);
+            HOperatorSet.GenEmptyObj(out ho_Region);
+            HOperatorSet.GenEmptyObj(out ho_ConnectedRegions);
+            HOperatorSet.GenEmptyObj(out ho_SelectedRegions);
+            HOperatorSet.GenEmptyObj(out ho_ModelImage);
+
             try
             {
                 if (CurrentFrameData == null)
@@ -637,8 +655,25 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 // 使用选中的ROI作为模板区域
                 HObject region = SelectedRoi.Region.Clone();
 
+                ho_ImageReduced.Dispose();
+                HOperatorSet.ReduceDomain(image, region, out ho_ImageReduced);
+
+                ho_Region.Dispose();
+                HOperatorSet.Threshold(ho_ImageReduced, out ho_Region, 128, 255);
+
+                ho_ConnectedRegions.Dispose();
+                HOperatorSet.Connection(ho_Region, out ho_ConnectedRegions);
+
+
+                ho_SelectedRegions.Dispose();
+                HOperatorSet.SelectShapeStd(ho_ConnectedRegions, out ho_SelectedRegions, "max_area",
+                    70);
+
+                ho_ModelImage.Dispose();
+                HOperatorSet.ReduceDomain(ho_ImageReduced, ho_SelectedRegions, out ho_ModelImage);
+
                 // 创建形状模板
-                bool success = CaliService.CreateShapeModel(image, region, CaliMode);
+                bool success = CaliService.CreateShapeModel(image, ho_ModelImage, CaliMode);
 
                 if (success)
                 {
@@ -667,6 +702,19 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             finally
             {
                 IsBusy = false;
+                ho_ROI_0.Dispose();
+                ho_ImageReduced.Dispose();
+                ho_Region.Dispose();
+                ho_ConnectedRegions.Dispose();
+                ho_SelectedRegions.Dispose();
+                ho_ModelImage.Dispose();
+
+                hv_WindowHandle.Dispose();
+                hv_Row1.Dispose();
+                hv_Column1.Dispose();
+                hv_Row2.Dispose();
+                hv_Column2.Dispose();
+                hv_ModelID.Dispose();
             }
         }
 
@@ -2058,7 +2106,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
         #endregion
 
-        public (double MachineX, double MachineY) GetPiexToMachine(FrameData image, int pixeX, int pixeY)
+        public (double MachineX, double MachineY) GetPiexToMachine(FrameData image, int pixeY, int pixeX)
         {
             HTuple ResMachineX, ResMachineY;
 
@@ -2067,8 +2115,9 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
             int imageWidth = (int)image.Width / 2;
             int imageHeight = (int)image.Height / 2;
+            SelectLens!.PixelSizeCaliResult.DoublesToMat2D();
 
-            HOperatorSet.AffineTransPoint2d(SelectLens!.PixelSizeCaliResult.Mat2D, pixeX - imageHeight, pixeY - imageWidth, out ResMachineX, out ResMachineY);
+            HOperatorSet.AffineTransPoint2d(SelectLens!.PixelSizeCaliResult.Mat2D, pixeY - imageWidth , pixeX - imageHeight, out ResMachineX, out ResMachineY);
 
             double MachineX = currentMachineX - ResMachineX;
             double MachineY = currentMachineY - ResMachineY;

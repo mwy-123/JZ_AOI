@@ -138,49 +138,79 @@ namespace JZNB.AOI.Service.Motion
             }
         }
         /// <summary>
-        /// 多轴绝对运动
+        /// 多轴绝对运动2D
         /// </summary>
         /// <param name="pos">按照点位类型</param>
         /// <returns></returns>
-        public bool AxesAbsMove(object pos)
+        public bool AxesAbsMove2D(Position2D pos)
         {
             try
             {
-                Axis[] arry;
-                double[] tarPos;
-                if (pos is Position)
-                {
-                    Position position = (Position)pos;
-                    arry = new Axis[] { AxisX!.Axis, AxisY!.Axis, AxisZ!.Axis, AxisR!.Axis, Axis.ACSC_NONE };
-                    tarPos = new double[] { position.X, position.Y, position.Z, position.Theta };
+                Axis[] arry = new Axis[] { AxisX!.Axis, AxisY!.Axis, Axis.ACSC_NONE };
+                double[] tarPos = new double[] { pos.X, pos.Y };
+                Channel.ToPointM(MotionFlags.ACSC_NONE, arry, tarPos);
+                Channel.EndSequenceM(arry);
+                AxisX.WaitMotion();
+                AxisY.WaitMotion();
 
-                }
-                else if (pos is Position3D)
-                {
-                    Position3D position3D = (Position3D)pos;
-                    arry = new Axis[] { AxisX!.Axis, AxisY!.Axis, AxisZ!.Axis, Axis.ACSC_NONE };
-                    tarPos = new double[] { position3D.X, position3D.Y, position3D.Z };
-                }
-                else if (pos is Position2D)
-                {
-                    Position2D position2D = (Position2D)pos;
-                    arry = new Axis[] { AxisX!.Axis, AxisY!.Axis, Axis.ACSC_NONE };
-                    tarPos = new double[] { position2D.X, position2D.Y };
+                return true;
 
-                }
-                else
-                {
-                    LogService.Instance.Warn("点位类型异常，转换失败", logModule);
-                    return false;
-                }
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Warn("多轴绝对运动失败" + ex.Message, logModule);
+                return false;
+
+            }
+
+        }
+        /// <summary>
+        /// 多轴绝对运动3D
+        /// </summary>
+        /// <param name="pos">按照点位类型</param>
+        /// <returns></returns>
+        public bool AxesAbsMove3D(Position3D pos)
+        {
+            try
+            {
+                Axis[] arry = new Axis[] { AxisX!.Axis, AxisY!.Axis, AxisZ!.Axis, Axis.ACSC_NONE };
+                double[] tarPos = new double[] { pos.X, pos.Y, pos.Z };
+                Channel.ToPointM(MotionFlags.ACSC_NONE, arry, tarPos);
+                Channel.EndSequenceM(arry);
+                AxisX.WaitMotion();
+                AxisY.WaitMotion();
+                AxisZ!.WaitMotion();
+                
+                return true;
+
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Warn("多轴绝对运动失败" + ex.Message, logModule);
+                return false;
+
+            }
+
+        }
+        /// <summary>
+        /// 多轴绝对运动 ALL
+        /// </summary>
+        /// <param name="pos">按照点位类型</param>
+        /// <returns></returns>
+        public bool AxesAbsMoveAll(Position pos)
+        {
+            try
+            {
+                Axis[] arry = new Axis[] { AxisX!.Axis, AxisY!.Axis, AxisZ!.Axis, AxisR!.Axis, Axis.ACSC_NONE };
+                double[] tarPos = new double[] { pos.X, pos.Y, pos.Z, pos.Theta };
 
                 Channel.ToPointM(MotionFlags.ACSC_NONE, arry, tarPos);
-
+                Channel.EndSequenceM(arry);
                 AxisX.WaitMotion();
                 AxisY.WaitMotion();
                 AxisZ!.WaitMotion();
                 AxisR!.WaitMotion();
-                Channel.EndSequenceM(arry);
+                
                 return true;
 
             }

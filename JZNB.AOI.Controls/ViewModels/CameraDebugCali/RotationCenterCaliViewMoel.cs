@@ -391,7 +391,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 CalibrationStatus = $"正在移动到点位 {targetPos.Index}...";
 
                 // 将同步的运动操作放到后台线程执行，不阻塞UI
-                bool res = await Task.Run(() => MotionService!.AxesAbsMove(targetPos));
+                bool res = await Task.Run(() => MotionService!.AxesAbsMove2D(targetPos));
 
                 if (res)
                 {
@@ -426,7 +426,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         {
             (RotationCenterCaliResult!.CenterCol, RotationCenterCaliResult!.CenterRow) = CaliService!.QuasiCircle(RotationCenterCaliMode);
 
-            MotionService!.AxesAbsMove(new Position2D(x: RotationCenterCaliResult!.CenterCol, y: RotationCenterCaliResult!.CenterRow));
+            MotionService!.AxesAbsMove2D(new Position2D(x: RotationCenterCaliResult!.CenterCol, y: RotationCenterCaliResult!.CenterRow));
         }
 
         [RelayCommand]

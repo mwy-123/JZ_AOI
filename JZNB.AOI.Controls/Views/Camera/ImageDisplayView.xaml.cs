@@ -576,6 +576,24 @@ namespace JZNB.AOI.Controls.Views.Camera
             set => SetValue(ShowFrameRateProperty, value);
         }
 
+
+
+        public static readonly DependencyProperty IsCalibratingProperty =
+            DependencyProperty.Register(
+                nameof(IsCalibrating), 
+                typeof(bool), 
+                typeof(ImageDisplayView),
+                new FrameworkPropertyMetadata(false,FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+
+        /// <summary>
+        /// 是否正在标定
+        /// </summary>
+        public bool IsCalibrating
+        {
+            get { return (bool)GetValue(IsCalibratingProperty); }
+            set { SetValue(IsCalibratingProperty, value); }
+        }
+
         #endregion
 
         #region 依赖属性 - 外观
@@ -783,23 +801,35 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         private void ShowCaliRoi(CaliData caliData)
         {
-            if (caliData.Image == null || caliData.ContoursAffineTrans == null) return;
+
+            // 添加窗口句柄检查
+            if (HWindow == null || HWindow.Handle == IntPtr.Zero)
+            {
+                LogService.Instance.Error("Halcon窗口句柄无效或未初始化", LogSource);
+                return;
+            }
+
+            if (caliData.Image == null || caliData.ContoursAffineTrans == null)
+            {
+                LogService.Instance.Warn("图像或轮廓数据为空", LogSource);
+                return;
+            }
+
 
             HTuple hv_Width, hv_Height;
 
             try
             {
-                // 先显示图像（设置窗口显示范围）
+                //先显示图像（设置窗口显示范围）
                 HOperatorSet.GetImageSize(caliData.Image, out hv_Width, out hv_Height);
-                HOperatorSet.SetPart(HWindow, 0, 0, hv_Height - 1, hv_Width - 1);
-                HOperatorSet.DispObj(caliData.Image, HWindow);
-
+                HWindow.SetPart((HTuple)0, (HTuple)0, hv_Height - 1, hv_Width - 1);
+                HWindow.DispObj(caliData.Image);
                 // 设置轮廓颜色和线宽
                 HOperatorSet.SetColor(HWindow, "green");
                 HOperatorSet.SetLineWidth(HWindow, 2);
 
                 // 显示轮廓
-                HOperatorSet.DispObj(caliData.ContoursAffineTrans, HWindow);
+                HWindow.DispObj(caliData.ContoursAffineTrans);
             }
             catch (Exception ex)
             {
@@ -808,8 +838,6 @@ namespace JZNB.AOI.Controls.Views.Camera
             }
             finally
             {
-                caliData.Image.Dispose();
-                caliData.ContoursAffineTrans.Dispose();
             }
         }
 
@@ -1207,7 +1235,10 @@ namespace JZNB.AOI.Controls.Views.Camera
                         HWindow.DispObj(_currentDisplayImage);
                     }
 
-                    RenderVisibleRois();
+                    if (!IsCalibrating)
+                    {
+                        RenderVisibleRois();
+                    }
 
                     // ==================== 新增：渲染十字线和网格线 ====================
                     // 3. 渲染网格线（在十字线下面）

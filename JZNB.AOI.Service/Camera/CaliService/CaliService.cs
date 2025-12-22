@@ -35,19 +35,8 @@ namespace JZNB.AOI.Service.Camera.CaliService
                     try { HOperatorSet.ClearShapeModel(caliMode.ShapeModelID); } catch { }
                 }
 
-                //统计输入图像的通道数
-                HOperatorSet.CountChannels(image, out HTuple channels);
-                HObject grayImage;
-                if (channels.I > 1)
-                {
-                    HOperatorSet.Rgb1ToGray(image, out grayImage);
-                }
-                else
-                {
-                    grayImage = image.Clone();
-                }
 
-                HOperatorSet.ReduceDomain(grayImage, region, out HObject imageReduced);
+                HOperatorSet.ReduceDomain(image, region, out HObject imageReduced);
                 HOperatorSet.AreaCenter(region, out HTuple area, out HTuple centerRow, out HTuple centerCol);
 
                 HOperatorSet.CreateShapeModel(
@@ -64,7 +53,7 @@ namespace JZNB.AOI.Service.Camera.CaliService
 
                 caliMode.ShapeModelID = modelId;
                 caliMode.IsPatternTrained = true;
-                caliMode.TrainImage = grayImage.Clone();
+                caliMode.TrainImage = image.Clone();
                 caliMode.TrainRegion = region.Clone();
 
                 imageReduced.Dispose();
@@ -90,6 +79,7 @@ namespace JZNB.AOI.Service.Camera.CaliService
             HTuple hv_HomMat2D = new HTuple();
             HObject ho_ContoursAffineTrans = new HObject();
             HObject hv_Model = new HObject();
+            HObject ho_ImageCopy = new HObject();
             try
             {
                 if (!caliMode.IsPatternTrained || caliMode.ShapeModelID == null)
@@ -98,21 +88,10 @@ namespace JZNB.AOI.Service.Camera.CaliService
                     return false;
                 }
 
-                HOperatorSet.CountChannels(image, out HTuple channels);
-                HObject grayImage;
-                if (channels.I > 1)
-                {
-                    HOperatorSet.Rgb1ToGray(image, out grayImage);
-                }
-                else
-                {
-                    grayImage = image.Clone();
-                }
-
                 HOperatorSet.FindShapeModel(
-                    grayImage,
+                    image,
                     caliMode.ShapeModelID,
-                    -0.1,
+                    -0.2,
                     0.2,
                     0.5,
                     1,
@@ -124,8 +103,6 @@ namespace JZNB.AOI.Service.Camera.CaliService
                     out HTuple colResult,
                     out HTuple angleResult,
                     out HTuple scoreResult);
-
-                grayImage.Dispose();
 
                 if (rowResult.Length > 0 && scoreResult.D > 0.7)
                 {
@@ -144,10 +121,13 @@ namespace JZNB.AOI.Service.Camera.CaliService
                     HOperatorSet.AffineTransContourXld(hv_Model, out ho_ContoursAffineTrans,
                         hv_HomMat2D);
 
+                    
+                    HOperatorSet.CopyImage(image, out ho_ImageCopy);
+
                     // 创建请求
                     var caliData = new CaliData
                     {
-                        Image = image.Clone(),
+                        Image = ho_ImageCopy,
                         ContoursAffineTrans = ho_ContoursAffineTrans,
                         SourceId = LogSource,
                         Guid = Guid.NewGuid()

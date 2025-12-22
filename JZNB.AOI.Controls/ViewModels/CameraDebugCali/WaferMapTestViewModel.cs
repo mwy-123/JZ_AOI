@@ -166,7 +166,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                     try
                     {
 
-                        _motionService.AxesAbsMove(new Position() { X = pos.X, Y = pos.Y,Z =-33.19});
+                        _motionService.AxesAbsMove3D(new Position() { X = pos.X, Y = pos.Y,Z =-33.19});
                         var img = _cameraService.GetImageByCameraKey("WhiteLightCamera");
                         if (img == null)
                         {
