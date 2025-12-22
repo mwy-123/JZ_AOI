@@ -210,7 +210,7 @@ namespace JZNB.AOI.Service.Camera.CaliService
                     result.HomMat2D[i] = homMat2D[i].D;
                 }
 
-                CalculateCalibrationErrors(caliMode, homMat2D, result);
+                //CalculateCalibrationErrors(caliMode, homMat2D, result);
 
                 result.PointCount = n;
                 result.Success = true;

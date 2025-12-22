@@ -72,30 +72,41 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         [RelayCommand]
         public void TestSaveImage()
         {
-            if (CurrentFrameData == null)
+            HObject? capturedImage = SelectedCamera!.GrabOne(3000).ToHObject();
+            if (capturedImage == null)
             {
-                LogService.Instance.Error("当前图片数据为空", LogSource);
-                return;
+                LogService.Instance.Error(".....");
             }
+            bool matchSuccess = CaliService!.FindShapeModel(
+                capturedImage, CaliMode,
+                out double matchRow, out double matchCol,
+                out double matchAngle, out double matchScore);
 
-            if (SelectRow == null || SelectCol == null || string.IsNullOrEmpty(CurrentDiePos))
-            {
-                LogService.Instance.Error("选择数据为空", LogSource);
-                return;
-            }
+            GetPiexToMachine(CurrentFrameData, matchRow, matchCol);
+            //if (CurrentFrameData == null)
+            //{
+            //    LogService.Instance.Error("当前图片数据为空", LogSource);
+            //    return;
+            //}
 
-            var bmp = CurrentFrameData.ToBitmap();
-            if (!Directory.Exists(Commons.AcquireImagesDir))
-            {
-                Directory.CreateDirectory(Commons.AcquireImagesDir);
-            }
+            //if (SelectRow == null || SelectCol == null || string.IsNullOrEmpty(CurrentDiePos))
+            //{
+            //    LogService.Instance.Error("选择数据为空", LogSource);
+            //    return;
+            //}
+
+            //var bmp = CurrentFrameData.ToBitmap();
+            //if (!Directory.Exists(Commons.AcquireImagesDir))
+            //{
+            //    Directory.CreateDirectory(Commons.AcquireImagesDir);
+            //}
             
 
-            var posx = MotionService!.AxisX!.GetPosition();
-            var posy = MotionService!.AxisY!.GetPosition();
+            //var posx = MotionService!.AxisX!.GetPosition();
+            //var posy = MotionService!.AxisY!.GetPosition();
 
-            var filePath = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{SelectRow}_dieCol_{SelectCol}_stageX_{posx}_stageY_{posy}{CurrentDiePos}.bmp");
-            bmp.Save(filePath, ImageFormat.Bmp);
+            //var filePath = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{SelectRow}_dieCol_{SelectCol}_stageX_{posx}_stageY_{posy}{CurrentDiePos}.bmp");
+            //bmp.Save(filePath, ImageFormat.Bmp);
 
         }
 
@@ -691,7 +702,6 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                     MessageBox.Show("模板创建失败，请检查ROI区域是否包含足够的特征",
                         "错误", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
-                //GetPiexToMachine(CurrentFrameData, (int)CaliMode.PatternCenterRow, (int)CaliMode.PatternCenterCol);
             }
             catch (Exception ex)
             {
@@ -889,8 +899,8 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                         if (pointIndex == 1)
                         {
                             HOperatorSet.GetImageSize(capturedImage, out hv_width, out hv_height);
-                            CaliMode.PatternCenterCol = hv_height;
-                            CaliMode.PatternCenterRow = hv_width;
+                            CaliMode.PatternCenterCol = hv_width / 2;
+                            CaliMode.PatternCenterRow = hv_height / 2;
                         }
 
 
@@ -2106,18 +2116,18 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
         #endregion
 
-        public (double MachineX, double MachineY) GetPiexToMachine(FrameData image, int pixeY, int pixeX)
+        public (double MachineX, double MachineY) GetPiexToMachine(FrameData image, double pixeX, double pixeY)
         {
             HTuple ResMachineX, ResMachineY;
 
             double currentMachineX = MotionService!.AxisX!.GetPosition();
             double currentMachineY = MotionService!.AxisY!.GetPosition();
 
-            int imageWidth = (int)image.Width / 2;
-            int imageHeight = (int)image.Height / 2;
+            double imageWidth = image.Width / 2;
+            double imageHeight = image.Height / 2;
             SelectLens!.PixelSizeCaliResult.DoublesToMat2D();
 
-            HOperatorSet.AffineTransPoint2d(SelectLens!.PixelSizeCaliResult.Mat2D, pixeY - imageWidth , pixeX - imageHeight, out ResMachineX, out ResMachineY);
+            HOperatorSet.AffineTransPoint2d(SelectLens!.PixelSizeCaliResult.Mat2D, pixeX - imageHeight, pixeY - imageWidth, out ResMachineX, out ResMachineY);
 
             double MachineX = currentMachineX - ResMachineX;
             double MachineY = currentMachineY - ResMachineY;

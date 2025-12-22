@@ -461,9 +461,7 @@
                                 Margin="10,0,10,0">
                             <!-- 采集控制模块 -->
                             <camera:GrabView
-                        Margin="2,0,2,0"
-                        IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
-                        
+                        Margin="2,0,2,0"     
                         IsSingleGrabEnabled="{Binding IsSingleGrabEnabled}"
                         IsContinuousGrabEnabled="{Binding IsContinuousGrabEnabled}"
                         IsContinuousStartVisible="{Binding IsContinuousStartVisible}"

@@ -11,7 +11,8 @@
              mc:Ignorable="d"
              d:DesignHeight="800" d:DesignWidth="1600"
              Background="{DynamicResource RegionBrush}"
-             d:DataContext="{d:DesignInstance Type=vm:CameraViewModel}">
+             d:DataContext="{d:DesignInstance Type=vm:CameraViewModel}"
+             x:Name="Root">
 
     <UserControl.Resources>
         <ResourceDictionary>
@@ -168,14 +169,13 @@
                 <StackPanel Margin="12">
                     <StackPanel Orientation="Vertical" >
                         <!-- 标题区域 -->
-                        <StackPanel Orientation="Horizontal"  VerticalAlignment="Center" HorizontalAlignment="Center"
-                    Visibility="{Binding ShowTitle, ElementName=Root, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Orientation="Horizontal"  VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,5,0,5">
                             <iconPacks:PackIconMaterial Kind="Lightbulb" 
                                         Width="14" Height="14" 
                                         Foreground="{DynamicResource PrimaryBrush}"
                                         VerticalAlignment="Center"
                                         Margin="0,0,6,0"/>
-                            <TextBlock Text="{Binding Title, ElementName=Root, FallbackValue=Light}" 
+                            <TextBlock Text="ExposureGain"
                         Style="{DynamicResource  SectionTitleStyle}"/>
                         </StackPanel>
                         <!-- 曝光与增益模块 -->
