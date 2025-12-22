@@ -56,8 +56,6 @@ namespace JZNB.AOI.Service.Sensor
                 LogService.Instance.Info("cExample : Error : Open (No sensor or bad sensor)");
                 result = false;
             }
-            SetParameter(0, enTriggerType.NONE, enTriggerSource.TRIGGER_SOURCE_INTERNAL);
-
             return result;
         }
 
@@ -68,9 +66,9 @@ namespace JZNB.AOI.Service.Sensor
         }
         public List<double> StartOneAcquisition()
         {
+            SetParameter(0, enTriggerType.NONE, enTriggerSource.TRIGGER_SOURCE_INTERNAL);
             if (!StartAcquisition())
                 return null;
-            Thread.Sleep(200);
             Execute();
             if (!IsEndedExecute())
                 return null;
@@ -166,7 +164,7 @@ namespace JZNB.AOI.Service.Sensor
                             if (sError == enSensorError.MCHR_ERROR_NONE)
                             {
                                 DataOutput = printUserBuffer(fArrayDatas, ids_out, nbdataRead, nb_out);
-
+                                
                             }
                             else
                             {
@@ -180,7 +178,7 @@ namespace JZNB.AOI.Service.Sensor
                         break;
                     }
                 }
-
+                
                 m_exit_event_do.Set();
             }
             catch (Exception ex)
