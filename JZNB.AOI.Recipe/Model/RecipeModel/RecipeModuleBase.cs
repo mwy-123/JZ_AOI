@@ -57,19 +57,6 @@ namespace JZNB.AOI.Recipe.Model
             }
         }
 
-        private string _recipeAttachmentPath;
-        public string RecipeAttachmentPath
-        {
-            get { return _recipeAttachmentPath; }
-            set
-            {
-                SetProperty(ref _recipeAttachmentPath, value);
-            }
-        }
-        /*public RecipeModuleBase(string attachmentPath)
-        {
-            RecipeAttachmentPath = attachmentPath;
-        }*/
         public abstract void SaveMarkTempelates(string documentPath);
         public abstract void LoadMarkTempelates(string documentPath);
         public abstract void InitMarks();

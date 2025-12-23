@@ -33,6 +33,7 @@
                                     <Button Content="{DynamicResource ImportWaferMap}" Command="{Binding ImportWaferMapCommand}" Margin="5,0"/>
                                     <Button Content="{DynamicResource ExportWaferMap}" Command="{Binding ExportWaferMapCommand}" Margin="5,0"/>
                                 </StackPanel>
+                        
                                 <GroupBox Margin="10,5" Style="{DynamicResource BaseStyle}" Header="{DynamicResource WaferMapRowColumn}">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Margin="20,0,0,0" Text="{DynamicResource RowStr}" VerticalAlignment="Center"/>

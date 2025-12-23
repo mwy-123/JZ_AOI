@@ -130,7 +130,10 @@ namespace JZNB.AOI.Recipe.ViewModel
                 return;
             }*/
             //调用拍wafer的方法
-
+            if(MessageBox.Show("是否以当前相机镜头光源配置拍wafer全图？","Tips:",MessageBoxButton.OKCancel) == MessageBoxResult.Cancel) 
+            {
+                return;
+            }
             _isCancel = false;
             _canMove = false;
             Task.Run((Action)(() => {

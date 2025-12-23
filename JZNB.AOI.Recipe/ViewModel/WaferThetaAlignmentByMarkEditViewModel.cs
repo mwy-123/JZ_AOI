@@ -21,6 +21,7 @@ using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using MessageBox = System.Windows.MessageBox;
@@ -376,16 +377,19 @@ namespace JZNB.AOI.Recipe.ViewModel
             int res = OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, img, LeftTempelate, out imgPosx, out imgPosy);
 
             MarkPosition markPosition;
-
+            string tempelateSavePath = "";  
             if (IsSetLeft)
             {
                 LeftTempelate = tempelate;
                 markPosition = _waferThetaAlignmentByMark.LeftMark;
+                tempelateSavePath = Path.Combine(_currentRecipe.RecipeAttachmentPath,_waferThetaAlignmentByMark.Name, "LeftMark.bmp");
             }
             else
             {
                 RightTempelate = tempelate;
                 markPosition = _waferThetaAlignmentByMark.RightMark;
+                tempelateSavePath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferThetaAlignmentByMark.Name, "RightMark.bmp");
+
             }
 
             markPosition.CameraKey = SelectedCamera.GetKey();
@@ -399,6 +403,11 @@ namespace JZNB.AOI.Recipe.ViewModel
             markPosition.Theta = markStagePos.Theta;
 
             markPosition.Template = tempelate;
+            if(markPosition.Template.RawData != IntPtr.Zero)
+            {
+                markPosition.TemplatePath = tempelateSavePath;
+                markPosition.SaveTemplate(tempelateSavePath);
+            }
             markPosition.TemplatePos.X = imgPosx;
             markPosition.TemplatePos.Y = imgPosy;
         }
@@ -505,12 +514,12 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
             EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
             everyDieNoMat.index = 0;
-            if (OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, leftIamge, leftMark.Template,leftIamgePos) != 0)
+            if (OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, leftIamge, leftMark.GetTemplate(),leftIamgePos) != 0)
             {
                 //模板匹配失败
             }
             everyDieNoMat.index = 1;
-            if (OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, rightIamge, rightMark.Template, rightIamgePos) != 0)
+            if (OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, rightIamge, rightMark.GetTemplate(), rightIamgePos) != 0)
             {
                 //模板匹配失败
             }
