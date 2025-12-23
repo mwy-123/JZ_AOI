@@ -20,6 +20,8 @@ namespace JZNB.AOI.Model.Base
 
         public bool IsGoToStage { get; set; }
         public bool IsSetAlignAngle { get; set; }
+        public bool IsSetTowerLed { get; set; }
+        public bool IsSetBuzzer { get; set; }
         public bool IsSetModeLP1 { get; set; }
         public bool IsSetModeLP2 { get; set; }
         public bool IsAckReady { get; set; }

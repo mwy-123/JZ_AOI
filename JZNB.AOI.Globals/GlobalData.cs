@@ -1,4 +1,5 @@
-﻿using JZNB.AOI.Model.Base;
+﻿using JZNB.AOI.Globals.Tower;
+using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.Camera.RotationCenterCali;
 using JZNB.AOI.Model.DbModel.Base;
@@ -126,8 +127,19 @@ namespace JZNB.AOI.Globals
         /// </summary>
         public static List<AxisInfo> AxisInfos { get; set; }=new List<AxisInfo>();
 
-
+        /// <summary>
+        /// 塔灯蜂鸣器配置信息
+        /// </summary>
         public static List<TowerConfigInfo> TowerConfigs { get; set; } = new List<TowerConfigInfo>();
+
+
+        /// <summary>
+        /// 塔灯和蜂鸣器状态
+        /// </summary>
+        public static TowerState TowerState { get; set; } = new TowerState();
+
+
+
 
         public static RotationCenterCaliResult RotationCenterCaliResult = new();
     }

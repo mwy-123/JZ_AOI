@@ -7,7 +7,7 @@
              xmlns:vm="clr-namespace:JZNB.AOI.Controls.ViewModels.Tower"
              d:DataContext="{d:DesignInstance vm:TowerConfigViewModel}"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="1000">
+             d:DesignHeight="450" d:DesignWidth="1500">
     <Grid ShowGridLines="True">
         <Grid.RowDefinitions>
             <RowDefinition />
@@ -18,18 +18,18 @@
             <RowDefinition />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
+            <ColumnDefinition MinWidth="60"/>
             <ColumnDefinition />
             <ColumnDefinition />
             <ColumnDefinition />
             <ColumnDefinition />
-            <ColumnDefinition />
-            <ColumnDefinition />
+            <ColumnDefinition MinWidth="100"/>
         </Grid.ColumnDefinitions>
-        <TextBlock Grid.Row="1" Grid.Column="0" Text="{DynamicResource IdleStr}" Style="{StaticResource  TextBlockBoldBaseStyle}"/>
-        <TextBlock Grid.Row="2" Grid.Column="0" Text="{DynamicResource RunStr}" Style="{StaticResource  TextBlockBoldBaseStyle}"/>
-        <TextBlock Grid.Row="3" Grid.Column="0" Text="{DynamicResource FoupOnStr}" Style="{StaticResource  TextBlockBoldBaseStyle}"/>
-        <TextBlock Grid.Row="4" Grid.Column="0" Text="{DynamicResource FoupOffStr}" Style="{StaticResource  TextBlockBoldBaseStyle}"/>
-        <TextBlock Grid.Row="5" Grid.Column="0" Text="{DynamicResource AlarmStr}" Style="{StaticResource  TextBlockBoldBaseStyle}"/>
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="{DynamicResource IdleStr}" Style="{StaticResource  TextBlockBoldBaseStyle}" Margin="5"/>
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="{DynamicResource RunStr}" Style="{StaticResource  TextBlockBoldBaseStyle}" Margin="5"/>
+        <TextBlock Grid.Row="3" Grid.Column="0" Text="{DynamicResource FoupOnStr}" Style="{StaticResource  TextBlockBoldBaseStyle}" Margin="5"/>
+        <TextBlock Grid.Row="4" Grid.Column="0" Text="{DynamicResource FoupOffStr}" Style="{StaticResource  TextBlockBoldBaseStyle}" Margin="5"/>
+        <TextBlock Grid.Row="5" Grid.Column="0" Text="{DynamicResource AlarmStr}" Style="{StaticResource  TextBlockBoldBaseStyle}" Margin="5"/>
 
         <TextBlock Grid.Row="0" Grid.Column="1" Text="{DynamicResource RedLedStr}" Style="{StaticResource  TextBlockBoldBaseStyle}"/>
         <TextBlock Grid.Row="0" Grid.Column="2" Text="{DynamicResource GreenLedStr}" Style="{StaticResource  TextBlockBoldBaseStyle}"/>
@@ -47,6 +47,9 @@
             <RadioButton Content="{DynamicResource LedBlinkStr}"
               IsChecked="{Binding IdleConfig.RedLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=BLINK, Mode=TwoWay}"
               Margin="3"/>
+            <RadioButton Content="{DynamicResource LedKeepStr}"
+            IsChecked="{Binding IdleConfig.RedLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=KEEP, Mode=TwoWay}"
+            Margin="3"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Grid.Row="1" Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5">
@@ -58,7 +61,10 @@
                    Margin="3"/>
             <RadioButton Content="{DynamicResource LedBlinkStr}"
             IsChecked="{Binding IdleConfig.GreenLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=BLINK, Mode=TwoWay}"
-            Margin="3"/>
+            Margin="3"/>           
+            <RadioButton Content="{DynamicResource LedKeepStr}"
+   IsChecked="{Binding IdleConfig.GreenLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=KEEP, Mode=TwoWay}"
+   Margin="3"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Grid.Row="1" Grid.Column="3" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5">
@@ -71,6 +77,9 @@
             <RadioButton Content="{DynamicResource LedBlinkStr}"
             IsChecked="{Binding IdleConfig.YellowLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=BLINK, Mode=TwoWay}"
             Margin="3"/>
+            <RadioButton Content="{DynamicResource LedKeepStr}"
+IsChecked="{Binding IdleConfig.YellowLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=KEEP, Mode=TwoWay}"
+Margin="3"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Grid.Row="1" Grid.Column="4" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5">
@@ -83,6 +92,9 @@
             <RadioButton Content="{DynamicResource LedBlinkStr}"
                 IsChecked="{Binding IdleConfig.BlueLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=BLINK, Mode=TwoWay}"
                 Margin="3"/>
+            <RadioButton Content="{DynamicResource LedKeepStr}"
+     IsChecked="{Binding IdleConfig.BlueLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=KEEP, Mode=TwoWay}"
+     Margin="3"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Grid.Row="1" Grid.Column="5" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5">
@@ -107,6 +119,9 @@
             <RadioButton Content="{DynamicResource LedBlinkStr}"
        IsChecked="{Binding RunConfig.RedLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=BLINK, Mode=TwoWay}"
        Margin="3"/>
+            <RadioButton Content="{DynamicResource LedKeepStr}"
+IsChecked="{Binding RunConfig.RedLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=KEEP, Mode=TwoWay}"
+Margin="3"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Grid.Row="2" Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5">
@@ -119,6 +134,9 @@
             <RadioButton Content="{DynamicResource LedBlinkStr}"
      IsChecked="{Binding RunConfig.GreenLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=BLINK, Mode=TwoWay}"
      Margin="3"/>
+            <RadioButton Content="{DynamicResource LedKeepStr}"
+IsChecked="{Binding RunConfig.GreenLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=KEEP, Mode=TwoWay}"
+Margin="3"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Grid.Row="2" Grid.Column="3" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5">
@@ -131,6 +149,9 @@
             <RadioButton Content="{DynamicResource LedBlinkStr}"
      IsChecked="{Binding RunConfig.YellowLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=BLINK, Mode=TwoWay}"
      Margin="3"/>
+            <RadioButton Content="{DynamicResource LedKeepStr}"
+IsChecked="{Binding RunConfig.YellowLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=KEEP, Mode=TwoWay}"
+Margin="3"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Grid.Row="2" Grid.Column="4" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5">
@@ -143,6 +164,9 @@
             <RadioButton Content="{DynamicResource LedBlinkStr}"
          IsChecked="{Binding RunConfig.BlueLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=BLINK, Mode=TwoWay}"
          Margin="3"/>
+            <RadioButton Content="{DynamicResource LedKeepStr}"
+IsChecked="{Binding RunConfig.BlueLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=KEEP, Mode=TwoWay}"
+Margin="3"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Grid.Row="2" Grid.Column="5" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5">
@@ -167,6 +191,9 @@
             <RadioButton Content="{DynamicResource LedBlinkStr}"
      IsChecked="{Binding FoupOnConfig.RedLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=BLINK, Mode=TwoWay}"
      Margin="3"/>
+            <RadioButton Content="{DynamicResource LedKeepStr}"
+IsChecked="{Binding FoupOnConfig.RedLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=KEEP, Mode=TwoWay}"
+Margin="3"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Grid.Row="3" Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5">
@@ -179,6 +206,9 @@
             <RadioButton Content="{DynamicResource LedBlinkStr}"
    IsChecked="{Binding FoupOnConfig.GreenLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=BLINK, Mode=TwoWay}"
    Margin="3"/>
+            <RadioButton Content="{DynamicResource LedKeepStr}"
+IsChecked="{Binding FoupOnConfig.GreenLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=KEEP, Mode=TwoWay}"
+Margin="3"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Grid.Row="3" Grid.Column="3" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5">
@@ -191,6 +221,9 @@
             <RadioButton Content="{DynamicResource LedBlinkStr}"
    IsChecked="{Binding FoupOnConfig.YellowLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=BLINK, Mode=TwoWay}"
    Margin="3"/>
+            <RadioButton Content="{DynamicResource LedKeepStr}"
+IsChecked="{Binding FoupOnConfig.YellowLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=KEEP, Mode=TwoWay}"
+Margin="3"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Grid.Row="3" Grid.Column="4" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5">
@@ -203,6 +236,9 @@
             <RadioButton Content="{DynamicResource LedBlinkStr}"
        IsChecked="{Binding FoupOnConfig.BlueLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=BLINK, Mode=TwoWay}"
        Margin="3"/>
+            <RadioButton Content="{DynamicResource LedKeepStr}"
+IsChecked="{Binding FoupOnConfig.BlueLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=KEEP, Mode=TwoWay}"
+Margin="3"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Grid.Row="3" Grid.Column="5" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5">
@@ -227,6 +263,9 @@ Margin="3"/>
             <RadioButton Content="{DynamicResource LedBlinkStr}"
      IsChecked="{Binding FoupOffConfig.RedLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=BLINK, Mode=TwoWay}"
      Margin="3"/>
+            <RadioButton Content="{DynamicResource LedKeepStr}"
+IsChecked="{Binding FoupOffConfig.RedLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=KEEP, Mode=TwoWay}"
+Margin="3"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Grid.Row="4" Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5">
@@ -239,6 +278,9 @@ Margin="3"/>
             <RadioButton Content="{DynamicResource LedBlinkStr}"
    IsChecked="{Binding FoupOffConfig.GreenLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=BLINK, Mode=TwoWay}"
    Margin="3"/>
+            <RadioButton Content="{DynamicResource LedKeepStr}"
+IsChecked="{Binding FoupOffConfig.GreenLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=KEEP, Mode=TwoWay}"
+Margin="3"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Grid.Row="4" Grid.Column="3" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5">
@@ -251,6 +293,9 @@ Margin="3"/>
             <RadioButton Content="{DynamicResource LedBlinkStr}"
    IsChecked="{Binding FoupOffConfig.YellowLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=BLINK, Mode=TwoWay}"
    Margin="3"/>
+            <RadioButton Content="{DynamicResource LedKeepStr}"
+IsChecked="{Binding FoupOffConfig.YellowLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=KEEP, Mode=TwoWay}"
+Margin="3"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Grid.Row="4" Grid.Column="4" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5">
@@ -263,6 +308,9 @@ Margin="3"/>
             <RadioButton Content="{DynamicResource LedBlinkStr}"
        IsChecked="{Binding FoupOffConfig.BlueLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=BLINK, Mode=TwoWay}"
        Margin="3"/>
+            <RadioButton Content="{DynamicResource LedKeepStr}"
+IsChecked="{Binding FoupOffConfig.BlueLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=KEEP, Mode=TwoWay}"
+Margin="3"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Grid.Row="4" Grid.Column="5" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5">
@@ -287,6 +335,9 @@ Margin="3"/>
             <RadioButton Content="{DynamicResource LedBlinkStr}"
      IsChecked="{Binding AlarmConfig.RedLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=BLINK, Mode=TwoWay}"
      Margin="3"/>
+            <RadioButton Content="{DynamicResource LedKeepStr}"
+IsChecked="{Binding AlarmConfig.RedLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=KEEP, Mode=TwoWay}"
+Margin="3"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Grid.Row="5" Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5">
@@ -299,6 +350,9 @@ Margin="3"/>
             <RadioButton Content="{DynamicResource LedBlinkStr}"
    IsChecked="{Binding AlarmConfig.GreenLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=BLINK, Mode=TwoWay}"
    Margin="3"/>
+            <RadioButton Content="{DynamicResource LedKeepStr}"
+IsChecked="{Binding AlarmConfig.GreenLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=KEEP, Mode=TwoWay}"
+Margin="3"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Grid.Row="5" Grid.Column="3" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5">
@@ -311,6 +365,9 @@ Margin="3"/>
             <RadioButton Content="{DynamicResource LedBlinkStr}"
    IsChecked="{Binding AlarmConfig.YellowLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=BLINK, Mode=TwoWay}"
    Margin="3"/>
+            <RadioButton Content="{DynamicResource LedKeepStr}"
+IsChecked="{Binding AlarmConfig.YellowLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=KEEP, Mode=TwoWay}"
+Margin="3"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Grid.Row="5" Grid.Column="4" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5">
@@ -323,6 +380,9 @@ Margin="3"/>
             <RadioButton Content="{DynamicResource LedBlinkStr}"
        IsChecked="{Binding AlarmConfig.BlueLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=BLINK, Mode=TwoWay}"
        Margin="3"/>
+            <RadioButton Content="{DynamicResource LedKeepStr}"
+IsChecked="{Binding AlarmConfig.BlueLedState, Converter={StaticResource TowerStateConverter},ConverterParameter=KEEP, Mode=TwoWay}"
+Margin="3"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Grid.Row="5" Grid.Column="5" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5">

@@ -143,6 +143,8 @@
     <sys:String x:Key="CarrierIDFromEAPErrorStr">CarrierID From EAP Error</sys:String>
     <sys:String x:Key="CommandFromEAPErrorStr">Command From EAP Error</sys:String>
     <sys:String x:Key="EFEMBrandErrorStr">EFEM Brand Error</sys:String>
+    <sys:String x:Key="UpdateTowerLEDStr">Update Tower LED</sys:String>
+    <sys:String x:Key="UpdateBuzzerStr">Update Buzzer</sys:String>
     
     <sys:String x:Key="EFEMEnableStr">EFEM Enable</sys:String>
     <sys:String x:Key="RedCameraEnableStr">RedCamera Enable</sys:String>
@@ -189,6 +191,7 @@
     <sys:String x:Key="LedOnStr">ON</sys:String>
     <sys:String x:Key="LedOffStr">OFF</sys:String>
     <sys:String x:Key="LedBlinkStr">BLINK</sys:String>
+    <sys:String x:Key="LedKeepStr">KEEP</sys:String>
     <sys:String x:Key="SaveTowerConfigSucceedStr">Save Tower Config Succeed</sys:String>
     <sys:String x:Key="SaveTowerConfigFailedStr">Save Tower Config Failed</sys:String>
 

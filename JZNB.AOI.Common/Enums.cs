@@ -1074,10 +1074,13 @@ namespace JZNB.AOI.Common
     {
         OFF,
         ON,
-        BLINK
+        BLINK,
+        KEEP
     };
 
-
+    /// <summary>
+    /// TowerState
+    /// </summary>
     public enum eTowerState
     {
         IDLE,
@@ -1086,6 +1089,10 @@ namespace JZNB.AOI.Common
         FOUPOFF,
         ALARM
     }
+
+    /// <summary>
+    /// Notch方向
+    /// </summary>
     public enum NotchDirection
     {
         Top,
@@ -1094,5 +1101,17 @@ namespace JZNB.AOI.Common
         Right
     };
 
-    
+    /// <summary>
+    /// 塔灯枚举
+    /// </summary>
+    public enum eTowerLed
+    {
+        RED,
+        GREEN,
+        BLUE,
+        YELLOW,
+    }
+
+
+
 }

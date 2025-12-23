@@ -8,10 +8,19 @@
         xmlns:tower="clr-namespace:JZNB.AOI.Controls.Views.Tower;assembly=JZNB.AOI.Controls"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:MainWindowViewModel}"
-         FontFamily="Microsoft YaHei" FontWeight="ExtraLight" 
+         FontFamily="Microsoft YaHei" FontWeight="ExtraLight" WindowState="Maximized"
         WindowStyle="None"  WindowStartupLocation="CenterScreen" Background="White"
-        ResizeMode="NoResize" AllowsTransparency="True" Foreground="{StaticResource PrimaryTextBrush}"
+        ResizeMode="CanResize"  AllowsTransparency="True" Foreground="{StaticResource PrimaryTextBrush}"
         MinHeight="850" MinWidth="1350" Title="{Binding Title}" Height="810" Width="1560">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome 
+        CaptionHeight="30"
+        ResizeBorderThickness="6"
+        GlassFrameThickness="0"
+        CornerRadius="0"
+        UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
     <Border BorderBrush="LightGray" BorderThickness="1">
         <Grid>
             <Grid.RowDefinitions>
@@ -68,7 +77,7 @@
                     </Border>
                     <!--Tower-->
                     <Border Grid.Column="3" BorderBrush="LightGray" BorderThickness="0,0,1,0">
-                        <tower:TowerUC BuzzerState="ON"/>
+                        <tower:TowerUC LedRedState="OFF" LedGreenState="OFF" LedYellowState="OFF" LedBlueState="OFF" BuzzerState="OFF"/>
                     </Border>
                     <!--用户切换和时间显示-->
                     <Grid Grid.Column="4">
@@ -81,17 +90,17 @@
                         <!-- 最小化、最大化、关闭按钮 -->
                         <StackPanel VerticalAlignment="Top" HorizontalAlignment="Right" Orientation="Horizontal">
                             <Button Content="&#xe650;" Template="{StaticResource IconFontButtonTemplate}" 
-                Background="Transparent" Tag="#333" WindowChrome.IsHitTestVisibleInChrome="True"
-                Command="{Binding MinimizeCommand}"
-                CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}"/>
+Background="Transparent" Tag="#333" WindowChrome.IsHitTestVisibleInChrome="True"
+Command="{Binding MinimizeCommand}"
+CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}"/>
                             <Button Content="&#xe653;" Template="{StaticResource IconFontButtonTemplate}" 
-                Background="Transparent" Tag="#333" WindowChrome.IsHitTestVisibleInChrome="True"
-                Command="{Binding MaximizeCommand}" 
-                CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}"/>
+Background="Transparent" Tag="#333" WindowChrome.IsHitTestVisibleInChrome="True"
+Command="{Binding MaximizeCommand}" 
+CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}"/>
                             <Button Content="&#xe71f;" Background="{StaticResource AccentBrush}" 
-                Template="{StaticResource IconFontButtonTemplate}" Tag="White"  
-                Command="{Binding CloseWindowCommand}" WindowChrome.IsHitTestVisibleInChrome="True"
-                CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}"/>
+Template="{StaticResource IconFontButtonTemplate}" Tag="White"  
+Command="{Binding CloseWindowCommand}" WindowChrome.IsHitTestVisibleInChrome="True"
+CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}"/>
                         </StackPanel>
 
                         <!-- ★★★ 用户图标和切换用户 ★★★ -->

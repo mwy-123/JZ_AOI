@@ -17,6 +17,9 @@
     <None Remove="DLL\micsdk.dll" />
     <None Remove="DLL\opencv_world460.dll" />
     <None Remove="DLL\STILSensors.dll" />
+    <None Remove="Recipe\AAA\AAA1.rcp" />
+    <None Remove="Recipe\AAA\AAA2.rcp" />
+    <None Remove="Recipe\BBB\BBB1.rcp" />
   </ItemGroup>
 
   <ItemGroup>
@@ -43,6 +46,15 @@
     </Content>
     <Content Include="DLL\STILSensors.dll">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Recipe\AAA\AAA1.rcp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Recipe\AAA\AAA2.rcp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Recipe\BBB\BBB1.rcp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
   <ItemGroup>

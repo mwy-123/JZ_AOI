@@ -184,7 +184,7 @@ namespace JZNB.AOI.Main.ViewModels
 
         public MainWindowViewModel(IDialogService service)
         {
-            UserService = NavService.Services?.GetRequiredService<IUserService>();
+            UserService = NavService.Services?.GetRequiredService<IUserService>();           
 
             LogService.Instance.LogEvent += Instance_LogEvent;
 
