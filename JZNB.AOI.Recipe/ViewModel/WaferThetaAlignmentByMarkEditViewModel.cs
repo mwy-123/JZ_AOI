@@ -102,6 +102,91 @@ namespace JZNB.AOI.Recipe.ViewModel
         [ObservableProperty]
         private double _angle;
 
+        #region 视觉
+        [ObservableProperty]
+        private Visibility continuousGrabVisib = Visibility.Visible;
+        [ObservableProperty]
+        private Visibility stopContinuousVisib = Visibility.Hidden;
+
+        /// <summary>
+        /// 执行实时采集开始命令
+        /// </summary>
+        [RelayCommand]
+        private async Task ContinuousGrab()
+        {
+            if (SelectedCamera == null || !SelectedCamera.IsConnected)
+            {
+                return;
+            }
+
+            try
+            {
+                continuousGrabVisib = Visibility.Hidden;
+                stopContinuousVisib = Visibility.Visible;
+                SelectedCamera.Config.CollectMode = CollectMode.FreeRun;
+
+                // 设置自由运行模式
+                switch (SelectedCamera)
+                {
+                    case BopixelCamera bopixelCamera:
+                        if (bopixelCamera.ConfigureFreeRunMode())
+                        {
+                            bopixelCamera.Config.TriggerSource = TriggerSource.LinkTrigger0;
+                        }
+                        break;
+                }
+
+                bool result = await Task.Run(() => SelectedCamera.StartGrabbing());
+   
+                if (!result)
+                {
+                    MessageBox.Show("启动采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+
+                LogService.Instance.Error($"实时采集失败: {ex.Message}", "Camera");
+            }
+        }
+
+
+
+
+
+
+        /// <summary>
+        /// 停止采集
+        /// </summary>
+        [RelayCommand]
+        private async Task StopGrabAsync()
+        {
+            if (SelectedCamera == null ) return;
+
+            try
+            {
+                bool result = await Task.Run(() => SelectedCamera.StopGrabbing());
+                continuousGrabVisib = Visibility.Visible;
+                stopContinuousVisib = Visibility.Hidden;
+                string isstop = result ? "成功" : "失败";
+                LogService.Instance.Info($"{SelectedCamera.Config.Name} 停止采集 {isstop}", "Camera");
+            }
+            finally
+            {
+               
+            }
+        }
+
+
+
+
+
+
+
+        #endregion
+
+
         private ICameraService _cameraService ;
 
         private ICamera _selectedCamera;
@@ -110,12 +195,25 @@ namespace JZNB.AOI.Recipe.ViewModel
             get => _selectedCamera;
             set
             {
+                if(_selectedCamera != null)
+                    _selectedCamera.FrameArrived -= _selectedCamera_FrameArrived;
+
+                if (value == null)
+                    return;
+
                 if (SetProperty(ref _selectedCamera, value))
                 {
                     UpdateLensList();
                 }
+                _selectedCamera.FrameArrived += _selectedCamera_FrameArrived;
             }
         }
+
+        private void _selectedCamera_FrameArrived(object? sender, FrameData e)
+        {
+            ImageSource = e;
+        }
+
         /// <summary>
         /// 镜头列表
         /// </summary>
@@ -158,8 +256,8 @@ namespace JZNB.AOI.Recipe.ViewModel
             AxisY = motionService.AxisY;
             AxisZ = motionService.AxisZ;
             AxisR = motionService.AxisR;
-
-            WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage>(this, ResloveRoi);
+            WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(this, Commons.TOKEN_DRAW_ROI_COMPLETED, ResloveRoi);
+           
         }
 
         [ObservableProperty]
@@ -363,7 +461,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         }
 
         [RelayCommand]
-        private void TestWaferThetaAlignmentCommand()
+        private void TestWaferThetaAlignment()
         {
             Position leftStagePos = new Position();
             MarkPosition leftMark = _waferThetaAlignmentByMark.LeftMark;
@@ -392,7 +490,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 return;
             }    
 
-            if(MoveMarkPositionAndGetImage(rightMark, out rightIamge))
+            if(!MoveMarkPositionAndGetImage(rightMark, out rightIamge))
             {
                 return;
             }
@@ -488,7 +586,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 ICamera camera = _cameraService.GetCamera(cameraName);
                 var lensConfigs = _cameraService.GetLensListByCameraKey(markPosition.CameraKey);
                 LensConfig lens = lensConfigs.FirstOrDefault(x => x.Name == lensName);
-                camera.MFTurret.MoveDesignateLens(lens.Magnification);
+                //camera.MFTurret.MoveDesignateLens(lens.Magnification);
                // var cameraOffset = _cameraService.GetOffsetByCameraAndLens(cameraName, lensName);
 
                 if(!camera.IsConnected)
@@ -502,7 +600,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 stagePos.Y = markPosition.Y ;
                 stagePos.Z = markPosition.Z ;
                 stagePos.Theta = markPosition.Theta;
-                motionService.GoToPosition(stagePos);
+                motionService.AxesAbsMove3D(stagePos);
             }
 
             catch (Exception ex)

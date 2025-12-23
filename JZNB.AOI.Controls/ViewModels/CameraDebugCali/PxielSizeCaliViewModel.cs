@@ -72,30 +72,30 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         [RelayCommand]
         public void TestSaveImage()
         {
-            HObject? capturedImage = SelectedCamera!.GrabOne(3000).ToHObject();
-            if (capturedImage == null)
-            {
-                LogService.Instance.Error(".....");
-            }
+            //HObject? capturedImage = SelectedCamera!.GrabOne(3000).ToHObject();
+            //if (capturedImage == null)
+            //{
+            //    LogService.Instance.Error(".....");
+            //}
            
 
        
+            ////if (CurrentFrameData == null)
+            ////{
+            ////    LogService.Instance.Error("当前图片数据为空", LogSource);
+            ////    return;
+            ////}
+
+            ////GetPiexToMachine(CurrentFrameData, matchRow, matchCol);
             //if (CurrentFrameData == null)
             //{
             //    LogService.Instance.Error("当前图片数据为空", LogSource);
             //    return;
             //}
-
-            //GetPiexToMachine(CurrentFrameData, matchRow, matchCol);
-            if (CurrentFrameData == null)
-            {
-                LogService.Instance.Error("当前图片数据为空", LogSource);
-                return;
-            }
-            bool matchSuccess = CaliService!.FindShapeModel(
-                capturedImage, (NineCaliMode)CaliMode,
-                out double matchRow, out double matchCol,
-                out double matchAngle, out double matchScore);
+            //bool matchSuccess = CaliService!.FindShapeModel(
+            //    capturedImage, (NineCaliMode)CaliMode,
+            //    out double matchRow, out double matchCol,
+            //    out double matchAngle, out double matchScore);
 
             if (SelectRow == null || SelectCol == null || string.IsNullOrEmpty(CurrentDiePos))
             {
@@ -103,18 +103,18 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 return;
             }
 
-            //var bmp = CurrentFrameData.ToBitmap();
-            //if (!Directory.Exists(Commons.AcquireImagesDir))
-            //{
-            //    Directory.CreateDirectory(Commons.AcquireImagesDir);
-            //}
-            
+            var bmp = CurrentFrameData.ToBitmap();
+            if (!Directory.Exists(Commons.AcquireImagesDir))
+            {
+                Directory.CreateDirectory(Commons.AcquireImagesDir);
+            }
 
-            //var posx = MotionService!.AxisX!.GetPosition();
-            //var posy = MotionService!.AxisY!.GetPosition();
 
-            //var filePath = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{SelectRow}_dieCol_{SelectCol}_stageX_{posx}_stageY_{posy}{CurrentDiePos}.bmp");
-            //bmp.Save(filePath, ImageFormat.Bmp);
+            var posx = MotionService!.AxisX!.GetPosition();
+            var posy = MotionService!.AxisY!.GetPosition();
+
+            var filePath = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{SelectRow}_dieCol_{SelectCol}_stageX_{posx}_stageY_{posy}{CurrentDiePos}.bmp");
+            bmp.Save(filePath, ImageFormat.Bmp);
 
         }
 

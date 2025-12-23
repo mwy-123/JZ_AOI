@@ -194,6 +194,7 @@ namespace JZNB.AOI.Common
                 {
                     _serialPort.Open();
                     _isTimeout = false;
+                    ClearBuffers();
                     OnStateChanged();
                     return true;
                 }

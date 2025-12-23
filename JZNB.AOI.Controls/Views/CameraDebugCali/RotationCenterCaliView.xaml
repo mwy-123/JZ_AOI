@@ -742,7 +742,7 @@
                                     IsIOGrabEnabled="{Binding IsIOGrabEnabled}"
                                     IsIOStartVisible="{Binding IsIOStartVisible}"
                                     IsIOStopVisible="{Binding IsIOStopVisible}"
-                        
+                                    
                                     SingleGrabCommand="{Binding SingleGrabCommand}"
                                     ContinuousGrabCommand="{Binding ContinuousGrabCommand}"
                                     StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}"

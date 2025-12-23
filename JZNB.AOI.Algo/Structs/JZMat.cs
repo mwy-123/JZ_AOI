@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Xml.Serialization;
 
@@ -60,5 +61,7 @@ namespace JZNB.AOI.Algo.Structs
             bmp.UnlockBits(bmpData);
             return bmp;
         }
+
+     
     }
 }

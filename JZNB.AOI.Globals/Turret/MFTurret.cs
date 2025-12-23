@@ -52,9 +52,9 @@ namespace JZNB.AOI.Globals.Turret
             _comLink = new ComLinkHelper(TurretConfig!.SerialPort, TurretConfig.SerialPortBaudRate, TurretConfig.SerialPortDataBits, TurretConfig.SerialPortParity,
                 TurretConfig.SerialPortStopBits, TurretConfig.SerialPortHandshake);
             _modbusHelper = new ModbusHelper(_comLink);
-
-            return _comLink.Open();
-
+            bool b = _comLink.Open();
+            SetAxisParam(TurretConfig);
+            return b;
         }
 
         public void Disconnect()
@@ -261,7 +261,7 @@ namespace JZNB.AOI.Globals.Turret
         /// <summary>
         /// 等待运动完成
         /// </summary>
-        private bool WaitMove(int timeout=10000)
+        private bool WaitMove(int timeout = 10000)
         {
             int tick = Environment.TickCount;
             while (Environment.TickCount - tick < timeout)

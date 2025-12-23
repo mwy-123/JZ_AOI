@@ -1447,7 +1447,7 @@ namespace JZNB.AOI.Main
                 Name = "白光5X镜头",
                 Enable = true,
                 Magnification = Magnification.Lens_5X,
-                Pos = 2400,
+                Pos = -10000,
                 IsReference = false,
                 OffsetX = 0,
                 OffsetY = 0,

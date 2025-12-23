@@ -84,11 +84,25 @@
                 <StackPanel Orientation="Horizontal" Grid.Row="0">
                     <cameraControls:SelectCameraView AutoLoadCameras="True" SelectedCamera="{Binding SelectedCamera}"/>
                     <cameraControls:SwitchScopesView SelectLens="{Binding SelectedLens}"  Lens="{Binding Lens}" LensSelectChangedCommand="{Binding LensSelectChangedCommand}"/>
-                    <cameraControls:GrabView SelectedCamera="{Binding SelectedCamera}" />
+                    <Button Content="开启实时拍照" Command="{Binding ContinuousGrabCommand}" Visibility="{Binding ContinuousGrabVisib}"/>
+                    <Button Content="关闭实时拍照" Command="{Binding StopGrabAsyncCommand}" Visibility="{Binding StopContinuousVisib}"/>
+                    <!--<cameraControls:GrabView SelectedCamera="{Binding SelectedCamera}" 
+                                             IsSingleGrabEnabled="{Binding IsSingleGrabEnabled}"
+                                             IsContinuousGrabEnabled="{Binding IsContinuousGrabEnabled}"
+                                             IsContinuousStartVisible="{Binding IsContinuousStartVisible}"
+                                             IsContinuousStopVisible="{Binding IsContinuousStopVisible}"
+                                             IsIOGrabEnabled="{Binding IsIOGrabEnabled}"
+                                             IsIOStartVisible="{Binding IsIOStartVisible}"
+                                             IsIOStopVisible="{Binding IsIOStopVisible}"
+                                             SingleGrabCommand="{Binding SingleGrabCommand}"
+                                             StopIOGrabCommand="{Binding StopContinuousGrabCommand}"
+                                             IOGrabCommand="{Binding IOGrabCommand}"
+                                             ContinuousGrabCommand="{Binding ContinuousGrabCommand}" 
+                                             StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}" />-->
                     
                 </StackPanel>
 
-                <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding ImageSource}"  Grid.Row="1"/>
+                <cameraControls:ImageDisplayView Name="IamgeView"  FrameData="{Binding ImageSource}"  Grid.Row="1"/>
 
 
             </Grid>
