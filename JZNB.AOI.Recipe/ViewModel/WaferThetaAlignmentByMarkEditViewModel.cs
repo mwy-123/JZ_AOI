@@ -23,6 +23,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Windows;
+using System.Windows.Media;
 using System.Windows.Threading;
 using MessageBox = System.Windows.MessageBox;
 
@@ -273,11 +274,17 @@ namespace JZNB.AOI.Recipe.ViewModel
         private void SetLeftMark()
         {
             IsSetLeft = true;
+            if (SelectedLens == null)
+            {
+                MessageBox.Show("请先选择正确的镜头", "Tips:", MessageBoxButton.OK);
+                return;
+            }
             var messageResult = MessageBox.Show("确认左mark点前请先创建左mark点模板","Tips:", MessageBoxButton.OKCancel );
             if (messageResult != MessageBoxResult.OK)
             {
                 return;
             }
+
             LeftMarkROIName = new Guid();
             SendCreateROIMessage(LeftMarkROIName);
         }
@@ -286,11 +293,19 @@ namespace JZNB.AOI.Recipe.ViewModel
         private void SetRightMark()
         {
             IsSetLeft = false;
+            if (SelectedLens == null)
+            {
+                MessageBox.Show("请先选择正确的镜头", "Tips:", MessageBoxButton.OK);
+                return;
+
+            }
             var messageResult = MessageBox.Show("确认右mark点前请先创建右mark点模板", "Tips:", MessageBoxButton.OKCancel);
             if (messageResult != MessageBoxResult.OK)
             {
                 return;
             }
+    
+
             RightMarkROIName = new Guid();
             SendCreateROIMessage(RightMarkROIName);
         }
@@ -352,64 +367,40 @@ namespace JZNB.AOI.Recipe.ViewModel
                 return;
             }    
             RoiItem roi = message.Value.RoiItem;
-            JZMat img = ImageSource.ToJZMat();
-            EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
-            JZRect rect = roi.GetRectROI();
-            ModePara modelpara = new ModePara
-            {
-                lowthre = 50,
-                highthre = 150,
-                dis = 100,
-                levels = 360,
-                dp = 2,
-                maxBufferSize = 1000,
-            };
-
-            JZMat tempelate = new JZMat();
-            OpenCVAlgService.CreateTemplate(_algTool, everyDieNoMat, img, rect, modelpara, out tempelate);
-
-            Common.Position markStagePos = new Common.Position();
-            markStagePos.X = AxisX.GetPosition();
-            markStagePos.Y = AxisY.GetPosition();
-            markStagePos.Z = AxisZ.GetPosition();
+            var rect = roi.GetRectROI().ToRect() ;
 
             double imgPosx = 0,imgPosy = 0;
-            int res = OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, img, LeftTempelate, out imgPosx, out imgPosy);
-
             MarkPosition markPosition;
-            string tempelateSavePath = "";  
+            string tempelateSavePath = "";
+            string imgPath = "";
             if (IsSetLeft)
             {
-                LeftTempelate = tempelate;
                 markPosition = _waferThetaAlignmentByMark.LeftMark;
-                tempelateSavePath = Path.Combine(_currentRecipe.RecipeAttachmentPath,_waferThetaAlignmentByMark.Name, "LeftMark.bmp");
+                tempelateSavePath = Path.Combine(_currentRecipe.RecipeAttachmentPath,_waferThetaAlignmentByMark.Name, "LeftMarkModel.shm");
+                imgPath = Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferThetaAlignmentByMark.Name, "LeftMarkImg.bmp");
             }
             else
             {
-                RightTempelate = tempelate;
                 markPosition = _waferThetaAlignmentByMark.RightMark;
-                tempelateSavePath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferThetaAlignmentByMark.Name, "RightMark.bmp");
-
+                tempelateSavePath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferThetaAlignmentByMark.Name, "RightMarkModel.shm");
+                imgPath = Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferThetaAlignmentByMark.Name, "RightMarkImg.bmp");
             }
+            ImageSource.ToBitmap().Save(imgPath,ImageFormat.Bmp);
+            HalconService.CreateShapeModel(imgPath, tempelateSavePath, rect);
 
             markPosition.CameraKey = SelectedCamera.GetKey();
             markPosition.LensKey = SelectedLens.Name;
             markPosition.VisionThreshold = VisionThreshold;
             markPosition.LightValue = BrightFieldValue;
 
-            markPosition.X = markStagePos.X;
-            markPosition.Y = markStagePos.Y;
-            markPosition.Z = markStagePos.Z;
-            markPosition.Theta = markStagePos.Theta;
-
-            markPosition.Template = tempelate;
-            if(markPosition.Template.RawData != IntPtr.Zero)
-            {
-                markPosition.TemplatePath = tempelateSavePath;
-                markPosition.SaveTemplate(tempelateSavePath);
-            }
-            markPosition.TemplatePos.X = imgPosx;
-            markPosition.TemplatePos.Y = imgPosy;
+            markPosition.X = AxisX.GetPosition();
+            markPosition.Y = AxisY.GetPosition();
+            markPosition.Z = AxisZ.GetPosition();
+            markPosition.Theta = AxisR.GetPosition(); 
+          
+            markPosition.TemplatePath = tempelateSavePath;
+            markPosition.TemplatePos.X = rect.X + rect.Width / 2f;
+            markPosition.TemplatePos.Y = rect.Y + rect.Height / 2f;
         }
 
         [RelayCommand]
@@ -442,31 +433,13 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 return;
             }
-            JZMat img = ImageSource.ToJZMat();
-            EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
-            double x =0, y=0;
-            int res = OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat,img, LeftTempelate,out x,out y);
-            if (res == 0)
-            {
-                //画出结果
-                Bitmap bitmap = OpenCVAlgService.DrawRectangle(ImageSource, new Position2D(x, y), new JZRect() { width = LeftTempelate.Width,height = LeftTempelate.Height }, Color.Red);
-                ImageSource = FrameData.FromBitmap(bitmap);
-            }
+       
         }
 
         [RelayCommand]
         private void TestFindRightMark()
         {
-            JZMat img = ImageSource.ToJZMat();
-            EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
-            double x = 0, y = 0;
-            int res = OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, img, RightTempelate, out x, out y);
-            if (res == 0)
-            {
-                //画出结果
-                Bitmap bitmap = OpenCVAlgService.DrawRectangle(ImageSource, new Position2D(x, y), new JZRect() { width = RightTempelate.Width, height = RightTempelate.Height }, Color.Red);
-                ImageSource = FrameData.FromBitmap(bitmap);
-            }
+    
         }
 
         [RelayCommand]
@@ -475,25 +448,12 @@ namespace JZNB.AOI.Recipe.ViewModel
             Position leftStagePos = new Position();
             MarkPosition leftMark = _waferThetaAlignmentByMark.LeftMark;
             MarkPosition rightMark = _waferThetaAlignmentByMark.RightMark;
-
-      /*      leftStagePos.X = _waferThetaAlignmentByMark.LeftMark.X;
-            leftStagePos.Y = _waferThetaAlignmentByMark.LeftMark.Y;
-            leftStagePos.Z = _waferThetaAlignmentByMark.LeftMark.Z;
-            leftStagePos.Theta = _waferThetaAlignmentByMark.LeftMark.Theta;
-
-            Position rightStagePos = new Position();
-            rightStagePos.X = _waferThetaAlignmentByMark.RightMark.X;
-            rightStagePos.Y = _waferThetaAlignmentByMark.RightMark.Y;
-            rightStagePos.Z = _waferThetaAlignmentByMark.RightMark.Z;
-            rightStagePos.Theta = _waferThetaAlignmentByMark.RightMark.Theta;*/
-
-            //motionService.GoToPosition(leftStagePos);
-
-            //wait
-
-            //_cameraService
-            JZMat leftIamge = new JZMat();
-            JZMat rightIamge = new JZMat();
+            if(leftMark.TemplatePath == string.Empty || rightMark.TemplatePath == string.Empty)
+            {
+                return;
+            }
+            FrameData leftIamge = new FrameData();
+            FrameData rightIamge = new FrameData();
             if(!MoveMarkPositionAndGetImage(leftMark, out leftIamge))
             {
                 return;
@@ -503,41 +463,34 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 return;
             }
-
+            string leftImage = Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferThetaAlignmentByMark.Name, "leftImage.bmp");
+            string rightImage = Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferThetaAlignmentByMark.Name, "rightImage.bmp");
             Position2D leftIamgePos = new Position2D();
             Position2D rightIamgePos = new Position2D();
+            var leftRes = new ShapeMatchResult();
+            var rightRes = new ShapeMatchResult();
+            var leftImagePos = HalconService.TestFindOne(leftImage, rightImage, out leftRes);
+            var rightImagePos = HalconService.TestFindOne(leftImage, rightImage, out rightRes);
 
-            if(_algTool == IntPtr.Zero)
-            {
-                //报错，返回
-                return;
-            }
-            EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
-            everyDieNoMat.index = 0;
-            if (OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, leftIamge, leftMark.GetTemplate(),leftIamgePos) != 0)
-            {
-                //模板匹配失败
-            }
-            everyDieNoMat.index = 1;
-            if (OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, rightIamge, rightMark.GetTemplate(), rightIamgePos) != 0)
-            {
-                //模板匹配失败
-            }
+            leftIamgePos.X = leftRes.Column;
+            leftIamgePos.Y = leftRes.Row;
+
+            rightIamgePos.X = rightRes.Column;
+            rightIamgePos.Y = rightRes.Row;
+
             double ascale =_cameraService.GetPixelEquivalentByCameraAndLens(leftMark.CameraKey, leftMark.LensKey);
             Position2D scale = new Position2D(ascale, ascale);
             var leftMarkStage = OpenCVAlgService.GetTemplatePosOfStage(leftIamgePos, leftMark, leftIamge.Width, leftIamge.Height, scale);
             var rightMarkStage = OpenCVAlgService.GetTemplatePosOfStage(rightIamgePos, rightMark, rightIamge.Width, rightIamge.Height, scale);
-            // leftMarkStage = _openCVAlgService.GetTemplatePosOfStage(rightIamgePos,);
+
             Angle = OpenCVAlgService.CalculateAngleRadians2PI(leftMarkStage, rightMarkStage);
         }
-
 
         public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe)
         {
             _waferThetaAlignmentByMark = recipeModule as WaferThetaAlignmentByMark;
             if (_waferThetaAlignmentByMark == null || recipe == null)
                 return;
-
             if (recipe.WaferThetaAlignmentByMark == _waferThetaAlignmentByMark)
             {
                 _currentRecipe = recipe;
@@ -547,17 +500,13 @@ namespace JZNB.AOI.Recipe.ViewModel
                 LogService.Error("WaferInfoEditViewModel LoadRecipeData Error: wafer info dose not match recipe");
                 return;
             }
-            if (_algTool == IntPtr.Zero)
-            {
-                _algTool = OpenCVAlgService.CreateMeasuerTool();
-            }
+
             LetfPosition = _waferThetaAlignmentByMark.LeftMark;
             RightPosition = _waferThetaAlignmentByMark.RightMark;
         }
 
         public bool RunTeach()
         {
-
             return true;
         }
 
@@ -584,9 +533,8 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
         }
 
-        private bool MoveMarkPositionAndGetImage( MarkPosition markPosition, out JZMat image)
+        private bool MoveMarkPositionAndGetImage( MarkPosition markPosition, out FrameData image)
         {
-            image = new JZMat();
             bool res = true;
             string cameraName = markPosition.CameraKey;
             string lensName = markPosition.LensKey;
@@ -600,6 +548,7 @@ namespace JZNB.AOI.Recipe.ViewModel
 
                 if(!camera.IsConnected)
                 {
+                    image = null;
                     LogService.Error($"camera:{camera.GetKey()} not Connected!", "ICamera");
                     return false;
                 }
@@ -614,10 +563,11 @@ namespace JZNB.AOI.Recipe.ViewModel
 
             catch (Exception ex)
             {
+                image = null;
                 LogService.Error(ex.toString(), "MoveMarkPosition");
                 return false;
             }
-            image = _cameraService.GetImageByCameraKey(cameraName).ToJZMat();
+            image = _cameraService.GetImageByCameraKey(cameraName);
             return res;
         }
     }

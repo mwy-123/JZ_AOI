@@ -21,27 +21,27 @@ namespace JZNB.AOI.Model.Camera
         /// <summary>
         /// 图像宽度
         /// </summary>
-        public long Width { get; set; }
+        public int Width { get; set; }
 
         /// <summary>
         /// 图像高度
         /// </summary>
-        public long Height { get; set; }
+        public int Height { get; set; }
 
         /// <summary>
         /// X偏移
         /// </summary>
-        public long OffsetX { get; set; }
+        public int OffsetX { get; set; }
 
         /// <summary>
         /// Y偏移
         /// </summary>
-        public long OffsetY { get; set; }
+        public int OffsetY { get; set; }
 
         /// <summary>
         /// 像素格式
         /// </summary>
-        public long PixelFormat { get; set; }
+        public int PixelFormat { get; set; }
 
         /// <summary>
         /// 拍照的当前Die位置信息
