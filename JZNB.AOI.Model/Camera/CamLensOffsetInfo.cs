@@ -1,4 +1,5 @@
-﻿using System;
+﻿using JZNB.AOI.Common;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,8 +9,8 @@ namespace JZNB.AOI.Model.Camera
 {
     public class CamLensOffsetInfo
     {
-        public double CameraOffset { get; set; }
+        public Position CameraOffset { get; set; }
 
-        public double LensOffset { get; set; }
+        public Position LensOffset { get; set; }
     }
 }

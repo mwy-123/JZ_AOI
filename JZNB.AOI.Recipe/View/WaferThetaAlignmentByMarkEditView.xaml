@@ -83,7 +83,7 @@
                 </Grid.RowDefinitions>
                 <StackPanel Orientation="Horizontal" Grid.Row="0">
                     <cameraControls:SelectCameraView AutoLoadCameras="True" SelectedCamera="{Binding SelectedCamera}"/>
-                    <cameraControls:SwitchScopesView SelectLens="{Binding SelectedLens}"/>
+                    <cameraControls:SwitchScopesView SelectLens="{Binding SelectedLens}"  Lens="{Binding Lens}" LensSelectChangedCommand="{Binding LensSelectChangedCommand}"/>
                     <cameraControls:GrabView SelectedCamera="{Binding SelectedCamera}" />
                     
                 </StackPanel>

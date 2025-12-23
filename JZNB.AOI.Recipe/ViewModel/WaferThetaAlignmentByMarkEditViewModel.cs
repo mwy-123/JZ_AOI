@@ -1,26 +1,29 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using Microsoft.Extensions.DependencyInjection;
-using System.Collections.ObjectModel;
-using System.Drawing.Imaging;
-using System.Windows;
+using Dm.util;
 using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.Views.Camera;
 using JZNB.AOI.Globals.Camera.Adapter;
+using JZNB.AOI.Globals.Camera.Bopixels;
+using JZNB.AOI.Logging;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe.Model;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
-
-using MessageBox = System.Windows.MessageBox;
+using Microsoft.Extensions.DependencyInjection;
+using System.Collections.ObjectModel;
 using System.Drawing;
-using JZNB.AOI.Model.Turret;
+using System.Drawing.Imaging;
+using System.Windows;
+using System.Windows.Threading;
+using MessageBox = System.Windows.MessageBox;
 
 namespace JZNB.AOI.Recipe.ViewModel
 {
@@ -30,6 +33,38 @@ namespace JZNB.AOI.Recipe.ViewModel
         private MeasureRecipe _currentRecipe;
 
         public event Action<MeasureRecipe> SaveRecipeDataEvent;
+
+
+        /// <summary>
+        /// 更新镜头列表（从当前选中相机的转塔获取）
+        /// </summary>
+        private void UpdateLensList()
+        {
+            try
+            {
+                Lens.Clear();
+                if (SelectedCamera is BopixelCamera bopixelCamera)
+                {
+                    var turretConfig = bopixelCamera.MFTurret?.TurretConfig;
+                    if (turretConfig?.LensList != null)
+                    {
+                        foreach (var lensConfig in turretConfig.EnabledLensList)
+                        {
+                            Lens.Add(lensConfig);
+                            // 同时更新像素尺寸表格
+                            var caliResult = lensConfig.PixelSizeCaliResult;
+                        }
+                        // 默认选择当前镜头
+                        SelectLens = turretConfig.CurrentLens ?? Lens.FirstOrDefault();
+                    }
+                }
+            
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"更新镜头列表失败: {ex.Message}", "RecipeMoudel");
+            }
+        }
 
         [ObservableProperty]
         private double _visionThreshold = 50;
@@ -69,9 +104,43 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         private ICameraService _cameraService ;
 
-        [ObservableProperty]
         private ICamera _selectedCamera;
+        public ICamera SelectedCamera
+        {
+            get => _selectedCamera;
+            set
+            {
+                if (SetProperty(ref _selectedCamera, value))
+                {
+                    UpdateLensList();
+                }
+            }
+        }
+        /// <summary>
+        /// 镜头列表
+        /// </summary>
+        [ObservableProperty]
+        private ObservableCollection<LensConfig> lens = new();
 
+        /// <summary>
+        /// 选中的镜头
+        /// </summary>
+        private LensConfig? selectLens;
+        public LensConfig? SelectLens
+        {
+            get => selectLens;
+            set
+            {
+                if (SetProperty(ref selectLens, value))
+                {
+                    Changelens();
+                }
+            }
+        }
+        private void Changelens()
+        {
+            SelectedCamera.MFTurret.MoveDesignateLens(SelectLens.Magnification);
+        }
         private OpenCVAlgService _openCVAlgService;
         private IMotionService motionService;
         MotionAxis AxisX;
@@ -92,6 +161,7 @@ namespace JZNB.AOI.Recipe.ViewModel
 
             WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage>(this, ResloveRoi);
         }
+
         [ObservableProperty]
         private FrameData _imageSource;
 
@@ -109,8 +179,8 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 return;
             }
+            LeftMarkROIName = new Guid();
             SendCreateROIMessage(LeftMarkROIName);
-
         }
 
         [RelayCommand]
@@ -122,13 +192,14 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 return;
             }
+            RightMarkROIName = new Guid();
             SendCreateROIMessage(RightMarkROIName);
         }
 
-        const string LeftMarkROIName = "WaferThetaAlignmentLeftMarkROIName";
-        const string RightMarkROIName = "WaferThetaAlignmentRightMarkROIName";
+        Guid LeftMarkROIName;
+        Guid RightMarkROIName;
 
-        private void SendCreateROIMessage(string roiName)
+        private void SendCreateROIMessage(Guid guid)
         {
             // Stop grabbing
             _cameraService.StopGrabbingAll();
@@ -141,10 +212,11 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 return;
             }
+
             // 创建请求
             var request = new RoiDrawRequest
             {
-                RequestId = new Guid(roiName),
+                RequestId = guid,
                 RoiType = RoiType.Rectangle,
                 Color = "Red",
                
@@ -162,11 +234,11 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 return;
             }
-            if(message.Value.RequestId.ToString() == LeftMarkROIName)
+            if(message.Value.RequestId == LeftMarkROIName)
             {
                 IsSetLeft = true; 
             }
-            else if(message.Value.RequestId.ToString() == RightMarkROIName)
+            else if(message.Value.RequestId == RightMarkROIName)
             {
                 IsSetLeft = false;
             }
@@ -175,6 +247,11 @@ namespace JZNB.AOI.Recipe.ViewModel
                 //无关的消息
                 return;
             }
+            if(SelectedCamera == null)
+            {
+                LogService.Error("SelectedCamera is null", "RecipeModule");
+                return;
+            }    
             RoiItem roi = message.Value.RoiItem;
             JZMat img = ImageSource.ToJZMat();
             EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
@@ -214,7 +291,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
 
             markPosition.CameraKey = SelectedCamera.GetKey();
-            markPosition.LensKey = "";
+            markPosition.LensKey = SelectedLens.Name;
             markPosition.VisionThreshold = VisionThreshold;
             markPosition.LightValue = BrightFieldValue;
 
@@ -226,7 +303,6 @@ namespace JZNB.AOI.Recipe.ViewModel
             markPosition.Template = tempelate;
             markPosition.TemplatePos.X = imgPosx;
             markPosition.TemplatePos.Y = imgPosy;
-
         }
 
         [RelayCommand]
@@ -235,11 +311,13 @@ namespace JZNB.AOI.Recipe.ViewModel
             if( 0<Angle && Angle<90)
             {
                 //第一象限，顺时针旋转角度
-
+                motionService.AxisR.MoveRelative(Angle);
             }
 
             else if(Angle < 360 && Angle > 270)
             {
+                motionService.AxisR.MoveRelative(-Angle);
+
                 //第四象限，逆时针旋转角度
             }
 
@@ -291,7 +369,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             MarkPosition leftMark = _waferThetaAlignmentByMark.LeftMark;
             MarkPosition rightMark = _waferThetaAlignmentByMark.RightMark;
 
-            leftStagePos.X = _waferThetaAlignmentByMark.LeftMark.X;
+      /*      leftStagePos.X = _waferThetaAlignmentByMark.LeftMark.X;
             leftStagePos.Y = _waferThetaAlignmentByMark.LeftMark.Y;
             leftStagePos.Z = _waferThetaAlignmentByMark.LeftMark.Z;
             leftStagePos.Theta = _waferThetaAlignmentByMark.LeftMark.Theta;
@@ -300,14 +378,24 @@ namespace JZNB.AOI.Recipe.ViewModel
             rightStagePos.X = _waferThetaAlignmentByMark.RightMark.X;
             rightStagePos.Y = _waferThetaAlignmentByMark.RightMark.Y;
             rightStagePos.Z = _waferThetaAlignmentByMark.RightMark.Z;
-            rightStagePos.Theta = _waferThetaAlignmentByMark.RightMark.Theta;
+            rightStagePos.Theta = _waferThetaAlignmentByMark.RightMark.Theta;*/
 
-            motionService.GoToPosition(leftStagePos);
+            //motionService.GoToPosition(leftStagePos);
+
             //wait
 
             //_cameraService
             JZMat leftIamge = new JZMat();
             JZMat rightIamge = new JZMat();
+            if(!MoveMarkPositionAndGetImage(leftMark, out leftIamge))
+            {
+                return;
+            }    
+
+            if(MoveMarkPositionAndGetImage(rightMark, out rightIamge))
+            {
+                return;
+            }
 
             Position2D leftIamgePos = new Position2D();
             Position2D rightIamgePos = new Position2D();
@@ -328,7 +416,8 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 //模板匹配失败
             }
-            Position2D scale = new Position2D();
+            double ascale =_cameraService.GetPixelEquivalentByCameraAndLens(leftMark.CameraKey, leftMark.LensKey);
+            Position2D scale = new Position2D(ascale, ascale);
             var leftMarkStage = OpenCVAlgService.GetTemplatePosOfStage(leftIamgePos, leftMark, leftIamge.Width, leftIamge.Height, scale);
             var rightMarkStage = OpenCVAlgService.GetTemplatePosOfStage(rightIamgePos, rightMark, rightIamge.Width, rightIamge.Height, scale);
             // leftMarkStage = _openCVAlgService.GetTemplatePosOfStage(rightIamgePos,);
@@ -386,6 +475,43 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 OpenCVAlgService.DeleteMeasureAB1(_algTool);
             }
+        }
+
+        private bool MoveMarkPositionAndGetImage( MarkPosition markPosition, out JZMat image)
+        {
+            image = new JZMat();
+            bool res = true;
+            string cameraName = markPosition.CameraKey;
+            string lensName = markPosition.LensKey;
+            try
+            {
+                ICamera camera = _cameraService.GetCamera(cameraName);
+                var lensConfigs = _cameraService.GetLensListByCameraKey(markPosition.CameraKey);
+                LensConfig lens = lensConfigs.FirstOrDefault(x => x.Name == lensName);
+                camera.MFTurret.MoveDesignateLens(lens.Magnification);
+               // var cameraOffset = _cameraService.GetOffsetByCameraAndLens(cameraName, lensName);
+
+                if(!camera.IsConnected)
+                {
+                    LogService.Error($"camera:{camera.GetKey()} not Connected!", "ICamera");
+                    return false;
+                }
+
+                Position stagePos = new Position();
+                stagePos.X = markPosition.X ;
+                stagePos.Y = markPosition.Y ;
+                stagePos.Z = markPosition.Z ;
+                stagePos.Theta = markPosition.Theta;
+                motionService.GoToPosition(stagePos);
+            }
+
+            catch (Exception ex)
+            {
+                LogService.Error(ex.toString(), "MoveMarkPosition");
+                return false;
+            }
+            image = _cameraService.GetImageByCameraKey(cameraName).ToJZMat();
+            return res;
         }
     }
 

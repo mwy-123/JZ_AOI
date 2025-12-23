@@ -870,9 +870,6 @@ namespace JZNB.AOI.Recipe.ViewModel
             HTuple hv_ModelID = new HTuple(), hv_isSerializable = new HTuple();
             HTuple hv_SerializedItemHandle = new HTuple(), hv_FileHandle = new HTuple();
 
-
-
-
             HOperatorSet.GenEmptyObj(out ho_Image);
             HOperatorSet.GenEmptyObj(out ho_ROI_0);
             HOperatorSet.GenEmptyObj(out ho_ImageReduced);
