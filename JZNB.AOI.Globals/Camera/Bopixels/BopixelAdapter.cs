@@ -302,11 +302,11 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
 
                 var frameData = new FrameData
                 {
-                    Width = bufInfo.width,
-                    Height = bufInfo.height,
-                    OffsetX = bufInfo.offset_x,
-                    OffsetY = bufInfo.offset_y,
-                    PixelFormat = bufInfo.format,
+                    Width = (int)bufInfo.width,
+                    Height = (int)bufInfo.height,
+                    OffsetX = (int)bufInfo.offset_x,
+                    OffsetY = (int)bufInfo.offset_y,
+                    PixelFormat = (int)bufInfo.format,
                     DataSize = size,
                     Timestamp = bufInfo.timestamp,
                     FrameId = bufInfo.frame_id,

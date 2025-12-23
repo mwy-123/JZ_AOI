@@ -92,8 +92,5 @@ namespace JZNB.AOI.Model
             mat.Depth = depth;
             return mat;
         }
-
     }
-
-  
 }
