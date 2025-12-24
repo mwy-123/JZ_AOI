@@ -385,6 +385,14 @@ namespace JZNB.AOI.Recipe.ViewModel
                 tempelateSavePath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferThetaAlignmentByMark.Name, "RightMarkModel.shm");
                 imgPath = Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferThetaAlignmentByMark.Name, "RightMarkImg.bmp");
             }
+            if(!Directory.Exists(Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferThetaAlignmentByMark.Name)))
+            {
+                Directory.CreateDirectory(Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferThetaAlignmentByMark.Name));
+            }
+            if (!Directory.Exists(Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferThetaAlignmentByMark.Name)))
+            {
+                Directory.CreateDirectory(Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferThetaAlignmentByMark.Name));
+            }
             ImageSource.ToBitmap().Save(imgPath,ImageFormat.Bmp);
             HalconService.CreateShapeModel(imgPath, tempelateSavePath, rect);
 
@@ -402,23 +410,13 @@ namespace JZNB.AOI.Recipe.ViewModel
             markPosition.TemplatePos.X = rect.X + rect.Width / 2f;
             markPosition.TemplatePos.Y = rect.Y + rect.Height / 2f;
         }
-
+        private double _moveAngle;
         [RelayCommand]
         public void ThetaAlignment()
         {
-            if( 0<Angle && Angle<90)
-            {
-                //第一象限，顺时针旋转角度
-                motionService.AxisR.MoveRelative(Angle);
-            }
-
-            else if(Angle < 360 && Angle > 270)
-            {
-                motionService.AxisR.MoveRelative(-Angle);
-
-                //第四象限，逆时针旋转角度
-            }
-
+            //第一象限，顺时针旋转角度
+            
+            AxisR.MoveAbsolute(_moveAngle);
         }
 
         //当前图像测试匹配
@@ -465,12 +463,14 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
             string leftImage = Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferThetaAlignmentByMark.Name, "leftImage.bmp");
             string rightImage = Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferThetaAlignmentByMark.Name, "rightImage.bmp");
+            leftIamge.ToBitmap().Save(leftImage, ImageFormat.Bmp);
+            rightIamge.ToBitmap().Save(rightImage, ImageFormat.Bmp);
             Position2D leftIamgePos = new Position2D();
             Position2D rightIamgePos = new Position2D();
             var leftRes = new ShapeMatchResult();
             var rightRes = new ShapeMatchResult();
-            var leftImagePos = HalconService.TestFindOne(leftImage, rightImage, out leftRes);
-            var rightImagePos = HalconService.TestFindOne(leftImage, rightImage, out rightRes);
+            var leftImagePos = HalconService.TestFindOne(leftImage, leftMark.TemplatePath, out leftRes);
+            var rightImagePos = HalconService.TestFindOne(rightImage, rightMark.TemplatePath, out rightRes);
 
             leftIamgePos.X = leftRes.Column;
             leftIamgePos.Y = leftRes.Row;
@@ -479,11 +479,14 @@ namespace JZNB.AOI.Recipe.ViewModel
             rightIamgePos.Y = rightRes.Row;
 
             double ascale =_cameraService.GetPixelEquivalentByCameraAndLens(leftMark.CameraKey, leftMark.LensKey);
+            ascale = 0.00173;
             Position2D scale = new Position2D(ascale, ascale);
             var leftMarkStage = OpenCVAlgService.GetTemplatePosOfStage(leftIamgePos, leftMark, leftIamge.Width, leftIamge.Height, scale);
             var rightMarkStage = OpenCVAlgService.GetTemplatePosOfStage(rightIamgePos, rightMark, rightIamge.Width, rightIamge.Height, scale);
 
             Angle = OpenCVAlgService.CalculateAngleRadians2PI(leftMarkStage, rightMarkStage);
+            var curAngle = AxisR.GetPosition();
+            _moveAngle = curAngle + Angle;
         }
 
         public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe)
@@ -558,7 +561,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 stagePos.Y = markPosition.Y ;
                 stagePos.Z = markPosition.Z ;
                 stagePos.Theta = markPosition.Theta;
-                motionService.AxesAbsMove3D(stagePos);
+                motionService.AxesAbsMoveAll(stagePos);
             }
 
             catch (Exception ex)
