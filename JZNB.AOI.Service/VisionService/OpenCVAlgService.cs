@@ -52,10 +52,10 @@ namespace JZNB.AOI.Service.VisionService
         /// <param name="rect"></param>
         /// <param name="modePara"></param>
         /// <param name="template"></param>
-        public static void CreateTemplate(IntPtr algTool, EveryDieNoMat sIdx,JZMat img,JZRect rect, ModePara modePara,out JZMat template)
+        public static void CreateTemplate(IntPtr algTool, EveryDieNoMat sIdx,JZMat img,JZRect rect, ModePara modePara, JZMat template)
         {
             //TODO:调用opencv算法生成pattern
-            template = new JZMat();
+         
             MeasureAB1.MeasureAB1_TestCreateTemplate(algTool, sIdx, img, rect, modePara, template);
         }
 
