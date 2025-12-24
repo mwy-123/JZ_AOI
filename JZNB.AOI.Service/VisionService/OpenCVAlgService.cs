@@ -52,10 +52,10 @@ namespace JZNB.AOI.Service.VisionService
         /// <param name="rect"></param>
         /// <param name="modePara"></param>
         /// <param name="template"></param>
-        public static void CreateTemplate(IntPtr algTool, EveryDieNoMat sIdx,JZMat img,JZRect rect, ModePara modePara,out JZMat template)
+        public static void CreateTemplate(IntPtr algTool, EveryDieNoMat sIdx,JZMat img,JZRect rect, ModePara modePara, JZMat template)
         {
             //TODO:调用opencv算法生成pattern
-            template = new JZMat();
+         
             MeasureAB1.MeasureAB1_TestCreateTemplate(algTool, sIdx, img, rect, modePara, template);
         }
 
@@ -116,7 +116,7 @@ namespace JZNB.AOI.Service.VisionService
         {
             Position2D pos = new Position2D();
             pos.X = stagePos.X - With * scale.X / 2;
-            pos.Y = stagePos.Y + Height * scale.Y / 2;
+            pos.Y = stagePos.Y - Height * scale.Y / 2;
             return pos;
         }
 
@@ -134,7 +134,7 @@ namespace JZNB.AOI.Service.VisionService
             Position2D pos = new Position2D();
             var leftTopPos = GetIamgeLeftTopPosOfStage(With, Height, stagePos, scale);
             pos.X = leftTopPos.X + templatePos.X * scale.X;
-            pos.Y = leftTopPos.Y - templatePos.Y * scale.Y;
+            pos.Y = leftTopPos.Y + templatePos.Y * scale.Y;
             return pos;
         }
 
@@ -154,11 +154,17 @@ namespace JZNB.AOI.Service.VisionService
         /// </summary>
         public static double CalculateAngleRadians2PI(Position2D leftPos, Position2D righrPos)
         {
-            double angle = CalculateAngleRadians(leftPos, righrPos);
+            double angle = CalculateAngleRadians(leftPos, righrPos) * (180.0 / Math.PI);
 
             // 将负角度转换为 0 到 2π 范围
-            if (angle < 0)
-                angle += 2 * Math.PI;
+            if(angle >0 && angle < 90)
+            {
+                angle = 90 - angle;
+            }
+            if(angle >90 && angle <180)
+            {
+                angle = (angle - 90)*-1 ;
+            }
             return angle;
         }
 

@@ -14,154 +14,158 @@
               Padding="0"
               HorizontalAlignment="Stretch"
               VerticalAlignment="Stretch">
-    <Grid>
-        <Grid.RowDefinitions>
+        <Grid>
+            <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
-            <RowDefinition />
-        </Grid.RowDefinitions>
-        <StackPanel Orientation="Horizontal"
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <StackPanel Orientation="Horizontal"
                     HorizontalAlignment="Left"
                     VerticalAlignment="Center"
                     Margin="2,0,0,0">
-            <ComboBox ItemsSource="{Binding AxisInedx}"
+                <ComboBox ItemsSource="{Binding AxisInedx}"
                       Width="50"
                       Padding="2"
                       Height="30"
                       SelectedValue="{Binding SelectedAxisInedx}" />
-            <Button Content="开始"
+                <Button Content="开始"
                     Padding="0"
                     Width="40"
                     Height="30"
                     Margin="2"
                     Command="{Binding StartMoveCommand}" />
-            <Button Content="添加"
+                <Button Content="添加"
                     Padding="0"
                     Width="40"
                     Height="30"
                     Margin="2"
                     Command="{Binding AddPointCommand}" />
-            <Button Content="读取"
+                <Button Content="读取"
                     Padding="0"
                     Width="40"
                     Height="30"
                     Margin="2"
                     Command="{Binding ReadPointCommand}" />
-            <Button Content="删除"
+                <Button Content="删除"
                     Padding="0"
                     Width="40"
                     Height="30"
                     Margin="2"
                     Command="{Binding DeletePointCommand}" />
-            <Button Content="保存"
+                <Button Content="保存"
                     Padding="0"
                     Width="40"
                     Height="30"
                     Margin="2"
                     Command="{Binding SavePointsCommand}" />
 
-        </StackPanel>
-        <DataGrid Grid.Row="1"
+            </StackPanel>
+            <DataGrid Grid.Row="1"
                   Padding="0"
                   RowHeight="NaN"
                   ItemsSource="{Binding MovePointInfo}"
                   SelectedItem="{Binding SelectedMovePoint}"
                   CanUserSortColumns="False"
                   VerticalScrollBarVisibility="Auto"
+                  AlternatingRowBackground="LightBlue"
+                  RowBackground="White"
+                  GridLinesVisibility="Vertical"
+                  VerticalGridLinesBrush="Gray"
                   AutoGenerateColumns="False">
-            <DataGrid.CellStyle>
-                <Style TargetType="DataGridCell">
-                    <Setter Property="Padding"
+                <DataGrid.CellStyle>
+                    <Style TargetType="DataGridCell">
+                        <Setter Property="Padding"
                             Value="0" />
-                    <!--减小水平/垂直内边距-->
-                    <Setter Property="Margin"
+                        <!--减小水平/垂直内边距-->
+                        <Setter Property="Margin"
                             Value="0" />
-                    <Setter Property="BorderThickness"
+                        <Setter Property="BorderThickness"
                             Value="0" />
-                    <Setter Property="HorizontalContentAlignment"
+                        <Setter Property="HorizontalContentAlignment"
                             Value="Center" />
-                </Style>
-            </DataGrid.CellStyle>
+                    </Style>
+                </DataGrid.CellStyle>
 
-            <!--设置列标题样式-->
-            <DataGrid.ColumnHeaderStyle>
-                <Style TargetType="DataGridColumnHeader">
-                    <Setter Property="Padding"
+                <!--设置列标题样式-->
+                <DataGrid.ColumnHeaderStyle>
+                    <Style TargetType="DataGridColumnHeader">
+                        <Setter Property="Padding"
                             Value="1" />
-                    <!--减小标题内边距-->
-                    <Setter Property="Margin"
+                        <!--减小标题内边距-->
+                        <Setter Property="Margin"
                             Value="0" />
-                    <Setter Property="Height"
+                        <Setter Property="Height"
                             Value="20" />
-                    <Setter Property="VerticalContentAlignment"
+                        <Setter Property="VerticalContentAlignment"
                             Value="Center" />
-                    <Setter Property="HorizontalContentAlignment"
+                        <Setter Property="HorizontalContentAlignment"
                             Value="Center" />
-                </Style>
-            </DataGrid.ColumnHeaderStyle>
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="Name"
+                    </Style>
+                </DataGrid.ColumnHeaderStyle>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Name"
                                     Width="*"
                                     Binding="{Binding PointName}">
-                    <DataGridTextColumn.ElementStyle>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="TextWrapping"
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="TextWrapping"
                                     Value="Wrap" />
-                            <Setter Property="MaxHeight"
+                                <Setter Property="MaxHeight"
                                     Value="40" />
-                        </Style>
-                    </DataGridTextColumn.ElementStyle>
-                </DataGridTextColumn>
-                <DataGridTextColumn Header="X"
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="X"
                                     Width="55"
                                     Binding="{Binding XPoint}">
-                    <DataGridTextColumn.ElementStyle>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="TextWrapping"
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="TextWrapping"
                                     Value="Wrap" />
-                            <Setter Property="MaxHeight"
+                                <Setter Property="MaxHeight"
                                     Value="40" />
-                        </Style>
-                    </DataGridTextColumn.ElementStyle>
-                </DataGridTextColumn>
-                <DataGridTextColumn Header="Y"
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="Y"
                                     Width="55"
                                     Binding="{Binding YPoint}">
-                    <DataGridTextColumn.ElementStyle>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="TextWrapping"
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="TextWrapping"
                                     Value="Wrap" />
-                            <Setter Property="MaxHeight"
+                                <Setter Property="MaxHeight"
                                     Value="40" />
-                        </Style>
-                    </DataGridTextColumn.ElementStyle>
-                </DataGridTextColumn>
-                <DataGridTextColumn Header="Z"
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="Z"
                                     Width="55"
                                     Binding="{Binding ZPoint}">
-                    <DataGridTextColumn.ElementStyle>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="TextWrapping"
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="TextWrapping"
                                     Value="Wrap" />
-                            <Setter Property="MaxHeight"
+                                <Setter Property="MaxHeight"
                                     Value="40" />
-                        </Style>
-                    </DataGridTextColumn.ElementStyle>
-                </DataGridTextColumn>
-                <DataGridTextColumn Header="R"
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="R"
                                     Width="55"
                                     Binding="{Binding RPoint}">
-                    <DataGridTextColumn.ElementStyle>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="TextWrapping"
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="TextWrapping"
                                     Value="Wrap" />
-                            <Setter Property="MaxHeight"
+                                <Setter Property="MaxHeight"
                                     Value="40" />
-                        </Style>
-                    </DataGridTextColumn.ElementStyle>
-                </DataGridTextColumn>
-            </DataGrid.Columns>
-        </DataGrid>
-    </Grid>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
     </Expander>
-        
+
 </UserControl>

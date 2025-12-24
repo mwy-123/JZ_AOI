@@ -19,6 +19,7 @@ using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Camera.CaliService;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.Motion;
+using JZNB.AOI.Service.Turret;
 using Microsoft.Extensions.DependencyInjection;
 using SqlSugar;
 using System;
@@ -142,7 +143,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         private readonly ICameraService? CameraService;
         private readonly IMotionService? MotionService;
         private readonly ICaliService? CaliService;
-
+        private readonly ITurretService? TurretService;
         #endregion
 
         #region 相机相关属性
@@ -454,7 +455,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             CameraService = NavService.Services?.GetRequiredService<ICameraService>();
             MotionService = NavService.Services?.GetRequiredService<IMotionService>();
             CaliService = NavService.Services?.GetRequiredService<ICaliService>();
-
+            TurretService= NavService.Services?.GetRequiredService<ITurretService>();
             // 初始化相机列表
             if (CameraService != null)
             {
@@ -570,7 +571,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
                 // PS: 实际切换镜头的逻辑（调用转塔服务）
                 // 需要先判断Z轴位置是否安全
-                // await TurretService.SwitchLensAsync(SelectLens);
+                 TurretService!.GetTurret( SelectedCamera!.Config.CameraType)!.MoveDesignateLens(SelectLens!.Magnification);
 
                 await Task.Delay(100); 
 

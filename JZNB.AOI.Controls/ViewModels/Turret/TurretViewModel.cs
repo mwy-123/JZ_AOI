@@ -302,7 +302,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         public void BtnMovePos1()
         {
             if (mfTurret == null || !mfTurret!.IsConnected) return;
-            Task.Run(() => { mfTurret!.MoveAbsolute(turretParam!.LensList.FirstOrDefault(e => e.Magnification.ToString() == "5X")!.Pos); });
+            Task.Run(() => { mfTurret!.MoveAbsolute(turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_5X)!.Pos); });
 
         }
         /// <summary>
@@ -312,7 +312,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         public void BtnMovePos2()
         {
             if (mfTurret == null || !mfTurret!.IsConnected) return;
-            Task.Run(() => { mfTurret!.MoveAbsolute(turretParam!.LensList.FirstOrDefault(e => e.Magnification.ToString() == "10X")!.Pos); });
+            Task.Run(() => { mfTurret!.MoveAbsolute(turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_10X)!.Pos); });
 
         }
     }

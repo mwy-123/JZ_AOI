@@ -20,10 +20,12 @@
                   Background="White">
 
             <DataGrid ItemsSource="{Binding HighSpeedParam}"
+                      Padding="0"
                       AutoGenerateColumns="False">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="AxisName"
                                         IsReadOnly="True"
+                                        
                                         Binding="{Binding AxisName}" />
                     <DataGridTextColumn Header="Velocity"
                                         Binding="{Binding Velocity}" />
