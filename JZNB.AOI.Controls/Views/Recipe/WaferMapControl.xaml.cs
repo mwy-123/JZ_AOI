@@ -113,80 +113,9 @@ namespace JZNB.AOI.Controls.Views.Recipe
                     _cols = rowCol.Values.Max();
                 }
 
-        
 
 
-                /*var unitd = waferMapItems.FirstOrDefault();
-                double unitWidth = unitd.Width;
-                double unitHeight = unitd.Height;
-                int rows = rowCol.Keys.Max();
-                int cols = rowCol.Values.Max();
-                if (rows <= 0 || cols <= 0) return;
-
-                double canvasWidth = WaferMapCanvas.ActualWidth;
-                double canvasHeight = WaferMapCanvas.ActualHeight;
-
-                // 计算格子大小
-                double cellWidth = canvasWidth / cols;
-                double cellHeight = canvasHeight / rows;
-
-                // 获取格子线颜色
-                System.Windows.Media.Color gridColor = Colors.Black;
-
-                // 绘制垂直线
-                for (int col = 0; col <= cols; col++)
-                {
-                    Line verticalLine = new Line
-                    {
-                        X1 = col * cellWidth,
-                        Y1 = 0,
-                        X2 = col * cellWidth,
-                        Y2 = canvasHeight,
-                        Stroke = new SolidColorBrush(gridColor),
-                        StrokeThickness = 0.5
-                    };
-                    WaferMapCanvas.Children.Add(verticalLine);
-                }
-
-                // 绘制水平线
-                for (int row = 0; row <= rows; row++)
-                {
-                    Line horizontalLine = new Line
-                    {
-                        X1 = 0,
-                        Y1 = row * cellHeight,
-                        X2 = canvasWidth,
-                        Y2 = row * cellHeight,
-                        Stroke = new SolidColorBrush(gridColor),
-                        StrokeThickness = 0.5
-                    };
-                    WaferMapCanvas.Children.Add(horizontalLine);
-                }
-
-                // 添加行列标签
-                for (int row = 0; row <= rows; row++)
-                {
-                    for (int col = 0; col <= cols; col++)
-                    {
-                        if (row == 0 || col == 0) // 只在外边缘显示标签
-                        {
-                            TextBlock label = new TextBlock
-                            {
-                                Text = row == 0 && col > 0 ? col.ToString() :
-                                       col == 0 && row > 0 ? row.ToString() : "",
-                                FontSize = 10,
-                                Foreground = Brushes.DarkBlue,
-                                HorizontalAlignment = HorizontalAlignment.Center,
-                                VerticalAlignment = VerticalAlignment.Center
-                            };
-
-                            Canvas.SetLeft(label, col * cellWidth + 5);
-                            Canvas.SetTop(label, row * cellHeight + 5);
-                            WaferMapCanvas.Children.Add(label);
-                        }
-                    }
-                */
-
+                DrawGridInsideCircleToRect(_rows,_cols);
 
 
 

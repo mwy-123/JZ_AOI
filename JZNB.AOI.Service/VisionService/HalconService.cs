@@ -1,5 +1,6 @@
 ﻿using HalconDotNet;
 using JZ.AOI.Common;
+using System.IO;
 using System.Windows;
 
 
@@ -132,6 +133,54 @@ namespace JZNB.AOI.Service.VisionService
             //DrawRes(imagePath, hv_ModelID, hv_Column, hv_Row, hv_Angle);
    
         
+        }
+
+        public static bool ReadTupele(string path,out HTuple hv_Tuples)
+        {
+            hv_Tuples = new HTuple();
+            if (File.Exists(path) == false)
+            {
+                return false;
+            }
+            // Initialize local and output iconic variables 
+            try
+            {
+                hv_Tuples.Dispose();
+                HOperatorSet.ReadTuple(path, out hv_Tuples);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+            
+        }
+
+        /// <summary>
+        /// 拼图坐标转换接口
+        /// </summary>
+        /// <param name="AffineMat">平移矩阵</param>
+        /// <param name="ImgRow">图像行坐标:Y</param>
+        /// <param name="ImgCol">图像列坐标:X</param>
+        /// <param name="PlcY">PlcY坐标</param>
+        /// <param name="PlcX">PlcX坐标</param>
+        /// <returns>成功true，失败返回false</returns>
+        public static bool TileImgTrans(HTuple AffineMat, double ImgRow, double ImgCol, out double PlcY, out double PlcX)
+        {
+            PlcY = -1; PlcX = -1;
+            try
+            {
+                HTuple PlcRow, PlcCol;
+                HOperatorSet.AffineTransPoint2d(AffineMat, ImgRow, ImgCol, out PlcRow, out PlcCol);
+                PlcX = PlcCol.D;
+                PlcY = PlcRow.D;
+                return true;
+            }
+            catch (Exception)
+            {
+
+                return false;
+            }
         }
     }
 

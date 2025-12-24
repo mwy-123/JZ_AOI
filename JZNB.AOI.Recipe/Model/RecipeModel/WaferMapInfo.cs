@@ -66,6 +66,7 @@ namespace JZNB.AOI.Recipe.Model
 
         public string WaferImageSaveName { get; set; } = "WaferImage.bmp";
         public string WaferMatSaveName { get; set; } = "WaferMat.tup";
+        public string WaferMatFullPath { get; set; }
         public string WaferImageFullPath { get; set; }
         private string _unitImagePath;
         public string UnitImagePath

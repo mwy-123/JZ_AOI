@@ -18,22 +18,17 @@ using JZNB.AOI.Recipe.Model.RecipeModel;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
-using LiveCharts.Wpf;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Win32;
-using OpenCvSharp;
-using SharpVectors.Scripting;
+
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Text;
 using System.Windows;
-using System.Windows.Threading;
 using MessageBox = System.Windows.MessageBox;
 using Point = System.Windows.Point;
-using Rect = System.Windows.Rect;
+using Path = System.IO.Path;
 
 namespace JZNB.AOI.Recipe.ViewModel
 {
@@ -115,11 +110,18 @@ namespace JZNB.AOI.Recipe.ViewModel
         [RelayCommand]
         private void LoadImage()
         {
-            string dir = "D:\\Project\\算法工程文件\\TieImg2D";
-            string iamgePath = Path.Combine(dir, "TileImg.bmp");
-            Bitmap image = new Bitmap(iamgePath);
-            ;
-            CurImageSource = FrameData.FromBitmap(image);
+            string iamgePath = System.IO.Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferMapInfo.Name,_waferMapInfo.WaferImageSaveName);
+            string dir = System.IO.Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferMapInfo.Name);
+            if (!Directory.Exists(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
+            
+            if (File.Exists(iamgePath))
+            {
+                Bitmap image = new Bitmap(iamgePath);
+                CurImageSource = FrameData.FromBitmap(image);
+            }
         }
 
         [RelayCommand]
@@ -197,7 +199,6 @@ namespace JZNB.AOI.Recipe.ViewModel
                         // 追加单行文本
                         string filePath = Path.Combine(newDirPath, dataFileName);
 
-
                         // 使用追加模式写入文件
                         using (StreamWriter writer = new StreamWriter(filePath, true, Encoding.UTF8))
                         {
@@ -209,38 +210,12 @@ namespace JZNB.AOI.Recipe.ViewModel
                         _canMove = true;
                         return;
                     }
-
-                    /*          using (StreamWriter outputFile = new StreamWriter(Path.Combine(newDirPath, dataFileName), true))
-                              {
-                                  outputFile.WriteLine(text);
-                              }*/
                     count++;
                 }
                 _canMove = true;
                 try
                 {
-                    HTuple affineMat = new HTuple();
-                    HObject tileImg = new HObject();
-                    affineMat.Dispose();
-                    tileImg.Dispose();
-
-                    var res = TileImg.AB1TileImgs(Path.Combine(newDirPath,dataFileName), 0.03, scaleX,out tileImg,out affineMat);
-                    string tileImgPath = Path.Combine(newDirPath, "TileImg.bmp");
-                    string matPath = Path.Combine(newDirPath, "TileMat.tup");
-
-                    string attendDirPath = Path.Combine(_currentRecipe.RecipeAttachmentPath,_waferMapInfo.Name);
-
-                    // 确保目标文件夹存在
-                    Directory.CreateDirectory(attendDirPath);
-
-                    FileInfo fileInfo = new FileInfo(tileImgPath);
-                    string targetFilePath = Path.Combine(attendDirPath, _waferMapInfo.WaferImageSaveName);
-                    fileInfo.CopyTo(targetFilePath, true);
-                    
-                    string targetFilePath1 = Path.Combine(attendDirPath, _waferMapInfo.WaferMatSaveName);
-                    FileInfo fileInfo1 = new FileInfo(matPath);
-                    fileInfo1.CopyTo(targetFilePath1, true);
-                    _waferMapInfo.WaferImageFullPath = targetFilePath;
+                    TilIamge();
                 }
                 catch (Exception ex)
                 {
@@ -359,15 +334,15 @@ namespace JZNB.AOI.Recipe.ViewModel
 
             FileInfo fileInfo = new FileInfo(tileImgPath);
             string targetFilePath = Path.Combine(attendDirPath, _waferMapInfo.WaferImageSaveName);
-            
             fileInfo.CopyTo(targetFilePath, true);
+            _waferMapInfo.WaferImageFullPath = targetFilePath;
 
             string targetFilePath1 = Path.Combine(attendDirPath, _waferMapInfo.WaferMatSaveName);
             FileInfo fileInfo1 = new FileInfo(matPath);
             fileInfo1.CopyTo(targetFilePath1, true);
-            _waferMapInfo.WaferImageFullPath = targetFilePath;
-
+            _waferMapInfo.WaferMatFullPath = targetFilePath1;
         }
+
         [RelayCommand]
         private void CancelGetWaferMap()
         {
@@ -564,11 +539,32 @@ namespace JZNB.AOI.Recipe.ViewModel
       
             HTuple model = new HTuple();
             System.Windows.Rect rect1 = new Rect(rect.x,rect.y,rect.width,rect.height);
-  
+
             CreateTemplate(imagePath, rect1);
 
         }
+        //临时方案通过unit roi大小获取unit尺寸
+        private Rect GetUnitByROI(Rect rect)
+        {
+            var pos1 = new Position2D(1651,229);
+            var pos2 = new Position2D(1753,328);
+            HTuple mat = new HTuple();
+            string matPath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferMapInfo.RecipeMoudelDirectory, _waferMapInfo.WaferMatSaveName);
+            bool res = HalconService.ReadTupele(matPath, out mat);
+            //res= HalconService.TileImgTrans(mat, rect.TopLeft.Y,rect.TopLeft.X,out double y,out double x);
+            res = HalconService.TileImgTrans(mat, pos1.Y, pos1.X, out double y, out double x);
 
+            var leftPos = new Position2D(x,y);
+            //res = HalconService.TileImgTrans(mat, rect.BottomRight.Y, rect.BottomRight.X, out  y, out  x);
+            res = HalconService.TileImgTrans(mat, pos2.Y, pos2.X, out  y, out  x);
+
+            var rightPos = new Position2D(x,y);
+            var p1 = new Point(leftPos.X, leftPos.Y);
+            var p2 = new Point(rightPos.X, rightPos.Y);
+            var rRect = new Rect(p1, p2);
+            //  var rectSize = new Size(rightPos.X - leftPos.X, rightPos.Y - leftPos.Y);
+            return rRect;
+        }
 
         [RelayCommand]
         private void MoveToSeletedUnit()
@@ -866,7 +862,81 @@ namespace JZNB.AOI.Recipe.ViewModel
         {
             string imagePath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferMapInfo.RecipeMoudelDirectory, _waferMapInfo.WaferImageSaveName);
 
-            TestFindUnit(imagePath);
+            List<ShapeMatchResult> units = TestFindUnit(imagePath);
+            List<UnitInfo> unitInfos = new List<UnitInfo>();
+            HTuple mat = new HTuple();
+            string matPath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferMapInfo.RecipeMoudelDirectory, _waferMapInfo.WaferMatSaveName);
+            bool res = HalconService.ReadTupele(matPath, out mat);
+            int i = 0;
+            var rect = GetUnitByROI(new Rect());
+            UnitSize.X = rect.Width;
+            UnitSize.Y = rect.Height;
+            foreach (var item in units)
+            {
+                HalconService.TileImgTrans(mat, item.Row,item.Column,out double posY,out double posX);
+                unitInfos.Add(new UnitInfo()
+                {
+                    Id = i,
+                    StagePosition = new Position2D() { X = posX, Y = posY },
+                    Width = rect.Width,
+                    Height = rect.Height,
+                });
+                i++;
+            }
+            mat.Dispose();
+            ;
+            MapColumn  = (int)(_currentRecipe.WaferInfo.WaferRadius*2 / rect.Width);
+            MapRow = (int)(_currentRecipe.WaferInfo.WaferRadius * 2 / rect.Height);
+            CreateWaferMap(unitInfos);
+        }
+        [RelayCommand]
+        private void CreateWaferMap(List<UnitInfo> unitInfos)
+        {
+            //获取wafer中心点
+            var waferCenter = new Position2D(GlobalData.RotationCenterCaliResult.CenterX, GlobalData.RotationCenterCaliResult.CenterY);
+            //根据unit大小和中心点位置和半径创建wafer map
+            var allUnits = new List<UnitInfo>();
+            for (int i = 0; i < MapRow; i++)
+            {
+                for (int j = 0; j < MapColumn; j++)
+                {
+                    var unit = new UnitInfo()
+                    {
+                        Id = i * MapColumn + j,
+                        StagePosition = new Position2D()
+                        {
+                            X = waferCenter.X + (j - MapColumn / 2) * UnitSize.X,
+                            Y = waferCenter.Y + (i - MapRow / 2) * UnitSize.Y,
+                        },
+                        Width = UnitSize.X,
+                        Height = UnitSize.Y,
+                        Row = i,
+                        Column = j
+                    };
+                    
+                    allUnits.Add(unit);
+                }
+            }
+            ;
+            foreach (var item in allUnits)
+            {
+                foreach (var unit in unitInfos)
+                {
+                    Rect itemRect  = new Rect(item.StagePosition.X - item.Width/2, item.StagePosition.Y - item.Height / 2, item.Width, item.Height);
+                    Position2D pos = new Position2D(unit.StagePosition.X, unit.StagePosition.Y);
+                    if(IsPosInRect(itemRect, pos))
+                    {
+                        item.IsActive = true;
+                        continue;
+                    }
+                }
+            }
+            List<UnitInfo> activeUnits = allUnits.Where(x => x.IsActive).ToList();
+            
+        }
+        private bool IsPosInRect(Rect rect, Position2D pos)
+        {
+            return pos.X >= rect.Left && pos.X <= rect.Right && pos.Y >= rect.Top && pos.Y <= rect.Bottom;
         }
 
         public bool SaveRecipeData()
