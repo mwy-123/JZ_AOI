@@ -571,7 +571,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
                 // PS: 实际切换镜头的逻辑（调用转塔服务）
                 // 需要先判断Z轴位置是否安全
-                 TurretService!.GetTurret( SelectedCamera!.Config.CameraType)!.MoveDesignateLens(SelectLens!.Magnification);
+                SelectedCamera.MFTurret!.MoveDesignateLens(SelectLens!.Magnification);
 
                 await Task.Delay(100); 
 

@@ -88,7 +88,7 @@ namespace JZNB.AOI.Recipe.Model
             try
             {
                 var recipe = LoadReicipe(filePath);
-                recipe.LoadMarkTempelate();
+               // recipe.LoadMarkTempelate();
                 return recipe;
             }
             catch (Exception ex)
@@ -104,7 +104,7 @@ namespace JZNB.AOI.Recipe.Model
             try
             {
                 MeasureRecipe recipe = XmlSerializationHelper.DeserializeFromXml<MeasureRecipe>(filePath);
-                recipe.LoadMarkTempelate();
+              //  recipe.LoadMarkTempelate();
                 recipe.RecipeFullPath = filePath;
                 return recipe;
             }

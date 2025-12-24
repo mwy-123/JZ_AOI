@@ -21,6 +21,7 @@ using JZNB.AOI.Service.VisionService;
 using LiveCharts.Wpf;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
+using OpenCvSharp;
 using SharpVectors.Scripting;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
@@ -32,6 +33,7 @@ using System.Windows;
 using System.Windows.Threading;
 using MessageBox = System.Windows.MessageBox;
 using Point = System.Windows.Point;
+using Rect = System.Windows.Rect;
 
 namespace JZNB.AOI.Recipe.ViewModel
 {
@@ -154,11 +156,13 @@ namespace JZNB.AOI.Recipe.ViewModel
                 {
                     scaleX = SelectedCamera.MFTurret.TurretConfig.CurrentLens.PixelSizeCaliResult.PixelSizeX;
                     var scaleY = SelectedCamera.MFTurret.TurretConfig.CurrentLens.PixelSizeCaliResult.PixelSizeY;
+                    scaleX = 0.00173; scaleY = 0.00173;
                     var cameraScale = new Position2D(scaleX, scaleY);
                     var cameraSize = new Position2D(SelectedCamera.Config.Width, SelectedCamera.Config.Height);
                     double waferR = _currentRecipe.WaferInfo.WaferRadius;
                     var waferCenter = new Position2D(GlobalData.RotationCenterCaliResult.CenterX, GlobalData.RotationCenterCaliResult.CenterY);
                     poss = GetWaferMapPos(waferR, cameraScale, cameraSize, waferCenter);
+                    ;
                 }
                 catch
                 {
@@ -177,8 +181,8 @@ namespace JZNB.AOI.Recipe.ViewModel
                     }
                     try
                     {
-
-                        _motionService.AxesAbsMove3D(new Position() { X = pos.X, Y = pos.Y, Z = -33.19 });
+                        ;
+                        _motionService.AxesAbsMove2D(new Position() { X = pos.X, Y = pos.Y});
                         var img = _cameraService.GetImageByCameraKey("WhiteLightCamera");
                         if (img == null)
                         {
@@ -246,7 +250,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         }
         private List<Position2D> GetWaferMapPos(double waferR,Position2D cameraScale,Position2D cameraSize, Position2D waferCenter)
         {
-            double overlap = WaferOverlap / 100;
+            double overlap = WaferOverlap / 100.0;
             double centerX = waferCenter.X;
             double centerY = waferCenter.Y;
 
@@ -263,8 +267,8 @@ namespace JZNB.AOI.Recipe.ViewModel
             double widthMM = endX - startX;
             double heightMM = endY - startY;
 
-            double cameraWidthMM = cameraSize.X * cameraScale.X / 1000 * (1 - overlap);
-            double cameraHeightMM = cameraSize.Y * cameraScale.Y / 1000 * (1 - overlap);
+            double cameraWidthMM = cameraSize.X * cameraScale.X  * (1 - overlap);
+            double cameraHeightMM = cameraSize.Y * cameraScale.Y  * (1 - overlap);
 
             int columns = (int)Math.Ceiling((double)widthMM / cameraWidthMM);
             int rows = (int)Math.Ceiling((double)heightMM / cameraHeightMM);
@@ -317,6 +321,52 @@ namespace JZNB.AOI.Recipe.ViewModel
                 }
             }
             return waferMapPos;
+        }
+
+        [RelayCommand]
+        private void TilIamge()
+        {
+            string dirPath = _currentRecipe.RecipeRunningDirPath;
+            if (!System.IO.Directory.Exists(dirPath))
+            {
+                System.IO.Directory.CreateDirectory(dirPath);
+            }
+            string newDirPath = Path.Combine(dirPath, _waferMapInfo.Name, "WaferMapSites_20251224114236");
+            if (!System.IO.Directory.Exists(newDirPath))
+            {
+                System.IO.Directory.CreateDirectory(newDirPath);
+            }
+            string dataFileName = "PuzzlePoints.txt";
+            HTuple affineMat = new HTuple();
+            HObject tileImg = new HObject();
+            affineMat.Dispose();
+            tileImg.Dispose();
+            //um
+            double scaleX =1.73;
+            var res = TileImg.AB1TileImgs(Path.Combine(newDirPath, dataFileName), 0.03, scaleX, out tileImg, out affineMat);
+            if(!res)
+            {
+                LogService.Error("拼图发生异常，拼图失败！", "RecipeModule");
+                return;
+            }
+            string tileImgPath = Path.Combine(newDirPath, "TileImg.bmp");
+            string matPath = Path.Combine(newDirPath, "TileMat.tup");
+
+            string attendDirPath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferMapInfo.Name);
+
+            // 确保目标文件夹存在
+            Directory.CreateDirectory(attendDirPath);
+
+            FileInfo fileInfo = new FileInfo(tileImgPath);
+            string targetFilePath = Path.Combine(attendDirPath, _waferMapInfo.WaferImageSaveName);
+            
+            fileInfo.CopyTo(targetFilePath, true);
+
+            string targetFilePath1 = Path.Combine(attendDirPath, _waferMapInfo.WaferMatSaveName);
+            FileInfo fileInfo1 = new FileInfo(matPath);
+            fileInfo1.CopyTo(targetFilePath1, true);
+            _waferMapInfo.WaferImageFullPath = targetFilePath;
+
         }
         [RelayCommand]
         private void CancelGetWaferMap()
@@ -513,7 +563,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             bitmap.Save(imagePath,ImageFormat.Bmp);
       
             HTuple model = new HTuple();
-            Rect rect1 = new Rect(rect.x,rect.y,rect.width,rect.height);
+            System.Windows.Rect rect1 = new Rect(rect.x,rect.y,rect.width,rect.height);
   
             CreateTemplate(imagePath, rect1);
 

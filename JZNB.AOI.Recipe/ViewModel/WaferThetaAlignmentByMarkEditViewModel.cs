@@ -285,7 +285,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 return;
             }
 
-            LeftMarkROIName = new Guid();
+            LeftMarkROIName = Guid.NewGuid();
             SendCreateROIMessage(LeftMarkROIName);
         }
 
@@ -304,9 +304,9 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 return;
             }
-    
 
-            RightMarkROIName = new Guid();
+            ;
+            RightMarkROIName = Guid.NewGuid();
             SendCreateROIMessage(RightMarkROIName);
         }
 

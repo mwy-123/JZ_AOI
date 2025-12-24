@@ -66,6 +66,7 @@
                                 </Grid>
 
                                 <StackPanel Margin="10,5" Orientation="Horizontal">
+                                    <Button Margin="20,0" Content="TilIamge" Command="{Binding TilIamgeCommand}"/>
                                     <Button Margin="20,0" Content="{DynamicResource SetROI}" Command="{Binding SetUnitRoiCommand}"/>
                                     <Button Margin="20,0" Content="{DynamicResource GetUnitSize}" Command="{Binding GetUnitSizeCommand}"/>
                                     <Button Margin="20,0" Content="{DynamicResource TestFindMark}" Command="{Binding TestFindUnitCommand}"/>
