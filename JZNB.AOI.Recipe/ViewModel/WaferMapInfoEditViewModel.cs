@@ -1018,13 +1018,5 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
         }
     }
-    public class ShapeMatchResult
-    {
-        public double Row { get; set; }          // 行坐标
-        public double Column { get; set; }       // 列坐标
-        public double Angle { get; set; }        // 角度（弧度）
-        public double Score { get; set; }        // 匹配分数
-        public double Scale { get; set; }        // 缩放比例（如果使用缩放）
-        public int ModelIndex { get; set; }      // 模型索引
-    }
+
 }

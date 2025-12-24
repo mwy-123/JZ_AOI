@@ -1,4 +1,5 @@
-﻿using JZNB.AOI.Algo.Structs;
+﻿using HalconDotNet;
+using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -35,35 +36,6 @@ namespace JZNB.AOI.Model
         public Position2D TemplatePos { get; set; } = new Position2D();
 
         public string TemplatePath = "";
-        public void SetTemplate(string path)
-        {
-            Template = LoadJZMatFromFile(path);
-        }
-        public void SetTemplate()
-        {
-            if(TemplatePath == "" || TemplatePath == string.Empty)
-            {
-                return; 
-            }
-            Template = LoadJZMatFromFile(TemplatePath);
-        }
-
-        public JZMat GetTemplate()
-        {
-            if (TemplatePath != "" || TemplatePath != string.Empty && Template.RawData == IntPtr.Zero)
-            {
-                try
-                {
-                    Template = LoadJZMatFromFile(TemplatePath);
-                }
-                catch(Exception e)
-                {
-                    Logging.LogService.Instance.Error(e.ToString(), "TemplateModule");
-                    Template = new JZMat();
-                }
-            }
-            return Template;
-        }
 
         public void SaveTemplate(string path)
         {
@@ -72,14 +44,11 @@ namespace JZNB.AOI.Model
             bitmap.Save(path, ImageFormat.Bmp);
         }
 
-        public void SaveTemplate()
+        public void SaveTemplate(HTuple model)
         {
             try
             {
-                Bitmap bitmap = Template.ToBitmap();
-                if (bitmap == null)
-                    return;
-                bitmap.Save(TemplatePath, ImageFormat.Bmp);
+
             }
             catch(Exception e)
             {
@@ -123,8 +92,5 @@ namespace JZNB.AOI.Model
             mat.Depth = depth;
             return mat;
         }
-
     }
-
-  
 }

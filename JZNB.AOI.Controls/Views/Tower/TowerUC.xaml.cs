@@ -1,5 +1,8 @@
-﻿using JZNB.AOI.Common;
+﻿using CommunityToolkit.Mvvm.Messaging;
+using JZNB.AOI.Common;
+using JZNB.AOI.Logging;
 using NetTaste;
+using OpenCvSharp;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,15 +26,62 @@ namespace JZNB.AOI.Controls.Views.Tower
     /// </summary>
     public partial class TowerUC : UserControl
     {
+        public string ModuleName { get; set; } = "Tower";
         public TowerUC()
         {
             InitializeComponent();
 
+
             timer = new DispatcherTimer();
             timer.Tick += TimerProc;
             timer.Interval = new TimeSpan(0, 0, 0, 1);
+
+            WeakReferenceMessenger.Default.Register<Tuple<eTowerLed, eLedState>, string>(this, Commons.TOKEN_UPDATE_TOWER_LED, LedStateHandler);
+            WeakReferenceMessenger.Default.Register<object, string>(this, Commons.TOKEN_UPDATE_BUZZER, BuzzerStateHandler);
         }
 
+
+
+        private void BuzzerStateHandler(object recipient, object message)
+        {
+            Utils.InvokeOnUIThread(() =>
+            {
+                BuzzerState = (eBuzzerState)message;
+            });
+          
+        }
+
+        private void LedStateHandler(object recipient, Tuple<eTowerLed, eLedState> message)
+        {
+            var led = message.Item1;
+            var state = message.Item2;
+            if (state == eLedState.KEEP)
+            {
+                return;
+            }
+            var str = Utils.TryFindResource("UpdateTowerLEDStr", "Update Tower LED");
+            LogService.Instance.Info($"{str}:{led} {state}", ModuleName);
+            Utils.InvokeOnUIThread(() =>
+            {
+                switch (led)
+                {
+                    case eTowerLed.RED:
+                        LedRedState = state;
+                        break;
+                    case eTowerLed.GREEN:
+                        LedGreenState = state;
+                        break;
+                    case eTowerLed.YELLOW:
+                        LedYellowState = state;
+                        break;
+                    case eTowerLed.BLUE:
+                        LedBlueState = state;
+                        break;
+                }
+            });
+          
+
+        }
 
         private static DispatcherTimer? timer;
         private static SolidColorBrush grayBrush = new SolidColorBrush(System.Windows.Media.Colors.Gray);
@@ -42,57 +92,61 @@ namespace JZNB.AOI.Controls.Views.Tower
 
         private void TimerProc(object? sender, EventArgs e)
         {
-            if (LedYellowState == eLedState.BLINK)
+            Utils.InvokeOnUIThread(() =>
             {
-                this.LedYellow.Fill = (this.LedYellow.Fill == grayBrush) ? yellowBrush : grayBrush;
-            }
-            if (LedGreenState == eLedState.BLINK)
-            {
-                this.LedGreen.Fill = (this.LedGreen.Fill == grayBrush) ? greenBrush : grayBrush;
-            }
-            if (LedRedState == eLedState.BLINK)
-            {
-                this.LedRed.Fill = (this.LedRed.Fill == grayBrush) ? redBrush : grayBrush;
-            }
-            if (LedBlueState == eLedState.BLINK)
-            {
-                this.LedBlue.Fill = (this.LedBlue.Fill == grayBrush) ? blueBrush : grayBrush;
-            }
-            if (LedYellowState != eLedState.BLINK && LedGreenState != eLedState.BLINK && LedRedState != eLedState.BLINK && LedBlueState != eLedState.BLINK)
-            {
-                timer?.Stop();
-            }
+                if (LedYellowState == eLedState.BLINK)
+                {
+                    this.LedYellow.Fill = (this.LedYellow.Fill == grayBrush) ? yellowBrush : grayBrush;
+                }
+                if (LedGreenState == eLedState.BLINK)
+                {
+                    this.LedGreen.Fill = (this.LedGreen.Fill == grayBrush) ? greenBrush : grayBrush;
+                }
+                if (LedRedState == eLedState.BLINK)
+                {
+                    this.LedRed.Fill = (this.LedRed.Fill == grayBrush) ? redBrush : grayBrush;
+                }
+                if (LedBlueState == eLedState.BLINK)
+                {
+                    this.LedBlue.Fill = (this.LedBlue.Fill == grayBrush) ? blueBrush : grayBrush;
+                }
+                if (LedYellowState != eLedState.BLINK && LedGreenState != eLedState.BLINK && LedRedState != eLedState.BLINK && LedBlueState != eLedState.BLINK)
+                {
+                    timer?.Stop();
+                }
+            });
+
         }
 
 
         public static readonly DependencyProperty BuzzerStateProperty =
-        DependencyProperty.Register("BuzzerState", typeof(eBuzzerState), typeof(TowerUC), new UIPropertyMetadata(eBuzzerState.OFF, ChangeState));
+        DependencyProperty.Register("BuzzerState", typeof(eBuzzerState), typeof(TowerUC), new UIPropertyMetadata(eBuzzerState.ON, ChangeBuzzerState));
 
         public eBuzzerState BuzzerState
         {
             get { return (eBuzzerState)GetValue(BuzzerStateProperty); }
             set { SetValue(BuzzerStateProperty, value); }
         }
-        private static void ChangeState(DependencyObject obj, DependencyPropertyChangedEventArgs r)
+        private static void ChangeBuzzerState(DependencyObject obj, DependencyPropertyChangedEventArgs r)
         {
             TowerUC BuzzerUC = (TowerUC)obj;
             eBuzzerState tmpState = (eBuzzerState)r.NewValue;
-
-            switch (tmpState)
+            Utils.InvokeOnUIThread(() =>
             {
-                case eBuzzerState.OFF:
-                    BuzzerUC.BuzzerImage.Source = new BitmapImage(new Uri("pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/BuzzerOff.png", UriKind.RelativeOrAbsolute));
-                    break;
+                switch (tmpState)
+                {
+                    case eBuzzerState.OFF:
+                        BuzzerUC.BuzzerImage.Source = new BitmapImage(new Uri("pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/BuzzerOff.png", UriKind.RelativeOrAbsolute));
+                        break;
 
-                case eBuzzerState.ON:
-                    BuzzerUC.BuzzerImage.Source = new BitmapImage(new Uri("pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/BuzzerOn.png", UriKind.RelativeOrAbsolute));
-                    break;
+                    case eBuzzerState.ON:
+                        BuzzerUC.BuzzerImage.Source = new BitmapImage(new Uri("pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/BuzzerOn.png", UriKind.RelativeOrAbsolute));
+                        break;
 
-            }
+                }
+            });
+
         }
-
-
-
 
         public eLedState LedRedState
         {
@@ -101,27 +155,32 @@ namespace JZNB.AOI.Controls.Views.Tower
         }
 
         public static readonly DependencyProperty LedRedStateProperty =
-            DependencyProperty.Register("LedRedState", typeof(eLedState), typeof(TowerUC), new PropertyMetadata(eLedState.OFF, ChangeLedRedState));
+            DependencyProperty.Register("LedRedState", typeof(eLedState), typeof(TowerUC), new PropertyMetadata(eLedState.ON, ChangeLedRedState));
 
         private static void ChangeLedRedState(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
+
             TowerUC control = (TowerUC)d;
             eLedState tmpState = (eLedState)e.NewValue;
-
-            switch (tmpState)
+            Utils.InvokeOnUIThread(() =>
             {
-                case eLedState.OFF:
-                    control.LedRed.Fill = grayBrush;
-                    break;
+                switch (tmpState)
+                {
+                    case eLedState.OFF:
+                        control.LedRed.Fill = grayBrush;
+                        break;
 
-                case eLedState.ON:
-                    control.LedRed.Fill = redBrush;
-                    break;
+                    case eLedState.ON:
+                        control.LedRed.Fill = redBrush;
+                        break;
 
-                case eLedState.BLINK:
-                    timer!.Start();
-                    break;
-            }
+                    case eLedState.BLINK:
+                        timer!.Start();
+                        break;
+                }
+            });
+
+
         }
 
         public eLedState LedGreenState
@@ -132,7 +191,7 @@ namespace JZNB.AOI.Controls.Views.Tower
 
 
         public static readonly DependencyProperty LedGreenStateProperty =
-            DependencyProperty.Register("LedGreenState", typeof(eLedState), typeof(TowerUC), new PropertyMetadata(eLedState.OFF, ChangeLedGreenState));
+            DependencyProperty.Register("LedGreenState", typeof(eLedState), typeof(TowerUC), new PropertyMetadata(eLedState.ON, ChangeLedGreenState));
 
         private static void ChangeLedGreenState(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
@@ -142,11 +201,19 @@ namespace JZNB.AOI.Controls.Views.Tower
             switch (tmpState)
             {
                 case eLedState.OFF:
-                    control.LedGreen.Fill = grayBrush;
+                    Utils.InvokeOnUIThread(() =>
+                    {
+                        control.LedGreen.Fill = grayBrush;
+                    });
+
                     break;
 
                 case eLedState.ON:
-                    control.LedGreen.Fill = greenBrush;
+                    Utils.InvokeOnUIThread(() =>
+                    {
+                        control.LedGreen.Fill = greenBrush;
+                    });
+
                     break;
 
                 case eLedState.BLINK:
@@ -162,27 +229,30 @@ namespace JZNB.AOI.Controls.Views.Tower
         }
 
         public static readonly DependencyProperty LedYellowStateProperty =
-            DependencyProperty.Register("LedYellowState", typeof(eLedState), typeof(TowerUC), new PropertyMetadata(eLedState.OFF, ChangeLedYellowState));
+            DependencyProperty.Register("LedYellowState", typeof(eLedState), typeof(TowerUC), new PropertyMetadata(eLedState.ON, ChangeLedYellowState));
 
         private static void ChangeLedYellowState(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             TowerUC control = (TowerUC)d;
             eLedState tmpState = (eLedState)e.NewValue;
-
-            switch (tmpState)
+            Utils.InvokeOnUIThread(() =>
             {
-                case eLedState.OFF:
-                    control.LedYellow.Fill = grayBrush;
-                    break;
+                switch (tmpState)
+                {
+                    case eLedState.OFF:
+                        control.LedYellow.Fill = grayBrush;
+                        break;
 
-                case eLedState.ON:
-                    control.LedYellow.Fill = greenBrush;
-                    break;
+                    case eLedState.ON:
+                        control.LedYellow.Fill = greenBrush;
+                        break;
 
-                case eLedState.BLINK:
-                    timer!.Start();
-                    break;
-            }
+                    case eLedState.BLINK:
+                        timer!.Start();
+                        break;
+                }
+            });
+
         }
 
         public eLedState LedBlueState
@@ -193,27 +263,30 @@ namespace JZNB.AOI.Controls.Views.Tower
 
 
         public static readonly DependencyProperty LedBlueStateProperty =
-            DependencyProperty.Register("LedBlueState", typeof(eLedState), typeof(TowerUC), new PropertyMetadata(eLedState.OFF, ChangeLedBlueState));
+            DependencyProperty.Register("LedBlueState", typeof(eLedState), typeof(TowerUC), new PropertyMetadata(eLedState.ON, ChangeLedBlueState));
 
         private static void ChangeLedBlueState(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             TowerUC control = (TowerUC)d;
             eLedState tmpState = (eLedState)e.NewValue;
-
-            switch (tmpState)
+            Utils.InvokeOnUIThread(() =>
             {
-                case eLedState.OFF:
-                    control.LedBlue.Fill = grayBrush;
-                    break;
+                switch (tmpState)
+                {
+                    case eLedState.OFF:
+                        control.LedBlue.Fill = grayBrush;
+                        break;
 
-                case eLedState.ON:
-                    control.LedBlue.Fill = blueBrush;
-                    break;
+                    case eLedState.ON:
+                        control.LedBlue.Fill = blueBrush;
+                        break;
 
-                case eLedState.BLINK:
-                    timer!.Start();
-                    break;
-            }
+                    case eLedState.BLINK:
+                        timer!.Start();
+                        break;
+                }
+            });
+
         }
 
 

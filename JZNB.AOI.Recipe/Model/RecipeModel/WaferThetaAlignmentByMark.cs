@@ -60,8 +60,7 @@ namespace JZNB.AOI.Recipe.Model
             string filePathRight = Path.Combine(documentPath, subDir, RightMark.Name, ".bmp");
             LeftMark.TemplatePath = filePathLeft;
             RightMark.TemplatePath = filePathRight;
-            LeftMark.SaveTemplate();
-            RightMark.SaveTemplate();
+
         }
 
         public override void LoadMarkTempelates(string documentPath)

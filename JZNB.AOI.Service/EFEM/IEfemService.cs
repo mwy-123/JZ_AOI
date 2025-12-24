@@ -175,13 +175,47 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         bool HomeAll();
 
+        /// <summary>
+        /// 执行寻边
+        /// </summary>
+        /// <returns></returns>
         bool Align();
 
+        /// <summary>
+        /// 设置寻边后偏移角度
+        /// </summary>
+        /// <param name="angle"></param>
+        /// <returns></returns>
         bool SetAlignAngle(double angle);
 
+        /// <summary>
+        /// 清除错误
+        /// </summary>
+        /// <returns></returns>
         bool ClearError();
 
+        /// <summary>
+        /// 设置模式
+        /// </summary>
+        /// <param name="loadPort"></param>
+        /// <param name="mode"></param>
+        /// <returns></returns>
         bool SetMode(eLoadPort loadPort, eEFEMMode mode);
+
+        /// <summary>
+        /// 设置塔灯状态
+        /// </summary>
+        /// <param name="ledType">灯</param>
+        /// <param name="state">状态</param>
+        /// <returns></returns>
+        bool SetTowerLed(eTowerLed ledType, eLedState state);
+
+        /// <summary>
+        /// 设置Buzzer状态
+        /// </summary>
+        /// <param name="state">状态</param>
+        /// <returns></returns>
+        bool SetBuzzer(eBuzzerState state);
 
 
     }

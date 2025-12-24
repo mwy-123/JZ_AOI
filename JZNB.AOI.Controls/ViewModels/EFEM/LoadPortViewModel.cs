@@ -9,6 +9,7 @@ using JZNB.AOI.Model;
 using JZNB.AOI.Model.Base;
 using JZNB.AOI.Service.EFEM;
 using Microsoft.IdentityModel.Logging;
+using OpenCvSharp;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -67,7 +68,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         public LoadPortViewModel(IEfemService efem)
         {
             this.efem = efem;
-            LotNo = "Lot_" + DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss");
+            LotNo = "Lot_" + DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss");          
 
             Slots = new ObservableCollection<SlotInfo>();
             for (int i = 1; i <= 25; i++)
@@ -76,6 +77,9 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 slot.SlotState = eSlotState.NoWafer;
                 Slots.Add(slot);
             }
+
+            GlobalData.TowerState.ChangeTowerStateAction = new Action<eTowerState>(ChangeTowerState);
+
 
             WeakReferenceMessenger.Default.Register<WaferInfo, string>(this, Commons.TOKEN_UPDATE_SLOT, (sender, wafer) =>
             {
@@ -141,7 +145,39 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             });
         }
 
-       
+        private void ChangeTowerState(eTowerState towerState)
+        {
+
+            try
+            {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                var config = GlobalData.TowerConfigs.FirstOrDefault(m => m.TowerState == towerState.ToString());
+                if (config != null)
+                {
+                    var state = Enum.Parse<eLedState>(config.RedLedState);
+                    efem.SetTowerLed(eTowerLed.RED, state);
+                    state = Enum.Parse<eLedState>(config.GreenLedState);
+                    efem.SetTowerLed(eTowerLed.GREEN, state);
+                    state = Enum.Parse<eLedState>(config.YellowLedState);
+                    efem.SetTowerLed(eTowerLed.YELLOW, state);
+                    state = Enum.Parse<eLedState>(config.BlueLedState);
+                    efem.SetTowerLed(eTowerLed.BLUE, state);
+                    var buzzerState = Enum.Parse<eBuzzerState>(config.BuzzerState);
+                    efem.SetBuzzer(buzzerState);
+                }
+                str = Utils.TryFindResource("EndStr", "End");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name} {ex}", ModuleName);
+            }
+
+
+
+        }
+
 
         /// <summary>
         /// 选择的槽位号

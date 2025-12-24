@@ -82,7 +82,7 @@ namespace JZNB.AOI.Auto.ViewModel
             PauseJobCommand.NotifyCanExecuteChanged();
             ResumeJobCommand.NotifyCanExecuteChanged();
             RecoverCommand.NotifyCanExecuteChanged();
-            ResetCommand.NotifyCanExecuteChanged() ;
+            ResetCommand.NotifyCanExecuteChanged();
             AbortJobCommand.NotifyCanExecuteChanged();
         }
 
@@ -129,27 +129,32 @@ namespace JZNB.AOI.Auto.ViewModel
                 PrepareJobByS2F41();
                 RunJob();
             });
+
+
         }
 
+        /// <summary>
+        /// 开始运行任务队列
+        /// </summary>
         private void StartRunJobQueueTask()
         {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             Task.Run(() =>
             {
                 while (!GlobalData.StopJob)
-                {
-                    
-                     var str = Utils.TryFindResource("WaitJobEventStr", "Wait Job Event");
-                    LogService.Instance.Info($"{str}", ModuleName);
-                    GlobalData.JobEvent.WaitOne();
+                {                   
                     if (GlobalData.CJList.TryTake(out ControlJob? cj))
-                    {                       
+                    {
+                        var str = Utils.TryFindResource("WaitJobEventStr", "Wait Job Event");
+                        LogService.Instance.Info($"{str}", ModuleName);
+                        GlobalData.JobEvent.WaitOne();
                         if (cj != null)
                         {
                             cj.State = eControlJobState.SELECTED.ToString();
                             UpdateControlJobState(cj);
                             RunControlJob(cj);
                         }
-
                     }
                 }
             });
@@ -197,6 +202,7 @@ namespace JZNB.AOI.Auto.ViewModel
                     var str = Utils.TryFindResource("AllJobsCompleteStr", "All jobs completed");
                     LogService.Instance.Info(str, ModuleName);
                     Commons.IsBusy = false;
+                    GlobalData.TowerState.Idle = true;
                     GlobalData.JobEvent.Reset();
                     str = Utils.TryFindResource("ResetJobEventStr", "Set job event");
                     LogService.Instance.Info($"{str}", ModuleName);
@@ -235,7 +241,7 @@ namespace JZNB.AOI.Auto.ViewModel
                 {
                     EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
                     str = Utils.TryFindResource("CannotFindLotInDBStr", "Can not find lot information in DB");
-                    LogService.Instance.Error($"{str}", ModuleName);                  
+                    LogService.Instance.Error($"{str}", ModuleName);
                     return false;
                 }
                 var slots = dbPj.Lot!.Slots.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList();
@@ -243,7 +249,7 @@ namespace JZNB.AOI.Auto.ViewModel
                 {
                     EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
                     str = Utils.TryFindResource("CannotFindSlotInDBStr", "Can not find slot information in DB");
-                    LogService.Instance.Error($"{str}", ModuleName);                   
+                    LogService.Instance.Error($"{str}", ModuleName);
                     return false;
                 }
                 if (!Enum.TryParse<eLoadPort>(dbPj!.CJ!.LoadPort, out eLoadPort loadPort))
@@ -321,11 +327,14 @@ namespace JZNB.AOI.Auto.ViewModel
         [RelayCommand(CanExecute = nameof(CanExecute))]
         private void RunJob()
         {
-            //测试ACS,采集图像和算法   
-            measure.RunMeasure();
 
-            //
+            //测试ACS,采集图像和算法   
+            //measure.RunMeasure();
+
+            GlobalData.TowerState.Run = true;
             Commons.IsBusy = true;
+
+
             var str = "";
             if (GlobalData.CJList.Count == 0)
             {
@@ -338,6 +347,8 @@ namespace JZNB.AOI.Auto.ViewModel
             str = Utils.TryFindResource("SetJobEventStr", "Set job event");
             LogService.Instance.Info($"{str}", ModuleName);
             GlobalData.JobEvent.Set();
+
+
         }
 
         /// <summary>
@@ -356,8 +367,8 @@ namespace JZNB.AOI.Auto.ViewModel
                 CycleTime = 1,
                 State = eCommonState.Wait.ToString(),
             };
-            var eapSlots = GlobalData.EAPSlotMaps.Where(m=>m.Presence && m.Lot == GlobalData.EAPLot)
-                .Select(m=>m.SlotNumber).ToList();
+            var eapSlots = GlobalData.EAPSlotMaps.Where(m => m.Presence && m.Lot == GlobalData.EAPLot)
+                .Select(m => m.SlotNumber).ToList();
 
             LotInfo lot = new LotInfo()
             {
@@ -391,7 +402,7 @@ namespace JZNB.AOI.Auto.ViewModel
                 Creator = "EAP",
                 CJGuid = Guid.NewGuid(),
                 State = eControlJobState.QUEUED.ToString(),
-                LoadPort = "LP"+GlobalData.EAPLoadPortNum.ToString(),
+                LoadPort = "LP" + GlobalData.EAPLoadPortNum.ToString(),
             };
             cj.PJList = new List<ProcessJob>();
             cj.PJList.Add(pj);
@@ -487,7 +498,7 @@ namespace JZNB.AOI.Auto.ViewModel
             }
             str = Utils.TryFindResource("AddJobToMonitorStr", "Add Job To Monitor UI");
             LogService.Instance.Info($"{str}", ModuleName);
-            WeakReferenceMessenger.Default.Send<ControlJob,string>(cj, Commons.TOKEN_ADD_MONITOR_JOB);
+            WeakReferenceMessenger.Default.Send<ControlJob, string>(cj, Commons.TOKEN_ADD_MONITOR_JOB);
 
 
             str = Utils.TryFindResource("EndStr", "End");
@@ -557,7 +568,7 @@ namespace JZNB.AOI.Auto.ViewModel
 
             return true;
         }
-     
+
 
         /// <summary>
         /// AddJobCommand

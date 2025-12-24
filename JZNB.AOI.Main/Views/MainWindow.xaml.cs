@@ -1,4 +1,6 @@
-﻿using JZNB.AOI.Main.ViewModels;
+﻿using JZNB.AOI.Globals;
+using JZNB.AOI.Logging;
+using JZNB.AOI.Main.ViewModels;
 using JZNB.AOI.NavContainer;
 using Microsoft.Extensions.DependencyInjection;
 using System.Text;
@@ -32,7 +34,14 @@ namespace JZNB.AOI.Main.Views
                     dgLog.ScrollIntoView(item);
                 }
             };
+            this.Loaded += MainWindow_Loaded;
             this.DataContext = vm;
+        }
+
+        private void MainWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            GlobalData.TowerState.Idle = true;
+            LogService.Instance.Debug($"GlobalData.TowerState.Idle is {GlobalData.TowerState.Idle}");
         }
     }
 }

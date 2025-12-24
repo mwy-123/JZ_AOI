@@ -216,6 +216,20 @@ namespace JZNB.AOI.Service.EFEM
                     Flag.IsSetAlignAngle = true;
                     LogService.Instance.Debug($"Flag.IsSetAlignAngle {isStr} {Flag.IsSetAlignAngle}", ModuleName);
                 }
+                else if (message.StartsWith("ACK:SIGOUT/STOWER"))
+                {
+                    if (message.Contains("BUZZER"))
+                    {
+                        Flag.IsSetBuzzer = true;
+                        LogService.Instance.Debug($"Flag.IsSetBuzzer {isStr} {Flag.IsSetBuzzer}", ModuleName);
+                    }
+                    else
+                    {
+                        Flag.IsSetTowerLed = true;
+                        LogService.Instance.Debug($"Flag.IsSetTowerLed {isStr} {Flag.IsSetTowerLed}", ModuleName);
+                    }
+
+                }
                 else if (message.StartsWith("ACK:MODE/P1"))
                 {
                     Flag.IsSetModeLP1 = true;
@@ -1587,6 +1601,67 @@ namespace JZNB.AOI.Service.EFEM
                 string msg = result ? str1 : str2;
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}", ModuleName);
                 return result;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+                return false;
+            }
+        }
+
+        public bool SetTowerLed(eTowerLed ledType, eLedState state)
+        {
+            try
+            {
+                if(state== eLedState.KEEP)
+                {
+                    return true;
+                }
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                Flag.IsSetTowerLed = false;
+                string cmd = $"SET:SIGOUT/STOWER/{ledType}/{state};\r";
+                if (!SendCommand(cmd))
+                {
+                    return false;
+                }
+                var tuple = new Tuple<eTowerLed, eLedState>(ledType, state);
+                WeakReferenceMessenger.Default.Send<Tuple<eTowerLed, eLedState>, string>(tuple, Commons.TOKEN_UPDATE_TOWER_LED);
+                //if (!CheckOneProperty(nameof(Flag.IsSetTowerLed), GlobalData.EFEM.NoMoveTimeout))
+                //{
+                //    return false;
+                //}
+                str = Utils.TryFindResource("SucceedStr", "Succeed");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+                return false;
+            }
+        }
+
+        public bool SetBuzzer(eBuzzerState state)
+        {
+            try
+            {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                Flag.IsSetBuzzer = false;
+                string cmd = $"SET:SIGOUT/STOWER/BUZZER1/{state};\r";
+                if (!SendCommand(cmd))
+                {
+                    return false;
+                }
+                WeakReferenceMessenger.Default.Send<object, string>(state, Commons.TOKEN_UPDATE_BUZZER);
+                //if (!CheckOneProperty(nameof(Flag.IsSetBuzzer), GlobalData.EFEM.NoMoveTimeout))
+                //{
+                //    return false;
+                //}
+                str = Utils.TryFindResource("SucceedStr", "Succeed");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                return true;
             }
             catch (Exception ex)
             {

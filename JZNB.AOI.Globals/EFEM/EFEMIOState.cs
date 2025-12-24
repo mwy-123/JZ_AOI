@@ -29,10 +29,19 @@ namespace JZNB.AOI.Globals.EFEM
             get { return _LP1FoupOn; }
             set
             {
-                if (SetProperty(ref _LP1FoupOn, value))
+                if (value || LP2FoupOn)
                 {
-                    WeakReferenceMessenger.Default.Send<Tuple<int,bool>, string>(new Tuple<int, bool>(1,value), Commons.TOKEN_UPDATE_FOUP);
+                    GlobalData.TowerState.FoupOn = true;
                 }
+                else if (!value && !LP2FoupOn)
+                {
+                    GlobalData.TowerState.FoupOff = true;
+                }
+                if (SetProperty(ref _LP1FoupOn, value))
+                {                   
+                    WeakReferenceMessenger.Default.Send<Tuple<int, bool>, string>(new Tuple<int, bool>(1, value), Commons.TOKEN_UPDATE_FOUP);
+                }
+                
             }
         }
 
@@ -42,10 +51,19 @@ namespace JZNB.AOI.Globals.EFEM
             get { return _LP2FoupOn; }
             set
             {
+                if (value || LP2FoupOn)
+                {
+                    GlobalData.TowerState.FoupOn = true;
+                }
+                else if (!value && !LP2FoupOn)
+                {
+                    GlobalData.TowerState.FoupOff = true;
+                }
                 if (SetProperty(ref _LP2FoupOn, value))
                 {
                     WeakReferenceMessenger.Default.Send<Tuple<int, bool>, string>(new Tuple<int, bool>(2, value), Commons.TOKEN_UPDATE_FOUP);
                 }
+
             }
         }
     }

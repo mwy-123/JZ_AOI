@@ -989,7 +989,7 @@ namespace JZNB.AOI.Algo
 
         public void MeasureAB1MatchTest()
         {
-            string imageDir = "E:\\Backup\\项目\\ab1项目\\Algo\\Image251212";
+            string imageDir = @"E:\Backup\项目\ab1项目\Algo\AlgoImages\Image251212";
 
             if (ImageProcessor.ReadAllImage(imageDir, out List<EveryDieNoMat> allDie, out List<JZMat> allJZMat) == 0)
             {
