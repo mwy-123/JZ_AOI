@@ -1065,6 +1065,7 @@ namespace JZNB.AOI.Common
     {
         OFF,
         ON,
+        KEEP
     }
 
     /// <summary>
@@ -1085,6 +1086,7 @@ namespace JZNB.AOI.Common
     {
         IDLE,
         RUN,
+        SUCCEED,
         FOUPON,
         FOUPOFF,
         ALARM

@@ -1,17 +1,21 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Dm.util;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.Common;
 using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Motion;
 using JZNB.AOI.Controls.ViewModels.Tower;
 using JZNB.AOI.Controls.ViewModels.User;
+using JZNB.AOI.Controls.Views.EFEM;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.DbModel.Tower;
 using JZNB.AOI.Service.DbService;
+using OpenCvSharp;
 using SqlSugar;
+using System.Windows;
 using System.Windows.Controls;
 
 namespace JZNB.AOI.Config.ViewModels
@@ -138,6 +142,7 @@ namespace JZNB.AOI.Config.ViewModels
             GlobalData.TowerConfigs.Clear();
             GlobalData.TowerConfigs.Add(_towerConfigVM!.IdleConfig); 
             GlobalData.TowerConfigs.Add(_towerConfigVM!.RunConfig); 
+            GlobalData.TowerConfigs.Add(_towerConfigVM!.SucceedConfig);
             GlobalData.TowerConfigs.Add(_towerConfigVM!.FoupOnConfig); 
             GlobalData.TowerConfigs.Add(_towerConfigVM!.FoupOffConfig);
             GlobalData.TowerConfigs.Add(_towerConfigVM!.AlarmConfig);
@@ -166,46 +171,130 @@ namespace JZNB.AOI.Config.ViewModels
         [RelayCommand]
         private void ReadConfig()
         {
-            switch (selectedItem?.Tag?.ToString())
+            var str = "";
+            #region Common
+            var commonConfig = BaseDBService<CommonConfigInfo>.Instance!.AsQueryable().First();
+            if (commonConfig != null)
             {
-                case "EFEM":
-                    var efem = BaseDBService<EFEMConfigInfo>.Instance!.AsQueryable().First();
-                    if (efem != null)
-                    {
-                        _efemConfigVM!.EFEM = efem;
-                        var str = Utils.TryFindResource("ReadEFEMConfigSucceedStr", "Read EFEM Config Succeed");
-                        LogService.Info(str, ModuleName);
-                    }
-                    else
-                    {
-                        var str = Utils.TryFindResource("ReadEFEMConfigFailedStr", "Read EFEM Config Failed");
-                        LogService.Error(str, ModuleName);
-                    }
-                    break;
-                case "ACS":
-                    if (GlobalData.CommonConfig.ACSEnable)
-                    {
-                        var motionParams = BaseDBService<MotionParam>.Instance!.AsQueryable().ToList();
-                        if (motionParams != null)
-                        {
-                            _motionParamConfigVM!.HighSpeedParam = motionParams!.Where(x => x.Type == eType.HIGH.ToString()).ToList();
-                            _motionParamConfigVM!.LowSpeedParam = motionParams!.Where(x => x.Type == eType.LOW.ToString()).ToList();
-                            var str = Utils.TryFindResource("ReadACSConfigSucceedStr", "Read ACS Config Succeed");
-                            LogService.Info(str, ModuleName);
-                        }
-                        else
-                        {
-                            var str = Utils.TryFindResource("ReadACSConfigFailedStr", "Read ACS Config Failed");
-                            LogService.Error(str, ModuleName);
-                        }
-                    }
-                    break;
-                case "UserManager":
-                    _userManagerVM?.ReadUserDB();
-                    break;
-                default:
-                    break;
+                str = Utils.TryFindResource("ReadCommonConfigSucceedStr", "Read EFEM Config Succeed");
+                LogService.Info(str, ModuleName);
             }
+            else
+            {
+                str = Utils.TryFindResource("ReadCommonConfigFailedStr", "Read Common Config Failed");
+                LogService.Error(str, ModuleName);
+                return;
+            }
+            GlobalData.CommonConfig = commonConfig;
+            _commonConfigVM!.Config = GlobalData.CommonConfig.Clone();
+            #endregion
+
+            #region EFEM
+            var efem = BaseDBService<EFEMConfigInfo>.Instance!.AsQueryable().First();
+            if (efem != null)
+            {
+                GlobalData.EFEM = efem;                
+                str = Utils.TryFindResource("ReadEFEMConfigSucceedStr", "Read EFEM Config Succeed");
+                LogService.Info(str, ModuleName);
+            }
+            else
+            {
+                str = Utils.TryFindResource("ReadEFEMConfigFailedStr", "Read EFEM Config Failed");
+                LogService.Error(str, ModuleName);
+                return;
+            }
+            _efemConfigVM!.EFEM = GlobalData.EFEM.Clone();
+            #endregion
+
+            #region Tower
+            var towerConfig = BaseDBService<TowerConfigInfo>.Instance!.AsQueryable().ToList();
+            if (towerConfig != null)
+            {
+                str = Utils.TryFindResource("ReadTowerConfigSucceedStr", "Read Tower Config Succeed");
+                LogService.Info(str, ModuleName);
+            }
+            else
+            {
+                str = Utils.TryFindResource("ReadTowerConfigFailedStr", "Read Tower Config Failed");
+                LogService.Error(str, ModuleName);
+                return;
+            }
+            GlobalData.TowerConfigs.clear();
+            GlobalData.TowerConfigs.AddRange(towerConfig);
+            var idle = GlobalData.TowerConfigs.FirstOrDefault(m => m.TowerState == eTowerState.IDLE.ToString());
+            if (idle == null)
+            {
+                str = Utils.TryFindResource("CannotFindStr", "Can not find");
+                LogService.Error($"{str}:IDLE");
+                return;
+            }
+            _towerConfigVM!.IdleConfig = idle.Clone();
+            var run = GlobalData.TowerConfigs.FirstOrDefault(m => m.TowerState == eTowerState.RUN.ToString());
+            if (run == null)
+            {
+                str = Utils.TryFindResource("CannotFindStr", "Can not find");
+                LogService.Error($"{str}:RUN");
+                return;
+            }
+            _towerConfigVM.RunConfig = run.Clone();
+            var succeed = GlobalData.TowerConfigs.FirstOrDefault(m => m.TowerState == eTowerState.SUCCEED.ToString());
+            if (succeed == null)
+            {
+                str = Utils.TryFindResource("CannotFindStr", "Can not find");
+                LogService.Error($"{str}:SUCCEED");
+                return;
+            }
+            _towerConfigVM.SucceedConfig = succeed.Clone(); ;
+            var foupon = GlobalData.TowerConfigs.FirstOrDefault(m => m.TowerState == eTowerState.FOUPON.ToString());
+            if (foupon == null)
+            {
+                str = Utils.TryFindResource("CannotFindStr", "Can not find");
+                LogService.Error($"{str}:FOUPON");
+                return;
+            }
+            _towerConfigVM.FoupOnConfig = foupon.Clone(); 
+            var foupoff = GlobalData.TowerConfigs.FirstOrDefault(m => m.TowerState == eTowerState.FOUPOFF.ToString());
+            if (foupoff == null)
+            {
+                str = Utils.TryFindResource("CannotFindStr", "Can not find");
+                LogService.Error($"{str}:FOUPOFF");
+                return;
+            }
+            _towerConfigVM.FoupOffConfig = foupoff.Clone();
+            var alarm = GlobalData.TowerConfigs.FirstOrDefault(m => m.TowerState == eTowerState.ALARM.ToString());
+            if (alarm == null)
+            {
+                str = Utils.TryFindResource("CannotFindStr", "Can not find");
+                LogService.Error($"{str}:ALARM");
+                return;
+            }
+            _towerConfigVM.AlarmConfig = alarm.Clone();
+            #endregion
+
+            #region ACS
+            if (GlobalData.CommonConfig.ACSEnable)
+            {
+                var motionParams = BaseDBService<MotionParam>.Instance!.AsQueryable().ToList();
+                if (motionParams != null)
+                {
+                    _motionParamConfigVM!.HighSpeedParam = motionParams!.Where(x => x.Type == eType.HIGH.ToString()).ToList();
+                    _motionParamConfigVM!.LowSpeedParam = motionParams!.Where(x => x.Type == eType.LOW.ToString()).ToList();
+                    str = Utils.TryFindResource("ReadACSConfigSucceedStr", "Read ACS Config Succeed");
+                    LogService.Info(str, ModuleName);
+                }
+                else
+                {
+                    str = Utils.TryFindResource("ReadACSConfigFailedStr", "Read ACS Config Failed");
+                    LogService.Error(str, ModuleName);
+                }
+            }
+
+            #endregion
+
+            #region UserManager
+            _userManagerVM?.ReadUserDB();
+            #endregion
+         
         }
     }
 }

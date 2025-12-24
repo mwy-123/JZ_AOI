@@ -23,7 +23,7 @@ namespace JZNB.AOI.EFEMSimulator.ViewModels
         public string ModuleName { get; set; } = "Simu";
 
         [ObservableProperty]
-        private string _title = "JZNB AOI EFEM Simulator";
+        private string title = "JZNB AOI EFEM Simulator";
 
 
         [ObservableProperty]

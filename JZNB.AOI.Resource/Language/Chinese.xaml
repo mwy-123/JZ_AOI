@@ -138,6 +138,10 @@
     <sys:String x:Key="SaveEFEMConfigFailedStr">保存EFEM配置信息失败</sys:String>
     <sys:String x:Key="ReadEFEMConfigSucceedStr">读取EFEM配置信息成功</sys:String>
     <sys:String x:Key="ReadEFEMConfigFailedStr">读取EFEM配置信息失败</sys:String>
+    <sys:String x:Key="ReadCommonConfigSucceedStr">读取通用配置成功</sys:String>
+    <sys:String x:Key="ReadCommonConfigFailedStr">读取通用配置失败</sys:String>
+    <sys:String x:Key="ReadTowerConfigSucceedStr">读取塔灯配置成功</sys:String>
+    <sys:String x:Key="ReadTowerConfigFailedStr">读取塔灯配置失败</sys:String>
     <sys:String x:Key="ReadACSConfigSucceedStr">读取ACS配置信息失败</sys:String>
     <sys:String x:Key="ReadACSConfigFailedStr">读取ACS配置信息失败</sys:String>
     <sys:String x:Key="ConnectStr">连接</sys:String>

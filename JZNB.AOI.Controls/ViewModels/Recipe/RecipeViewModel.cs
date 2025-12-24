@@ -31,14 +31,14 @@ namespace JZNB.AOI.Controls.ViewModels.Recipe
         /// 绑定到UI的配方显示
         /// </summary>
         [ObservableProperty]
-        private ObservableCollection<RecipeItem>? _Recipes;
+        private ObservableCollection<RecipeItem>? recipes;
 
 
         /// <summary>
         /// 选择的配方
         /// </summary>
         [ObservableProperty]
-        private RecipeItem? _SelectedRecipe;
+        private RecipeItem? selectedRecipe;
 
         /// <summary>
         /// SelectCommand执行的动作

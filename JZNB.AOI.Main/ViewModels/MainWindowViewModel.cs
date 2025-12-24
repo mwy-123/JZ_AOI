@@ -40,19 +40,19 @@ namespace JZNB.AOI.Main.ViewModels
         /// ControlState状态
         /// </summary>
         [ObservableProperty]
-        private eControlState _ControlState = eControlState.OFFLINE;
+        private eControlState controlState = eControlState.OFFLINE;
 
         /// <summary>
         /// 当前的时间
         /// </summary>
         [ObservableProperty]
-        private string _CurrentDateTime = "";
+        private string currentDateTime = "";
 
         /// <summary>
         /// 主区域内容
         /// </summary>
         [ObservableProperty]
-        private UserControl? _MainContent;
+        private UserControl? mainContent;
 
 
         public string CurrentUserName => GlobalData.CurrentUser?.UserName ?? "Unknown";
@@ -62,7 +62,7 @@ namespace JZNB.AOI.Main.ViewModels
         /// Log信息
         /// </summary>
         [ObservableProperty]
-        private ObservableCollection<LogInfo> _LogInfos = new ObservableCollection<LogInfo>();
+        private ObservableCollection<LogInfo> logInfos = new ObservableCollection<LogInfo>();
 
         private QueueBatchWriter _logWriter;
 

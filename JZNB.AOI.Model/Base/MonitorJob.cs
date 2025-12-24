@@ -16,56 +16,56 @@ namespace JZNB.AOI.Model.Base
         /// ControlJob Guid
         /// </summary>
         [ObservableProperty]
-        private Guid _CJGuid;
+        private Guid cJGuid;
 
         /// <summary>
         /// ProcessJob Guid
         /// </summary>
         [ObservableProperty]
-        private Guid _PJGuid;
+        private Guid pJGuid;
         /// <summary>
         /// ControlJob名称
         /// </summary>
         [ObservableProperty]
-        private string _ControlJobName = "";
+        private string controlJobName = "";
 
         /// <summary>
         /// ProcessJob名称
         /// </summary>
         [ObservableProperty]
-        private string _ProcessJobName = "";
+        private string processJobName = "";
 
 
         /// <summary>
         /// 配方名称
         /// </summary>
         [ObservableProperty]
-        private string _RecipeName = "";
+        private string recipeName = "";
 
 
         /// <summary>
         /// LoadPort
         /// </summary>
         [ObservableProperty]
-        private string _LoadPort = "";
+        private string loadPort = "";
 
         /// <summary>
         /// 槽号
         /// </summary>
         [ObservableProperty]
-        private string _Slots = "";
+        private string slots = "";
 
 
         /// <summary>
         /// ControlJob状态
         /// </summary>
         [ObservableProperty]
-        private string _ControlJobState = "";
+        private string controlJobState = "";
 
         /// <summary>
         /// ProcessJob状态
         /// </summary>
         [ObservableProperty]
-        private string _ProcessJobState = "";
+        private string processJobState = "";
     }
 }

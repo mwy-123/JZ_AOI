@@ -37,31 +37,31 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         /// 显示出来的槽位信息
         /// </summary>
         [ObservableProperty]
-        private ObservableCollection<SlotInfo>? _Slots;
+        private ObservableCollection<SlotInfo>? slots;
 
         /// <summary>
         /// LoadPort
         /// </summary>
         [ObservableProperty]
-        private eLoadPort _LoadPort;
+        private eLoadPort loadPort;
 
         /// <summary>
         /// 批次号
         /// </summary>
         [ObservableProperty]
-        private string? _LotNo;
+        private string? lotNo;
 
         /// <summary>
         /// 料盒号
         /// </summary>
         [ObservableProperty]
-        private string? _CarrierID;
+        private string? carrierID;
 
         /// <summary>
         /// Mapping数据
         /// </summary>
         [ObservableProperty]
-        private string? _Mapping;
+        private string? mapping;
 
 
         IEfemService efem;
@@ -152,6 +152,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                LogService.Instance.Debug($"Tower State is {towerState}", ModuleName);
                 var config = GlobalData.TowerConfigs.FirstOrDefault(m => m.TowerState == towerState.ToString());
                 if (config != null)
                 {

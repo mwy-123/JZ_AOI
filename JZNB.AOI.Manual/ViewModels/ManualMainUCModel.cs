@@ -17,7 +17,7 @@ namespace JZNB.AOI.Manual.ViewModels
         /// LoadPort的ViewModel
         /// </summary>
         [ObservableProperty]
-        private TurretViewModel? _TurretVM;
+        private TurretViewModel? turretVM;
         public ManualMainUCModel()
         {
         }

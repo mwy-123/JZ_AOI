@@ -62,12 +62,14 @@ using System.Configuration;
 using System.Configuration.Internal;
 using System.Data;
 using System.IO.Ports;
+using System.Reflection;
 using System.Runtime.Serialization;
 using System.Windows;
 using System.Windows.Ink;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using System.Windows.Threading;
+using EventInfo = JZNB.AOI.Model.DbModel.Job.EAP.EventInfo;
 
 namespace JZNB.AOI.Main
 {
@@ -84,7 +86,7 @@ namespace JZNB.AOI.Main
             LogService.Instance.Init();
             var str = Utils.TryFindResource<string>("AppStartStr", "Application started");
             LogService.Instance.Info(str, ModuleName);
-            //InitDatabase();
+            //InitDatabase();默认屏蔽掉
             InitGlobalData();
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
             DispatcherUnhandledException += App_DispatcherUnhandledException;
@@ -102,13 +104,15 @@ namespace JZNB.AOI.Main
         /// <summary>
         /// 从数据库获取全局配置
         /// </summary>
-        private void InitGlobalData()
+        public void InitGlobalData()
         {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
             #region Common
             var commonConfig = BaseDBService<CommonConfigInfo>.Instance!.AsQueryable().First();
             if (commonConfig == null)
             {
-                var str = Utils.TryFindResource("CannotFindStr", "Cannot Find");
+                str = Utils.TryFindResource("CannotFindStr", "Cannot Find");
                 LogService.Instance.Error($"{str} Common");
                 return;
             }
@@ -119,7 +123,7 @@ namespace JZNB.AOI.Main
             var efemConfig = BaseDBService<EFEMConfigInfo>.Instance!.AsQueryable().First();
             if (efemConfig == null)
             {
-                var str = Utils.TryFindResource("CannotFindStr", "Cannot Find");
+                str = Utils.TryFindResource("CannotFindStr", "Cannot Find");
                 LogService.Instance.Error($"{str} EFEM Config");
                 return;
             }
@@ -130,7 +134,7 @@ namespace JZNB.AOI.Main
             var towerConfig = BaseDBService<TowerConfigInfo>.Instance!.AsQueryable().ToList();
             if (towerConfig == null)
             {
-                var str = Utils.TryFindResource("CannotFindStr", "Cannot Find");
+                str = Utils.TryFindResource("CannotFindStr", "Cannot Find");
                 LogService.Instance.Error($"{str} Tower Config");
                 return;
             }
@@ -138,7 +142,8 @@ namespace JZNB.AOI.Main
             GlobalData.TowerConfigs.AddRange(towerConfig);
 
             #endregion
-
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
 
         }
         private void StartApplication()
@@ -163,13 +168,13 @@ namespace JZNB.AOI.Main
             var str = "";
 
             #region RotationCenterCaliResult
-            var rotationCali = BaseDBService<RotationCenterCaliResult>.Instance!.AsQueryable().First();
-            if (rotationCali == null)
-            {
-                LogService.Instance.Error("未能找到旋转中心标定数据表", ModuleName);
-                return;
-            }
-            GlobalData.RotationCenterCaliResult = rotationCali;
+            //var rotationCali = BaseDBService<RotationCenterCaliResult>.Instance!.AsQueryable().First();
+            //if (rotationCali == null)
+            //{
+            //    LogService.Instance.Error("未能找到旋转中心标定数据表", ModuleName);
+            //    return;
+            //}
+            //GlobalData.RotationCenterCaliResult = rotationCali;
 
             #endregion
 

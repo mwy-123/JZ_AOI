@@ -33,7 +33,7 @@ namespace JZNB.AOI.Main.ViewModels
         /// 绑定输入的用户名，密码
         /// </summary>
         [ObservableProperty]
-        private UserInfo _UserModel = new();
+        private UserInfo userModel = new();
 
         IUserService UserService { get; }
 
@@ -41,20 +41,20 @@ namespace JZNB.AOI.Main.ViewModels
         /// 错误信息
         /// </summary>
         [ObservableProperty]
-        private string _ErrorMessage = "";
+        private string errorMessage = "";
 
 
         /// <summary>
         /// 用户名列表（从数据库读取）
         /// </summary>
         [ObservableProperty]
-        private ObservableCollection<string> _UserNameList = new();
+        private ObservableCollection<string> userNameList = new();
 
         /// <summary>
         /// 选中的用户名
         /// </summary>
         [ObservableProperty]
-        private string _SelectedUserName = "";
+        private string selectedUserName = "";
 
         /// <summary>
         /// 是否为切换用户模式（区分首次登录和切换登录）

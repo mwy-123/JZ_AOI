@@ -11,16 +11,16 @@ namespace JZ.AOI.Common
     public  partial  class TreeItemBase: ObservableObject
     {
         [ObservableProperty]
-        private string _name ="";
+        private string name ="";
 
         [ObservableProperty]
-        private string _displayName = "";   
+        private string displayName = "";   
 
         [ObservableProperty]
-        private uint _index = 0;
+        private uint index = 0;
 
         [ObservableProperty]
-        private TreeItemBase _parent = null;
+        private TreeItemBase parent = null;
 
         [ObservableProperty]
         private bool _isRoot = false;
@@ -29,16 +29,16 @@ namespace JZ.AOI.Common
         private ObservableCollection<TreeItemBase> _children = new ObservableCollection<TreeItemBase>();
 
         [ObservableProperty]
-        private bool _isExpanded = false;
+        private bool isExpanded = false;
 
         [ObservableProperty]
-        private bool _isSelected = false;
+        private bool isSelected = false;
 
         [ObservableProperty]
-        private bool _isEnabled = true;
+        private bool isEnabled = true;
 
         [ObservableProperty]
-        private bool _isVisible = true;
+        private bool isVisible = true;
 
         //向子节点集合中添加子节点
         public void AddChild(TreeItemBase child)

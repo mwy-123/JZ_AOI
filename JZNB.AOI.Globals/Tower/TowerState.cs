@@ -76,6 +76,21 @@ namespace JZNB.AOI.Globals.Tower
                 }
             }
         }
+
+        private bool succeed;
+
+        public bool Succeed
+        {
+            get { return succeed; }
+            set
+            {
+                succeed = value;
+                if (value)
+                {
+                    ChangeTowerStateAction?.Invoke(eTowerState.SUCCEED);
+                }
+            }
+        }
         private bool alarm;
 
         public bool Alarm

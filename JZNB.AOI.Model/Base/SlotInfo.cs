@@ -47,7 +47,7 @@ namespace JZNB.AOI.Model.Base
        
 
         [ObservableProperty]
-        private Brush? _SlotBackgroundBrush = new SolidColorBrush(Colors.White);
+        private Brush? slotBackgroundBrush = new SolidColorBrush(Colors.White);
 
 
 

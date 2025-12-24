@@ -13,7 +13,7 @@ namespace JZNB.AOI.Controls.ViewModels.Common
     public partial class CommonConfigViewModel: ViewModelBase
     {
         [ObservableProperty]
-		private CommonConfigInfo? config= new CommonConfigInfo();
+		private CommonConfigInfo? config;
 
         public CommonConfigViewModel()
         {

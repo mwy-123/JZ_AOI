@@ -49,12 +49,12 @@
                 <tower:TowerConfigUC />
             </TabItem>
 
-            <TabItem Header="ACS" Tag="ACS">
+            <TabItem Header="ACS">
                 <motion:MotionParamConfigUC />
             </TabItem>
 
             <!-- 使用封装后的用户管理控件 -->
-            <TabItem Header="{DynamicResource UserManager}" Tag="UserManager">
+            <TabItem Header="{DynamicResource UserManager}">
                 <user:UserManageView />
             </TabItem>
         </TabControl>

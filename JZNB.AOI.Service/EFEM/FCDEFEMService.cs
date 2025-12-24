@@ -159,7 +159,7 @@ namespace JZNB.AOI.Service.EFEM
                 LogService.Instance.Info($"{str}:{message.Trim()}", ModuleName);
 
                 str = Utils.TryFindResource("ADDUpperStr", "ADD");
-                var messages = message.Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()).ToList();
+                var messages = message.Split(new char[] { '\r', '\n',';' }, StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()).ToList();
                 foreach (var msg in messages)
                 {
                     LogService.Instance.Info($"{str}:{msg}", ModuleName);
@@ -1646,6 +1646,10 @@ namespace JZNB.AOI.Service.EFEM
         {
             try
             {
+                if (state == eBuzzerState.KEEP)
+                {
+                    return true;
+                }
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 Flag.IsSetBuzzer = false;

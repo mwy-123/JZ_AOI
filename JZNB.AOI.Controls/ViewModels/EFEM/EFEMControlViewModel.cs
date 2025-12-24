@@ -45,19 +45,19 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         /// EFEM所有工位
         /// </summary>
         [ObservableProperty]
-        private ObservableCollection<string>? _Positions;
+        private ObservableCollection<string>? positions;
 
         /// <summary>
         /// 选择的工位
         /// </summary>
         [ObservableProperty]
-        private string? _SelectedPosition;
+        private string? selectedPosition;
 
         /// <summary>
         /// 所有ARM
         /// </summary>
         [ObservableProperty]
-        private ObservableCollection<string>? _ARMs;
+        private ObservableCollection<string>? aRMs;
 
         /// <summary>
         /// 选择的ARM
@@ -70,26 +70,26 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         /// 所有的LoadPort
         /// </summary>
         [ObservableProperty]
-        private ObservableCollection<string>? _LoadPorts;
+        private ObservableCollection<string>? loadPorts;
 
         /// <summary>
         /// 选择的LoadPort
         /// </summary>
         [ObservableProperty]
-        private string? _SelectedLoadPort;
+        private string? selectedLoadPort;
 
 
         /// <summary>
         /// 所有的Slot
         /// </summary>
         [ObservableProperty]
-        private ObservableCollection<string>? _Slots;
+        private ObservableCollection<string>? slots;
 
         /// <summary>
         /// 选择的Slot
         /// </summary>
         [ObservableProperty]
-        private string? _SelectedSlot;
+        private string? selectedSlot;
 
         /// <summary>
         /// 显示IO状态

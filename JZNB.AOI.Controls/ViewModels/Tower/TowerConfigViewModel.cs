@@ -1,4 +1,5 @@
-﻿using JZNB.AOI.Common;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Model.DbModel.Tower;
 using OpenCvSharp;
@@ -10,18 +11,30 @@ using System.Threading.Tasks;
 
 namespace JZNB.AOI.Controls.ViewModels.Tower
 {
-    public class TowerConfigViewModel : ViewModelBase
+    public partial class TowerConfigViewModel : ViewModelBase
     {
         /// <summary>
         /// 模块名称，生成log用
         /// </summary>
         public string ModuleName { get; set; } = "Tower Config";
 
-        public TowerConfigInfo IdleConfig { get; set; } = new TowerConfigInfo() { TowerState = eTowerState.IDLE.ToString() };
-        public TowerConfigInfo RunConfig { get; set; } = new TowerConfigInfo() { TowerState = eTowerState.RUN.ToString() };
-        public TowerConfigInfo FoupOnConfig { get; set; } = new TowerConfigInfo() { TowerState = eTowerState.FOUPON.ToString() };
-        public TowerConfigInfo FoupOffConfig { get; set; } = new TowerConfigInfo() { TowerState = eTowerState.FOUPOFF.ToString() };
-        public TowerConfigInfo AlarmConfig { get; set; } = new TowerConfigInfo() { TowerState = eTowerState.ALARM.ToString() };
+        [ObservableProperty]
+        private TowerConfigInfo? idleConfig;
+
+        [ObservableProperty]
+        private TowerConfigInfo? runConfig;
+
+        [ObservableProperty]
+        private TowerConfigInfo? succeedConfig;
+
+        [ObservableProperty]
+        private TowerConfigInfo? foupOnConfig;
+
+        [ObservableProperty]
+        private TowerConfigInfo? foupOffConfig;
+
+        [ObservableProperty]
+        private TowerConfigInfo? alarmConfig;
 
         public TowerConfigViewModel()
         {
@@ -41,7 +54,15 @@ namespace JZNB.AOI.Controls.ViewModels.Tower
                 LogService.Error($"{str}:RUN");
                 return;
             }
-            RunConfig = run.Clone();;
+            RunConfig = run.Clone();
+            var succeed = GlobalData.TowerConfigs.FirstOrDefault(m => m.TowerState == eTowerState.SUCCEED.ToString());
+            if (succeed == null)
+            {
+                str = Utils.TryFindResource("CannotFindStr", "Can not find");
+                LogService.Error($"{str}:SUCCEED");
+                return;
+            }
+            SucceedConfig = succeed.Clone(); ;
             var foupon = GlobalData.TowerConfigs.FirstOrDefault(m => m.TowerState == eTowerState.FOUPON.ToString());
             if (foupon == null)
             {

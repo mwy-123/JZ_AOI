@@ -16,7 +16,7 @@ namespace JZNB.AOI.Common
         /// ±∏”√
         /// </summary>
         [ObservableProperty]
-        private string? _Title;
+        private string? title;
 
         public LogService LogService = LogService.Instance;
 

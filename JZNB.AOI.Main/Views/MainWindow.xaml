@@ -9,7 +9,7 @@
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:MainWindowViewModel}"
          FontFamily="Microsoft YaHei" FontWeight="ExtraLight" WindowState="Maximized"
-        WindowStyle="None"  WindowStartupLocation="CenterScreen" Background="White"
+        WindowStyle="None"  WindowStartupLocation="CenterScreen"  Background="White"
         ResizeMode="CanResize"  AllowsTransparency="True" Foreground="{StaticResource PrimaryTextBrush}"
         MinHeight="850" MinWidth="1350" Title="{Binding Title}" Height="810" Width="1560">
 

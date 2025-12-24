@@ -63,14 +63,14 @@ namespace JZNB.AOI.Auto.ViewModel
         /// 对应Recipe选择ViewModel
         /// </summary>
         [ObservableProperty]
-        private RecipeViewModel? _RecipeVM;
+        private RecipeViewModel? recipeVM;
 
 
         /// <summary>
         /// LoadPort的ViewModel
         /// </summary>
         [ObservableProperty]
-        private LoadPortViewModel? _LPVM;
+        private LoadPortViewModel? lPVM;
 
         /// <summary>
         /// 更新命令状态
@@ -202,7 +202,7 @@ namespace JZNB.AOI.Auto.ViewModel
                     var str = Utils.TryFindResource("AllJobsCompleteStr", "All jobs completed");
                     LogService.Instance.Info(str, ModuleName);
                     Commons.IsBusy = false;
-                    GlobalData.TowerState.Idle = true;
+                    GlobalData.TowerState.Alarm = true;
                     GlobalData.JobEvent.Reset();
                     str = Utils.TryFindResource("ResetJobEventStr", "Set job event");
                     LogService.Instance.Info($"{str}", ModuleName);

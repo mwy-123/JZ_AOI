@@ -244,7 +244,7 @@ namespace JZNB.AOI.Controls.Views.Tower
                         break;
 
                     case eLedState.ON:
-                        control.LedYellow.Fill = greenBrush;
+                        control.LedYellow.Fill = yellowBrush;
                         break;
 
                     case eLedState.BLINK:
