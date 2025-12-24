@@ -396,7 +396,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             markPosition.X = AxisX.GetPosition();
             markPosition.Y = AxisY.GetPosition();
             markPosition.Z = AxisZ.GetPosition();
-            markPosition.Theta = AxisR.GetPosition(); 
+            markPosition.Theta = AxisR.GetPosition();  
           
             markPosition.TemplatePath = tempelateSavePath;
             markPosition.TemplatePos.X = rect.X + rect.Width / 2f;
