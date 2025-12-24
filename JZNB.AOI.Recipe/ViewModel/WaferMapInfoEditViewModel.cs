@@ -467,7 +467,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 maxBufferSize = 1000,
             };
             JZMat tempelate = new JZMat();
-            OpenCVAlgService.CreateTemplate(_algTool, everyDieNoMat, img, rect, modelpara, out tempelate);
+            OpenCVAlgService.CreateTemplate(_algTool, everyDieNoMat, img, rect, modelpara,  tempelate);
 
             double imgPosx = 0, imgPosy = 0;
             int res = OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, img, tempelate, out imgPosx, out imgPosy);

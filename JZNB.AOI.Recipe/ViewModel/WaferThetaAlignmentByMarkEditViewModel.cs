@@ -366,7 +366,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             };
 
             JZMat tempelate = new JZMat();
-            OpenCVAlgService.CreateTemplate(_algTool, everyDieNoMat, img, rect, modelpara, out tempelate);
+            OpenCVAlgService.CreateTemplate(_algTool, everyDieNoMat, img, rect, modelpara,tempelate);
 
             Common.Position markStagePos = new Common.Position();
             markStagePos.X = AxisX.GetPosition();
@@ -380,13 +380,13 @@ namespace JZNB.AOI.Recipe.ViewModel
             string tempelateSavePath = "";  
             if (IsSetLeft)
             {
-                LeftTempelate = tempelate;
+            
                 markPosition = _waferThetaAlignmentByMark.LeftMark;
                 tempelateSavePath = Path.Combine(_currentRecipe.RecipeAttachmentPath,_waferThetaAlignmentByMark.Name, "LeftMark.bmp");
             }
             else
             {
-                RightTempelate = tempelate;
+            
                 markPosition = _waferThetaAlignmentByMark.RightMark;
                 tempelateSavePath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferThetaAlignmentByMark.Name, "RightMark.bmp");
 
@@ -514,7 +514,8 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
             EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
             everyDieNoMat.index = 0;
-            if (OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, leftIamge, leftMark.GetTemplate(),leftIamgePos) != 0)
+            var t = leftMark.GetTemplate();
+            if (OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, leftIamge, t, leftIamgePos) != 0)
             {
                 //模板匹配失败
             }
