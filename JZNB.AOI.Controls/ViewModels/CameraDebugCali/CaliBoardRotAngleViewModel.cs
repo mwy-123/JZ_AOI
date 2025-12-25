@@ -71,7 +71,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         [RelayCommand]
         public void AddCurrentPos()
         {
-            double x = 
+
             double y = MotionService!.AxisY!.GetPosition();
             double z = MotionService!.AxisZ!.GetPosition();
 
@@ -79,13 +79,11 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             {
                 X = MotionService!.AxisX!.GetPosition(),
                 Y = MotionService!.AxisY!.GetPosition(),
-                Z = MotionService!.AxisZ!.GetPosition()
-                i
+                Z = MotionService!.AxisZ!.GetPosition(),
+                Index = CaliBoardAnglePos.Count + 1
             };
 
-            CaliBoardAnglePos.Add()
-
-            RotationCenterCaliMode.AddPoint(x, y);
+            CaliBoardAnglePos.Add(caliBoardAnglePos);
         }
 
         [RelayCommand]
@@ -100,18 +98,18 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         [RelayCommand]
         public void DelSelectedPos(RotaionCenterThickPos? position)
         {
-            if (position == null) return;
-            var selpos = RotationCenterCaliMode.ThickCaliPos.Where(s => s.Index == position!.Index).First();
-            if (selpos != null)
-            {
-                RotationCenterCaliMode.ThickCaliPos.Remove(selpos);
-            }
+            //if (position == null) return;
+            //var selpos = RotationCenterCaliMode.ThickCaliPos.Where(s => s.Index == position!.Index).First();
+            //if (selpos != null)
+            //{
+            //    RotationCenterCaliMode.ThickCaliPos.Remove(selpos);
+            //}
         }
 
         [RelayCommand]
         public void DelAllPos(RotaionCenterThickPos? position)
         {
-            RotationCenterCaliMode.ThickCaliPos.Clear();
+            //RotationCenterCaliMode.ThickCaliPos.Clear();
         }
         #endregion
     }

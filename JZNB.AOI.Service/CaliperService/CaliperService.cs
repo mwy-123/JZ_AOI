@@ -16,11 +16,7 @@ namespace JZNB.AOI.Service.CaliperService
     public class CaliperService : ICaliperService, IDisposable
     {
         #region 私有字段
-
-        private readonly object _lockObject = new object();
         private bool _disposed;
-
-        private readonly List<CaliperInfo> _calipers = new List<CaliperInfo>();
 
         public int CaliperCount { get; }
         #endregion
@@ -130,85 +126,169 @@ namespace JZNB.AOI.Service.CaliperService
                 matchScore.Dispose();
             }
 
-            // ========== 验证边缘点数量 ==========
-            if (allResultRows.Count < 2)
+            // 调用公共方法计算交点
+            if (FitLinesAndCalculateIntersection(allResultRows, allResultCols, out double x, out double y ))
+            {
+                LogService.Instance.Info($"直线交点计算成功: X={x:F4}, Y={y:F4}");
+                return (x, y);
+            }
+            else
+            {
+                LogService.Instance.Error($"直线交点计算失败");
+                return (double.NaN, double.NaN);
+            }
+        }
+
+        public (double x, double y) GetMarkeLocal(HObject Image, CaliperInfo caliperInfo)
+        {
+            // 参数验证
+            if (caliperInfo == null)
+            {
+                LogService.Instance.Error("CaliperInfo 不能为空");
+                return (double.NaN, double.NaN);
+            }
+
+            if (caliperInfo.RakeParams == null || caliperInfo.RakeParams.Count < 2)
             {
                 LogService.Instance.Error("卡尺ROI数量不足，需要至少2个卡尺来拟合两条直线");
                 return (double.NaN, double.NaN);
             }
 
-            // 检查每组边缘点是否足够拟合直线（至少需要2个点）
-            if (allResultRows[0].Length < 2 || allResultRows[1].Length < 2)
+            // 从 CaliperInfo 中提取参数
+            RoiItem shapeModeRoi = caliperInfo.ShapeModeRoi;
+            HTuple shapeModeHandle = caliperInfo.shapeModeHandle;
+
+            // 模板创建时的参考位置（原始位置）
+            double refRow = shapeModeRoi.Row;
+            double refCol = shapeModeRoi.Col;
+
+            HTuple matchRow, matchCol, matchAngle, matchScore;
+            // 形状模板匹配
+            HOperatorSet.FindShapeModel(
+                       Image,                          // 输入图像
+                       shapeModeHandle,                // 模板句柄
+                       new HTuple(-Math.PI),           // 起始角度
+                       new HTuple(2 * Math.PI),        // 角度范围
+                       new HTuple(0.5),                // 最小匹配分数
+                       new HTuple(1),                  // 最大匹配数量
+                       new HTuple(0.5),                // 最大重叠
+                       "least_squares",                // 子像素精度
+                       new HTuple(0),                  // 金字塔层级
+                       new HTuple(0.9),                // 贪婪度
+                       out matchRow,
+                       out matchCol,
+                       out matchAngle,
+                       out matchScore);
+
+            // 验证匹配结果
+            if (matchScore.Length == 0 || matchScore.D < 0.5)
             {
-                LogService.Instance.Error($"边缘点不足：直线1有{allResultRows[0].Length}个点，直线2有{allResultRows[1].Length}个点");
+                LogService.Instance.Error($"模板匹配失败，分数: {(matchScore.Length > 0 ? matchScore.D.ToString("F3") : "无")}");
+                matchRow.Dispose();
+                matchCol.Dispose();
+                matchAngle.Dispose();
+                matchScore.Dispose();
                 return (double.NaN, double.NaN);
             }
 
+            // 获取匹配到的位置和角度
+            double foundRow = matchRow.D;
+            double foundCol = matchCol.D;
+            double foundAngle = matchAngle.D;
 
-            // ========== 拟合两条直线（亚像素级别） ==========
-            HTuple rowBegin1, colBegin1, rowEnd1, colEnd1, nr1, nc1, dist1;
-            HTuple rowBegin2, colBegin2, rowEnd2, colEnd2, nr2, nc2, dist2;
+            // 计算从原始位置到匹配位置的刚性变换矩阵
+            HTuple homMat2D;
+            HOperatorSet.VectorAngleToRigid(
+                refRow, refCol, 0,                      // 原始位置和角度
+                foundRow, foundCol, foundAngle,         // 匹配后的位置和角度
+                out homMat2D);
 
-            // 拟合第一条直线
-            HObject contour1;
-            HOperatorSet.GenContourPolygonXld(out contour1, allResultRows[0], allResultCols[0]);
-            HOperatorSet.FitLineContourXld(
-                contour1,
-                "tukey",           // 鲁棒拟合算法，对异常点不敏感
-                -1,                // 最大迭代次数
-                0, 5, 2,           // 参数
-                out rowBegin1, out colBegin1,
-                out rowEnd1, out colEnd1,
-                out nr1, out nc1, out dist1);
+            // 存储两组边缘点（对应两条直线）
+            List<HTuple> allResultRows = new List<HTuple>();
+            List<HTuple> allResultCols = new List<HTuple>();
 
-            // 拟合第二条直线
-            HObject contour2;
-            HOperatorSet.GenContourPolygonXld(out contour2, allResultRows[1], allResultCols[1]);
-            HOperatorSet.FitLineContourXld(
-                contour2,
-                "tukey",
-                -1,
-                0, 5, 2,
-                out rowBegin2, out colBegin2,
-                out rowEnd2, out colEnd2,
-                out nr2, out nc2, out dist2);
-
-            // ========== 计算两条直线的交点（亚像素级别） ==========
-            HTuple intersectRow, intersectCol, isParallel;
-            HOperatorSet.IntersectionLines(
-                rowBegin1.D, colBegin1.D, rowEnd1.D, colEnd1.D,
-                rowBegin2.D, colBegin2.D, rowEnd2.D, colEnd2.D,
-                out intersectRow, out intersectCol, out isParallel);
-
-            HObject cross = new HObject();
-            HOperatorSet.GenCrossContourXld(out cross, intersectRow, intersectCol, 15, 3.14);
-
-            // 检查是否平行（无交点）
-            if (isParallel.I == 1)
+            try
             {
-                LogService.Instance.Error("两条直线平行，无法计算交点");
-                contour1.Dispose();
-                contour2.Dispose();
-                return (double.NaN, double.NaN);
+                // 遍历每个 RakeParam 进行边缘检测
+                foreach (var rakeParam in caliperInfo.RakeParams)
+                {
+                    if (rakeParam.RoiItem == null)
+                    {
+                        LogService.Instance.Warn("RakeParam 中的 RoiItem 为空，跳过");
+                        continue;
+                    }
+
+                    var roi = rakeParam.RoiItem;
+
+                    // 对 ROI 进行仿射变换
+                    double row, col, phi, length1, length2;
+                    TransformRectangle2(homMat2D, roi.Row, roi.Col, roi.Phi, roi.Length1, roi.Length2,
+                        out row, out col, out phi, out length1, out length2);
+
+                    // 创建变换后的临时 ROI（不修改原始 ROI）
+                    RoiItem transformedRoi = new RoiItem
+                    {
+                        Row = row,
+                        Col = col,
+                        Phi = phi,
+                        Length1 = length1,
+                        Length2 = length2,
+                        Roitype = RoiType.RotatedRectangle
+                    };
+
+                    if (rakeParam.RakeInfo == null)  
+                    {
+                        LogService.Instance.Error("当前卡尺参数为空");
+                        return (double.NaN, double.NaN);
+                    }
+
+                    RakeCaliperInfo rakeCaliperInfo = (RakeCaliperInfo)rakeParam.RakeInfo!.Clone();
+                    rakeCaliperInfo.SetRakeParam(transformedRoi);
+
+                    // 调用 rake 卡尺工具检测边缘
+                    HObject regions;
+                    HTuple resultRow, resultCol;
+                    rake(Image, out regions, rakeCaliperInfo, out resultRow, out resultCol);
+
+                    // 存储边缘点（注意：这里不能立即释放 resultRow 和 resultCol）
+                    allResultRows.Add(resultRow);
+                    allResultCols.Add(resultCol);
+
+                    // 释放 regions
+                    regions.Dispose();
+                }
+
+                // 调用公共方法计算交点
+                if (FitLinesAndCalculateIntersection(allResultRows, allResultCols, out double x, out double y))
+                {
+                    LogService.Instance.Info($"直线交点计算成功: X={x:F4}, Y={y:F4}");
+                    return (x, y);
+                }
+                else
+                {
+                    LogService.Instance.Error($"直线交点计算失败");
+                    return (double.NaN, double.NaN);
+                }
             }
+            finally
+            {
+                // 统一释放资源
+                matchRow.Dispose();
+                matchCol.Dispose();
+                matchAngle.Dispose();
+                matchScore.Dispose();
+                homMat2D.Dispose();
 
-            // 释放资源
-            contour1.Dispose();
-            contour2.Dispose();
-            homMat2D.Dispose();
-
-            // 返回交点坐标 (Column = X, Row = Y)
-            double intersectX = intersectCol.D;
-            double intersectY = intersectRow.D;
-
-            LogService.Instance.Info($"直线交点: X={intersectX:F4}, Y={intersectY:F4}");
-
-            return (intersectX, intersectY);
-        }
-
-        public (double x, double y) GetMarkeLocal(HObject Image, CaliperInfo caliperInfo)
-        {
-            return (0, 0);
+                // 释放边缘点结果
+                foreach (var row in allResultRows)
+                {
+                    row?.Dispose();
+                }
+                foreach (var col in allResultCols)
+                {
+                    col?.Dispose();
+                }
+            }
         }
 
 
@@ -276,6 +356,106 @@ namespace JZNB.AOI.Service.CaliperService
             newEndCol1.Dispose();
             newEndRow2.Dispose();
             newEndCol2.Dispose();
+        }
+
+        /// <summary>
+        /// 根据两组边缘点拟合直线并计算交点
+        /// </summary>
+        /// <param name="allResultRows">边缘点行坐标列表（至少2组）</param>
+        /// <param name="allResultCols">边缘点列坐标列表（至少2组）</param>
+        /// <param name="x">输出：交点X坐标（列坐标）</param>
+        /// <param name="y">输出：交点Y坐标（行坐标）</param>
+        /// <returns>是否成功计算交点</returns>
+        public bool FitLinesAndCalculateIntersection(
+            List<HTuple> allResultRows,
+            List<HTuple> allResultCols,
+            out double x,
+            out double y)
+        {
+            // 初始化输出参数
+            x = double.NaN;
+            y = double.NaN;
+
+            // ========== 验证边缘点数量 ==========
+            if (allResultRows == null || allResultCols == null)
+            {
+                return false;
+            }
+
+            if (allResultRows.Count < 2 || allResultCols.Count < 2)
+            {
+                return false;
+            }
+
+            // 检查每组边缘点是否足够拟合直线（至少需要2个点）
+            if (allResultRows[0].Length < 2 || allResultRows[1].Length < 2)
+            {
+                return false;
+            }
+
+            HObject contour1 = null;
+            HObject contour2 = null;
+
+            try
+            {
+                // ========== 拟合两条直线（亚像素级别） ==========
+                HTuple rowBegin1, colBegin1, rowEnd1, colEnd1, nr1, nc1, dist1;
+                HTuple rowBegin2, colBegin2, rowEnd2, colEnd2, nr2, nc2, dist2;
+
+                // 拟合第一条直线
+                HOperatorSet.GenContourPolygonXld(out contour1, allResultRows[0], allResultCols[0]);
+                HOperatorSet.FitLineContourXld(
+                    contour1,
+                    "tukey",           // 鲁棒拟合算法，对异常点不敏感
+                    -1,                // 最大迭代次数
+                    0, 5, 2,           // 参数
+                    out rowBegin1, out colBegin1,
+                    out rowEnd1, out colEnd1,
+                    out nr1, out nc1, out dist1);
+
+                // 拟合第二条直线
+                HOperatorSet.GenContourPolygonXld(out contour2, allResultRows[1], allResultCols[1]);
+                HOperatorSet.FitLineContourXld(
+                    contour2,
+                    "tukey",
+                    -1,
+                    0, 5, 2,
+                    out rowBegin2, out colBegin2,
+                    out rowEnd2, out colEnd2,
+                    out nr2, out nc2, out dist2);
+
+                // ========== 计算两条直线的交点（亚像素级别） ==========
+                HTuple intersectRow, intersectCol, isParallel;
+                HOperatorSet.IntersectionLines(
+                    rowBegin1.D, colBegin1.D, rowEnd1.D, colEnd1.D,
+                    rowBegin2.D, colBegin2.D, rowEnd2.D, colEnd2.D,
+                    out intersectRow, out intersectCol, out isParallel);
+
+                // 检查是否平行（无交点）
+                if (isParallel.I == 1)
+                {
+                    return false;
+                }
+
+                // 设置输出值 (Column = X, Row = Y)
+                x = intersectCol.D;
+                y = intersectRow.D;
+
+                return true;
+            }
+            catch (HalconException ex)
+            {
+                return false;
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+            finally
+            {
+                contour1?.Dispose();
+                contour2?.Dispose();
+            }
         }
 
 
