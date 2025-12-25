@@ -26,11 +26,18 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
         public CaliperType ToolType { get; set; }
 
         #region 参数
-        public List<RakeCaliperInfo> RakeInfos { get; set; } = new();
-
-        public List<CircleCaliperInfo> CircleInfos { get; set; } = new();
+        public List<RakeParam> RakeParams { get; set; } = new();
 
         #endregion
+    }
+
+
+    public class RakeParam
+    {
+        public RoiItem RoiItem { get; set; } 
+        public RakeCaliperInfo RakeInfo { get; set; } = new RakeCaliperInfo();
+        public CircleCaliperInfo CircleInfo { get; set; } = new CircleCaliperInfo();
+
     }
 
     /// <summary>

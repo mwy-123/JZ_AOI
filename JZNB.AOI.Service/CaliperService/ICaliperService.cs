@@ -13,6 +13,27 @@ namespace JZNB.AOI.Service.CaliperService
 {
     public interface ICaliperService
     {
+        /// <summary>
+        /// 矩形卡尺获取交点
+        /// </summary>
+        /// <param name="Image">图片</param>
+        /// <param name="shapeModeRoi">模板ROI</param>
+        /// <param name="shapeModeHandle">模板句柄</param>
+        /// <param name="caliperRoi">卡尺ROI</param>
+        /// <param name="caliperCount">卡尺齿数</param>
+        /// <returns></returns>
         (double x, double y) GetMarkeLocal(HObject Image, RoiItem shapeModeRoi, HTuple shapeModeHandle, List<RoiItem> caliperRoi, int caliperCount);
+
+
+        /// <summary>
+        /// 圆心卡尺获取圆心
+        /// </summary>
+        /// <param name="Image">图片</param>
+        /// <param name="shapeModeRoi">模板ROI</param>
+        /// <param name="shapeModeHandle">模板句柄</param>
+        /// <param name="caliperRoi">卡尺ROI</param>
+        /// <param name="caliperCount">卡尺齿数</param>
+        /// <returns></returns>
+        double GetCircleMarkeLocal(HObject Image, RoiItem shapeModeRoi, HTuple shapeModeHandle, List<RoiItem> caliperRoi, int caliperCount);
     }
 }

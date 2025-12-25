@@ -8,6 +8,7 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.Motion;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Globals.Camera.Bopixels;
+using JZNB.AOI.Globals.Light;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.Camera.NinePointCali;
@@ -15,10 +16,12 @@ using JZNB.AOI.Model.Camera.RotationCenterCali;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Resource.Converters;
+using JZNB.AOI.Service.CaliperService;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Camera.CaliService;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.Motion;
+using JZNB.AOI.Service.Turret;
 using Microsoft.Extensions.DependencyInjection;
 using SqlSugar;
 using System;
@@ -42,31 +45,32 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
     public abstract partial class CameraViewModelBase : ViewModelBase
     {
         #region 字段
-        private readonly Dispatcher dispatcher;
-        private int roiNameCounter = 0;
+        public readonly Dispatcher dispatcher;
+        public int roiNameCounter = 0;
         #endregion
 
         #region 属性
         /// <summary>
         /// 日志源标识（子类必须实现）
         /// </summary>
-        protected abstract string LogSource { get; }
+        public abstract string LogSource { get; }
         #endregion
 
         #region 服务
 
-        private readonly ICameraService? CameraService;
-        private readonly IMotionService? MotionService;
-        private readonly ICaliService? CaliService;
-
+        public readonly ICameraService? CameraService;
+        public readonly IMotionService? MotionService;
+        public readonly ICaliService? CaliService;
+        public readonly ICaliperService? CaliperService;
+        public readonly ITurretService? TurretService;
         #endregion
 
         #region 相机相关属性
 
         [ObservableProperty]
-        private ObservableCollection<ICamera> cameras = new();
+        public ObservableCollection<ICamera> cameras = new();
 
-        private ICamera? selectedCamera;
+        public ICamera? selectedCamera;
         public ICamera? SelectedCamera
         {
             get => selectedCamera;
@@ -94,70 +98,27 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
             }
         }
 
-        [ObservableProperty]
-        private FrameData? currentFrameData;
-
-        [ObservableProperty]
-        private ulong frameCount;
-
-        [ObservableProperty]
-        private int frameCountForFps;
-
-        [ObservableProperty]
-        private bool isBusy;
-
-        #endregion
-
-        #region 镜头相关属性
-
         /// <summary>
-        /// 镜头列表
+        /// 当前选择的光源
         /// </summary>
         [ObservableProperty]
-        private ObservableCollection<LensConfig> lens = new();
-
-        /// <summary>
-        /// 选中的镜头
-        /// </summary>
-        private LensConfig? selectLens;
-        public LensConfig? SelectLens
-        {
-            get => selectLens;
-            set
-            {
-                if (SetProperty(ref selectLens, value))
-                {
-                }
-            }
-        }
-
-        #endregion
-
-        #region ROI相关属性
+        public RedLightController selectLightTable;
 
         [ObservableProperty]
-        private RoiType currentRoiType = RoiType.None;
+        public FrameData? currentFrameData;
 
         [ObservableProperty]
-        private ObservableCollection<RoiItem> roiList = new();
+        public ulong frameCount;
 
         [ObservableProperty]
-        private RoiItem? selectedRoi;
+        public string statusText = "未连接";
 
         [ObservableProperty]
-        private bool isDrawingRoi;
+        public int frameCountForFps;
 
         [ObservableProperty]
-        private string templateSavePath = "";
+        public bool isBusy;
 
-        #endregion
-
-        #region 光源相关属性
-        /// <summary>
-        /// 是否开启
-        /// </summary>
-        [ObservableProperty]
-        private bool isLightOn;
 
         private bool isSingleGrabEnabled;
         /// <summary>
@@ -228,71 +189,70 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
             get { return isIOStopVisible; }
             set { isIOStopVisible = value; OnPropertyChanged(); }
         }
+        #endregion
+
+        #region 镜头相关属性
 
         /// <summary>
-        /// 设置采集状态 - 统一管理所有采集按钮的启用和可见状态
+        /// 镜头列表
         /// </summary>
-        public void SetGrabState()
+        [ObservableProperty]
+        public ObservableCollection<LensConfig> lens = new();
+
+        /// <summary>
+        /// 选中的镜头
+        /// </summary>
+        private LensConfig? selectLens;
+        public LensConfig? SelectLens
         {
-            // 情况1: 相机未选择或未连接 - 所有按钮禁用，显示开始按钮
-            if (SelectedCamera == null || !SelectedCamera.IsConnected)
+            get => selectLens;
+            set
             {
-                // 禁用所有采集按钮
-                IsSingleGrabEnabled = false;
-                IsContinuousGrabEnabled = false;
-                IsIOGrabEnabled = false;
-
-                // 显示开始按钮，隐藏停止按钮
-                IsContinuousStartVisible = true;
-                IsContinuousStopVisible = false;
-                IsIOStartVisible = true;
-                IsIOStopVisible = false;
-                return;
-            }
-
-            // 情况2: 已连接但未采集 - 所有开始按钮可用
-            if (!SelectedCamera.IsGrabbing)
-            {
-                IsSingleGrabEnabled = true;
-                IsContinuousGrabEnabled = true;
-                IsIOGrabEnabled = true;
-
-                IsContinuousStartVisible = true;
-                IsContinuousStopVisible = false;
-                IsIOStartVisible = true;
-                IsIOStopVisible = false;
-                return;
-            }
-
-            // 情况3: 正在采集 - 根据触发源决定显示哪个停止按钮
-            // 禁用所有开始按钮
-            IsSingleGrabEnabled = false;
-            IsContinuousGrabEnabled = false;
-            IsIOGrabEnabled = false;
-
-            var triggerSource = SelectedCamera.Config.TriggerSource;
-
-            // 判断是实时采集（自由运行/软触发）还是IO采集
-            bool isIOTrigger = triggerSource == TriggerSource.Line0 ||
-                               triggerSource == TriggerSource.Line1;
-
-            if (isIOTrigger)
-            {
-                // IO采集中 - 显示IO停止按钮
-                IsContinuousStartVisible = true;
-                IsContinuousStopVisible = false;
-                IsIOStartVisible = false;
-                IsIOStopVisible = true;
-            }
-            else
-            {
-                // 实时采集中（LinkTrigger0, Software等）- 显示实时停止按钮
-                IsContinuousStartVisible = false;
-                IsContinuousStopVisible = true;
-                IsIOStartVisible = true;
-                IsIOStopVisible = false;
+                if (SetProperty(ref selectLens, value))
+                {
+                }
             }
         }
+
+        #endregion
+
+        #region ROI相关属性
+
+        [ObservableProperty]
+        public RoiType currentRoiType = RoiType.None;
+
+        [ObservableProperty]
+        public ObservableCollection<RoiItem> roiList = new();
+
+        [ObservableProperty]
+        public RoiItem? selectedRoi;
+
+        [ObservableProperty]
+        public bool isDrawingRoi;
+
+        [ObservableProperty]
+        public string templateSavePath = "";
+
+        #endregion
+
+        #region 光源相关属性
+        /// <summary>
+        /// 是否开启
+        /// </summary>
+        [ObservableProperty]
+        public bool isLightOn;
+
+        /// <summary>
+        /// 亮度值
+        /// </summary>
+        [ObservableProperty]
+        public int intensity;
+
+        [ObservableProperty]
+        public bool isNormallyOnMode;
+
+        [ObservableProperty]
+        public bool isTriggerMode;
         #endregion
 
         #region 构造函数
@@ -304,6 +264,8 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
             CameraService = NavService.Services?.GetRequiredService<ICameraService>();
             MotionService = NavService.Services?.GetRequiredService<IMotionService>();
             CaliService = NavService.Services?.GetRequiredService<ICaliService>();
+            CaliperService = NavService.Services?.GetRequiredService<ICaliperService>();
+            TurretService = NavService.Services?.GetRequiredService<ITurretService>();
 
             // 初始化相机列表
             if (CameraService != null)
@@ -326,7 +288,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         #endregion
 
         #region 初始化方法
-        private void UpdateLensList()
+        public virtual void UpdateLensList()
         {
             try
             {
@@ -362,7 +324,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
         #region 消息处理
 
-        private void RegisterMessages()
+        public void RegisterMessages()
         {
             WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(
                 this,
@@ -373,7 +335,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
                 });
         }
 
-        private void HandleRoiDrawCompleted(RoiDrawResult result)
+        public void HandleRoiDrawCompleted(RoiDrawResult result)
         {
             try
             {
@@ -394,7 +356,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
             }
         }
 
-        private void AssignRoiName(RoiItem roi)
+        public void AssignRoiName(RoiItem roi)
         {
             if (string.IsNullOrEmpty(roi.Name))
             {
@@ -419,7 +381,11 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
             }
         }
 
-        private void SendRefreshRoiDisplayMessage()
+
+        /// <summary>
+        /// 发送刷新ROI显示消息
+        /// </summary>
+        public void SendRefreshRoiDisplayMessage()
         {
             WeakReferenceMessenger.Default.Send(
                 RefreshRoiDisplayMessage.Instance,
@@ -428,27 +394,476 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
         #endregion
 
+        #region 镜头切换命令
+
+        /// <summary>
+        /// 镜头选择改变命令
+        /// </summary>
+        [RelayCommand]
+        public async Task LensSelectChangedAsync()
+        {
+            if (SelectLens == null) return;
+
+            try
+            {
+                IsBusy = true;
+                string magText = SelectLens.Magnification.GetDescription();
+
+                // PS: 实际切换镜头的逻辑（调用转塔服务）
+                // 需要先判断Z轴位置是否安全
+                SelectedCamera.MFTurret!.MoveDesignateLens(SelectLens!.Magnification);
+
+                await Task.Delay(100);
+
+                LogService.Instance.Info($"切换到镜头: {magText}", LogSource);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"切换镜头失败: {ex.Message}", LogSource);
+                MessageBox.Show($"切换镜头失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
+        /// <summary>
+        /// 切换相机改变命令
+        /// </summary>
+        /// <returns></returns>
+        [RelayCommand]
+        public async Task CameraSelectionChanged()
+        {
+            if (SelectedCamera == null) return;
+
+            try
+            {
+                IsBusy = true;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"切换相机失败: {ex.Message}", LogSource);
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+        #endregion
+
+        #region 相机和图像命令
+
+        [RelayCommand]
+        public void ApplyExposure()
+        {
+            if (SelectedCamera == null || !SelectedCamera.IsConnected) return;
+
+            if (SelectedCamera is BopixelCamera bopixelCamera)
+            {
+                if (!bopixelCamera.SetExposureTime(SelectedCamera.Config.ExposureTime))
+                {
+                    MessageBox.Show("设置曝光时间失败", "错误", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    LogService.Instance.Error($"设置曝光时间失败: {SelectedCamera.Config.ExposureTime}", LogSource);
+                }
+            }
+        }
+
+        [RelayCommand]
+        public void ApplyGain()
+        {
+            if (SelectedCamera == null || !SelectedCamera.IsConnected) return;
+
+            if (SelectedCamera is BopixelCamera bopixelCamera)
+            {
+                if (!bopixelCamera.SetGain(SelectedCamera.Config.Gain))
+                {
+                    MessageBox.Show("设置增益失败", "错误", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    LogService.Instance.Error($"设置增益失败: {SelectedCamera.Config.Gain}", LogSource);
+                }
+            }
+        }
+
+        [RelayCommand]
+        public void SaveImage()
+        {
+            if (CurrentFrameData == null) return;
+
+            var dialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Filter = "BMP图像|*.bmp|PNG图像|*.png|JPEG图像|*.jpg|TIFF图像|*.tiff|所有文件|*.*",
+                DefaultExt = ".bmp",
+                FileName = $"Image_{DateTime.Now:yyyyMMdd_HHmmss}"
+            };
+
+            if (dialog.ShowDialog() == true)
+            {
+                try
+                {
+                    string ext = Path.GetExtension(dialog.FileName).ToLower();
+                    string format = ext switch
+                    {
+                        ".png" => "png",
+                        ".jpg" or ".jpeg" => "jpeg",
+                        ".tiff" or ".tif" => "tiff",
+                        _ => "bmp"
+                    };
+
+                    using HObject currimage = CurrentFrameData.ToHObject();
+                    HOperatorSet.WriteImage(currimage, format, 0, dialog.FileName);
+                    LogService.Instance.Info($"图像已保存到: {dialog.FileName}", LogSource);
+                }
+                catch (Exception ex)
+                {
+                    LogService.Instance.Error($"保存图像失败: {ex.Message}", LogSource);
+                    MessageBox.Show($"保存图像失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+        }
+
+        [RelayCommand]
+        public void LoadImage()
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Filter = "图像文件|*.bmp;*.png;*.jpg;*.jpeg;*.tiff;*.tif|所有文件|*.*"
+            };
+
+            if (dialog.ShowDialog() == true)
+            {
+                try
+                {
+                    HOperatorSet.ReadImage(out HObject image, dialog.FileName);
+                    CurrentFrameData = FrameData.FromHObject(image);
+
+                    HOperatorSet.GetImageSize(image, out HTuple width, out HTuple height);
+                    if (SelectedCamera != null)
+                    {
+                        SelectedCamera.Config.Width = width.I;
+                        SelectedCamera.Config.Height = height.I;
+                    }
+
+                    image.Dispose();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"加载图像失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+        }
+
+        [RelayCommand]
+        public async Task RefreshCamerasAsync()
+        {
+            if (IsBusy) return;
+
+            try
+            {
+                IsBusy = true;
+
+                await dispatcher.InvokeAsync(() =>
+                {
+                    Cameras.Clear();
+                    if (CameraService != null)
+                    {
+                        foreach (var camera in CameraService.GetAllCameras())
+                        {
+                            Cameras.Add(camera);
+                        }
+                    }
+
+                    if (Cameras.Count > 0 && SelectedCamera == null)
+                    {
+                        SelectedCamera = Cameras[0];
+                    }
+                });
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
+
+        /// <summary>
+        /// 连接相机
+        /// </summary>
+        [RelayCommand]
+        public async Task ConnectAsync()
+        {
+            if (SelectedCamera == null || IsBusy) return;
+
+            try
+            {
+                IsBusy = true;
+                bool result = await Task.Run(() => SelectedCamera.Connect());
+
+                if (!result)
+                {
+                    MessageBox.Show("相机连接失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+                SetGrabState();
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
+        /// <summary>
+        /// 断开连接
+        /// </summary>
+        [RelayCommand]
+        public async Task DisconnectAsync()
+        {
+            if (SelectedCamera == null || IsBusy) return;
+
+            try
+            {
+                IsBusy = true;
+                bool result = await Task.Run(() => SelectedCamera.Disconnect());
+
+                if (result)
+                {
+                    LogService.Instance.Info($"{SelectedCamera.Config.Name} 关闭成功", LogSource);
+                }
+                SetGrabState();
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
+        /// <summary>
+        /// 软触发
+        /// </summary>
+        [RelayCommand]
+        private void SoftTrigger()
+        {
+            if (SelectedCamera == null || !SelectedCamera.IsGrabbing) return;
+            SelectedCamera.TriggerOnce();
+        }
+
+
+
+
+        /// <summary>
+        /// 执行单次采集命令
+        /// </summary>
+        [RelayCommand]
+        public async Task SingleGrab()
+        {
+            if (SelectedCamera == null || !SelectedCamera.IsConnected)
+            {
+                return;
+            }
+
+            try
+            {
+                IsBusy = true;
+                SelectedCamera.Config.CollectMode = CollectMode.Software;
+
+                switch (SelectedCamera)
+                {
+                    case BopixelCamera bopixelCamera:
+                        if (bopixelCamera.ConfigureSoftwareTriggerMode(framePeriodUs: SelectedCamera
+                            .Config.DeviceFramePeriod, exposurePulseUs: SelectedCamera.Config.ExposureTime))
+                        {
+                            SelectedCamera.Config.TriggerMode = TriggerMode.On;
+                            SelectedCamera.Config.TriggerSource = TriggerSource.Software;
+                        }
+                        break;
+                }
+
+                bool result = await Task.Run(() => SelectedCamera.StartGrabbing());
+                if (!result)
+                {
+                    MessageBox.Show("启动采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+
+                SelectedCamera.TriggerOnce();
+
+                // 等待一小段时间让图像到达
+                await Task.Delay(20);
+
+                // 停止采集
+                await Task.Run(() => SelectedCamera.StopGrabbing());
+
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+
+                //  更新状态
+                SetGrabState();
+            }
+            catch (Exception ex)
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+                LogService.Instance.Error($"单次采集失败: {ex.Message}", LogSource);
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
+
+        /// <summary>
+        /// 停止采集
+        /// </summary>
+        [RelayCommand]
+        public async Task StopGrabAsync()
+        {
+            if (SelectedCamera == null || IsBusy) return;
+
+            try
+            {
+                IsBusy = true;
+                bool result = await Task.Run(() => SelectedCamera.StopGrabbing());
+
+                string isstop = result ? "成功" : "失败";
+                LogService.Instance.Info($"{SelectedCamera.Config.Name} 停止采集 {isstop}", LogSource);
+                SetGrabState();
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
+        /// <summary>
+        /// 执行实时采集开始命令
+        /// </summary>
+        [RelayCommand]
+        public async Task ContinuousGrab()
+        {
+            if (SelectedCamera == null || !SelectedCamera.IsConnected)
+            {
+                return;
+            }
+
+            try
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.FreeRun;
+
+                // 设置自由运行模式
+                switch (SelectedCamera)
+                {
+                    case BopixelCamera bopixelCamera:
+                        if (bopixelCamera.ConfigureFreeRunMode())
+                        {
+                            bopixelCamera.Config.TriggerSource = TriggerSource.LinkTrigger0;
+                        }
+                        break;
+                }
+
+                bool result = await Task.Run(() => SelectedCamera.StartGrabbing());
+                SetGrabState();
+                if (!result)
+                {
+                    MessageBox.Show("启动采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+
+                LogService.Instance.Error($"实时采集失败: {ex.Message}", LogSource);
+            }
+        }
+
+        /// <summary>
+        /// 执行实时采集停止命令
+        /// </summary>
+        [RelayCommand]
+        public async Task StopContinuousGrab()
+        {
+            if (SelectedCamera == null || !SelectedCamera.IsConnected)
+            {
+                return;
+            }
+
+            try
+            {
+                // 停止采集
+                bool result = await Task.Run(() => SelectedCamera.StopGrabbing());
+
+                if (!result)
+                {
+                    MessageBox.Show("停止采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+                SetGrabState();
+            }
+            catch (Exception ex)
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+                LogService.Instance.Error($"停止采集失败: {ex.Message}", LogSource);
+            }
+        }
+
+        /// <summary>
+        /// 执行IO采集开始命令
+        /// </summary>
+        [RelayCommand]
+        public async Task IOGrab()
+        {
+            if (SelectedCamera == null || !SelectedCamera.IsConnected)
+            {
+                return;
+            }
+
+            try
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.Hardware;
+
+                switch (SelectedCamera)
+                {
+                    case BopixelCamera bopixelCamera:
+                        if (bopixelCamera.ConfigureCameraIoHardwareTriggerMode("Line1"))
+                        {
+                            SelectedCamera.Config.TriggerMode = TriggerMode.On;
+                            SelectedCamera.Config.TriggerSource = TriggerSource.Line1;
+                        }
+                        break;
+                }
+
+                bool result = await Task.Run(() => SelectedCamera.StartGrabbing());
+                SetGrabState();
+                if (!result)
+                {
+                    MessageBox.Show("启动采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                SelectedCamera.Config.CollectMode = CollectMode.None;
+                LogService.Instance.Error($"IO采集失败: {ex.Message}", LogSource);
+            }
+        }
+
+        #endregion
+
         #region ROI 绘制命令
 
         [RelayCommand]
-        private void DrawRectangle() => SendDrawRoiRequest(RoiType.Rectangle);
+        public void DrawRectangle() => SendDrawRoiRequest(RoiType.Rectangle);
 
         [RelayCommand]
-        private void DrawRotatedRectangle() => SendDrawRoiRequest(RoiType.RotatedRectangle);
+        public void DrawRotatedRectangle() => SendDrawRoiRequest(RoiType.RotatedRectangle);
 
         [RelayCommand]
-        private void DrawCircle() => SendDrawRoiRequest(RoiType.Circle);
+        public void DrawCircle() => SendDrawRoiRequest(RoiType.Circle);
 
         [RelayCommand]
-        private void DrawEllipse() => SendDrawRoiRequest(RoiType.Ellipse);
+        public void DrawEllipse() => SendDrawRoiRequest(RoiType.Ellipse);
 
         [RelayCommand]
-        private void DrawPolygon() => SendDrawRoiRequest(RoiType.Polygon);
+        public void DrawPolygon() => SendDrawRoiRequest(RoiType.Polygon);
 
         [RelayCommand]
-        private void DrawFreeRegion() => SendDrawRoiRequest(RoiType.FreeRegion);
+        public void DrawFreeRegion() => SendDrawRoiRequest(RoiType.FreeRegion);
 
-        private void SendDrawRoiRequest(RoiType roiType, string color = "green")
+        public void SendDrawRoiRequest(RoiType roiType, string color = "green")
         {
             if (CurrentFrameData == null)
             {
@@ -479,7 +894,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         }
 
         [RelayCommand]
-        private void CancelDrawRoi()
+        public void CancelDrawRoi()
         {
             if (!IsDrawingRoi) return;
 
@@ -493,39 +908,39 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         #region ROI 操作命令
 
         [RelayCommand]
-        private void ShowSelectedRoi()
+        public void ShowSelectedRoi()
         {
             if (SelectedRoi != null) { SelectedRoi.IsVisible = true; SendRefreshRoiDisplayMessage(); }
         }
 
         [RelayCommand]
-        private void ShowAllRoi()
+        public void ShowAllRoi()
         {
             foreach (var roi in RoiList) roi.IsVisible = true;
             SendRefreshRoiDisplayMessage();
         }
 
         [RelayCommand]
-        private void HideSelectedRoi()
+        public void HideSelectedRoi()
         {
             if (SelectedRoi != null) { SelectedRoi.IsVisible = false; SendRefreshRoiDisplayMessage(); }
         }
 
         [RelayCommand]
-        private void HideAllRoi()
+        public void HideAllRoi()
         {
             foreach (var roi in RoiList) roi.IsVisible = false;
             SendRefreshRoiDisplayMessage();
         }
 
         [RelayCommand]
-        private void ToggleSelectedRoiVisibility()
+        public void ToggleSelectedRoiVisibility()
         {
             if (SelectedRoi != null) { SelectedRoi.IsVisible = !SelectedRoi.IsVisible; SendRefreshRoiDisplayMessage(); }
         }
 
         [RelayCommand]
-        private void DeleteSelectedRoi()
+        public void DeleteSelectedRoi()
         {
             if (SelectedRoi == null) return;
             if (MessageBox.Show($"确定要删除 '{SelectedRoi.Name}' 吗？", "确认删除", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
@@ -541,7 +956,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
 
         [RelayCommand]
-        private void ClearAllRoi()
+        public void ClearAllRoi()
         {
             if (RoiList.Count == 0) return;
             if (MessageBox.Show($"确定要删除所有 {RoiList.Count} 个ROI吗？", "确认删除", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
@@ -555,7 +970,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         }
 
         [RelayCommand]
-        private void DuplicateSelectedRoi()
+        public void DuplicateSelectedRoi()
         {
             if (SelectedRoi == null) return;
             var clonedRoi = SelectedRoi.Clone();
@@ -566,7 +981,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         }
 
         [RelayCommand]
-        private void MoveRoiToTop()
+        public void MoveRoiToTop()
         {
             if (SelectedRoi == null || RoiList.Count <= 1) return;
             var roi = SelectedRoi;
@@ -577,7 +992,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         }
 
         [RelayCommand]
-        private void MoveRoiToBottom()
+        public void MoveRoiToBottom()
         {
             if (SelectedRoi == null || RoiList.Count <= 1) return;
             var roi = SelectedRoi;
@@ -595,7 +1010,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         /// 保存ROI到文件
         /// </summary>
         [RelayCommand]
-        private void SaveRoi()
+        public void SaveRoi()
         {
             if (RoiList.Count == 0)
             {
@@ -629,7 +1044,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         /// 从文件加载ROI
         /// </summary>
         [RelayCommand]
-        private void LoadRoi()
+        public void LoadRoi()
         {
             var dialog = new Microsoft.Win32.OpenFileDialog
             {
@@ -655,7 +1070,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         /// <summary>
         /// 保存ROI到文件
         /// </summary>
-        private void SaveRoiToFile(string filePath)
+        public void SaveRoiToFile(string filePath)
         {
             string? baseDir = Path.GetDirectoryName(filePath);
 
@@ -732,7 +1147,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         /// <summary>
         /// 从文件加载ROI
         /// </summary>
-        private int LoadRoiFromFile(string filePath)
+        public int LoadRoiFromFile(string filePath)
         {
             // 询问是否清除现有ROI
             if (RoiList.Count > 0)
@@ -909,9 +1324,74 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
         #region 事件处理
 
-        private void FrameArrived(object? sender, FrameData e)
+        public void FrameArrived(object? sender, FrameData e)
         {
             CurrentFrameData = e;
+        }
+
+        /// <summary>
+        /// 设置采集状态 - 统一管理所有采集按钮的启用和可见状态
+        /// </summary>
+        public void SetGrabState()
+        {
+            // 情况1: 相机未选择或未连接 - 所有按钮禁用，显示开始按钮
+            if (SelectedCamera == null || !SelectedCamera.IsConnected)
+            {
+                // 禁用所有采集按钮
+                IsSingleGrabEnabled = false;
+                IsContinuousGrabEnabled = false;
+                IsIOGrabEnabled = false;
+
+                // 显示开始按钮，隐藏停止按钮
+                IsContinuousStartVisible = true;
+                IsContinuousStopVisible = false;
+                IsIOStartVisible = true;
+                IsIOStopVisible = false;
+                return;
+            }
+
+            // 情况2: 已连接但未采集 - 所有开始按钮可用
+            if (!SelectedCamera.IsGrabbing)
+            {
+                IsSingleGrabEnabled = true;
+                IsContinuousGrabEnabled = true;
+                IsIOGrabEnabled = true;
+
+                IsContinuousStartVisible = true;
+                IsContinuousStopVisible = false;
+                IsIOStartVisible = true;
+                IsIOStopVisible = false;
+                return;
+            }
+
+            // 情况3: 正在采集 - 根据触发源决定显示哪个停止按钮
+            // 禁用所有开始按钮
+            IsSingleGrabEnabled = false;
+            IsContinuousGrabEnabled = false;
+            IsIOGrabEnabled = false;
+
+            var triggerSource = SelectedCamera.Config.TriggerSource;
+
+            // 判断是实时采集（自由运行/软触发）还是IO采集
+            bool isIOTrigger = triggerSource == TriggerSource.Line0 ||
+                               triggerSource == TriggerSource.Line1;
+
+            if (isIOTrigger)
+            {
+                // IO采集中 - 显示IO停止按钮
+                IsContinuousStartVisible = true;
+                IsContinuousStopVisible = false;
+                IsIOStartVisible = false;
+                IsIOStopVisible = true;
+            }
+            else
+            {
+                // 实时采集中（LinkTrigger0, Software等）- 显示实时停止按钮
+                IsContinuousStartVisible = false;
+                IsContinuousStopVisible = true;
+                IsIOStartVisible = true;
+                IsIOStopVisible = false;
+            }
         }
 
         #endregion

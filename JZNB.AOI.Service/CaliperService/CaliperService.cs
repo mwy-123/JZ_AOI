@@ -961,6 +961,11 @@ namespace JZNB.AOI.Service.CaliperService
             _disposed = true;
         }
 
+        public double GetCircleMarkeLocal(HObject Image, RoiItem shapeModeRoi, HTuple shapeModeHandle, List<RoiItem> caliperRoi, int caliperCount)
+        {
+            throw new NotImplementedException();
+        }
+
         ~CaliperService()
         {
             Dispose(false);
