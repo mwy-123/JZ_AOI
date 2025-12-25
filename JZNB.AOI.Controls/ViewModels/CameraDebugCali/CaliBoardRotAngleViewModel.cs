@@ -71,8 +71,47 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         [RelayCommand]
         public void AddCurrentPos()
         {
-            double x = MotionService!.AxisX!.GetPosition();
+            double x = 
             double y = MotionService!.AxisY!.GetPosition();
+            double z = MotionService!.AxisZ!.GetPosition();
+
+            CaliBoardAnglePos caliBoardAnglePos = new CaliBoardAnglePos()
+            {
+                X = MotionService!.AxisX!.GetPosition(),
+                Y = MotionService!.AxisY!.GetPosition(),
+                Z = MotionService!.AxisZ!.GetPosition()
+                i
+            };
+
+            CaliBoardAnglePos.Add()
+
+            RotationCenterCaliMode.AddPoint(x, y);
+        }
+
+        [RelayCommand]
+        public void UpdateSelectedPos(RotaionCenterThickPos? position)
+        {
+            if (position == null) return;
+
+            position.X = MotionService!.AxisX!.GetPosition();  // 获取当前X轴位置
+            position.Y = MotionService!.AxisY!.GetPosition(); ;  // 获取当前Y轴位置
+        }
+
+        [RelayCommand]
+        public void DelSelectedPos(RotaionCenterThickPos? position)
+        {
+            if (position == null) return;
+            var selpos = RotationCenterCaliMode.ThickCaliPos.Where(s => s.Index == position!.Index).First();
+            if (selpos != null)
+            {
+                RotationCenterCaliMode.ThickCaliPos.Remove(selpos);
+            }
+        }
+
+        [RelayCommand]
+        public void DelAllPos(RotaionCenterThickPos? position)
+        {
+            RotationCenterCaliMode.ThickCaliPos.Clear();
         }
         #endregion
     }

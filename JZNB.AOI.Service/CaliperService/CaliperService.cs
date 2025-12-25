@@ -206,6 +206,11 @@ namespace JZNB.AOI.Service.CaliperService
             return (intersectX, intersectY);
         }
 
+        public (double x, double y) GetMarkeLocal(HObject Image, CaliperInfo caliperInfo)
+        {
+            return (0, 0);
+        }
+
 
         /// <summary>
         /// 对旋转矩形进行仿射变换，返回变换后的矩形参数
@@ -809,8 +814,8 @@ namespace JZNB.AOI.Service.CaliperService
                 //MsrHandle_Measure ：测量句柄，由 gen_measure_rectangle2 或 gen_measure_arc 等算子创建的测量区域
                 //Sigma ：高斯滤波的标准差，用于图像平滑 值越大，平滑效果越强，噪声抑制越好，但边缘定位精度降低
                 //Threshold ：边缘检测阈值
-                //Transition_COPY_INP_TMP ：边缘过渡类型  'negative' ：从亮到暗的边缘
-                //Select_COPY_INP_TMP ：边缘选择策略  'first' ：选择第一个检测到的边缘
+                //Transition ：边缘过渡类型  'negative' ：从亮到暗的边缘
+                //Select ：边缘选择策略  'first' ：选择第一个检测到的边缘
                 //RowEdge ：检测到的边缘点的行坐标（Y坐标）
                 //ColEdge ：检测到的边缘点的列坐标（X坐标）
                 //Amplitude ：边缘的幅值（梯度强度） 边缘幅值实际上是 图像梯度的大小 ，它反映了图像在某个位置上灰度值变化的剧烈程度。

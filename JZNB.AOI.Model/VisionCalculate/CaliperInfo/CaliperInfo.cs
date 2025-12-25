@@ -15,7 +15,6 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
     /// </summary>
     public class CaliperInfo
     {
-        public HObject Image { get; set;  } = new HObject();
 
         public  RoiItem ShapeModeRoi { get;set; } = new RoiItem();
 
