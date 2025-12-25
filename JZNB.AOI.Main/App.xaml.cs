@@ -19,6 +19,7 @@ using JZNB.AOI.Controls.ViewModels.User;
 using JZNB.AOI.Controls.Views.CameraDebugCali;
 using JZNB.AOI.Controls.Views.Common;
 using JZNB.AOI.Controls.Views.EFEM;
+using JZNB.AOI.Controls.Views.Job;
 using JZNB.AOI.Controls.Views.User;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.Camera.Bopixels;
@@ -87,7 +88,7 @@ namespace JZNB.AOI.Main
             LogService.Instance.Init();
             var str = Utils.TryFindResource<string>("AppStartStr", "Application started");
             LogService.Instance.Info(str, ModuleName);
-            //InitDatabase();默认屏蔽掉
+            //InitDatabase();//默认屏蔽掉
             InitGlobalData();
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
             DispatcherUnhandledException += App_DispatcherUnhandledException;
@@ -351,6 +352,8 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<ICaliperService, CaliperService>();
 
             NavService.Container.AddSingleton<TowerConfigViewModel>();
+            NavService.Container.AddKeyedTransient<IUserControl,WaferPresenceUC>("WaferPresence");
+            NavService.Container.AddSingleton<WaferPresenceViewModel>();
 
             RegisterEFEMService();
         }
@@ -1265,6 +1268,28 @@ namespace JZNB.AOI.Main
                     LogService.Instance.Error($"{str}:EventReportInfo", ModuleName);
                     return;
                 }
+            }
+            #endregion
+
+            #region WaferPresence
+            //IsAnyTable: 判断数据库中是否存在WaferPresence表
+            if (JobDBService<WaferPresence>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(WaferPresence), false))
+            {
+                if (!JobDBService<WaferPresence>.Instance!.Context.DbMaintenance.DropTable(nameof(WaferPresence)))
+                {
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    LogService.Instance.Error($"{str}:WaferPresence", ModuleName);
+                    return;
+                }
+            }
+
+            //根据 LotInfo 模型特性创建对应表结构 
+            JobDBService<WaferPresence>.Instance!.Context.CodeFirst.InitTables<WaferPresence>();
+            if (!JobDBService<WaferPresence>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(WaferPresence), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                LogService.Instance.Error($"{str}:WaferPresence", ModuleName);
+                return;
             }
             #endregion
         }

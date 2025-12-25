@@ -456,7 +456,7 @@ namespace JZNB.AOI.Common
     /// <summary>
     /// EFEM部件枚举
     /// </summary>
-    public enum eDevice
+    public enum eEFEMDevice
     {
         ARM1,
         ARM2,
@@ -468,7 +468,7 @@ namespace JZNB.AOI.Common
     }
 
     /// <summary>
-    /// EFEM�������ȡ���ϵ�λ��
+    /// EFEM取放料位置
     /// </summary>
     public enum ePickPlacePostion
     {

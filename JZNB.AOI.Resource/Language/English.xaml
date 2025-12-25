@@ -165,6 +165,8 @@
     <sys:String x:Key="CommonStr">Common</sys:String>
     <sys:String x:Key="SaveCommonConfigSucceedStr">Save Common Config Succeed</sys:String>
     <sys:String x:Key="SaveCommonConfigFailedStr">Save Common Config Failed</sys:String>
+    <sys:String x:Key="InsertWaferPresenceFailedStr">Insert Wafer Presence Failed</sys:String>
+    <sys:String x:Key="UpdateWaferPresenceFailedStr">Update Wafer Presence Failed</sys:String>
     <sys:String x:Key="TruncateTableFailedStr">Truncate Table Failed</sys:String>
     <sys:String x:Key="EnglishStr">English</sys:String>
     <sys:String x:Key="ChineseStr">Chinese</sys:String>
@@ -198,6 +200,14 @@
     <sys:String x:Key="LedKeepStr">KEEP</sys:String>
     <sys:String x:Key="SaveTowerConfigSucceedStr">Save Tower Config Succeed</sys:String>
     <sys:String x:Key="SaveTowerConfigFailedStr">Save Tower Config Failed</sys:String>
+    <sys:String x:Key="CannotFindWaferStr">Can not Find Wafer</sys:String>
+    <sys:String x:Key="WaferPresenceStr">Wafer Presence Information</sys:String>
+    <sys:String x:Key="CancelStr">Cancel</sys:String>
+    <sys:String x:Key="ConfirmSafetyStr">Important!!!Please Make Sure Wafer And Machine Safety and Continue!</sys:String>
+    <sys:String x:Key="PleaseWaitStr">Please Wait...</sys:String>
+    <sys:String x:Key="CannotFindWaferPresenceInfoInDBStr">Can not Find Wafer Presence Information In Database</sys:String>
+    <sys:String x:Key="JobIsRunningStr">Job Is Running,Can not Execute This Operation!</sys:String>
+    <sys:String x:Key="EmergencyHappenedStr">Emergency Happend,Can not Execute This Operation!</sys:String>
 
     
    

@@ -75,23 +75,23 @@ namespace JZNB.AOI.Controls.Views.EFEM
             {
                 switch (message.UnoccupyDevice)
                 {
-                    case eDevice.ARM1:
+                    case eEFEMDevice.ARM1:
                         BArm1Wafer.Visibility = Visibility.Hidden;
                         //TBArm1SlotNum.Visibility = Visibility.Hidden;
                         break;
-                    case eDevice.ARM2:
+                    case eEFEMDevice.ARM2:
                         BArm2Wafer.Visibility = Visibility.Hidden;
                         TBArm2SlotNum.Visibility = Visibility.Hidden;
                         break;
-                    case eDevice.ALIGNER:
+                    case eEFEMDevice.ALIGNER:
                         BAlignerWafer.Visibility = Visibility.Hidden;
                         //TBAlignerSlotNum.Visibility = Visibility.Hidden;
                         break;
-                    case eDevice.STAGE:
+                    case eEFEMDevice.STAGE:
                         BPMWafer.Visibility = Visibility.Hidden;
                         //TBPMSlotNum.Visibility = Visibility.Hidden;
                         break;
-                    case eDevice.FLIPPER:
+                    case eEFEMDevice.FLIPPER:
                         BFlipperWafer.Visibility = Visibility.Hidden;
                         //TBPMSlotNum.Visibility = Visibility.Hidden;
                         break;
@@ -101,27 +101,27 @@ namespace JZNB.AOI.Controls.Views.EFEM
 
                 switch (message.OccupyDevice)
                 {
-                    case eDevice.ARM1:
+                    case eEFEMDevice.ARM1:
                         BArm1Wafer.Visibility = Visibility.Visible;
                         TBArm1SlotNum.Visibility = Visibility.Visible;
                         TBArm1SlotNum.Text = message.SlotNum;
                         break;
-                    case eDevice.ARM2:
+                    case eEFEMDevice.ARM2:
                         BArm2Wafer.Visibility = Visibility.Visible;
                         TBArm2SlotNum.Visibility = Visibility.Visible;
                         TBArm2SlotNum.Text = message.SlotNum;
                         break;
-                    case eDevice.ALIGNER:
+                    case eEFEMDevice.ALIGNER:
                         BAlignerWafer.Visibility = Visibility.Visible;
                         TBAlignerSlotNum.Visibility = Visibility.Visible;
                         TBAlignerSlotNum.Text = message.SlotNum;
                         break;
-                    case eDevice.STAGE:
+                    case eEFEMDevice.STAGE:
                         BPMWafer.Visibility = Visibility.Visible;
                         TBPMSlotNum.Visibility = Visibility.Visible;
                         TBPMSlotNum.Text = message.SlotNum;
                         break;
-                    case eDevice.FLIPPER:
+                    case eEFEMDevice.FLIPPER:
                         BFlipperWafer.Visibility = Visibility.Visible;
                         TBFlipperSlotNum.Visibility = Visibility.Visible;
                         TBFlipperSlotNum.Text = message.SlotNum;

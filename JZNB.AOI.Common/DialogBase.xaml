@@ -14,8 +14,8 @@
 
         <!-- Button Area -->
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Visibility="{Binding BtnPanelVisibility}">
-            <Button Margin="5" Content="{DynamicResource OK}" Command="{Binding ConfirmCommand}" IsDefault="True"/>
-            <Button Margin="5" Content="{DynamicResource Cancel}" Command="{Binding CancelCommand}" IsCancel="True"/>
+            <Button Margin="5" Content="{DynamicResource OK}" Command="{Binding ConfirmCommand}" IsDefault="True" Width="60"/>
+            <Button Margin="5" Content="{DynamicResource Cancel}" Command="{Binding CancelCommand}" IsCancel="True" Width="60"/>
         </StackPanel>
     </DockPanel>
 </Window>

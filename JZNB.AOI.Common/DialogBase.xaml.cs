@@ -88,6 +88,7 @@ namespace JZNB.AOI.Common
         public ICommand ConfirmCommand => new RelayCommand(() => 
         {
             ButtonResult = ButtonResult.OK;
+            this.DialogResult = true;
             try
             {
                 Close();
@@ -96,7 +97,7 @@ namespace JZNB.AOI.Common
         });
         public ICommand CancelCommand => new RelayCommand(() =>
         {
-            ButtonResult = ButtonResult.Cancel;
+            ButtonResult = ButtonResult.Cancel;        
             try
             {
                 Close();

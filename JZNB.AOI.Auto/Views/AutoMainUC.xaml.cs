@@ -23,7 +23,7 @@ namespace JZNB.AOI.Auto.Views
     /// </summary>
     public partial class AutoMainUC : UserControl
     {
-       
+
         public string ModuleName { get; set; } = "Auto";
         public AutoMainUC()
         {
@@ -36,6 +36,7 @@ namespace JZNB.AOI.Auto.Views
             LP2.DataContext = LP2VM;
 
             DataContext = NavService.Services?.GetRequiredService<AutoMainViewModel>();
+
 
         }
 
@@ -50,7 +51,7 @@ namespace JZNB.AOI.Auto.Views
             {
                 LogService.Instance.Info(item.Header.toString(), ModuleName);
                 AutoMainViewModel vm = (DataContext as AutoMainViewModel)!;
-                if (item.Header.toString()=="LP1")
+                if (item.Header.toString() == "LP1")
                 {
                     vm.LPVM = LP1VM;
                 }

@@ -1,4 +1,5 @@
 ﻿using JZNB.AOI.Common;
+using JZNB.AOI.Logging;
 using JZNB.AOI.NavContainer;
 using log4net;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,9 +15,33 @@ using System.Windows.Media;
 namespace JZNB.AOI.Service.Dialog
 {
 
-    public class DialogService:IDialogService
+    public class DialogService : IDialogService
     {
-        public delegate void DialogClosedDelegate(ButtonResult buttonResult,object parameter = null);
+        public delegate void DialogClosedDelegate(ButtonResult buttonResult, object parameter = null);
+
+        public bool? ShowKeyedDialog<T>(string key) where T : IUserControl
+        {
+            var owner = GetActiveWindow();
+            DialogBase dialogBase = new DialogBase();
+
+            if (owner != null)
+            {
+                dialogBase.Owner = owner;
+                var dialog = NavService.Services!.GetKeyedService<T>(key);
+                if (dialog == null)
+                {
+                    var str = Utils.TryFindResource("CannotFindStr", "Can not Find");
+                    LogService.Instance.Error($"{str} {key}");
+                    return false;
+                }
+                dialogBase.DialogContent = dialog!;
+
+            }
+
+            return dialogBase.ShowDialog();
+        }
+
+
 
         public bool? ShowDialog(string title, string message)
         {
@@ -321,7 +346,7 @@ namespace JZNB.AOI.Service.Dialog
         /// <param name="parameter">传入参数</param>
         /// <param name="isShowBtn">是否显示 DialogBase 窗口按钮</param>
         /// <returns></returns>
-        public bool? ShowCustomDialog<T, T2>(object parameter = null,bool isShowBtn = true)
+        public bool? ShowCustomDialog<T, T2>(object parameter = null, bool isShowBtn = true)
         {
             var owner = GetActiveWindow();
             DialogBase dialogBase = new DialogBase(isShowBtn);

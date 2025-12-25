@@ -31,12 +31,20 @@ namespace JZNB.AOI.Service.Dialog
         public void ShowWindow(string title, string message);
 
         /// <summary>
+        /// 显示对话框
+        /// </summary>
+        /// <typeparam name="T">IUserControl类型</typeparam>
+        /// <param name="key">注册的Key</param>
+        /// <returns></returns>
+        public bool? ShowKeyedDialog<T>(string key) where T : IUserControl;
+
+        /// <summary>
         /// 显示自定义Dialog
         /// </summary>
         /// <typeparam name="T">Dialog类型</typeparam>
         /// <param name="dialog">Dialog实例</param>
         /// <returns>Dialog结果</returns>
-        bool? ShowCustomDialog<T>() where T : UserControl;
+       bool? ShowCustomDialog<T>() where T : UserControl;
 
         /// <summary>
         /// 调用有参显示界面

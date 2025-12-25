@@ -643,8 +643,8 @@ namespace JZNB.AOI.Service.EFEM
                 {
                     return false;
                 }
-                var occupyDevice = arm == eARM.ARM1 ? eDevice.ARM1 : eDevice.ARM2;
-                var unoccupyDevice = eDevice.ALIGNER;
+                var occupyDevice = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
+                var unoccupyDevice = eEFEMDevice.ALIGNER;
                 WaferOccupyMessage info = new WaferOccupyMessage()
                 {
                     OccupyDevice = occupyDevice,
@@ -688,8 +688,8 @@ namespace JZNB.AOI.Service.EFEM
                 {
                     return false;
                 }
-                var occupyDevice = arm == eARM.ARM1 ? eDevice.ARM1 : eDevice.ARM2;
-                var unoccupyDevice = eDevice.FLIPPER;
+                var occupyDevice = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
+                var unoccupyDevice = eEFEMDevice.FLIPPER;
                 WaferOccupyMessage info = new WaferOccupyMessage()
                 {
                     OccupyDevice = occupyDevice,
@@ -750,8 +750,8 @@ namespace JZNB.AOI.Service.EFEM
                 {
                     return false;
                 }
-                var occupyDevice = arm == eARM.ARM1 ? eDevice.ARM1 : eDevice.ARM2;
-                var unoccupyDevice = loadPort == eLoadPort.LP1 ? eDevice.LP1 : eDevice.LP2;
+                var occupyDevice = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
+                var unoccupyDevice = loadPort == eLoadPort.LP1 ? eEFEMDevice.LP1 : eEFEMDevice.LP2;
                 WaferOccupyMessage info = new WaferOccupyMessage()
                 {
                     OccupyDevice = occupyDevice,
@@ -795,8 +795,8 @@ namespace JZNB.AOI.Service.EFEM
                 {
                     return false;
                 }
-                var occupyDevice = arm == eARM.ARM1 ? eDevice.ARM1 : eDevice.ARM2;
-                var unoccupyDevice = eDevice.STAGE;
+                var occupyDevice = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
+                var unoccupyDevice = eEFEMDevice.STAGE;
                 WaferOccupyMessage info = new WaferOccupyMessage()
                 {
                     OccupyDevice = occupyDevice,
@@ -840,8 +840,8 @@ namespace JZNB.AOI.Service.EFEM
                 {
                     return false;
                 }
-                var unoccupyDevice = arm == eARM.ARM1 ? eDevice.ARM1 : eDevice.ARM2;
-                var occupyDevice = eDevice.ALIGNER;
+                var unoccupyDevice = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
+                var occupyDevice = eEFEMDevice.ALIGNER;
                 WaferOccupyMessage info = new WaferOccupyMessage()
                 {
                     OccupyDevice = occupyDevice,
@@ -883,8 +883,8 @@ namespace JZNB.AOI.Service.EFEM
                 {
                     return false;
                 }
-                var unoccupyDevice = arm == eARM.ARM1 ? eDevice.ARM1 : eDevice.ARM2;
-                var occupyDevice = eDevice.FLIPPER;
+                var unoccupyDevice = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
+                var occupyDevice = eEFEMDevice.FLIPPER;
                 WaferOccupyMessage info = new WaferOccupyMessage()
                 {
                     OccupyDevice = occupyDevice,
@@ -944,8 +944,8 @@ namespace JZNB.AOI.Service.EFEM
                 {
                     return false;
                 }
-                var unoccupyDevice = arm == eARM.ARM1 ? eDevice.ARM1 : eDevice.ARM2;
-                var occupyDevice = loadPort == eLoadPort.LP1 ? eDevice.LP1 : eDevice.LP2;
+                var unoccupyDevice = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
+                var occupyDevice = loadPort == eLoadPort.LP1 ? eEFEMDevice.LP1 : eEFEMDevice.LP2;
                 WaferOccupyMessage info = new WaferOccupyMessage()
                 {
                     OccupyDevice = occupyDevice,
@@ -988,8 +988,8 @@ namespace JZNB.AOI.Service.EFEM
                 {
                     return false;
                 }
-                var unoccupyDevice = arm == eARM.ARM1 ? eDevice.ARM1 : eDevice.ARM2;
-                var occupyDevice = eDevice.STAGE;
+                var unoccupyDevice = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
+                var occupyDevice = eEFEMDevice.STAGE;
                 WaferOccupyMessage info = new WaferOccupyMessage()
                 {
                     OccupyDevice = occupyDevice,
@@ -1424,6 +1424,9 @@ namespace JZNB.AOI.Service.EFEM
                 {
                     return false;
                 }
+                ARM1Present = Flag.IsARM1_Present;
+                ARM2Present = Flag.IsARM2_Present;
+                AlignerPresent = Flag.IsAligner_Present;
                 str = Utils.TryFindResource("SucceedStr", "Succeed");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 return true;

@@ -6,16 +6,21 @@ using JZNB.AOI.Algo;
 using JZNB.AOI.Auto.Model;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.EFEM;
+using JZNB.AOI.Controls.ViewModels.Job;
 using JZNB.AOI.Controls.ViewModels.Recipe;
+using JZNB.AOI.Controls.Views.Common;
 using JZNB.AOI.EAP;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model;
+using JZNB.AOI.Model.Alarm;
 using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.DbService;
+using JZNB.AOI.Service.Dialog;
+using JZNB.AOI.Service.EFEM;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Xaml.Behaviors.Media;
 using System;
@@ -30,6 +35,7 @@ using System.Security.Cryptography.Xml;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Documents;
 
 namespace JZNB.AOI.Auto.ViewModel
@@ -40,6 +46,12 @@ namespace JZNB.AOI.Auto.ViewModel
         /// 当前模块名字，打印log用
         /// </summary>
         public string ModuleName { get; set; } = "Auto";
+
+        /// <summary>
+        /// 加载的显示
+        /// </summary>
+        [ObservableProperty]
+        private Visibility loadingVisibility = Visibility.Collapsed;
 
         /// <summary>
         /// 暂停标志
@@ -115,13 +127,19 @@ namespace JZNB.AOI.Auto.ViewModel
         }
 
         //Sequence服务对象
-        ISequence seq;
-        IMeasure measure;
-        public AutoMainViewModel(ISequence seq, IMeasure measure)
+        ISequence? seq;
+        IMeasure? measure;
+        IDialogService? dialog;
+        IEfemService efem;
+        WaferPresenceViewModel? wpVM;
+        public AutoMainViewModel(IEfemService efem, ISequence seq, IMeasure measure, IDialogService dialog, WaferPresenceViewModel wpvm)
         {
             RecipeVM = NavService.Services?.GetRequiredService<RecipeViewModel>()!;
+            this.efem = efem;
             this.seq = seq;
             this.measure = measure;
+            this.dialog = dialog;
+            this.wpVM = wpvm;
             StartRunJobQueueTask();
 
             WeakReferenceMessenger.Default.Register<string, string>(this, Commons.TOKEN_RUN_JOB_S2F41, (sender, lot) =>
@@ -129,7 +147,6 @@ namespace JZNB.AOI.Auto.ViewModel
                 PrepareJobByS2F41();
                 RunJob();
             });
-
 
         }
 
@@ -143,7 +160,7 @@ namespace JZNB.AOI.Auto.ViewModel
             Task.Run(() =>
             {
                 while (!GlobalData.StopJob)
-                {                   
+                {
                     if (GlobalData.CJList.TryTake(out ControlJob? cj))
                     {
                         var str = Utils.TryFindResource("WaitJobEventStr", "Wait Job Event");
@@ -152,7 +169,11 @@ namespace JZNB.AOI.Auto.ViewModel
                         if (cj != null)
                         {
                             cj.State = eControlJobState.SELECTED.ToString();
-                            UpdateControlJobState(cj);
+                            if (!UpdateControlJobState(cj))
+                            {
+                                EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                                return;
+                            }
                             RunControlJob(cj);
                         }
                     }
@@ -172,7 +193,11 @@ namespace JZNB.AOI.Auto.ViewModel
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 cj.State = eControlJobState.EXECUTING.ToString();
-                UpdateControlJobState(cj);
+                if (!UpdateControlJobState(cj))
+                {
+                    EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                    return false;
+                }
                 str = Utils.TryFindResource("ControlJobStr", "Control Job");
                 LogService.Instance.Info($"{str}:{cj.CJName}", ModuleName);
                 foreach (var pj in cj.PJList!)
@@ -186,7 +211,11 @@ namespace JZNB.AOI.Auto.ViewModel
                 str = Utils.TryFindResource("EndStr", "End");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 cj.State = eControlJobState.COMPLETED.ToString();
-                UpdateControlJobState(cj);
+                if (!UpdateControlJobState(cj))
+                {
+                    EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                    return false;
+                }
                 return true;
             }
             catch (Exception ex)
@@ -223,7 +252,11 @@ namespace JZNB.AOI.Auto.ViewModel
                 LogService.Instance.Info($"{str}:{pj.PJName}", ModuleName);
 
                 pj.State = eProcessJobState.SETTINGUP.ToString();
-                UpdateProcessJobState(pj);
+                if (!UpdateProcessJobState(pj))
+                {
+                    EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                    return false;
+                }
                 var rules = new List<RuleInfo>();
 
                 //添加到规则中
@@ -259,7 +292,7 @@ namespace JZNB.AOI.Auto.ViewModel
                     LogService.Instance.Error($"{str}", ModuleName);
                     return false;
                 }
-
+                List<WaferPresence> waferPresences = new List<WaferPresence>();
                 slots.ForEach(slot =>
                 {
                     rules.Add(new RuleInfo
@@ -270,9 +303,26 @@ namespace JZNB.AOI.Auto.ViewModel
                         OutLoadPort = loadPort,
                         //recipe待定
                     });
+                    waferPresences.Add(new WaferPresence()
+                    {
+                        InSlot = slot.ToString(),
+                        OutSlot = slot.ToString(),
+                        InLoadPort = loadPort.ToString(),
+                        OutLoadPort = loadPort.ToString(),
+                        Position = loadPort.ToString()
+                    });
                 });
+                if (!InsertWaferPresence(waferPresences))
+                {
+                    EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                    return false;
+                }
                 pj.State = eProcessJobState.PROCESSING.ToString();
-                UpdateProcessJobState(pj);
+                if (!UpdateProcessJobState(pj))
+                {
+                    EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                    return false;
+                }
 
                 str = Utils.TryFindResource("StartRunSequenceStr", "Start to run sequence");
                 LogService.Instance.Info($"{str}", ModuleName);
@@ -287,7 +337,11 @@ namespace JZNB.AOI.Auto.ViewModel
                 str = Utils.TryFindResource("EndStr", "End");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 pj.State = eProcessJobState.COMPLETED.ToString();
-                UpdateProcessJobState(pj);
+                if (!UpdateProcessJobState(pj))
+                {
+                    EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                    return false;
+                }
                 return true;
             }
             catch (Exception ex)
@@ -297,27 +351,85 @@ namespace JZNB.AOI.Auto.ViewModel
                 return false;
             }
         }
-
-        private void UpdateProcessJobState(ProcessJob pj)
+        private bool InsertWaferPresence(List<WaferPresence> wafers)
         {
-            if (!JobDBService<ProcessJob>.Instance!.Update(pj))
+            try
             {
-                var str = Utils.TryFindResource("UpdateProcessJobFailedStr", "Update process job failed");
-                LogService.Instance.Warn(str, ModuleName);
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                if (!JobDBService<WaferPresence>.Instance!.Context.DbMaintenance.TruncateTable(nameof(WaferPresence)))
+                {
+                    str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
+                    LogService.Error($"{str}:WaferPresence", ModuleName);
+                    return false;
+                }
+                if (JobDBService<WaferPresence>.Instance!.AsInsertable(wafers!).ExecuteCommand() == 0)
+                {
+                    str = Utils.TryFindResource("InsertWaferPresenceFailedStr", "Insert Wafer Presence Failed");
+                    LogService.Error(str, ModuleName);
+                    return false;
+                }
+
+                str = Utils.TryFindResource("EndStr", "End");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                return true;
             }
-            Tuple<Guid, Guid, string> tuple = new Tuple<Guid, Guid, string>(pj.CJGuid!, pj.PJGuid, pj.State);
-            WeakReferenceMessenger.Default.Send<Tuple<Guid, Guid, string>, string>(tuple, Commons.TOKEN_UPDATE_MONITOR_PROCESS_JOB);
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"Exception:{ex}", ModuleName);
+                return false;
+            }
+
+        }
+        private bool UpdateProcessJobState(ProcessJob pj)
+        {
+            try
+            {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                if (!JobDBService<ProcessJob>.Instance!.Update(pj))
+                {
+                    str = Utils.TryFindResource("UpdateProcessJobFailedStr", "Update process job failed");
+                    LogService.Instance.Warn(str, ModuleName);
+                    return false;
+                }
+                Tuple<Guid, Guid, string> tuple = new Tuple<Guid, Guid, string>(pj.CJGuid!, pj.PJGuid, pj.State);
+                WeakReferenceMessenger.Default.Send<Tuple<Guid, Guid, string>, string>(tuple, Commons.TOKEN_UPDATE_MONITOR_PROCESS_JOB);
+                str = Utils.TryFindResource("EndStr", "End");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"Exception:{ex}", ModuleName);
+                return false;
+            }
+
         }
 
-        private void UpdateControlJobState(ControlJob cj)
+        private bool UpdateControlJobState(ControlJob cj)
         {
-            if (!JobDBService<ControlJob>.Instance!.Update(cj))
+            try
             {
-                var str = Utils.TryFindResource("UpdateControlJobFailedStr", "Update control job failed");
-                LogService.Instance.Warn(str, ModuleName);
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                if (!JobDBService<ControlJob>.Instance!.Update(cj))
+                {
+                    str = Utils.TryFindResource("UpdateControlJobFailedStr", "Update control job failed");
+                    LogService.Instance.Warn(str, ModuleName);
+                }
+                Tuple<Guid, string> tuple = new Tuple<Guid, string>(cj.CJGuid!, cj.State);
+                WeakReferenceMessenger.Default.Send<Tuple<Guid, string>, string>(tuple, Commons.TOKEN_UPDATE_MONITOR_CONTROL_JOB);
+                str = Utils.TryFindResource("EndStr", "End");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                return true;
             }
-            Tuple<Guid, string> tuple = new Tuple<Guid, string>(cj.CJGuid!, cj.State);
-            WeakReferenceMessenger.Default.Send<Tuple<Guid, string>, string>(tuple, Commons.TOKEN_UPDATE_MONITOR_CONTROL_JOB);
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"Exception:{ex}", ModuleName);
+                return false;
+            }
+
         }
 
 
@@ -650,11 +762,195 @@ namespace JZNB.AOI.Auto.ViewModel
         /// RecoverCommand执行逻辑，恢复所有的wafer到原位置
         /// </summary>
         [RelayCommand(CanExecute = nameof(CanExecute))]
-        private void Recover()
+        private void Recover(Window window)
         {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            var result = dialog!.ShowKeyedDialog<IUserControl>("WaferPresence");
+            if (result.HasValue && result.Value == true)
+            {
+                var wafers = wpVM!.Wafers;
+                if(wafers==null || (wafers!=null && wafers.Count==0))
+                {
+                    return;
+                }
+                if(JobDBService<WaferPresence>.Instance!.AsUpdateable(wafers!.ToList()).ExecuteCommand()<0)
+                {
+                    str = Utils.TryFindResource("UpdateWaferPresenceFailedStr", "Update Wafer Presence Failed");
+                    LogService.Instance.Error(str, ModuleName);
+                    return;
+                }
 
+                Task.Run(() =>
+                {
+                    Utils.InvokeOnUIThread(() =>
+                    {
+                        window.IsEnabled = false;
+                        LoadingVisibility = Visibility.Visible;
+                    });
+                    ClearWafers();
+
+                }).ContinueWith(t =>
+                {
+                    Utils.InvokeOnUIThread(() =>
+                    {
+                        window.IsEnabled = true;
+                        LoadingVisibility = Visibility.Collapsed;
+                    });
+
+                });
+
+            }
         }
 
+        /// <summary>
+        /// 清空晶圆
+        /// </summary>
+        /// <returns></returns>
+        private bool ClearWafers()
+        {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+
+            try
+            {
+                if(Commons.IsBusy)
+                {
+                    str = Utils.TryFindResource("JobIsRunningStr", "Job Is Running,Can not Execute This Operation!");
+                    LogService.Instance.Warn($"{str}", ModuleName);
+                    return true;
+                }
+                if(GlobalData.EmergencyStop)
+                {
+                    str = Utils.TryFindResource("EmergencyHappenedStr", "Emergency Happend,Can not Execute This Operation!");
+                    LogService.Instance.Warn($"{str}", ModuleName);
+                    return true;
+                }
+                if (!efem.ClearError())
+                {
+                    return false;
+                }
+                if (!efem.TrackState(out bool arm1Present, out bool arm2Present, out bool alignerPresent))
+                {
+                    return false;
+                }
+                arm2Present = true;//dxm
+                #region CLEAR_WAFER_ARM1
+                if (arm1Present)
+                {
+                    var wp = JobDBService<WaferPresence>.Instance!.AsQueryable().First(s => s.Position == eEFEMDevice.ARM1.ToString());
+                    if (wp == null)
+                    {
+
+                        str = Utils.TryFindResource("CannotFindWaferPresenceInfoInDBStr", "Can not Find Wafer Presence Information In Database");
+                        LogService.Instance.Error($"{str}:ARM1", ModuleName);
+                        return false;
+                    }
+                    eLoadPort loadPort = (eLoadPort)Enum.Parse(typeof(eLoadPort), wp.InLoadPort);
+                    if (!efem.OpenLoadPort(loadPort))
+                    {
+                        return false;
+                    }
+                    if (!efem.PlaceToLoadPort(eARM.ARM1, loadPort, wp.InSlot))
+                    {
+                        return false;
+                    }
+                    wp.Position = loadPort.ToString();
+                    if (JobDBService<WaferPresence>.Instance.AsUpdateable(wp).ExecuteCommand() == 0)
+                    {
+                        return false;
+                    }
+
+
+                }
+                #endregion
+
+                #region CLEAR_WAFER_ARM2
+                if (arm2Present)
+                {
+                    var wp = JobDBService<WaferPresence>.Instance!.AsQueryable().First(s => s.Position == eEFEMDevice.ARM2.ToString());
+                    if (wp == null)
+                    {
+
+                        str = Utils.TryFindResource("CannotFindWaferPresenceInfoInDBStr", "Can not Find Wafer Presence Information In Database");
+                        LogService.Instance.Error($"{str}:ARM2", ModuleName);
+                        return false;
+                    }
+                    eLoadPort loadPort = (eLoadPort)Enum.Parse(typeof(eLoadPort), wp.InLoadPort);
+                    if (!efem.OpenLoadPort(loadPort))
+                    {
+                        return false;
+                    }
+                    if (!efem.PlaceToLoadPort(eARM.ARM1, loadPort, wp.InSlot))
+                    {
+                        return false;
+                    }
+                    wp.Position = loadPort.ToString();
+                    if (JobDBService<WaferPresence>.Instance.AsUpdateable(wp).ExecuteCommand() == 0)
+                    {
+                        return false;
+                    }
+
+
+                }
+                #endregion
+
+                #region CLEAR_WAFER_ALIGNER
+                if (alignerPresent)
+                {
+                    var wp = JobDBService<WaferPresence>.Instance!.AsQueryable().First(s => s.Position == eEFEMDevice.ALIGNER.ToString());
+                    if (wp == null)
+                    {
+
+                        str = Utils.TryFindResource("CannotFindWaferPresenceInfoInDBStr", "Can not Find Wafer Presence Information In Database");
+                        LogService.Instance.Error($"{str}:ALIGNER", ModuleName);
+                        return false;
+                    }
+                    eLoadPort loadPort = (eLoadPort)Enum.Parse(typeof(eLoadPort), wp.InLoadPort);
+                    if (!efem.OpenLoadPort(loadPort))
+                    {
+                        return false;
+                    }
+                    if (!efem.PlaceToLoadPort(eARM.ARM1, loadPort, wp.InSlot))
+                    {
+                        return false;
+                    }
+                    wp.Position = loadPort.ToString();
+                    if (JobDBService<WaferPresence>.Instance.AsUpdateable(wp).ExecuteCommand() == 0)
+                    {
+                        return false;
+                    }
+
+
+                }
+                #endregion
+
+                if (efem.TrackState(out arm1Present, out arm2Present, out alignerPresent))
+                {
+                    return false;
+                }
+
+                if(arm1Present||arm2Present||alignerPresent)
+                {
+                    return false;
+                }
+
+
+                #region CLEAR_WAFER_STAGE
+                //dxm
+
+                #endregion
+             
+                str = Utils.TryFindResource("EndStr", "End");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{ex}");
+                return false;
+            }
+        }
 
         /// <summary>
         /// ResetCommand的执行逻辑，清掉EFEM报警，恢复标志位等

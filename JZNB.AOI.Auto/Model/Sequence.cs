@@ -6,6 +6,8 @@ using JZNB.AOI.Globals.EFEM;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Base;
+using JZNB.AOI.Model.DbModel.Job;
+using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.EFEM;
 using Microsoft.IdentityModel.Logging;
 using System;
@@ -16,6 +18,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Documents;
+using static Emgu.Util.Platform;
 
 namespace JZNB.AOI.Auto.Model
 {
@@ -170,8 +173,8 @@ namespace JZNB.AOI.Auto.Model
                             return false;
                         }
                         break;
-                    case eStateFlow.Align:                     
-                        if(!AlignSequence(AlignAngle))
+                    case eStateFlow.Align:
+                        if (!AlignSequence(AlignAngle))
                         {
                             return false;
                         }
@@ -401,11 +404,11 @@ namespace JZNB.AOI.Auto.Model
 
             if (EFEMDevice.Aligner.Wafer != null)
             {
-                if(!efem!.SetAlignAngle(angle))
+                if (!efem!.SetAlignAngle(angle))
                 {
                     return false;
                 }
-                if(!efem.Align())
+                if (!efem.Align())
                 {
                     return false;
                 }
@@ -420,7 +423,7 @@ namespace JZNB.AOI.Auto.Model
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
-            if (GlobalData.AbortCurrentJob||GlobalData.AbortAllJob)
+            if (GlobalData.AbortCurrentJob || GlobalData.AbortAllJob)
             {
                 str = Utils.TryFindResource("ClearQueueStr", "Clear queue");
                 LogService.Instance.Info(str, ModuleName);
@@ -434,6 +437,7 @@ namespace JZNB.AOI.Auto.Model
 
 
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
+            eEFEMDevice pos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
             LoadPortDevice lpDevice = tmp.InLoadPort == eLoadPort.LP1 ? EFEMDevice.LP1 : EFEMDevice.LP2;
             var wafer = lpDevice.Wafers.FirstOrDefault(m => m.InSlot == tmp.InSlot);
             if (wafer == null)
@@ -458,6 +462,11 @@ namespace JZNB.AOI.Auto.Model
                 armDevice.Wafer = wafer;
                 lpDevice.Wafers.Remove(wafer);
                 WeakReferenceMessenger.Default.Send<WaferInfo, string>(wafer, Commons.TOKEN_UPDATE_SLOT);
+                if (!UpdateWaferPresence(wafer, pos))
+                {
+                    EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                    return false;
+                }
 
             }
             str = Utils.TryFindResource("EndStr", "End");
@@ -466,7 +475,39 @@ namespace JZNB.AOI.Auto.Model
             return result;
 
         }
+        private bool UpdateWaferPresence(WaferInfo wafer, eEFEMDevice device)
+        {
+            try
+            {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                var tmp = JobDBService<WaferPresence>.Instance!.AsQueryable()
+                    .First(m => m.InLoadPort == wafer.InLoadPort.ToString() && m.InSlot == wafer.InSlot);
+                if (tmp == null)
+                {
+                    str = Utils.TryFindResource("CannotFindWaferStr", "Can not Find Wafer");
+                    LogService.Instance.Error($"{str}:{wafer.InLoadPort}-{wafer.InSlot}", ModuleName);
+                    return false;
+                }
+                tmp.Position = device.ToString();
+                if (JobDBService<WaferPresence>.Instance!.AsUpdateable(tmp).ExecuteCommand() == 0)
+                {
+                    str = Utils.TryFindResource("UpdateWaferPresenceFailedStr", "Update Wafer Presence Failed");
+                    LogService.Instance.Error(str, ModuleName);
+                    return false;
+                }
 
+                str = Utils.TryFindResource("EndStr", "End");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"Exception:{ex}", ModuleName);
+                return false;
+            }
+
+        }
         public bool PlaceToLoadPortSequence(eARM arm)
         {
             var str = Utils.TryFindResource("StartStr", "Start");
@@ -483,7 +524,7 @@ namespace JZNB.AOI.Auto.Model
 
 
             LoadPortDevice lpDevice = armDevice.Wafer.OutLoadPort == eLoadPort.LP1 ? EFEMDevice.LP1 : EFEMDevice.LP2;
-
+            eEFEMDevice pos = armDevice.Wafer.OutLoadPort == eLoadPort.LP1 ? eEFEMDevice.LP1 : eEFEMDevice.LP2;
             var wafer = lpDevice.Wafers.FirstOrDefault(m => m.InSlot == armDevice.Wafer.OutSlot);
             if (wafer != null)
             {
@@ -496,6 +537,11 @@ namespace JZNB.AOI.Auto.Model
             if (result)
             {
                 armDevice.Wafer.IsUnloaded = true;
+                if (!UpdateWaferPresence(armDevice.Wafer, pos))
+                {
+                    EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                    return false;
+                }
                 WeakReferenceMessenger.Default.Send<WaferInfo, string>(armDevice.Wafer, Commons.TOKEN_UPDATE_SLOT);
                 lpDevice.Wafers.Add(armDevice.Wafer!);
                 armDevice.Wafer = null;
@@ -519,9 +565,14 @@ namespace JZNB.AOI.Auto.Model
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
             if (armDevice.Wafer != null && !armDevice.Wafer.IsAligned && EFEMDevice.Aligner.Wafer == null)
             {
-                var result = efem.PlaceToAligner(arm, armDevice.Wafer.InSlot);
+                var result = efem!.PlaceToAligner(arm, armDevice.Wafer.InSlot);
                 if (result)
                 {
+                    if (!UpdateWaferPresence(armDevice.Wafer, eEFEMDevice.ALIGNER))
+                    {
+                        EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                        return false;
+                    }
                     EFEMDevice.Aligner.Wafer = armDevice.Wafer;
                     armDevice.Wafer = null;
                 }
@@ -543,11 +594,17 @@ namespace JZNB.AOI.Auto.Model
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
+            eEFEMDevice pos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
             if (armDevice.Wafer == null && EFEMDevice.Aligner.Wafer != null)
             {
                 var result = efem.PickFromAligner(arm, EFEMDevice.Aligner.Wafer.InSlot);
                 if (result)
                 {
+                    if (!UpdateWaferPresence(EFEMDevice.Aligner.Wafer, pos))
+                    {
+                        EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                        return false;
+                    }
                     armDevice.Wafer = EFEMDevice.Aligner.Wafer;
                     armDevice.Wafer.IsAligned = true;
                     EFEMDevice.Aligner.Wafer = null;
@@ -573,6 +630,11 @@ namespace JZNB.AOI.Auto.Model
                 var result = efem!.PlaceToFlipper(arm, armDevice.Wafer.InSlot);
                 if (result)
                 {
+                    if (!UpdateWaferPresence(armDevice.Wafer, eEFEMDevice.FLIPPER))
+                    {
+                        EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                        return false;
+                    }
                     armDevice.Wafer.IsFliped = !armDevice.Wafer.IsFliped;
                     EFEMDevice.Flipper.Wafer = armDevice.Wafer;
                     armDevice.Wafer = null;
@@ -593,11 +655,17 @@ namespace JZNB.AOI.Auto.Model
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
+            eEFEMDevice pos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
             if (armDevice.Wafer == null && EFEMDevice.Flipper.Wafer != null)
             {
                 var result = efem!.PickFromFlipper(arm, EFEMDevice.Flipper.Wafer.InSlot);
                 if (result)
                 {
+                    if (!UpdateWaferPresence(EFEMDevice.Flipper.Wafer, pos))
+                    {
+                        EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                        return false;
+                    }
                     armDevice.Wafer = EFEMDevice.Flipper.Wafer;
                     EFEMDevice.Flipper.Wafer = null;
                 }
@@ -624,6 +692,11 @@ namespace JZNB.AOI.Auto.Model
                 var result = efem!.PlaceToStage(arm, armDevice.Wafer.InSlot);
                 if (result)
                 {
+                    if (!UpdateWaferPresence(armDevice.Wafer, eEFEMDevice.STAGE))
+                    {
+                        EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                        return false;
+                    }
                     EFEMDevice.Stage.Wafer = armDevice.Wafer;
                     armDevice.Wafer = null;
                 }
@@ -646,11 +719,17 @@ namespace JZNB.AOI.Auto.Model
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
+            eEFEMDevice pos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
             if (armDevice.Wafer == null && EFEMDevice.Stage.Wafer != null)
             {
-                var result = efem.PickFromStage(arm, EFEMDevice.Stage.Wafer.InSlot);
+                var result = efem!.PickFromStage(arm, EFEMDevice.Stage.Wafer.InSlot);
                 if (result)
                 {
+                    if (!UpdateWaferPresence(EFEMDevice.Stage.Wafer, pos))
+                    {
+                        EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                        return false;
+                    }
                     armDevice.Wafer = EFEMDevice.Stage.Wafer;
                     armDevice.Wafer.IsMeasured = true;
                     EFEMDevice.Stage.Wafer = null;

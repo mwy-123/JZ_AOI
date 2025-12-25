@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:hc="https://handyorg.github.io/handycontrol"
              xmlns:local="clr-namespace:JZNB.AOI.Auto.Views"
              xmlns:efem="clr-namespace:JZNB.AOI.Controls.Views.EFEM;assembly=JZNB.AOI.Controls"
              xmlns:rcp="clr-namespace:JZNB.AOI.Controls.Views.Recipe;assembly=JZNB.AOI.Controls"
@@ -10,71 +11,80 @@
              xmlns:map="clr-namespace:JZNB.AOI.Controls.Views.Map;assembly=JZNB.AOI.Controls"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="1400">
-
     <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="Auto"/>
-        </Grid.ColumnDefinitions>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
 
-        <!--Map And Job Manager-->
-        <Border BorderBrush="Gray" BorderThickness="1" Grid.Column="0">
-            <TabControl>
-                <TabItem Header="{DynamicResource MapStr}">
-                    <!--<Image Source="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/wafer.png"  Stretch="Uniform" Margin="5"/>-->
-                    <map:WaferMapUC Diameter="600" Rows="21" Columns="21" CanZoom="True" />
-                    <!--<map:PositionWaferMapUC Diameter="300" Rows="21" Columns="21" CanZoom="True"/>-->
-                </TabItem>
-                <TabItem Header="{DynamicResource MonitorStr}">
-                    <job:JobMonitorUC />
-                </TabItem>
-                <TabItem Header="{DynamicResource AnimationStr}">
-                    <Border Margin="5" MaxHeight="320" >
-                        <Viewbox>
-                            <efem:AnimationEFEMUC />
-                        </Viewbox>
+            <!--Map And Job Manager-->
+            <Border BorderBrush="Gray" BorderThickness="1" Grid.Column="0">
+                <TabControl>
+                    <TabItem Header="{DynamicResource MapStr}">
+                        <!--<Image Source="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/wafer.png"  Stretch="Uniform" Margin="5"/>-->
+                        <map:WaferMapUC Diameter="600" Rows="21" Columns="21" CanZoom="True" />
+                        <!--<map:PositionWaferMapUC Diameter="300" Rows="21" Columns="21" CanZoom="True"/>-->
+                    </TabItem>
+                    <TabItem Header="{DynamicResource MonitorStr}">
+                        <job:JobMonitorUC />
+                    </TabItem>
+                    <TabItem Header="{DynamicResource AnimationStr}">
+                        <Border Margin="5" MaxHeight="320" >
+                            <Viewbox>
+                                <efem:AnimationEFEMUC />
+                            </Viewbox>
+                        </Border>
+                    </TabItem>
+                </TabControl>
+
+            </Border>
+
+            <!--LoadPort And Recipe-->
+            <Border Grid.Column="1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border BorderBrush="Gray" BorderThickness="1">
+                        <TabControl x:Name="tabLP" Style="{StaticResource TabControlInLine}"  SelectionChanged="tabLP_SelectionChanged">
+                            <TabItem Header="LP1">
+                                <efem:LoadPortUC x:Name="LP1" />
+                            </TabItem>
+                            <TabItem Header="LP2">
+                                <efem:LoadPortUC x:Name="LP2"/>
+                            </TabItem>
+                        </TabControl>
                     </Border>
-                </TabItem>
-            </TabControl>
+                    <Border Grid.Column="1" BorderBrush="Gray" BorderThickness="1">
+                        <rcp:RecipeView MinWidth="300"/>
+                    </Border>
 
-        </Border>
+                </Grid>
+            </Border>
 
-        <!--LoadPort And Recipe-->
-        <Border Grid.Column="1">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition />
-                    <ColumnDefinition/>
-                </Grid.ColumnDefinitions>
+            <Border Grid.Column="2"  BorderBrush="Gray" BorderThickness="1" Padding="5">
+                <UniformGrid Columns="1">
+                    <Button Content="{StaticResource AddStr}" Style="{StaticResource SubMenuButton}" Command="{Binding AddJobCommand}"/>
+                    <Button Content="{StaticResource RunStr}" Style="{StaticResource SubMenuButton}" Command="{Binding RunJobCommand}"/>
+                    <Button Content="{StaticResource PauseStr}" Style="{StaticResource SubMenuButton}" Command="{Binding PauseJobCommand}"/>
+                    <Button Content="{StaticResource ResumeStr}" Style="{StaticResource SubMenuButton}" Command="{Binding ResumeJobCommand}"/>
+                    <Button Content="{StaticResource AbortStr}" Style="{StaticResource SubMenuButton}" Command="{Binding AbortJobCommand}"/>
+                    <Button Content="{StaticResource ResetStr}" Style="{StaticResource SubMenuButton}" Command="{Binding ResetCommand}"/>
+                    <Button Content="{StaticResource RecoverStr}" Style="{StaticResource SubMenuButton}" Command="{Binding RecoverCommand}" 
+                            CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"/>
+                </UniformGrid>
+            </Border>
+        </Grid>
 
-                <Border BorderBrush="Gray" BorderThickness="1">
-                    <TabControl x:Name="tabLP" Style="{StaticResource TabControlInLine}"  SelectionChanged="tabLP_SelectionChanged">
-                        <TabItem Header="LP1">
-                            <efem:LoadPortUC x:Name="LP1" />
-                        </TabItem>
-                        <TabItem Header="LP2">
-                            <efem:LoadPortUC x:Name="LP2"/>
-                        </TabItem>
-                    </TabControl>
-                </Border>
-                <Border Grid.Column="1" BorderBrush="Gray" BorderThickness="1">
-                    <rcp:RecipeView MinWidth="300"/>
-                </Border>
-
-            </Grid>
-        </Border>
-
-        <Border Grid.Column="2"  BorderBrush="Gray" BorderThickness="1" Padding="5">
-            <UniformGrid Columns="1">
-                <Button Content="{StaticResource AddStr}" Style="{StaticResource SubMenuButton}" Command="{Binding AddJobCommand}"/>
-                <Button Content="{StaticResource RunStr}" Style="{StaticResource SubMenuButton}" Command="{Binding RunJobCommand}"/>
-                <Button Content="{StaticResource PauseStr}" Style="{StaticResource SubMenuButton}" Command="{Binding PauseJobCommand}"/>
-                <Button Content="{StaticResource ResumeStr}" Style="{StaticResource SubMenuButton}" Command="{Binding ResumeJobCommand}"/>
-                <Button Content="{StaticResource AbortStr}" Style="{StaticResource SubMenuButton}" Command="{Binding AbortJobCommand}"/>
-                <Button Content="{StaticResource ResetStr}" Style="{StaticResource SubMenuButton}" Command="{Binding ResetCommand}"/>
-                <Button Content="{StaticResource RecoverStr}" Style="{StaticResource SubMenuButton}" Command="{Binding RecoverCommand}"/>
-            </UniformGrid>
-        </Border>
+        <Grid x:Name="loadingGrid" Background="Transparent" Panel.ZIndex="999" Visibility="{Binding LoadingVisibility}">
+            <hc:LoadingCircle IsRunning="True" Foreground="Yellow" Style="{StaticResource LoadingCircleLarge}" 
+                          VerticalAlignment="Stretch" HorizontalAlignment="Stretch"/>
+            <TextBlock Text="{DynamicResource PleaseWaitStr}" Foreground="White" VerticalAlignment="Center" HorizontalAlignment="Center"
+            FontSize="16"/>
+        </Grid>
     </Grid>
 </UserControl>
