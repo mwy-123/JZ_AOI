@@ -692,7 +692,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         #region 构造函数
 
-        public ImageDisplayView()
+        public ImageDisplayView()  
         {
             InitializeComponent();
 

@@ -125,7 +125,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                         throw new InvalidOperationException($"创建采集卡 {cardIndex} 失败: {GetLastError()}");
                     }
 
-                    // 配置采集卡固件模式（参考 BoPixelSSW5M6X1）
+                    // 配置采集卡固件模式
                     if (!string.IsNullOrEmpty(firmwareMode))
                     {
                         Bopixel.scap_set_string(cardHandle.Handle,

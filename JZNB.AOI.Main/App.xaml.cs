@@ -43,6 +43,7 @@ using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
 using JZNB.AOI.Service.Alarm;
+using JZNB.AOI.Service.CaliperService;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Camera.CaliService;
 using JZNB.AOI.Service.DbService;
@@ -341,12 +342,13 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<IMeasure, MeasureImpl>();
             NavService.Container.AddSingleton<ICaliService, CaliService>();
             NavService.Container.AddSingleton<PxielSizeCaliViewModel>();
+            NavService.Container.AddSingleton<CaliBoardRotAngleViewModel>();
 
             NavService.Container.AddSingleton<MotionParamConfigViewModel>();
             NavService.Container.AddSingleton<MovePointListViewModel>();
             NavService.Container.AddSingleton<WaferMapTestView>();
             NavService.Container.AddSingleton<WaferMapTestViewModel>();
-
+            NavService.Container.AddSingleton<ICaliperService, CaliperService>();
 
             NavService.Container.AddSingleton<TowerConfigViewModel>();
 
@@ -944,14 +946,11 @@ namespace JZNB.AOI.Main
                 BopixelCameraConfig bopixelCameraConfig = new BopixelCameraConfig
                 {
                     Name = "RedLightCamera",
-                    CardIndex = 0,
                     CameraIndex = 0,
                     ConnectionType = ConnectionType.FrameGrabber,
                     TransportLayerType = "CXP",
                     IsAvailable = true,
                     CameraType = CameraType.RedLightCamera,
-                    FirmwareMode = "AABB",
-                    LinkConfiguration = "Auto",
                     BufferCount = 32,
                     PixelFmat = PixelFmat.Mono12,
                     ExposureTime = 1000.0,
@@ -977,14 +976,11 @@ namespace JZNB.AOI.Main
                 BopixelCameraConfig bopixelCameraConfig2 = new BopixelCameraConfig
                 {
                     Name = "WhiteLightCamera",
-                    CardIndex = 0,
                     CameraIndex = 1,
                     ConnectionType = ConnectionType.FrameGrabber,
                     TransportLayerType = "CXP",
                     CameraType = CameraType.WhiteLightCamera,
                     IsAvailable = true,
-                    FirmwareMode = "AABB",
-                    LinkConfiguration = "Auto",
                     BufferCount = 32,
                     PixelFmat = PixelFmat.Mono12,
                     ExposureTime = 1000.0,

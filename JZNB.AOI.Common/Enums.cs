@@ -853,9 +853,19 @@ namespace JZNB.AOI.Common
         RotatedRectangle,
 
         /// <summary>
+        /// 卡尺矩形   -> 会有一个箭头指向，告诉卡尺方向
+        /// </summary>
+        CaliperRectangle,
+
+        /// <summary>
         /// 圆形
         /// </summary>
         Circle,
+
+        /// <summary>
+        /// 卡尺圆  -> 会有一个箭头指向，告诉卡尺方向
+        /// </summary>
+        CaliperCircle,
 
         /// <summary>
         /// 椭圆
@@ -1103,6 +1113,148 @@ namespace JZNB.AOI.Common
         Right
     };
 
+    /// <summary>
+    /// 标定板调试功能类型枚举
+    /// </summary>
+    public enum CaliBoardDebugType
+    {
+        [Description("计算十字中心")]
+        CalculateCrossCenter,
+
+        [Description("测高点")]
+        HighPoint,
+
+        [Description("清晰度检测")]
+        ClarityDetection,
+
+        [Description("计算直线角度")]
+        CalStraightAngle,
+
+        //[Description("测厚点")]
+        //ThicknesMeasurement,
+
+        [Description("计算平均灰度")]
+        CalAverageGrayscale
+    }
+
+    #region Caliper  卡尺功能  枚举
+    /// <summary>
+    /// 边缘极性类型
+    /// </summary>
+    public enum EdgeTransition
+    {
+        /// <summary>
+        /// 所有边缘
+        /// </summary>
+        All,
+
+        /// <summary>
+        /// 正向边缘（亮到暗）
+        /// </summary>
+        Positive,
+
+        /// <summary>
+        /// 负向边缘（暗到亮）
+        /// </summary>
+        Negative
+    }
+
+    /// <summary>
+    /// 边缘选择策略
+    /// </summary>
+    public enum EdgeSelect
+    {
+        /// <summary>
+        /// 选择所有边缘
+        /// </summary>
+        All,
+
+        /// <summary>
+        /// 选择第一个边缘
+        /// </summary>
+        First,
+
+        /// <summary>
+        /// 选择最后一个边缘
+        /// </summary>
+        Last,
+
+        /// <summary>
+        /// 选择幅度最大的边缘
+        /// </summary>
+        Max
+    }
+
+    /// <summary>
+    /// 卡尺类型
+    /// </summary>
+    public enum CaliperType
+    {
+        /// <summary>
+        /// 线性卡尺
+        /// </summary>
+        Linear,
+
+        /// <summary>
+        /// 圆形卡尺
+        /// </summary>
+        Circle,
+    }
+
+    public enum FitType
+    {
+        /// <summary>
+        /// 最小二乘法
+        /// </summary>
+        LeastSquares,
+
+        /// <summary>
+        /// Tukey鲁棒拟合
+        /// </summary>
+        Tukey,
+
+        /// <summary>
+        /// Huber鲁棒拟合
+        /// </summary>
+        Huber,
+
+        /// <summary>
+        /// RANSAC拟合
+        /// </summary>
+        Ransac
+    }
+
+    /// <summary>
+    /// 测量类型
+    /// </summary>
+    public enum MeasureKind
+    {
+        /// <summary>
+        /// 距离测量
+        /// </summary>
+        Distance,
+
+        /// <summary>
+        /// 角度测量
+        /// </summary>
+        Angle,
+
+        /// <summary>
+        /// 中心偏移测量
+        /// </summary>
+        CenterOffset,
+
+        /// <summary>
+        /// 基准坐标测量
+        /// </summary>
+        BaseCoordinates,
+
+        /// <summary>
+        /// 拟合直线
+        /// </summary>
+         FittedLine
+    }
+    #endregion
     /// <summary>
     /// 塔灯枚举
     /// </summary>

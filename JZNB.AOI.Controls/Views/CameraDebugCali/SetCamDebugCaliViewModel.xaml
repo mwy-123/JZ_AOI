@@ -10,14 +10,14 @@
         <TabControl>
             <TabControl TabStripPlacement="Left"
                         FontSize="30">
-                <TabItem Header="九点标定">
+                <TabItem Header="NineCali">
                     <local:PixelSizeCaliView/>
                 </TabItem>
-                <TabItem Header="旋转中心标定">
+                <TabItem Header="RotCenterCali">
                     <local:RotationCenterCaliView/>
                 </TabItem>
-                <TabItem Header="标定板位置调整">
-
+                <TabItem Header="CaliBoardRotAng">
+                    <local:CaliBoardRotAngleView/>
                 </TabItem>
                 <TabItem Header="角度调整">
 

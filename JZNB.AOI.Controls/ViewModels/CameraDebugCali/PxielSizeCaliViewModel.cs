@@ -13,8 +13,10 @@ using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.Camera.NinePointCali;
 using JZNB.AOI.Model.Camera.RotationCenterCali;
 using JZNB.AOI.Model.Turret;
+using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Resource.Converters;
+using JZNB.AOI.Service.CaliperService;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Camera.CaliService;
 using JZNB.AOI.Service.DbService;
@@ -42,6 +44,9 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 {
     public partial class PxielSizeCaliViewModel : ViewModelBase
     {
+
+        CaliperInfo caliperInfo = new CaliperInfo();
+        List<RoiItem> roiItems = new List<RoiItem>();
 
         private int selectRow;
 
@@ -78,16 +83,27 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             //{
             //    LogService.Instance.Error(".....");
             //}
-           
+            //bool matchSuccess = CaliService!.FindShapeModel(
+            //    capturedImage, (NineCaliMode)CaliMode,
+            //    out double matchRow, out double matchCol,
+            //    out double matchAngle, out double matchScore);
 
-       
-            ////if (CurrentFrameData == null)
-            ////{
-            ////    LogService.Instance.Error("当前图片数据为空", LogSource);
-            ////    return;
-            ////}
+            //GetPiexToMachine(CurrentFrameData, matchRow, matchCol);
 
-            ////GetPiexToMachine(CurrentFrameData, matchRow, matchCol);
+
+
+            //建模板时先把当前选择的ROI 和 模板句柄给到  caliperInfo
+            caliperInfo.ShapeModeRoi = SelectedRoi;
+            caliperInfo.shapeModeHandle = CaliMode.ShapeModelID;
+
+            // 然后清除建立模板的ROI  绘制两个卡尺ROI
+            foreach (var roi in RoiList)
+            {
+                roiItems.Add(roi);
+            }
+
+            //卡尺测量
+            CaliperService.GetMarkeLocal(CurrentFrameData.ToHObject(), caliperInfo.ShapeModeRoi, caliperInfo.shapeModeHandle, roiItems, 100);
             //if (CurrentFrameData == null)
             //{
             //    LogService.Instance.Error("当前图片数据为空", LogSource);
@@ -104,18 +120,18 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 return;
             }
 
-            var bmp = CurrentFrameData.ToBitmap();
-            if (!Directory.Exists(Commons.AcquireImagesDir))
-            {
-                Directory.CreateDirectory(Commons.AcquireImagesDir);
-            }
+            //var bmp = CurrentFrameData.ToBitmap();
+            //if (!Directory.Exists(Commons.AcquireImagesDir))
+            //{
+            //    Directory.CreateDirectory(Commons.AcquireImagesDir);
+            //}
 
 
-            var posx = MotionService!.AxisX!.GetPosition();
-            var posy = MotionService!.AxisY!.GetPosition();
+            //var posx = MotionService!.AxisX!.GetPosition();
+            //var posy = MotionService!.AxisY!.GetPosition();
 
-            var filePath = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{SelectRow}_dieCol_{SelectCol}_stageX_{posx}_stageY_{posy}{CurrentDiePos}.bmp");
-            bmp.Save(filePath, ImageFormat.Bmp);
+            //var filePath = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{SelectRow}_dieCol_{SelectCol}_stageX_{posx}_stageY_{posy}{CurrentDiePos}.bmp");
+            //bmp.Save(filePath, ImageFormat.Bmp);
 
         }
 
@@ -143,6 +159,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         private readonly ICameraService? CameraService;
         private readonly IMotionService? MotionService;
         private readonly ICaliService? CaliService;
+        private readonly ICaliperService ? CaliperService;
         private readonly ITurretService? TurretService;
         #endregion
 
@@ -455,6 +472,8 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             CameraService = NavService.Services?.GetRequiredService<ICameraService>();
             MotionService = NavService.Services?.GetRequiredService<IMotionService>();
             CaliService = NavService.Services?.GetRequiredService<ICaliService>();
+            CaliperService = NavService.Services?.GetRequiredService<ICaliperService>();
+
             TurretService= NavService.Services?.GetRequiredService<ITurretService>();
             // 初始化相机列表
             if (CameraService != null)
@@ -622,8 +641,6 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         private void CreatePattern()
         {
             HObject ho_Image, ho_ROI_0, ho_ImageReduced;
-            HObject ho_Region, ho_ConnectedRegions, ho_SelectedRegions;
-            HObject ho_ModelImage;
 
             // Local control variables 
 
@@ -634,10 +651,6 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             HOperatorSet.GenEmptyObj(out ho_Image);
             HOperatorSet.GenEmptyObj(out ho_ROI_0);
             HOperatorSet.GenEmptyObj(out ho_ImageReduced);
-            HOperatorSet.GenEmptyObj(out ho_Region);
-            HOperatorSet.GenEmptyObj(out ho_ConnectedRegions);
-            HOperatorSet.GenEmptyObj(out ho_SelectedRegions);
-            HOperatorSet.GenEmptyObj(out ho_ModelImage);
 
             try
             {
@@ -671,22 +684,8 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 ho_ImageReduced.Dispose();
                 HOperatorSet.ReduceDomain(image, region, out ho_ImageReduced);
 
-                ho_Region.Dispose();
-                HOperatorSet.Threshold(ho_ImageReduced, out ho_Region, 128, 255);
-
-                ho_ConnectedRegions.Dispose();
-                HOperatorSet.Connection(ho_Region, out ho_ConnectedRegions);
-
-
-                ho_SelectedRegions.Dispose();
-                HOperatorSet.SelectShapeStd(ho_ConnectedRegions, out ho_SelectedRegions, "max_area",
-                    70);
-
-                ho_ModelImage.Dispose();
-                HOperatorSet.ReduceDomain(ho_ImageReduced, ho_SelectedRegions, out ho_ModelImage);
-
                 // 创建形状模板
-                bool success = CaliService.CreateShapeModel(image, ho_ModelImage, (NineCaliMode)CaliMode);
+                bool success = CaliService.CreateShapeModel(image, ho_ImageReduced, CaliMode);
 
                 if (success)
                 {
@@ -716,10 +715,6 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 IsBusy = false;
                 ho_ROI_0.Dispose();
                 ho_ImageReduced.Dispose();
-                ho_Region.Dispose();
-                ho_ConnectedRegions.Dispose();
-                ho_SelectedRegions.Dispose();
-                ho_ModelImage.Dispose();
 
                 hv_WindowHandle.Dispose();
                 hv_Row1.Dispose();

@@ -29,6 +29,9 @@
     <Reference Include="Cognex.VisionPro.PMAlign">
       <HintPath>..\JZNB.AOI.Resource\DLL\Cognex.VisionPro.PMAlign.dll</HintPath>
     </Reference>
+    <Reference Include="halcondotnet">
+      <HintPath>..\JZNB.AOI.Main\DLL\halcondotnet.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
 </Project>

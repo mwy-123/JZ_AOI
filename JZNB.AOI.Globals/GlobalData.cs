@@ -1,4 +1,5 @@
-﻿using JZNB.AOI.Globals.Tower;
+﻿using JZNB.AOI.Globals.Camera.Bopixels;
+using JZNB.AOI.Globals.Tower;
 using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.Camera.RotationCenterCali;
@@ -11,6 +12,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Controls.Primitives;
 
@@ -141,6 +143,9 @@ namespace JZNB.AOI.Globals
 
 
 
+        /// <summary>
+        /// 旋转中心标定结果
+        /// </summary>
         public static RotationCenterCaliResult RotationCenterCaliResult = new();
     }
 }

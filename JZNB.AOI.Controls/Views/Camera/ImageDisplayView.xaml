@@ -15,6 +15,47 @@
             <Thickness x:Key="DefaultStatusBarMargin">0,4,0,0</Thickness>
             <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
+            <!-- 工具栏按钮样式 -->
+            <Style x:Key="ToolBarButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonDefault}">
+                <Setter Property="Width" Value="36"/>
+                <Setter Property="Height" Value="36"/>
+                <Setter Property="Margin" Value="2"/>
+                <Setter Property="Padding" Value="6"/>
+                <Setter Property="ToolTipService.InitialShowDelay" Value="200"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="hc:BorderElement.CornerRadius" Value="4"/>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource SecondaryRegionBrush}"/>
+                    </Trigger>
+                    <Trigger Property="IsPressed" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource BorderBrush}"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
+            <!-- 切换按钮样式（用于十字线和网格线） -->
+            <Style x:Key="ToolBarToggleButtonStyle" TargetType="ToggleButton" BasedOn="{StaticResource ToggleButtonDefault}">
+                <Setter Property="Width" Value="36"/>
+                <Setter Property="Height" Value="36"/>
+                <Setter Property="Margin" Value="2"/>
+                <Setter Property="Padding" Value="6"/>
+                <Setter Property="ToolTipService.InitialShowDelay" Value="200"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="hc:BorderElement.CornerRadius" Value="4"/>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource SecondaryRegionBrush}"/>
+                    </Trigger>
+                    <Trigger Property="IsChecked" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                        <Setter Property="Foreground" Value="White"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
             <!-- 信息覆盖层样式 -->
             <Style x:Key="OverlayBorderStyle" TargetType="Border">
                 <Setter Property="Background" Value="#80000000"/>
@@ -31,67 +72,68 @@
         </Grid.RowDefinitions>
 
         <!-- 图像显示区域 -->
-        <hc:Card Grid.Row="0" 
-                 Margin="{Binding CardMargin, ElementName=Root, FallbackValue=0}"
+        <hc:Card Grid.Row="0" Margin="{Binding CardMargin, ElementName=Root, FallbackValue=0}"
                  Effect="{Binding CardEffect, ElementName=Root}">
             <Grid>
-                <!-- HSmartWindowControlWPF -->
-                <Border>
-                    <halcon:HSmartWindowControlWPF x:Name="HalconWindow"/>
-                </Border>
+                <Grid >
+                    <Border>
+                        <halcon:HSmartWindowControlWPF x:Name="HalconWindow"/>
+                    </Border>
 
-                <!-- 加载指示器 -->
-                <hc:LoadingCircle Visibility="{Binding IsBusy, ElementName=Root, Converter={StaticResource BoolToVis}}"
+                    <!-- 加载指示器 -->
+                    <hc:LoadingCircle Visibility="{Binding IsBusy, ElementName=Root, Converter={StaticResource BoolToVis}}"
                                   Width="50" Height="50"
                                   HorizontalAlignment="Center" 
                                   VerticalAlignment="Center"/>
 
-                <!-- 正在绘制ROI提示 -->
-                <Border Style="{StaticResource OverlayBorderStyle}"
+                    <!-- 正在绘制ROI提示 -->
+                    <Border Style="{StaticResource OverlayBorderStyle}"
                         HorizontalAlignment="Center" 
                         VerticalAlignment="Top" 
                         Margin="10"
                         Visibility="{Binding IsDrawingRoi, ElementName=Root, Converter={StaticResource BoolToVis}}">
-                    <StackPanel Orientation="Horizontal">
-                        <iconPacks:PackIconMaterial Kind="Draw" 
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="Draw" 
                                                     Foreground="White" 
                                                     Width="16" Height="16" 
                                                     Margin="0,0,8,0"/>
-                        <TextBlock Foreground="White" 
+                            <TextBlock Foreground="White" 
                                    FontSize="12" 
                                    Text="{Binding DrawingHintText, ElementName=Root, FallbackValue=正在绘制ROI，右键完成/ESC取消}"/>
-                    </StackPanel>
-                </Border>
+                        </StackPanel>
+                    </Border>
 
-                <!-- 缩放信息（右上角） -->
-                <Border Style="{StaticResource OverlayBorderStyle}"
+                    <!-- 缩放信息（右上角） -->
+                    <Border Style="{StaticResource OverlayBorderStyle}"
                         HorizontalAlignment="Right" 
                         VerticalAlignment="Top" 
                         Margin="10"
                         Visibility="{Binding ShowZoomInfo, ElementName=Root, Converter={StaticResource BoolToVis}}">
-                    <TextBlock x:Name="TxtZoomInfo" 
+                        <TextBlock x:Name="TxtZoomInfo" 
                                Foreground="White" 
                                FontSize="11" 
                                Text="{Binding ZoomInfoText, ElementName=Root, FallbackValue=100%}"/>
-                </Border>
+                    </Border>
 
-                <!-- 无图像提示 -->
-                <Border Style="{StaticResource OverlayBorderStyle}"
+                    <!-- 无图像提示 -->
+                    <Border Style="{StaticResource OverlayBorderStyle}"
                         HorizontalAlignment="Center" 
                         VerticalAlignment="Center"
                         Visibility="{Binding ShowNoImageHint, ElementName=Root, Converter={StaticResource BoolToVis}}">
-                    <StackPanel HorizontalAlignment="Center">
-                        <iconPacks:PackIconMaterial Kind="ImageOff" 
+                        <StackPanel HorizontalAlignment="Center">
+                            <iconPacks:PackIconMaterial Kind="ImageOff" 
                                                     Foreground="White" 
                                                     Width="48" Height="48" 
                                                     HorizontalAlignment="Center"
                                                     Margin="0,0,0,8"/>
-                        <TextBlock Foreground="White" 
+                            <TextBlock Foreground="White" 
                                    FontSize="12" 
                                    Text="{Binding NoImageHintText, ElementName=Root, FallbackValue=暂无图像}"
                                    HorizontalAlignment="Center"/>
-                    </StackPanel>
-                </Border>
+                        </StackPanel>
+                    </Border>
+
+                </Grid>
             </Grid>
         </hc:Card>
 

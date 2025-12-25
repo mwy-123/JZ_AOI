@@ -46,11 +46,6 @@ namespace JZNB.AOI.Service.Camera
         private readonly ConcurrentDictionary<string, ICamera> _cameras = new();
 
         /// <summary>
-        /// 可用设备列表（用于UI绑定）
-        /// </summary>
-        private readonly ObservableCollection<ICameraConfig> _availableDevices = new();
-
-        /// <summary>
         /// 锁对象
         /// </summary>
         private readonly object _lockObject = new();
@@ -79,8 +74,6 @@ namespace JZNB.AOI.Service.Camera
         /// <inheritdoc />
         public int CameraCount => _cameras.Count;
 
-        /// <inheritdoc />
-        public ObservableCollection<ICameraConfig> AvailableDevices => _availableDevices;
 
         /// <inheritdoc />
         public IReadOnlyCollection<string> RegisteredFactories => _factories.Keys.ToList();
@@ -211,6 +204,7 @@ namespace JZNB.AOI.Service.Camera
             // RegisterConfigType<HikCameraConfig>("Hik");
             // RegisterConfigType<BaslerCameraConfig>("Basler");
 
+
             LogService.Instance.Info($"[CameraService] 已注册 {_configTypeRegistry.Count} 个配置类型", LogSource);
         }
 
@@ -323,8 +317,8 @@ namespace JZNB.AOI.Service.Camera
 
                 //判断是否需要连接
                 bool shouldAutoConnect =
-                    (config.CameraType == CameraType.RedLightCamera && GlobalData.CommonConfig.RedCameraEnable) ||
-                    (config.CameraType == CameraType.WhiteLightCamera && GlobalData.CommonConfig.WhiteCameraEnable);
+                    (config.CameraType == CameraType.RedLightCamera && GlobalData.CommonConfig.RedCameraEnable) && camera != null||
+                    (config.CameraType == CameraType.WhiteLightCamera && GlobalData.CommonConfig.WhiteCameraEnable && camera != null);
 
                 if (shouldAutoConnect)
                 {
@@ -422,7 +416,10 @@ namespace JZNB.AOI.Service.Camera
         private void RegisterCamera(ICamera camera)
         {
             if (camera == null)
-                throw new ArgumentNullException(nameof(camera));
+            { 
+                LogService.Instance.Error($"相机创建失败", LogSource);
+                return;
+            }
 
             if (lightService.HasLight(camera.Config.CameraType))
             {
@@ -1861,7 +1858,6 @@ namespace JZNB.AOI.Service.Camera
 
                 BopixelSdkManager.Instance.Dispose();
 
-                _availableDevices.Clear();
 
                 LogService.Instance.Info("[CameraService] 资源释放完成", LogSource);
             }

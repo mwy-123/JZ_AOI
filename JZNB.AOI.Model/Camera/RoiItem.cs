@@ -332,6 +332,8 @@ namespace JZNB.AOI.Model.Camera
 
         #region 方法
 
+
+
         /// <summary>
         /// 获取Region中心点
         /// </summary>

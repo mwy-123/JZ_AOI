@@ -35,11 +35,6 @@ namespace JZNB.AOI.Service.Camera
         int CameraCount { get; }
 
         /// <summary>
-        /// 可用设备列表（用于UI绑定）
-        /// </summary>
-        ObservableCollection<ICameraConfig> AvailableDevices { get; }
-
-        /// <summary>
         /// 已注册的工厂名称列表
         /// </summary>
         IReadOnlyCollection<string> RegisteredFactories { get; }
