@@ -283,6 +283,82 @@ namespace JZNB.AOI.Model.Camera
         }
 
         /// <summary>
+        /// 获取矩形的主轴(长边)
+        /// </summary>
+        /// <returns></returns>
+        public double GetLength1()
+        {
+            switch (Roitype)
+            {
+                case RoiType.Rectangle:
+                    return Width / 2.0;
+                case RoiType.RotatedRectangle:
+                    return Length1;
+                default:
+                    return 0;
+            }
+        }
+
+        /// <summary>
+        /// 获取矩形的副轴(短边)
+        /// </summary>
+        /// <returns></returns>
+        public double GetLength2()
+        {
+            switch (Roitype)
+            {
+                case RoiType.Rectangle:
+                    return Height / 2.0;
+                case RoiType.RotatedRectangle:
+                    return Length2;
+                default:
+                    return 0;
+            }
+        }
+
+
+        /// <summary>
+        /// 获取ROI的弧度值
+        /// </summary>
+        /// <returns></returns>
+        public double GetPhi()
+        {
+            HTuple phi = new HTuple();
+            try
+            {
+                switch (Roitype)
+                {
+                    case RoiType.None:
+                        return double.NaN;
+                    case RoiType.Rectangle:
+                        HOperatorSet.OrientationRegion(Region, out  phi);
+                        return phi.D;
+                    case RoiType.RotatedRectangle:
+                    case RoiType.CaliperRectangle:
+                        return Phi;
+                    case RoiType.Circle:
+                    case RoiType.CaliperCircle:
+                    case RoiType.Ellipse:
+                        return Phi;
+                    case RoiType.Polygon:
+                    case RoiType.FreeRegion:
+                        return GetOrientationFromRegion();
+                    default:
+                        return double.NaN;
+                }
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error("ex");
+                return double.NaN;
+            }
+            finally
+            {
+                phi.Dispose();
+            }
+        }
+
+        /// <summary>
         /// 获取ROI面积
         /// </summary>
         public double Area
@@ -332,7 +408,29 @@ namespace JZNB.AOI.Model.Camera
 
         #region 方法
 
-
+        /// <summary>
+        /// 从Region对象计算方向角度
+        /// </summary>
+        private double GetOrientationFromRegion()
+        {
+            if (Region == null)
+            {
+                // 尝试先重建Region
+                if (!RebuildRegion() || Region == null)
+                    return 0;
+            }
+            try
+            {
+                // 方式1：直接获取区域方向
+                HOperatorSet.OrientationRegion(Region, out HTuple phi);
+                return phi.D;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"获取Region方向失败: {ex.Message}");
+                return 0;
+            }
+        }
 
         /// <summary>
         /// 获取Region中心点

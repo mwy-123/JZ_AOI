@@ -202,7 +202,7 @@
                         </DockPanel>
 
                         <!-- 添加需要移动的点位 -->
-                        <UniformGrid Columns="2" Margin="0,5,0,10">
+                        <UniformGrid Columns="3" Margin="0,5,0,5">
                             <Button Command="{Binding AddCurrentPosCommand}"
                                     Style="{StaticResource ButtonSuccess}"
                                     Margin="2"
@@ -220,7 +220,22 @@
                                 </StackPanel>
                             </Button>
 
-                            <Button Command="{Binding AddCurrentPosCommand}"
+                            <Button Command="{Binding CreatePatternCommand}"
+                                    Style="{StaticResource ButtonInfo}"
+                                    Margin="2"
+                                    Height="40"
+                                    hc:BorderElement.CornerRadius="4">
+                                <StackPanel Orientation="Horizontal">
+                                    <icon:PackIconMaterial Kind="PlusBoxOutline" 
+                                                           Width="16" Height="16"
+                                                           VerticalAlignment="Center"/>
+                                    <TextBlock Text="创建模板" 
+                                               Margin="5,0,0,0"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Command="{Binding GetCrossCenterCommand}"
                                     Style="{StaticResource ButtonPrimary}"
                                     Margin="2"
                                     Width="120"
@@ -319,7 +334,7 @@
 
                                 <DataGridTextColumn Header="X轴" 
                                     Binding="{Binding X, StringFormat=F3}" 
-                                    Width="20*">
+                                    Width="15*">
                                     <DataGridTextColumn.HeaderStyle>
                                         <Style TargetType="DataGridColumnHeader">
                                             <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -335,7 +350,7 @@
 
                                 <DataGridTextColumn Header="Y轴" 
                                     Binding="{Binding Y, StringFormat=F3}" 
-                                    Width="20*">
+                                    Width="15*">
                                     <DataGridTextColumn.HeaderStyle>
                                         <Style TargetType="DataGridColumnHeader">
                                             <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -351,7 +366,7 @@
 
                                 <DataGridTextColumn Header="Z轴" 
                                     Binding="{Binding Z, StringFormat=F3}" 
-                                    Width="20*">
+                                    Width="15*">
                                     <DataGridTextColumn.HeaderStyle>
                                         <Style TargetType="DataGridColumnHeader">
                                             <Setter Property="HorizontalContentAlignment" Value="Center"/>

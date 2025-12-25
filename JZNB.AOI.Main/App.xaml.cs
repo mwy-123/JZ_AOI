@@ -88,7 +88,7 @@ namespace JZNB.AOI.Main
             LogService.Instance.Init();
             var str = Utils.TryFindResource<string>("AppStartStr", "Application started");
             LogService.Instance.Info(str, ModuleName);
-            //InitDatabase();//默认屏蔽掉
+            InitDatabase();//默认屏蔽掉
             InitGlobalData();
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
             DispatcherUnhandledException += App_DispatcherUnhandledException;
@@ -130,6 +130,17 @@ namespace JZNB.AOI.Main
                 return;
             }
             GlobalData.EFEM = efemConfig;
+            #endregion
+
+            #region RotationCenterCaliResult
+            var rotationCenterCaliResult = BaseDBService<RotationCenterCaliResult>.Instance!.AsQueryable().First();
+            if (rotationCenterCaliResult == null)
+            {
+                str = Utils.TryFindResource("CannotFindStr", "Cannot Find");
+                LogService.Instance.Error($"{str} RotationCenterCaliResult Config");
+                return;
+            }
+            GlobalData.RotationCenterCaliResult = rotationCenterCaliResult;
             #endregion
 
             #region Tower
