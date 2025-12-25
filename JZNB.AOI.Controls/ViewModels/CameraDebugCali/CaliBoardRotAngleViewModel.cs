@@ -8,6 +8,7 @@ using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Globals.Camera.Bopixels;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Camera.CaliBoard;
 using JZNB.AOI.Model.Camera.RotationCenterCali;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
@@ -34,8 +35,21 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
     {
         #region 字段
 
-
         public  override string LogSource => "PixelSizeCaliViewModel";
+        #endregion
+
+        #region 属性
+        /// <summary>
+        /// 是否正在标定
+        /// </summary>
+        [ObservableProperty]
+        private bool isCalibrating;
+
+        [ObservableProperty]
+        private ObservableCollection<CaliBoardAnglePos> caliBoardAnglePos;
+
+        [ObservableProperty]
+        private CaliBoardAnglePos selectedCaliBoardAnglePos;
         #endregion
 
 

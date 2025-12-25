@@ -12,12 +12,16 @@
         <ResourceDictionary>
             <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
-            <!-- 工具栏按钮样式 -->
+            <!-- 工具栏按钮样式 - 自适应版本 -->
             <Style x:Key="ToolBarButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonDefault}">
-                <Setter Property="Width" Value="36"/>
-                <Setter Property="Height" Value="36"/>
+                <Setter Property="MinWidth" Value="36"/>
+                <Setter Property="MinHeight" Value="36"/>
                 <Setter Property="Margin" Value="2"/>
                 <Setter Property="Padding" Value="6"/>
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="VerticalAlignment" Value="Stretch"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
                 <Setter Property="ToolTipService.InitialShowDelay" Value="200"/>
                 <Setter Property="Background" Value="Transparent"/>
                 <Setter Property="BorderThickness" Value="0"/>
@@ -32,12 +36,16 @@
                 </Style.Triggers>
             </Style>
 
-            <!-- 切换按钮样式（用于十字线和网格线） -->
+            <!-- 切换按钮样式 - 自适应版本 -->
             <Style x:Key="ToolBarToggleButtonStyle" TargetType="ToggleButton" BasedOn="{StaticResource ToggleButtonDefault}">
-                <Setter Property="Width" Value="36"/>
-                <Setter Property="Height" Value="36"/>
+                <Setter Property="MinWidth" Value="36"/>
+                <Setter Property="MinHeight" Value="36"/>
                 <Setter Property="Margin" Value="2"/>
                 <Setter Property="Padding" Value="6"/>
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="VerticalAlignment" Value="Stretch"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
                 <Setter Property="ToolTipService.InitialShowDelay" Value="200"/>
                 <Setter Property="Background" Value="Transparent"/>
                 <Setter Property="BorderThickness" Value="0"/>
@@ -55,159 +63,108 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <StackPanel Orientation="Horizontal">
-        <!-- 自适应窗口 -->
-        <Button x:Name="BtnFitWindow"
-                Command="{Binding CheckFitWindowCommand, ElementName=Root}"
-                Style="{StaticResource ToolBarButtonStyle}"
-                ToolTip="自适应窗口 (Home)">
-            <iconPacks:PackIconMaterial Kind="FitToScreen" Width="18" Height="18"/>
-        </Button>
+    <!-- 使用 Grid 作为根容器，支持自适应 -->
+    <Grid>
+        <!-- 使用 UniformGrid 均匀分布按钮 -->
+        <UniformGrid Columns="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
 
-        <!-- 1:1显示 -->
-        <Button x:Name="BtnZoom1To1"
-                Command="{Binding CheckZoom1To1Command, ElementName=Root}"
-                Style="{StaticResource ToolBarButtonStyle}"
-                ToolTip="1:1显示">
-            <iconPacks:PackIconMaterial Kind="MagnifyExpand" Width="18" Height="18"/>
-        </Button>
+            <!-- 自适应窗口 -->
+            <Button x:Name="BtnFitWindow" 
+                    Command="{Binding CheckFitWindowCommand, ElementName=Root}"
+                    Style="{StaticResource ToolBarButtonStyle}"
+                    ToolTip="自适应窗口 (Home)">
+                <iconPacks:PackIconMaterial Kind="FitToScreen" Width="18" Height="18"/>
+            </Button>
 
+            <!-- 1:1显示 -->
+            <Button x:Name="BtnZoom1To1"
+                    Command="{Binding CheckZoom1To1Command, ElementName=Root}"
+                    Style="{StaticResource ToolBarButtonStyle}"
+                    ToolTip="1:1显示">
+                <iconPacks:PackIconMaterial Kind="MagnifyExpand" Width="18" Height="18"/>
+            </Button>
 
+            <!-- 十字线 -->
+            <ToggleButton x:Name="BtnCrosshair"
+                          IsChecked="{Binding IsCrosshairEnabled, ElementName=Root, Mode=TwoWay}"
+                          Command="{Binding CheckCrosshairCommand, ElementName=Root}"
+                          Style="{StaticResource ToolBarToggleButtonStyle}"
+                          Visibility="{Binding ShowCrosshairButton, ElementName=Root, Converter={StaticResource BoolToVis}}"
+                          ToolTip="十字线">
+                <iconPacks:PackIconMaterial Kind="CrosshairsGps" Width="18" Height="18"/>
+            </ToggleButton>
 
-        <!-- 十字线 -->
-        <ToggleButton x:Name="BtnCrosshair"
-                      IsChecked="{Binding IsCrosshairEnabled, ElementName=Root, Mode=TwoWay}"
-                      Command="{Binding CheckCrosshairCommand, ElementName=Root}"
-                      Style="{StaticResource ToolBarToggleButtonStyle}"
-                      Visibility="{Binding ShowCrosshairButton, ElementName=Root, Converter={StaticResource BoolToVis}}"
-                      ToolTip="十字线">
-            <iconPacks:PackIconMaterial Kind="CrosshairsGps" Width="18" Height="18"/>
-        </ToggleButton>
+            <!-- 网格线 -->
+            <ToggleButton x:Name="BtnGrid"
+                          IsChecked="{Binding IsGridEnabled, ElementName=Root, Mode=TwoWay}"
+                          Command="{Binding CheckGridCommand, ElementName=Root}"
+                          Style="{StaticResource ToolBarToggleButtonStyle}"
+                          Visibility="{Binding ShowGridButton, ElementName=Root, Converter={StaticResource BoolToVis}}"
+                          ToolTip="网格线">
+                <iconPacks:PackIconMaterial Kind="Grid" Width="18" Height="18"/>
+            </ToggleButton>
 
-        <!-- 网格线 -->
-        <ToggleButton x:Name="BtnGrid"
-                      IsChecked="{Binding IsGridEnabled, ElementName=Root, Mode=TwoWay}"
-                      Command="{Binding CheckGridCommand, ElementName=Root}"
-                      Style="{StaticResource ToolBarToggleButtonStyle}"
-                      Visibility="{Binding ShowGridButton, ElementName=Root, Converter={StaticResource BoolToVis}}"
-                      ToolTip="网格线">
-            <iconPacks:PackIconMaterial Kind="Grid" Width="18" Height="18"/>
-        </ToggleButton>
+            <!-- 保存图像 -->
+            <Button Command="{Binding SaveImageCommand, ElementName=Root}"
+                    Style="{StaticResource ToolBarButtonStyle}"
+                    Visibility="{Binding ShowSaveButton, ElementName=Root, Converter={StaticResource BoolToVis}}"
+                    ToolTip="保存图像">
+                <iconPacks:PackIconMaterial Kind="ContentSave" Width="18" Height="18"/>
+            </Button>
 
+            <!-- 加载图像 -->
+            <Button Command="{Binding LoadImageCommand, ElementName=Root}"
+                    Style="{StaticResource ToolBarButtonStyle}"
+                    Visibility="{Binding ShowLoadButton, ElementName=Root, Converter={StaticResource BoolToVis}}"
+                    ToolTip="加载图像">
+                <iconPacks:PackIconMaterial Kind="FolderOpen" Width="18" Height="18"/>
+            </Button>
 
-        <!-- 保存图像 -->
-        <Button Command="{Binding SaveImageCommand, ElementName=Root}"
-                Style="{StaticResource ToolBarButtonStyle}"
-                Visibility="{Binding ShowSaveButton, ElementName=Root, Converter={StaticResource BoolToVis}}"
-                ToolTip="保存图像">
-            <iconPacks:PackIconMaterial Kind="ContentSave" Width="18" Height="18"/>
-        </Button>
+            <!-- 绘制矩形 -->
+            <Button Command="{Binding DrawRectangleCommand, ElementName=Root}"
+                    Style="{StaticResource ToolBarButtonStyle}"
+                    ToolTip="绘制矩形">
+                <iconPacks:PackIconMaterial Kind="RectangleOutline" Width="18" Height="18"/>
+            </Button>
 
-        <!-- 加载图像 -->
-        <Button Command="{Binding LoadImageCommand, ElementName=Root}"
-                Style="{StaticResource ToolBarButtonStyle}"
-                Visibility="{Binding ShowLoadButton, ElementName=Root, Converter={StaticResource BoolToVis}}"
-                ToolTip="加载图像">
-            <iconPacks:PackIconMaterial Kind="FolderOpen" Width="18" Height="18"/>
-        </Button>
-    </StackPanel>
+            <!-- 绘制旋转矩形 -->
+            <Button Command="{Binding DrawRotatedRectangleCommand, ElementName=Root}"
+                    Style="{StaticResource ToolBarButtonStyle}"
+                    ToolTip="绘制旋转矩形">
+                <iconPacks:PackIconMaterial Kind="RectangleOutline" Width="18" Height="18" Margin="5,0,0,0">
+                    <iconPacks:PackIconMaterial.RenderTransform>
+                        <RotateTransform Angle="15"/>
+                    </iconPacks:PackIconMaterial.RenderTransform>
+                </iconPacks:PackIconMaterial>
+            </Button>
 
+            <!-- 绘制圆形 -->
+            <Button Command="{Binding DrawCircleCommand, ElementName=Root}"
+                    Style="{StaticResource ToolBarButtonStyle}"
+                    ToolTip="绘制圆形">
+                <iconPacks:PackIconMaterial Kind="CircleOutline" Width="18" Height="18"/>
+            </Button>
 
-    <!--<StackPanel Orientation="Vertical" Grid.Column="0">
-        --><!-- 自适应窗口 --><!--
-        <Button x:Name="BtnFitWindow" 
-                            Command="{Binding CheckFitWindowCommand, ElementName=Root}"
-                            Style="{StaticResource ToolBarButtonStyle}"
-                            ToolTip="自适应窗口 (Home)">
-            <iconPacks:PackIconMaterial Kind="FitToScreen" Width="18" Height="18"/>
-        </Button>
+            <!-- 绘制椭圆 -->
+            <Button Command="{Binding DrawEllipseCommand, ElementName=Root}"
+                    Style="{StaticResource ToolBarButtonStyle}"
+                    ToolTip="绘制椭圆">
+                <iconPacks:PackIconMaterial Kind="EllipseOutline" Width="18" Height="18"/>
+            </Button>
 
-        --><!-- 1:1显示 --><!--
-        <Button x:Name="BtnZoom1To1"
-                            Command="{Binding CheckZoom1To1Command, ElementName=Root}"
-                            Style="{StaticResource ToolBarButtonStyle}"
-                            ToolTip="1:1显示">
-            <iconPacks:PackIconMaterial Kind="MagnifyExpand" Width="18" Height="18"/>
-        </Button>
+            <!-- 绘制多边形 -->
+            <Button Command="{Binding DrawPolygonCommand, ElementName=Root}"
+                    Style="{StaticResource ToolBarButtonStyle}"
+                    ToolTip="绘制多边形 (右键完成)">
+                <iconPacks:PackIconMaterial Kind="VectorPolygon" Width="18" Height="18"/>
+            </Button>
 
-
-
-        --><!-- 十字线 --><!--
-        <ToggleButton x:Name="BtnCrosshair"
-                      IsChecked="{Binding IsCrosshairEnabled, ElementName=Root, Mode=TwoWay}"
-                      Command="{Binding CheckCrosshairCommand, ElementName=Root}"
-                      Style="{StaticResource ToolBarToggleButtonStyle}"
-                      Visibility="{Binding ShowCrosshairButton, ElementName=Root, Converter={StaticResource BoolToVis}}"
-                      ToolTip="十字线">
-            <iconPacks:PackIconMaterial Kind="CrosshairsGps" Width="18" Height="18"/>
-        </ToggleButton>
-
-        --><!-- 网格线 --><!--
-        <ToggleButton x:Name="BtnGrid"
-                      IsChecked="{Binding IsGridEnabled, ElementName=Root, Mode=TwoWay}"
-                      Command="{Binding CheckGridCommand, ElementName=Root}"
-                      Style="{StaticResource ToolBarToggleButtonStyle}"
-                      Visibility="{Binding ShowGridButton, ElementName=Root, Converter={StaticResource BoolToVis}}"
-                      ToolTip="网格线">
-            <iconPacks:PackIconMaterial Kind="Grid" Width="18" Height="18"/>
-        </ToggleButton>
-
-
-        --><!-- 保存图像 --><!--
-        <Button Command="{Binding SaveImageCommand, ElementName=Root}"
-                Style="{StaticResource ToolBarButtonStyle}"
-                Visibility="{Binding ShowSaveButton, ElementName=Root, Converter={StaticResource BoolToVis}}"
-                ToolTip="保存图像">
-            <iconPacks:PackIconMaterial Kind="ContentSave" Width="18" Height="18"/>
-        </Button>
-
-        --><!-- 加载图像 --><!--
-        <Button Command="{Binding LoadImageCommand, ElementName=Root}"
-                Style="{StaticResource ToolBarButtonStyle}"
-                Visibility="{Binding ShowLoadButton, ElementName=Root, Converter={StaticResource BoolToVis}}"
-                ToolTip="加载图像">
-            <iconPacks:PackIconMaterial Kind="FolderOpen" Width="18" Height="18"/>
-        </Button>
-
-
-        <Button Command="{Binding DrawRectangleCommand, ElementName=Root}"
-                Style="{StaticResource ToolBarButtonStyle}"
-                ToolTip="绘制矩形">
-            <iconPacks:PackIconMaterial Kind="RectangleOutline" Width="18" Height="18"/>
-        </Button>
-
-        <Button Command="{Binding DrawRotatedRectangleCommand, ElementName=Root}"
-                        Style="{StaticResource ToolBarButtonStyle}"
-                        ToolTip="绘制旋转矩形">
-            <iconPacks:PackIconMaterial Kind="RectangleOutline" Width="18" Height="18" Margin="5,0,0,0">
-                <iconPacks:PackIconMaterial.RenderTransform>
-                    <RotateTransform Angle="15"/>
-                </iconPacks:PackIconMaterial.RenderTransform>
-            </iconPacks:PackIconMaterial>
-        </Button>
-
-        <Button Command="{Binding DrawCircleCommand, ElementName=Root}"
-                        Style="{StaticResource ToolBarButtonStyle}"
-                        ToolTip="绘制圆形">
-            <iconPacks:PackIconMaterial Kind="CircleOutline" Width="18" Height="18"/>
-        </Button>
-
-        <Button Command="{Binding DrawEllipseCommand, ElementName=Root}"
-                        Style="{StaticResource ToolBarButtonStyle}"
-                        ToolTip="绘制圆形">
-            <iconPacks:PackIconMaterial Kind="EllipseOutline" Width="18" Height="18"/>
-        </Button>
-
-        <Button Command="{Binding DrawPolygonCommand, ElementName=Root}"
-                        Style="{StaticResource ToolBarButtonStyle}"
-                        ToolTip="绘制多边形 (右键完成)">
-            <iconPacks:PackIconMaterial Kind="VectorPolygon" Width="18" Height="18"/>
-        </Button>
-
-        <Button Command="{Binding DrawFreeRegionCommand, ElementName=Root}"
-                        Style="{StaticResource ToolBarButtonStyle}"
-                        ToolTip="绘制自由区域">
-            <iconPacks:PackIconMaterial Kind="Draw" Width="18" Height="18"/>
-        </Button>
-    </StackPanel>-->
+            <!-- 绘制自由区域 -->
+            <Button Command="{Binding DrawFreeRegionCommand, ElementName=Root}"
+                    Style="{StaticResource ToolBarButtonStyle}"
+                    ToolTip="绘制自由区域">
+                <iconPacks:PackIconMaterial Kind="Draw" Width="18" Height="18"/>
+            </Button>
+        </UniformGrid>
+    </Grid>
 </UserControl>

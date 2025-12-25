@@ -240,6 +240,84 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         #endregion
 
+        #region 依赖属性 - 绘制命令
+        /// <summary>
+        /// 绘制矩形命令
+        /// </summary>
+        public static readonly DependencyProperty DrawRectangleCommandProperty =
+            DependencyProperty.Register(
+                nameof(DrawRectangleCommand),
+                typeof(ICommand),
+                typeof(ImageOperationView));
+
+        public ICommand? DrawRectangleCommand
+        {
+            get => (ICommand?)GetValue(DrawRectangleCommandProperty);
+            set => SetValue(DrawRectangleCommandProperty, value);
+        }
+
+        /// <summary>
+        /// 绘制旋转矩形命令
+        /// </summary>
+        public static readonly DependencyProperty DrawRotatedRectangleCommandProperty =
+            DependencyProperty.Register(nameof(DrawRotatedRectangleCommand), typeof(ICommand), typeof(ImageOperationView));
+
+        public ICommand? DrawRotatedRectangleCommand
+        {
+            get => (ICommand?)GetValue(DrawRotatedRectangleCommandProperty);
+            set => SetValue(DrawRotatedRectangleCommandProperty, value);
+        }
+
+        /// <summary>
+        /// 绘制圆形命令
+        /// </summary>
+        public static readonly DependencyProperty DrawCircleCommandProperty =
+            DependencyProperty.Register(nameof(DrawCircleCommand), typeof(ICommand), typeof(ImageOperationView));
+
+        public ICommand? DrawCircleCommand
+        {
+            get => (ICommand?)GetValue(DrawCircleCommandProperty);
+            set => SetValue(DrawCircleCommandProperty, value);
+        }
+
+        /// <summary>
+        /// 绘制椭圆命令
+        /// </summary>
+        public static readonly DependencyProperty DrawEllipseCommandProperty =
+            DependencyProperty.Register(nameof(DrawEllipseCommand), typeof(ICommand), typeof(ImageOperationView));
+
+        public ICommand? DrawEllipseCommand
+        {
+            get => (ICommand?)GetValue(DrawEllipseCommandProperty);
+            set => SetValue(DrawEllipseCommandProperty, value);
+        }
+
+        /// <summary>
+        /// 绘制多边形命令
+        /// </summary>
+        public static readonly DependencyProperty DrawPolygonCommandProperty =
+            DependencyProperty.Register(nameof(DrawPolygonCommand), typeof(ICommand), typeof(ImageOperationView));
+
+        public ICommand? DrawPolygonCommand
+        {
+            get => (ICommand?)GetValue(DrawPolygonCommandProperty);
+            set => SetValue(DrawPolygonCommandProperty, value);
+        }
+
+        /// <summary>
+        /// 绘制自由区域命令
+        /// </summary>
+        public static readonly DependencyProperty DrawFreeRegionCommandProperty =
+            DependencyProperty.Register(nameof(DrawFreeRegionCommand), typeof(ICommand), typeof(ImageOperationView));
+
+        public ICommand? DrawFreeRegionCommand
+        {
+            get => (ICommand?)GetValue(DrawFreeRegionCommandProperty);
+            set => SetValue(DrawFreeRegionCommandProperty, value);
+        }
+
+        #endregion
+
         #region 有效命令属性
 
         /// <summary>

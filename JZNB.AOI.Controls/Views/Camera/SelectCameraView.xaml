@@ -35,7 +35,7 @@
     </UserControl.Resources>
     <StackPanel Orientation="Horizontal">
         <!-- 相机图标 -->
-        <iconPacks:PackIconMaterial Kind="Camera" VerticalAlignment="Center" Margin="2,0,2,0" Width="18" Height="18" Foreground="{DynamicResource PrimaryTextBrush}"/>
+        <iconPacks:PackIconMaterial Kind="Camera" VerticalAlignment="Center" Margin="8,0,8,0" Width="18" Height="18" Foreground="{DynamicResource PrimaryTextBrush}"/>
 
         <!-- 相机选择下拉框 -->
         <hc:ComboBox 

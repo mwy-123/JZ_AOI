@@ -1113,30 +1113,6 @@ namespace JZNB.AOI.Common
         Right
     };
 
-    /// <summary>
-    /// 标定板调试功能类型枚举
-    /// </summary>
-    public enum CaliBoardDebugType
-    {
-        [Description("计算十字中心")]
-        CalculateCrossCenter,
-
-        [Description("测高点")]
-        HighPoint,
-
-        [Description("清晰度检测")]
-        ClarityDetection,
-
-        [Description("计算直线角度")]
-        CalStraightAngle,
-
-        //[Description("测厚点")]
-        //ThicknesMeasurement,
-
-        [Description("计算平均灰度")]
-        CalAverageGrayscale
-    }
-
     #region Caliper  卡尺功能  枚举
     /// <summary>
     /// 边缘极性类型

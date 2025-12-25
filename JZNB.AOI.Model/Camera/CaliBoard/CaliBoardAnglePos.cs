@@ -19,19 +19,5 @@ namespace JZNB.AOI.Model.Camera.CaliBoard
 			get { return index; }
 			set { index = value;  OnPropertyChanged(); }
 		}
-
-
-		private CaliBoardDebugType caliBoardDebugType;
-
-		/// <summary>
-		/// 当前点位功能
-		/// </summary>
-		public CaliBoardDebugType CaliBoardDebugType
-        {
-			get { return caliBoardDebugType; }
-			set { caliBoardDebugType = value; OnPropertyChanged(); }
-        }
-
-
 	}
 }

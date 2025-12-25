@@ -121,20 +121,6 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         #region 粗标定
 
         /// <summary>
-        /// 添加点位
-        /// </summary>
-        /// <returns></returns>
-        [RelayCommand]
-        public void AddCurrentPos()
-        {
-            double x = MotionService!.AxisX!.GetPosition();
-            double y = MotionService!.AxisY!.GetPosition();
-
-            RotationCenterCaliMode.AddPoint(x, y);
-        }
-
-
-        /// <summary>
         /// 移动到该点位
         /// </summary>
         /// <param name="position"></param>
@@ -194,6 +180,19 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             (RotationCenterCaliResult!.CenterX, RotationCenterCaliResult!.CenterY) = CaliService!.QuasiCircle(RotationCenterCaliMode);
 
             MotionService!.AxesAbsMove2D(new Position2D(x: RotationCenterCaliResult!.CenterX, y: RotationCenterCaliResult!.CenterY));
+        }
+
+        /// <summary>
+        /// 添加点位
+        /// </summary>
+        /// <returns></returns>
+        [RelayCommand]
+        public void AddCurrentPos()
+        {
+            double x = MotionService!.AxisX!.GetPosition();
+            double y = MotionService!.AxisY!.GetPosition();
+
+            RotationCenterCaliMode.AddPoint(x, y);
         }
 
         [RelayCommand]

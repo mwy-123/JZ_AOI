@@ -11,7 +11,7 @@
              xmlns:convert="clr-namespace:JZNB.AOI.Resource.Converters;assembly=JZNB.AOI.Resource"
              xmlns:sv="http://sharpvectors.codeplex.com/svgc/"
              xmlns:vm ="clr-namespace:JZNB.AOI.Controls.ViewModels.CameraDebugCali"
-             d:DataContext="{d:DesignInstance Type=vm:RotationCenterCaliViewModel}"
+             d:DataContext="{d:DesignInstance Type=vm:CaliBoardRotAngleViewModel}"
              mc:Ignorable="d" 
              d:DesignHeight="1800" d:DesignWidth="2000">
     <UserControl.Resources>
@@ -164,12 +164,6 @@
                         RoiList="{Binding RoiList, Mode=TwoWay}"
                         IsDrawingRoi="{Binding IsDrawingRoi, Mode=TwoWay}"
                         SelectedRoi="{Binding SelectedRoi, Mode=TwoWay}"
-                        DrawRectangleCommand="{Binding DrawRectangleCommand}"
-                        DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
-                        DrawCircleCommand="{Binding DrawCircleCommand}"
-                        DrawEllipseCommand="{Binding DrawEllipseCommand}"
-                        DrawPolygonCommand="{Binding DrawPolygonCommand}"
-                        DrawFreeRegionCommand="{Binding DrawFreeRegionCommand}"
                         ShowSelectedRoiCommand="{Binding ShowSelectedRoiCommand}"
                         HideSelectedRoiCommand="{Binding HideSelectedRoiCommand}"
                         ShowAllRoiCommand="{Binding ShowAllRoiCommand}"
@@ -200,7 +194,7 @@
                        FontWeight="Bold"
                        Margin="8,0,0,0"
                        VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding RotationCenterCaliMode.ThickCaliPos.Count, StringFormat='共 {0} 个点位'}" 
+                            <TextBlock Text="{Binding CaliBoardAnglePos.Count, StringFormat='共 {0} 个点位'}" 
                        FontSize="12"
                        Margin="15,0,0,0"
                        VerticalAlignment="Center"
@@ -246,8 +240,8 @@
 
                         <!-- 标定点位DataGrid（新增右键菜单+行内移动按钮） -->
                         <DataGrid x:Name="CalibrationPosDataGrid"
-                                  ItemsSource="{Binding RotationCenterCaliMode.ThickCaliPos}"
-                                  SelectedItem="{Binding SelectedCalibrationPosition, Mode=TwoWay}"
+                                  ItemsSource="{Binding CaliBoardAnglePos}"
+                                  SelectedItem="{Binding SelectedCaliBoardAnglePos, Mode=TwoWay}"
                                   AutoGenerateColumns="False"
                                   CanUserAddRows="False"
                                   CanUserDeleteRows="False"
@@ -341,6 +335,22 @@
 
                                 <DataGridTextColumn Header="Y轴" 
                                     Binding="{Binding Y, StringFormat=F3}" 
+                                    Width="20*">
+                                    <DataGridTextColumn.HeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader">
+                                            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridTextColumn.HeaderStyle>
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="HorizontalAlignment" Value="Center"/>
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+
+                                <DataGridTextColumn Header="Z轴" 
+                                    Binding="{Binding Z, StringFormat=F3}" 
                                     Width="20*">
                                     <DataGridTextColumn.HeaderStyle>
                                         <Style TargetType="DataGridColumnHeader">
@@ -465,15 +475,6 @@
                                     IOGrabCommand="{Binding IOGrabCommand}"
                                     SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
                         </Border>
-
-                        <!-- 图像操作模块 -->
-                        <camera:ImageOperationView 
-                                                   ShowSaveButton="True"
-                                                   ShowLoadButton="True"
-                                                    ShowCrosshairButton="True"
-                                                    ShowGridButton="True"
-                                                    SaveImageCommand="{Binding SaveImageCommand}"
-                                                    LoadImageCommand="{Binding LoadImageCommand}"/>
                     </WrapPanel>
                 </DockPanel>
             </hc:Card>
@@ -484,8 +485,30 @@
                      Effect="{StaticResource EffectShadow2}"
                      BorderThickness="0">
                 <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="5*"/>
+                        <ColumnDefinition Width="95*"/>
+                    </Grid.ColumnDefinitions>
+                    <!-- 图像操作模块 -->
+                    <camera:ImageOperationView 
+                                Grid.Column="0"
+                                ShowSaveButton="True"
+                                ShowLoadButton="True"
+                                 ShowCrosshairButton="True"
+                                 ShowGridButton="True"
+                                  DrawRectangleCommand="{Binding DrawRectangleCommand}"
+                                  DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
+                                  DrawCircleCommand="{Binding DrawCircleCommand}"
+                                  DrawEllipseCommand="{Binding DrawEllipseCommand}"
+                                  DrawPolygonCommand="{Binding DrawPolygonCommand}"
+                                  DrawFreeRegionCommand="{Binding DrawFreeRegionCommand}"
+                        
+                                 SaveImageCommand="{Binding SaveImageCommand}"
+                                 LoadImageCommand="{Binding LoadImageCommand}"/>
+
                     <!-- 图像显示视图 -->
                     <camera:ImageDisplayView
+                            Grid.Column="1"
                             SelectCamera="{Binding SelectedCamera}"
                             IsCalibrating="{Binding IsCalibrating, Mode=TwoWay}"
                             RoiList="{Binding RoiList}"
