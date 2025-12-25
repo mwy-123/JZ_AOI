@@ -84,11 +84,11 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         //左mask点拍照位置
         [ObservableProperty]
-        private Common.Position _letfPosition;
+        private Common.Position _leftPosition;
 
         //左mask点在图片的像素位置
         [ObservableProperty]
-        private Common.Position _letfImgPosition;
+        private Common.Position _leftImgPosition;
 
         //右mask点在图片的像素位置
         [ObservableProperty]
@@ -504,7 +504,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 return;
             }
 
-            LetfPosition = _waferThetaAlignmentByMark.LeftMark;
+            LeftPosition = _waferThetaAlignmentByMark.LeftMark;
             RightPosition = _waferThetaAlignmentByMark.RightMark;
         }
 

@@ -35,8 +35,6 @@ namespace JZNB.AOI.Recipe.Model
             set => SetProperty(ref _mapColumn, value);
         }
 
-
-
         //重复像素
         private int _overlaPixel;
         public int OverlaPixel
