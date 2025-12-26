@@ -26,7 +26,7 @@
                         <ScrollViewer>
                             <StackPanel>
                                 <controls:EnumComboBox ItemsSource="{Binding ReferenceCaliperType}" Margin="5,0" Width="100" HorizontalAlignment="Left"/>
-                                <ListBox ItemsSource="{Binding ReferenceUnit}" SelectedItem="{Binding SelectedReferenceUnit}"/>
+                                <ListBox ItemsSource="{Binding ReferenceUnits}" SelectedItem="{Binding SelectedReferenceUnit}"/>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                     <Button Content="{DynamicResource Move}" Command="{Binding MoveReferenceDieCommand}" CommandParameter="{Binding}" Margin="2" Padding="10,3" Background="#4CAF50" Foreground="White"/>
                                     <Button Content="{DynamicResource Delete}" Command="{Binding DeleteRefenceDieCommand}" CommandParameter="{Binding}" Margin="2" Padding="10,3" Background="#F44336" Foreground="White"/>

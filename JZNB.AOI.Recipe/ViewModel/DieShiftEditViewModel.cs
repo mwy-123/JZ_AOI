@@ -70,7 +70,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         [ObservableProperty]
         private double _referenceThreshold;
         [ObservableProperty]
-        private ObservableCollection<UnitInfo> _referenceUnit = new ObservableCollection<UnitInfo>();
+        private ObservableCollection<UnitInfo> _referenceUnits = new ObservableCollection<UnitInfo>();
 
         private UnitInfo _selectedReferenceUnit;
 
@@ -203,7 +203,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 MessageBox.Show("请先选择Unit!","Tips",MessageBoxButton.OK);
             }
-            ReferenceUnit.Add(SelectedUnit);
+            ReferenceUnits.Add(SelectedUnit);
         }
 
         [RelayCommand]
@@ -655,12 +655,18 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
             foreach (var unit in _dieShift.ReferenceUnits)
             {
-                UnitInfos.Add(unit);
+                ReferenceUnits.Add(unit);
             }
-            foreach (var unit in _dieShift.MeasureDies)
+            foreach (var die in _dieShift.MeasureDies)
             {
-                MeasureDies.Add(unit);
+                MeasureDies.Add(die);
             }
+            ObservableCollection<UnitInfo> units = new ObservableCollection<UnitInfo>();
+            foreach(var unit in _currentRecipe.WaferMapInfo.UnitInfos)
+            {
+                units.Add(unit);
+            }
+            UnitInfos = units;
             WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage>(this, ResloveRoi);
         }
         public bool RunTeach()
