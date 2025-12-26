@@ -1,9 +1,11 @@
 ﻿using CommunityToolkit.Mvvm.Messaging;
 using HalconDotNet;
+using HandyControl.Controls;
 using JZNB.AOI.Common;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Camera;
+using OpenCvSharp;
 using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
@@ -12,6 +14,8 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
+using Point = System.Windows.Point;
+using Size = System.Windows.Size;
 
 namespace JZNB.AOI.Controls.Views.Camera
 {
@@ -448,6 +452,24 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         #region 依赖属性 - 图像信息
 
+
+
+
+        public static readonly DependencyProperty CrossCenterDataProperty =
+            DependencyProperty.Register(
+                nameof(CrossCenterData),
+                typeof(RowColumn),
+                typeof(ImageDisplayView),
+                new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnCrossCenterDataChanged));
+
+
+        public RowColumn CrossCenterData
+        {
+            get { return (RowColumn)GetValue(CrossCenterDataProperty); }
+            set { SetValue(CrossCenterDataProperty, value); }
+        }
+
+
         public static readonly DependencyProperty FrameCountProperty =
             DependencyProperty.Register(nameof(FrameCount), typeof(ulong), typeof(ImageDisplayView),
                 new PropertyMetadata(0UL));
@@ -692,7 +714,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         #region 构造函数
 
-        public ImageDisplayView()  
+        public ImageDisplayView()
         {
             InitializeComponent();
 
@@ -862,6 +884,55 @@ namespace JZNB.AOI.Controls.Views.Camera
             {
                 view.HandleFrameDataChangedAsync(e.OldValue as FrameData, e.NewValue as FrameData);
             }
+        }
+
+        /// <summary>
+        /// 十字中心显示
+        /// </summary>
+        /// <param name="d"></param>
+        /// <param name="e"></param>
+        /// <exception cref="NotImplementedException"></exception>
+        private static void OnCrossCenterDataChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            HObject crossCenter = null;
+            try
+            {
+                if (d is ImageDisplayView view && e.NewValue != null && e.NewValue is RowColumn centerData)
+                {
+                    if (centerData.Row == 0 || centerData.Column == 0) return;
+
+                    HOperatorSet.GenCrossContourXld(out crossCenter, centerData.Row, centerData.Column, 6, 0.785398);
+
+                    string text = $"({centerData.Row}, {centerData.Column})";
+                    // 参数必须是 HTuple 类型
+                    HTuple genParamName = new HTuple("box");
+                    HTuple genParamValue = new HTuple("false");
+
+                    view.HWindow?.DispText(
+                        text,                           // string 或 HTuple
+                        "image",                        // 坐标系
+                        centerData.Row,            // Row
+                        centerData.Column + 25,         // Column  
+                        "green",                        // 颜色
+                        genParamName,                   // HTuple
+                        genParamValue                   // HTuple
+                    );
+
+                    view.HWindow?.DispObj(crossCenter);
+                    genParamName.Dispose();
+                    genParamValue.Dispose();
+                }
+            }
+            catch (Exception)
+            {
+                crossCenter?.Dispose();
+            }
+            finally
+            {
+
+                crossCenter?.Dispose();
+            }
+
         }
         #endregion
 

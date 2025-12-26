@@ -727,6 +727,39 @@ namespace JZNB.AOI.Model.Camera
             return rect;
         }
 
+
+        /// <summary>
+        /// 深拷贝数组
+        /// </summary>
+        private static double[]? DeepCopyArray(double[]? source)
+        {
+            if (source == null) return null;
+
+            var copy = new double[source.Length];
+            Array.Copy(source, copy, source.Length);
+            return copy;
+        }
+
+        /// <summary>
+        /// 深拷贝 HObject
+        /// </summary>
+        private static HObject? DeepCopyHObject(HObject? source)
+        {
+            if (source == null || !source.IsInitialized())
+                return null;
+
+            try
+            {
+                HOperatorSet.CopyObj(source, out HObject copy, 1, -1);
+                return copy;
+            }
+            catch (HalconException ex)
+            {
+                LogService.Instance.Error($"深拷贝HObject失败: {ex.GetErrorMessage()}");
+                return null;
+            }
+        }
+
         #endregion
 
         #region IDisposable
@@ -797,6 +830,51 @@ namespace JZNB.AOI.Model.Camera
         public override int GetHashCode()
         {
             return HashCode.Combine(Name, Roitype);
+        }
+
+        /// <summary>
+        /// 深拷贝ROI
+        /// </summary>
+        /// <returns>深拷贝的ROI对象</returns>
+        public RoiItem DeepCopy()
+        {
+            var copy = new RoiItem
+            {
+                // ===== 基本属性（值类型/不可变类型）=====
+                Name = this.Name,
+                Roitype = this.Roitype,
+                Color = this.Color,
+                IsVisible = this.IsVisible,
+                IsSelected = this.IsSelected,  // ★ 之前漏掉了
+                LineWidth = this.LineWidth,
+                Description = this.Description,
+                CreatedTime = this.CreatedTime,
+
+                // ===== 矩形参数 =====
+                X = this.X,
+                Y = this.Y,
+                Width = this.Width,
+                Height = this.Height,
+
+                // ===== 旋转矩形/圆/椭圆参数 =====
+                Row = this.Row,
+                Col = this.Col,
+                Phi = this.Phi,
+                Length1 = this.Length1,
+                Length2 = this.Length2,
+                Radius = this.Radius,
+                Radius1 = this.Radius1,
+                Radius2 = this.Radius2,
+
+                // ===== 多边形参数（数组深拷贝）=====
+                Rows = DeepCopyArray(this.Rows),
+                Cols = DeepCopyArray(this.Cols)
+            };
+
+            // ===== Halcon Region 深拷贝 =====
+            copy.Region = DeepCopyHObject(this.Region);
+
+            return copy;
         }
 
         #endregion

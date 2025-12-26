@@ -9,15 +9,15 @@ namespace JZNB.AOI.Common
 {
     public class RowColumn: ObservableObject
     {
-        private int _row;
-        public int Row 
+        private double _row;
+        public double Row 
         {
             get => _row;
             set => SetProperty(ref _row, value);
         }
 
-        private int _column ;
-        public int Column
+        private double _column ;
+        public double Column
         {
             get => _column;
             set => SetProperty(ref _column, value);
@@ -26,7 +26,7 @@ namespace JZNB.AOI.Common
         public RowColumn()
         {
         }
-        public RowColumn(int row, int column)
+        public RowColumn(double row, double column)
         {
             Row = row;
             Column = column;
