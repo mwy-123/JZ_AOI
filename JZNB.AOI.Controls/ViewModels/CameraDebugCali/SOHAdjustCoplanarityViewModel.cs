@@ -51,30 +51,29 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         }
 
         [RelayCommand]
-        public void UpdateSelectedPos(CaliBoardAnglePos? position)
+        public void UpdateSelectedPos(SOHPos? position)
         {
             if (position == null) return;
 
             position.X = MotionService!.AxisX!.GetPosition();  // 获取当前X轴位置
             position.Y = MotionService!.AxisY!.GetPosition(); ;  // 获取当前Y轴位置
-            position.Z = MotionService!.AxisZ!.GetPosition(); ;  // 获取当前Z轴位置
         }
 
         [RelayCommand]
         public void DelSelectedPos(CaliBoardAnglePos? position)
         {
-            if (position == null) return;
-            var selpos = CaliBoardAnglePos.Where(s => s.Index == position!.Index).First();
-            if (selpos != null)
-            {
-                CaliBoardAnglePos.Remove(selpos);
-            }
+            //if (position == null) return;
+            //var selpos = CaliBoardAnglePos.Where(s => s.Index == position!.Index).First();
+            //if (selpos != null)
+            //{
+            //    CaliBoardAnglePos.Remove(selpos);
+            //}
         }
 
         [RelayCommand]
         public void DelAllPos(CaliBoardAnglePos? position)
         {
-            CaliBoardAnglePos.Clear();
+            //CaliBoardAnglePos.Clear();
         }
 
 
@@ -87,44 +86,43 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         public async Task MoveToSelectedPos(CaliBoardAnglePos? position)
         {
             // 优先使用传入的参数，否则使用选中项
-            var targetPos = position ?? SelectedCaliBoardAnglePos;
+            //var targetPos = position ?? SelectedCaliBoardAnglePos;
 
-            if (targetPos == null)
-            {
-                LogService.Instance.Error("未选择需要运动的点位", LogSource);
-                MessageBox.Show("请选择要移动的点位", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
+            //if (targetPos == null)
+            //{
+            //    LogService.Instance.Error("未选择需要运动的点位", LogSource);
+            //    MessageBox.Show("请选择要移动的点位", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+            //    return;
+            //}
 
-            try
-            {
-                IsBusy = true;
-                LogService.Instance.Info($"正在移动到点位 {targetPos.Index}...", LogSource);
+            //try
+            //{
+            //    IsBusy = true;
+            //    LogService.Instance.Info($"正在移动到点位 {targetPos.Index}...", LogSource);
 
-                // 将同步的运动操作放到后台线程执行，不阻塞UI
-                bool res = await Task.Run(() => MotionService!.AxesAbsMove3D(targetPos));
+            //    // 将同步的运动操作放到后台线程执行，不阻塞UI
+            //    bool res = await Task.Run(() => MotionService!.AxesAbsMove3D(targetPos));
 
-                if (res)
-                {
-                    LogService.Instance.Info($"成功移动到点位 {targetPos.Index}: X={targetPos.X:F3}, Y={targetPos.Y:F3}", LogSource);
-                }
-                else
-                {
-                    MessageBox.Show($"运动到点位 {targetPos.Index} 失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-                    LogService.Instance.Error($"运动到点位 {targetPos.Index} 失败", LogSource);
-                }
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance.Error($"移动到点位异常: {ex.Message}", LogSource);
-                MessageBox.Show($"移动失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-            finally
-            {
-                IsBusy = false;
-            }
+            //    if (res)
+            //    {
+            //        LogService.Instance.Info($"成功移动到点位 {targetPos.Index}: X={targetPos.X:F3}, Y={targetPos.Y:F3}", LogSource);
+            //    }
+            //    else
+            //    {
+            //        MessageBox.Show($"运动到点位 {targetPos.Index} 失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+            //        LogService.Instance.Error($"运动到点位 {targetPos.Index} 失败", LogSource);
+            //    }
+            //}
+            //catch (Exception ex)
+            //{
+            //    LogService.Instance.Error($"移动到点位异常: {ex.Message}", LogSource);
+            //    MessageBox.Show($"移动失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+            //}
+            //finally
+            //{
+            //    IsBusy = false;
+            //}
         }
-#endregion
 
     }
 }
