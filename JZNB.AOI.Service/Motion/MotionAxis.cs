@@ -186,7 +186,8 @@ namespace JZNB.AOI.Service.Motion
             if (!IsConnected) return 0;
             try
             {
-                return Channel!.GetFPosition(Axis);
+                double pos =  Channel!.GetFPosition(Axis);
+                return Math.Round(pos, 4);
             }
             catch
             {

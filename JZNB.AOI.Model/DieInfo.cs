@@ -44,18 +44,16 @@ namespace JZNB.AOI.Model
             set { SetProperty(ref _stagePosition, value); }
         }
 
-        private MarkPosition _leftTopPosition;
+        private MarkPosition _leftTopPosition = new MarkPosition("LeftTopPosition");
 
-        [TemplateName("LeftTopPosition")]
         public MarkPosition LeftTopPosition
         {
             get { return _leftTopPosition; }
             set { SetProperty(ref _leftTopPosition, value); }
         }
 
-        private MarkPosition _rightBottomPosition;
+        private MarkPosition _rightBottomPosition = new MarkPosition("RightBottomPosition");
 
-        [TemplateName("RightBottomPosition")]
         public MarkPosition RightBottomPosition
         {
             get { return _rightBottomPosition; }
@@ -63,23 +61,20 @@ namespace JZNB.AOI.Model
 
         }
 
-        private MarkPosition _rightTopPosition;
-
-        [TemplateName("RightTopPosition")]
+        private MarkPosition _rightTopPosition = new MarkPosition("RightTopPosition");
+        
         public MarkPosition RightTopPosition
         {
             get { return _rightTopPosition; }
             set { SetProperty(ref _rightTopPosition, value); }
         }
 
-        private MarkPosition _leftBottomPosition;
-        [TemplateName("LeftBottomPosition")]
+        private MarkPosition _leftBottomPosition = new MarkPosition("LeftBottomPosition");
         public MarkPosition LeftBottomPosition
         {
             get { return _leftBottomPosition; }
             set { SetProperty(ref _leftBottomPosition, value); }
         }
-
 
         private List<DieInfo> _dieInfos;
         public List<DieInfo> DieInfos

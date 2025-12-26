@@ -3,6 +3,7 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Model.Camera;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json.Serialization;
@@ -16,9 +17,10 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
     public class CaliperInfo
     {
 
-        public  RoiItem ShapeModeRoi { get;set; } = new RoiItem();
+        public RoiItem ShapeModeRoi { get;set; } = new RoiItem();
 
         public HTuple shapeModeHandle { get; set; } = new HTuple();
+
         /// <summary>
         /// 卡尺类型
         /// </summary>
@@ -29,7 +31,62 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
 
         #endregion
     }
+    /// <summary>
+    /// 用于序列化保存的卡尺信息
+    /// </summary>
+    public class CaliperSave
+    {
 
+        public RoiItem ShapeModeRoi { get; set; } = new RoiItem();
+        public string ShapeModeHandlePath { get; set; } = string.Empty;
+  
+        /// <summary>
+        /// 卡尺类型
+        /// </summary>
+        public CaliperType ToolType { get; set; }
+
+        #region 参数
+        public List<RakeParam> RakeParams { get; set; } = new();
+
+        #endregion
+
+        public bool GetShapeModeHandle(out HTuple hTuple)
+        {
+            hTuple = new HTuple();
+
+            if (File.Exists(ShapeModeHandlePath) == false)
+            {
+                return false;
+            }
+            // Initialize local and output iconic variables 
+            try
+            {
+                hTuple.Dispose();
+                HOperatorSet.ReadTuple(ShapeModeHandlePath, out hTuple);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+        }
+
+        public CaliperInfo GetCaliperInfo()
+        {
+            CaliperInfo caliperInfo = new CaliperInfo();
+            HTuple hTuple = new HTuple();
+            if (GetShapeModeHandle(out hTuple) == false)
+            {
+                caliperInfo = null;
+                return caliperInfo;
+            }
+            caliperInfo.ToolType = ToolType;
+            caliperInfo.ShapeModeRoi = ShapeModeRoi;
+            caliperInfo.shapeModeHandle = hTuple;
+            caliperInfo.RakeParams = RakeParams;
+            return caliperInfo;
+        }
+    }
 
     public class RakeParam
     {

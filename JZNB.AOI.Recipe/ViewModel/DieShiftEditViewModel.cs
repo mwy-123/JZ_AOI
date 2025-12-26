@@ -8,24 +8,32 @@ using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.Turret;
+using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
 using JZNB.AOI.Recipe.Model;
 using JZNB.AOI.Recipe.Model.RecipeModel;
 using JZNB.AOI.Service;
 using JZNB.AOI.Service.VisionService;
+using MaterialDesignColors;
 using Newtonsoft.Json.Linq;
+using OpenCvSharp;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Drawing.Imaging;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Media;
+using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
 using static JZNB.AOI.Service.Motion.IMotionService;
 
 namespace JZNB.AOI.Recipe.ViewModel
 {
     public partial class DieShiftEditViewModel : RecipeEditViewModelBase, IRecipeEditViewModel
     {
+        #region 公共参数
         private DieShift _dieShift;
         public event Action<MeasureRecipe> SaveRecipeDataEvent;
 
@@ -37,32 +45,148 @@ namespace JZNB.AOI.Recipe.ViewModel
         [ObservableProperty]
         private FrameData _curImageSource;
 
+        //晶圆图参数
         [ObservableProperty]
-        private double _visionThreshold;
+        private ObservableCollection<UnitInfo> _unitInfos = new ObservableCollection<UnitInfo>();
 
         [ObservableProperty]
-        private int _brightFieldValue;
+        private UnitInfo _selectedUnit;
+        #endregion
 
+        #region 参考点参数
 
-/*      [ObservableProperty]
-        private ObservableCollection<Position> _dieShiftMarks = new ObservableCollection<Position>();
         [ObservableProperty]
-        private ObservableCollection<Position> _referenceMarks = new ObservableCollection<Position>();*/
+        private CaliperType _referenceCaliperType;
+        
+        [ObservableProperty]
+        private EdgeSelect _referenceEdgeSelect;
 
+        [ObservableProperty]
+        private EdgeTransition _referenceEdgeTransition;
+
+        [ObservableProperty]
+        private int _referenceRakeElements;
+
+        [ObservableProperty]
+        private double _referenceThreshold;
         [ObservableProperty]
         private ObservableCollection<UnitInfo> _referenceUnit = new ObservableCollection<UnitInfo>();
 
-        [ObservableProperty]
         private UnitInfo _selectedReferenceUnit;
+
+        public UnitInfo SelectedReferenceUnit
+        {
+            get => _selectedReferenceUnit;
+            set
+            {
+                if(value != _selectedReferenceUnit)
+                {
+                    _selectedReferenceUnit = value;
+                    OnPropertyChanged();
+                    if (value != null)
+                    {
+                        if(ReferenceCaliperType == CaliperType.Linear)
+                        {
+                            ReferenceUnitMarks.Add(_selectedReferenceUnit.LeftTopPosition);
+                            ReferenceUnitMarks.Add(_selectedReferenceUnit.RightBottomPosition);
+                        }
+                    }
+                }
+            }
+        }
 
         [ObservableProperty]
         private ObservableCollection<MarkPosition> _referenceUnitMarks = new ObservableCollection<MarkPosition>();
+        [ObservableProperty]
+        private MarkPosition _selectedReferenceUnitMarks;
+
+        #endregion
+
+        #region 测量参数
+        private bool _isReuseVisionParameter;
+        public bool IsReuseVisionParameter
+        {
+            get => _isReuseVisionParameter;
+            set
+            {
+                if (value != _isReuseVisionParameter)
+                {
+                    _isReuseVisionParameter = value;
+                    OnPropertyChanged();
+                    MeasureVisionEnable = value;
+                    SetMeasureVisionParameter(value);
+                }
+            }
+        }
+        private void SetMeasureVisionParameter(bool isReuse)
+        {
+            if(isReuse)
+            {
+                _measureRakeElements = ReferenceRakeElements;
+                _measureThreshold = ReferenceThreshold;
+                _measureCaliperType = ReferenceCaliperType;
+                _measureEdgeSelect = ReferenceEdgeSelect;
+            }
+            else
+            {
+
+            }
+            
+        }
+        [ObservableProperty]
+        private bool _measureVisionEnable;
+
+        [ObservableProperty]
+        private int _measureRakeElements;
+
+        [ObservableProperty]
+        private double _measureThreshold;
+
+        [ObservableProperty]
+        private EdgeSelect _measureEdgeSelect;
+
+        [ObservableProperty]
+        private EdgeTransition _measureEdgeTransition;
+
+        [ObservableProperty]
+        private CaliperType _measureCaliperType;
+
+        [ObservableProperty]
+        private bool _isOneDie;
 
         [ObservableProperty]
         private ObservableCollection<DieInfo> _measureDies = new ObservableCollection<DieInfo>();
 
-        [ObservableProperty]
         private DieInfo _selectedMeasureDie;
+        public DieInfo SelectedMeasureDie
+        {
+            get => _selectedMeasureDie;
+            set
+            {
+                if (value != _selectedMeasureDie)
+                {
+                    _selectedMeasureDie = value;
+                    OnPropertyChanged();
+                    if (value != null)
+                    {
+                        if (MeasureCaliperType == CaliperType.Linear)
+                        {
+                            MeasureDieMarks.Add(value.LeftTopPosition);
+                            MeasureDieMarks.Add(value.RightBottomPosition);
+                        }
+                    }
+                }
+            }
+        }
+
+
+        [ObservableProperty]
+        private ObservableCollection<MarkPosition> _measureDieMarks = new ObservableCollection<MarkPosition>();
+
+        [ObservableProperty]
+        private MarkPosition _selectedMeasureDieMarks;
+        #endregion
+
 
 
         // private MotionService _motionService;
@@ -71,26 +195,43 @@ namespace JZNB.AOI.Recipe.ViewModel
             Title = "Die shift edit";
         }
 
-
+        #region 参考点方法
         [RelayCommand]
-        private void AddBenchmark()
+        private void AddRefenceDie()
         {
-
+            if(SelectedUnit == null)
+            {
+                MessageBox.Show("请先选择Unit!","Tips",MessageBoxButton.OK);
+            }
+            ReferenceUnit.Add(SelectedUnit);
         }
 
         [RelayCommand]
-        private void MoveBenchmark()
+        private void MoveReferenceDie()
         {
+            if (SelectedReferenceUnit == null)
+            {
+                return;
+            }
+            var pos = new Position();
+            pos.X = SelectedReferenceUnit.StagePosition.X;
+            pos.Y = SelectedReferenceUnit.StagePosition.Y;
+            _motionService.AxesAbsMove2D(pos);
 
+            if(SelectedReferenceUnitMarks != null)
+            {
+                var pos1 = new Position();
+                pos.X = SelectedReferenceUnitMarks.X;
+                pos.Y = SelectedReferenceUnitMarks.Y;
+                _motionService.AxesAbsMove2D(pos1);
+            }
         }
 
         [RelayCommand]
-        private void DeleteBenchmark()
+        private void DeleteRefenceDie()
         {
             
         }
-
-
         //添加Mark点必须要先创建模板才能添加
         [RelayCommand]
         private void AddDieMark()
@@ -100,32 +241,220 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 return;
             }
-            SendCreateROIMessage(CreateReferenceMarkROIMessage);
 
         }
-
-        //创建模板
-        private void CreatePattern()
-        {
-            
-        }
-
 
         [RelayCommand]
-        private void MoveDieMark()
+        private void SetUnitMark()
         {
-            //
+            if(SelectedReferenceUnitMarks == null)
+            {
+                MessageBox.Show("请先选择Mark点!","Tips",MessageBoxButton.OK);
+                return;
+            }
+            SelectedReferenceUnitMarks.CameraKey = SelectedCamera.GetKey();
+            SelectedReferenceUnitMarks.LensKey = SelectedLens.Name;
+            SelectedReferenceUnitMarks.VisionThreshold = ReferenceThreshold;
+            //SelectedReferenceUnitMarks.LightValue = ;
+
+            SelectedReferenceUnitMarks.X = _motionService.AxisX.GetPosition();
+            SelectedReferenceUnitMarks.Y = _motionService.AxisY.GetPosition();
+            SelectedReferenceUnitMarks.Z = _motionService.AxisZ.GetPosition();
+            SelectedReferenceUnitMarks.Theta= _motionService.AxisR.GetPosition();
+        }
+        private Guid unitMarkModel;
+        private Guid unitMarkLine1;
+        private Guid unitMarkLine2;
+
+        [RelayCommand]
+        private void SetUnitMarkModel()
+        {
+            if (SelectedReferenceUnitMarks == null)
+            {
+                MessageBox.Show("请先选择Mark点!", "Tips", MessageBoxButton.OK);
+                return;
+            }
+            if (SelectedLens == null || SelectedCamera == null)
+            {
+                MessageBox.Show("请先选择镜头和镜头!", "Tips", MessageBoxButton.OK);
+                return;
+            }
+            _cameraService.StopGrabbingAll();
+            if (SelectedCamera == null)
+            {
+                return;
+            }
+            CurImageSource = _cameraService.GetImageByCameraKey(SelectedCamera.GetKey());
+            if (CurImageSource.Data == null)
+            {
+                return;
+            }
+
+            unitMarkModel = Guid.NewGuid();
+            SendCreateROIMessage(unitMarkModel);
+
+        }
+        [RelayCommand]
+        private void SetUnitMarkLine1()
+        {
+            if (SelectedReferenceUnitMarks == null)
+            {
+                MessageBox.Show("请先选择Mark点!", "Tips", MessageBoxButton.OK);
+                return;
+            }
+            if (SelectedLens == null || SelectedCamera == null)
+            {
+                MessageBox.Show("请先选择镜头和镜头!", "Tips", MessageBoxButton.OK);
+                return;
+            }
+            unitMarkLine1 = Guid.NewGuid();
+            SendCreateROIMessage(unitMarkLine1);
+
+        }
+
+        [RelayCommand]
+        private void SetUnitMarkLine2()
+        {
+            if (SelectedReferenceUnitMarks == null)
+            {
+                MessageBox.Show("请先选择Mark点!", "Tips", MessageBoxButton.OK);
+                return;
+            }
+            if (SelectedLens == null || SelectedCamera == null)
+            {
+                MessageBox.Show("请先选择镜头和镜头!", "Tips", MessageBoxButton.OK);
+                return;
+            }
+            unitMarkLine2 = Guid.NewGuid();
+            SendCreateROIMessage(unitMarkLine2);
+        }
+
+        #endregion
+
+        #region 测量点方法
+        private Guid measureDieMarkModel;
+        private Guid measuredieMarkLine1;
+        private Guid measuredieMarkLine2;
+
+        [RelayCommand]
+        private void AddMeasureDie()
+        {
+            if(IsOneDie)
+            {
+                if (MeasureDies.Count > 1)
+                {
+                    MessageBox.Show("请先删除已添加的测量点!","Tips",MessageBoxButton.OK);
+                    return;
+                }
+            }
+            var die = new DieInfo();
+            die.Index = MeasureDies.Count;
+            MeasureDies.Add(die);
+
+
+        }
+
+        [RelayCommand]
+        private void DeleteMeasureDie()
+        {
+            if (SelectedMeasureDie == null)
+            {
+                return;
+            }
+            if(MessageBox.Show("确认删除吗?","Tips",MessageBoxButton.OKCancel) == MessageBoxResult.OK)
+            {
+                MeasureDies.Remove(SelectedMeasureDie);
+            }
+        }
+
+        [RelayCommand]
+        private void SetMeasureMarkPos()
+        {
+            if (SelectedMeasureDieMarks == null)
+            {
+                MessageBox.Show("请先选择量测Mark点!", "Tips", MessageBoxButton.OK);
+                return;
+            }
+            SelectedMeasureDieMarks.CameraKey = SelectedCamera.GetKey();
+            SelectedMeasureDieMarks.LensKey = SelectedLens.Name;
+            SelectedMeasureDieMarks.VisionThreshold = MeasureThreshold;
+            //SelectedReferenceUnitMarks.LightValue = ;
+
+            SelectedMeasureDieMarks.X = _motionService.AxisX.GetPosition();
+            SelectedMeasureDieMarks.Y = _motionService.AxisY.GetPosition();
+            SelectedMeasureDieMarks.Z = _motionService.AxisZ.GetPosition();
+            SelectedMeasureDieMarks.Theta = _motionService.AxisR.GetPosition();
+        }
+        [RelayCommand]
+        private void SetMeasureMarkModel()
+        {
+            if (SelectedMeasureDieMarks == null)
+            {
+                MessageBox.Show("请先选择Mark点!", "Tips", MessageBoxButton.OK);
+                return;
+            }
+            if (SelectedLens == null || SelectedCamera == null)
+            {
+                MessageBox.Show("请先选择镜头和镜头!", "Tips", MessageBoxButton.OK);
+                return;
+            }
+            _cameraService.StopGrabbingAll();
+            if (SelectedCamera == null)
+            {
+                return;
+            }
+            CurImageSource = _cameraService.GetImageByCameraKey(SelectedCamera.GetKey());
+            if (CurImageSource.Data == null)
+            {
+                return;
+            }
+
+            measureDieMarkModel = Guid.NewGuid();
+            SendCreateROIMessage(measureDieMarkModel);
+        }
+        [RelayCommand]
+        private void SetMeasureMarkLine1()
+        {
+            if (SelectedReferenceUnitMarks == null)
+            {
+                MessageBox.Show("请先选择Mark点!", "Tips", MessageBoxButton.OK);
+                return;
+            }
+            if (SelectedLens == null || SelectedCamera == null)
+            {
+                MessageBox.Show("请先选择镜头和镜头!", "Tips", MessageBoxButton.OK);
+                return;
+            }
+            measuredieMarkLine1 = Guid.NewGuid();
+            SendCreateROIMessage(measuredieMarkLine1);
+        }
+        [RelayCommand]
+        private void SetMeasureMarkLine2()
+        {
+            if (SelectedReferenceUnitMarks == null)
+            {
+                MessageBox.Show("请先选择Mark点!", "Tips", MessageBoxButton.OK);
+                return;
+            }
+            if (SelectedLens == null || SelectedCamera == null)
+            {
+                MessageBox.Show("请先选择镜头和镜头!", "Tips", MessageBoxButton.OK);
+                return;
+            }
+            measuredieMarkLine2 = Guid.NewGuid();
+            SendCreateROIMessage(measuredieMarkLine2);
         }
 
         [RelayCommand]
         private void DeleteDieMark()
         {
-            
+
         }
+        #endregion
 
-        private const string CreateReferenceMarkROIMessage = "CreateReferenceMarkROI";
 
-        private void SendCreateROIMessage(string roiName)
+        #region 公共方法
+        private void SendCreateROIMessage(Guid guid)
         {
             // Stop grabbing
             _cameraService.StopGrabbingAll();
@@ -136,76 +465,179 @@ namespace JZNB.AOI.Recipe.ViewModel
                 CurImageSource = _cameraService.GetImageByCameraKey(SelectedCamera.GetKey());
             }
 
-            if (CurImageSource.Data == null)
+            if (CurImageSource == null)
             {
                 return;
             }
             // 创建请求
             var request = new RoiDrawRequest
             {
-                RequestId = new Guid(roiName),
-                RoiType = RoiType.Rectangle,
+                RequestId = guid,
+                RoiType = RoiType.CaliperRectangle,
                 Color = "Red",
             };
 
             // 发送消息给ImageDisplayView
             WeakReferenceMessenger.Default.Send(new DrawRoiRequestMessage(request), Commons.TOKEN_DRAW_ROI_REQUEST);  // 消息频道
         }
-       private const string CreateRefenceMarkROIMessage = "CreateBenchmarkROI";
-
+       
         private void ResloveRoi(object recipient, RoiDrawCompletedMessage message)
         {
             if (!message.Value.Success)
             {
                 return;
             }
-            if (message.Value.RequestId.ToString() != CreateReferenceMarkROIMessage)
+            MarkPosition markPosition = new MarkPosition();
+            bool isUnitMark = false;
+            if (message.Value.RequestId == unitMarkModel ||  message.Value.RequestId == unitMarkLine1 || message.Value.RequestId == unitMarkLine2)
+            {
+                markPosition = SelectedReferenceUnitMarks;
+                isUnitMark = true;
+            }
+            else if(message.Value.RequestId == unitMarkModel)
+            {
+                isUnitMark = false;
+            }
+            else
             {
                 return;
             }
-
             RoiItem roi = message.Value.RoiItem;
-            JZMat img = CurImageSource.ToJZMat();
-            EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
-            JZRect rect = new JZRect();
-            ModePara modelpara = new ModePara
-            {
-                lowthre = 50,
-                highthre = 150,
-                dis = 100,
-                levels = 360,
-                dp = 2,
-                maxBufferSize = 1000,
-            };
-            JZMat tempelate=new JZMat();
-            OpenCVAlgService.CreateTemplate(_algTool, everyDieNoMat, img, rect, modelpara,  tempelate);
 
+            var rect = roi.GetRectROI().ToRect();
             double imgPosx = 0, imgPosy = 0;
-            int res = OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, img, tempelate, out imgPosx, out imgPosy);
+            
+            string dir = "";
+            if (isUnitMark)
+            {
+                dir = Path.Combine(_currentRecipe.RecipeAttachmentPath, _dieShift.Name, _dieShift.ReferenceUnitsSaveName,SelectedReferenceUnit.Id.ToString());
+                if (!Directory.Exists(dir))
+                {
+                    Directory.CreateDirectory(dir);
+                }
+                if (message.Value.RequestId == unitMarkModel)
+                {
+                    string imgPath = Path.Combine(_currentRecipe.RecipeRunningDirPath, _dieShift.Name, _dieShift.ReferenceUnitsSaveName, SelectedReferenceUnit.Id.ToString(),"ModelImage.bmp");
+                    string tempelateSavePath = Path.Combine(dir, SelectedReferenceUnitMarks.Name+".shm");
+                    CurImageSource.ToBitmap().Save(imgPath, ImageFormat.Bmp);
+                    if(HalconService.CreateShapeModel(imgPath, tempelateSavePath, rect))
+                    {
+                        SelectedReferenceUnitMarks.CaliperInfo.ToolType = ReferenceCaliperType;
+                        SelectedReferenceUnitMarks.CaliperInfo.ShapeModeHandlePath = tempelateSavePath;
+                        SelectedReferenceUnitMarks.CaliperInfo.ShapeModeRoi = roi;
+                    }
+                }
+                else if(message.Value.RequestId == unitMarkLine1)
+                {
+                    RakeParam rakeParams = new RakeParam();
+                    rakeParams.RoiItem = roi;
+                    rakeParams.RakeInfo.Elements = ReferenceRakeElements;
+                    rakeParams.RakeInfo.Threshold = ReferenceThreshold;
+                    rakeParams.RakeInfo.Select = ReferenceEdgeSelect;
+                    rakeParams.RakeInfo.Transition = ReferenceEdgeTransition;
+                    if(SelectedReferenceUnitMarks.CaliperInfo.RakeParams.Count > 0)
+                    {
+                        SelectedReferenceUnitMarks.CaliperInfo.RakeParams[0]= rakeParams ;
+                    }
+                    else
+                    {
+                        SelectedReferenceUnitMarks.CaliperInfo.RakeParams.Add(rakeParams);
+                    }
+                }
+                else if(message.Value.RequestId == unitMarkLine2)
+                {
+                    RakeParam rakeParams = new RakeParam();
+                    rakeParams.RoiItem = roi;
+                    rakeParams.RakeInfo.Elements = ReferenceRakeElements;
+                    rakeParams.RakeInfo.Threshold = ReferenceThreshold;
+                    rakeParams.RakeInfo.Select = ReferenceEdgeSelect;
+                    rakeParams.RakeInfo.Transition = ReferenceEdgeTransition;
+                    if (SelectedReferenceUnitMarks.CaliperInfo.RakeParams.Count > 1)
+                    {
+                        SelectedReferenceUnitMarks.CaliperInfo.RakeParams[1] = rakeParams;
+                    }
+                    else if(SelectedReferenceUnitMarks.CaliperInfo.RakeParams.Count == 1)
+                    {
+                        SelectedReferenceUnitMarks.CaliperInfo.RakeParams.Add(rakeParams);
+                    }
+                    else
+                    {
+                        if(SelectedReferenceUnitMarks.CaliperInfo.RakeParams.Count >2)
+                        {
 
-            MarkPosition markPosition = new MarkPosition();
+                        }
+                        var line1 = new RakeParam();
+                        SelectedReferenceUnitMarks.CaliperInfo.RakeParams.Add(line1);
+                        SelectedReferenceUnitMarks.CaliperInfo.RakeParams.Add(rakeParams);
+                    }
+                }
+            }
+            else
+            {
+                dir = Path.Combine(_currentRecipe.RecipeAttachmentPath, _dieShift.Name, _dieShift.MeasureDiesSaveName,SelectedMeasureDie.Index.ToString());
+                if (!Directory.Exists(dir))
+                {
+                    Directory.CreateDirectory(dir);
+                }
+                if (message.Value.RequestId == measureDieMarkModel)
+                {
+                    string imgPath = Path.Combine(_currentRecipe.RecipeRunningDirPath, _dieShift.Name, _dieShift.MeasureDiesSaveName, SelectedMeasureDie.Index.ToString(), "ModelImage.bmp");
+                    string tempelateSavePath = Path.Combine(dir, SelectedMeasureDieMarks.Name + ".shm");
+                    CurImageSource.ToBitmap().Save(imgPath, ImageFormat.Bmp);
+                    if (HalconService.CreateShapeModel(imgPath, tempelateSavePath, rect))
+                    {
+                        SelectedMeasureDieMarks.CaliperInfo.ToolType = MeasureCaliperType;
+                        SelectedMeasureDieMarks.CaliperInfo.ShapeModeHandlePath = tempelateSavePath;
+                        SelectedMeasureDieMarks.CaliperInfo.ShapeModeRoi = roi;
+                    }
+                }
+                else if (message.Value.RequestId == measuredieMarkLine1)
+                {
+                    RakeParam rakeParams = new RakeParam();
+                    rakeParams.RoiItem = roi;
+                    rakeParams.RakeInfo.Elements = MeasureRakeElements;
+                    rakeParams.RakeInfo.Threshold = MeasureThreshold;
+                    rakeParams.RakeInfo.Select = MeasureEdgeSelect;
+                    rakeParams.RakeInfo.Transition = MeasureEdgeTransition;
+                    if (SelectedMeasureDieMarks.CaliperInfo.RakeParams.Count > 0)
+                    {
+                        SelectedMeasureDieMarks.CaliperInfo.RakeParams[0] = rakeParams;
+                    }
+                    else
+                    {
+                        SelectedMeasureDieMarks.CaliperInfo.RakeParams.Add(rakeParams);
+                    }
+                }
+                else if (message.Value.RequestId == measuredieMarkLine2)
+                {
+                    RakeParam rakeParams = new RakeParam();
+                    rakeParams.RoiItem = roi;
+                    rakeParams.RakeInfo.Elements = MeasureRakeElements;
+                    rakeParams.RakeInfo.Threshold = MeasureThreshold;
+                    rakeParams.RakeInfo.Select = MeasureEdgeSelect;
+                    rakeParams.RakeInfo.Transition = MeasureEdgeTransition;
+                    if (SelectedMeasureDieMarks.CaliperInfo.RakeParams.Count > 1)
+                    {
+                        SelectedMeasureDieMarks.CaliperInfo.RakeParams[1] = rakeParams;
+                    }
+                    else if (SelectedMeasureDieMarks.CaliperInfo.RakeParams.Count == 1)
+                    {
+                        SelectedMeasureDieMarks.CaliperInfo.RakeParams.Add(rakeParams);
+                    }
+                    else
+                    {
+                        if (SelectedMeasureDieMarks.CaliperInfo.RakeParams.Count > 2)
+                        {
 
-            markPosition.CameraKey = SelectedCamera.GetKey();
-            markPosition.LensKey = "";
-            markPosition.VisionThreshold = VisionThreshold;
-            markPosition.LightValue = BrightFieldValue;
-
-            markPosition.X = _axisX.GetPosition();
-            markPosition.Y = _axisY.GetPosition();
-            markPosition.Z = _axisZ.GetPosition();
-            markPosition.Theta = _axisR.GetPosition();
-
-            markPosition.Template = tempelate;
-            markPosition.TemplatePos.X = imgPosx;
-            markPosition.TemplatePos.Y = imgPosy;
-/*            markPosition.Index = DieShiftMarks.Count;
-            DieShiftMarks.Add(markPosition);
-            SelectedDieShiftMark = markPosition;*/
-
-
+                        }
+                        var line1 = new RakeParam();
+                        SelectedMeasureDieMarks.CaliperInfo.RakeParams.Add(line1);
+                        SelectedMeasureDieMarks.CaliperInfo.RakeParams.Add(rakeParams);
+                    }
+                }
+            }
         }
-
-
+  
         public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe)
         {
             _dieShift = recipeModule as DieShift;
@@ -221,14 +653,16 @@ namespace JZNB.AOI.Recipe.ViewModel
                 LogService.Error("DieShiftViewModel LoadRecipeData Error: wafer info dose not match recipe");
                 return;
             }
-
-            if (_algTool == IntPtr.Zero)
+            foreach (var unit in _dieShift.ReferenceUnits)
             {
-                _algTool = OpenCVAlgService.CreateMeasuerTool();
+                UnitInfos.Add(unit);
+            }
+            foreach (var unit in _dieShift.MeasureDies)
+            {
+                MeasureDies.Add(unit);
             }
             WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage>(this, ResloveRoi);
         }
-
         public bool RunTeach()
         {
             return true;
@@ -236,16 +670,13 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         public bool SaveRecipeData()
         {
-           
-            
-
             return true;
-
         }
 
         public void UnLoadedView(object sender, RoutedEventArgs e)
         {
             base.UnLoadedView();
         }
+        #endregion
     }
 }

@@ -1,6 +1,7 @@
 ﻿using HalconDotNet;
 using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
+using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Xml.Serialization;
@@ -10,7 +11,14 @@ namespace JZNB.AOI.Model
 {
     public class MarkPosition: Position
     {
+        public MarkPosition(string name)
+        {
+            Name = name;
+        }
+        public MarkPosition()
+        {
 
+        }
         public int Index { get; set; }
         public string Name { get; set; }
         //坐标系相对相机
@@ -25,12 +33,12 @@ namespace JZNB.AOI.Model
         public RowColumn UnitRowColumn { get; set; }
 
         public RowColumn DieRowColumn { get; set; }
-        [XmlIgnore]
-        public JZRect ROI { get; set;}
-        [XmlIgnore]
-        public JZMat Template { get; set;}
+
 
         public double VisionThreshold { get; set;}
+
+        
+        public CaliperSave CaliperInfo { get; set;}
 
         //模板中心在原图图像中的像素位置
         public Position2D TemplatePos { get; set; } = new Position2D();
@@ -39,9 +47,7 @@ namespace JZNB.AOI.Model
 
         public void SaveTemplate(string path)
         {
-            TemplatePath = path;
-            Bitmap bitmap = Template.ToBitmap();
-            bitmap.Save(path, ImageFormat.Bmp);
+            
         }
 
         public void SaveTemplate(HTuple model)
@@ -60,11 +66,11 @@ namespace JZNB.AOI.Model
         {
             if (TemplatePath != "" || TemplatePath != string.Empty)
             {
-                Template = LoadJZMatFromFile(TemplatePath);
+               // Template = LoadJZMatFromFile(TemplatePath);
             }
             else
             {
-                Template = new JZMat();
+               // Template = new JZMat();
             }
         }
         /// <summary>

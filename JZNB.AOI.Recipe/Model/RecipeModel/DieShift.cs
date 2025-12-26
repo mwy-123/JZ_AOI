@@ -1,4 +1,5 @@
-﻿using Dm.util;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using Dm.util;
 using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
 using JZNB.AOI.Model;
@@ -40,8 +41,36 @@ namespace JZNB.AOI.Recipe.Model
                 OnPropertyChanged();
             }
         }
+        
+        private bool _isOneDie;
+        public bool IsOneDie
+        {
+            get => _isOneDie;
+            set
+            {
+                SetProperty(ref _isOneDie, value);
+            }
+        }
 
-        public const string MarkListKey = "DieMark";
+        private CaliperType _referenceMarkType;
+        public CaliperType ReferenceMarkType
+        {
+            get => _referenceMarkType;
+            set
+            {
+                SetProperty(ref _referenceMarkType, value);
+            }
+        }
+
+        private CaliperType _measureMarkType;
+        public CaliperType MeasureMarkType
+        {
+            get => _measureMarkType;
+            set
+            {
+                SetProperty(ref _measureMarkType, value);
+            }
+        }
 
         private List<DieInfo> _measureDies;
         public List<DieInfo> MeasureDies
@@ -62,6 +91,8 @@ namespace JZNB.AOI.Recipe.Model
                 SetProperty(ref _referenceUnits, value);
             }
         }
+        public string MeasureDiesSaveName { get; set; } = "MeasureDies";
+        public string ReferenceUnitsSaveName { get; set; } = "ReferenceUnits";
         public DieShift()
         {
             Name = "DieShift";

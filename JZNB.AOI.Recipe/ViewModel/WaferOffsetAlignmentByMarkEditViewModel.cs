@@ -115,23 +115,11 @@ namespace JZNB.AOI.Recipe.ViewModel
                 MessageBox.Show("请先配置Mark点！", "Tips:", MessageBoxButton.OK);
                 return;
             }
-            if (markPosition.Template.RawData == IntPtr.Zero)
-            {
-                MessageBox.Show("请先配置模板点！", "Tips:", MessageBoxButton.OK);
-                return;
-            }
-            EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
-            double imgPosx = 0, imgPosy = 0;
-            int res = OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, img, markPosition.Template, out imgPosx, out imgPosy);
-            if(res != 0)
-            {
-                MessageBox.Show("模板匹配失败，请检查模板！", "Tips:", MessageBoxButton.OK);
-                return;
-            }
+           
+       
             var offset = new Position2D();
             var scale = new Position2D();
-            OffsetValue.X = (imgPosx - markPosition.TemplatePos.X)* scale.X;
-            OffsetValue.Y = (imgPosy - markPosition.TemplatePos.Y)* scale.Y;
+          
         }
 
         [RelayCommand]
@@ -148,11 +136,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 MessageBox.Show("请先配置Mark点！", "Tips:", MessageBoxButton.OK);
                 return;
             }
-            if (offsetMark.Template.RawData == IntPtr.Zero)
-            {
-                MessageBox.Show("请先配置模板点！", "Tips:", MessageBoxButton.OK);
-                return;
-            }
+        
             //移动到目标位置然后采图
             Position positionInfo = new Position();
             positionInfo.X = offsetMark.X;
@@ -164,12 +148,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             JZMat img = CurImageSource.ToJZMat();
             EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
             double imgPosx = 0, imgPosy = 0;
-            int res = OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, img, offsetMark.Template, out imgPosx, out imgPosy);
-            if (res != 0)
-            {
-                MessageBox.Show("模板匹配失败，请检查模板！", "Tips:", MessageBoxButton.OK);
-                return;
-            }
+          
             _offsetMarkImgPos.X = imgPosx;
             _offsetMarkImgPos.Y = imgPosy;
 
@@ -297,8 +276,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             markPosition.Y = _axisY.GetPosition();
             markPosition.Z = _axisZ.GetPosition();
             markPosition.Theta = _axisR.GetPosition();
-
-            markPosition.Template = tempelate;
+          
             markPosition.TemplatePos.X = imgPosx;
             markPosition.TemplatePos.Y = imgPosy;
 
