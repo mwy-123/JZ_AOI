@@ -270,79 +270,57 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
         public PxielSizeCaliViewModel()
         {
-            dispatcher = Application.Current?.Dispatcher ?? Dispatcher.CurrentDispatcher;
-
-            // 获取服务
-            CameraService = NavService.Services?.GetRequiredService<ICameraService>();
-            MotionService = NavService.Services?.GetRequiredService<IMotionService>();
-            CaliService = NavService.Services?.GetRequiredService<ICaliService>();
-
-            // 初始化相机列表
-            if (CameraService != null)
+            Task.Run(() =>
             {
-                dispatcher.Invoke(() =>
+                try
                 {
-                    Cameras.Clear();
-                    foreach (var camera in CameraService.GetAllCameras())
+                    var files = Directory.GetFiles(@"E:\备份图\1225点位", "*.bmp").ToList();
+                    List<DieInfoTest> list = new List<DieInfoTest>();
+
+                    files.ForEach(str =>
                     {
-                        Cameras.Add(camera);
-                    }
-                    if (Cameras.Count > 0)
-                        SelectedCamera = Cameras[0];
-                });
-            }
+                        //dieRow_21_dieCol_5_stageX - 67.064765625_stageY - 275.53044921875左上角.bmp
 
-            RegisterMessages();
+                        DieInfoTest info = new DieInfoTest();
+                        var startIndex = str.IndexOf("dieRow_") + "dieRow_".Length;
+                        var endIndex = str.IndexOf("_dieCol_");
+                        var temp = str.Substring(startIndex, endIndex - startIndex);
+                        info.Row = int.Parse(temp);
 
-            try
-            {
-                var files = Directory.GetFiles(@"E:\备份图\1225点位", "*.bmp").ToList();
-                List<DieInfoTest> list = new List<DieInfoTest>();
+                        startIndex = str.IndexOf("dieCol_") + "dieCol_".Length;
+                        endIndex = str.IndexOf("_stageX_");
+                        temp = str.Substring(startIndex, endIndex - startIndex);
+                        info.Column = int.Parse(temp);
 
-                files.ForEach(str =>
+                        startIndex = str.IndexOf("_stageX_") + "_stageX_".Length;
+                        endIndex = str.IndexOf("_stageY_");
+                        temp = str.Substring(startIndex, endIndex - startIndex);
+                        info.X = double.Parse(temp);
+
+
+                        startIndex = str.IndexOf("_stageY_") + "_stageY_".Length;
+                        endIndex = str.IndexOf("_stageZ_");
+                        temp = str.Substring(startIndex, endIndex - startIndex);
+                        info.Y = double.Parse(temp);
+
+                        startIndex = str.IndexOf("_stageZ_") + "_stageZ_".Length;
+                        endIndex = str.IndexOf("bmp");
+                        temp = str.Substring(startIndex, endIndex - startIndex).Trim(new char[] { '左', '上', '右', '下', '角', '.' });
+                        info.Z = double.Parse(temp);
+
+                        info.Pos = str.Substring(str.Length - 7, 3);
+
+                        list.Add(info);
+                    });
+
+                    data = list.OrderBy(m => m.Row).ThenBy(m => m.Column).ToList();
+
+                }
+                catch (Exception)
                 {
-                    //dieRow_21_dieCol_5_stageX - 67.064765625_stageY - 275.53044921875左上角.bmp
-
-                    DieInfoTest info = new DieInfoTest();
-                    var startIndex = str.IndexOf("dieRow_") + "dieRow_".Length;
-                    var endIndex = str.IndexOf("_dieCol_");
-                    var temp = str.Substring(startIndex, endIndex - startIndex);
-                    info.Row = int.Parse(temp);
-
-                    startIndex = str.IndexOf("dieCol_") + "dieCol_".Length;
-                    endIndex = str.IndexOf("_stageX_");
-                    temp = str.Substring(startIndex, endIndex - startIndex);
-                    info.Column = int.Parse(temp);
-
-                    startIndex = str.IndexOf("_stageX_") + "_stageX_".Length;
-                    endIndex = str.IndexOf("_stageY_");
-                    temp = str.Substring(startIndex, endIndex - startIndex);
-                    info.X = double.Parse(temp);
-
-
-                    startIndex = str.IndexOf("_stageY_") + "_stageY_".Length;
-                    endIndex = str.IndexOf("_stageZ_");
-                    temp = str.Substring(startIndex, endIndex - startIndex);
-                    info.Y = double.Parse(temp);
-
-                    startIndex = str.IndexOf("_stageZ_") + "_stageZ_".Length;
-                    endIndex = str.IndexOf("bmp");
-                    temp = str.Substring(startIndex, endIndex - startIndex).Trim(new char[] { '左', '上', '右', '下', '角', '.' });
-                    info.Z = double.Parse(temp);
-
-                    info.Pos = str.Substring(str.Length - 7, 3);
-
-                    list.Add(info);
-                });
-
-                data = list.OrderBy(m => m.Row).ThenBy(m => m.Column).ToList();
-
-            }
-            catch (Exception)
-            {
-                MessageBox.Show("保存失败");
-
-            }
+                    LogService.Instance.Error("读取点位文件失败");
+                }
+            });
 
         }
 

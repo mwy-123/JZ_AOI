@@ -136,10 +136,111 @@ namespace JZNB.AOI.Controls.Views.Camera
             set => SetValue(IsGridEnabledProperty, value);
         }
 
-        private static void OnGridEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+
+        public static readonly DependencyProperty IsRectangleVisibleProperty =
+            DependencyProperty.Register(
+                nameof(IsRectangleVisible),
+                typeof(bool),
+                typeof(ImageOperationView),
+                new PropertyMetadata(true));
+
+        /// <summary>
+        /// 绘制矩形是否显示
+        /// </summary>
+        public bool IsRectangleVisible
         {
-            var control = (ImageOperationView)d;
-            control.RaiseEvent(new RoutedEventArgs(GridChangedEvent, control));
+            get { return (bool)GetValue(IsRectangleVisibleProperty); }
+            set { SetValue(IsRectangleVisibleProperty, value); }
+        }
+
+
+
+        public static readonly DependencyProperty IsRotatedRectangleVisibleProperty =
+        DependencyProperty.Register(
+            nameof(IsRotatedRectangleVisible),
+            typeof(bool),
+            typeof(ImageOperationView),
+            new PropertyMetadata(true));
+
+        /// <summary>
+        /// 绘制旋转矩形是否显示
+        /// </summary>
+        public bool IsRotatedRectangleVisible
+        {
+            get { return (bool)GetValue(IsRotatedRectangleVisibleProperty); }
+            set { SetValue(IsRotatedRectangleVisibleProperty, value); }
+        }
+
+
+
+
+        public static readonly DependencyProperty IsDrawCircleVisibleProperty =
+        DependencyProperty.Register(
+        nameof(IsDrawCircleVisible),
+        typeof(bool),
+        typeof(ImageOperationView),
+        new PropertyMetadata(true));
+
+        /// <summary>
+        /// 绘圆形是否显示
+        /// </summary>
+        public bool IsDrawCircleVisible
+        {
+            get { return (bool)GetValue(IsDrawCircleVisibleProperty); }
+            set { SetValue(IsDrawCircleVisibleProperty, value); }
+        }
+
+        
+        public static readonly DependencyProperty IsDrawEllipseVisibleProperty =
+        DependencyProperty.Register(
+        nameof(IsDrawEllipseVisible),
+        typeof(bool),
+        typeof(ImageOperationView),
+        new PropertyMetadata(true));
+
+        /// <summary>
+        /// 绘椭圆形是否显示
+        /// </summary>
+        public bool IsDrawEllipseVisible
+        {
+            get { return (bool)GetValue(IsDrawEllipseVisibleProperty); }
+            set { SetValue(IsDrawEllipseVisibleProperty, value); }
+        }
+
+
+
+        
+        public static readonly DependencyProperty IsDrawPolygonVisibleProperty =
+        DependencyProperty.Register(
+        nameof(IsDrawPolygonVisible),
+        typeof(bool),
+        typeof(ImageOperationView),
+        new PropertyMetadata(true));
+
+        /// <summary>
+        /// 绘多边形是否显示
+        /// </summary>
+        public bool IsDrawPolygonVisible
+        {
+            get { return (bool)GetValue(IsDrawPolygonVisibleProperty); }
+            set { SetValue(IsDrawPolygonVisibleProperty, value); }
+        }
+
+
+        public static readonly DependencyProperty IsDrawFreeRegionVisibleProperty =
+        DependencyProperty.Register(
+        nameof(IsDrawFreeRegionVisible),
+        typeof(bool),
+        typeof(ImageOperationView),
+        new PropertyMetadata(true));
+
+        /// <summary>
+        /// 绘自定义形状按钮是否显示
+        /// </summary>
+        public bool IsDrawFreeRegionVisible
+        {
+            get { return (bool)GetValue(IsDrawFreeRegionVisibleProperty); }
+            set { SetValue(IsDrawFreeRegionVisibleProperty, value); }
         }
 
         /// <summary>
@@ -502,6 +603,12 @@ namespace JZNB.AOI.Controls.Views.Camera
         /// 获取网格线按钮
         /// </summary>
         public ToggleButton GetGridButton() => BtnGrid;
+
+        private static void OnGridEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var control = (ImageOperationView)d;
+            control.RaiseEvent(new RoutedEventArgs(GridChangedEvent, control));
+        }
 
         #endregion
     }

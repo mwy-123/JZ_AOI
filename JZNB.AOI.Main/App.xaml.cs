@@ -1021,6 +1021,16 @@ namespace JZNB.AOI.Main
             #endregion
 
             #region RotationCenterResult
+            if (BaseDBService<RotationCenterCaliResult>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(RotationCenterCaliResult), false))
+            {
+                if (!BaseDBService<RotationCenterCaliResult>.Instance!.Context.DbMaintenance.DropTable(nameof(RotationCenterCaliResult)))
+                {
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    LogService.Instance.Error($"{str}:RotationCenterCaliResult", ModuleName);
+                    return;
+                }
+            }
+
             if (!BaseDBService<RotationCenterCaliResult>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(RotationCenterCaliResult), false))
             {
                 //若不存在 RotationCenterCaliResult 表格  创建

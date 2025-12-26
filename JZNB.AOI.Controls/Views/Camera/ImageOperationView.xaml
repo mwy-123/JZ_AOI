@@ -123,14 +123,16 @@
             <!-- 绘制矩形 -->
             <Button Command="{Binding DrawRectangleCommand, ElementName=Root}"
                     Style="{StaticResource ToolBarButtonStyle}"
-                    ToolTip="绘制矩形">
+                    ToolTip="绘制矩形"
+                    Visibility="{Binding IsRectangleVisible, ElementName= Root, Converter={StaticResource BoolToVis}}">
                 <iconPacks:PackIconMaterial Kind="RectangleOutline" Width="18" Height="18"/>
             </Button>
 
             <!-- 绘制旋转矩形 -->
             <Button Command="{Binding DrawRotatedRectangleCommand, ElementName=Root}"
                     Style="{StaticResource ToolBarButtonStyle}"
-                    ToolTip="绘制旋转矩形">
+                    ToolTip="绘制旋转矩形"
+                    Visibility="{Binding IsRotatedRectangleVisible,ElementName=Root,Converter={StaticResource BoolToVis}}">
                 <iconPacks:PackIconMaterial Kind="RectangleOutline" Width="18" Height="18" Margin="5,0,0,0">
                     <iconPacks:PackIconMaterial.RenderTransform>
                         <RotateTransform Angle="15"/>
@@ -141,28 +143,32 @@
             <!-- 绘制圆形 -->
             <Button Command="{Binding DrawCircleCommand, ElementName=Root}"
                     Style="{StaticResource ToolBarButtonStyle}"
-                    ToolTip="绘制圆形">
+                    ToolTip="绘制圆形"
+                    Visibility="{Binding IsDrawCircleVisible,ElementName=Root,Converter={StaticResource BoolToVis}}">
                 <iconPacks:PackIconMaterial Kind="CircleOutline" Width="18" Height="18"/>
             </Button>
 
             <!-- 绘制椭圆 -->
             <Button Command="{Binding DrawEllipseCommand, ElementName=Root}"
                     Style="{StaticResource ToolBarButtonStyle}"
-                    ToolTip="绘制椭圆">
+                    ToolTip="绘制椭圆"
+                    Visibility="{Binding IsDrawEllipseVisible,ElementName=Root,Converter={StaticResource BoolToVis}}">
                 <iconPacks:PackIconMaterial Kind="EllipseOutline" Width="18" Height="18"/>
             </Button>
 
             <!-- 绘制多边形 -->
             <Button Command="{Binding DrawPolygonCommand, ElementName=Root}"
                     Style="{StaticResource ToolBarButtonStyle}"
-                    ToolTip="绘制多边形 (右键完成)">
+                    ToolTip="绘制多边形 (右键完成)"
+                    Visibility="{Binding IsDrawPolygonVisible,ElementName=Root,Converter={StaticResource BoolToVis}}">
                 <iconPacks:PackIconMaterial Kind="VectorPolygon" Width="18" Height="18"/>
             </Button>
 
             <!-- 绘制自由区域 -->
             <Button Command="{Binding DrawFreeRegionCommand, ElementName=Root}"
                     Style="{StaticResource ToolBarButtonStyle}"
-                    ToolTip="绘制自由区域">
+                    ToolTip="绘制自由区域"
+                    Visibility="{Binding IsDrawFreeRegionVisible,ElementName=Root,Converter={StaticResource BoolToVis}}">
                 <iconPacks:PackIconMaterial Kind="Draw" Width="18" Height="18"/>
             </Button>
         </UniformGrid>

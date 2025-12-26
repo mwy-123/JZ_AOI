@@ -19,8 +19,8 @@
                 <TabItem Header="CaliBoardRotAng">
                     <local:CaliBoardRotAngleView/>
                 </TabItem>
-                <TabItem Header="角度调整">
-
+                <TabItem Header="SOHAdjustCop">
+                    <local:SOHAdjustCoplanarityView/>
                 </TabItem>
                 <TabItem Header="垂直度确认">
 
