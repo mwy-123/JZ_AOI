@@ -179,6 +179,7 @@
     <sys:String x:Key="ConfigStr">Config</sys:String>
     <sys:String x:Key="AlarmStr">Alarm</sys:String>
     <sys:String x:Key="MapStr">Map</sys:String>
+    <sys:String x:Key="DieShiftMapStr">Die Shift Map</sys:String>
     <sys:String x:Key="MonitorStr">Monitor</sys:String>
     <sys:String x:Key="CannotFindCameraStr">Cannot Find Camera</sys:String>
     <sys:String x:Key="ShowDieShiftStr">Show DieShift</sys:String>

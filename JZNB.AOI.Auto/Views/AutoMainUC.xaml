@@ -27,6 +27,11 @@
                         <map:WaferMapUC Diameter="600" Rows="21" Columns="21" CanZoom="True" />
                         <!--<map:PositionWaferMapUC Diameter="300" Rows="21" Columns="21" CanZoom="True"/>-->
                     </TabItem>
+                    <TabItem Header="{DynamicResource DieShiftMapStr}">
+                        <!--<Image Source="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/wafer.png"  Stretch="Uniform" Margin="5"/>-->
+                        <map:DieShiftMapUC />
+                        <!--<map:PositionWaferMapUC Diameter="300" Rows="21" Columns="21" CanZoom="True"/>-->
+                    </TabItem>
                     <TabItem Header="{DynamicResource MonitorStr}">
                         <job:JobMonitorUC />
                     </TabItem>
@@ -80,11 +85,11 @@
             </Border>
         </Grid>
 
-        <Grid x:Name="loadingGrid" Background="Transparent" Panel.ZIndex="999" Visibility="{Binding LoadingVisibility}">
+        <!--<Grid x:Name="loadingGrid" Background="Transparent" Panel.ZIndex="999" Visibility="{Binding LoadingVisibility}">
             <hc:LoadingCircle IsRunning="True" Foreground="Yellow" Style="{StaticResource LoadingCircleLarge}" 
                           VerticalAlignment="Stretch" HorizontalAlignment="Stretch"/>
             <TextBlock Text="{DynamicResource PleaseWaitStr}" Foreground="White" VerticalAlignment="Center" HorizontalAlignment="Center"
             FontSize="16"/>
-        </Grid>
+        </Grid>-->
     </Grid>
 </UserControl>

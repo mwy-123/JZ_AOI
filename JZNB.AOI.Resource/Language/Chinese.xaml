@@ -186,6 +186,7 @@
     <sys:String x:Key="ConfigStr">配置</sys:String>
     <sys:String x:Key="AlarmStr">警报</sys:String>
     <sys:String x:Key="MapStr">晶圆图</sys:String>
+    <sys:String x:Key="DieShiftMapStr">晶圆偏移量图</sys:String>
     <sys:String x:Key="MonitorStr">监控</sys:String>
     <sys:String x:Key="CannotFindCameraStr">未找到相机</sys:String>
     <sys:String x:Key="ShowDieShiftStr">显示DieShift</sys:String>
