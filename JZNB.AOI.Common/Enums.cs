@@ -1243,5 +1243,25 @@ namespace JZNB.AOI.Common
     }
 
 
+    /// <summary>
+    /// 设备之间的位置关系枚举
+    /// 大多作为获取XY和相机Z轴聚焦位的方法入参
+    /// </summary>
+    public enum DevicePosRelation
+    {
+        /// <summary>
+        /// 白光相机
+        /// </summary>
+        WhiteLightCamera,
 
+        /// <summary>
+        /// 红光相机
+        /// </summary>
+        RedLightCamera,
+
+        /// <summary>
+        /// SOH测高传感器
+        /// </summary>
+        SOH
+    }
 }

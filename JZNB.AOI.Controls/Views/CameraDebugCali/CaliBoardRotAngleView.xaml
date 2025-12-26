@@ -456,7 +456,7 @@
                                                          CameraSource="{Binding Cameras}"
                                                          SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"
                                                          SelectionChangedCommand="{Binding CameraSelectionChangedCommand}"
-                                                            RefreshCommand="{Binding RefreshCamerasCommand}"
+                                                         RefreshCommand="{Binding RefreshCamerasCommand}"
                                                          ComboBoxWidth="160"/>
                             </StackPanel>
                         </Border>
@@ -525,6 +525,11 @@
                     <camera:ImageDisplayView
                             Grid.Column="1"
                             SelectCamera="{Binding SelectedCamera}"
+                            StatusText="{Binding StatusText}"
+                            IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
+                            IsBusy ="{Binding IsBusy}"
+                            IsGrabbing="{Binding SelectedCamera.IsGrabbing}"
+                            FrameCount="{Binding FrameCount}"
                             CrossCenterData="{Binding CrossCenterData, Mode=TwoWay}"
                             IsCalibrating="{Binding IsCalibrating, Mode=TwoWay}"
                             RoiList="{Binding RoiList}"

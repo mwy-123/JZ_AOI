@@ -45,10 +45,6 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
 
         [ObservableProperty]
-        private bool currentCameraIsConnected;
-
-
-        [ObservableProperty]
         private int roiCounter;
 
 
@@ -188,51 +184,10 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
         #endregion
 
-        #region 公共方法
-
-        /// <summary>
-        /// 更新状态信息
-        /// </summary>
-        public void UpdateStatusText()
-        {
-            if (SelectedCamera == null)
-            {
-                CurrentCameraIsConnected = false;
-
-                StatusText = "未选择相机";
-            }
-            else if (SelectedCamera.IsGrabbing)
-            {
-                StatusText = "采集中";
-            }
-            else if (SelectedCamera.IsConnected)
-            {
-                CurrentCameraIsConnected = true;
-                StatusText = "已连接";
-            }
-            else
-            {
-                CurrentCameraIsConnected = false;
-                StatusText = "未连接";
-            }
-        }
-        #endregion
 
         #region 相机选择变更命令
 
-        /// <summary>
-        /// 相机选择变更命令
-        /// </summary>
-        [RelayCommand]
-        private void OnCameraSelectionChanged(RoutedPropertyChangedEventArgs<ICamera>? args)
-        {
-            UpdateStatusText();
-            SetGrabState();
-            if (args?.NewValue != null)
-            {
-                LogService.Instance.Info($"相机切换到: {args.NewValue.Config.Name}", LogSource);
-            }
-        }
+
 
         /// <summary>
         /// 连接状态变更命令

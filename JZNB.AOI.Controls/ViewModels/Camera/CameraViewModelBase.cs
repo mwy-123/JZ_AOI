@@ -20,6 +20,7 @@ using JZNB.AOI.Service.CaliperService;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Camera.CaliService;
 using JZNB.AOI.Service.DbService;
+using JZNB.AOI.Service.Light;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.Turret;
 using Microsoft.Extensions.DependencyInjection;
@@ -60,9 +61,11 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
         public  ICameraService? CameraService;
         public  IMotionService? MotionService;
+
         public  ICaliService? CaliService;
         public  ICaliperService? CaliperService;
-        public readonly ITurretService? TurretService;
+        public  ITurretService? TurretService;
+        public ILightService? LightService;
         #endregion
 
         #region 相机相关属性
@@ -106,6 +109,9 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
         [ObservableProperty]
         public FrameData? currentFrameData;
+
+        [ObservableProperty]
+        private bool currentCameraIsConnected;
 
         [ObservableProperty]
         public ulong frameCount;
@@ -266,7 +272,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
             CaliService = NavService.Services?.GetRequiredService<ICaliService>();
             CaliperService = NavService.Services?.GetRequiredService<ICaliperService>();
             TurretService = NavService.Services?.GetRequiredService<ITurretService>();
-
+            LightService = NavService.Services?.GetRequiredService<ILightService>();
             // 初始化相机列表
             if (CameraService != null)
             {
@@ -429,17 +435,25 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         }
 
         /// <summary>
-        /// 切换相机改变命令
+        /// 相机选择变更命令
         /// </summary>
-        /// <returns></returns>
         [RelayCommand]
-        public async Task CameraSelectionChanged()
+        public async Task CameraSelectionChanged(RoutedPropertyChangedEventArgs<ICamera>? args)
         {
             if (SelectedCamera == null) return;
 
             try
             {
                 IsBusy = true;
+                await Task.Run(() =>
+                {
+                    UpdateStatusText();
+                    SetGrabState();
+                    if (args?.NewValue != null)
+                    {
+                        LogService.Instance.Info($"相机切换到: {args.NewValue.Config.Name}", LogSource);
+                    }
+                });
             }
             catch (Exception ex)
             {
@@ -1394,6 +1408,33 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
             }
         }
 
+
+        /// <summary>
+        /// 更新状态信息
+        /// </summary>
+        public void UpdateStatusText()
+        {
+            if (SelectedCamera == null)
+            {
+                CurrentCameraIsConnected = false;
+
+                StatusText = "未选择相机";
+            }
+            else if (SelectedCamera.IsGrabbing)
+            {
+                StatusText = "采集中";
+            }
+            else if (SelectedCamera.IsConnected)
+            {
+                CurrentCameraIsConnected = true;
+                StatusText = "已连接";
+            }
+            else
+            {
+                CurrentCameraIsConnected = false;
+                StatusText = "未连接";
+            }
+        }
         #endregion
     }
 }

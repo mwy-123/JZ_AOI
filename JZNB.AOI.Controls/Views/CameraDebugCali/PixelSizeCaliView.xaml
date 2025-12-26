@@ -511,7 +511,12 @@
                     <camera:ImageDisplayView
                             Grid.Column="1"
                             SelectCamera="{Binding SelectedCamera}"
+                            IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
+                            IsBusy ="{Binding IsBusy}"
+                            IsGrabbing="{Binding SelectedCamera.IsGrabbing}"
+                            FrameCount="{Binding FrameCount}"
                              IsCalibrating="{Binding IsCalibrating, Mode=TwoWay}"
+                            StatusText="{Binding StatusText}"
                             RoiList="{Binding RoiList}"
                             IsDrawingRoi="{Binding IsDrawingRoi, Mode=TwoWay}"
                             FrameData="{Binding CurrentFrameData}"/>

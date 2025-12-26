@@ -777,9 +777,14 @@
 
                     <!-- 图像显示视图 -->
                     <camera:ImageDisplayView
-                        Grid.Column="1"
+                            Grid.Column="1"
+                            IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
+                            IsBusy ="{Binding IsBusy}"
+                            IsGrabbing="{Binding SelectedCamera.IsGrabbing}"
+                            FrameCount="{Binding FrameCount}"
                             SelectCamera="{Binding SelectedCamera}"
                             IsCalibrating="{Binding IsCalibrating, Mode=TwoWay}"
+                            StatusText="{Binding StatusText}"
                             RoiList="{Binding RoiList}"
                             IsDrawingRoi="{Binding IsDrawingRoi, Mode=TwoWay}"
                             FrameData="{Binding CurrentFrameData}"/>
