@@ -57,7 +57,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                             var caliResult = lensConfig.PixelSizeCaliResult;
                         }
                         // 默认选择当前镜头
-                        SelectLens = turretConfig.CurrentLens ?? Lens.FirstOrDefault();
+                        SelectedLens = turretConfig.CurrentLens ?? Lens.FirstOrDefault();
                     }
                 }
             
@@ -68,11 +68,39 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
         }
 
+        private LensConfig _selectedLens;
+
+
+        /// <summary>
+        /// 镜头列表
+        /// </summary>
+        [ObservableProperty]
+        private ObservableCollection<LensConfig> lens = new();
+
+
+        public LensConfig? SelectedLens
+        {
+            get => _selectedLens;
+            set
+            {
+                if (SetProperty(ref _selectedLens, value))
+                {
+                    Changelens();
+                }
+            }
+        }
+        private void Changelens()
+        {
+            SelectedCamera.MFTurret.MoveDesignateLens(SelectedLens.Magnification);
+        }
+
+
+
+
         [ObservableProperty]
         private double _visionThreshold = 50;
 
-        [ObservableProperty]
-        private LensConfig _selectedLens;
+        
 
         //光源亮度
         [ObservableProperty]
@@ -216,31 +244,6 @@ namespace JZNB.AOI.Recipe.ViewModel
             ImageSource = e;
         }
 
-        /// <summary>
-        /// 镜头列表
-        /// </summary>
-        [ObservableProperty]
-        private ObservableCollection<LensConfig> lens = new();
-
-        /// <summary>
-        /// 选中的镜头
-        /// </summary>
-        private LensConfig? selectLens;
-        public LensConfig? SelectLens
-        {
-            get => selectLens;
-            set
-            {
-                if (SetProperty(ref selectLens, value))
-                {
-                    Changelens();
-                }
-            }
-        }
-        private void Changelens()
-        {
-            SelectedCamera.MFTurret.MoveDesignateLens(SelectLens.Magnification);
-        }
         private OpenCVAlgService _openCVAlgService;
         private IMotionService motionService;
         MotionAxis AxisX;
@@ -369,7 +372,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             RoiItem roi = message.Value.RoiItem;
             var rect = roi.GetRectROI().ToRect() ;
 
-            double imgPosx = 0,imgPosy = 0;
+           
             MarkPosition markPosition;
             string tempelateSavePath = "";
             string imgPath = "";

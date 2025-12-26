@@ -1,12 +1,15 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using Dm;
 using Emgu.CV.Aruco;
 using HalconDotNet;
 using HandyControl.Controls;
+using HandyControl.Expression.Media;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.Camera;
 using JZNB.AOI.Controls.ViewModels.Motion;
+using JZNB.AOI.Controls.ViewModels.Recipe;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Globals.Camera.Bopixels;
 using JZNB.AOI.Logging;
@@ -21,6 +24,7 @@ using JZNB.AOI.Service.CaliperService;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Camera.CaliService;
 using JZNB.AOI.Service.DbService;
+using JZNB.AOI.Service.Dialog;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.Turret;
 using Microsoft.Extensions.DependencyInjection;
@@ -84,14 +88,14 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             //{
             //    LogService.Instance.Error(".....");
             //}
-            //bool matchSuccess = CaliService!.FindShapeModel(
-            //    capturedImage, (NineCaliMode)CaliMode,
-            //    out double matchRow, out double matchCol,
-            //    out double matchAngle, out double matchScore);
-
-            //GetPiexToMachine(CurrentFrameData, matchRow, matchCol);
 
 
+
+            ////if (CurrentFrameData == null)
+            ////{
+            ////    LogService.Instance.Error("当前图片数据为空", LogSource);
+            ////    return;
+            ////}
 
             //建模板时先把当前选择的ROI 和 模板句柄给到  caliperInfo
             caliperInfo.ShapeModeRoi = SelectedRoi;
@@ -122,20 +126,63 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             }
 
             //var bmp = CurrentFrameData.ToBitmap();
-            //if (!Directory.Exists(Commons.AcquireImagesDir))
-            //{
-            //    Directory.CreateDirectory(Commons.AcquireImagesDir);
-            //}
+            if (!Directory.Exists(Commons.AcquireImagesDir))
+            {
+                Directory.CreateDirectory(Commons.AcquireImagesDir);
+            }
+
 
 
             //var posx = MotionService!.AxisX!.GetPosition();
             //var posy = MotionService!.AxisY!.GetPosition();
-
-            //var filePath = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{SelectRow}_dieCol_{SelectCol}_stageX_{posx}_stageY_{posy}{CurrentDiePos}.bmp");
+            Task.Run(() => {
+                foreach (var item in data)
+                {
+                    //isSave = false;
+                    //curdata = item;
+                    MotionService!.AxesAbsMove3D(new Position3D { X = item.X, Y = item.Y, Z = item.Z });
+                    Thread.Sleep(50);
+                    var bmp = CurrentFrameData.ToBitmap();
+                    var posx = MotionService!.AxisX!.GetPosition();
+                    var posy = MotionService!.AxisY!.GetPosition();
+                    //var posZ = MotionService!.AxisZ!.GetPosition();
+                    var filePath = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{item.Row}_dieCol_{item.Column}_stageX_{posx}_stageY_{posy}{item.Pos}.bmp");
+                    bmp.Save(filePath, ImageFormat.Bmp);
+                }
+                MessageBox.Show("拍照完成");
+            });
+            
+            //var bmp = CurrentFrameData.ToBitmap();
+            //var posx = MotionService!.AxisX!.GetPosition();
+            //var posy = MotionService!.AxisY!.GetPosition();
+            //var posZ = MotionService!.AxisZ!.GetPosition();
+            //var filePath = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{curdata.Row}_dieCol_{curdata.Column}_stageX_{posx}_stageY_{posy}_stageZ_{posZ}{curdata.Pos}.bmp");
             //bmp.Save(filePath, ImageFormat.Bmp);
+            //isSave = true;
+
 
         }
+        bool isSave = false;
+        [RelayCommand]
+        public void TestMove()
+        {
+            Task.Run(() =>
+            {
+                foreach (var item in data)
+                {
+                    isSave = false;
+                    curdata = item;
+                    MotionService!.AxesAbsMove3D(new Position3D { X = item.X, Y = item.Y, Z = item.Z });
+                    while (!isSave)
+                    {
+                        Thread.Sleep(500);
+                    }
+                }
+                MessageBox.Show("拍照完成");
+            });
 
+
+        }
 
         #region 字段
         public override string LogSource => "PixelSizeCaliViewModel";
@@ -214,12 +261,89 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         [ObservableProperty]
         private double manualPixelSizeInput;
 
+        List<DieInfoTest> data = new List<DieInfoTest>();
+
+        DieInfoTest curdata = new DieInfoTest();
         #endregion
 
         #region 构造函数
 
         public PxielSizeCaliViewModel()
         {
+            dispatcher = Application.Current?.Dispatcher ?? Dispatcher.CurrentDispatcher;
+
+            // 获取服务
+            CameraService = NavService.Services?.GetRequiredService<ICameraService>();
+            MotionService = NavService.Services?.GetRequiredService<IMotionService>();
+            CaliService = NavService.Services?.GetRequiredService<ICaliService>();
+
+            // 初始化相机列表
+            if (CameraService != null)
+            {
+                dispatcher.Invoke(() =>
+                {
+                    Cameras.Clear();
+                    foreach (var camera in CameraService.GetAllCameras())
+                    {
+                        Cameras.Add(camera);
+                    }
+                    if (Cameras.Count > 0)
+                        SelectedCamera = Cameras[0];
+                });
+            }
+
+            RegisterMessages();
+
+            try
+            {
+                var files = Directory.GetFiles(@"E:\备份图\1225点位", "*.bmp").ToList();
+                List<DieInfoTest> list = new List<DieInfoTest>();
+
+                files.ForEach(str =>
+                {
+                    //dieRow_21_dieCol_5_stageX - 67.064765625_stageY - 275.53044921875左上角.bmp
+
+                    DieInfoTest info = new DieInfoTest();
+                    var startIndex = str.IndexOf("dieRow_") + "dieRow_".Length;
+                    var endIndex = str.IndexOf("_dieCol_");
+                    var temp = str.Substring(startIndex, endIndex - startIndex);
+                    info.Row = int.Parse(temp);
+
+                    startIndex = str.IndexOf("dieCol_") + "dieCol_".Length;
+                    endIndex = str.IndexOf("_stageX_");
+                    temp = str.Substring(startIndex, endIndex - startIndex);
+                    info.Column = int.Parse(temp);
+
+                    startIndex = str.IndexOf("_stageX_") + "_stageX_".Length;
+                    endIndex = str.IndexOf("_stageY_");
+                    temp = str.Substring(startIndex, endIndex - startIndex);
+                    info.X = double.Parse(temp);
+
+
+                    startIndex = str.IndexOf("_stageY_") + "_stageY_".Length;
+                    endIndex = str.IndexOf("_stageZ_");
+                    temp = str.Substring(startIndex, endIndex - startIndex);
+                    info.Y = double.Parse(temp);
+
+                    startIndex = str.IndexOf("_stageZ_") + "_stageZ_".Length;
+                    endIndex = str.IndexOf("bmp");
+                    temp = str.Substring(startIndex, endIndex - startIndex).Trim(new char[] { '左', '上', '右', '下', '角', '.' });
+                    info.Z = double.Parse(temp);
+
+                    info.Pos = str.Substring(str.Length - 7, 3);
+
+                    list.Add(info);
+                });
+
+                data = list.OrderBy(m => m.Row).ThenBy(m => m.Column).ToList();
+
+            }
+            catch (Exception)
+            {
+                MessageBox.Show("保存失败");
+
+            }
+
         }
 
         #endregion
@@ -885,5 +1009,15 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
         }
 
+    }
+
+    public class DieInfoTest
+    {
+        public double X { get; set; }
+        public double Y { get; set; }
+        public double Z { get; set; }
+        public double Row { get; set; }
+        public double Column { get; set; }
+        public string Pos { get; set; }
     }
 }

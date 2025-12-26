@@ -5,6 +5,7 @@ using JZNB.AOI.Model.DbModel.Base;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Channels;
 using System.Threading.Tasks;
@@ -38,6 +39,7 @@ namespace JZNB.AOI.Service.Motion
         {
             try
             {
+                LogService.Instance.Info($"Axis {AxisName} Home Start", ModuleName);
                 // 检查缓冲区是否存在
                 double existingBufferCount = Channel!.GetBuffersCount();
                 ProgramBuffer buffer = (ProgramBuffer)HomeBufferIndex;
@@ -48,15 +50,17 @@ namespace JZNB.AOI.Service.Motion
                 // 等待程序编译完成
                 int retryCount = 0;
                 ProgramStates state;
+
                 do
                 {
                     state = Channel.GetProgramState(buffer);
                     Thread.Sleep(200);
                     retryCount++;
-                } while (state != ProgramStates.ACSC_PST_COMPILED && retryCount < 50);
+                } while (state != ProgramStates.ACSC_PST_COMPILED && retryCount < 300);
 
                 if (state != ProgramStates.ACSC_PST_COMPILED)
                 {
+                    LogService.Instance.Info($"Axis {AxisName} Home Timeout", ModuleName);
                     return false;
                 }
                 // 等待回原点完成
@@ -64,12 +68,15 @@ namespace JZNB.AOI.Service.Motion
 
                 // 停止缓冲区
                 Channel.StopBuffer(buffer);
+                LogService.Instance.Info($"Axis {AxisName} Home End", ModuleName);
+                Thread.Sleep(1000);
+                SetParam(MotionInfo!);
 
                 return true;
             }
             catch (Exception ex)
             {
-                LogService.Instance.Warn($"回原点运动失败:{ex.Message}", ModuleName);
+                LogService.Instance.Info($"Axis {AxisName} Home Fail" + ex.Message, ModuleName);
                 return false;
             }
         }
@@ -80,14 +87,16 @@ namespace JZNB.AOI.Service.Motion
             if (!IsConnected) return false;
             try
             {
+                LogService.Instance.Info($"Axis {AxisName} MoveAbsolute Start", ModuleName);
                 if (!CheckServoEnable())
                 {
                     EnableServo(true);
                 }
                 // 执行绝对运动
-                //Channel!.ExtToPoint(MotionFlags.ACSC_NONE, Axis, pos, MotionInfo!.Velocity, 0);
+
                 Channel!.ToPoint(MotionFlags.ACSC_NONE, Axis, pos);
                 WaitMotion();
+                LogService.Instance.Info($"Axis {AxisName} MoveAbsolute End", ModuleName);
                 return true;
             }
             catch (Exception ex)
@@ -102,7 +111,13 @@ namespace JZNB.AOI.Service.Motion
             if (!IsConnected) return false;
             try
             {
+                LogService.Instance.Info($"Axis {AxisName} MoveRelative Start", ModuleName);
+                if (!CheckServoEnable())
+                {
+                    EnableServo(true);
+                }
                 Channel!.ToPoint(MotionFlags.ACSC_AMF_RELATIVE, Axis, pos);
+                LogService.Instance.Info($"Axis {AxisName} MoveRelative End", ModuleName);
                 return true;
             }
             catch (Exception ex)
@@ -128,11 +143,13 @@ namespace JZNB.AOI.Service.Motion
             }
         }
 
-        public bool WaitMotion(int timeout = 3000)
+        public bool WaitMotion(int timeout = 10000)
         {
             try
             {
-                Channel!.WaitMotionEnd((Axis)AxisNumber, 10000);
+                LogService.Instance.Info($"Axis {AxisName} WaitMotion Start Timeout:{timeout}", ModuleName);
+                Channel!.WaitMotionEnd((Axis)AxisNumber, timeout);
+                LogService.Instance.Info($"Axis {AxisName} WaitMotion End", ModuleName);
                 return true;
             }
             catch (Exception ex)
@@ -146,12 +163,14 @@ namespace JZNB.AOI.Service.Motion
         {
             try
             {
+                LogService.Instance.Info($"Axis {AxisName} SetParam Start");
                 this.MotionInfo = param;
                 Channel!.SetJerk(Axis, param.Jerk);
                 Channel.SetAcceleration(Axis, param.Acceleration);
                 Channel.SetDeceleration(Axis, param.Deceleration);
                 Channel.SetKillDeceleration(Axis, param.KillDeceleration);
                 Channel.SetVelocity(Axis, param.Velocity);
+                LogService.Instance.Info($"Axis {AxisName} SetParam End", ModuleName);
                 return true;
             }
             catch (Exception ex)
@@ -214,7 +233,6 @@ namespace JZNB.AOI.Service.Motion
                 if ((safety & SafetyControlMasks.ACSC_SAFETY_DRIVE) > 0)
                     ret += 0x0040; // 驱动报警
 
-
                 return ret;
             }
             catch (Exception ex)
@@ -231,6 +249,7 @@ namespace JZNB.AOI.Service.Motion
             if (!IsConnected) return false;
             try
             {
+                LogService.Instance.Info($"Axis {AxisName} EnableServo Start", ModuleName);
                 MotorStates state = Channel!.GetMotorState(Axis);
                 bool isEnabled = (state & MotorStates.ACSC_MST_ENABLE) > 0;
 
@@ -243,7 +262,7 @@ namespace JZNB.AOI.Service.Motion
                 {
                     Channel.Disable(Axis);
                 }
-
+                LogService.Instance.Info($"Axis {AxisName} EnableServo End", ModuleName);
                 return true;
             }
             catch (Exception ex)
@@ -274,10 +293,11 @@ namespace JZNB.AOI.Service.Motion
 
             try
             {
-
+                LogService.Instance.Info($"Axis {AxisName} Stop Start", ModuleName);
                 Channel!.Halt(Axis);
                 // 停止回原点缓冲区
                 Channel.StopBuffer((ProgramBuffer)HomeBufferIndex);
+                LogService.Instance.Info($"Axis {AxisName} Stop End", ModuleName);
             }
             catch (Exception ex)
             {

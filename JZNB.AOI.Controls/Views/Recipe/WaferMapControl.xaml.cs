@@ -113,7 +113,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
                     _cols = rowCol.Values.Max();
                 }
 
-
+                
 
                 DrawGridInsideCircleToRect(_rows,_cols);
 
@@ -244,8 +244,18 @@ namespace JZNB.AOI.Controls.Views.Recipe
             }
         }
         private Dictionary<string,Tuple<int,int>> cellDics = new Dictionary<string, Tuple<int, int>>();
+        private List<Rectangle> rects = new List<Rectangle>();
         private void DrawGridInsideCircleToRect(int rows, int cols )
         {
+            Application.Current.Dispatcher.Invoke(() =>
+            {
+               // WaferMapCanvas.Children.re(this);
+               foreach (Rectangle rect in rects) 
+                {
+                    WaferMapCanvas.Children.Remove(rect);
+                }
+            });
+            rects.Clear();
             cellDics.Clear();
             double circleCenterX = _circleCenter.X;
             double circleCenterY = _circleCenter.Y;
@@ -269,7 +279,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
                     {
                         continue;
                     }
-            
+
                     double cellLeft = col * cellWidth;
                     double cellTop = row * cellHeight;
                     double cellRight = cellLeft + cellWidth;
@@ -291,7 +301,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
                     rect.Width = cellRight - cellLeft;
                     rect.Height = cellBottom - cellTop;
 
-                    if (IsRectInCircle(rect , _circleCenter, radius) )
+                    //if (IsRectInCircle(rect , _circleCenter, radius) )
                     {
                         Color color = Colors.LightGreen;
                         // 绘制单元格边框
@@ -304,7 +314,6 @@ namespace JZNB.AOI.Controls.Views.Recipe
                             StrokeThickness = 0.5,
                             Fill = new SolidColorBrush(color)
                         };
-                      
                         cellRect.Name = "cell"+i.ToString();
                         cellDics.Add("cell" + i.ToString(), new Tuple<int, int>(row, col));
                         cellRect.MouseLeftButtonDown += CellRect_MouseLeftButtonDown; ;
@@ -312,6 +321,8 @@ namespace JZNB.AOI.Controls.Views.Recipe
                         Canvas.SetLeft(cellRect, cellLeft);
                         Canvas.SetTop(cellRect, cellTop);
                         WaferMapCanvas.Children.Add(cellRect);
+                        rects.Add(cellRect);
+
                         i++;
                         // 在单元格中心显示坐标
                         /*TextBlock coordText = new TextBlock
@@ -327,6 +338,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
                         Canvas.SetTop(coordText, cellTop + 2);
                         WaferMapCanvas.Children.Add(coordText);*/
                     }
+                  
                 }
             }
 
@@ -565,7 +577,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
             DrawCircle();
             if(_rows > 100|| _cols > 100)
             {
-                DrawGridInsideCircleToGrid(_rows, _cols);
+                //DrawGridInsideCircleToGrid(_rows, _cols);
             }
             else
             {

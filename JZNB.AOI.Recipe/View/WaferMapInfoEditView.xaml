@@ -43,7 +43,7 @@
                                         <TextBlock Margin="5" Text=":" VerticalAlignment="Center"/>
                                         <TextBox Width="50" Margin="5" Text="{Binding MapColumn}"/>
                                         <Button Content="{DynamicResource LoadStr}" Command="{Binding LoadImageCommand}" Margin="5,0"/>
-                                        <Button Content="{DynamicResource GetWaferMap}" Command="{Binding CreateWaferMapCommand}" Margin="5,0"/>
+                                        <Button Content="CreateWaferMap" Command="{Binding CreateWaferMapCommand}" Margin="5,0"/>
                                     </StackPanel>
                                 </GroupBox>
                                 <Grid>
@@ -146,7 +146,7 @@
                             </Grid.RowDefinitions>
                             <StackPanel Orientation="Horizontal" Grid.Row="0">
                                 <cameraControls:SelectCameraView AutoLoadCameras="True" SelectedCamera="{Binding SelectedCamera}"/>
-                                <cameraControls:SwitchScopesView Width="200" SelectLens="{Binding SelectedLens}"/>
+                                <cameraControls:SwitchScopesView SelectLens="{Binding SelectedLens}"  Lens="{Binding Lens}" LensSelectChangedCommand="{Binding LensSelectChangedCommand}"/>
                                 <cameraControls:GrabView SelectedCamera="{Binding SelectedCamera}" />
                             </StackPanel>
                             <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurImageSource}"  Grid.Row="1"/>

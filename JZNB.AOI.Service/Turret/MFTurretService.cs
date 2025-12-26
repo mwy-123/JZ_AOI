@@ -46,22 +46,16 @@ namespace JZNB.AOI.Service.Turret
                         var listLens = BaseDBService<LensConfig>.Instance?.Context
                             .Queryable<LensConfig>()
                             .Where(l => l.TurretId == con.TurretId)
-                            .Includes( s => s.PixelSizeCaliResult)
+                            .Includes(s => s.PixelSizeCaliResult)
                             .ToList();
                         con.LensList.AddRange(listLens);
                         MFTurret lightTable = new MFTurret(con);
                         var Type = lightTable.TurretConfig!.CameraType;
 
-                        if (Type == CameraType.RedLightCamera && GlobalData.CommonConfig.RedSwitcherEnable)
+                        if (!lightTable.Connect())
                         {
-                            Task.Run(() => lightTable.Connect());
+                            LogService.Instance.Warn($"{lightTable.TurretConfig.Name}链接失败");
                         }
-
-                        if (Type == CameraType.WhiteLightCamera && GlobalData.CommonConfig.WhiteSwitcherEnable)
-                        {
-                            Task.Run(() => lightTable.Connect());
-                        }
-
                         _turrets.TryAdd(Type, lightTable);
                     }
                 }

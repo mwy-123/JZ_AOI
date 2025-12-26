@@ -840,8 +840,8 @@ namespace JZNB.AOI.Main
                 Velocity = 500,
                 Acceleration = 5000,
                 Deceleration = 5000,
-                KillDeceleration = 5000,
-                Jerk = 2000
+                KillDeceleration = 6000,
+                Jerk = 2500
             });
             motion.add(new MotionParam()
             {
@@ -850,28 +850,28 @@ namespace JZNB.AOI.Main
                 Velocity = 500,
                 Acceleration = 5000,
                 Deceleration = 5000,
-                KillDeceleration = 5000,
-                Jerk = 2000
+                KillDeceleration = 6000,
+                Jerk = 2500
             });
             motion.add(new MotionParam()
             {
                 Type = eType.HIGH.toString(),
                 AxisName = eAxisName.Z.toString(),
-                Velocity = 500,
-                Acceleration = 5000,
-                Deceleration = 5000,
-                KillDeceleration = 5000,
-                Jerk = 2000
+                Velocity = 50,
+                Acceleration = 500,
+                Deceleration = 500,
+                KillDeceleration = 600,
+                Jerk = 250
             });
             motion.add(new MotionParam()
             {
                 Type = eType.HIGH.toString(),
                 AxisName = eAxisName.R.toString(),
-                Velocity = 500,
-                Acceleration = 5000,
-                Deceleration = 5000,
-                KillDeceleration = 5000,
-                Jerk = 2000
+                Velocity = 2,
+                Acceleration = 20,
+                Deceleration = 20,
+                KillDeceleration = 24,
+                Jerk = 10
             });
             #endregion
             #region LOW
@@ -880,40 +880,40 @@ namespace JZNB.AOI.Main
                 Type = eType.LOW.toString(),
                 AxisName = eAxisName.X.toString(),
                 Velocity = 100,
-                Acceleration = 5000,
-                Deceleration = 5000,
-                KillDeceleration = 5000,
-                Jerk = 2000
+                Acceleration = 1000,
+                Deceleration = 1000,
+                KillDeceleration = 1200,
+                Jerk = 500
             });
             motion.add(new MotionParam()
             {
                 Type = eType.LOW.toString(),
                 AxisName = eAxisName.Y.toString(),
                 Velocity = 100,
-                Acceleration = 5000,
-                Deceleration = 5000,
-                KillDeceleration = 5000,
-                Jerk = 2000
+                Acceleration = 1000,
+                Deceleration = 1000,
+                KillDeceleration = 1200,
+                Jerk = 500
             });
             motion.add(new MotionParam()
             {
                 Type = eType.LOW.toString(),
                 AxisName = eAxisName.Z.toString(),
-                Velocity = 100,
-                Acceleration = 5000,
-                Deceleration = 5000,
-                KillDeceleration = 5000,
-                Jerk = 2000
+                Velocity = 30,
+                Acceleration = 300,
+                Deceleration = 300,
+                KillDeceleration = 360,
+                Jerk = 150
             });
             motion.add(new MotionParam()
             {
                 Type = eType.LOW.toString(),
                 AxisName = eAxisName.R.toString(),
-                Velocity = 100,
-                Acceleration = 5000,
-                Deceleration = 5000,
-                KillDeceleration = 5000,
-                Jerk = 2000
+                Velocity = 1,
+                Acceleration = 10,
+                Deceleration = 10,
+                KillDeceleration = 12,
+                Jerk = 5
             });
             #endregion
             if (BaseDBService<MotionParam>.Instance!.AsInsertable(motion).ExecuteCommand() == 0)

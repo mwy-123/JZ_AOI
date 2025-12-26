@@ -32,7 +32,7 @@ namespace JZNB.AOI.Common
         /// <summary>
         /// 重试次数
         /// </summary>
-        public int RetryCount { get; set; } = 3;
+        public int RetryCount { get; set; } = 1;
 
         #endregion
 

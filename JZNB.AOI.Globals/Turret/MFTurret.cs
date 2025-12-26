@@ -153,7 +153,7 @@ namespace JZNB.AOI.Globals.Turret
             catch (Exception ex)
             {
                 LogService.Instance.Warn($"读取位置失败: {ex.Message}");
-                return 0;
+                throw;
             }
         }
 

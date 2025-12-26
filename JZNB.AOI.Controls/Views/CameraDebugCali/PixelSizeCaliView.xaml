@@ -175,9 +175,14 @@
                                 Margin="10,0,0,0"
                                 Width="50"
                                 ToolTip="保存图片"/>
+                        <Button Command="{Binding TestMoveCommand}"
+                                Content="移动"
+                                Margin="10,0,0,0"
+                                Width="50"
+                                ToolTip="保存图片"/>
                     </StackPanel>
                 </hc:Card>
-                
+
                 <hc:Card Margin="0,2,2,10">
                     <StackPanel>
                         <!-- 亮度控制 -->
@@ -189,8 +194,8 @@
                                        Margin="8,0,0,0"
                                        VerticalAlignment="Center"/>
                         </DockPanel>
-                        
-                        
+
+
                         <!-- ROI绘制模块 -->
                         <camera:RoiDrawingView
                         RoiList="{Binding RoiList, Mode=TwoWay}"

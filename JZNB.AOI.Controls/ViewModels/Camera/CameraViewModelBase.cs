@@ -45,7 +45,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
     public abstract partial class CameraViewModelBase : ViewModelBase
     {
         #region 字段
-        public readonly Dispatcher dispatcher;
+        public  Dispatcher dispatcher;
         public int roiNameCounter = 0;
         #endregion
 
@@ -58,10 +58,10 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
         #region 服务
 
-        public readonly ICameraService? CameraService;
-        public readonly IMotionService? MotionService;
-        public readonly ICaliService? CaliService;
-        public readonly ICaliperService? CaliperService;
+        public  ICameraService? CameraService;
+        public  IMotionService? MotionService;
+        public  ICaliService? CaliService;
+        public  ICaliperService? CaliperService;
         public readonly ITurretService? TurretService;
         #endregion
 

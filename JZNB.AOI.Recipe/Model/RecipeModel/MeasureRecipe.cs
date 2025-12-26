@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using JZ.AOI.Common;
+using JZNB.AOI.Common;
 using JZNB.AOI.Recipe.Model.RecipeModel;
 using System.IO;
 
@@ -98,7 +99,22 @@ namespace JZNB.AOI.Recipe.Model
             }
             
         }
+        public static Position3D GetLensOffset10X()
+        {
+            var res = new Position3D();
+            /*      184.3466
+                  395.2235
+                  -33.1788
 
+                  180.5316
+                  392.0485
+                  -33.0778*/
+            res.X = 184.3466 - 180.5316;
+            res.Y = 395.2235 - 392.1788;
+            res.Z = -33.1788 - -33.0778;
+
+            return res;
+        }
         private static MeasureRecipe LoadReicipe(string filePath)
         {
             try

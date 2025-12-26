@@ -989,7 +989,12 @@ namespace JZNB.AOI.Service.Camera
         /// <returns>double (像素当量值，单位如 mm/pixel</returns>
         public double GetPixelEquivalentByCameraAndLens(string cameraKey, string lensKey)
         {
-            return 0.0;
+            ICamera? camera =  GetCamera(cameraKey);
+            if (camera != null)
+            {
+                return camera.MFTurret!.TurretConfig!.CurrentPixelSizeX;
+            }
+            return -1;
         }
 
         /// <summary>

@@ -92,6 +92,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
                 if (turretParam == null) return;
                 TbSetPos1 = turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_5X)!.Pos;
                 TbSetPos2 = turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_10X)!.Pos;
+                Load();
             }
             catch
             {
