@@ -82,6 +82,7 @@
                 <RowDefinition Height="35" />
                 <RowDefinition />
                 <RowDefinition Height="35" />
+                
             </Grid.RowDefinitions>
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="单位:"
@@ -106,6 +107,14 @@
                           IsEditable="True"
                           SelectedValue="{Binding SelectedPos, UpdateSourceTrigger=PropertyChanged}"
                           Text="{Binding SelectedPos, UpdateSourceTrigger=PropertyChanged}" />
+                <i:Interaction.Triggers>
+                    <i:EventTrigger EventName="Unloaded">
+                        <i:InvokeCommandAction Command="{Binding UnloadedCommand}" />
+                    </i:EventTrigger>
+                    <i:EventTrigger EventName="Loaded">
+                        <i:InvokeCommandAction Command="{Binding LoadCommand}" />
+                    </i:EventTrigger>
+                </i:Interaction.Triggers>
             </StackPanel>
             <StackPanel Grid.Row="1"
                         Orientation="Horizontal">

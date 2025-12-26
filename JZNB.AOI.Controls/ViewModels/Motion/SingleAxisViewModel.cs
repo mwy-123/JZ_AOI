@@ -7,12 +7,14 @@ using JZNB.AOI.Globals;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Service.Motion;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Web;
+using System.Windows;
 using System.Windows.Threading;
 using static Emgu.Util.Platform;
 
@@ -20,8 +22,9 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
 {
     public partial class SingleAxisViewModel : ViewModelBase
     {
-        private bool _isProcessing;
-        private DispatcherTimer? _timer;
+
+        private bool isTask = true;
+
         /// <summary>
         /// JOG运动模式选择
         /// </summary>
@@ -90,7 +93,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             this.motion = motion;
             Unit = new ObservableCollection<string>() { "um", "mm", "cm" };
             Pos = new ObservableCollection<string>() { "0.01", "0.1", "34.1997", "23.596", "0.5", "1", "3", "5", "10", "50", "100" };
-            InitializeTimer();
+
         }
 
 
@@ -134,7 +137,11 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                     }
                     bool axisDir = strAxis[1].ToString() == "+" ? true : false;//true为正方向
 
-                    double dbpos = Convert.ToDouble(SelectedPos);
+                    if (!Double.TryParse(SelectedPos, out double dbpos))
+                    {
+                        MessageBox.Show("输入的移动距离异常，请重新输入", "警告", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
                     double dbMovePos = SelectedUnit switch
                     {
                         "um" => dbpos / 1000,
@@ -201,48 +208,12 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                 }
             });
         }
-        private void InitializeTimer()
-        {
-            _timer = new DispatcherTimer
-            {
-                // 设置时间间隔为50ms
-                Interval = TimeSpan.FromMilliseconds(50)
-            };
-            _timer.Tick += Timer_Tick;
-            _timer.Start();
-        }
-        /// <summary>
-        /// io扫描定时器
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private async void Timer_Tick(object sender, EventArgs e)
-        {
-            if (_isProcessing)
-                return;
-
-            _isProcessing = true;
-            try
-            {
-                await Task.Run(() =>
-                {
-                    ReadAxisMonitorInfo();
-                });
-
-            }
-            finally
-            {
-                _isProcessing = false;
-            }
-        }
 
         private void ReadAxisMonitorInfo()
         {
             if (motion == null || !motion.IsConnected || !GlobalData.CommonConfig.ACSEnable)
-            {
-                _timer!.Stop();
                 return;
-            }
+
             AxisCurPosX = Math.Round(motion.AxisX!.GetPosition(), 4);
             AxisCurPosY = Math.Round(motion.AxisY!.GetPosition(), 4);
             AxisCurPosZ = Math.Round(motion.AxisZ!.GetPosition(), 4);
@@ -262,6 +233,31 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             motion.AxisZ!.Stop();
             motion.AxisR!.Stop();
         }
-
+        [RelayCommand]
+        public void Unloaded()
+        {
+            isTask = false;
+        }
+        [RelayCommand]
+        public void Load()
+        {
+            try
+            {
+                isTask = true;
+                Task.Run(() =>
+                {
+                    while (isTask)
+                    {
+                        if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion.IsConnected) return;
+                        ReadAxisMonitorInfo();
+                        Thread.Sleep(50);
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                isTask = false;
+            }
+        }
     }
 }

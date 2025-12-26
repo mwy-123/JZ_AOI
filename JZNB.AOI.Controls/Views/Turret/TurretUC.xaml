@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Turret"
+             xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
              mc:Ignorable="d"
              d:DesignHeight="450"
              d:DesignWidth="800">
@@ -39,6 +40,7 @@
                         <Grid.RowDefinitions>
                             <RowDefinition />
                             <RowDefinition />
+                            <RowDefinition />
                         </Grid.RowDefinitions>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="切换器:"
@@ -49,18 +51,36 @@
                                       FontSize="18"
                                       SelectedValue="{Binding SelectedSwitcher}" />
                         </StackPanel>
-                        <StackPanel Grid.Row="1">
+                        <StackPanel Grid.Row="1"
+                                    Orientation="Horizontal">
                             <TextBlock Text="连接状态:"
-            Margin="5"
-            VerticalAlignment="Bottom" />
-                            <Button Height="35"
-                                    FontSize="20"
-                                    IsEnabled="False"
-                                    Content="{Binding TextComm}"
-                                    Command="{Binding BtnCommunicateCommand}"
-                                    Background="LightGreen"
-                                    Margin="0,1" />
+                                       FontSize="20"
+                                       Margin="5 5 1 5"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding CommunicateState}"
+                                       Margin="5"
+                                       FontSize="20"
+                                       Width="60"
+                                       VerticalAlignment="Center" />
+
                         </StackPanel>
+                        <Button Grid.Row="2"
+                                Height="35"
+                                FontSize="20"
+                                Margin="5"
+                                IsEnabled="True"
+                                Content="{Binding TextComm}"
+                                Command="{Binding BtnCommunicateCommand}"
+                                Background="LightGreen">
+                            <i:Interaction.Triggers>
+                                <i:EventTrigger EventName="Unloaded">
+                                    <i:InvokeCommandAction Command="{Binding UnloadedCommand}" />
+                                </i:EventTrigger>
+                                <i:EventTrigger EventName="Loaded">
+                                    <i:InvokeCommandAction Command="{Binding LoadCommand}" />
+                                </i:EventTrigger>
+                            </i:Interaction.Triggers>
+                        </Button>
                     </Grid>
 
                 </GroupBox>

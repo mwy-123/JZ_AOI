@@ -1363,7 +1363,7 @@ namespace JZNB.AOI.Main
                 SerialPortDataBits = 8,
                 SerialPortParity = Parity.Even,
                 SerialPortStopBits = StopBits.One,
-                SerialPortHandshake = Handshake.None,
+                SerialPortHandshake = Handshake.RequestToSend,
                 VelocitySet = 600,
                 PulseLength = 384,
                 SwitchTimeout = 5000,
@@ -1453,11 +1453,11 @@ namespace JZNB.AOI.Main
                 SerialPortDataBits = 8,
                 SerialPortParity = Parity.Even,
                 SerialPortStopBits = StopBits.One,
-                SerialPortHandshake = Handshake.None,
-                VelocitySet = 800,                  // 不同速度
-                PulseLength = 512,
-                SwitchTimeout = 6000,
-                StabilizationDelay = 300
+                SerialPortHandshake = Handshake.RequestToSend,
+                VelocitySet = 600,                  // 不同速度
+                PulseLength = 384,
+                SwitchTimeout = 5000,
+                StabilizationDelay = 200
             };
             int whiteTurretId = BaseDBService<TurretConfig>.Instance!
                 .AsInsertable(whiteTurret).ExecuteReturnIdentity();

@@ -221,7 +221,7 @@ namespace JZNB.AOI.Service.Motion
             {
 
                 LogService.Instance.Warn($"刷新轴的状态失败:{ex.Message}", ModuleName);
-                return 0;
+                throw;
             }
         }
 

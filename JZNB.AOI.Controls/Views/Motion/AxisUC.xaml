@@ -122,6 +122,14 @@
                           FontSize="20">
                     <local:SingleAxisUC />
                 </GroupBox>
+                <i:Interaction.Triggers>
+                    <i:EventTrigger EventName="Unloaded">
+                        <i:InvokeCommandAction Command="{Binding UnloadedCommand}" />
+                    </i:EventTrigger>
+                    <i:EventTrigger EventName="Loaded">
+                        <i:InvokeCommandAction Command="{Binding LoadCommand}" />
+                    </i:EventTrigger>
+                </i:Interaction.Triggers>
             </Grid>
             <Grid Grid.Column="1">
                 <Grid.RowDefinitions>

@@ -12,6 +12,7 @@ using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.Turret;
 using Microsoft.Extensions.DependencyInjection;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -63,10 +64,13 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         public double _TbSetPos2 = 0;
 
         [ObservableProperty]
-        public string _TextComm = "未连接";
+        public string _TextComm = "连接";
 
+        [ObservableProperty]
+        private string communicateState = "未连接";
 
-        private DispatcherTimer? _timer;
+        private bool isTask = true;
+
         ITurretService iTurret;
         MFTurret? mfTurret;
 
@@ -76,7 +80,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
             this.iTurret = turret;
             SwitcherItems = new ObservableCollection<string>() { CameraType.RedLightCamera.ToString(), CameraType.WhiteLightCamera.ToString() };
             SelectedSwitcher = CameraType.RedLightCamera.ToString();
-            InitializeTimer();
+
         }
         private void GetSwitcher()
         {
@@ -88,35 +92,19 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
                 if (turretParam == null) return;
                 TbSetPos1 = turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_5X)!.Pos;
                 TbSetPos2 = turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_10X)!.Pos;
-                
             }
-            catch (Exception ex)
+            catch
             {
                 LogService.Instance.Warn($"switch to {SelectedSwitcher} abnormal");
             }
             finally
             {
-                TextComm = mfTurret!.IsConnected ? "已连接" : "未连接";
+                TextComm = mfTurret!.IsConnected ? "断开" : "连接";
+                CommunicateState = mfTurret!.IsConnected ? "已连接" : "未连接";
             }
-
         }
 
-        private void InitializeTimer()
-        {
-            _timer = new DispatcherTimer
-            {
-                // 设置时间间隔为50ms
-                Interval = TimeSpan.FromMilliseconds(500)
-            };
-            _timer.Tick += Timer_Tick!;
-            _timer.Start();
-        }
-        private void Timer_Tick(object sender, EventArgs e)
-        {
-            if (mfTurret == null)
-                _timer!.Stop();
-            TbActualPos = mfTurret!.ReadPosition();
-        }
+
         /// <summary>
         /// 通讯
         /// </summary>
@@ -129,7 +117,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
                 {
                     LogService.Info("转塔通讯连接成功");
                     TextComm = "断开";
-                    InitializeTimer();
+
 
                 }
                 else if (mfTurret!.IsConnected)
@@ -137,7 +125,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
                     mfTurret!.Disconnect();
                     LogService.Info("转塔通讯断开成功");
                     TextComm = "连接";
-                    _timer!.Stop();
+
                 }
             }
             catch (Exception ex)
@@ -313,7 +301,34 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         {
             if (mfTurret == null || !mfTurret!.IsConnected) return;
             Task.Run(() => { mfTurret!.MoveAbsolute(turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_10X)!.Pos); });
+        }
 
+        [RelayCommand]
+        public void Unloaded()
+        {
+            isTask = false;
+        }
+        [RelayCommand]
+        public void Load()
+        {
+            try
+            {
+                isTask = true;
+                Task.Run(() =>
+                {
+                    while (isTask)
+                    {
+                        if (!mfTurret!.IsConnected || mfTurret == null) return;
+
+                        TbActualPos = mfTurret!.ReadPosition();
+                        Thread.Sleep(500);
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                isTask = false;
+            }
         }
     }
 }

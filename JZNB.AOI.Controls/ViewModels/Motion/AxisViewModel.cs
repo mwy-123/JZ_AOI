@@ -5,6 +5,7 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Controls.Views.Motion;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.Motion;
+using JZNB.AOI.Globals.Turret;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Service.EFEM;
 using JZNB.AOI.Service.Motion;
@@ -25,8 +26,8 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
 
 
         #region 变量
-        bool _isProcessing = false;
-        private DispatcherTimer? _timer;
+      
+        private bool isTask = true;
 
         public ACSAxisState AxisStateX { get; set; }
         public ACSAxisState AxisStateY { get; set; }
@@ -44,42 +45,8 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             AxisStateZ = new ACSAxisState();
             AxisStateR = new ACSAxisState();
             
-            InitializeTimer();
         }
-        private void InitializeTimer()
-        {
-            _timer = new DispatcherTimer
-            {
-                // 设置时间间隔为50ms
-                Interval = TimeSpan.FromMilliseconds(50)
-            };
-            _timer.Tick += Timer_Tick;
-            _timer.Start();
-        }
-        /// <summary>
-        /// io扫描定时器
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private async void Timer_Tick(object sender, EventArgs e)
-        {
-            if (_isProcessing)
-                return;
-
-            _isProcessing = true;
-            try
-            {
-                await Task.Run(() =>
-                {
-                    ReadAxisMonitorInfo();
-                });
-
-            }
-            finally
-            {
-                _isProcessing = false;
-            }
-        }
+       
         private MotionAxis GetAxis(int axisNumber)
         {
             switch (axisNumber)
@@ -100,36 +67,40 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
 
         private void ReadAxisMonitorInfo()
         {
-            if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion.IsConnected)
+            try
             {
-                _timer!.Stop();
-                return;
+                if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion.IsConnected)
+                    return;
+                
+                long ret = motion.AxisX!.GetAxisState();
+                AxisStateX.AxisServo = (0x0002 & ret) > 0;
+                AxisStateX.AxisArrive = (0x0008 & ret) > 0;
+                AxisStateX.AxisMEL = (0x0010 & ret) > 0;
+                AxisStateX.AxisPEL = (0x0020 & ret) > 0;
+                AxisStateX.AxisAlarm = (0x0040 & ret) > 0;
+                ret = motion.AxisY!.GetAxisState();
+                AxisStateY.AxisServo = (0x0002 & ret) > 0;
+                AxisStateY.AxisArrive = (0x0008 & ret) > 0;
+                AxisStateY.AxisMEL = (0x0010 & ret) > 0;
+                AxisStateY.AxisPEL = (0x0020 & ret) > 0;
+                AxisStateY.AxisAlarm = (0x0040 & ret) > 0;
+                ret = motion.AxisZ!.GetAxisState();
+                AxisStateZ.AxisServo = (0x0002 & ret) > 0;
+                AxisStateZ.AxisArrive = (0x0008 & ret) > 0;
+                AxisStateZ.AxisMEL = (0x0010 & ret) > 0;
+                AxisStateZ.AxisPEL = (0x0020 & ret) > 0;
+                AxisStateZ.AxisAlarm = (0x0040 & ret) > 0;
+                ret = motion.AxisR!.GetAxisState();
+                AxisStateR.AxisServo = (0x0002 & ret) > 0;
+                AxisStateR.AxisArrive = (0x0008 & ret) > 0;
+                AxisStateR.AxisMEL = (0x0010 & ret) > 0;
+                AxisStateR.AxisPEL = (0x0020 & ret) > 0;
+                AxisStateR.AxisAlarm = (0x0040 & ret) > 0;
             }
-            long ret = motion.AxisX!.GetAxisState();
-            AxisStateX.AxisServo = (0x0002 & ret) > 0;
-            AxisStateX.AxisArrive = (0x0008 & ret) > 0;
-            AxisStateX.AxisMEL = (0x0010 & ret) > 0;
-            AxisStateX.AxisPEL = (0x0020 & ret) > 0;
-            AxisStateX.AxisAlarm = (0x0040 & ret) > 0;
-            ret = motion.AxisY!.GetAxisState();
-            AxisStateY.AxisServo = (0x0002 & ret) > 0;
-            AxisStateY.AxisArrive = (0x0008 & ret) > 0;
-            AxisStateY.AxisMEL = (0x0010 & ret) > 0;
-            AxisStateY.AxisPEL = (0x0020 & ret) > 0;
-            AxisStateY.AxisAlarm = (0x0040 & ret) > 0;
-            ret = motion.AxisZ!.GetAxisState();
-            AxisStateZ.AxisServo = (0x0002 & ret) > 0;
-            AxisStateZ.AxisArrive = (0x0008 & ret) > 0;
-            AxisStateZ.AxisMEL = (0x0010 & ret) > 0;
-            AxisStateZ.AxisPEL = (0x0020 & ret) > 0;
-            AxisStateZ.AxisAlarm = (0x0040 & ret) > 0;
-            ret = motion.AxisR!.GetAxisState();
-            AxisStateR.AxisServo = (0x0002 & ret) > 0;
-            AxisStateR.AxisArrive = (0x0008 & ret) > 0;
-            AxisStateR.AxisMEL = (0x0010 & ret) > 0;
-            AxisStateR.AxisPEL = (0x0020 & ret) > 0;
-            AxisStateR.AxisAlarm = (0x0040 & ret) > 0;
-
+            catch (Exception)
+            {
+                throw;
+            }
         }
         [RelayCommand]
         private void Servo(string axisName)
@@ -197,6 +168,32 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
 
         }
 
+        [RelayCommand]
+        public void Unloaded()
+        {
+            isTask = false;
+        }
+        [RelayCommand]
+        public void Load()
+        {
+            try
+            {
+                isTask = true;
+                Task.Run(() =>
+                {
+                    while (isTask)
+                    {
+                        if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion.IsConnected) return;
+                        ReadAxisMonitorInfo();
+                        Thread.Sleep(50);
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                isTask = false;
+            }
+        }
 
     }
 }
