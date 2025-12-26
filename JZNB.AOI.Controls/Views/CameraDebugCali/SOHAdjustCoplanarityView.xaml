@@ -146,6 +146,37 @@
                     </StackPanel>
                 </hc:Card>
 
+                <hc:Card Margin="0,0,0,10" Effect="{StaticResource EffectShadow2}" BorderThickness="0">
+                    <StackPanel Orientation="Vertical">
+                        <DockPanel Margin="5,5,0,5">
+                            <icon:PackIconMaterial Kind="InformationBox" 
+                                                   Width="20" Height="20"
+                                                   Foreground="{DynamicResource PrimaryBrush}"
+                                                   VerticalAlignment="Center"/>
+                            <TextBlock Text="标定板共面度参数选择" 
+                                       FontSize="14" 
+                                       FontWeight="Bold"
+                                       Margin="8,0,0,0"
+                                       VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <UniformGrid Columns="3" Margin="0,5,0,5" HorizontalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Margin="5,0,5,0">
+                                <TextBlock Text="选择方向:" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <hc:ComboBox Width="45"/>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Margin="5,0,5,0">
+                                <TextBlock Text="步距:" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <hc:ComboBox Width="80"/>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Margin="5,0,5,0">
+                                <TextBlock Text="移动次数:" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <hc:ComboBox Width="80"/>
+                            </StackPanel>
+                        </UniformGrid>
+                    </StackPanel>
+                </hc:Card>
 
                 <!-- 标定点位管理 -->
                 <hc:Card Margin="0,0,0,10" Effect="{StaticResource EffectShadow2}" BorderThickness="0">
@@ -155,16 +186,16 @@
                             <sv:SvgIcon Fill="{DynamicResource PrimaryBrush}" 
                         UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/PosMags.svg" 
                         Width="20" Height="20" Margin="5,0,5,0"/>
-                            <TextBlock Text="标定板角度调整" 
-                       FontSize="14" 
-                       FontWeight="Bold"
-                       Margin="8,0,0,0"
-                       VerticalAlignment="Center"/>
+                            <TextBlock Text="标定板平行面调整" 
+                               FontSize="14" 
+                               FontWeight="Bold"
+                               Margin="8,0,0,0"
+                               VerticalAlignment="Center"/>
                             <TextBlock Text="{Binding CaliBoardAnglePos.Count, StringFormat='共 {0} 个点位'}" 
-                       FontSize="12"
-                       Margin="15,0,0,0"
-                       VerticalAlignment="Center"
-                       Foreground="{DynamicResource SecondaryTextBrush}"/>
+                               FontSize="12"
+                               Margin="15,0,0,0"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource SecondaryTextBrush}"/>
                         </DockPanel>
 
                         <!-- 添加需要移动的点位 -->
@@ -177,25 +208,25 @@
                                     hc:BorderElement.CornerRadius="4"
                                     ToolTip="添加当前机械位置作为标定点">
                                 <StackPanel Orientation="Horizontal">
-                                    <icon:PackIconMaterial Kind="PlusCircle" 
+                                    <icon:PackIconMaterial Kind="GenderTransgender" 
                                                            Width="16" Height="16"
                                                            VerticalAlignment="Center"/>
-                                    <TextBlock Text="添加当前位置" 
+                                    <TextBlock Text="获取测高值" 
                                                Margin="5,0,0,0"
                                                VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
 
-                            <Button Command="{Binding CreatePatternCommand}"
+                            <Button Command="{Binding GetSOHCommand}"
                                     Style="{StaticResource ButtonInfo}"
                                     Margin="2"
                                     Height="40"
                                     hc:BorderElement.CornerRadius="4">
                                 <StackPanel Orientation="Horizontal">
-                                    <icon:PackIconMaterial Kind="PlusBoxOutline" 
+                                    <icon:PackIconMaterial Kind="SetSplit" 
                                                            Width="16" Height="16"
                                                            VerticalAlignment="Center"/>
-                                    <TextBlock Text="创建模板" 
+                                    <TextBlock Text="设置测高点" 
                                                Margin="5,0,0,0"
                                                VerticalAlignment="Center"/>
                                 </StackPanel>

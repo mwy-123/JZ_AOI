@@ -108,7 +108,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             }
 
             //卡尺测量
-            CaliperService.GetMarkeLocal(CurrentFrameData.ToHObject(), caliperInfo.ShapeModeRoi, caliperInfo.shapeModeHandle, roiItems, 100);
+            //CaliperService.GetMarkeLocal(CurrentFrameData.ToHObject(), caliperInfo.ShapeModeRoi, caliperInfo.shapeModeHandle, roiItems, 100);
             //if (CurrentFrameData == null)
             //{
             //    LogService.Instance.Error("当前图片数据为空", LogSource);
@@ -135,12 +135,13 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
             //var posx = MotionService!.AxisX!.GetPosition();
             //var posy = MotionService!.AxisY!.GetPosition();
-            Task.Run(() => {
+            Task.Run(() =>
+            {
                 foreach (var item in data)
                 {
                     //isSave = false;
                     //curdata = item;
-                    MotionService!.AxesAbsMove3D(new Position3D { X = item.X, Y = item.Y, Z = item.Z });
+                    MotionService!.AxesAbsMove3D(new Position3D { X = item.X, Y = item.Y, Z = item.Z - 0.015 });
                     Thread.Sleep(50);
                     var bmp = CurrentFrameData.ToBitmap();
                     var posx = MotionService!.AxisX!.GetPosition();
@@ -151,7 +152,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 }
                 MessageBox.Show("拍照完成");
             });
-            
+
             //var bmp = CurrentFrameData.ToBitmap();
             //var posx = MotionService!.AxisX!.GetPosition();
             //var posy = MotionService!.AxisY!.GetPosition();

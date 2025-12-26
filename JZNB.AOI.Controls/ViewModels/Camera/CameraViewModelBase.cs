@@ -22,6 +22,7 @@ using JZNB.AOI.Service.Camera.CaliService;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.Light;
 using JZNB.AOI.Service.Motion;
+using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.Service.Turret;
 using Microsoft.Extensions.DependencyInjection;
 using SqlSugar;
@@ -61,7 +62,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
         public  ICameraService? CameraService;
         public  IMotionService? MotionService;
-
+        public ISensorService? SensorService;
         public  ICaliService? CaliService;
         public  ICaliperService? CaliperService;
         public  ITurretService? TurretService;
@@ -272,6 +273,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
             CaliService = NavService.Services?.GetRequiredService<ICaliService>();
             CaliperService = NavService.Services?.GetRequiredService<ICaliperService>();
             TurretService = NavService.Services?.GetRequiredService<ITurretService>();
+            SensorService = NavService.Services?.GetRequiredService<ISensorService>();
             LightService = NavService.Services?.GetRequiredService<ILightService>();
             // 初始化相机列表
             if (CameraService != null)
