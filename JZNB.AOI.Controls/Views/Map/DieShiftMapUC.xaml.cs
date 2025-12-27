@@ -698,68 +698,140 @@ namespace JZNB.AOI.Controls.Views.Map
             double diagonal = Math.Sqrt(DieWidth * DieWidth + DieHeight * DieHeight);
             double ratio = deviation / diagonal;
 
-            double lineWidth = Math.Max(0.5, Math.Min(3.0, deviation * 0.2));
-            double arrowSize = Math.Max(4.0, Math.Min(20.0, deviation * 1.2));
-            double arrowWidth = Math.Max(2.0, Math.Min(10.0, deviation * 0.6));
+            double dx = actualPoint.X - idealPoint.X;
+            double dy = actualPoint.Y - idealPoint.Y;
+            double length = Math.Sqrt(dx * dx + dy * dy);
+
+            double lineWidth = Math.Max(0.8, Math.Min(2.0, deviation * 0.1));
+            double arrowSize = Math.Max(4.0, Math.Min(9.0, length * 0.35));
+            double arrowWidth = Math.Max(2.0, Math.Min(6.0, length * 0.25));
 
             Color deviationColor = GetColorByDeviationRatio(ratio);
             Brush deviationBrush = new SolidColorBrush(deviationColor);
 
             ToolTip sharedToolTip = CreateSharedToolTip(die, ratio);
 
-            // 画线
-            var line = new Line
-            {
-                X1 = idealPoint.X,
-                Y1 = idealPoint.Y,
-                X2 = actualPoint.X,
-                Y2 = actualPoint.Y,
-                Stroke = deviationBrush,
-                StrokeThickness = lineWidth,
-                Opacity = 0.8
-            };
-
-            line.ToolTip = sharedToolTip;
-            DeviationCanvas.Children.Add(line);
-
-            // 画箭头
-            double dx = actualPoint.X - idealPoint.X;
-            double dy = actualPoint.Y - idealPoint.Y;
-            double length = Math.Sqrt(dx * dx + dy * dy);
-
-            if (length > 3)
+            if (length > 1)
             {
                 double ux = dx / length;
                 double uy = dy / length;
 
+                // 主线条终点（箭头开始的地方）
+                Point arrowStart = new Point(
+                    idealPoint.X + ux * (length - arrowSize * 0.3),
+                    idealPoint.Y + uy * (length - arrowSize * 0.3));
+
+                // 1. 绘制主线条（到箭头起点）
+                var mainLine = new Line
+                {
+                    X1 = idealPoint.X,
+                    Y1 = idealPoint.Y,
+                    X2 = arrowStart.X,
+                    Y2 = arrowStart.Y,
+                    Stroke = deviationBrush,
+                    StrokeThickness = lineWidth,
+                    StrokeEndLineCap = PenLineCap.Round,
+                    Opacity = 0.9
+                };
+
+                mainLine.ToolTip = sharedToolTip;
+                DeviationCanvas.Children.Add(mainLine);
+
+                // 2. 使用两条线绘制V型箭头（替换原来的Polygon）
+                // 箭头尖在actualPoint
+                double arrowTipX = actualPoint.X;
+                double arrowTipY = actualPoint.Y;
+
+                // 计算箭头两侧的点（保持原来的计算逻辑）
                 double vx = -uy * arrowWidth;
                 double vy = ux * arrowWidth;
 
-                double backOffset = Math.Min(arrowSize * 0.2, length * 0.1);
-                double arrowTipX = actualPoint.X - ux * backOffset;
-                double arrowTipY = actualPoint.Y - uy * backOffset;
+                double leftX = arrowTipX - ux * arrowSize + vx;
+                double leftY = arrowTipY - uy * arrowSize + vy;
 
-                double leftX = arrowTipX - ux * arrowSize + vx * 0.5;
-                double leftY = arrowTipY - uy * arrowSize + vy * 0.5;
+                double rightX = arrowTipX - ux * arrowSize - vx;
+                double rightY = arrowTipY - uy * arrowSize - vy;
 
-                double rightX = arrowTipX - ux * arrowSize - vx * 0.5;
-                double rightY = arrowTipY - uy * arrowSize - vy * 0.5;
-
-                Polygon arrow = new Polygon
+                // 绘制左侧箭头线
+                var leftArrowLine = new Line
                 {
-                    Points = new PointCollection
-                    {
-                        new Point(arrowTipX, arrowTipY),
-                        new Point(leftX, leftY),
-                        new Point(rightX, rightY)
-                    },
-                    Fill = deviationBrush,
+                    X1 = arrowTipX,
+                    Y1 = arrowTipY,
+                    X2 = leftX,
+                    Y2 = leftY,
                     Stroke = deviationBrush,
-                    StrokeThickness = lineWidth * 0.5
+                    StrokeThickness = lineWidth * 0.5, // 保持原来的粗细
+                    Opacity = 0.9
                 };
 
-                arrow.ToolTip = sharedToolTip;
-                DeviationCanvas.Children.Add(arrow);
+                // 绘制右侧箭头线
+                var rightArrowLine = new Line
+                {
+                    X1 = arrowTipX,
+                    Y1 = arrowTipY,
+                    X2 = rightX,
+                    Y2 = rightY,
+                    Stroke = deviationBrush,
+                    StrokeThickness = lineWidth * 0.5, // 保持原来的粗细
+                    Opacity = 0.9
+                };
+
+                leftArrowLine.ToolTip = sharedToolTip;
+                rightArrowLine.ToolTip = sharedToolTip;
+
+                DeviationCanvas.Children.Add(leftArrowLine);
+                DeviationCanvas.Children.Add(rightArrowLine);
+
+                // 3. 连接线（从主线条末端到箭头底部中心）
+                double arrowBaseCenterX = (leftX + rightX) / 2;
+                double arrowBaseCenterY = (leftY + rightY) / 2;
+
+                var connectorLine = new Line
+                {
+                    X1 = arrowStart.X,
+                    Y1 = arrowStart.Y,
+                    X2 = arrowBaseCenterX,
+                    Y2 = arrowBaseCenterY,
+                    Stroke = deviationBrush,
+                    StrokeThickness = lineWidth * 0.7,
+                    Opacity = 0.8
+                };
+
+                connectorLine.ToolTip = sharedToolTip;
+                DeviationCanvas.Children.Add(connectorLine);
+            }
+            else if (length > 0.3)
+            {
+                // 小偏差：只画线
+                var line = new Line
+                {
+                    X1 = idealPoint.X,
+                    Y1 = idealPoint.Y,
+                    X2 = actualPoint.X,
+                    Y2 = actualPoint.Y,
+                    Stroke = deviationBrush,
+                    StrokeThickness = lineWidth,
+                    StrokeEndLineCap = PenLineCap.Round,
+                    Opacity = 0.9
+                };
+
+                line.ToolTip = sharedToolTip;
+                DeviationCanvas.Children.Add(line);
+            }
+            else
+            {
+                // 极小偏差：点
+                var dot = new Ellipse
+                {
+                    Width = 2,
+                    Height = 2,
+                    Fill = deviationBrush,
+                    ToolTip = sharedToolTip
+                };
+
+                Canvas.SetLeft(dot, idealPoint.X - 1);
+                Canvas.SetTop(dot, idealPoint.Y - 1);
+                DeviationCanvas.Children.Add(dot);
             }
         }
 
