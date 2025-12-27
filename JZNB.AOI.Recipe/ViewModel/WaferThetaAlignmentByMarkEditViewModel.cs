@@ -506,7 +506,6 @@ namespace JZNB.AOI.Recipe.ViewModel
                 LogService.Error("WaferInfoEditViewModel LoadRecipeData Error: wafer info dose not match recipe");
                 return;
             }
-
             LeftPosition = _waferThetaAlignmentByMark.LeftMark;
             RightPosition = _waferThetaAlignmentByMark.RightMark;
         }
@@ -577,8 +576,6 @@ namespace JZNB.AOI.Recipe.ViewModel
             return res;
         }
     }
-
-   
 
 
 }

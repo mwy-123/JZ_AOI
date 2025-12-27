@@ -62,7 +62,7 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
             try
             {
                 hTuple.Dispose();
-                HOperatorSet.ReadTuple(ShapeModeHandlePath, out hTuple);
+                HOperatorSet.ReadShapeModel(ShapeModeHandlePath, out hTuple);
                 return true;
             }
             catch (Exception ex)

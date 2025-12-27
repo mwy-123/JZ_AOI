@@ -71,10 +71,7 @@ namespace JZNB.AOI.Recipe.Model
 
         public abstract void SaveMarkTempelates(string documentPath);
         public abstract void LoadMarkTempelates(string documentPath);
-        public abstract void InitMarks();
-        public bool Run()
-        {
-            return true;
-        }
+        
+        public abstract bool Run();
     }
 }

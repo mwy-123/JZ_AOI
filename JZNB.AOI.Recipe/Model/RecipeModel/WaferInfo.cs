@@ -60,15 +60,18 @@ namespace JZNB.AOI.Recipe.Model
         {
             Name = "WaferInfo";
             DisplayName = "Wafer Info";
-            InitMarks();
+   
         }
 
-        public override void InitMarks()
-        {
-        }
+
 
         public override void LoadMarkTempelates(string documentPath)
         {
+        }
+
+        public override bool Run()
+        {
+            return true;
         }
 
         public override void SaveMarkTempelates(string documentPath)

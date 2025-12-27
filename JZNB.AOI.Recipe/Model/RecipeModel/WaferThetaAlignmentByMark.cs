@@ -46,7 +46,7 @@ namespace JZNB.AOI.Recipe.Model
             InitMarks();
         }
 
-        public override void InitMarks()
+        public  void InitMarks()
         {
             LeftMark = new MarkPosition() { Name = "LeftMark" };
             RightMark = new MarkPosition() { Name = "RightMark" };
@@ -60,7 +60,6 @@ namespace JZNB.AOI.Recipe.Model
             string filePathRight = Path.Combine(documentPath, subDir, RightMark.Name, ".bmp");
             LeftMark.TemplatePath = filePathLeft;
             RightMark.TemplatePath = filePathRight;
-
         }
 
         public override void LoadMarkTempelates(string documentPath)
@@ -68,6 +67,11 @@ namespace JZNB.AOI.Recipe.Model
             string subDir = "WaferThetaAlignmentByMark";
             LeftMark.LoadTemplate();
             RightMark.LoadTemplate();
+        }
+
+        public override bool Run()
+        {
+            return true;
         }
     }
 }

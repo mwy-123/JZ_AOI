@@ -1870,6 +1870,11 @@ namespace JZNB.AOI.Service.Camera
             _disposed = true;
         }
 
+        public Position3D GetCameraLensOffset(string cameraKey, string lensKey, string targetCameraKey, string targetLensKey)
+        {
+            throw new NotImplementedException();
+        }
+
         /// <summary>
         /// 析构函数
         /// </summary>

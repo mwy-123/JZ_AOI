@@ -231,6 +231,8 @@ namespace JZNB.AOI.Service.Camera
         /// <returns>CamLensOffsetInfo</returns>
         CamLensOffsetInfo GetOffsetByCameraAndLens(string cameraKey, string lensKey);
 
+        Position3D GetCameraLensOffset(string cameraKey, string lensKey, string targetCameraKey, string targetLensKey);
+
         /// <summary>
         /// 根据相机Key值和镜头Key值获取图像像素对应机械坐标的关系（像素当量）
         /// </summary>

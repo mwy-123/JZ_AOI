@@ -113,6 +113,16 @@ namespace JZNB.AOI.Model
             set { SetProperty(ref _dieInfos, value); }
         }
 
+        // 使用序列化实现深拷贝的替代方法（如果需要）
+        public UnitInfo DeepCopyBySerialization()
+        {
+            if (this == null) return null;
+
+            // 使用 JSON 序列化进行深拷贝（需要引用 Newtonsoft.Json 或 System.Text.Json）
+            var json = Newtonsoft.Json.JsonConvert.SerializeObject(this);
+            return Newtonsoft.Json.JsonConvert.DeserializeObject<UnitInfo>(json);
+        }
+
     }
     public class DieInfo : ObservableObject
     {
@@ -247,5 +257,15 @@ namespace JZNB.AOI.Model
             get { return _crack; }
             set { SetProperty(ref _crack, value); }
         }
+        // 使用序列化实现深拷贝的替代方法（如果需要）
+        public DieInfo DeepCopyBySerialization()
+        {
+            if (this == null) return null;
+
+            // 使用 JSON 序列化进行深拷贝（需要引用 Newtonsoft.Json 或 System.Text.Json）
+            var json = Newtonsoft.Json.JsonConvert.SerializeObject(this);
+            return Newtonsoft.Json.JsonConvert.DeserializeObject<DieInfo>(json);
+        }
+
     }
 }

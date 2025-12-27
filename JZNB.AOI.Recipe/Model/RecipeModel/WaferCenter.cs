@@ -15,19 +15,21 @@ namespace JZNB.AOI.Recipe.Model
             DisplayName = "Wafer center";
         }
 
-        public override void InitMarks()
-        {
-            throw new NotImplementedException();
-        }
+
 
         public override void LoadMarkTempelates(string documentPath)
         {
-            throw new NotImplementedException();
+            
+        }
+
+        public override bool Run()
+        {
+            return true;
         }
 
         public override void SaveMarkTempelates(string documentPath)
         {
-            throw new NotImplementedException();
+            
         }
     }
 }

@@ -1,33 +1,16 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using JZ.AOI.Common;
-using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
-using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
-using JZNB.AOI.Model.Turret;
 using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
 using JZNB.AOI.Recipe.Model;
-using JZNB.AOI.Recipe.Model.RecipeModel;
-using JZNB.AOI.Service;
 using JZNB.AOI.Service.VisionService;
-using MaterialDesignColors;
-using Newtonsoft.Json.Linq;
-using OpenCvSharp;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Drawing.Imaging;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Media;
-using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
-using static JZNB.AOI.Service.Motion.IMotionService;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using Microsoft.Extensions.DependencyInjection;
@@ -219,21 +202,26 @@ namespace JZNB.AOI.Recipe.ViewModel
             var pos = new Position();
             pos.X = SelectedReferenceUnit.StagePosition.X;
             pos.Y = SelectedReferenceUnit.StagePosition.Y;
-            if(SelectedCamera.GetKey()!= "RedLightCamera")
+
+            var offset = new Position3D();
+            if(SelectedCamera.GetKey()!= _currentRecipe.WaferMapInfo.CameraKey)
             {
                 return;
             }
             else
             {
-                if (SelectedCamera.MFTurret.TurretConfig.CurrentLens.Name == "RedLightCamera")
+                if (SelectedCamera.MFTurret.TurretConfig.CurrentLens.Name == _currentRecipe.WaferMapInfo.LensKey)
                 {
-                    var lenOffset = MeasureRecipe.GetLensOffset10X();
-                    pos.X = pos.X + SelectedCamera.MFTurret.TurretConfig.CurrentLens.OffsetX;
-                    pos.Y = pos.Y + SelectedCamera.MFTurret.TurretConfig.CurrentLens.OffsetY;
+                    offset = MeasureRecipe.GetLensOffset10X();
+                    pos.X = pos.X - offset.X;
+                    pos.Y = pos.Y - offset.Y;
                 }
             }
-            
-            _motionService.AxesAbsMove2D(pos);
+            var pos3D = new Position3D();
+            pos3D.X = pos.X;
+            pos3D.Y = pos.Y;
+            pos3D.Z = _motionService.AxisZ.GetPosition() - offset.Z;
+            _motionService.AxesAbsMove3D(pos3D);
         }
         [RelayCommand]
         private void MoveReferenceDie()
@@ -257,7 +245,6 @@ namespace JZNB.AOI.Recipe.ViewModel
                     double offsetX = SelectedLens.OffsetX;
                     double offsetY = SelectedLens.OffsetY;
                     double offsetZ = SelectedLens.OffsetZ;
-
                 }
               
                 pos.X = SelectedReferenceUnitMarks.X;
@@ -413,6 +400,11 @@ namespace JZNB.AOI.Recipe.ViewModel
         [RelayCommand]
         private void SetMeasureMarkPos()
         {
+            if(SelectedUnit != null)
+            {
+                MessageBox.Show("请先在晶粒分布图选择一个unit!", "Tips", MessageBoxButton.OK);
+                return;
+            }
             if (SelectedMeasureDieMarks == null)
             {
                 MessageBox.Show("请先选择量测Mark点!", "Tips", MessageBoxButton.OK);
@@ -423,8 +415,27 @@ namespace JZNB.AOI.Recipe.ViewModel
             SelectedMeasureDieMarks.VisionThreshold = MeasureThreshold;
             //SelectedReferenceUnitMarks.LightValue = ;
 
-            SelectedMeasureDieMarks.X = _motionService.AxisX.GetPosition();
-            SelectedMeasureDieMarks.Y = _motionService.AxisY.GetPosition();
+            //获取选择unit的坐标
+            double uX = SelectedUnit.StagePosition.X;
+            double uY = SelectedUnit.StagePosition.Y;
+            //获取相机偏移量
+            var offserCamera = new Position3D();
+            if(_currentRecipe.WaferMapInfo.CameraKey != SelectedMeasureDieMarks.CameraKey)
+            {
+                //
+            }
+
+            //获取镜头偏移量
+            var lensOffset = new Position3D();
+            lensOffset = MeasureRecipe.GetLensOffset10X();
+            if(_currentRecipe.WaferMapInfo.LensKey != SelectedMeasureDieMarks.LensKey)
+            {
+                uX = uX - lensOffset.X;
+                uY = uY - lensOffset.Y;
+            }
+
+            SelectedMeasureDieMarks.X = uX - _motionService.AxisX.GetPosition();
+            SelectedMeasureDieMarks.Y = uY - _motionService.AxisY.GetPosition();
             SelectedMeasureDieMarks.Z = _motionService.AxisZ.GetPosition();
             SelectedMeasureDieMarks.Theta = _motionService.AxisR.GetPosition();
         }
@@ -561,12 +572,11 @@ namespace JZNB.AOI.Recipe.ViewModel
                 if (message.Value.RequestId == unitMarkModel)
                 {
                     string imgPath = Path.Combine(_currentRecipe.RecipeRunningDirPath, _dieShift.Name, _dieShift.ReferenceUnitsSaveName, SelectedReferenceUnit.Id.ToString(),"ModelImage.bmp");
-                    string tempelateSavePath = Path.Combine(dir, SelectedReferenceUnitMarks.Name+".shm");
+                    string tempelateSavePath = Path.Combine(dir, SelectedReferenceUnitMarks.Name + ".shm");
                     string imgDir = Path.Combine(_currentRecipe.RecipeRunningDirPath, _dieShift.Name, _dieShift.ReferenceUnitsSaveName, SelectedReferenceUnit.Id.ToString());
                     if (!Directory.Exists(imgDir))
                     {
                         Directory.CreateDirectory(imgDir);
-
                     }
                     CurImageSource.ToBitmap().Save(imgPath, ImageFormat.Bmp);
                     if(HalconService.CreateShapeModel(imgPath, tempelateSavePath, rect))
@@ -754,6 +764,8 @@ namespace JZNB.AOI.Recipe.ViewModel
         }
         public bool RunTeach()
         {
+            var referenceDies = _currentRecipe.DieShift.Run();
+
             return true;
         }
         ICaliperService caliperService;
@@ -782,8 +794,11 @@ namespace JZNB.AOI.Recipe.ViewModel
             ho_Image.Dispose();
             HOperatorSet.ReadImage(out ho_Image, imagePath);
             var OBJ = reftpos.CaliperInfo.GetCaliperInfo();
+            if(OBJ == null)
+            {
+                return;
+            }
             var left = caliperService.GetMarkeLocal(ho_Image, OBJ);
-
 
             _motionService.AxesAbsMove3D(rightButtom);
             CurImageSource = _cameraService.GetImageByCameraKey(SelectedCamera.GetKey());

@@ -99,20 +99,22 @@ namespace JZNB.AOI.Recipe.Model
             }
             
         }
+
         public static Position3D GetLensOffset10X()
         {
+            /*184.3466
+              395.2235
+              -33.1788
+            
+              180.5316
+              392.0485
+              -33.0778*/
             var res = new Position3D();
-            /*      184.3466
-                  395.2235
-                  -33.1788
 
-                  180.5316
-                  392.0485
-                  -33.0778*/
-            res.X = 38.75 - 42.749;
+            //5x - 10x
+            res.X = 38.75 - 42.749; 
             res.Y =241.725 - 241.6262;
             res.Z = -33.1788 - -33.184;
-
             return res;
         }
         private static MeasureRecipe LoadReicipe(string filePath)

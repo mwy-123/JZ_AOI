@@ -73,16 +73,14 @@ namespace JZNB.AOI.Recipe.Model
             set => SetProperty(ref _unitImagePath, value);
         }
 
+        public string CameraKey { get; set; }
+        
+        public string LensKey { get; set; }
+
         public WaferMapInfo()
         {
             Name = "WaferMapInfo";
             DisplayName = "Wafer Map Info";
-            InitMarks();
-        }
-
-        public override void InitMarks()
-        {
-            
         }
 
         public override void SaveMarkTempelates(string documentPath)
@@ -95,6 +93,9 @@ namespace JZNB.AOI.Recipe.Model
 
         }
 
-
+        public override bool Run()
+        {
+            return true;
+        }
     }
 }

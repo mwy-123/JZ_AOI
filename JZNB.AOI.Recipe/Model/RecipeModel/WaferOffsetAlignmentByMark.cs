@@ -43,13 +43,9 @@ namespace JZNB.AOI.Recipe.Model.RecipeModel
         {
             Name = "WaferOffsetAlignmentByMark";
             DisplayName = "Wafer Offset Alignment By Mark";
-            InitMarks();
         }
 
-        public override void InitMarks()
-        {
-            _offsetMark = new MarkPosition() { Name = "OffsetMark" };
-        }
+
 
         public override void SaveMarkTempelates(string documentPath)
         {
@@ -67,6 +63,11 @@ namespace JZNB.AOI.Recipe.Model.RecipeModel
             {
                 item.LoadTemplate();
             }
+        }
+
+        public override bool Run()
+        {
+            return true;
         }
     }
 

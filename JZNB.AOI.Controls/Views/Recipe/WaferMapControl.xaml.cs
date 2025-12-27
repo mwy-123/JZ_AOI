@@ -32,7 +32,6 @@ namespace JZNB.AOI.Controls.Views.Recipe
         {
             InitializeComponent();
             Loaded += WaferMapControl_Loaded; ;
-      
         }
 
         #region ItemsSource 依赖属性
@@ -87,7 +86,6 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
         private void OnItemsSourceChanged(object oldValue, object newValue)
         {
-     
             Dictionary<int, int> rowCol = new Dictionary<int, int>();
 
             // 自定义逻辑
