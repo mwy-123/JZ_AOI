@@ -62,7 +62,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
         public  ICameraService? CameraService;
         public  IMotionService? MotionService;
-        public ISensorService? SensorService;
+        public IHeightMeasureSensorService? SensorService;
         public  ICaliService? CaliService;
         public  ICaliperService? CaliperService;
         public  ITurretService? TurretService;
@@ -273,7 +273,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
             CaliService = NavService.Services?.GetRequiredService<ICaliService>();
             CaliperService = NavService.Services?.GetRequiredService<ICaliperService>();
             TurretService = NavService.Services?.GetRequiredService<ITurretService>();
-            SensorService = NavService.Services?.GetRequiredService<ISensorService>();
+            SensorService = NavService.Services?.GetRequiredService<IHeightMeasureSensorService>();
             LightService = NavService.Services?.GetRequiredService<ILightService>();
             // 初始化相机列表
             if (CameraService != null)

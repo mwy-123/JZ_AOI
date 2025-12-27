@@ -351,7 +351,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<ITurretService, MFTurretService>();
 
             NavService.Container.AddSingleton<SensorViewModel>();
-            NavService.Container.AddSingleton<ISensorService, STILSensorService>();
+            NavService.Container.AddSingleton<IHeightMeasureSensorService, STILSensorService>();
 
             NavService.Container.AddSingleton<IMeasure, MeasureImpl>();
             NavService.Container.AddSingleton<ICaliService, CaliService>();
@@ -1824,6 +1824,9 @@ namespace JZNB.AOI.Main
             LogService.Instance.Info(str, "App");
 
             IAlarmService alarmService = NavService.Services!.GetRequiredService<IAlarmService>();
+            ICameraService cameraService = NavService.Services!.GetService<ICameraService>();
+
+            cameraService.Dispose();
             //统一取消所有报警订阅
             alarmService.UnsubscribeAll();
         }

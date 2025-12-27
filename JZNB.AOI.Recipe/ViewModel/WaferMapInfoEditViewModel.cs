@@ -23,6 +23,7 @@ using Point = System.Windows.Point;
 using Path = System.IO.Path;
 
 using Rect = System.Windows.Rect;
+using OpenCvSharp;
 
 namespace JZNB.AOI.Recipe.ViewModel
 {
@@ -86,7 +87,6 @@ namespace JZNB.AOI.Recipe.ViewModel
                 OnPropertyChanged();
 
             }
-
         }
 
         private ICameraService _cameraService;
@@ -583,7 +583,11 @@ namespace JZNB.AOI.Recipe.ViewModel
             Task.Run((Action)(() =>
             {
                 //获取像素当量 mm
-                var scalec = _cameraService.GetPixelEquivalentByCameraAndLens(SelectedCamera.GetKey(), SelectedLens.Name);
+                var scalec = SelectedCamera.MFTurret.TurretConfig.CurrentLens.PixelSizeCaliResult.PixelSizeX;
+                if(scalec == 0)
+                {
+                    return;
+                }
                 Position2D scale = new Position2D(scalec, scalec);
                 //获取相机视野大小 mm
 

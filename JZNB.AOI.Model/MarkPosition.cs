@@ -67,10 +67,8 @@ namespace JZNB.AOI.Model
         /// </summary>
         public double VisionThreshold { get; set;}
 
-        /// <summary>
-        /// 卡尺参数
-        /// </summary>
-        public CaliperSave CaliperInfo { get; set;}
+        
+        public CaliperSave CaliperInfo { get; set;} = new CaliperSave();
 
 
         /// <summary>

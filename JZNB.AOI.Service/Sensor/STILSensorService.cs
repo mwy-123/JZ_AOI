@@ -10,7 +10,7 @@ using System.Windows;
 
 namespace JZNB.AOI.Service.Sensor
 {
-    public class STILSensorService : ISensorService
+    public class STILSensorService : IHeightMeasureSensorService
     {
         #region 读取数据
         UInt32 nb_out;

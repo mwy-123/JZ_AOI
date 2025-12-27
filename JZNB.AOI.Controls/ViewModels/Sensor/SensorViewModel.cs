@@ -28,8 +28,8 @@ namespace JZNB.AOI.Controls.ViewModels.Sensor
         [ObservableProperty]
         public string _TextMICAcquisition = "采集";
 
-        ISensorService sensor;
-        public SensorViewModel(ISensorService sensor)
+        IHeightMeasureSensorService sensor;
+        public SensorViewModel(IHeightMeasureSensorService sensor)
         {
             this.sensor = sensor;
         }

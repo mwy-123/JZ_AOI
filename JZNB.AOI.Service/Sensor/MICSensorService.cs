@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace JZNB.AOI.Service.Sensor
 {
-    public class MICSensorService : ISensorService
+    public class MICSensorService : IHeightMeasureSensorService
     {
         private OptSpServer server = new OptSpServer();
         private string IPAddress;

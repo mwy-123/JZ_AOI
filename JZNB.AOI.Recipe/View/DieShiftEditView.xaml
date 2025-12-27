@@ -6,6 +6,7 @@
              xmlns:controls="clr-namespace:JZNB.AOI.Controls;assembly=JZNB.AOI.Controls"
              xmlns:motionControls="clr-namespace:JZNB.AOI.Controls.Views.Motion;assembly=JZNB.AOI.Controls"
              xmlns:cameraControls="clr-namespace:JZNB.AOI.Controls.Views.Camera;assembly=JZNB.AOI.Controls"
+             xmlns:common="clr-namespace:JZNB.AOI.Common;assembly=JZNB.AOI.Common"
              xmlns:recipeView ="clr-namespace:JZNB.AOI.Controls.Views.Recipe;assembly=JZNB.AOI.Controls"
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.Views"
              mc:Ignorable="d" 
@@ -25,9 +26,13 @@
                     <TabItem Header="{DynamicResource SelectReferenceMark}">
                         <ScrollViewer>
                             <StackPanel>
-                                <controls:EnumComboBox ItemsSource="{Binding ReferenceCaliperType}" Margin="5,0" Width="100" HorizontalAlignment="Left"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="CaliperType:" VerticalAlignment="Center"/>
+                                    <controls:EnumComboBox  EnumType="{x:Type common:CaliperType}" ItemsSource="{Binding ReferenceCaliperType}" Margin="5,0" Width="100" HorizontalAlignment="Left"/>
+                                </StackPanel>
                                 <ListBox ItemsSource="{Binding ReferenceUnits}" SelectedItem="{Binding SelectedReferenceUnit}"/>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Content=" Move unit" Command="{Binding MoveUnitCommand}" CommandParameter="{Binding}" Margin="2" Padding="10,3" Background="#4CAF50" Foreground="White"/>
                                     <Button Content="{DynamicResource Move}" Command="{Binding MoveReferenceDieCommand}" CommandParameter="{Binding}" Margin="2" Padding="10,3" Background="#4CAF50" Foreground="White"/>
                                     <Button Content="{DynamicResource Delete}" Command="{Binding DeleteRefenceDieCommand}" CommandParameter="{Binding}" Margin="2" Padding="10,3" Background="#F44336" Foreground="White"/>
                                     <Button Content="{DynamicResource AddUnit}" Command="{Binding AddRefenceDieCommand}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />
@@ -50,14 +55,15 @@
                                                 <TextBox Width="80" Text="{Binding ReferenceThreshold}" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </Grid>
-                                        <Grid >
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition/>
-                                                <ColumnDefinition/>
-                                            </Grid.ColumnDefinitions>
-                                            <controls:EnumComboBox Margin="5" Grid.Column="0" ItemsSource="{Binding ReferenceEdgeSelect}" Width="100" HorizontalAlignment="Left" />
-                                            <controls:EnumComboBox Margin="5" Grid.Column="1" ItemsSource="{Binding ReferenceEdgeTransition}" Width="100" HorizontalAlignment="Left" />
-                                        </Grid>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="EdgeSelect:" VerticalAlignment="Center"/>
+                                            <controls:EnumComboBox  EnumType="{x:Type common:EdgeSelect}" Margin="5" Grid.Column="0" ItemsSource="{Binding ReferenceEdgeSelect}" Width="100" HorizontalAlignment="Left" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="EdgeTransition:" VerticalAlignment="Center"/>
+                                            <controls:EnumComboBox EnumType="{x:Type common:EdgeTransition}" Margin="5" Grid.Column="1" ItemsSource="{Binding ReferenceEdgeTransition}" Width="100" HorizontalAlignment="Left" />
+                                        </StackPanel>
+                                  
                                     </StackPanel>
                                 </GroupBox>
                                 <DataGrid Margin="5" ItemsSource="{Binding ReferenceUnitMarks}" SelectedItem="{Binding SelectedReferenceUnitMarks}" AutoGenerateColumns="False" IsReadOnly="True">
@@ -103,6 +109,10 @@
                                     <Button Content="SetLine1" Command="{Binding SetUnitMarkLine1Command}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />
                                     <Button Content="SetLine2" Command="{Binding SetUnitMarkLine2Command}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />
                                 </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Content="TestFindCaliper" Command="{Binding TestRulerCommand}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />
+                                </StackPanel>
+                                
                             </StackPanel>
                         </ScrollViewer>
                     </TabItem>
@@ -110,8 +120,9 @@
                         <ScrollViewer>
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
-                                    <controls:EnumComboBox Margin="5,0" ItemsSource="{Binding MeasureCaliperType}" Width="100" HorizontalAlignment="Left"/>
-                                    <CheckBox Margin="5,0" Content="Is One Die" IsChecked="{Binding IsOneDie}" />
+                                    <TextBlock Text="CaliperType:" VerticalAlignment="Center"/>
+                                    <controls:EnumComboBox Margin="5,0"  EnumType="{x:Type common:CaliperType}" ItemsSource="{Binding MeasureCaliperType}" Width="100" HorizontalAlignment="Left"/>
+                                    <CheckBox Margin="10,0" Content="Is One Die" IsChecked="{Binding IsOneDie}" />
                                 </StackPanel>
                                 <ListBox ItemsSource="{Binding MeasureDies}" SelectedItem="{Binding SelectedMeasureDie}"/>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -138,14 +149,17 @@
                                                 <TextBox Width="80" Text="{Binding MeasureThreshold}" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </Grid>
-                                        <Grid >
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition/>
-                                                <ColumnDefinition/>
-                                            </Grid.ColumnDefinitions>
-                                            <controls:EnumComboBox Margin="5" Grid.Column="0" ItemsSource="{Binding MeasureEdgeSelect}" Width="100" HorizontalAlignment="Left" />
-                                            <controls:EnumComboBox Margin="5" Grid.Column="1" ItemsSource="{Binding MeasureEdgeTransition}" Width="100" HorizontalAlignment="Left" />
-                                        </Grid>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="EdgeSelect:" VerticalAlignment="Center"/>
+                                            <controls:EnumComboBox EnumType="{x:Type common:EdgeSelect}" Margin="5" Grid.Column="0" ItemsSource="{Binding MeasureEdgeSelect}" Width="100" HorizontalAlignment="Left" />
+
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="EdgeTransition:" VerticalAlignment="Center"/>
+                                            <controls:EnumComboBox EnumType="{x:Type common:EdgeTransition}" Margin="5" Grid.Column="1" ItemsSource="{Binding MeasureEdgeTransition}" Width="100" HorizontalAlignment="Left" />
+
+                                        </StackPanel>
+                                    
                                     </StackPanel>
                                 </GroupBox>
                                 <DataGrid Margin="5" ItemsSource="{Binding MeasureDieMarks}" SelectedItem="{Binding SelectedMeasureDieMarks}" AutoGenerateColumns="False" IsReadOnly="True">
@@ -210,18 +224,15 @@
                             </Grid.RowDefinitions>
                             <StackPanel Orientation="Horizontal" Grid.Row="0">
                                 <cameraControls:SelectCameraView AutoLoadCameras="True" SelectedCamera="{Binding SelectedCamera}"/>
-                                <cameraControls:SwitchScopesView SelectLens="{Binding SelectedLens}"/>
+                                <cameraControls:SwitchScopesView SelectLens="{Binding SelectedLens}"  Lens="{Binding Lens}" LensSelectChangedCommand="{Binding LensSelectChangedCommand}"/>
                                 <cameraControls:GrabView SelectedCamera="{Binding SelectedCamera}" />
-
                             </StackPanel>
-
-                            <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding ImageSource}"  Grid.Row="1"/>
-
+                            <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurImageSource}"  Grid.Row="1"/>
 
                         </Grid>
                     </TabItem>
                     <TabItem Header="{DynamicResource WaferMap}">
-                        <recipeView:WaferMapControl/>
+                        <recipeView:WaferMapControl ItemsSource="{Binding UnitInfos}" SelectedUnit="{Binding SelectedUnit}"/>
                     </TabItem>
                     <TabItem Header="{DynamicResource UnitMap}">
                     </TabItem>

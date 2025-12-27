@@ -179,7 +179,8 @@ namespace JZNB.AOI.Recipe.ViewModel
             var viewModelType = selectedItem.EditViewModelType;
             var editView = NavService.Services!.GetRequiredService(viewType) as UserControl;
             var editViewModel = NavService.Services!.GetRequiredService(viewModelType) as IRecipeEditViewModel;
-            if(editView == null || editViewModel == null)
+            _editViewModel = editViewModel;
+            if (editView == null || editViewModel == null)
             {
                 LogService.Error("Recipe edit view or viewmodel is null!", "RecipeMoudel");
                 return;
@@ -202,12 +203,13 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         }
         Func<bool> _runRecipeFunc = null;
-
+        private IRecipeEditViewModel _editViewModel;
         [RelayCommand]
         private void SaveRecipeData()
         {
             try
             {
+                _editViewModel.SaveRecipeData();
                 _selectedRecipeTreeNode.RecipeModel.SaveRecipe();
             }
             catch (Exception ex)

@@ -27,7 +27,40 @@ namespace JZNB.AOI.Service.VisionService
                 HOperatorSet.ReduceDomain(ho_Image, ho_ROI, out ho_ImageReduced);
 
                 //创建边缘模板(精度高，易漏)
-                HOperatorSet.CreateShapeModel(ho_ImageReduced, "auto", -0.39, 0.79, "auto", "auto", "use_polarity", "auto", "auto", out hv_ModelID);
+                HOperatorSet.CreateShapeModel(ho_ImageReduced, "auto", -3.14, 6.28, "auto", "auto", "use_polarity", "auto", "auto", out hv_ModelID);
+                HOperatorSet.WriteShapeModel(hv_ModelID, modelPath);
+            }
+            catch (Exception ex)
+            {
+                result = false;
+            }
+            finally
+            {
+                ho_Image.Dispose();
+                ho_ROI.Dispose();
+                ho_ImageReduced.Dispose();
+                hv_ModelID.Dispose();
+                //GC.Collect();
+            }
+            return result;
+        }
+        public static bool CreateShapeModel(string imagePath, string modelPath, HObject region)
+        {
+            bool result = true;
+            HObject ho_Image, ho_ROI, ho_ImageReduced;
+            HTuple hv_ModelID = new HTuple();
+
+            HOperatorSet.GenEmptyObj(out ho_Image);
+            HOperatorSet.GenEmptyObj(out ho_ROI);
+            HOperatorSet.GenEmptyObj(out ho_ImageReduced);
+            try
+            {
+                ho_Image.Dispose(); ho_ROI.Dispose(); ho_ImageReduced.Dispose(); hv_ModelID.Dispose();
+                HOperatorSet.ReadImage(out ho_Image, imagePath);
+                HOperatorSet.ReduceDomain(ho_Image, region,out ho_ImageReduced);
+
+                //创建边缘模板(精度高，易漏)
+                HOperatorSet.CreateShapeModel(ho_ImageReduced, "auto", -3.14, 6.28, "auto", "auto", "use_polarity", "auto", "auto", out hv_ModelID);
                 HOperatorSet.WriteShapeModel(hv_ModelID, modelPath);
             }
             catch (Exception ex)

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace JZNB.AOI.Service.Sensor
 {
-    public interface ISensorService
+    public interface IHeightMeasureSensorService
     {
         /// <summary>
         /// 是否连接

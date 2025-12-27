@@ -1875,7 +1875,7 @@ namespace JZNB.AOI.Service.Camera
         /// </summary>
         ~CameraService()
         {
-            Dispose(false);
+            Dispose(true);
         }
 
         #endregion

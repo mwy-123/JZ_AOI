@@ -483,15 +483,19 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
         int _rows;
         int _cols;
-
+        private Path _notch;
         private NotchDirection _notchType = NotchDirection.Top;
         private void DiawSector(NotchDirection notchType)
-        { 
+        {
             //Path path = new Path();
-     
+            if(_notch != null)
+            {
+                WaferMapCanvas.Children.Remove(_notch);
+            }
             double radius = WaferCircle.RadiusX;
             Point center = GetCircleCenter();
             Path notch = new Path();
+            _notch = notch;
             notch.StrokeThickness = 1;
             notch.Stroke = Brushes.Black;
             notch.Fill = Brushes.AliceBlue;
