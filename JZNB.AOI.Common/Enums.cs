@@ -1125,12 +1125,12 @@ namespace JZNB.AOI.Common
         All,
 
         /// <summary>
-        /// 正向边缘（亮到暗）
+        /// 正向边缘（暗到亮）
         /// </summary>
         Positive,
 
         /// <summary>
-        /// 负向边缘（暗到亮）
+        /// 负向边缘（亮到暗）
         /// </summary>
         Negative
     }

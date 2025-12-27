@@ -511,6 +511,7 @@
                     <camera:ImageDisplayView
                             Grid.Column="1"
                             SelectCamera="{Binding SelectedCamera}"
+                            CrossCenterData="{Binding CrossCenterData, Mode=TwoWay}"
                             IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
                             IsBusy ="{Binding IsBusy}"
                             IsGrabbing="{Binding SelectedCamera.IsGrabbing}"

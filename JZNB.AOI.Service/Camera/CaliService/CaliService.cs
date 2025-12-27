@@ -42,10 +42,10 @@ namespace JZNB.AOI.Service.Camera.CaliService
                 HOperatorSet.CreateShapeModel(
                     imageReduced,
                     "auto",
-                    -0.1,
-                    0.2,
+                    -3.14,
+                    6.28,
                     "auto",
-                    "none",
+                    "auto",
                     "use_polarity",
                     "auto",
                     "auto",

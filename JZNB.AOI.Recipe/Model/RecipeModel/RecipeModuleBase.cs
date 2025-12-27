@@ -9,6 +9,9 @@ namespace JZNB.AOI.Recipe.Model
     {
         private string _name = "";
 
+        /// <summary>
+        /// 名称
+        /// </summary>
         [XmlIgnore]
         public string Name
         {
@@ -22,6 +25,9 @@ namespace JZNB.AOI.Recipe.Model
 
         private string _displayName = "";
 
+        /// <summary>
+        /// 显示名称
+        /// </summary>
         [XmlIgnore]
         public string DisplayName
         {
@@ -35,6 +41,9 @@ namespace JZNB.AOI.Recipe.Model
 
         private string _description = "";
 
+        /// <summary>
+        /// 描述信息
+        /// </summary>
         [XmlIgnore]
         public string Description
         {             
@@ -48,6 +57,9 @@ namespace JZNB.AOI.Recipe.Model
             
         private bool _isCompleted = false;
 
+        /// <summary>
+        /// 是否已经完成
+        /// </summary>
         public bool IsCompleted
         {
             get { return _isCompleted; }

@@ -12,6 +12,9 @@ namespace JZNB.AOI.Model
     public class UnitInfo : ObservableObject
     {
         private int _id;
+        /// <summary>
+        ///  Unit ID
+        /// </summary>
         public int Id
         {
             get { return _id; }
@@ -19,6 +22,9 @@ namespace JZNB.AOI.Model
         }
 
         private int _row;
+        /// <summary>
+        ///  Unit 行号
+        /// </summary>
         public int Row
         {
             get { return _row; }
@@ -26,24 +32,45 @@ namespace JZNB.AOI.Model
         }
 
         private int _column;
+        /// <summary>
+        ///  Unit 列号
+        /// </summary>
         public int Column
         {
             get { return _column; }
             set { SetProperty(ref _column, value); }
         }
 
+
+        /// <summary>
+        ///  Unit 是否激活
+        /// </summary>
         public bool IsActive { get; set;}
 
+        /// <summary>
+        ///  Unit 宽度
+        /// </summary>
         public double Width { get; set; }
+
+        /// <summary>
+        ///  Unit 高度
+        /// </summary>
         public double Height { get; set; }
 
         private Position2D _stagePosition;
+
+        /// <summary>
+        ///  Unit 位置
+        /// </summary>
         public Position2D StagePosition
         {
             get { return _stagePosition; }
             set { SetProperty(ref _stagePosition, value); }
         }
 
+        /// <summary>
+        ///  Unit 左上方点位参数
+        /// </summary>
         private MarkPosition _leftTopPosition = new MarkPosition("LeftTopPosition");
 
         public MarkPosition LeftTopPosition
@@ -52,6 +79,9 @@ namespace JZNB.AOI.Model
             set { SetProperty(ref _leftTopPosition, value); }
         }
 
+        /// <summary>
+        ///  Unit 右下方点位
+        /// </summary>
         private MarkPosition _rightBottomPosition = new MarkPosition("RightBottomPosition");
 
         public MarkPosition RightBottomPosition
@@ -87,6 +117,9 @@ namespace JZNB.AOI.Model
     public class DieInfo : ObservableObject
     {
         private int _index;
+        /// <summary>
+        ///  Die序号
+        /// </summary>
         public int Index
         {
             get { return _index; }
@@ -94,6 +127,9 @@ namespace JZNB.AOI.Model
         }
 
         private int _row;
+        /// <summary>
+        ///  Die 行号
+        /// </summary>
         public int Row
         {
             get { return _row; }
@@ -101,6 +137,9 @@ namespace JZNB.AOI.Model
         }
 
         private int _column;
+        /// <summary>
+        ///  Die 列号
+        /// </summary>
         public int Column
         {
             get { return _column; }
@@ -108,6 +147,9 @@ namespace JZNB.AOI.Model
         }
 
         private Position2D _diePosition;
+        /// <summary>
+        ///  Die 点位数据
+        /// </summary>
         public Position2D DiePosition
         {
             get { return _diePosition; }
@@ -115,7 +157,9 @@ namespace JZNB.AOI.Model
         }
 
         private MarkPosition _leftTopPosition;
-
+        /// <summary>
+        ///  Die 左上方点位数据
+        /// </summary>
         [TemplateName ("LeftTopPosition")]
         public MarkPosition LeftTopPosition
         {
@@ -124,7 +168,9 @@ namespace JZNB.AOI.Model
         }
 
         private MarkPosition _rightBottomPosition;
-
+        /// <summary>
+        ///  Die 右下方点位数据
+        /// </summary>
         [TemplateName("RightBottomPosition")]
         public MarkPosition RightBottomPosition
         {
@@ -134,6 +180,9 @@ namespace JZNB.AOI.Model
         }
         private MarkPosition _rightTopPosition;
 
+        /// <summary>
+        ///  Die 右上方点位数据
+        /// </summary>
         [TemplateName("RightTopPosition")]
         public MarkPosition RightTopPosition
         {
@@ -142,6 +191,10 @@ namespace JZNB.AOI.Model
         }
 
         private MarkPosition _leftBottomPosition;
+
+        /// <summary>
+        ///  Die 左下方点位数据
+        /// </summary>
         [TemplateName("LeftBottomPosition")]
         public MarkPosition LeftBottomPosition
         {
@@ -150,6 +203,9 @@ namespace JZNB.AOI.Model
         }
 
         private bool _isGood;
+        /// <summary>
+        ///  Die 是否正常
+        /// </summary>
         public bool IsGood
         {
             get { return _isGood; }
@@ -158,6 +214,9 @@ namespace JZNB.AOI.Model
 
         // Die 偏移量
         private Position2D _dieShift;
+        /// <summary>
+        ///  Die 偏移量
+        /// </summary>
         public Position2D DieShift
         {
             get { return _dieShift; }
@@ -166,6 +225,9 @@ namespace JZNB.AOI.Model
 
         // soh 厚度
         private double _soh;
+        /// <summary>
+        ///  Die soh 厚度
+        /// </summary>
         public double SOH
         {
             get { return _soh; }

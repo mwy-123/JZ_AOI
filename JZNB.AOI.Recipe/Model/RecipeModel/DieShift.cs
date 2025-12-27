@@ -13,10 +13,16 @@ using System.Threading.Tasks;
 
 namespace JZNB.AOI.Recipe.Model
 {
+    /// <summary>
+    ///  Dieshift 数据模型
+    /// </summary>
     public class DieShift: RecipeModuleBase
     {
         private bool _isEnable;
 
+       /// <summary>
+       /// 是否启用 Dieshift 功能
+       /// </summary>
         public bool IsEnable
         {
             get => _isEnable;
@@ -32,6 +38,9 @@ namespace JZNB.AOI.Recipe.Model
 
 
         private double _shiftRange;
+        /// <summary>
+        ///  Dieshift 范围
+        /// </summary>
         public double ShiftRange
         {
             get => _shiftRange;
@@ -43,6 +52,9 @@ namespace JZNB.AOI.Recipe.Model
         }
         
         private bool _isOneDie;
+        /// <summary>
+        /// 是否仅对单条 Dieshift
+        /// </summary>
         public bool IsOneDie
         {
             get => _isOneDie;
@@ -53,6 +65,9 @@ namespace JZNB.AOI.Recipe.Model
         }
 
         private CaliperType _referenceMarkType;
+        /// <summary>
+        /// Unit的卡尺类型
+        /// </summary>
         public CaliperType ReferenceMarkType
         {
             get => _referenceMarkType;
@@ -63,6 +78,9 @@ namespace JZNB.AOI.Recipe.Model
         }
 
         private CaliperType _measureMarkType;
+        /// <summary>
+        /// Die的卡尺类型
+        /// </summary>
         public CaliperType MeasureMarkType
         {
             get => _measureMarkType;

@@ -45,97 +45,116 @@ namespace JZNB.AOI.Service.CaliperService
             double refCol = shapeModeRoi.Col;
             double refAngle = 0;  //创建模板的角度  为0
 
-            HTuple matchRow, matchCol, matchAngle, matchScore;
-
-            HOperatorSet.FindShapeModel(
-                       Image,                          // 输入图像
-                       shapeModeHandle,                // 模板句柄
-                       new HTuple(-Math.PI),           // 起始角度
-                       new HTuple(2 * Math.PI),        // 角度范围
-                       new HTuple(0.5),                // 最小匹配分数
-                       new HTuple(1),                  // 最大匹配数量
-                       new HTuple(0.5),                // 最大重叠
-                       "least_squares",                // 子像素精度
-                       new HTuple(0),                  // 金字塔层级
-                       new HTuple(0.9),                // 贪婪度
-                       out matchRow,
-                       out matchCol,
-                       out matchAngle,
-                       out matchScore);
-
-            // 验证匹配结果
-            if (matchScore.Length == 0 || matchScore.D < 0.5)
+            HTuple matchRow = new HTuple(), matchCol = new HTuple(), matchAngle = new HTuple(), matchScore = new HTuple();
+            HObject hv_rec5 = new HObject();
+            try
             {
-                LogService.Instance.Error($"模板匹配失败，分数: {(matchScore.Length > 0 ? matchScore.D.ToString("F3") : "无")}");
+                hv_rec5.Dispose();
+                HOperatorSet.FindShapeModel(
+                   Image,                          // 输入图像
+                   shapeModeHandle,                // 模板句柄
+                   new HTuple(-Math.PI),           // 起始角度
+                   new HTuple(2 * Math.PI),        // 角度范围
+                   new HTuple(0.5),                // 最小匹配分数
+                   new HTuple(1),                  // 最大匹配数量
+                   new HTuple(0.5),                // 最大重叠
+                   "least_squares",                // 子像素精度
+                   new HTuple(0),                  // 金字塔层级
+                   new HTuple(0.9),                // 贪婪度
+                   out matchRow,
+                   out matchCol,
+                   out matchAngle,
+                   out matchScore);
+
+                // 验证匹配结果
+                if (matchScore.Length == 0 || matchScore.D < 0.5)
+                {
+                    LogService.Instance.Error($"模板匹配失败，分数: {(matchScore.Length > 0 ? matchScore.D.ToString("F3") : "无")}");
+                    return (double.NaN, double.NaN);
+                }
+
+                // 获取匹配到的位置和角度
+                double foundRow = matchRow.D;
+                double foundCol = matchCol.D;
+                double foundAngle = matchAngle.D;
+
+                // 计算从原始位置到匹配位置的刚性变换矩阵
+                HTuple homMat2D;
+                HOperatorSet.VectorAngleToRigid(
+                    refRow, refCol, 0,           // 原始位置和角度
+                    foundRow, foundCol, foundAngle,     // 匹配后的位置和角度
+                    out homMat2D);
+
+                // 存储两组边缘点（对应两条直线）
+                List<HTuple> allResultRows = new List<HTuple>();
+                List<HTuple> allResultCols = new List<HTuple>();
+
+                foreach (var roi in caliperRoi)
+                {
+                    double row, col, phi, length1, length2;
+                    TransformRectangle2(homMat2D, roi.Row, roi.Col, roi.Phi, roi.Length1, roi.Length2, out row, out col, out phi, out length1, out length2);
+
+
+                    // 创建变换后的临时 ROI（不修改原始 ROI）
+                    RoiItem transformedRoi = new RoiItem
+                    {
+                        Row = row,
+                        Col = col,
+                        Phi = phi,
+                        Length1 = length1,
+                        Length2 = length2,
+                        Roitype = RoiType.RotatedRectangle
+                    };
+
+                    RakeCaliperInfo rakeCaliperInfo = new RakeCaliperInfo();
+
+                    rakeCaliperInfo.Elements = caliperCount;
+                    rakeCaliperInfo.SetRakeParam(transformedRoi);
+
+                    // 调用rake卡尺工具检测边缘
+                    HObject regions;
+                    HTuple resultRow, resultCol;
+                    rake(Image, out regions, rakeCaliperInfo, out resultRow, out resultCol);
+
+
+                    // 存储边缘点
+                    allResultRows.Add(resultRow);
+                    allResultCols.Add(resultCol);
+
+                    HObject ho_RegionLines = new HObject();
+                    HOperatorSet.GenContourPolygonXld(out ho_RegionLines, resultRow, resultCol);
+
+                    // 释放资源
+                    regions.Dispose();
+                    resultRow.Dispose();
+                    resultCol.Dispose();
+
+                }
+
+                // 调用公共方法计算交点
+                if (FitLinesAndCalculateIntersection(allResultRows, allResultCols, out double x, out double y))
+                {
+                    LogService.Instance.Info($"直线交点计算成功: X={x:F4}, Y={y:F4}");
+                    HOperatorSet.GenCrossContourXld(out HObject cross, y, x, 6, 1.23);
+                    return (x, y);
+                }
+                else
+                {
+                    LogService.Instance.Error($"直线交点计算失败");
+                    return (double.NaN, double.NaN);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{ex}");
                 return (double.NaN, double.NaN);
             }
-
-            // 获取匹配到的位置和角度
-            double foundRow = matchRow.D;
-            double foundCol = matchCol.D;
-            double foundAngle = matchAngle.D;
-
-            // 计算从原始位置到匹配位置的刚性变换矩阵
-            HTuple homMat2D;
-            HOperatorSet.VectorAngleToRigid(
-                refRow, refCol, 0,           // 原始位置和角度
-                foundRow, foundCol, foundAngle,     // 匹配后的位置和角度
-                out homMat2D);
-
-            // 存储两组边缘点（对应两条直线）
-            List<HTuple> allResultRows = new List<HTuple>();
-            List<HTuple> allResultCols = new List<HTuple>();
-
-            foreach (var roi in caliperRoi)
+            finally
             {
-                double row, col, phi, length1, length2;
-                TransformRectangle2(homMat2D, roi.Row, roi.Col, roi.Phi, roi.Length1, roi.Length2, out row, out col, out phi, out length1, out length2);
-
-                roi.Row = row;
-                roi.Col = col;
-                roi.Phi = phi;
-                roi.Length1 = length1;
-                roi.Length2 = length2;
-
-                HObject hv_rec2 = new HObject();
-                HOperatorSet.GenRectangle2(out hv_rec2, row, col, phi, length1, length2);
-
-                RakeCaliperInfo rakeCaliperInfo = new RakeCaliperInfo();
-                rakeCaliperInfo.SetRakeParam(roi);
-                rakeCaliperInfo.Elements = caliperCount;
-                // 调用rake卡尺工具检测边缘
-                HObject regions;
-                HTuple resultRow, resultCol;
-                rake(Image, out regions, rakeCaliperInfo, out resultRow, out resultCol);
-
-
-                // 存储边缘点
-                allResultRows.Add(resultRow);
-                allResultCols.Add(resultCol);
-
-                HObject ho_RegionLines = new HObject();
-                HOperatorSet.GenContourPolygonXld(out ho_RegionLines, resultRow, resultCol);
-
-                // 释放资源
-                regions.Dispose();
-                resultRow.Dispose();
-                resultCol.Dispose();
                 matchRow.Dispose();
                 matchCol.Dispose();
                 matchAngle.Dispose();
                 matchScore.Dispose();
-            }
-
-            // 调用公共方法计算交点
-            if (FitLinesAndCalculateIntersection(allResultRows, allResultCols, out double x, out double y ))
-            {
-                LogService.Instance.Info($"直线交点计算成功: X={x:F4}, Y={y:F4}");
-                return (x, y);
-            }
-            else
-            {
-                LogService.Instance.Error($"直线交点计算失败");
-                return (double.NaN, double.NaN);
             }
         }
 
@@ -737,7 +756,7 @@ namespace JZNB.AOI.Service.CaliperService
             HObject ho_Arrow1 = null;
 
             // Local control variables 
-
+            HObject image = new HObject();
             HTuple hv_Width = new HTuple(), hv_Height = new HTuple();
             HTuple hv_ATan = new HTuple(), hv_i = new HTuple(), hv_RowC = new HTuple();
             HTuple hv_ColC = new HTuple(), hv_Distance = new HTuple();
@@ -758,7 +777,7 @@ namespace JZNB.AOI.Service.CaliperService
             HOperatorSet.GenEmptyObj(out ho_Arrow1);
             hv_ResultRow = new HTuple();
            hv_ResultColumn = new HTuple();
-
+            HObject hv_emphaImage = new HObject();
 
             //声明局部变量
             hv_Width.Dispose();
@@ -801,14 +820,17 @@ namespace JZNB.AOI.Service.CaliperService
             hv_Number = 0;
             hv_j.Dispose();
             hv_j = 0;
-            hv_DetectWidth.Dispose();
-            hv_DetectWidth = new HTuple(rakeCaliperInfo.DetectWidth);
             hv_Select.Dispose();
             hv_Transition.Dispose();
 
+            HOperatorSet.CopyImage(ho_Image, out image);
+
             //获取图像尺寸
             hv_Width.Dispose(); hv_Height.Dispose();
-            HOperatorSet.GetImageSize(ho_Image, out hv_Width, out hv_Height);
+            HOperatorSet.GetImageSize(image, out hv_Width, out hv_Height);
+            HOperatorSet.Emphasize(image, out hv_emphaImage, 15, 15, 2.0);
+            image.Dispose();
+            HOperatorSet.ScaleImage(hv_emphaImage, out image, 1.3, -20);
 
             //产生一个空显示对象，用于显示
             ho_Regions.Dispose();
@@ -923,7 +945,7 @@ namespace JZNB.AOI.Service.CaliperService
                     {
                         ho_Rectangle.Dispose();
                         HOperatorSet.GenRectangle2ContourXld(out ho_Rectangle, hv_RowC, hv_ColC,
-                            hv_ATan, rakeCaliperInfo.DetectHeight / 2, rakeCaliperInfo.DetectWidth / 2);
+                            hv_ATan, rakeCaliperInfo.DetectWidth, rakeCaliperInfo.DetectHeight);
                     }
                 }
 
@@ -941,30 +963,30 @@ namespace JZNB.AOI.Service.CaliperService
                     hv_RowL2.Dispose();
                     using (HDevDisposeHelper dh = new HDevDisposeHelper())
                     {
-                        hv_RowL2 = hv_RowC + ((rakeCaliperInfo.DetectHeight / 2) * (((-hv_ATan)).TupleSin()
+                        hv_RowL2 = hv_RowC + ((rakeCaliperInfo.DetectWidth / 2) * (((-hv_ATan)).TupleSin()
                             ));
                     }
                     hv_RowL1.Dispose();
                     using (HDevDisposeHelper dh = new HDevDisposeHelper())
                     {
-                        hv_RowL1 = hv_RowC - ((rakeCaliperInfo.DetectHeight / 2) * (((-hv_ATan)).TupleSin()
+                        hv_RowL1 = hv_RowC - ((rakeCaliperInfo.DetectWidth / 2) * (((-hv_ATan)).TupleSin()
                             ));
                     }
                     hv_ColL2.Dispose();
                     using (HDevDisposeHelper dh = new HDevDisposeHelper())
                     {
-                        hv_ColL2 = hv_ColC + ((rakeCaliperInfo.DetectHeight / 2) * (((-hv_ATan)).TupleCos()
+                        hv_ColL2 = hv_ColC + ((rakeCaliperInfo.DetectWidth / 2) * (((-hv_ATan)).TupleCos()
                             ));
                     }
                     hv_ColL1.Dispose();
                     using (HDevDisposeHelper dh = new HDevDisposeHelper())
                     {
-                        hv_ColL1 = hv_ColC - ((rakeCaliperInfo.DetectHeight / 2) * (((-hv_ATan)).TupleCos()
+                        hv_ColL1 = hv_ColC - ((rakeCaliperInfo.DetectWidth / 2) * (((-hv_ATan)).TupleCos()
                             ));
                     }
                     ho_Arrow1.Dispose();
                     gen_arrow_contour_xld(out ho_Arrow1, hv_RowL1, hv_ColL1, hv_RowL2, hv_ColL2,
-                        25, 25);
+                        1, 5);
 
                     //把XLD存储到显示对象
                     {
@@ -975,12 +997,15 @@ namespace JZNB.AOI.Service.CaliperService
                     }
                 }
 
+                HOperatorSet.GenRectangle2(out HObject rectangle, hv_RowC, hv_ColC, hv_ATan, rakeCaliperInfo.DetectWidth,
+                        rakeCaliperInfo.DetectHeight);
+
                 //产生测量对象句柄
                 using (HDevDisposeHelper dh = new HDevDisposeHelper())
                 {
                     hv_MsrHandle_Measure.Dispose();
-                    HOperatorSet.GenMeasureRectangle2(hv_RowC, hv_ColC, hv_ATan, rakeCaliperInfo.DetectHeight / 2,
-                        hv_DetectWidth / 2, hv_Width, hv_Height, "nearest_neighbor",
+                    HOperatorSet.GenMeasureRectangle2(hv_RowC, hv_ColC, hv_ATan, rakeCaliperInfo.DetectWidth,
+                        rakeCaliperInfo.DetectHeight, hv_Width, hv_Height, "nearest_neighbor",
                         out hv_MsrHandle_Measure);
                 }
 
@@ -1006,7 +1031,7 @@ namespace JZNB.AOI.Service.CaliperService
                     out hv_Amplitude, out hv_Distance);
 
                 HObject cross1 = new HObject();
-                HOperatorSet.GenCrossContourXld(out cross1, hv_RowEdge, hv_ColEdge, 15, 3.14);
+                HOperatorSet.GenCrossContourXld(out cross1, hv_RowEdge, hv_ColEdge, 3, 3.14);
 
                 //清除测量对象句柄
                 HOperatorSet.CloseMeasure(hv_MsrHandle_Measure);

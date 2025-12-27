@@ -8,27 +8,51 @@ namespace JZNB.AOI.Recipe.Model
     [Serializable]
     public partial class WaferInfo : RecipeModuleBase
     {
+        /// <summary>
+        /// 晶圆尺寸
+        /// </summary>
         [ObservableProperty]
         private WaferSize waferSize= WaferSize.Inch12;
 
+        /// <summary>
+        /// Notch类型
+        /// </summary>
         [ObservableProperty]
         private FiducialType fiducialType = FiducialType.Notch;
 
+        /// <summary>
+        /// 晶圆半径
+        /// </summary>
         [ObservableProperty]
         private double waferRadius = 150;
 
+        /// <summary>
+        /// 循环次数
+        /// </summary>
         [ObservableProperty]
         private uint cycleCount = 1;
 
+
+        /// <summary>
+        /// Die的尺寸信息
+        /// </summary>
         [ObservableProperty]
         private RectSize dieSize = new RectSize();
+
 
         [ObservableProperty]
         private double dieStep = 0;
 
+        /// <summary>
+        /// 晶圆总行数
+        /// </summary>
         [ObservableProperty]
         private double waferRowCount = 0;
 
+
+        /// <summary>
+        /// 晶圆总列数
+        /// </summary>
         [ObservableProperty]
         private double waferColCount = 0;
 

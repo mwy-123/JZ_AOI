@@ -9,6 +9,9 @@ using System.Xml.Serialization;
 
 namespace JZNB.AOI.Model
 {
+    /// <summary>
+    /// Mark点位数据
+    /// </summary>
     public class MarkPosition: Position
     {
         public MarkPosition(string name)
@@ -19,28 +22,60 @@ namespace JZNB.AOI.Model
         {
 
         }
+        /// <summary>
+        /// 标记点位序号
+        /// </summary>
         public int Index { get; set; }
+        /// <summary>
+        /// 标记点位名称
+        /// </summary>
         public string Name { get; set; }
-        //坐标系相对相机
+
+        /// <summary>
+        /// 标记点位相机键值
+        /// </summary>
         public string CameraKey { get; set; }
 
+        /// <summary>
+        /// 光源值
+        /// </summary>
         public int LightValue { get; set; }
 
+        /// <summary>
+        /// 光源键值
+        /// </summary>
         public string LightKey { get; set; }
 
+        /// <summary>
+        /// 镜头Key值
+        /// </summary>
         public string LensKey { get; set; }
 
+        /// <summary>
+        /// Die所在的Unit行列坐标
+        /// </summary>
         public RowColumn UnitRowColumn { get; set; }
 
+        /// <summary>
+        /// Die所在的Die行列坐标
+        /// </summary>
         public RowColumn DieRowColumn { get; set; }
 
 
+        /// <summary>
+        /// 卡尺检测阈值
+        /// </summary>
         public double VisionThreshold { get; set;}
 
-        
+        /// <summary>
+        /// 卡尺参数
+        /// </summary>
         public CaliperSave CaliperInfo { get; set;}
 
-        //模板中心在原图图像中的像素位置
+
+        /// <summary>
+        /// 模板中心在原图图像中的像素位置
+        /// </summary>
         public Position2D TemplatePos { get; set; } = new Position2D();
 
         public string TemplatePath = "";

@@ -234,7 +234,7 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
                 hv_ROILineRow2.Dispose();
 
                 HObject cross4 = new HObject();
-                HOperatorSet.GenCrossContourXld(out cross4, hv_ROILineRow1, hv_ROILineCol1, 15, 3.14);
+                HOperatorSet.GenCrossContourXld(out cross4, hv_ROILineRow1, hv_ROILineCol1, 5, 3.14);
 
                 using (HDevDisposeHelper dh = new HDevDisposeHelper())
                 {
@@ -247,7 +247,7 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
                 }
 
                 HObject cross5 = new HObject();
-                HOperatorSet.GenCrossContourXld(out cross5, hv_ROILineRow2, hv_ROILineCol2, 15, 3.14);
+                HOperatorSet.GenCrossContourXld(out cross5, hv_ROILineRow2, hv_ROILineCol2, 5, 3.14);
 
                 //坐标赋值
                 this.Phi = roi.Phi;
@@ -255,9 +255,9 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
                 this.Column1 = hv_ROILineCol1;
                 this.Row2 = hv_ROILineRow2;
                 this.Column2 = hv_ROILineCol2;
-                this.DetectWidth = 20;
-                this.DetectHeight = (int)roi.Length1;
-                this.DetectHeight = (int)( roi.Length1);
+
+                this.DetectWidth = (int)roi.Length2;
+                this.DetectHeight = (int)roi.Length1 / Elements;
 
             }
             catch (Exception ex)

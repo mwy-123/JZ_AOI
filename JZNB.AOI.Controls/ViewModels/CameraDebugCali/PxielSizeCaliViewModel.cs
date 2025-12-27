@@ -62,6 +62,17 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         }
 
 
+        private RowColumn crossCenterData = new RowColumn();
+
+        /// <summary>
+        /// 十字中心点位数据
+        /// </summary>
+        public RowColumn CrossCenterData
+        {
+            get { return crossCenterData; }
+            set { crossCenterData = value; OnPropertyChanged(); }
+        }
+
         private int selectCol;
 
         public int SelectCol
@@ -107,8 +118,9 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 roiItems.Add(roi);
             }
 
-            //卡尺测量
-            //CaliperService.GetMarkeLocal(CurrentFrameData.ToHObject(), caliperInfo.ShapeModeRoi, caliperInfo.shapeModeHandle, roiItems, 100);
+
+
+
             //if (CurrentFrameData == null)
             //{
             //    LogService.Instance.Error("当前图片数据为空", LogSource);
@@ -119,39 +131,39 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             //    out double matchRow, out double matchCol,
             //    out double matchAngle, out double matchScore);
 
-            if (SelectRow == null || SelectCol == null || string.IsNullOrEmpty(CurrentDiePos))
-            {
-                LogService.Instance.Error("选择数据为空", LogSource);
-                return;
-            }
+            //if (SelectRow == null || SelectCol == null || string.IsNullOrEmpty(CurrentDiePos))
+            //{
+            //    LogService.Instance.Error("选择数据为空", LogSource);
+            //    return;
+            //}
 
-            //var bmp = CurrentFrameData.ToBitmap();
-            if (!Directory.Exists(Commons.AcquireImagesDir))
-            {
-                Directory.CreateDirectory(Commons.AcquireImagesDir);
-            }
+            ////var bmp = CurrentFrameData.ToBitmap();
+            //if (!Directory.Exists(Commons.AcquireImagesDir))
+            //{
+            //    Directory.CreateDirectory(Commons.AcquireImagesDir);
+            //}
 
 
 
-            //var posx = MotionService!.AxisX!.GetPosition();
-            //var posy = MotionService!.AxisY!.GetPosition();
-            Task.Run(() =>
-            {
-                foreach (var item in data)
-                {
-                    //isSave = false;
-                    //curdata = item;
-                    MotionService!.AxesAbsMove3D(new Position3D { X = item.X, Y = item.Y, Z = item.Z - 0.015 });
-                    Thread.Sleep(50);
-                    var bmp = CurrentFrameData.ToBitmap();
-                    var posx = MotionService!.AxisX!.GetPosition();
-                    var posy = MotionService!.AxisY!.GetPosition();
-                    //var posZ = MotionService!.AxisZ!.GetPosition();
-                    var filePath = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{item.Row}_dieCol_{item.Column}_stageX_{posx}_stageY_{posy}{item.Pos}.bmp");
-                    bmp.Save(filePath, ImageFormat.Bmp);
-                }
-                MessageBox.Show("拍照完成");
-            });
+            ////var posx = MotionService!.AxisX!.GetPosition();
+            ////var posy = MotionService!.AxisY!.GetPosition();
+            //Task.Run(() =>
+            //{
+            //    foreach (var item in data)
+            //    {
+            //        //isSave = false;
+            //        //curdata = item;
+            //        MotionService!.AxesAbsMove3D(new Position3D { X = item.X, Y = item.Y, Z = item.Z - 0.015 });
+            //        Thread.Sleep(50);
+            //        var bmp = CurrentFrameData.ToBitmap();
+            //        var posx = MotionService!.AxisX!.GetPosition();
+            //        var posy = MotionService!.AxisY!.GetPosition();
+            //        //var posZ = MotionService!.AxisZ!.GetPosition();
+            //        var filePath = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{item.Row}_dieCol_{item.Column}_stageX_{posx}_stageY_{posy}{item.Pos}.bmp");
+            //        bmp.Save(filePath, ImageFormat.Bmp);
+            //    }
+            //    MessageBox.Show("拍照完成");
+            //});
 
             //var bmp = CurrentFrameData.ToBitmap();
             //var posx = MotionService!.AxisX!.GetPosition();
@@ -167,21 +179,28 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         [RelayCommand]
         public void TestMove()
         {
-            Task.Run(() =>
-            {
-                foreach (var item in data)
-                {
-                    isSave = false;
-                    curdata = item;
-                    MotionService!.AxesAbsMove3D(new Position3D { X = item.X, Y = item.Y, Z = item.Z });
-                    while (!isSave)
-                    {
-                        Thread.Sleep(500);
-                    }
-                }
-                MessageBox.Show("拍照完成");
-            });
+            //Task.Run(() =>
+            //{
+            //    foreach (var item in data)
+            //    {
+            //        isSave = false;
+            //        curdata = item;
+            //        MotionService!.AxesAbsMove3D(new Position3D { X = item.X, Y = item.Y, Z = item.Z });
+            //        while (!isSave)
+            //        {
+            //            Thread.Sleep(500);
+            //        }
+            //    }
+            //    MessageBox.Show("拍照完成");
+            //});
 
+            double x, y;
+            //卡尺测量
+            (x, y) = CaliperService.GetMarkeLocal(CurrentFrameData.ToHObject(), caliperInfo.ShapeModeRoi, caliperInfo.shapeModeHandle, roiItems, 25);
+
+            RowColumn res = new RowColumn(y, x);
+
+            CrossCenterData = res;
 
         }
 
@@ -452,6 +471,8 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
                 // 使用选中的ROI作为模板区域
                 HObject region = SelectedRoi.Region.Clone();
+
+
 
                 ho_ImageReduced.Dispose();
                 HOperatorSet.ReduceDomain(image, region, out ho_ImageReduced);

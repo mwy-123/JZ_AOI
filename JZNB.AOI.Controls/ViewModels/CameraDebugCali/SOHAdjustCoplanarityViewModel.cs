@@ -3,6 +3,7 @@ using JZNB.AOI.Controls.ViewModels.Camera;
 using JZNB.AOI.Model.Camera.CaliBoard;
 using System;
 using System.Collections.Generic;
+using JZNB.AOI.Logging;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
@@ -13,6 +14,17 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 {
     public partial class SOHAdjustCoplanarityViewMode : CameraViewModelBase
     {
+        #region 字段
+        private ObservableCollection<string> direction;
+
+        public ObservableCollection<string> MyProperty
+        {
+            get { return direction; }
+            set { direction = value; }
+        }
+
+        #endregion
+
         public override string LogSource => "SOHAdjustCoplanarityViewMode";
 
         private ObservableCollection<SOHPos> sOHPosData;
@@ -22,6 +34,15 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             get { return sOHPosData; }
             set { sOHPosData = value; OnPropertyChanged(); }
         }
+
+        private SOHPos currentSOHPos;
+
+        public SOHPos CurrentSOHPos
+        {
+            get { return currentSOHPos; }
+            set { currentSOHPos = value;  OnPropertyChanged(); }
+        }
+
 
 
         [RelayCommand]
@@ -60,20 +81,20 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         }
 
         [RelayCommand]
-        public void DelSelectedPos(CaliBoardAnglePos? position)
+        public void DelSelectedPos(SOHPos? position)
         {
-            //if (position == null) return;
-            //var selpos = CaliBoardAnglePos.Where(s => s.Index == position!.Index).First();
-            //if (selpos != null)
-            //{
-            //    CaliBoardAnglePos.Remove(selpos);
-            //}
+            if (position == null) return;
+            var selpos = SOHPosData.Where(s => s.Index == position!.Index).First();
+            if (selpos != null)
+            {
+                SOHPosData.Remove(selpos);
+            }
         }
 
         [RelayCommand]
-        public void DelAllPos(CaliBoardAnglePos? position)
+        public void DelAllPos(SOHPos? position)
         {
-            //CaliBoardAnglePos.Clear();
+            SOHPosData.Clear();
         }
 
 
@@ -83,45 +104,45 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         /// <param name="position"></param>
         /// <returns></returns>
         [RelayCommand]
-        public async Task MoveToSelectedPos(CaliBoardAnglePos? position)
+        public async Task MoveToSelectedPos(SOHPos? position)
         {
-            // 优先使用传入的参数，否则使用选中项
-            //var targetPos = position ?? SelectedCaliBoardAnglePos;
+            //优先使用传入的参数，否则使用选中项
+           var targetPos = position ?? CurrentSOHPos;
 
-            //if (targetPos == null)
-            //{
-            //    LogService.Instance.Error("未选择需要运动的点位", LogSource);
-            //    MessageBox.Show("请选择要移动的点位", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
-            //    return;
-            //}
+            if (targetPos == null)
+            {
+                LogService.Instance.Error("未选择需要运动的点位", LogSource);
+                MessageBox.Show("请选择要移动的点位", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
 
-            //try
-            //{
-            //    IsBusy = true;
-            //    LogService.Instance.Info($"正在移动到点位 {targetPos.Index}...", LogSource);
+            try
+            {
+                IsBusy = true;
+                LogService.Instance.Info($"正在移动到点位 {targetPos.Index}...", LogSource);
 
-            //    // 将同步的运动操作放到后台线程执行，不阻塞UI
-            //    bool res = await Task.Run(() => MotionService!.AxesAbsMove3D(targetPos));
+                // 将同步的运动操作放到后台线程执行，不阻塞UI
+                bool res = await Task.Run(() => MotionService!.AxesAbsMove2D(targetPos));
 
-            //    if (res)
-            //    {
-            //        LogService.Instance.Info($"成功移动到点位 {targetPos.Index}: X={targetPos.X:F3}, Y={targetPos.Y:F3}", LogSource);
-            //    }
-            //    else
-            //    {
-            //        MessageBox.Show($"运动到点位 {targetPos.Index} 失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-            //        LogService.Instance.Error($"运动到点位 {targetPos.Index} 失败", LogSource);
-            //    }
-            //}
-            //catch (Exception ex)
-            //{
-            //    LogService.Instance.Error($"移动到点位异常: {ex.Message}", LogSource);
-            //    MessageBox.Show($"移动失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-            //}
-            //finally
-            //{
-            //    IsBusy = false;
-            //}
+                if (res)
+                {
+                    LogService.Instance.Info($"成功移动到点位 {targetPos.Index}: X={targetPos.X:F3}, Y={targetPos.Y:F3}", LogSource);
+                }
+                else
+                {
+                    MessageBox.Show($"运动到点位 {targetPos.Index} 失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                    LogService.Instance.Error($"运动到点位 {targetPos.Index} 失败", LogSource);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"移动到点位异常: {ex.Message}", LogSource);
+                MessageBox.Show($"移动失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                IsBusy = false;
+            }
         }
 
     }

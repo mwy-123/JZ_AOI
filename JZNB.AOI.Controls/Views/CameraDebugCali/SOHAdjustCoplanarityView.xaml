@@ -146,34 +146,181 @@
                     </StackPanel>
                 </hc:Card>
 
+                <!-- 标定板共面度参数选择 -->
                 <hc:Card Margin="0,0,0,10" Effect="{StaticResource EffectShadow2}" BorderThickness="0">
                     <StackPanel Orientation="Vertical">
+                        <!-- 标题栏 -->
                         <DockPanel Margin="5,5,0,5">
-                            <icon:PackIconMaterial Kind="InformationBox" 
-                                                   Width="20" Height="20"
-                                                   Foreground="{DynamicResource PrimaryBrush}"
-                                                   VerticalAlignment="Center"/>
-                            <TextBlock Text="标定板共面度参数选择" 
-                                       FontSize="14" 
-                                       FontWeight="Bold"
-                                       Margin="8,0,0,0"
-                                       VerticalAlignment="Center"/>
+                            <icon:PackIconMaterial Kind="TuneVertical" 
+                                   Width="20" Height="20"
+                                   Foreground="{DynamicResource PrimaryBrush}"
+                                   VerticalAlignment="Center"/>
+                            <TextBlock Text="标定板共面度参数设置" 
+                       FontSize="14" 
+                       FontWeight="Bold"
+                       Margin="8,0,0,0"
+                       VerticalAlignment="Center"/>
                         </DockPanel>
-                        <UniformGrid Columns="3" Margin="0,5,0,5" HorizontalAlignment="Center">
-                            <StackPanel Orientation="Horizontal" Margin="5,0,5,0">
-                                <TextBlock Text="选择方向:" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                <hc:ComboBox Width="45"/>
-                            </StackPanel>
 
-                            <StackPanel Orientation="Horizontal" Margin="5,0,5,0">
-                                <TextBlock Text="步距:" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                <hc:ComboBox Width="80"/>
-                            </StackPanel>
+                        <!-- 参数设置区域 -->
+                        <Border Background="{DynamicResource SecondaryRegionBrush}" 
+                CornerRadius="4" 
+                Padding="10"
+                Margin="5">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
 
-                            <StackPanel Orientation="Horizontal" Margin="5,0,5,0">
-                                <TextBlock Text="移动次数:" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                <hc:ComboBox Width="80"/>
+                                <!-- 第一行：移动方向 -->
+                                <TextBlock Grid.Row="0" Grid.Column="0"
+                           Text="移动方向:" 
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,10"
+                           FontWeight="SemiBold"/>
+                                <StackPanel Grid.Row="0" Grid.Column="1" 
+                            Orientation="Horizontal"
+                            Margin="0,0,0,10">
+                                    <RadioButton Content="X 轴方向" 
+                                 GroupName="MoveDirection"
+                                 IsChecked="{Binding IsXDirection}"
+                                 Style="{StaticResource RadioButtonIcon}"
+                                 Margin="0,0,20,0"/>
+                                    <RadioButton Content="Y 轴方向" 
+                                 GroupName="MoveDirection"
+                                 IsChecked="{Binding IsYDirection}"
+                                 Style="{StaticResource RadioButtonIcon}"/>
+                                </StackPanel>
+
+                                <!-- 第二行：步距设置 -->
+                                <TextBlock Grid.Row="1" Grid.Column="0"
+                           Text="移动步距:" 
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,10"
+                           FontWeight="SemiBold"/>
+                                <StackPanel Grid.Row="1" Grid.Column="1" 
+                            Orientation="Horizontal"
+                            Margin="0,0,0,10">
+                                    <hc:NumericUpDown Value="{Binding StepDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      Minimum="0.001"
+                                      Maximum="1000"
+                                      Increment="0.1"
+                                      DecimalPlaces="3"
+                                      Width="120"
+                                      Height="30"
+                                      hc:InfoElement.Placeholder="输入步距"
+                                      Style="{StaticResource NumericUpDownExtend}"/>
+                                    <TextBlock Text="mm" 
+                               VerticalAlignment="Center"
+                               Margin="8,0,0,0"
+                               Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                </StackPanel>
+
+                                <!-- 第三行：移动次数 -->
+                                <TextBlock Grid.Row="2" Grid.Column="0"
+                           Text="移动次数:" 
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,0"
+                           FontWeight="SemiBold"/>
+                                <StackPanel Grid.Row="2" Grid.Column="1" 
+                            Orientation="Horizontal">
+                                    <hc:NumericUpDown Value="{Binding MoveCount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      Minimum="1"
+                                      Maximum="100"
+                                      Increment="1"
+                                      DecimalPlaces="0"
+                                      Width="120"
+                                      Height="30"
+                                      hc:InfoElement.Placeholder="输入次数"
+                                      Style="{StaticResource NumericUpDownExtend}"/>
+                                    <TextBlock Text="次" 
+                               VerticalAlignment="Center"
+                               Margin="8,0,0,0"
+                               Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- 预览信息 -->
+                        <Border Background="{DynamicResource InfoBrush}" 
+                CornerRadius="4" 
+                Padding="10"
+                Margin="5,0,5,5"
+                Opacity="0.8">
+                            <StackPanel Orientation="Horizontal">
+                                <icon:PackIconMaterial Kind="InformationOutline" 
+                                       Width="16" Height="16"
+                                       Foreground="White"
+                                       VerticalAlignment="Center"/>
+                                <TextBlock Margin="8,0,0,0"
+                           VerticalAlignment="Center"
+                           Foreground="White">
+                                    <TextBlock.Text>
+                                        <MultiBinding StringFormat="将沿 {0} 轴方向，每次移动 {1:F3} mm，共移动 {2} 次，总行程 {3:F3} mm">
+                                            <Binding Path="SelectedDirectionText"/>
+                                            <Binding Path="StepDistance"/>
+                                            <Binding Path="MoveCount"/>
+                                            <Binding Path="TotalDistance"/>
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
                             </StackPanel>
+                        </Border>
+
+                        <!-- 操作按钮 -->
+                        <UniformGrid Columns="3" Margin="5,5,5,10">
+                            <Button Command="{Binding StartCoplanarityMeasureCommand}"
+                    Style="{StaticResource ButtonSuccess}"
+                    Margin="2"
+                    Height="36"
+                    hc:BorderElement.CornerRadius="4"
+                    IsEnabled="{Binding CanStartMeasure}">
+                                <StackPanel Orientation="Horizontal">
+                                    <icon:PackIconMaterial Kind="Play" 
+                                           Width="16" Height="16"
+                                           VerticalAlignment="Center"/>
+                                    <TextBlock Text="开始测量" 
+                               Margin="5,0,0,0"
+                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Command="{Binding StopCoplanarityMeasureCommand}"
+                    Style="{StaticResource ButtonDanger}"
+                    Margin="2"
+                    Height="36"
+                    hc:BorderElement.CornerRadius="4"
+                    IsEnabled="{Binding IsMeasuring}">
+                                <StackPanel Orientation="Horizontal">
+                                    <icon:PackIconMaterial Kind="Stop" 
+                                           Width="16" Height="16"
+                                           VerticalAlignment="Center"/>
+                                    <TextBlock Text="停止测量" 
+                               Margin="5,0,0,0"
+                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Command="{Binding ResetParametersCommand}"
+                    Style="{StaticResource ButtonWarning}"
+                    Margin="2"
+                    Height="36"
+                    hc:BorderElement.CornerRadius="4">
+                                <StackPanel Orientation="Horizontal">
+                                    <icon:PackIconMaterial Kind="Refresh" 
+                                           Width="16" Height="16"
+                                           VerticalAlignment="Center"/>
+                                    <TextBlock Text="重置参数" 
+                               Margin="5,0,0,0"
+                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
                         </UniformGrid>
                     </StackPanel>
                 </hc:Card>
