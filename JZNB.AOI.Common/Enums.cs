@@ -1107,10 +1107,11 @@ namespace JZNB.AOI.Common
     /// </summary>
     public enum NotchDirection
     {
-        Top,
-        Bottom,
-        Left,
-        Right
+        Unknown = -1,
+        Top = 90,
+        Bottom = 270,
+        Left = 180,
+        Right = 0
     };
 
     #region Caliper  卡尺功能  枚举
@@ -1228,7 +1229,7 @@ namespace JZNB.AOI.Common
         /// <summary>
         /// 拟合直线
         /// </summary>
-         FittedLine
+        FittedLine
     }
     #endregion
     /// <summary>
@@ -1264,4 +1265,5 @@ namespace JZNB.AOI.Common
         /// </summary>
         SOH
     }
+
 }

@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using JZNB.AOI.Common;
+using JZNB.AOI.Common.Map.Entity;
 using JZNB.AOI.EAP;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
@@ -183,8 +184,8 @@ namespace JZNB.AOI.Main.ViewModels
         public Action? ScrollToBottomRequested;
 
         public MainWindowViewModel(IDialogService service)
-        {
-            UserService = NavService.Services?.GetRequiredService<IUserService>();           
+        {  
+            UserService = NavService.Services?.GetRequiredService<IUserService>()!;           
 
             LogService.Instance.LogEvent += Instance_LogEvent;
 

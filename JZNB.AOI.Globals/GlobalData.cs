@@ -1,4 +1,6 @@
-﻿using JZNB.AOI.Globals.Camera.Bopixels;
+﻿using JZNB.AOI.Common;
+using JZNB.AOI.Common.Map;
+using JZNB.AOI.Globals.Camera.Bopixels;
 using JZNB.AOI.Globals.Tower;
 using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.Camera;
@@ -147,5 +149,9 @@ namespace JZNB.AOI.Globals
         /// 旋转中心标定结果
         /// </summary>
         public static RotationCenterCaliResult RotationCenterCaliResult = new();
+
+
+       
+        public static BaseMapFileHelper? MapFileHelper { get; set; }
     }
 }

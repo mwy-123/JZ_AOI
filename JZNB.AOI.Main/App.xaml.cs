@@ -3,6 +3,7 @@ using JZNB.AOI.Alarm.ViewModels;
 using JZNB.AOI.Auto.Model;
 using JZNB.AOI.Auto.ViewModel;
 using JZNB.AOI.Common;
+using JZNB.AOI.Common.Map.Entity;
 using JZNB.AOI.Config.ViewModels;
 using JZNB.AOI.Config.Views;
 using JZNB.AOI.Controls.ViewModels.Camera;
@@ -97,9 +98,6 @@ namespace JZNB.AOI.Main
             RegisterServices();
             NavService.Build();
             InitHardware();
-
-            ICameraService cameraService = NavService.Services.GetService<ICameraService>();
-
             StartApplication();
         }
 
@@ -110,6 +108,19 @@ namespace JZNB.AOI.Main
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
+
+            #region MapFile
+            //dxm
+            //GlobalData.MapFileHelper = new SINFMapFileHelper();
+            GlobalData.MapFileHelper = new MTHMapFileHelper();
+            //GlobalData.MapFileHelper.SetBinCodes();
+            //var result = GlobalData.MapFileHelper!.LoadMapFromFile(@"E:\Backup\项目\ab1项目\导入map\MTH796-01-G7.txt", out MapEntity map);
+            //var result = GlobalData.MapFileHelper!.LoadMapFromFile(@"E:\Backup\项目\ab1项目\导入map\333.sinf", out MapEntity map);
+
+            //result = GlobalData.MapFileHelper!.SaveMapToFile(@"E:\Backup\项目\ab1项目\导入map\test.txt", map);
+
+            #endregion
+
             #region Common
             var commonConfig = BaseDBService<CommonConfigInfo>.Instance!.AsQueryable().First();
             if (commonConfig == null)
@@ -155,6 +166,8 @@ namespace JZNB.AOI.Main
             GlobalData.TowerConfigs.AddRange(towerConfig);
 
             #endregion
+
+
             str = Utils.TryFindResource("EndStr", "End");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
 
