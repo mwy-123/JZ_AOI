@@ -1,6 +1,6 @@
 ﻿using JZNB.AOI.Common;
-using JZNB.AOI.Common.Map;
 using JZNB.AOI.Globals.Camera.Bopixels;
+using JZNB.AOI.Globals.Map;
 using JZNB.AOI.Globals.Tower;
 using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.Camera;

@@ -8,7 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Media;
 
-namespace JZNB.AOI.Common.Map.Entity
+namespace JZNB.AOI.Model.Map
 {
     public partial class BinCode : ObservableObject, IEquatable<BinCode>
     {

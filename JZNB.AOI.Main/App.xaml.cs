@@ -3,7 +3,6 @@ using JZNB.AOI.Alarm.ViewModels;
 using JZNB.AOI.Auto.Model;
 using JZNB.AOI.Auto.ViewModel;
 using JZNB.AOI.Common;
-using JZNB.AOI.Common.Map.Entity;
 using JZNB.AOI.Config.ViewModels;
 using JZNB.AOI.Config.Views;
 using JZNB.AOI.Controls.ViewModels.Camera;
@@ -25,6 +24,7 @@ using JZNB.AOI.Controls.Views.User;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.Camera.Bopixels;
 using JZNB.AOI.Globals.Light;
+using JZNB.AOI.Globals.Map;
 using JZNB.AOI.Log.ViewModels;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Main.ViewModels;
@@ -40,6 +40,7 @@ using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.Model.DbModel.Job.EAP;
 using JZNB.AOI.Model.DbModel.Tower;
 using JZNB.AOI.Model.Light;
+using JZNB.AOI.Model.Map;
 using JZNB.AOI.Model.Motion;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
@@ -112,7 +113,7 @@ namespace JZNB.AOI.Main
             #region MapFile
             //dxm
             //GlobalData.MapFileHelper = new SINFMapFileHelper();
-            GlobalData.MapFileHelper = new MTHMapFileHelper();
+            //GlobalData.MapFileHelper = new MTHMapFileHelper();
             //GlobalData.MapFileHelper.SetBinCodes();
             //var result = GlobalData.MapFileHelper!.LoadMapFromFile(@"E:\Backup\项目\ab1项目\导入map\MTH796-01-G7.txt", out MapEntity map);
             //var result = GlobalData.MapFileHelper!.LoadMapFromFile(@"E:\Backup\项目\ab1项目\导入map\333.sinf", out MapEntity map);

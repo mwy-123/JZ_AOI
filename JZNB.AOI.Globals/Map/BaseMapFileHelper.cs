@@ -1,5 +1,6 @@
-﻿using JZNB.AOI.Common.Map.Entity;
+﻿using JZNB.AOI.Common;
 using JZNB.AOI.Logging;
+using JZNB.AOI.Model.Map;
 using MessagePack;
 using System;
 using System.Collections;
@@ -14,7 +15,7 @@ using System.Threading.Tasks;
 using System.Windows.Media;
 using System.Xml.Serialization;
 
-namespace JZNB.AOI.Common.Map
+namespace JZNB.AOI.Globals.Map
 {
     /// <summary>
     /// 默认的读取Map文件
@@ -196,11 +197,11 @@ namespace JZNB.AOI.Common.Map
                 //int firstLine = strList.IndexOf(strMatchLine);
                 string[] dieRows = new string[strMatchLines.Count()];
                 strMatchLines.CopyTo(dieRows, 0);
-                map.DieMaps = new List<List<Die>>();
+                map.DieMaps = new List<List<MapDie>>();
                 for (int i = 0; i < map.RowCount; i++)
                 {
                     string[] bins = dieRows.ElementAt(i).Split(':')[1].Split(new char[] { }, StringSplitOptions.RemoveEmptyEntries);
-                    List<Die> oneRowDieMaps = new List<Die>();
+                    List<MapDie> oneRowDieMaps = new List<MapDie>();
                     for (int k = 0; k < map.ColCount; k++)
                     {
                         BinCode code = BinCodes.NoDie;
@@ -232,13 +233,13 @@ namespace JZNB.AOI.Common.Map
                         {
                             EnableDieCount++;
                         }
-                        oneRowDieMaps.Add(new Die
+                        oneRowDieMaps.Add(new MapDie
                         {
                             MapBinCode = code,
                             MapBadBinChar = MapBadBinChar,
                             JZMapBinCode = code == BinCodes.NoDie ? BinCodes.NoDie : BinCodes.GoodDie,
-                            BinXIndex = (uint)k + 1,
-                            BinYIndex = (uint)i + 1,
+                            Column = (uint)k + 1,
+                            Row = (uint)i + 1,
                         });
                     }
                     map.DieMaps.Add(oneRowDieMaps);

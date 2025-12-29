@@ -1,10 +1,11 @@
-﻿using System;
+﻿using JZNB.AOI.Common;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JZNB.AOI.Common.Map.Entity
+namespace JZNB.AOI.Model.Map
 {
     public class MapEntity
     {
@@ -37,6 +38,6 @@ namespace JZNB.AOI.Common.Map.Entity
         public string Comment { get; set; } = "";
 
 
-        public List<List<Die>>? DieMaps { get; set; }
+        public List<List<MapDie>>? DieMaps { get; set; }
     }
 }
