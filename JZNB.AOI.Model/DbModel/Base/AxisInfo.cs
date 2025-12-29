@@ -1,4 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using JZNB.AOI.Common;
 using SqlSugar;
 using System;
 using System.Collections.Generic;
@@ -25,12 +26,26 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref _AxisName, value); OnPropertyChanged(); }
         }
 
-
+        /// <summary>
+        /// 轴号
+        /// </summary>
         public int AxisNumber { get; set; }
 
-
+        /// <summary>
+        /// 回零buffer
+        /// </summary>
         public int HomeBufferIndex { get; set; }
 
+        /// <summary>
+        /// 正软极限
+        /// </summary>
+        public double PositiveSoftLimit { get; set; } = 999;
+        /// <summary>
+        /// 负软极限
+        /// </summary>
+        public double NegativeSoftLimit { get; set; } = -999;
 
+
+        
     }
 }

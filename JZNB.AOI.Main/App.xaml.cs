@@ -360,6 +360,7 @@ namespace JZNB.AOI.Main
             
             NavService.Container.AddSingleton<SingleAxisViewModel>();
             NavService.Container.AddSingleton<IMotionService, MotionService>();
+            NavService.Container.AddSingleton<MotionSafetyController>();
             NavService.Container.AddSingleton<TurretViewModel>();
             NavService.Container.AddSingleton<ITurretService, MFTurretService>();
 
@@ -378,7 +379,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<ICaliperService, CaliperService>();
 
             NavService.Container.AddSingleton<TowerConfigViewModel>();
-            NavService.Container.AddKeyedTransient<IUserControl,WaferPresenceUC>("WaferPresence");
+            NavService.Container.AddKeyedTransient<IUserControl, WaferPresenceUC>("WaferPresence");
             NavService.Container.AddSingleton<WaferPresenceViewModel>();
 
             RegisterEFEMService();

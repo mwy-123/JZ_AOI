@@ -23,6 +23,8 @@ namespace JZNB.AOI.Service.Motion
 {
     public class MotionService : IMotionService
     {
+
+
         private Api Channel { get; set; } = new Api();
         private bool IsPoiToPoi = true;
         private string logModule = "Motion";
@@ -61,6 +63,7 @@ namespace JZNB.AOI.Service.Motion
 
         public bool Connect(string ip, int port)
         {
+
             try
             {
                 if (IsConnected) return true;
@@ -146,7 +149,7 @@ namespace JZNB.AOI.Service.Motion
 
 
 
-        
+
         /// <summary>
         /// 多轴绝对运动2D
         /// </summary>
@@ -156,19 +159,24 @@ namespace JZNB.AOI.Service.Motion
         {
             try
             {
+                if (!CheckAxisSoftLimit(eAxisName.X.ToString(), pos.X)) return false;
+                if (!CheckAxisSoftLimit(eAxisName.Y.ToString(), pos.Y)) return false;
+
+                LogService.Instance.Info($"AxesAbsMove2D Start", logModule);
+
                 Axis[] arry = new Axis[] { AxisX!.Axis, AxisY!.Axis, Axis.ACSC_NONE };
                 double[] tarPos = new double[] { pos.X, pos.Y };
                 Channel.ToPointM(MotionFlags.ACSC_NONE, arry, tarPos);
                 Channel.EndSequenceM(arry);
                 AxisX.WaitMotion();
                 AxisY.WaitMotion();
-
+                LogService.Instance.Info($"AxesAbsMove2D End", logModule);
                 return true;
 
             }
             catch (Exception ex)
             {
-                LogService.Instance.Warn("多轴绝对运动失败" + ex.Message, logModule);
+                LogService.Instance.Warn("2D轴绝对运动失败" + ex.Message, logModule);
                 return false;
 
             }
@@ -183,6 +191,11 @@ namespace JZNB.AOI.Service.Motion
         {
             try
             {
+                if (!CheckAxisSoftLimit(eAxisName.X.ToString(), pos.X)) return false;
+                if (!CheckAxisSoftLimit(eAxisName.Y.ToString(), pos.Y)) return false;
+                if (!CheckAxisSoftLimit(eAxisName.Z.ToString(), pos.Z)) return false;
+
+                LogService.Instance.Info($"AxesAbsMove3D Start", logModule);
                 Axis[] arry = new Axis[] { AxisX!.Axis, AxisY!.Axis, AxisZ!.Axis, Axis.ACSC_NONE };
                 double[] tarPos = new double[] { pos.X, pos.Y, pos.Z };
                 Channel.ToPointM(MotionFlags.ACSC_NONE, arry, tarPos);
@@ -190,13 +203,13 @@ namespace JZNB.AOI.Service.Motion
                 AxisX.WaitMotion();
                 AxisY.WaitMotion();
                 AxisZ!.WaitMotion();
-                
+                LogService.Instance.Info($"AxesAbsMove3D End", logModule);
                 return true;
 
             }
             catch (Exception ex)
             {
-                LogService.Instance.Warn("多轴绝对运动失败" + ex.Message, logModule);
+                LogService.Instance.Warn("3D轴绝对运动失败" + ex.Message, logModule);
                 return false;
 
             }
@@ -211,6 +224,12 @@ namespace JZNB.AOI.Service.Motion
         {
             try
             {
+                if (!CheckAxisSoftLimit(eAxisName.X.ToString(), pos.X)) return false;
+                if (!CheckAxisSoftLimit(eAxisName.Y.ToString(), pos.Y)) return false;
+                if (!CheckAxisSoftLimit(eAxisName.Z.ToString(), pos.Z)) return false;
+                if (!CheckAxisSoftLimit(eAxisName.R.ToString(), pos.Theta)) return false;
+
+                LogService.Instance.Info($"AxesAbsMoveAll Start", logModule);
                 Axis[] arry = new Axis[] { AxisX!.Axis, AxisY!.Axis, AxisZ!.Axis, AxisR!.Axis, Axis.ACSC_NONE };
                 double[] tarPos = new double[] { pos.X, pos.Y, pos.Z, pos.Theta };
 
@@ -220,13 +239,13 @@ namespace JZNB.AOI.Service.Motion
                 AxisY.WaitMotion();
                 AxisZ!.WaitMotion();
                 AxisR!.WaitMotion();
-                
+                LogService.Instance.Info($"AxesAbsMoveAll End", logModule);
                 return true;
 
             }
             catch (Exception ex)
             {
-                LogService.Instance.Warn("多轴绝对运动失败" + ex.Message, logModule);
+                LogService.Instance.Warn("全轴绝对运动失败" + ex.Message, logModule);
                 return false;
 
             }
@@ -243,6 +262,7 @@ namespace JZNB.AOI.Service.Motion
         {
             try
             {
+                LogService.Instance.Info($"InterpolationMoveXZ Start", logModule);
                 double baseXZ = 0;    //Z轴开始补偿时,X轴的起始点位置
                 double increamentXZ = 0;  //Z轴补偿数组对应于X轴间隔的距离
                 increamentXZ = Math.Abs(pointX[1] - pointX[0]);
@@ -313,6 +333,7 @@ namespace JZNB.AOI.Service.Motion
         {
             try
             {
+                LogService.Instance.Info($"InterpolationMoveYZ Start", logModule);
                 double baseYZ = 0;    //Z轴开始补偿时,Y轴的起始点位置
                 double increamentYZ = 0;  //Z轴补偿数组对应于Y轴间隔的距离
                 increamentYZ = Math.Abs(pointY[1] - pointY[0]);
@@ -387,6 +408,28 @@ namespace JZNB.AOI.Service.Motion
                 return false;
             }
         }
+
+        /// <summary>
+        /// 轴软极限检查
+        /// </summary>
+        /// <param name="axisName">轴名</param>
+        /// <param name="targetPosition">目标位置</param>
+        /// <returns></returns>
+        private bool CheckAxisSoftLimit(string axisName, double targetPosition)
+        {
+            AxisInfo axisInfo = GlobalData.AxisInfos.FirstOrDefault(eAxisName => eAxisName.AxisName == axisName)!;
+            double positiveSoftLimit = axisInfo.PositiveSoftLimit;
+            double negativeSoftLimit = axisInfo.NegativeSoftLimit;
+            if (targetPosition > positiveSoftLimit || targetPosition < negativeSoftLimit)
+            {
+                LogService.Instance.Warn($"{axisName}轴运动越界，目标位置：{targetPosition}，软极限范围：[{negativeSoftLimit}, {positiveSoftLimit}]", "MotionSafetyController");
+                return false;
+            }
+            return true;
+        }
+
+
+
         public bool ReadInputBit(int nCardID, int nBit)
         {
             if (!IsConnected) return false;
