@@ -24,6 +24,8 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
 {
     public partial class TurretViewModel : ViewModelBase
     {
+        string logModule = "TurretViewModel";
+
         //串口号
         [ObservableProperty]
         public ObservableCollection<string> switcherItems;
@@ -40,31 +42,52 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         }
         //当前位置
         [ObservableProperty]
-        public long _TbActualPos;
+        private long _TbActualPos;
+
 
         //Abs运动位置
         [ObservableProperty]
-        public long _TbAbsolutePosition;
+        private long _TbAbsolutePosition;
         //相对运动距离
         [ObservableProperty]
-        public long _TbRelativeDistance = 10000;
+        private long _TbRelativeDistance = 10000;
         //运行速度
         [ObservableProperty]
-        public double _TbSetSpeed = 600;
+        private double _TbSetSpeed = 600;
         //启动速度
         [ObservableProperty]
-        public double _TbStartSpeed = 10;
+        private double _TbStartSpeed = 10;
 
-        //位置1
+        //位置2X
         [ObservableProperty]
-        public double _TbSetPos1 = 0;
+        private double lensPos2X = 0;
 
-        //位置2
+        //位置5X
         [ObservableProperty]
-        public double _TbSetPos2 = 0;
+        private double lensPos5X = 0;
+        //位置10X
+        [ObservableProperty]
+        private double lensPos10X = 0;
+
+        /// <summary>
+        /// 2X镜头是否启用
+        /// </summary>
+        [ObservableProperty]
+        private bool isEnable2XLens = false;
+        /// <summary>
+        /// 5X镜头是否启用
+        /// </summary>
+        [ObservableProperty]
+        private bool isEnable5XLens = false;
+        /// <summary>
+        /// 10X镜头是否启用
+        /// </summary>
+        [ObservableProperty]
+        private bool isEnable10XLens = false;
+
 
         [ObservableProperty]
-        public string _TextComm = "连接";
+        private string _TextComm = "连接";
 
         [ObservableProperty]
         private string communicateState = "未连接";
@@ -89,14 +112,13 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
                 if (iTurret == null) return;
                 this.mfTurret = iTurret.GetTurret((CameraType)Enum.Parse(typeof(CameraType), SelectedSwitcher));
                 this.turretParam = mfTurret?.TurretConfig;
-                if (turretParam == null) return;
-                TbSetPos1 = turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_5X)!.Pos;
-                TbSetPos2 = turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_10X)!.Pos;
+                if (turretParam == null || turretParam.LensList == null) return;
+                UpdataPos();
                 Load();
             }
             catch
             {
-                LogService.Instance.Warn($"switch to {SelectedSwitcher} abnormal");
+                LogService.Instance.Warn($"switch to {SelectedSwitcher} abnormal", logModule);
             }
             finally
             {
@@ -118,13 +140,14 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
                 {
                     LogService.Info("转塔通讯连接成功");
                     TextComm = "断开";
-
+                    Load();
 
                 }
                 else if (mfTurret!.IsConnected)
                 {
+                    isTask = false;
                     mfTurret!.Disconnect();
-                    LogService.Info("转塔通讯断开成功");
+                    LogService.Info("转塔通讯断开成功", logModule);
                     TextComm = "连接";
 
                 }
@@ -132,7 +155,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
             catch (Exception ex)
             {
                 TextComm = "连接";
-                LogService.Info("转塔通讯异常" + ex.Message);
+                LogService.Info("转塔通讯异常" + ex.Message, logModule);
             }
 
         }
@@ -147,7 +170,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
             {
                 if (!mfTurret!.MoveAbsolute(TbAbsolutePosition))
                 {
-                    LogService.Instance.Warn("绝对运动失败，请检查是否到达极限位置，尝试反向运动");
+                    LogService.Instance.Warn("绝对运动失败，请检查是否到达极限位置，尝试反向运动", logModule);
                 }
             });
         }
@@ -162,7 +185,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
             {
                 if (!mfTurret!.MoveRelative(TbRelativeDistance))
                 {
-                    LogService.Instance.Warn("正相对运动失败，请检查是否到达极限位置，尝试反向运动");
+                    LogService.Instance.Warn("正相对运动失败，请检查是否到达极限位置，尝试反向运动", logModule);
                 }
             });
 
@@ -179,7 +202,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
             {
                 if (!mfTurret!.MoveRelative(-TbRelativeDistance))
                 {
-                    LogService.Instance.Warn("负相对运动失败，请检查是否到达极限位置，尝试反向运动");
+                    LogService.Instance.Warn("负相对运动失败，请检查是否到达极限位置，尝试反向运动", logModule);
                 }
             });
 
@@ -235,75 +258,65 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
             Task.Run(() =>
             {
                 if (mfTurret!.Home())
-                    LogService.Instance.Info(SelectedSwitcher + " home success");
+                    LogService.Instance.Info(SelectedSwitcher + " home success", logModule);
                 else
-                    LogService.Instance.Info(SelectedSwitcher + " home fail");
+                    LogService.Instance.Info(SelectedSwitcher + " home fail", logModule);
             });
 
         }
         /// <summary>
-        /// 设置孔位1
+        /// 设置孔位
         /// </summary>
         [RelayCommand]
-        public void BtnSetPos1()
+        public void BtnSetPos(string lens)
         {
             if (mfTurret == null || !mfTurret!.IsConnected) return;
-            Task.Run(() =>
+            try
             {
-                turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_5X)!.Pos = mfTurret!.ReadPosition();
-                TbSetPos1 = turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_5X)!.Pos;
-                if (BaseDBService<LensConfig>.Instance!.AsUpdateable()
-                         .SetColumns(it => it.Pos == TbSetPos1)
-                         .Where(it => it.Magnification == Magnification.Lens_5X)
-                         .ExecuteCommand() == 1)
+                Task.Run(() =>
                 {
-                    LogService.Instance.Warn("Set 5X Lens Fail");
-                }
-            });
-
-        }
-        /// <summary>
-        /// 设置孔位2
-        /// </summary>
-        [RelayCommand]
-        public void BtnSetPos2()
-        {
-            if (mfTurret == null || !mfTurret!.IsConnected) return;
-            Task.Run(() =>
+                    Magnification magnification = (Magnification)Enum.Parse(typeof(Magnification), lens);
+                    double curPos = turretParam!.LensList.FirstOrDefault(e => e.Magnification == magnification)!.Pos = mfTurret!.ReadPosition();
+                    if (BaseDBService<LensConfig>.Instance!.AsUpdateable()
+                             .SetColumns(it => it.Pos == curPos)
+                             .Where(it => it.Magnification == magnification && it.TurretId == turretParam.TurretId)
+                             .ExecuteCommand() == 1)
+                    {
+                        UpdataPos();
+                        LogService.Instance.Warn("Set 5X Lens Succeed", logModule);
+                    }
+                });
+            }
+            catch (Exception)
             {
-                turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_10X)!.Pos = mfTurret!.ReadPosition();
-                TbSetPos2 = turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_10X)!.Pos;
-                if (BaseDBService<LensConfig>.Instance!.AsUpdateable()
-                         .SetColumns(it => it.Pos == TbSetPos1)
-                         .Where(it => it.Magnification == Magnification.Lens_10X)
-                         .ExecuteCommand() == 1)
-                {
-                    LogService.Instance.Warn("Set 10X Lens Fail");
-                }
-            });
+                throw;
+            }
 
 
         }
+       
         /// <summary>
         /// 运动孔位1
         /// </summary>
         [RelayCommand]
-        public void BtnMovePos1()
+        public void BtnMovePos(string lens)
         {
             if (mfTurret == null || !mfTurret!.IsConnected) return;
-            Task.Run(() => { mfTurret!.MoveAbsolute(turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_5X)!.Pos); });
+            try
+            {
+                Task.Run(() =>
+                {
+                    Magnification magnification = (Magnification)Enum.Parse(typeof(Magnification), lens);
+                    mfTurret!.MoveAbsolute(turretParam!.LensList.FirstOrDefault(e => e.Magnification == magnification)!.Pos);
+                });
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
 
         }
-        /// <summary>
-        /// 运动孔位2
-        /// </summary>
-        [RelayCommand]
-        public void BtnMovePos2()
-        {
-            if (mfTurret == null || !mfTurret!.IsConnected) return;
-            Task.Run(() => { mfTurret!.MoveAbsolute(turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_10X)!.Pos); });
-        }
-
         [RelayCommand]
         public void Unloaded()
         {
@@ -329,6 +342,29 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
             catch (Exception ex)
             {
                 isTask = false;
+            }
+        }
+        private void UpdataPos()
+        {
+            try
+            {
+                LensConfig lensConfig = turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_2X)!;
+                IsEnable2XLens = lensConfig != null ? lensConfig.Enable : false;
+                LensPos2X = IsEnable2XLens ? lensConfig!.Pos : 0;
+
+                lensConfig = turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_5X)!;
+                IsEnable5XLens = lensConfig != null ? lensConfig.Enable : false;
+                LensPos5X = IsEnable5XLens ? lensConfig!.Pos : 0;
+
+                lensConfig = turretParam!.LensList.FirstOrDefault(e => e.Magnification == Magnification.Lens_10X)!;
+                IsEnable10XLens = lensConfig != null ? lensConfig.Enable : false;
+                LensPos10X = IsEnable10XLens ? lensConfig!.Pos : 0;
+
+            }
+            catch (Exception)
+            {
+                LogService.Instance.Warn("更新位置失败",logModule);
+                throw;
             }
         }
     }
