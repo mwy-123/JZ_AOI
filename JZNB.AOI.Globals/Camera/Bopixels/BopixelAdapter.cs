@@ -93,8 +93,6 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// <param name="linkConfig">链路配置</param>
         public bool Open(string firmwareMode = "AAAA", string linkConfig = "Auto")
         {
-            lock (_lockObject)
-            {
                 if (_isOpen) return true;
 
                 try
@@ -122,7 +120,6 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                     LogService.Instance.Error($"[BopixelAdapter] 打开相机异常: {ex.Message}", "Bopixel");
                     return false;
                 }
-            }
         }
 
         public bool Open()
@@ -132,8 +129,6 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
 
         public bool Close()
         {
-            lock (_lockObject)
-            {
                 if (!_isOpen) return true;
 
                 try
@@ -141,18 +136,6 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                     if (_isCapturing)
                     {
                         StopCapture();
-                    }
-
-                    if (_hCapture != nint.Zero)
-                    {
-                        Bopixel.scap_close_by_camera(_hCapture);
-                        _hCapture = nint.Zero;
-                    }
-
-                    if (_hCard != nint.Zero)
-                    {
-                        BopixelSdkManager.Instance.ReleaseCard(_cardIndex);
-                        _hCard = nint.Zero;
                     }
 
                     _isOpen = false;
@@ -164,7 +147,6 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                     LogService.Instance.Error($"[BopixelAdapter] 关闭相机异常: {ex.Message}", "Bopixel");
                     return false;
                 }
-            }
         }
 
         #endregion
@@ -176,8 +158,6 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// </summary>
         public bool StartCapture(uint bufferCount, Action<FrameData> frameCallback)
         {
-            lock (_lockObject)
-            {
                 if (!_isOpen)
                 {
                     LogService.Instance.Error("[BopixelAdapter] 相机未打开，无法启动采集", "Bopixel");
@@ -252,7 +232,6 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                     ReleaseCallback();
                     return false;
                 }
-            }
         }
 
         /// <summary>
@@ -260,8 +239,6 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// </summary>
         public bool StopCapture()
         {
-            lock (_lockObject)
-            {
                 if (!_isCapturing) return true;
 
                 try
@@ -283,7 +260,6 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                     ReleaseCallback();
                     return false;
                 }
-            }
         }
 
         private void OnFrameCallback(nint pContext, nint hBuf, nint pBase, ulong size)

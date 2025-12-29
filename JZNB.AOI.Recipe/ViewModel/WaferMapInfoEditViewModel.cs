@@ -121,6 +121,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             if (File.Exists(iamgePath))
             {
                 Bitmap image = new Bitmap(iamgePath);
+                _cameraService.StopGrabbingAll();
                 CurImageSource = FrameData.FromBitmap(image);
             }
         }
@@ -157,8 +158,9 @@ namespace JZNB.AOI.Recipe.ViewModel
                 double scaleX = 0;
                 try 
                 {
-                    scaleX = SelectedCamera.MFTurret.TurretConfig.CurrentLens.PixelSizeCaliResult.PixelSizeX;
-                    var scaleY = SelectedCamera.MFTurret.TurretConfig.CurrentLens.PixelSizeCaliResult.PixelSizeY;
+                    // scaleX = SelectedCamera.MFTurret.TurretConfig.CurrentLens.PixelSizeCaliResult.PixelSizeX;
+                    //var scaleY = SelectedCamera.MFTurret.TurretConfig.CurrentLens.PixelSizeCaliResult.PixelSizeY;
+                    double scaleY = 0;
                     scaleX = 0.00173; scaleY = 0.00173;
                     var cameraScale = new Position2D(scaleX, scaleY);
                     var cameraSize = new Position2D(SelectedCamera.Config.Width, SelectedCamera.Config.Height);
@@ -310,7 +312,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 System.IO.Directory.CreateDirectory(dirPath);
             }
-            string newDirPath = Path.Combine(dirPath, _waferMapInfo.Name, "WaferMapSites_20251225122629");
+            string newDirPath = Path.Combine(dirPath, _waferMapInfo.Name, "WaferMapSites_20251229140012");
             if (!System.IO.Directory.Exists(newDirPath))
             {
                 System.IO.Directory.CreateDirectory(newDirPath);
@@ -380,14 +382,17 @@ namespace JZNB.AOI.Recipe.ViewModel
         [RelayCommand]
         private void GetUnitSize()
         {
-            var messageResult = MessageBox.Show("按照操作步骤", "Tips:", MessageBoxButton.OKCancel);
+            /*var messageResult = MessageBox.Show("按照操作步骤", "Tips:", MessageBoxButton.OKCancel);
             if (messageResult != MessageBoxResult.OK)
             {
                 return;
             }
             TipsText = GetResource("FindUnitLeftTopTips");
             TipsHeader = GetResource("GetUnitSizeTips");
-            TipsVisibility = Visibility.Visible;
+            TipsVisibility = Visibility.Visible;*/
+            UnitSize.X = WaferMapInfo.GetUnitSize().X;
+            UnitSize.Y = WaferMapInfo.GetUnitSize().Y;
+
 
         }
 
@@ -561,9 +566,9 @@ namespace JZNB.AOI.Recipe.ViewModel
         {
             Position2D startPos = new Position2D();
             //获取像素当量 um
-            double sacle = _cameraService.GetPixelEquivalentByCameraAndLens(SelectedCamera.GetKey(), "");
+            var sacle = _cameraService.GetPixelEquivalentByCameraAndLens(SelectedCamera.GetKey(), "");
             
-            double jump = UnitJumpDistance * sacle /1000;
+            double jump = UnitJumpDistance * sacle.X /1000;
             //获取选择Unit的坐标
             var stagePos = SelectedUnit.StagePosition;
 

@@ -130,7 +130,10 @@ namespace JZNB.AOI.Globals.Turret
             try
             {
                 long pos = TurretConfig!.LensList.FirstOrDefault(e => e.Magnification == magnification)!.Pos;
-                return MoveAbsolute(pos);
+                if (!MoveAbsolute(pos))
+                    return false;
+                TurretConfig.CurrentLensIndex = magnification;
+                return true;
             }
             catch (Exception ex)
             {

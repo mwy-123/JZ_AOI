@@ -239,7 +239,7 @@ namespace JZNB.AOI.Service.Camera
         /// <param name="cameraKey">相机唯一标识</param>
         /// <param name="lensKey">镜头唯一标识</param>
         /// <returns>double (像素当量值，单位如 mm/pixel</returns>
-        double GetPixelEquivalentByCameraAndLens(string cameraKey, string lensKey);
+        (double X, double Y) GetPixelEquivalentByCameraAndLens(string cameraKey, string lensKey);
 
         /// <summary>
         /// 根据相机Key值和镜头Key值切换到该镜头

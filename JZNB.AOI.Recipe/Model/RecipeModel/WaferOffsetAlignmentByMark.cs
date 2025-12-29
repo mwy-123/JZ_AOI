@@ -49,9 +49,7 @@ namespace JZNB.AOI.Recipe.Model.RecipeModel
 
         public override void SaveMarkTempelates(string documentPath)
         {
-            string subDir = "WaferOffsetAlignmentByMark";
-            _offsetMark.Name = "OffsetMark";
-            _offsetMark.TemplatePath = Path.Combine(documentPath, subDir, _offsetMark.Name + ".bmp");
+            
            
         }
 

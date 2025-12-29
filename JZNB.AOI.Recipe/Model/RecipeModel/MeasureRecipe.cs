@@ -114,8 +114,12 @@ namespace JZNB.AOI.Recipe.Model
             //5x - 10x
             res.X = 38.75 - 42.749; 
             res.Y =241.725 - 241.6262;
-            res.Z = -33.1788 - -33.184;
+            res.Z = -33.184;
             return res;
+        }
+        public double GetHeightMeasureZPos()
+        {
+            return -42.864;
         }
         private static MeasureRecipe LoadReicipe(string filePath)
         {

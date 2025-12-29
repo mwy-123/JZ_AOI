@@ -38,11 +38,31 @@ namespace JZNB.AOI.Recipe.ViewModel
         [ObservableProperty]
         private CaliperType _referenceCaliperType;
         
-        [ObservableProperty]
         private EdgeSelect _referenceEdgeSelect;
-
-        [ObservableProperty]
+        public EdgeSelect ReferenceEdgeSelect
+        {
+            get => _referenceEdgeSelect;
+            set
+            {
+                if (value != _referenceEdgeSelect)
+                {
+                    SetProperty(ref _referenceEdgeSelect, value);
+                }
+            }
+        }
         private EdgeTransition _referenceEdgeTransition;
+
+        public EdgeTransition ReferenceEdgeTransition
+        {
+            get => _referenceEdgeTransition;
+            set
+            {
+                if (value != _referenceEdgeTransition)
+                {
+                    SetProperty(ref _referenceEdgeTransition, value);
+                }
+            }
+        }
 
         [ObservableProperty]
         private int _referenceRakeElements;
@@ -210,7 +230,9 @@ namespace JZNB.AOI.Recipe.ViewModel
             pos.Y = SelectedReferenceUnit.StagePosition.Y;
 
             var offset = new Position3D();
-            if(SelectedCamera.GetKey()!= _currentRecipe.WaferMapInfo.CameraKey)
+            _currentRecipe.WaferMapInfo.CameraKey = SelectedCamera.GetKey();
+            _currentRecipe.WaferMapInfo.LensKey = SelectedLens.Name;
+            if (SelectedCamera.GetKey()!= _currentRecipe.WaferMapInfo.CameraKey)
             {
                 return;
             }
@@ -221,12 +243,13 @@ namespace JZNB.AOI.Recipe.ViewModel
                     offset = MeasureRecipe.GetLensOffset10X();
                     pos.X = pos.X - offset.X;
                     pos.Y = pos.Y - offset.Y;
+                    pos.Z =  offset.Z;
                 }
             }
             var pos3D = new Position3D();
             pos3D.X = pos.X;
             pos3D.Y = pos.Y;
-            pos3D.Z = _motionService.AxisZ.GetPosition() - offset.Z;
+            pos3D.Z = offset.Z;
             _motionService.AxesAbsMove3D(pos3D);
         }
         [RelayCommand]
@@ -815,7 +838,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 return;
             }
-            var unit = ReferenceUnits.FirstOrDefault();
+            var unit = SelectedReferenceUnit;
             var reftpos = unit.LeftTopPosition;
             var rightButtom = unit.RightBottomPosition;
             _motionService.AxesAbsMove3D(reftpos);
@@ -838,16 +861,22 @@ namespace JZNB.AOI.Recipe.ViewModel
                 return;
             }
             var left = caliperService.GetMarkeLocal(ho_Image, OBJ);
+            var leftCameraKey = unit.LeftTopPosition.CameraKey;
+            var leftLensKey = unit.LeftBottomPosition.LensKey;
+            var scale =_cameraService.GetPixelEquivalentByCameraAndLens(leftCameraKey, leftLensKey);
+
 
             _motionService.AxesAbsMove3D(rightButtom);
             CurImageSource = _cameraService.GetImageByCameraKey(SelectedCamera.GetKey());
             imageName = DateTime.Now.ToString("yyyyMMdd_HH_mm_ss") + ".bmp";
             imagePath = Path.Combine(dir, imageName);
-            CurImageSource.ToBitmap().Save(imageName);
-            ho_Image.Dispose();
-            HOperatorSet.ReadImage(out ho_Image, imagePath);
-            var rightC = reftpos.CaliperInfo.GetCaliperInfo();
-            var right = caliperService.GetMarkeLocal(ho_Image, rightC);
+            CurImageSource.ToBitmap().Save(imagePath, ImageFormat.Bmp);
+            var h_right = new HObject();
+            h_right.Dispose();
+            HOperatorSet.ReadImage(out h_right, imagePath);
+            var rightC = rightButtom.CaliperInfo.GetCaliperInfo();
+            var right = caliperService.GetMarkeLocal(h_right, rightC);
+
         }
         public bool SaveRecipeData()
         {

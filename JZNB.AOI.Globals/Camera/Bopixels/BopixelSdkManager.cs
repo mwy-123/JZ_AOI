@@ -65,8 +65,6 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         {
             if (_sdkInitialized) return true;
 
-            lock (_sdkLock)
-            {
                 if (_sdkInitialized) return true;
 
                 try
@@ -87,7 +85,6 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                     LogService.Instance.Error($"[BopixelSdk] SDK 初始化异常: {ex.Message}", "Bopixel");
                     return false;
                 }
-            }
         }
 
         public bool InitializeLog(string logFolder, Bopixel.scap_log_level level = Bopixel.scap_log_level.scap_info)
@@ -271,8 +268,6 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         {
             if (_disposed) return;
 
-            lock (_sdkLock)
-            {
                 foreach (var kv in _cards)
                 {
                     if (kv.Value.Handle != nint.Zero)
@@ -285,11 +280,10 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
 
                 if (_sdkInitialized)
                 {
-                    Bopixel.scap_done();
+                    //Bopixel.scap_done();
                     _sdkInitialized = false;
                     LogService.Instance.Info("[BopixelSdk] SDK 已关闭", "Bopixel");
                 }
-            }
 
             _disposed = true;
         }

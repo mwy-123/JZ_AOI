@@ -1123,16 +1123,19 @@ namespace JZNB.AOI.Common
         /// <summary>
         /// 所有边缘
         /// </summary>
+        [Display(Name = "All")]
         All,
 
         /// <summary>
         /// 正向边缘（暗到亮）
         /// </summary>
+        [Display(Name = "Positive")]
         Positive,
 
         /// <summary>
         /// 负向边缘（亮到暗）
         /// </summary>
+        [Display(Name = "Negative")]
         Negative
     }
 
@@ -1144,21 +1147,25 @@ namespace JZNB.AOI.Common
         /// <summary>
         /// 选择所有边缘
         /// </summary>
+        [Display(Name = "All")]
         All,
 
         /// <summary>
         /// 选择第一个边缘
         /// </summary>
+        [Display(Name = "First")]
         First,
 
         /// <summary>
         /// 选择最后一个边缘
         /// </summary>
+        [Display(Name = "Last")]
         Last,
 
         /// <summary>
         /// 选择幅度最大的边缘
         /// </summary>
+        [Display(Name = "Max")]
         Max
     }
 

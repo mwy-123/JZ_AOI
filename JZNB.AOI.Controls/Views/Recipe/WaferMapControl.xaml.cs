@@ -639,6 +639,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
                     var re = cellDics[s];
                     rect.Stroke = Brushes.Red;
                     SelectedUnit = GetUnitByRowCol(re.Item1, re.Item2);
+                    _lastRectangle = rect;
                 }
             }
             else
@@ -647,6 +648,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
                 var re = cellDics[s];
                 rect.Stroke = Brushes.Red;
                 SelectedUnit = GetUnitByRowCol(re.Item1, re.Item2);
+                _lastRectangle = rect;
             }
             
         }

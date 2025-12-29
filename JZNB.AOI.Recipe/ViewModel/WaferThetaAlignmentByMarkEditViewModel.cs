@@ -481,9 +481,9 @@ namespace JZNB.AOI.Recipe.ViewModel
             rightIamgePos.X = rightRes.Column;
             rightIamgePos.Y = rightRes.Row;
 
-            double ascale =_cameraService.GetPixelEquivalentByCameraAndLens(leftMark.CameraKey, leftMark.LensKey);
-            ascale = 0.00173;
-            Position2D scale = new Position2D(ascale, ascale);
+            var ascale =_cameraService.GetPixelEquivalentByCameraAndLens(leftMark.CameraKey, leftMark.LensKey);
+            ascale.X = 0.00173;
+            Position2D scale = new Position2D(ascale.X, ascale.Y);
             var leftMarkStage = OpenCVAlgService.GetTemplatePosOfStage(leftIamgePos, leftMark, leftIamge.Width, leftIamge.Height, scale);
             var rightMarkStage = OpenCVAlgService.GetTemplatePosOfStage(rightIamgePos, rightMark, rightIamge.Width, rightIamge.Height, scale);
 

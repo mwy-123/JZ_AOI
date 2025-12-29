@@ -57,11 +57,11 @@
                                         </Grid>
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="EdgeSelect:" VerticalAlignment="Center"/>
-                                            <controls:EnumComboBox  EnumType="{x:Type common:EdgeSelect}" Margin="5" Grid.Column="0" ItemsSource="{Binding ReferenceEdgeSelect}" Width="100" HorizontalAlignment="Left" />
+                                            <controls:EnumComboBox EnumType="{x:Type common:EdgeSelect}"  SelectedEnum="{Binding ReferenceEdgeSelect}" Margin="5" Grid.Column="0" Width="100" HorizontalAlignment="Left" />
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="EdgeTransition:" VerticalAlignment="Center"/>
-                                            <controls:EnumComboBox EnumType="{x:Type common:EdgeTransition}" Margin="5" Grid.Column="1" ItemsSource="{Binding ReferenceEdgeTransition}" Width="100" HorizontalAlignment="Left" />
+                                            <controls:EnumComboBox EnumType="{x:Type common:EdgeTransition}" SelectedEnum="{Binding ReferenceEdgeTransition}" Margin="5" Grid.Column="1"  Width="100" HorizontalAlignment="Left" />
                                         </StackPanel>
                                   
                                     </StackPanel>

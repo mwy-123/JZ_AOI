@@ -276,8 +276,6 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
 
         public bool Connect()
         {
-            lock (_lockObject)
-            {
                 if (IsConnected) return true;
 
                 try
@@ -305,13 +303,10 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                     Status = CameraStatus.Error;
                     return false;
                 }
-            }
         }
 
         public bool Disconnect()
         {
-            lock (_lockObject)
-            {
                 if (!IsConnected) return true;
 
                 try
@@ -337,7 +332,6 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                     OnError(-1, $"断开连接异常: {ex.Message}");
                     return false;
                 }
-            }
         }
 
         private void RefreshCameraInfo()
@@ -369,8 +363,6 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
 
         public bool StartGrabbing(uint bufferCount)
         {
-            lock (_lockObject)
-            {
                 if (!IsConnected)
                 {
                     OnError(-1, "相机未连接");
@@ -401,13 +393,10 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                     StopFrameProcessing();
                     return false;
                 }
-            }
         }
 
         public bool StopGrabbing()
         {
-            lock (_lockObject)
-            {
                 if (!IsGrabbing) return true;
 
                 try
@@ -435,7 +424,6 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                     OnError(-1, $"停止采集异常: {ex.Message}");
                     return false;
                 }
-            }
         }
 
 

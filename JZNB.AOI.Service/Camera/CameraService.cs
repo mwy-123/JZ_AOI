@@ -322,14 +322,14 @@ namespace JZNB.AOI.Service.Camera
 
                 if (shouldAutoConnect)
                 {
-                    new Thread(() =>
+                    Task.Run(() =>
                     {
                         camera.Connect();
 
                         // 图像显示 X/Y 方向翻转
                         camera.Adapter.SetString("ReverseX", camera.Config.IsXFlip.ToString(), ParameterLevel.Camera);
                         camera.Adapter.SetString("ReverseY", camera.Config.IsYFlip.ToString(), ParameterLevel.Camera);
-                    }).Start(); ;
+                    });
                 }
 
                 RegisterCamera(camera);
@@ -987,14 +987,14 @@ namespace JZNB.AOI.Service.Camera
         /// <param name="cameraKey">相机唯一标识</param>
         /// <param name="lensKey">镜头唯一标识</param>
         /// <returns>double (像素当量值，单位如 mm/pixel</returns>
-        public double GetPixelEquivalentByCameraAndLens(string cameraKey, string lensKey)
+        public (double X, double Y) GetPixelEquivalentByCameraAndLens(string cameraKey, string lensKey)
         {
             ICamera? camera =  GetCamera(cameraKey);
             if (camera != null)
             {
-                return camera.MFTurret!.TurretConfig!.CurrentPixelSizeX;
+                return(camera.MFTurret!.TurretConfig!.CurrentPixelSizeX, camera.MFTurret!.TurretConfig!.CurrentPixelSizeY) ;
             }
-            return -1;
+            return (-1,-1);
         }
 
         /// <summary>
@@ -1835,8 +1835,9 @@ namespace JZNB.AOI.Service.Camera
                     try
                     {
                         UnsubscribeCameraEvents(camera);
-                        camera.Disconnect();
-                        camera.Dispose();
+                        //camera?.StopGrabbing();
+                        camera?.Disconnect();
+                        camera?.Dispose();
                     }
                     catch (Exception ex)
                     {
@@ -1880,7 +1881,6 @@ namespace JZNB.AOI.Service.Camera
         /// </summary>
         ~CameraService()
         {
-            Dispose(true);
         }
 
         #endregion
