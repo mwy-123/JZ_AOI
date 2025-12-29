@@ -3,6 +3,7 @@ using Dm.util;
 using HalconDotNet;
 using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
+using JZNB.AOI.Common.Map;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
@@ -130,6 +131,8 @@ namespace JZNB.AOI.Recipe.Model
             }
         }
 
+     
+
         public string MeasureDiesSaveName { get; set; } = "MeasureDies";
         public string ReferenceUnitsSaveName { get; set; } = "ReferenceUnits";
         public DieShift()
@@ -156,6 +159,10 @@ namespace JZNB.AOI.Recipe.Model
             ICaliperService caliperService = NavContainer.NavService.Services.GetService<ICaliperService>();
 
             //补全基准点拍照得到值
+            var references = SetUnitPos(ReferenceUnits,caliperService,heightMeasureService,motionService,cameraService);
+
+
+
             string cameraKey = string.Empty;
             string lensKey = string.Empty;
             var allDies = GetAllDiesAndSetXY(MeasureUnits, cameraService);
@@ -170,6 +177,79 @@ namespace JZNB.AOI.Recipe.Model
             //todo 打印结果
             return true;
         }
+
+        private List<DieResult> SetUnitPos(List<UnitInfo> units, ICaliperService caliperService, IHeightMeasureSensorService heightMeasure, IMotionService motionService,ICameraService cameraService)
+        {
+            List<DieResult> dieResults = new List<DieResult>();
+            List<UnitInfo> unitInfos = new List<UnitInfo>();
+            //补全，获取高度差
+            double heightOffset = 0;
+            foreach (var unit in units)
+            {
+                var unitInfo = new UnitInfo();
+                unitInfo = unit.DeepCopyBySerialization();
+                unitInfos.Add(unitInfo);
+
+            }
+            foreach(var unitInfo in unitInfos)
+            {
+                motionService.AxesAbsMove3D(unitInfo.LeftTopPosition);
+                var heightResult = heightMeasure.StartOneAcquisition();
+                heightMeasure.StopAcquisition();
+                unitInfo.LeftTopPosition.Z = heightResult.FirstOrDefault() - heightOffset;
+
+                motionService.AxesAbsMove3D(unitInfo.RightBottomPosition);
+                heightResult = heightMeasure.StartOneAcquisition();
+                heightMeasure.StopAcquisition();
+                unitInfo.RightBottomPosition.Z = heightResult.FirstOrDefault() - heightOffset;
+            }
+            foreach (var unit in unitInfos)
+            {
+                motionService.AxesAbsMove3D(unit.LeftTopPosition);
+                var leftImage = cameraService.GetImageByCameraKey(unit.LeftTopPosition.CameraKey);
+                motionService.AxesAbsMove3D(unit.RightBottomPosition);
+                var rightImage = cameraService.GetImageByCameraKey(unit.RightBottomPosition.CameraKey);
+                //需要补全图像保存位置
+                string imageSaveDir = "";
+                string leftImageName = "";
+                string rightImageName = "";
+                string leftImageSavePath = Path.Combine(imageSaveDir, leftImageName);
+                string rightImageSavePath = Path.Combine(imageSaveDir, rightImageName);
+                leftImage.ToBitmap().Save(leftImageSavePath, ImageFormat.Bmp);
+                rightImage.ToBitmap().Save(rightImageSavePath, ImageFormat.Bmp);
+
+                CaliperInfo letfTopCaliperInfo = null, rightBottomCaliperInfo = null;
+                HObject rightImageH, leftImageH;
+                HOperatorSet.GenEmptyObj(out rightImageH);
+                HOperatorSet.GenEmptyObj(out leftImageH);
+
+                DieResult dieResult = new DieResult();
+                try
+                {
+                    HOperatorSet.ReadImage(out leftImageH, leftImageSavePath);
+                    HOperatorSet.ReadImage(out rightImageH, rightImageSavePath);
+
+                    letfTopCaliperInfo = unit.LeftTopPosition.CaliperInfo.GetCaliperInfo();
+                    rightBottomCaliperInfo = unit.RightBottomPosition.CaliperInfo.GetCaliperInfo();
+
+                    var leftRes = caliperService.GetMarkeLocal(leftImageH, letfTopCaliperInfo);
+                    var rightRes = caliperService.GetMarkeLocal(rightImageH, letfTopCaliperInfo);
+
+                    //ROW COL
+                    dieResult.LeftTopPos = new Position2D(leftRes.y, leftRes.x);
+                    dieResult.RightBottomPos = new Position2D(rightRes.y, rightRes.x);
+                }
+                catch (Exception ex)
+                {
+
+                }
+                dieResults.Add(dieResult);
+            }
+           
+            
+            return dieResults;
+        }
+
 
         //获取所有Die,并且把Die的mark点坐标替换为目标相机镜头坐标系
         private List<List<DieInfo>> GetAllDiesAndSetXY(List<UnitInfo> measureUnits,ICameraService cameraService) 

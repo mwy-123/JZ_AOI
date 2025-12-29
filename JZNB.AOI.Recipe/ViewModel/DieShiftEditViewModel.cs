@@ -173,7 +173,13 @@ namespace JZNB.AOI.Recipe.ViewModel
         private MarkPosition _selectedMeasureDieMarks;
         #endregion
 
+        #region 选测Unit
 
+        [ObservableProperty]
+        private ObservableCollection<UnitInfo> _measureUnits = new ObservableCollection<UnitInfo>();
+        [ObservableProperty]
+        private UnitInfo _selectedMeasureUnit;
+        #endregion
 
         // private MotionService _motionService;
         public DieShiftEditViewModel()
@@ -506,6 +512,30 @@ namespace JZNB.AOI.Recipe.ViewModel
         }
         #endregion
 
+        #region 选测Unit方法
+        [RelayCommand]
+        private void AddMeasureUnit()
+        { 
+            if(SelectedUnit == null)
+            {
+                MessageBox.Show("请先在晶粒分布图选择一个unit!","Tips",MessageBoxButton.OK);
+            }
+            MeasureUnits.Add(SelectedUnit);
+        }
+        [RelayCommand]
+        private void DeleteMeasureUnit()
+        {
+            if (SelectedMeasureUnit == null)
+            {
+                MessageBox.Show("请先在列表中选择一个unit!", "Tips", MessageBoxButton.OK);
+            }
+            if(MessageBox.Show("确认删除吗?","Tips",MessageBoxButton.OKCancel) == MessageBoxResult.OK)
+            {
+                MeasureUnits.Remove(SelectedMeasureUnit);
+            }
+
+        }
+        #endregion
 
         #region 公共方法
         private void SendCreateROIMessage(Guid guid)
@@ -760,6 +790,15 @@ namespace JZNB.AOI.Recipe.ViewModel
                 units.Add(unit);
             }
             UnitInfos = units;
+
+            if(_dieShift.MeasureUnits != null)
+            {
+                foreach(var unit in _dieShift.MeasureUnits)
+                {
+                    MeasureUnits.Add(unit);
+                }
+            }
+
             WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(this, Commons.TOKEN_DRAW_ROI_COMPLETED, ResloveRoi);
         }
         public bool RunTeach()
@@ -821,6 +860,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 _dieShift.ReferenceUnits = ReferenceUnits.ToList();
                 _dieShift.MeasureDies = MeasureDies.ToList();
+                _dieShift.MeasureUnits = MeasureUnits.ToList();
                 _dieShift.IsEnable = IsActive;
                 _dieShift.IsOneDie = IsOneDie ;
                 //_dieShift.ShiftRange = ra

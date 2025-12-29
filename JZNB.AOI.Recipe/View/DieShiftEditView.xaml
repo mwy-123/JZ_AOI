@@ -207,7 +207,15 @@
                             </StackPanel>
                         </ScrollViewer>
                     </TabItem>
-
+                    <TabItem Header="Measure Unit">
+                        <StackPanel>
+                            <ListBox Margin="5" ItemsSource="{Binding MeasureUnits}" SelectedItem="{Binding SelectedMeasureUnit}" MinHeight="50"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="Add unit" Command="{Binding AddMeasureUnitCommand}"  Margin="2" Padding="10,3" Background="#4CAF50" Foreground="White"/>
+                                <Button Content="{DynamicResource Delete}" Command="{Binding DeleteMeasureUnitCommand}" Margin="2" Padding="10,3" Background="Red" Foreground="White"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </TabItem>
                 </TabControl>
                 <Grid>
                     <!-- 轴操作控件 -->
