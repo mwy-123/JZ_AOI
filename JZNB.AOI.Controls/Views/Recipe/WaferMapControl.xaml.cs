@@ -243,6 +243,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
         }
         private Dictionary<string,Tuple<int,int>> cellDics = new Dictionary<string, Tuple<int, int>>();
         private List<Rectangle> rects = new List<Rectangle>();
+        private Brush gridBrush = new SolidColorBrush(Colors.Gray);
         private void DrawGridInsideCircleToRect(int rows, int cols )
         {
             Application.Current.Dispatcher.Invoke(() =>
@@ -266,7 +267,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
             double cellHeight = canvasHeight / rows;
             _girdSize = new Point(cellWidth, cellHeight);
             Color gridColor = Colors.Gray;
-            Brush gridBrush = new SolidColorBrush(gridColor);
+            gridBrush = new SolidColorBrush(gridColor);
             int i = 0;
             // 绘制格子单元格（只绘制在圆形内的）
             for (int row = 0; row < rows; row++)
@@ -619,16 +620,35 @@ namespace JZNB.AOI.Controls.Views.Recipe
             MapScaleTransform.ScaleX = Scale;
             MapScaleTransform.ScaleY = Scale;
         }
-
+        private Rectangle _lastRectangle;
         private void WaferMapCanvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             var rect = e.Source as Rectangle;
             if (rect == null)
                 return;
-            var s = rect.Name;
-            var re= cellDics[s];
-            rect.Stroke = Brushes.Red;
-            SelectedUnit = GetUnitByRowCol(re.Item1, re.Item2);
+            if(_lastRectangle != null)
+            {
+                _lastRectangle.Stroke = gridBrush;
+                if (_lastRectangle == rect)
+                {
+                    SelectedUnit = null;
+                }
+                else
+                {
+                    var s = rect.Name;
+                    var re = cellDics[s];
+                    rect.Stroke = Brushes.Red;
+                    SelectedUnit = GetUnitByRowCol(re.Item1, re.Item2);
+                }
+            }
+            else
+            {
+                var s = rect.Name;
+                var re = cellDics[s];
+                rect.Stroke = Brushes.Red;
+                SelectedUnit = GetUnitByRowCol(re.Item1, re.Item2);
+            }
+            
         }
         private UnitInfo GetUnitByRowCol(int row, int column)
         {

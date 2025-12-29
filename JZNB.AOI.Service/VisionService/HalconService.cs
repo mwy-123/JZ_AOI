@@ -1,5 +1,6 @@
 ﻿using HalconDotNet;
 using JZ.AOI.Common;
+using JZNB.AOI.Model;
 using System.IO;
 using System.Windows;
 
@@ -215,6 +216,64 @@ namespace JZNB.AOI.Service.VisionService
                 return false;
             }
         }
+
+
+        // 坐标变换计算类
+        /// <summary>
+        /// 建立坐标系并计算目标线段的角度和中点
+        /// </summary>
+        /// <param name="basePoints">基准点集合（必须包含恰好2个点）</param>
+        /// <param name="targetPoints">目标点集合（必须包含恰好2个点）</param>
+        /// <returns>变换结果，包含角度和中点坐标</returns>
+        /// <exception cref="ArgumentException">当点集合不包含恰好2个点时抛出</exception>
+        public static TransformResult CalculateLineInNewCoordinate(List<Model.Point> basePoints, List<Model.Point> targetPoints)
+        {
+            // 检查输入参数
+            if (basePoints.Count != 2 || targetPoints.Count != 2)
+            {
+                throw new ArgumentException("每个集合必须包含恰好2个点");
+            }
+
+            Model.Point base1 = basePoints[0];
+            Model.Point base2 = basePoints[1];
+            Model.Point target1 = targetPoints[0];
+            Model.Point target2 = targetPoints[1];
+
+            // 建立新坐标系
+            // 1. 计算原点（基准线段中点）
+            Model.Point origin = new Model.Point((base1.X + base2.X) / 2.0, (base1.Y + base2.Y) / 2.0);
+
+            // 2. 计算X轴方向（基准线段方向：从点0到点1）
+            Model.Point xAxis = (base2 - base1).Normalize();
+
+            // 3. 计算Y轴方向（垂直于X轴，正方向为下到上）
+            Model.Point yAxis = new Model.Point(xAxis.Y, -xAxis.X);  // 顺时针旋转90度，使Y正方向为下到上
+
+            // 将目标点转换到新坐标系的内部函数
+            Model.Point TransformPoint(Model.Point p)
+            {
+                Model.Point relative = p - origin;
+                double newX = relative.X * xAxis.X + relative.Y * xAxis.Y;  // 点积计算新X坐标
+                double newY = relative.X * yAxis.X + relative.Y * yAxis.Y;  // 点积计算新Y坐标
+                return new Model.Point(newX, newY);
+            }
+
+            Model.Point newTarget1 = TransformPoint(target1);
+            Model.Point newTarget2 = TransformPoint(target2);
+
+            // 计算目标线段在新坐标系下的中点
+            Model.Point midpoint = new Model.Point((newTarget1.X + newTarget2.X) / 2.0,
+                                      (newTarget1.Y + newTarget2.Y) / 2.0);
+
+            // 计算目标线段在新坐标系下的角度
+            Model.Point direction = newTarget2 - newTarget1;
+            double angle = Math.Atan2(direction.Y, direction.X);
+
+            return new TransformResult(angle, midpoint);
+        }
+
+
+
     }
 
     public class ShapeMatchResult
