@@ -358,7 +358,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<RotationCenterCaliViewModel>();
             NavService.Container.AddSingleton<SOHAdjustCoplanarityViewMode>();
 
-            
+
             NavService.Container.AddSingleton<SingleAxisViewModel>();
             NavService.Container.AddSingleton<IMotionService, MotionService>();
             NavService.Container.AddSingleton<MotionSafetyController>();
@@ -819,7 +819,7 @@ namespace JZNB.AOI.Main
             info.add(new AxisInfo() { AxisName = eAxisName.X.toString(), AxisNumber = 1, HomeBufferIndex = 0 });
             info.add(new AxisInfo() { AxisName = eAxisName.Y.toString(), AxisNumber = 0, HomeBufferIndex = 1 });
             info.add(new AxisInfo() { AxisName = eAxisName.Z.toString(), AxisNumber = 4, HomeBufferIndex = 2 });
-            info.add(new AxisInfo() { AxisName = eAxisName.R.toString(), AxisNumber = 6, HomeBufferIndex = 5 });
+            info.add(new AxisInfo() { AxisName = eAxisName.R.toString(), AxisNumber = 6, HomeBufferIndex = 5, PositiveSoftLimit = 10, NegativeSoftLimit = -10 });
             if (BaseDBService<AxisInfo>.Instance!.AsInsertable(info).ExecuteCommand() == 0)
             {
                 var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
@@ -1385,7 +1385,7 @@ namespace JZNB.AOI.Main
                 Protocol = Protocol.SerialPort,
                 TcpIpAddress = "192.168.1.100",
                 TcpPort = 5000,
-                SerialPort = 3,                     // COM3
+                SerialPort = 6,                     // COM3
                 SerialPortBaudRate = 115200,
                 SerialPortDataBits = 8,
                 SerialPortParity = Parity.Even,
@@ -1421,7 +1421,7 @@ namespace JZNB.AOI.Main
                 Name = "红光5X镜头",
                 Enable = true,
                 Magnification = Magnification.Lens_5X,
-                Pos = 2000,
+                Pos = -10000,
                 IsReference = false,
                 OffsetX = 0,
                 OffsetY = 0,
@@ -1452,7 +1452,7 @@ namespace JZNB.AOI.Main
                 Name = "红光10X镜头",
                 Enable = true,
                 Magnification = Magnification.Lens_10X,
-                Pos = 3000,
+                Pos = -360000,
                 IsReference = false,
                 OffsetX = 0,
                 OffsetY = 0,
@@ -1508,9 +1508,9 @@ namespace JZNB.AOI.Main
             {
                 TurretId = whiteTurretId,
                 PixelSizeCaliID = whiteLens5xCaliId,
-                Name = "白光5X镜头",
+                Name = "白光2X镜头",
                 Enable = true,
-                Magnification = Magnification.Lens_5X,
+                Magnification = Magnification.Lens_2X,
                 Pos = -360000,
                 IsReference = false,
                 OffsetX = 0,

@@ -7,7 +7,7 @@
              xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
              mc:Ignorable="d"
              d:DesignHeight="450"
-             d:DesignWidth="800">
+             d:DesignWidth="900">
     <UserControl.Resources>
         <Style TargetType="GroupBox">
             <Setter Property="Margin"
@@ -92,13 +92,20 @@
                         <TextBox Text="{Binding TbActualPos}"
                                  IsReadOnly="True"
                                  FontWeight="Bold" />
-                        <TextBlock Text="孔位1位置:  mms" />
-                        <TextBox Text="{Binding TbSetPos1}"
+                        <TextBlock Text="2X镜头位置:  mms" />
+                        <TextBox Text="{Binding LensPos2X}"
                                  IsReadOnly="True"
+                                  IsEnabled="{Binding IsEnable2XLens}"
                                  FontWeight="Bold" />
-                        <TextBlock Text="孔位2位置:  mms" />
-                        <TextBox Text="{Binding TbSetPos2}"
+                        <TextBlock Text="5X镜头位置:  mms" />
+                        <TextBox Text="{Binding LensPos5X}"
                                  IsReadOnly="True"
+                                 IsEnabled="{Binding IsEnable5XLens}"
+                                 FontWeight="Bold" />
+                        <TextBlock Text="10X镜头位置:  mms" />
+                        <TextBox Text="{Binding LensPos10X}"
+                                 IsReadOnly="True"
+                                  IsEnabled="{Binding IsEnable10XLens}"
                                  FontWeight="Bold" />
                     </StackPanel>
 
@@ -168,10 +175,18 @@
                                             Command="{Binding BtnSetZeroCommand}" />
                                     <Button Content="归零"
                                             Command="{Binding BtnGoHomeCommand}" />
-                                    <Button Content="孔位1"
-                                            Command="{Binding BtnMovePos1Command}" />
-                                    <Button Content="孔位2"
-                                            Command="{Binding BtnMovePos2Command}" />
+                                    <Button Content="2X镜头"
+                                            Command="{Binding BtnMovePosCommand}"
+                                            CommandParameter="Lens_2X"
+                                            IsEnabled="{Binding IsEnable2XLens}"/>
+                                    <Button Content="5X镜头"
+                                            Command="{Binding BtnMovePosCommand}" 
+                                            CommandParameter="Lens_5X"
+                                            IsEnabled="{Binding IsEnable5XLens}"/>
+                                    <Button Content="10X镜头"
+                                            Command="{Binding BtnMovePosCommand}" 
+                                            CommandParameter="Lens_10X"
+                                            IsEnabled="{Binding IsEnable10XLens}"/>
                                 </WrapPanel>
                             </GroupBox>
 
@@ -179,11 +194,20 @@
                             <GroupBox Header="参数快速设置">
                                 <Grid>
                                     <StackPanel HorizontalAlignment="Left">
-                                        <Button Content="设置孔位1"
-                                                Command="{Binding BtnSetPos1Command}"
+                                        <Button Content="设置2X点位"
+                                                Command="{Binding BtnSetPosCommand}"
+                                                CommandParameter="Lens_2X"
+                                                IsEnabled="{Binding IsEnable2XLens}"
                                                 Margin="0,2" />
-                                        <Button Content="设置孔位2"
-                                                Command="{Binding BtnSetPos2Command}"
+                                        <Button Content="设置5X点位"
+                                                Command="{Binding BtnSetPosCommand}"
+                                                CommandParameter="Lens_5X"
+                                                IsEnabled="{Binding IsEnable5XLens}"
+                                                Margin="0,2" />
+                                        <Button Content="设置10X点位"
+                                                Command="{Binding BtnSetPosCommand}"
+                                                CommandParameter="Lens_10X"
+                                                IsEnabled="{Binding IsEnable10XLens}"
                                                 Margin="0,2" />
                                     </StackPanel>
                                 </Grid>

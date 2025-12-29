@@ -73,7 +73,7 @@ namespace JZNB.AOI.Service.Motion
             double negativeSoftLimit = axisInfo.NegativeSoftLimit;
             if (targetPosition > positiveSoftLimit || targetPosition < negativeSoftLimit)
             {
-                LogService.Instance.Warn($"{targetPosition}轴运动越界，目标位置：{targetPosition}，软极限范围：[{negativeSoftLimit}, {positiveSoftLimit}]", "MotionSafetyController");
+                LogService.Instance.Warn($"{axisName}轴运动越界，目标位置：{targetPosition}，软极限范围：[{negativeSoftLimit}, {positiveSoftLimit}]", "MotionSafetyController");
                 return false;
             }
             return true;
