@@ -3,7 +3,6 @@ using Dm.util;
 using HalconDotNet;
 using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
-using JZNB.AOI.Common.Map;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
