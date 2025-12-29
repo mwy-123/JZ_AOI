@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using System.Windows.Media;
 using System.Xml.Serialization;
 
-namespace JZNB.AOI.Common.Map.Entity
+namespace JZNB.AOI.Model.Map
 {
     public enum eBinCodeDie
     {

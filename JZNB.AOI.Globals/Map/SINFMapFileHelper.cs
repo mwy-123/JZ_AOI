@@ -1,6 +1,4 @@
-﻿using JZNB.AOI.Common.Map;
-using JZNB.AOI.Common.Map.Entity;
-using JZNB.AOI.Logging;
+﻿using JZNB.AOI.Logging;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -14,7 +12,7 @@ using System.Threading.Tasks;
 using System.Windows.Media;
 using System.Xml.Serialization;
 
-namespace JZNB.AOI.Common
+namespace JZNB.AOI.Globals.Map
 {
     public class SINFMapFileHelper : BaseMapFileHelper
     {

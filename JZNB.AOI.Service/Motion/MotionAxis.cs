@@ -2,6 +2,8 @@
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.DbModel.Base;
+using JZNB.AOI.NavContainer;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +16,7 @@ namespace JZNB.AOI.Service.Motion
 {
     public class MotionAxis
     {
+
         public string ModuleName { get; set; } = "Axis";
         public Api? Channel { get; set; }
 
@@ -28,17 +31,33 @@ namespace JZNB.AOI.Service.Motion
         public string AxisName { get; set; }
 
         private int HomeBufferIndex { get; set; }
+
+        /// <summary>
+        /// 单轴运动安全事件
+        /// </summary>
+        private event Func<double, bool>? SingleAxisMotionSafetyEvent;
+        /// <summary>
+        /// 单轴回零安全事件
+        /// </summary>
+        private event Func<bool>? SingleAxisHomeSafetyEvent;
         public MotionAxis(int axisNumber, int homeBufferIndex, string axisName)
         {
             AxisNumber = axisNumber;
             Axis = (Axis)axisNumber;
             HomeBufferIndex = homeBufferIndex;
             AxisName = axisName;
+
+            var motionSafetyController = NavService.Services?.GetService<MotionSafetyController>();
+            SingleAxisMotionSafetyEvent = motionSafetyController!.CheckSingleAxisMotionSafety(AxisName);
+            SingleAxisHomeSafetyEvent = motionSafetyController!.CheckSingleAxisHomeSafety(AxisName);
         }
         public bool Home(int timeout = 10000)
         {
             try
             {
+                if (!(bool)SingleAxisHomeSafetyEvent!.Invoke())
+                    return false;
+
                 LogService.Instance.Info($"Axis {AxisName} Home Start", ModuleName);
                 // 检查缓冲区是否存在
                 double existingBufferCount = Channel!.GetBuffersCount();
@@ -81,47 +100,66 @@ namespace JZNB.AOI.Service.Motion
             }
         }
 
-
+        /// <summary>
+        /// 绝对运动
+        /// </summary>
+        /// <param name="pos"></param>
+        /// <returns></returns>
         public bool MoveAbsolute(double pos)
         {
             if (!IsConnected) return false;
             try
             {
+                if (!(bool)SingleAxisMotionSafetyEvent!.Invoke(pos))
+                    return false;
+
                 LogService.Instance.Info($"Axis {AxisName} MoveAbsolute Start", ModuleName);
-                if (!CheckServoEnable())
-                {
-                    EnableServo(true);
-                }
+                if (!CheckServoEnable() || !EnableServo(true))
+                    return false;
+
                 // 执行绝对运动
 
                 Channel!.ToPoint(MotionFlags.ACSC_NONE, Axis, pos);
-                WaitMotion();
+                if (!WaitMotion())
+                    return false;
                 LogService.Instance.Info($"Axis {AxisName} MoveAbsolute End", ModuleName);
                 return true;
             }
             catch (Exception ex)
             {
+                Stop();
                 LogService.Instance.Warn($"绝对运动失败: {ex.Message}", ModuleName);
                 return false;
             }
 
         }
+        /// <summary>
+        /// 相对运动
+        /// </summary>
+        /// <param name="pos"></param>
+        /// <returns></returns>
         public bool MoveRelative(double pos)
         {
             if (!IsConnected) return false;
             try
             {
+                double targetPosition = GetPosition() + pos;
+                if (!(bool)SingleAxisMotionSafetyEvent!.Invoke(targetPosition))
+                    return false;
                 LogService.Instance.Info($"Axis {AxisName} MoveRelative Start", ModuleName);
-                if (!CheckServoEnable())
-                {
-                    EnableServo(true);
-                }
+
+                if (!CheckServoEnable() || !EnableServo(true))
+                    return false;
                 Channel!.ToPoint(MotionFlags.ACSC_AMF_RELATIVE, Axis, pos);
+
+                if (!WaitMotion())
+                    return false;
                 LogService.Instance.Info($"Axis {AxisName} MoveRelative End", ModuleName);
                 return true;
             }
             catch (Exception ex)
             {
+                Stop();
                 LogService.Instance.Warn($"相对运动失败: {ex.Message}", ModuleName);
                 return false;
             }
@@ -132,12 +170,16 @@ namespace JZNB.AOI.Service.Motion
             if (!IsConnected) return false;
             try
             {
+                LogService.Instance.Info($"Axis {AxisName} MoveJog Start", ModuleName);
+                if (!CheckServoEnable() || !EnableServo(true))
+                    return false;
                 double speed = dir ? /*MotionInfo!.Velocity*/10 : -10/*MotionInfo!.Velocity*/;
                 Channel!.Jog(MotionFlags.ACSC_AMF_VELOCITY, Axis, speed);
                 return true;
             }
             catch (Exception ex)
             {
+                Stop();
                 LogService.Instance.Warn($"JOG运动失败: {ex.Message}", ModuleName);
                 return false;
             }
@@ -154,6 +196,7 @@ namespace JZNB.AOI.Service.Motion
             }
             catch (Exception ex)
             {
+                Stop();
                 LogService.Instance.Warn($"等待运动完成失败: {ex.Message}", ModuleName);
                 return false;
             }
@@ -186,7 +229,7 @@ namespace JZNB.AOI.Service.Motion
             if (!IsConnected) return 0;
             try
             {
-                double pos =  Channel!.GetFPosition(Axis);
+                double pos = Channel!.GetFPosition(Axis);
                 return Math.Round(pos, 4);
             }
             catch

@@ -13,8 +13,7 @@ namespace JZNB.AOI.Service.Motion
 {
     public interface IMotionService
     {
-
-
+        
         MotionAxis? AxisX { get; set; }
         MotionAxis? AxisY { get; set; }
         MotionAxis? AxisZ { get; set; }

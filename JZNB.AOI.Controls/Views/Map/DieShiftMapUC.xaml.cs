@@ -25,7 +25,7 @@ namespace JZNB.AOI.Controls.Views.Map
         #region 依赖属性
 
         public static readonly DependencyProperty DiePositionsProperty =
-            DependencyProperty.Register("DiePositions", typeof(List<DiePosition>),
+            DependencyProperty.Register("Dies", typeof(List<MapDie>),
                 typeof(DieShiftMapUC),
                 new PropertyMetadata(null, OnDiePositionsChanged));
 
@@ -88,9 +88,9 @@ namespace JZNB.AOI.Controls.Views.Map
 
         #region 属性
 
-        public List<DiePosition> DiePositions
+        public List<MapDie> Dies
         {
-            get => (List<DiePosition>)GetValue(DiePositionsProperty);
+            get => (List<MapDie>)GetValue(DiePositionsProperty);
             set => SetValue(DiePositionsProperty, value);
         }
 
@@ -179,12 +179,12 @@ namespace JZNB.AOI.Controls.Views.Map
         {
             InitializeComponent();         
             Loaded += OnLoaded;
-            DiePositions = GenerateTestData();
+            Dies = GenerateTestData();
         }
 
-        private List<DiePosition> GenerateTestData()
+        private List<MapDie> GenerateTestData()
         {
-            var positions = new List<DiePosition>();
+            var positions = new List<MapDie>();
             var random = new Random(123);
 
             // Die对角线长度
@@ -209,7 +209,7 @@ namespace JZNB.AOI.Controls.Views.Map
                         double actualX = idealX + Math.Cos(angle) * deviation;
                         double actualY = idealY + Math.Sin(angle) * deviation;
 
-                        positions.Add(new DiePosition(
+                        positions.Add(new MapDie(
                             i + 15, // 转换为正索引
                             j + 15,
                             idealX,
@@ -287,7 +287,7 @@ namespace JZNB.AOI.Controls.Views.Map
                 if (_canvasWidth <= 50 || _canvasHeight <= 50) return;
             }
 
-            if (DiePositions == null || DiePositions.Count == 0)
+            if (Dies == null || Dies.Count == 0)
                 return;
 
             ClearCanvas();
@@ -474,7 +474,7 @@ namespace JZNB.AOI.Controls.Views.Map
 
         private void DrawGrid()
         {
-            if (!ShowGrid || DiePositions.Count == 0) return;
+            if (!ShowGrid || Dies.Count == 0) return;
 
             // 使用实际晶圆半径绘制网格
             double waferRadius = WaferDiameter / 2;
@@ -677,9 +677,9 @@ namespace JZNB.AOI.Controls.Views.Map
 
         private void DrawDeviations()
         {
-            if (!ShowDeviations || DiePositions.Count == 0) return;
+            if (!ShowDeviations || Dies.Count == 0) return;
 
-            foreach (var die in DiePositions)
+            foreach (var die in Dies)
             {
                 if (!IsPointInWafer(die.IdealX, die.IdealY) &&
                     !IsPointInWafer(die.ActualX, die.ActualY))
@@ -692,7 +692,7 @@ namespace JZNB.AOI.Controls.Views.Map
             }
         }
 
-        private void DrawSimpleScaledDeviation(Point idealPoint, Point actualPoint, DiePosition die)
+        private void DrawSimpleScaledDeviation(Point idealPoint, Point actualPoint, MapDie die)
         {
             double deviation = die.Deviation;
             double diagonal = Math.Sqrt(DieWidth * DieWidth + DieHeight * DieHeight);
@@ -848,7 +848,7 @@ namespace JZNB.AOI.Controls.Views.Map
         }
 
 
-        private ToolTip CreateSharedToolTip(DiePosition die, double ratio)
+        private ToolTip CreateSharedToolTip(MapDie die, double ratio)
         {
             var stackPanel = new StackPanel
             {
