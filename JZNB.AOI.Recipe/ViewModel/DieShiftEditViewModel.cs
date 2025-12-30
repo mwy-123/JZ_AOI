@@ -864,7 +864,11 @@ namespace JZNB.AOI.Recipe.ViewModel
             var leftCameraKey = unit.LeftTopPosition.CameraKey;
             var leftLensKey = unit.LeftBottomPosition.LensKey;
             var scale =_cameraService.GetPixelEquivalentByCameraAndLens(leftCameraKey, leftLensKey);
-
+            var leftIamgePos = new Position2D(left.y, left.x);
+            var scale1 = new Position2D(scale.Y, scale.X);
+            var cameraWidth = _cameraService.GetCamera(leftCameraKey).Config.Width;
+            var cameraHeight = _cameraService.GetCamera(leftCameraKey).Config.Height;
+            var stagePos = OpenCVAlgService.GetTemplatePosOfStage(leftIamgePos, reftpos, (int)cameraWidth, (int)cameraHeight, scale1);
 
             _motionService.AxesAbsMove3D(rightButtom);
             CurImageSource = _cameraService.GetImageByCameraKey(SelectedCamera.GetKey());
@@ -876,6 +880,11 @@ namespace JZNB.AOI.Recipe.ViewModel
             HOperatorSet.ReadImage(out h_right, imagePath);
             var rightC = rightButtom.CaliperInfo.GetCaliperInfo();
             var right = caliperService.GetMarkeLocal(h_right, rightC);
+            var rightIamgePos = new Position2D(right.y, right.x);
+
+            var stagePosR = OpenCVAlgService.GetTemplatePosOfStage(rightIamgePos, rightButtom, (int)cameraWidth, (int)cameraHeight, scale1);
+
+            var center = new Position2D((stagePosR.X - stagePos.X)/2, (stagePosR.Y - stagePos.Y) / 2);
 
         }
         public bool SaveRecipeData()

@@ -10,6 +10,7 @@ using JZNB.AOI.Service.CaliperService;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.Sensor;
+using JZNB.AOI.Service.VisionService;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -17,6 +18,7 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Media.Media3D;
@@ -159,7 +161,14 @@ namespace JZNB.AOI.Recipe.Model
 
             //补全基准点拍照得到值
             var references = SetUnitPos(ReferenceUnits,caliperService,heightMeasureService,motionService,cameraService);
+            List<Position2D> refencePos = new List<Position2D>();
+            foreach (var reference in references)
+            {
+                var pos = new Position2D();
 
+                pos = reference.GetCenterPos();
+                refencePos.Add(pos);
+            }
 
 
             string cameraKey = string.Empty;
@@ -170,8 +179,8 @@ namespace JZNB.AOI.Recipe.Model
             //预设镜头光源
             lensKey = allDies.FirstOrDefault().FirstOrDefault().LeftTopPosition.LensKey;
             ChangeLens(lensKey);
-            List<List<DieResult>> dieResults = new List<List<DieResult>>();
-            GrabAndGetRes(allDies, cameraService, motionService, caliperService,out dieResults);
+            List<MeasureUnitResult> unitResults = new List<MeasureUnitResult>();
+            GrabAndGetRes(refencePos,allDies, cameraService, motionService, caliperService,out unitResults);
 
             //todo 打印结果
             return true;
@@ -202,8 +211,21 @@ namespace JZNB.AOI.Recipe.Model
                 heightMeasure.StopAcquisition();
                 unitInfo.RightBottomPosition.Z = heightResult.FirstOrDefault() - heightOffset;
             }
+            string cameraKey = string.Empty;
+            string lensKey = string.Empty;
             foreach (var unit in unitInfos)
             {
+                if(cameraKey == string.Empty || lensKey == string.Empty)
+                {
+                    cameraKey = unit.LeftTopPosition.CameraKey;
+                    lensKey = unit.LeftTopPosition.LensKey;
+                    ChangeLens(lensKey);
+
+                }
+              
+                var scale = cameraService.GetPixelEquivalentByCameraAndLens(cameraKey, lensKey);
+                var CameraSize = new Position2D(cameraService.GetCamera(cameraKey).Config.Width, cameraService.GetCamera(cameraKey).Config.Height);
+
                 motionService.AxesAbsMove3D(unit.LeftTopPosition);
                 var leftImage = cameraService.GetImageByCameraKey(unit.LeftTopPosition.CameraKey);
                 motionService.AxesAbsMove3D(unit.RightBottomPosition);
@@ -233,10 +255,13 @@ namespace JZNB.AOI.Recipe.Model
 
                     var leftRes = caliperService.GetMarkeLocal(leftImageH, letfTopCaliperInfo);
                     var rightRes = caliperService.GetMarkeLocal(rightImageH, letfTopCaliperInfo);
-
+                    var leftPos = new Position2D(leftRes.y, leftRes.x);
+                    var rightPos = new Position2D(rightRes.y, rightRes.x);
                     //ROW COL
-                    dieResult.LeftTopPos = new Position2D(leftRes.y, leftRes.x);
-                    dieResult.RightBottomPos = new Position2D(rightRes.y, rightRes.x);
+                    dieResult.LeftTopPos = OpenCVAlgService.GetTemplatePosOfStage(unit.LeftTopPosition, leftPos,(int) CameraSize.X, (int)CameraSize.Y, new Position2D(scale.X,scale.Y));
+
+                    dieResult.RightBottomPos = OpenCVAlgService.GetTemplatePosOfStage(unit.RightBottomPosition, rightPos, (int)CameraSize.X, (int)CameraSize.Y, new Position2D(scale.X, scale.Y));
+
                 }
                 catch (Exception ex)
                 {
@@ -319,14 +344,39 @@ namespace JZNB.AOI.Recipe.Model
             return true;
         }
 
-        private bool GrabAndGetRes(List<List<DieInfo>> measureDies,ICameraService cameraService,IMotionService motionService, ICaliperService caliperService, out List<List<DieResult>> res)
+        private bool GrabAndGetRes(List<Position2D> referenceDies,List<List<DieInfo>> measureDies,ICameraService cameraService,IMotionService motionService, ICaliperService caliperService, out List<MeasureUnitResult> res)
         {
-            res = new List<List<DieResult>>();
+            res = new List<MeasureUnitResult>();
+            var basePoss = new List<Point>();
+            foreach (var pos in referenceDies)
+            {
+                basePoss.Add(new Point(pos.X, pos.Y));
+            }
+            if(basePoss.Count != 2)
+            {
+
+                return false;
+            }
+            string cameraKey = string.Empty;
+            string lensKey = string.Empty;
+            var CameraSize = new Position2D();
+            var scale = new Position2D();
+            int unitId = 0;
             foreach (var unit in measureDies)
             {
-                List<DieResult> dieResults = new List<DieResult>();
-                foreach(var die in unit)
+                List<MeasureDieResult> measureDieResults = new List<MeasureDieResult>();
+                foreach (var die in unit)
                 {
+                    if (cameraKey == string.Empty || lensKey == string.Empty)
+                    {
+                        cameraKey = die.LeftTopPosition.CameraKey;
+                        lensKey = die.LeftTopPosition.LensKey;
+                        ChangeLens(lensKey);
+                        scale = new Position2D(cameraService.GetPixelEquivalentByCameraAndLens(cameraKey, lensKey).X, cameraService.GetPixelEquivalentByCameraAndLens(cameraKey, lensKey).Y); 
+                        CameraSize = new Position2D(cameraService.GetCamera(cameraKey).Config.Width, cameraService.GetCamera(cameraKey).Config.Height);
+
+
+                    }
                     motionService.AxesAbsMove3D(die.LeftTopPosition);
                     var leftImage = cameraService.GetImageByCameraKey(die.LeftTopPosition.CameraKey);
                     motionService.AxesAbsMove3D(die.RightBottomPosition);
@@ -355,19 +405,37 @@ namespace JZNB.AOI.Recipe.Model
                         rightBottomCaliperInfo = die.RightBottomPosition.CaliperInfo.GetCaliperInfo();
 
                         var leftRes = caliperService.GetMarkeLocal(leftImageH, letfTopCaliperInfo);
+                        var leftPos = new Position2D(leftRes.y, leftRes.x);
+
                         var rightRes = caliperService.GetMarkeLocal(rightImageH, letfTopCaliperInfo);
+                        var rightPos = new Position2D(rightRes.y, rightRes.x);
 
                         //ROW COL
-                        dieResult.LeftTopPos = new Position2D(leftRes.y, leftRes.x);
-                        dieResult.RightBottomPos = new Position2D(rightRes.y, rightRes.x);
+                        dieResult.LeftTopPos = OpenCVAlgService.GetTemplatePosOfStage(leftPos, die.LeftTopPosition, (int)CameraSize.X, (int)CameraSize.Y, new Position2D(scale.X, scale.Y));
+                        dieResult.RightBottomPos = OpenCVAlgService.GetTemplatePosOfStage(rightPos,die.RightBottomPosition, (int)CameraSize.X, (int)CameraSize.Y, new Position2D(scale.X, scale.Y));
+
+                        List<Point> points = new List<Point>();
+                        points.Add(new Point(dieResult.LeftTopPos.X, dieResult.LeftTopPos.Y));
+                        points.Add(new Point(dieResult.RightBottomPos.X, dieResult.RightBottomPos.Y));
+
+
+
+                        var dieRes= HalconService.CalculateLineInNewCoordinate(basePoss, points);
+                        measureDieResults.Add(new MeasureDieResult( die.Index,dieRes));
                     }
                     catch (Exception ex)
                     {
                         
                     }
-                    dieResults.Add(dieResult);
+                 
                 }
-                res.Add(dieResults);
+
+                var id = MeasureUnits[unitId].Id;
+                int row = MeasureUnits[unitId].Row;
+                int col = MeasureUnits[unitId].Column;
+                var unitResults = new MeasureUnitResult(id, row, col, measureDieResults);
+                res.Add(unitResults);
+                unitId++;
             }
 
             return true;
@@ -424,6 +492,38 @@ namespace JZNB.AOI.Recipe.Model
         //x y
         public Position2D LeftTopPos { get; set;}
         public Position2D RightBottomPos { get; set; }
+        public Position2D GetCenterPos ()
+        {
+            return new Position2D((LeftTopPos.X + RightBottomPos.X) / 2, (LeftTopPos.Y + RightBottomPos.Y) / 2);
+        }
 
+    }
+
+    public class MeasureUnitResult
+    {
+        public int ID { get; set; }
+        public int Row { get; set; }
+        public int Col { get; set; }
+
+        public List<MeasureDieResult> Dies = new List<MeasureDieResult>();
+
+        public MeasureUnitResult(int iD, int row, int col, List<MeasureDieResult> dies)
+        {
+            ID = iD;
+            Row = row;
+            Col = col;
+            Dies = dies;
+        }
+    }
+
+    public class MeasureDieResult
+    {
+        public int ID { get; set; }
+        public TransformResult Result{ get; set; }
+        public MeasureDieResult(int id, TransformResult result)
+        {
+            ID = id;
+            Result = result;
+        }
     }
 }
