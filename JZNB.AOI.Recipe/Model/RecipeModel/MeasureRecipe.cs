@@ -99,15 +99,16 @@ namespace JZNB.AOI.Recipe.Model
             }
             
         }
-        public static Position3D White10X = new Position3D(42.6015,237.9857,-33.1797);
+        public static double HeightBaseValue = 1862.5;
+        public static Position3D White10X = new Position3D(42.6015,237.9857,-33.184);
         public static Position3D Red10X = new Position3D(42.1074,108.7807,-33.1157);
-        public static Position3D HeightMeasurePos = new Position3D(42.6015,173.2717,-33.1247);
-        public static double HeightMeasureZPos = -33.1247;
+        public static Position3D HeightMeasurePos = new Position3D(42.6015,173.2717, -33.184);
+        public static double HeightMeasureZPos = -33.184;
 
         public static Position3D GetOffsetBetweenWhite10XHeightMeasure()
         {
             var res = new Position3D();
-
+            //42.6015,237.9857,-33.1797 - 42.6015,173.2717,-33.1247 = 0 , 64.714, -0.055
             //5x - 10x
             res.X = White10X.X - HeightMeasurePos.X;
             res.Y = White10X.Y - HeightMeasurePos.Y;
@@ -116,24 +117,24 @@ namespace JZNB.AOI.Recipe.Model
         }
         public static Position3D GetLensOffset10X()
         {
-            /*184.3466
-              395.2235
-              -33.1788
+            /* 184.82
+             * 242.346
+             * -33.08
             
-              180.5316
-              392.0485
-              -33.0778*/
+              184.82
+              242.242
+              -33.156*/
             var res = new Position3D();
 
-            //5x - 10x
-            res.X = 38.75 - 42.749; 
-            res.Y =241.725 - 241.6262;
-            res.Z = -33.184;
+            //2x - 10x
+            res.X = 184.82 - 184.82; 
+            res.Y = 242.346 - 242.242;
+            res.Z = -33.180;
             return res;
         }
         public double GetHeightMeasureZPos()
         {
-            return -42.864;
+            return -33.1247;
         }
         private static MeasureRecipe LoadReicipe(string filePath)
         {

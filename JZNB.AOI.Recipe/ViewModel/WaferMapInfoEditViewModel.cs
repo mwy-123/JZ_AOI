@@ -140,6 +140,8 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 return;
             }
+            _waferMapInfo.CameraKey = SelectedCamera.GetKey();
+            _waferMapInfo.LensKey = SelectedLens.Name;
             _isCancel = false;
             _canMove = false;
             Task.Run((Action)(() => {
@@ -323,7 +325,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             tileImg.Dispose();
             //um scaleX = 0.01735
             double scaleX = _cameraService.GetPixelEquivalentByCameraAndLens(SelectedCamera.GetKey(),SelectedLens.Name).X;
-            var res = TileImg.AB1TileImgs(Path.Combine(newDirPath, dataFileName), 0.03, scaleX, out tileImg, out affineMat);
+            var res = TileImg.AB1TileImgs(Path.Combine(newDirPath, dataFileName), 0.03, scaleX*1000, out tileImg, out affineMat);
             if(!res)
             {
                 LogService.Error("拼图发生异常，拼图失败！", "RecipeModule");
@@ -559,6 +561,13 @@ namespace JZNB.AOI.Recipe.ViewModel
             pos.X = startPos.X;
             pos.Y = startPos.Y;
             _motionService.GoToPosition(pos);
+        }
+
+        [RelayCommand]
+        private void SetCameraLens()
+        {
+            _waferMapInfo.CameraKey = SelectedCamera.GetKey();
+            _waferMapInfo.LensKey = SelectedLens.Name;
         }
 
         private Position2D GetUnitMapStartPos()
@@ -830,9 +839,10 @@ namespace JZNB.AOI.Recipe.ViewModel
             string matPath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferMapInfo.RecipeMoudelDirectory, _waferMapInfo.WaferMatSaveName);
             bool res = HalconService.ReadTupele(matPath, out mat);
             int i = 0;
-            var rect = GetUnitByROI(new Rect());
-            UnitSize.X = rect.Width;
-            UnitSize.Y = rect.Height;
+            //var rect = GetUnitByROI(new Rect());
+            //获取Unit直接的间隔
+            var unitStep = WaferMapInfo.GetUnitStep();
+            var unitSize = WaferMapInfo.GetUnitSize();
             _arrUnitInfos.Clear();
             foreach (var item in units)
             {
@@ -841,15 +851,15 @@ namespace JZNB.AOI.Recipe.ViewModel
                 {
                     Id = i,
                     StagePosition = new Position2D() { X = posX, Y = posY },
-                    Width = rect.Width,
-                    Height = rect.Height,
+                    Width = unitSize.X,
+                    Height = unitSize.Y,
                 });
                 i++;
             }
             mat.Dispose();
             ;
-            MapColumn  = (int)(_currentRecipe.WaferInfo.WaferRadius*2 / rect.Width);
-            MapRow = (int)(_currentRecipe.WaferInfo.WaferRadius * 2 / rect.Height);
+            MapColumn  = (int)(_currentRecipe.WaferInfo.WaferRadius*2 / unitStep.X);
+            MapRow = (int)(_currentRecipe.WaferInfo.WaferRadius * 2 / unitStep.Y);
             List<Position2D> stagepos = new List<Position2D>();
             foreach (var item in _arrUnitInfos)
             {

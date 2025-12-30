@@ -13,7 +13,7 @@ namespace JZNB.AOI.Model.Turret
     /// <summary>
     /// 转塔配置
     /// </summary>
-    public class TurretConfig: ObservableObject
+    public class TurretConfig : ObservableObject
     {
         #region 基本信息
         /// <summary>
@@ -262,6 +262,15 @@ namespace JZNB.AOI.Model.Turret
             set { stabilizationDelay = value; }
         }
 
+        /// <summary>
+        /// 正软极限
+        /// </summary>
+        public double PositiveSoftLimit { get; set; } = 100;
+        /// <summary>
+        /// 负软极限
+        /// </summary>
+        public double NegativeSoftLimit { get; set; } = -410000;
+
         #endregion
 
         #region 镜头列表（运行时从数据库加载）
@@ -299,7 +308,7 @@ namespace JZNB.AOI.Model.Turret
         /// </summary>
         public LensConfig GetLensByMagnification(Magnification magnification)
         {
-            return LensList?.FirstOrDefault(l =>l.Magnification == magnification);
+            return LensList?.FirstOrDefault(l => l.Magnification == magnification);
         }
 
         /// <summary>

@@ -352,6 +352,8 @@ namespace JZNB.AOI.Service.Camera.CaliService
                     out HTuple endPhi,
                     out HTuple pointOrder);
 
+                HOperatorSet.GenCircle(out HObject circle, centerRow, centerCol, radius);
+
                 // 步骤3：验证拟合结果
                 if (centerRow.Length == 0 || centerCol.Length == 0 || radius.Length == 0)
                 {
@@ -586,6 +588,11 @@ namespace JZNB.AOI.Service.Camera.CaliService
                 double imageCenterCol = imageWidth / 2.0;
                 double imageCenterRow = imageHeight / 2.0;
 
+                if (pixelSizeCaliResult.Mat2D == null)
+                {
+                    pixelSizeCaliResult.DoublesToMat2D();
+                }
+
                 // 确保仿射变换矩阵已初始化
                 HTuple mat2D = pixelSizeCaliResult.Mat2D;
 
@@ -662,7 +669,7 @@ namespace JZNB.AOI.Service.Camera.CaliService
                 result.FitRadius = radius;
 
                 // 计算拟合误差（基于机械坐标）
-                CalculateRotationCenterErrorsMachine(realPlcXList, realPlcYList, result);
+                //CalculateRotationCenterErrorsMachine(realPlcXList, realPlcYList, result);
 
                 // 保存标定参数
                 result.StartAngle = caliMode.StartAngle;

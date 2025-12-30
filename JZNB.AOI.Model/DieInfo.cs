@@ -1,11 +1,16 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using Dm;
 using JZNB.AOI.Common;
+using NetTaste;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Data.SqlTypes;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Serialization;
 
 namespace JZNB.AOI.Model
 {
@@ -117,10 +122,39 @@ namespace JZNB.AOI.Model
         public UnitInfo DeepCopyBySerialization()
         {
             if (this == null) return null;
+            try
+            {         // 使用 JSON 序列化进行深拷贝（需要引用 Newtonsoft.Json 或 System.Text.Json）
+                string xmlStr = "";
+                using (var stringWriter = new StringWriter())
+                {
+                    var serializer = new XmlSerializer(typeof(UnitInfo));
+                    var namespaces = new XmlSerializerNamespaces();
+                    namespaces.Add("", "");
 
-            // 使用 JSON 序列化进行深拷贝（需要引用 Newtonsoft.Json 或 System.Text.Json）
-            var json = Newtonsoft.Json.JsonConvert.SerializeObject(this);
-            return Newtonsoft.Json.JsonConvert.DeserializeObject<UnitInfo>(json);
+                    serializer.Serialize(stringWriter, this, namespaces);
+                    xmlStr = stringWriter.ToString();
+                }
+                if(xmlStr !="")
+                {
+                    using (var stringReader = new StringReader(xmlStr))
+                    {
+                        var serializer = new XmlSerializer(typeof(UnitInfo));
+                        return (UnitInfo)serializer.Deserialize(stringReader);
+                    }
+                }
+                else
+                {
+                    return null;
+                }
+/*                var json = Newtonsoft.Json.JsonConvert.SerializeObject(this);
+                return Newtonsoft.Json.JsonConvert.DeserializeObject<UnitInfo>(json);*/
+
+            }
+            catch(Exception e)
+            {
+                return null;
+            }
+   
         }
 
     }
@@ -166,7 +200,7 @@ namespace JZNB.AOI.Model
             set { SetProperty(ref _diePosition, value); }
         }
 
-        private MarkPosition _leftTopPosition;
+        private MarkPosition _leftTopPosition =new MarkPosition();
         /// <summary>
         ///  Die 左上方点位数据
         /// </summary>
@@ -177,7 +211,7 @@ namespace JZNB.AOI.Model
             set { SetProperty(ref _leftTopPosition, value); }
         }
 
-        private MarkPosition _rightBottomPosition;
+        private MarkPosition _rightBottomPosition= new MarkPosition();
         /// <summary>
         ///  Die 右下方点位数据
         /// </summary>
@@ -188,7 +222,7 @@ namespace JZNB.AOI.Model
             set { SetProperty(ref _rightBottomPosition, value); }
 
         }
-        private MarkPosition _rightTopPosition;
+        private MarkPosition _rightTopPosition= new MarkPosition();
 
         /// <summary>
         ///  Die 右上方点位数据
@@ -200,7 +234,7 @@ namespace JZNB.AOI.Model
             set { SetProperty(ref _rightTopPosition, value); }
         }
 
-        private MarkPosition _leftBottomPosition;
+        private MarkPosition _leftBottomPosition = new MarkPosition();
 
         /// <summary>
         ///  Die 左下方点位数据
@@ -261,10 +295,39 @@ namespace JZNB.AOI.Model
         public DieInfo DeepCopyBySerialization()
         {
             if (this == null) return null;
+            try
+            {         // 使用 JSON 序列化进行深拷贝（需要引用 Newtonsoft.Json 或 System.Text.Json）
+                string xmlStr = "";
+                using (var stringWriter = new StringWriter())
+                {
+                    var serializer = new XmlSerializer(typeof(DieInfo));
+                    var namespaces = new XmlSerializerNamespaces();
+                    namespaces.Add("", "");
 
-            // 使用 JSON 序列化进行深拷贝（需要引用 Newtonsoft.Json 或 System.Text.Json）
-            var json = Newtonsoft.Json.JsonConvert.SerializeObject(this);
-            return Newtonsoft.Json.JsonConvert.DeserializeObject<DieInfo>(json);
+                    serializer.Serialize(stringWriter, this, namespaces);
+                    xmlStr = stringWriter.ToString();
+                }
+                if (xmlStr != "")
+                {
+                    using (var stringReader = new StringReader(xmlStr))
+                    {
+                        var serializer = new XmlSerializer(typeof(DieInfo));
+                        return (DieInfo)serializer.Deserialize(stringReader);
+                    }
+                }
+                else
+                {
+                    return null;
+                }
+                /*                var json = Newtonsoft.Json.JsonConvert.SerializeObject(this);
+                                return Newtonsoft.Json.JsonConvert.DeserializeObject<UnitInfo>(json);*/
+
+            }
+            catch (Exception e)
+            {
+                return null;
+            }
+
         }
 
     }

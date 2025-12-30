@@ -990,9 +990,15 @@ namespace JZNB.AOI.Service.Camera
         public (double X, double Y) GetPixelEquivalentByCameraAndLens(string cameraKey, string lensKey)
         {
             ICamera? camera =  GetCamera(cameraKey);
+            
             if (camera != null)
             {
-                return(camera.MFTurret!.TurretConfig!.CurrentPixelSizeX, camera.MFTurret!.TurretConfig!.CurrentPixelSizeY) ;
+                LensConfig res = camera.MFTurret.TurretConfig.LensList.Where(s => s.Name == lensKey).First();
+                if ( null != res)
+                {
+                    return (res.PixelSizeCaliResult.PixelSizeX, res.PixelSizeCaliResult.PixelSizeY);
+                }
+
             }
             return (-1,-1);
         }
@@ -1835,7 +1841,7 @@ namespace JZNB.AOI.Service.Camera
                     try
                     {
                         UnsubscribeCameraEvents(camera);
-                        //camera?.StopGrabbing();
+                        camera?.StopGrabbing();
                         camera?.Disconnect();
                         camera?.Dispose();
                     }
@@ -1873,7 +1879,8 @@ namespace JZNB.AOI.Service.Camera
 
         public Position3D GetCameraLensOffset(string cameraKey, string lensKey, string targetCameraKey, string targetLensKey)
         {
-            throw new NotImplementedException();
+            //throw new NotImplementedException();
+            return null;
         }
 
         /// <summary>

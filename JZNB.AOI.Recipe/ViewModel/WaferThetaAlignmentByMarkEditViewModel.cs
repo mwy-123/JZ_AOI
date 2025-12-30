@@ -91,6 +91,8 @@ namespace JZNB.AOI.Recipe.ViewModel
         }
         private void Changelens()
         {
+            if (_selectedLens == null)
+                return;
             SelectedCamera.MFTurret.MoveDesignateLens(SelectedLens.Magnification);
         }
 

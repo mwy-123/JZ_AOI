@@ -185,7 +185,7 @@ namespace JZNB.AOI.Service.Motion
             }
         }
 
-        public bool WaitMotion(int timeout = 10000)
+        public bool WaitMotion(int timeout = 120000)
         {
             try
             {

@@ -16,6 +16,7 @@ using JZNB.AOI.NavContainer;
 using JZNB.AOI.Resource.Converters;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Camera.CaliService;
+using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.Motion;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Identity.Client;
@@ -543,6 +544,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 var result = CaliService!.CalculateRotationCenter( RotationCenterCaliMode,
                     imageWidth, imageHeight,SelectLens.PixelSizeCaliResult);
 
+                RotationCenterCaliResult = result;
                 if (!result.Success)
                 {
                     throw new Exception(result.ErrorMessage);
@@ -733,7 +735,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 GlobalData.RotationCenterCaliResult = RotationCenterCaliResult;
 
                 // 保存到数据库（预留接口）
-                SaveRotationCenterToDatabase(SelectLens);
+                SaveRotationCenterToDatabase(RotationCenterCaliResult);
                 MessageBox.Show(
                     $"旋转中心: ({GlobalData.RotationCenterCaliResult.CenterX:F2}, {GlobalData.RotationCenterCaliResult.CenterY:F2}) pixel\n",
                     "保存成功", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -749,11 +751,20 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         /// <summary>
         /// 保存旋转中心到数据库（预留接口）
         /// </summary>
-        private void SaveRotationCenterToDatabase(LensConfig lensConfig)
+        private void SaveRotationCenterToDatabase(RotationCenterCaliResult rotationCenterCaliResult)
         {
-            // TODO: 实现数据库保存逻辑
-            string magText = lensConfig.Magnification.GetDescription();
-            LogService.Instance.Info($"旋转中心配置保存（待实现数据库）: {magText}", LogSource);
+
+            var res = BaseDBService<RotationCenterCaliResult>.Instance!.Context.Updateable(rotationCenterCaliResult).ExecuteCommand();
+            if (res > 0)
+            {
+                LogService.Instance.Info($"镜头配置保存成功", LogSource);
+            }
+            else
+            {
+                LogService.Instance.Info($"镜头配置保存成功", LogSource);
+            }
+
+            LogService.Instance.Info($"镜头配置保存成功", LogSource);
         }
 
         #endregion

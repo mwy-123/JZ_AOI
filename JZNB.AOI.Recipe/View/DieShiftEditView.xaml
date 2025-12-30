@@ -28,7 +28,7 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="CaliperType:" VerticalAlignment="Center"/>
-                                    <controls:EnumComboBox  EnumType="{x:Type common:CaliperType}" ItemsSource="{Binding ReferenceCaliperType}" Margin="5,0" Width="100" HorizontalAlignment="Left"/>
+                                    <controls:EnumComboBox  EnumType="{x:Type common:CaliperType}" SelectedEnum="{Binding ReferenceCaliperType}" Margin="5,0" Width="100" HorizontalAlignment="Left"/>
                                 </StackPanel>
                                 <ListBox ItemsSource="{Binding ReferenceUnits}" SelectedItem="{Binding SelectedReferenceUnit}"/>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -121,7 +121,7 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="CaliperType:" VerticalAlignment="Center"/>
-                                    <controls:EnumComboBox Margin="5,0"  EnumType="{x:Type common:CaliperType}" ItemsSource="{Binding MeasureCaliperType}" Width="100" HorizontalAlignment="Left"/>
+                                    <controls:EnumComboBox Margin="5,0"  EnumType="{x:Type common:CaliperType}" SelectedEnum="{Binding MeasureCaliperType}" Width="100" HorizontalAlignment="Left"/>
                                     <CheckBox Margin="10,0" Content="Is One Die" IsChecked="{Binding IsOneDie}" />
                                 </StackPanel>
                                 <ListBox ItemsSource="{Binding MeasureDies}" SelectedItem="{Binding SelectedMeasureDie}"/>
@@ -151,12 +151,12 @@
                                         </Grid>
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="EdgeSelect:" VerticalAlignment="Center"/>
-                                            <controls:EnumComboBox EnumType="{x:Type common:EdgeSelect}" Margin="5" Grid.Column="0" ItemsSource="{Binding MeasureEdgeSelect}" Width="100" HorizontalAlignment="Left" />
+                                            <controls:EnumComboBox EnumType="{x:Type common:EdgeSelect}" Margin="5" Grid.Column="0" SelectedEnum="{Binding MeasureEdgeSelect}" Width="100" HorizontalAlignment="Left" />
 
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="EdgeTransition:" VerticalAlignment="Center"/>
-                                            <controls:EnumComboBox EnumType="{x:Type common:EdgeTransition}" Margin="5" Grid.Column="1" ItemsSource="{Binding MeasureEdgeTransition}" Width="100" HorizontalAlignment="Left" />
+                                            <controls:EnumComboBox EnumType="{x:Type common:EdgeTransition}" Margin="5" Grid.Column="1" SelectedEnum="{Binding MeasureEdgeTransition}" Width="100" HorizontalAlignment="Left" />
 
                                         </StackPanel>
                                     
@@ -172,7 +172,7 @@
                                                 </Style>
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
-                                        <DataGridTextColumn Header="{DynamicResource Y_mm}" Binding="{Binding X, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
+                                        <DataGridTextColumn Header="{DynamicResource Y_mm}" Binding="{Binding Y, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="TextAlignment" Value="Center"/>
@@ -180,7 +180,7 @@
                                                 </Style>
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
-                                        <DataGridTextColumn Header="{DynamicResource Z_mm}" Binding="{Binding X, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
+                                        <DataGridTextColumn Header="{DynamicResource Z_mm}" Binding="{Binding Z, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="TextAlignment" Value="Center"/>
@@ -188,7 +188,7 @@
                                                 </Style>
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
-                                        <DataGridTextColumn Header="{DynamicResource Theta_°}" Binding="{Binding X, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
+                                        <DataGridTextColumn Header="{DynamicResource Theta_°}" Binding="{Binding Theta, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="TextAlignment" Value="Center"/>
@@ -211,6 +211,8 @@
                         <StackPanel>
                             <ListBox Margin="5" ItemsSource="{Binding MeasureUnits}" SelectedItem="{Binding SelectedMeasureUnit}" MinHeight="50"/>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="move" Command="{Binding MoveMeasureUnitCommand}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />
+
                                 <Button Content="Add unit" Command="{Binding AddMeasureUnitCommand}"  Margin="2" Padding="10,3" Background="#4CAF50" Foreground="White"/>
                                 <Button Content="{DynamicResource Delete}" Command="{Binding DeleteMeasureUnitCommand}" Margin="2" Padding="10,3" Background="Red" Foreground="White"/>
                             </StackPanel>

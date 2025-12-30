@@ -854,7 +854,7 @@ namespace JZNB.AOI.Main
             info.add(new AxisInfo() { AxisName = eAxisName.X.toString(), AxisNumber = 1, HomeBufferIndex = 0 });
             info.add(new AxisInfo() { AxisName = eAxisName.Y.toString(), AxisNumber = 0, HomeBufferIndex = 1 });
             info.add(new AxisInfo() { AxisName = eAxisName.Z.toString(), AxisNumber = 4, HomeBufferIndex = 2 });
-            info.add(new AxisInfo() { AxisName = eAxisName.R.toString(), AxisNumber = 6, HomeBufferIndex = 5, PositiveSoftLimit = 10, NegativeSoftLimit = -10 });
+            info.add(new AxisInfo() { AxisName = eAxisName.R.toString(), AxisNumber = 6, HomeBufferIndex = 5/*, PositiveSoftLimit = 360, NegativeSoftLimit = -360*/ });
             if (BaseDBService<AxisInfo>.Instance!.AsInsertable(info).ExecuteCommand() == 0)
             {
                 var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
@@ -1456,7 +1456,7 @@ namespace JZNB.AOI.Main
                 Name = "红光5X镜头",
                 Enable = true,
                 Magnification = Magnification.Lens_5X,
-                Pos = -10000,
+                Pos = -13950,
                 IsReference = false,
                 OffsetX = 0,
                 OffsetY = 0,
@@ -1487,7 +1487,7 @@ namespace JZNB.AOI.Main
                 Name = "红光10X镜头",
                 Enable = true,
                 Magnification = Magnification.Lens_10X,
-                Pos = -360000,
+                Pos = -404000,
                 IsReference = false,
                 OffsetX = 0,
                 OffsetY = 0,
@@ -1505,7 +1505,7 @@ namespace JZNB.AOI.Main
                 Name = "白光相机转塔",
                 Enable = true,
                 LensCount = 3,
-                CurrentLensIndex = Magnification.Lens_5X,
+                CurrentLensIndex = Magnification.Lens_2X,
                 TurretBrand = ETurretBrand.MFOPT,
                 Protocol = Protocol.SerialPort,
                 TcpIpAddress = "192.168.1.101",
@@ -1546,7 +1546,7 @@ namespace JZNB.AOI.Main
                 Name = "白光2X镜头",
                 Enable = true,
                 Magnification = Magnification.Lens_2X,
-                Pos = -360000,
+                Pos = -400000,
                 IsReference = false,
                 OffsetX = 0,
                 OffsetY = 0,

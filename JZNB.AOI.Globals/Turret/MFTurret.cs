@@ -87,6 +87,12 @@ namespace JZNB.AOI.Globals.Turret
             if (!IsConnected) return false;
             try
             {
+                if (position > TurretConfig!.PositiveSoftLimit || position < TurretConfig.NegativeSoftLimit)
+                {
+                    LogService.Instance.Warn($"{TurretConfig.Name}运动越界，目标位置：{position}，软极限范围：[{TurretConfig!.PositiveSoftLimit}, {TurretConfig.NegativeSoftLimit}]", "MFTurret");
+                    return false;
+                }
+
                 long lPosition = position * PulseLength;
                 var registers = _modbusHelper!.Int64ToRegisters(lPosition);
                 _modbusHelper.WriteMultipleRegisters(0x0024, registers);

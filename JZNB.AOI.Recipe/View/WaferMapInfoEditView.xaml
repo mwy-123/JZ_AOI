@@ -44,6 +44,7 @@
                                         <TextBox Width="50" Margin="5" Text="{Binding MapColumn}"/>
                                         <Button Content="{DynamicResource LoadStr}" Command="{Binding LoadImageCommand}" Margin="5,0"/>
                                         <Button Content="CreateWaferMap" Command="{Binding CreateWaferMapCommand}" Margin="5,0"/>
+                                    
                                     </StackPanel>
                                 </GroupBox>
                                 <Grid>
@@ -67,10 +68,12 @@
                                 </Grid>
 
                                 <StackPanel Margin="10,5" Orientation="Horizontal">
-                                    <Button Margin="20,0" Content="TilIamge" Command="{Binding TilIamgeCommand}"/>
-                                    <Button Margin="20,0" Content="{DynamicResource SetROI}" Command="{Binding SetUnitRoiCommand}"/>
-                                    <Button Margin="20,0" Content="{DynamicResource GetUnitSize}" Command="{Binding GetUnitSizeCommand}"/>
-                                    <Button Margin="20,0" Content="{DynamicResource TestFindMark}" Command="{Binding TestFindUnitCommand}"/>
+                                    <Button Margin="5,0" Content="TilIamge" Command="{Binding TilIamgeCommand}"/>
+                                    <Button Margin="5,0" Content="{DynamicResource SetROI}" Command="{Binding SetUnitRoiCommand}"/>
+                                    <Button Margin="5,0" Content="{DynamicResource GetUnitSize}" Command="{Binding GetUnitSizeCommand}"/>
+                                    <Button Margin="5,0" Content="{DynamicResource TestFindMark}" Command="{Binding TestFindUnitCommand}"/>
+                                    <Button Margin="5,0" Content="setCL" Command="{Binding SetCameraLensCommand}"/>
+
                                 </StackPanel>
                                 <GroupBox Margin="10,5" Style="{DynamicResource BaseStyle}" Header="{Binding TipsHeader}" Visibility="{Binding TipsVisibility}">
                                     <StackPanel>
