@@ -25,6 +25,7 @@ using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.Camera.Bopixels;
 using JZNB.AOI.Globals.Light;
 using JZNB.AOI.Globals.Map;
+using JZNB.AOI.Globals.Result;
 using JZNB.AOI.Log.ViewModels;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Main.ViewModels;
@@ -42,6 +43,7 @@ using JZNB.AOI.Model.DbModel.Tower;
 using JZNB.AOI.Model.Light;
 using JZNB.AOI.Model.Map;
 using JZNB.AOI.Model.Motion;
+using JZNB.AOI.Model.Result;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
@@ -110,7 +112,7 @@ namespace JZNB.AOI.Main
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
 
-            #region MapFile
+            #region TestCode
             //dxm
             //GlobalData.MapFileHelper = new SINFMapFileHelper();
             //GlobalData.MapFileHelper = new MTHMapFileHelper();
@@ -119,6 +121,39 @@ namespace JZNB.AOI.Main
             //var result = GlobalData.MapFileHelper!.LoadMapFromFile(@"E:\Backup\项目\ab1项目\导入map\333.sinf", out MapEntity map);
 
             //result = GlobalData.MapFileHelper!.SaveMapToFile(@"E:\Backup\项目\ab1项目\导入map\test.txt", map);
+
+            List<DieShiftResult> results = new List<DieShiftResult>();
+
+            //for(int i=1;i<=10;i++)
+            //{
+            //    results.add(new DieShiftResult()
+            //    {
+            //        Time = DateTime.Now,
+            //        DieNo = i,
+            //        Method = "CenterOffsetAndAngle",
+            //        Result = true,
+            //        DeltaXBase= -6.91,
+            //        DeltaYBase= 20.87,
+            //        DeltaRBase = -0.84386,
+            //        DeltaDistanceBase=0,
+            //        DeltaXRange=5,
+            //        DeltaYRange=5,
+            //        DeltaRRange = 0.2,
+            //        DeltaDistanceRange=5,
+            //        DeltaX= -7.51,
+            //        DeltaY= 21.7,
+            //        DeltaR= -0.83823,
+            //        DeltaDistance= 22.9627981744386,
+            //        XOffset= - 0.6,
+            //        Yoffset= 0.83,
+            //        ROffset= 0.00563,
+            //        Distanceoffset= 1.02416
+            //    });
+            //}
+            //DieShiftResultHelper.SaveResultToCsv(results, @"D:\test.csv");
+
+
+
 
             #endregion
 
