@@ -125,7 +125,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 CurImageSource = FrameData.FromBitmap(image);
             }
         }
-
+        private string newDirPath;
         [RelayCommand]
         private void GetWaferMap()
         {
@@ -148,20 +148,19 @@ namespace JZNB.AOI.Recipe.ViewModel
                 {
                     System.IO.Directory.CreateDirectory(dirPath);
                 }
-                string newDirPath = Path.Combine(dirPath, _waferMapInfo.Name,"WaferMapSites_"+ DateTime.Now.ToString("yyyyMMddHHmmss"));
+                newDirPath = Path.Combine(dirPath, _waferMapInfo.Name,"WaferMapSites_"+ DateTime.Now.ToString("yyyyMMddHHmmss"));
                 if (!System.IO.Directory.Exists(newDirPath))
                 {
                     System.IO.Directory.CreateDirectory(newDirPath);
                 }
                 string dataFileName = "PuzzlePoints.txt";
                 var poss = new List<Position2D>();
-                double scaleX = 0;
+                double scaleX = 0, scaleY = 0;
                 try 
                 {
-                    // scaleX = SelectedCamera.MFTurret.TurretConfig.CurrentLens.PixelSizeCaliResult.PixelSizeX;
-                    //var scaleY = SelectedCamera.MFTurret.TurretConfig.CurrentLens.PixelSizeCaliResult.PixelSizeY;
-                    double scaleY = 0;
-                    scaleX = 0.00173; scaleY = 0.00173;
+                    scaleX = SelectedCamera.MFTurret.TurretConfig.CurrentLens.PixelSizeCaliResult.PixelSizeX;
+                    scaleY = SelectedCamera.MFTurret.TurretConfig.CurrentLens.PixelSizeCaliResult.PixelSizeY;
+               
                     var cameraScale = new Position2D(scaleX, scaleY);
                     var cameraSize = new Position2D(SelectedCamera.Config.Width, SelectedCamera.Config.Height);
                     
@@ -312,18 +311,18 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 System.IO.Directory.CreateDirectory(dirPath);
             }
-            string newDirPath = Path.Combine(dirPath, _waferMapInfo.Name, "WaferMapSites_20251229140012");
+
             if (!System.IO.Directory.Exists(newDirPath))
             {
-                System.IO.Directory.CreateDirectory(newDirPath);
+                return;
             }
             string dataFileName = "PuzzlePoints.txt";
             HTuple affineMat = new HTuple();
             HObject tileImg = new HObject();
             affineMat.Dispose();
             tileImg.Dispose();
-            //um
-            double scaleX =1.73;
+            //um scaleX = 0.01735
+            double scaleX = _cameraService.GetPixelEquivalentByCameraAndLens(SelectedCamera.GetKey(),SelectedLens.Name).X;
             var res = TileImg.AB1TileImgs(Path.Combine(newDirPath, dataFileName), 0.03, scaleX, out tileImg, out affineMat);
             if(!res)
             {

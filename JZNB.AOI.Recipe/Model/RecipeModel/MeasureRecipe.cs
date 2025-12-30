@@ -99,7 +99,21 @@ namespace JZNB.AOI.Recipe.Model
             }
             
         }
+        public static Position3D White10X = new Position3D(42.6015,237.9857,-33.1797);
+        public static Position3D Red10X = new Position3D(42.1074,108.7807,-33.1157);
+        public static Position3D HeightMeasurePos = new Position3D(42.6015,173.2717,-33.1247);
+        public static double HeightMeasureZPos = -33.1247;
 
+        public static Position3D GetOffsetBetweenWhite10XHeightMeasure()
+        {
+            var res = new Position3D();
+
+            //5x - 10x
+            res.X = White10X.X - HeightMeasurePos.X;
+            res.Y = White10X.Y - HeightMeasurePos.Y;
+            res.Z = White10X.Z - HeightMeasurePos.Z;
+            return res;
+        }
         public static Position3D GetLensOffset10X()
         {
             /*184.3466

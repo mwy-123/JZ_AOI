@@ -374,8 +374,6 @@ namespace JZNB.AOI.Recipe.Model
                         ChangeLens(lensKey);
                         scale = new Position2D(cameraService.GetPixelEquivalentByCameraAndLens(cameraKey, lensKey).X, cameraService.GetPixelEquivalentByCameraAndLens(cameraKey, lensKey).Y); 
                         CameraSize = new Position2D(cameraService.GetCamera(cameraKey).Config.Width, cameraService.GetCamera(cameraKey).Config.Height);
-
-
                     }
                     motionService.AxesAbsMove3D(die.LeftTopPosition);
                     var leftImage = cameraService.GetImageByCameraKey(die.LeftTopPosition.CameraKey);
