@@ -117,6 +117,10 @@ namespace JZNB.AOI.Model
             get { return _dieInfos; }
             set { SetProperty(ref _dieInfos, value); }
         }
+        public override string ToString()
+        {
+            return $"{Row}-{Column}";
+        }
 
         // 使用序列化实现深拷贝的替代方法（如果需要）
         public UnitInfo DeepCopyBySerialization()
@@ -290,6 +294,10 @@ namespace JZNB.AOI.Model
         {
             get { return _crack; }
             set { SetProperty(ref _crack, value); }
+        }
+        public override string ToString()
+        {
+            return Index.ToString();
         }
         // 使用序列化实现深拷贝的替代方法（如果需要）
         public DieInfo DeepCopyBySerialization()

@@ -1,21 +1,22 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using HalconDotNet;
 using JZNB.AOI.Common;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
 using JZNB.AOI.Recipe.Model;
+using JZNB.AOI.Service.CaliperService;
+using JZNB.AOI.Service.Camera;
+using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
+using Microsoft.Extensions.DependencyInjection;
+using Newtonsoft.Json.Linq;
 using System.Collections.ObjectModel;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Windows;
-using JZNB.AOI.Service.Camera;
-using JZNB.AOI.Service.Motion;
-using Microsoft.Extensions.DependencyInjection;
-using JZNB.AOI.Service.CaliperService;
-using HalconDotNet;
 
 namespace JZNB.AOI.Recipe.ViewModel
 {
@@ -31,6 +32,23 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         [ObservableProperty]
         private UnitInfo _selectedUnit;
+
+        [ObservableProperty]
+        private bool _isEnable;
+
+        private MarkType _markType;
+        public MarkType MarkType
+        {
+            get => _markType;
+            set
+            {
+                if (value != _markType)
+                {
+                    _markType = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
         #endregion
 
         #region 参考点参数
@@ -83,24 +101,45 @@ namespace JZNB.AOI.Recipe.ViewModel
                 {
                     _selectedReferenceUnit = value;
                     OnPropertyChanged();
-                    ReferenceUnitMarks.Clear();
-                    if (value != null)
+                    if(_selectedReferenceUnit != null)
                     {
-                        
-                        if (ReferenceCaliperType == CaliperType.Linear)
-                        {
-                            ReferenceUnitMarks.Add(_selectedReferenceUnit.LeftTopPosition);
-                            ReferenceUnitMarks.Add(_selectedReferenceUnit.RightBottomPosition);
-                        }
+                        SetReferenceDieMarks(_selectedReferenceUnit);
+                    }
+                }
+            }
+        }
+        private void SetReferenceDieMarks(UnitInfo unit)
+        {
+            ReferenceUnitMarks.Clear();
+            if (unit != null)
+            {
+                if (ReferenceCaliperType == CaliperType.Linear)
+                {
+                    if (MarkType == MarkType.TwoCorner)
+                    {
+                        ReferenceUnitMarks.Add(_selectedReferenceUnit.LeftTopPosition);
+                        ReferenceUnitMarks.Add(_selectedReferenceUnit.RightBottomPosition);
+                    }
+                    else if (MarkType == MarkType.FourCorner)
+                    {
+                        ReferenceUnitMarks.Add(_selectedReferenceUnit.LeftTopPosition);
+                        ReferenceUnitMarks.Add(_selectedReferenceUnit.RightTopPosition);
+                        ReferenceUnitMarks.Add(_selectedReferenceUnit.LeftBottomPosition);
+                        ReferenceUnitMarks.Add(_selectedReferenceUnit.RightBottomPosition);
                     }
                     else
                     {
 
                     }
+
                 }
             }
-        }
+            else
+            {
 
+            }
+
+        }
         [ObservableProperty]
         private ObservableCollection<MarkPosition> _referenceUnitMarks = new ObservableCollection<MarkPosition>();
         [ObservableProperty]
@@ -182,16 +221,35 @@ namespace JZNB.AOI.Recipe.ViewModel
                     OnPropertyChanged();
                     if (value != null)
                     {
-                        if (MeasureCaliperType == CaliperType.Linear)
-                        {
-                            MeasureDieMarks.Add(value.LeftTopPosition);
-                            MeasureDieMarks.Add(value.RightBottomPosition);
-                        }
+                        SetMeasureDieMarks(_selectedMeasureDie);
                     }
                 }
             }
         }
+        private void SetMeasureDieMarks(DieInfo die)
+        {
+            MeasureDieMarks.Clear();
+            if (die != null)
+            {
+                if(MarkType == MarkType.TwoCorner)
+                {
+                    MeasureDieMarks.Add(die.LeftTopPosition);
+                    MeasureDieMarks.Add(die.RightBottomPosition);
+                 
+                }
+                else if(MarkType == MarkType.FourCorner)
+                {
+                    MeasureDieMarks.Add(die.LeftTopPosition);
+                    MeasureDieMarks.Add(die.RightTopPosition);
+                    MeasureDieMarks.Add(die.LeftBottomPosition);
+                    MeasureDieMarks.Add(die.RightBottomPosition);
+                }
+                else
+                {
 
+                }
+            }
+        }
 
         [ObservableProperty]
         private ObservableCollection<MarkPosition> _measureDieMarks = new ObservableCollection<MarkPosition>();
@@ -778,6 +836,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
         }
   
+       
         public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe)
         {
             _dieShift = recipeModule as DieShift;
@@ -800,7 +859,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             _axisY = _motionService?.AxisY;
             _axisZ = _motionService?.AxisZ;
             _axisR = _motionService?.AxisR;
-            IsActive = _dieShift.IsEnable;
+            IsEnable = _dieShift.IsEnable;
             if(_dieShift.ReferenceUnits != null)
             {
                 foreach (var unit in _dieShift.ReferenceUnits)
@@ -860,6 +919,32 @@ namespace JZNB.AOI.Recipe.ViewModel
 
             WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(this, Commons.TOKEN_DRAW_ROI_COMPLETED, ResloveRoi);
         }
+        public bool SaveRecipeData()
+        {
+            if (_currentRecipe == null)
+            {
+                LogService.Error("DieShiftEditViewModel SaveRecipeData Error: current recipe is null");
+                return false;
+            }
+            try
+            {
+                _dieShift.ReferenceUnits = ReferenceUnits.ToList();
+                _dieShift.MeasureDies = MeasureDies.ToList();
+                _dieShift.MeasureUnits = MeasureUnits.ToList();
+                _dieShift.IsEnable = IsEnable;
+                _dieShift.IsOneDie = IsOneDie;
+                _dieShift.MarkType = MarkType;
+                //_dieShift.ShiftRange = ra
+                SaveRecipeDataEvent?.Invoke(_currentRecipe);
+            }
+            catch (Exception ex)
+            {
+
+            }
+
+            return true;
+        }
+
         public bool RunTeach()
         {
             var referenceDies = _currentRecipe.DieShift.Run();
@@ -922,30 +1007,6 @@ namespace JZNB.AOI.Recipe.ViewModel
 
             var center = new Position2D((stagePosR.X - stagePos.X)/2, (stagePosR.Y - stagePos.Y) / 2);
 
-        }
-        public bool SaveRecipeData()
-        {
-            if (_currentRecipe == null)
-            {
-                LogService.Error("DieShiftEditViewModel SaveRecipeData Error: current recipe is null");
-                return false;
-            }
-            try
-            {
-                _dieShift.ReferenceUnits = ReferenceUnits.ToList();
-                _dieShift.MeasureDies = MeasureDies.ToList();
-                _dieShift.MeasureUnits = MeasureUnits.ToList();
-                _dieShift.IsEnable = IsActive;
-                _dieShift.IsOneDie = IsOneDie ;
-                //_dieShift.ShiftRange = ra
-                SaveRecipeDataEvent?.Invoke(_currentRecipe);
-            }
-            catch (Exception ex)
-            {
-
-            }
-
-            return true;
         }
 
         public void UnLoadedView(object sender, RoutedEventArgs e)

@@ -106,6 +106,10 @@ namespace JZNB.AOI.Model
                // Template = new JZMat();
             }
         }
+        public override string ToString()
+        {
+            return Name;
+        }
         /// <summary>
         /// 将指定路径的图像文件转换为JZMat对象
         /// </summary>

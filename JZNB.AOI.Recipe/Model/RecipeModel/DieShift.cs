@@ -50,6 +50,19 @@ namespace JZNB.AOI.Recipe.Model
         }
 
 
+        private MarkType _markType;
+        public MarkType MarkType
+        {
+            get => _markType;
+            set
+            {
+                if (value != _markType)
+                {
+                    _markType = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
         private double _shiftRange;
         /// <summary>
         ///  Dieshift 范围

@@ -20,8 +20,10 @@
             <StackPanel Grid.Column="0" Margin="5">
                 <StackPanel Margin="0,5" Orientation="Horizontal">
                     <CheckBox Foreground="Black" Content="{DynamicResource Enable}" IsChecked="{Binding IsEnable}"/>
+                    <TextBlock Margin="10,0,0,0" Text="Mark Type" VerticalAlignment="Center"/>
+                    <TextBlock Margin="3,0" Text=":" VerticalAlignment="Center"/>
+                    <controls:EnumComboBox EnumType="{x:Type common:MarkType}" SelectedEnum="{Binding MarkType}" Margin="5,0" Width="100" HorizontalAlignment="Left"/>
                 </StackPanel>
-
                 <TabControl>
                     <TabItem Header="{DynamicResource SelectReferenceMark}">
                         <ScrollViewer>

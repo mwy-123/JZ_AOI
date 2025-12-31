@@ -518,7 +518,18 @@ namespace JZNB.AOI.Common
         NoPattern,
         Pattern
     }
-
+    /// <summary>
+    /// Wafer类型
+    /// </summary>
+    public enum MarkType
+    {
+        [Display(Name = "Custom")]
+        Custom,
+        [Display(Name = "Two Corner")]
+        TwoCorner,
+        [Display(Name = "Four Corner")]
+        FourCorner,
+    }
 
 
     /// <summary>
