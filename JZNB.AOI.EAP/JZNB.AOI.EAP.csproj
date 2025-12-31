@@ -18,7 +18,6 @@
     <ProjectReference Include="..\JZNB.AOI.Common\JZNB.AOI.Common.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Globals\JZNB.AOI.Globals.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Logging\JZNB.AOI.Logging.csproj" />
-    <ProjectReference Include="..\JZNB.AOI.Service\JZNB.AOI.Service.csproj" />
   </ItemGroup>
 
   <ItemGroup>

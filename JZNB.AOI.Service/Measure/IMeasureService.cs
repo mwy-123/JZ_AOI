@@ -4,13 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JZNB.AOI.Auto.Model
+namespace JZNB.AOI.Service.Measure
 {
-    public interface IMeasure
+    public interface IMeasureService
     {
-        bool GetPattern();
-
-
         bool RunMeasure();
     }
 }

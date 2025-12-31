@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using CommunityToolkit.Mvvm.Messaging.Messages;
 using JZNB.AOI.Algo;
-using JZNB.AOI.Auto.Model;
+using JZNB.AOI.Auto.EAP;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Job;
@@ -21,6 +21,8 @@ using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.Dialog;
 using JZNB.AOI.Service.EFEM;
+using JZNB.AOI.Service.Measure;
+using JZNB.AOI.Service.Sequence;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Xaml.Behaviors.Media;
 using System;
@@ -126,13 +128,15 @@ namespace JZNB.AOI.Auto.ViewModel
             return IsPaused;
         }
 
-        //Sequence服务对象
-        ISequence? seq;
-        IMeasure? measure;
+        ISequenceService? seq;
+        IMeasureService? measure;
         IDialogService? dialog;
         IEfemService efem;
         WaferPresenceViewModel? wpVM;
-        public AutoMainViewModel(IEfemService efem, ISequence seq, IMeasure measure, IDialogService dialog, WaferPresenceViewModel wpvm)
+
+        EAPHandler handler;
+        public AutoMainViewModel(IEfemService efem, ISequenceService seq, IMeasureService measure, IDialogService dialog, 
+            WaferPresenceViewModel wpvm,EAPHandler handler)
         {
             RecipeVM = NavService.Services?.GetRequiredService<RecipeViewModel>()!;
             this.efem = efem;
@@ -140,6 +144,8 @@ namespace JZNB.AOI.Auto.ViewModel
             this.measure = measure;
             this.dialog = dialog;
             this.wpVM = wpvm;
+            this.handler = handler;
+
             StartRunJobQueueTask();
 
             WeakReferenceMessenger.Default.Register<string, string>(this, Commons.TOKEN_RUN_JOB_S2F41, (sender, lot) =>
@@ -147,7 +153,15 @@ namespace JZNB.AOI.Auto.ViewModel
                 PrepareJobByS2F41();
                 RunJob();
             });
+            
+        }
 
+        private void InitEAPFunc()
+        {
+            EAPEntry.Instance.ChangeAccessFunc = handler.HandleChangeAccess;
+            EAPEntry.Instance.EnableDisableEventFunc = handler.HandleEnableDisableEvent;
+            EAPEntry.Instance.LinkReportFunc = handler.HandleLinkReport;
+            EAPEntry.Instance.DefineReportFunc = handler.HandleDefineReport;
         }
 
         /// <summary>

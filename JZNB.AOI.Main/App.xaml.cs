@@ -1,6 +1,6 @@
 ﻿using Dm.util;
 using JZNB.AOI.Alarm.ViewModels;
-using JZNB.AOI.Auto.Model;
+using JZNB.AOI.Auto.EAP;
 using JZNB.AOI.Auto.ViewModel;
 using JZNB.AOI.Common;
 using JZNB.AOI.Config.ViewModels;
@@ -55,8 +55,10 @@ using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.Dialog;
 using JZNB.AOI.Service.EFEM;
 using JZNB.AOI.Service.Light;
+using JZNB.AOI.Service.Measure;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.Sensor;
+using JZNB.AOI.Service.Sequence;
 using JZNB.AOI.Service.Turret;
 using JZNB.AOI.Service.User;
 using Microsoft.Extensions.DependencyInjection;
@@ -372,7 +374,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<JobMonitorViewModel>();
             NavService.Container.AddSingleton<EFEMConfigViewModel>();
 
-            NavService.Container.AddSingleton<ISequence, Sequence>();
+            NavService.Container.AddSingleton<ISequenceService, SequenceService>();
             NavService.Container.AddSingleton<ICameraService, CameraService>();
             NavService.Container.AddSingleton<EFEMConfigViewModel>();
             NavService.Container.AddSingleton<ConfigMainViewModel>();
@@ -404,7 +406,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<SensorViewModel>();
             NavService.Container.AddSingleton<IHeightMeasureSensorService, STILSensorService>();
 
-            NavService.Container.AddSingleton<IMeasure, MeasureImpl>();
+            NavService.Container.AddSingleton<IMeasureService, MeasureService>();
             NavService.Container.AddSingleton<ICaliService, CaliService>();
             NavService.Container.AddSingleton<PxielSizeCaliViewModel>();
             NavService.Container.AddSingleton<CaliBoardRotAngleViewModel>();
@@ -418,6 +420,8 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<TowerConfigViewModel>();
             NavService.Container.AddKeyedTransient<IUserControl, WaferPresenceUC>("WaferPresence");
             NavService.Container.AddSingleton<WaferPresenceViewModel>();
+
+            NavService.Container.AddSingleton<EAPHandler>();
 
             RegisterEFEMService();
         }

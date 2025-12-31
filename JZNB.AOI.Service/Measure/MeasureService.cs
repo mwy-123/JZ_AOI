@@ -22,20 +22,13 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Media3D;
-using static Emgu.Util.Platform;
 using static OpenCvSharp.FileStorage;
 
-namespace JZNB.AOI.Auto.Model
+namespace JZNB.AOI.Service.Measure
 {
-    public class MeasureImpl : IMeasure
+    public class MeasureService : IMeasureService
     {
         public string ModuleName { get; set; } = "Measure";
-
-
-        public bool GetPattern()
-        {
-            return true;
-        }
 
         /// <summary>
         /// Notch坐标，作为寻找Mark点的位置，正常应该由recipe导入
@@ -631,7 +624,7 @@ namespace JZNB.AOI.Auto.Model
 
         IMotionService? motion;
         ICameraService? camera;
-        public MeasureImpl(IMotionService motion, ICameraService camera)
+        public MeasureService(IMotionService motion, ICameraService camera)
         {
             this.motion = motion;
             this.camera = camera;

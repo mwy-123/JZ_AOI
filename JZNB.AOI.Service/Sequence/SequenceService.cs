@@ -18,9 +18,8 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Documents;
-using static Emgu.Util.Platform;
 
-namespace JZNB.AOI.Auto.Model
+namespace JZNB.AOI.Service.Sequence
 {
     public enum eStateFlow
     {
@@ -51,7 +50,7 @@ namespace JZNB.AOI.Auto.Model
         StepOne,
         StepTwo
     }
-    public class Sequence : ISequence
+    public class SequenceService : ISequenceService
     {
         /// <summary>
         /// 模块名称，打印log用
@@ -59,7 +58,7 @@ namespace JZNB.AOI.Auto.Model
         public string ModuleName { get; set; } = "Sequence";
 
         IEfemService? efem;
-        public Sequence(IEfemService efem)
+        public SequenceService(IEfemService efem)
         {
             this.efem = efem;
         }
