@@ -504,15 +504,17 @@ namespace JZNB.AOI.Main
             #region CommonConfig
 
             //IsAnyTable: 判断数据库中是否存在某张表
-            if (!BaseDBService<CommonConfigInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CommonConfigInfo), false))
+            if (BaseDBService<CommonConfigInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CommonConfigInfo), false))
             {
-                if (BaseDBService<CommonConfigInfo>.Instance!.AsInsertable(new CommonConfigInfo()).ExecuteCommand() == 0)
+                if (!BaseDBService<RoleInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(RoleInfo)))
                 {
-                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                    LogService.Instance.Error($"{str}:CommonConfigInfo", ModuleName);
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    LogService.Instance.Error($"{str}:RoleInfo", ModuleName);
                     return;
                 }
+                
             }
+            
             //根据 CommonConfigInfo 模型特性创建对应表结构
             BaseDBService<TowerConfigInfo>.Instance!.Context.CodeFirst.InitTables<CommonConfigInfo>();
             if (!BaseDBService<CommonConfigInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(CommonConfigInfo), false))
@@ -521,9 +523,12 @@ namespace JZNB.AOI.Main
                 LogService.Instance.Error($"{str}:CommonConfigInfo", ModuleName);
                 return;
             }
-
-
-
+            if (BaseDBService<CommonConfigInfo>.Instance!.AsInsertable(new CommonConfigInfo()).ExecuteCommand() == 0)
+            {
+                var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                LogService.Instance.Error($"{str}:CommonConfigInfo", ModuleName);
+                return;
+            }
 
             #endregion
 
