@@ -159,7 +159,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             var checkMark = new MarkPosition();
             CheckMarks.Add(checkMark);
             SelectedCheckMark = checkMark;
-            SendCreateROIMessage(CreateOffsetCheckMarkROIMessage);
+            //SendCreateROIMessage();
         }
         [RelayCommand]
         private void ResetCheckMark()
@@ -234,7 +234,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             var rect = roi.GetRectROI().ToRect();
 
 
-            MarkPosition markPosition =;
+            MarkPosition markPosition ;
             string tempelateSavePath = "";
             string imgPath = "";
             if (IsCreateCheckROI)
