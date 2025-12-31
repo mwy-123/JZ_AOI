@@ -505,7 +505,7 @@ namespace JZNB.AOI.Main
             //IsAnyTable: 判断数据库中是否存在某张表
             if (BaseDBService<CommonConfigInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CommonConfigInfo), false))
             {
-                if (!BaseDBService<RoleInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(RoleInfo)))
+                if (!BaseDBService<CommonConfigInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(CommonConfigInfo)))
                 {
                     var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
                     LogService.Instance.Error($"{str}:CommonConfigInfo", ModuleName);
