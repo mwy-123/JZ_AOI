@@ -148,6 +148,7 @@ namespace JZNB.AOI.Controls.Views.Map
                         {
                             int index = (Rows - row - 1) * Columns + col + 1;
                             string position = $"({row + 1}, {col + 1})";
+
                             var die = new MapDie
                             {
                                 Index = index,
@@ -163,8 +164,30 @@ namespace JZNB.AOI.Controls.Views.Map
                                 IsGood = random.Next(0, 2) > 0 ? true : false,
                                 ToolTip = $"Position: ({row}, {col})\n" +
                                           $"Row/Column: ({row}, {col})"
-
                             };
+
+                            // 设置一些特殊状态的晶粒作为示例
+                            if (die.Column % 4 == 0 && die.Row % 4 == 0)
+                            {
+                                die.IsMarkDie = true;      // 标记晶粒
+                                die.ToolTip += "\n类型: 标记晶粒";
+                            }
+                            else if (die.Row % 4 == 1 && die.Column % 4 == 0)
+                            {
+                                die.IsSampleDie = true;    // 样本晶粒
+                                die.ToolTip += "\n类型: 样本晶粒";
+                            }
+                            else if (die.Row % 4 == 1 && die.Column % 4 == 0)
+                            {
+                                die.IsTrainDie = true;    // 训练晶粒
+                                die.ToolTip += "\n类型: 训练晶粒";
+                            }
+                            else
+                            {
+                                die.IsDisabledDie = true;  // 禁用晶粒
+                                die.ToolTip += "\n类型: 禁用晶粒";
+                            }
+
                             if (ShowDieShift)
                             {
                                 die.ToolTip += $"\nDieShift: {die.DieShift.ToString("F3")}";
@@ -179,12 +202,10 @@ namespace JZNB.AOI.Controls.Views.Map
                             }
 
                             Dies.Add(die);
-
                         }
                     }
                 });
             });
-
         }
 
         private void grid_PreviewMouseWheel(object sender, MouseWheelEventArgs e)

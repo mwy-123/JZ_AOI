@@ -9,6 +9,24 @@
            d:DesignHeight="800" d:DesignWidth="800" >
     <UserControl.Resources>
         <cvt:BoolToDieBackgroundConverter x:Key="BoolToDieBackgroundConverter"/>
+
+        <!-- 添加样式用于特殊状态晶粒 -->
+        <Style x:Key="SpecialDieBorderStyle" TargetType="Border">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsMarkDie}" Value="True">
+                    <Setter Property="BorderBrush" Value="Gold"/>
+                    <Setter Property="BorderThickness" Value="2"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsSampleDie}" Value="True">
+                    <Setter Property="BorderBrush" Value="DarkOrange"/>
+                    <Setter Property="BorderThickness" Value="1.5"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsDisabledDie}" Value="True">
+                    <Setter Property="BorderBrush" Value="DarkGray"/>
+                    <Setter Property="BorderThickness" Value="1"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
     </UserControl.Resources>
     <Grid>
         <Grid.RowDefinitions>
@@ -53,8 +71,21 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <!-- 每个晶粒的样式 -->
-                            <Border  Width="{Binding Width}" Height="{Binding Height}"  ToolTip="{Binding ToolTip}"
-                    Background="{Binding IsGood,Converter={StaticResource BoolToDieBackgroundConverter}}" BorderBrush="LightBlue" BorderThickness="1">
+                            <Border Width="{Binding Width}" Height="{Binding Height}" 
+                                    ToolTip="{Binding ToolTip}"
+                                    BorderBrush="LightBlue" 
+                                    BorderThickness="1"
+                                    Style="{StaticResource SpecialDieBorderStyle}">
+                                <Border.Background>
+                                    <MultiBinding Converter="{StaticResource MapDieToColorConverter}">
+                                        <Binding Path="IsMarkDie"/>
+                                        <Binding Path="IsSampleDie"/>
+                                        <Binding Path="IsDisabledDie"/>
+                                        <Binding Path="IsTrainDie"/>
+                                        <Binding Path="IsGood"/>
+                                    </MultiBinding>
+                                </Border.Background>
+                                <!-- 显示坐标信息 -->
                                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Orientation="Horizontal">
                                     <TextBlock Text="(" FontSize="3" FontWeight="Bold"/>
                                     <TextBlock Text="{Binding Column}" FontSize="3" FontWeight="Bold"/>
@@ -63,6 +94,7 @@
                                     <TextBlock Text=")" FontSize="3" FontWeight="Bold"/>
                                 </StackPanel>
 
+                               
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
