@@ -5,6 +5,7 @@ using Emgu.CV.Dnn;
 using JZ.AOI.Common;
 using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
+using JZNB.AOI.Controls.Views.Motion;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Base;
@@ -18,13 +19,15 @@ using JZNB.AOI.WindowsFormControls;
 using LiveCharts.Wpf;
 using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
+using System.Drawing.Imaging;
+using System.IO;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 
 namespace JZNB.AOI.Recipe.ViewModel
 {
-    public partial class WaferOffsetAlignmentByMarkEditViewModel : ViewModelBase, IRecipeEditViewModel
+    public partial class WaferOffsetAlignmentByMarkEditViewModel : RecipeEditViewModelBase, IRecipeEditViewModel
     {
         private WaferOffsetAlignmentByMark _waferOffsetAlignmentByMark;
         private MeasureRecipe _currentRecipe;
@@ -53,32 +56,11 @@ namespace JZNB.AOI.Recipe.ViewModel
         [ObservableProperty]
         private Position2D _offsetValue = new Position2D();
 
-        /*[ObservableProperty]
-        private string _selectedCamera;*/
-
-        [ObservableProperty]
-        private ICamera _selectedCamera;
-
-        [ObservableProperty]
-        private FrameData _curImageSource;
-
         [ObservableProperty]
         private double _visionThreshold;
 
         [ObservableProperty]
         private int _brightFieldValue;
-
-        private ICameraService _cameraService;
-        private IMotionService _motionService;
-        private OpenCVAlgService _openCVAlgService;
-
-        //opencv 视觉工具指针
-        private IntPtr _algTool;
-
-        private MotionAxis _axisX;
-        private MotionAxis _axisY;
-        private MotionAxis _axisZ;
-        private MotionAxis _axisR;
 
         public WaferOffsetAlignmentByMarkEditViewModel()
         {
@@ -98,7 +80,8 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 return;
             }
-            SendCreateROIMessage(CreateOffsetMarkROIMessage);
+            _setOffsetMark = Guid.NewGuid();
+            SendCreateROIMessage(_setOffsetMark);
         }
         [RelayCommand]
         private void TestFindOffsetMark()
@@ -108,18 +91,28 @@ namespace JZNB.AOI.Recipe.ViewModel
                 MessageBox.Show("请先采集图片!","Tips:",MessageBoxButton.OK);
                 return;
             }
-            JZMat img = CurImageSource.ToJZMat();
-            MarkPosition markPosition = _waferOffsetAlignmentByMark.OffsetMark;
-            if(markPosition == null)
+            var markPosition = _waferOffsetAlignmentByMark.OffsetMark;
+            if (markPosition == null)
             {
                 MessageBox.Show("请先配置Mark点！", "Tips:", MessageBoxButton.OK);
                 return;
             }
+            _motionService.AxesAbsMove3D(markPosition);
+
+
+            var img = _cameraService.GetImageByCameraKey(markPosition.CameraKey);
+            var dir = Path.Combine(_currentRecipe.RecipeRunningDirPath,_waferOffsetAlignmentByMark.Name);
+            var imgName = $"{markPosition.Name}_{DateTime.Now.ToString("yyyyMMddHHmmss")}.bmp";
            
-       
-            var offset = new Position2D();
-            var scale = new Position2D();
-          
+            img.ToBitmap().Save(Path.Combine(dir, imgName),ImageFormat.Bmp);
+            var posRes = new ShapeMatchResult();
+            HalconService.TestFindOne(Path.Combine(dir, imgName), markPosition.TemplatePath,out posRes);
+
+            var camera = _cameraService.GetCamera(markPosition.CameraKey);
+            var cameraSize = new Position2D(camera.Config.Width,camera.Config.Height);
+            var scale = _cameraService.GetPixelEquivalentByCameraAndLens(markPosition.CameraKey, markPosition.LensKey);
+
+            var pos = OpenCVAlgService.GetTemplatePosOfStage(new Position2D(posRes.Column,posRes.Row),new Position2D(markPosition.X,markPosition.Y), (int)cameraSize.X, (int)cameraSize.Y,new Position2D(scale.Y,scale.X));
         }
 
         [RelayCommand]
@@ -189,8 +182,8 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
 
         }
-
-        private void SendCreateROIMessage(string roiName)
+        private Guid _setOffsetMark;
+        private void SendCreateROIMessage(Guid guid)
         {
             // Stop grabbing
             _cameraService.StopGrabbingAll();
@@ -208,7 +201,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             // 创建请求
             var request = new RoiDrawRequest
             {
-                RequestId = new Guid(roiName),
+                RequestId = guid,
                 RoiType = RoiType.Rectangle,
                 Color = "Red",
             };
@@ -224,7 +217,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 return;
             }
-            if (message.Value.RequestId.ToString() == CreateOffsetMarkROIMessage)
+            if (message.Value.RequestId == _setOffsetMark)
             {
                 IsCreateCheckROI = false;
             }
@@ -238,37 +231,38 @@ namespace JZNB.AOI.Recipe.ViewModel
                 return;
             }
             RoiItem roi = message.Value.RoiItem;
-            JZMat img = CurImageSource.ToJZMat();
-            EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
-            JZRect rect = new JZRect();
-            ModePara modelpara = new ModePara
-            {
-                lowthre = 50,
-                highthre = 150,
-                dis = 100,
-                levels = 360,
-                dp = 2,
-                maxBufferSize = 1000,
-            };
-            JZMat tempelate=new JZMat();
-            OpenCVAlgService.CreateTemplate(_algTool, everyDieNoMat, img, rect, modelpara,  tempelate);
+            var rect = roi.GetRectROI().ToRect();
 
-            double imgPosx = 0, imgPosy = 0;
-            int res = OpenCVAlgService.FindTemplateOne(_algTool, everyDieNoMat, img, tempelate, out imgPosx, out imgPosy);
 
-            MarkPosition markPosition;
-
+            MarkPosition markPosition =;
+            string tempelateSavePath = "";
+            string imgPath = "";
             if (IsCreateCheckROI)
             {
                 markPosition = _waferOffsetAlignmentByMark.OffsetMark;
+                /* markPosition = _waferThetaAlignmentByMark.LeftMark;
+                 tempelateSavePath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferThetaAlignmentByMark.Name, "LeftMarkModel.shm");
+                 imgPath = Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferThetaAlignmentByMark.Name, "LeftMarkImg.bmp");*/
             }
             else
             {
-                markPosition = SelectedCheckMark;
+                markPosition = _waferOffsetAlignmentByMark.OffsetMark;
+                tempelateSavePath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferOffsetAlignmentByMark.Name, _waferOffsetAlignmentByMark.OffsetMarkSaveName);
+                imgPath = Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferOffsetAlignmentByMark.Name, "OffsetMarkImg.bmp");
             }
+            if (!Directory.Exists(Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferOffsetAlignmentByMark.Name)))
+            {
+                Directory.CreateDirectory(Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferOffsetAlignmentByMark.Name));
+            }
+            if (!Directory.Exists(Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferOffsetAlignmentByMark.Name)))
+            {
+                Directory.CreateDirectory(Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferOffsetAlignmentByMark.Name));
+            }
+            CurImageSource.ToBitmap().Save(imgPath, ImageFormat.Bmp);
+            HalconService.CreateShapeModel(imgPath, tempelateSavePath, rect);
 
             markPosition.CameraKey = SelectedCamera.GetKey();
-            markPosition.LensKey = "";
+            markPosition.LensKey = SelectedLens.Name;
             markPosition.VisionThreshold = VisionThreshold;
             markPosition.LightValue = BrightFieldValue;
 
@@ -276,10 +270,10 @@ namespace JZNB.AOI.Recipe.ViewModel
             markPosition.Y = _axisY.GetPosition();
             markPosition.Z = _axisZ.GetPosition();
             markPosition.Theta = _axisR.GetPosition();
-          
-            markPosition.TemplatePos.X = imgPosx;
-            markPosition.TemplatePos.Y = imgPosy;
 
+            markPosition.TemplatePath = tempelateSavePath;
+            markPosition.TemplatePos.X = rect.X + rect.Width / 2f;
+            markPosition.TemplatePos.Y = rect.Y + rect.Height / 2f;
         }
         public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe)
         {

@@ -189,7 +189,26 @@ namespace JZNB.AOI.Service.VisionService
             }
             
         }
+        public static bool ReadShapeModel(string path, out HTuple hv_Tuples)
+        {
+            hv_Tuples = new HTuple();
+            if (File.Exists(path) == false)
+            {
+                return false;
+            }
+            // Initialize local and output iconic variables 
+            try
+            {
+                hv_Tuples.Dispose();
+                HOperatorSet.ReadTuple(path, out hv_Tuples);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
 
+        }
         /// <summary>
         /// 拼图坐标转换接口
         /// </summary>

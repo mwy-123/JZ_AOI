@@ -110,17 +110,16 @@
                 <StackPanel Grid.Row="0">
                     <StackPanel Orientation="Horizontal" >
                         <cameraControls:SelectCameraView AutoLoadCameras="True" SelectedCamera="{Binding SelectedCamera}"/>
-                        <cameraControls:SwitchScopesView/>
+                        <cameraControls:SwitchScopesView SelectLens="{Binding SelectedLens}"  Lens="{Binding Lens}" LensSelectChangedCommand="{Binding LensSelectChangedCommand}"/>
                         <cameraControls:GrabView SelectedCamera="{Binding SelectedCamera}" />
-                        
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" >
                         <cameraControls:ExposureGainView TextBoxWidth="50" Orientation="Horizontal" />
                         <cameraControls:LightIntensityView Width="300"   />
                     </StackPanel>
                 </StackPanel>
-              
-                <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurImageSource}"  Grid.Row="1"/>
+
+                <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurImageSource}" Grid.Row="1"/>
             </Grid>
         </Grid>
     </Border>

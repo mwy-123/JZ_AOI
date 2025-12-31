@@ -152,7 +152,7 @@
                                 <cameraControls:SwitchScopesView SelectLens="{Binding SelectedLens}"  Lens="{Binding Lens}" LensSelectChangedCommand="{Binding LensSelectChangedCommand}"/>
                                 <cameraControls:GrabView SelectedCamera="{Binding SelectedCamera}" />
                             </StackPanel>
-                            <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurImageSource}"  Grid.Row="1"/>
+                            <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurImageSource}" Grid.Row="1"/>
                         </Grid>
                     </TabItem>
       

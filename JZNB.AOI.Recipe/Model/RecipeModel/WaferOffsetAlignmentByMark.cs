@@ -24,13 +24,13 @@ namespace JZNB.AOI.Recipe.Model.RecipeModel
             set { SetProperty(ref _offsetRange, value); }
         }
 
-        public MarkPosition _offsetMark;
+        public MarkPosition _offsetMark =new MarkPosition();
         public MarkPosition OffsetMark
         {
             get { return _offsetMark; }
             set { SetProperty(ref _offsetMark, value); }
         }
-
+        public string OffsetMarkSaveName { get; set;} = "OffsetMark.shm";
 
         public List<MarkPosition> _check = new List<MarkPosition>();
         public List<MarkPosition> CheckMarks
