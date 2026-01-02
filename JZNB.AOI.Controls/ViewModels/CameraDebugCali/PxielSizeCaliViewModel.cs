@@ -109,14 +109,14 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             ////}
 
             //建模板时先把当前选择的ROI 和 模板句柄给到  caliperInfo
-            caliperInfo.ShapeModeRoi = SelectedRoi;
-            caliperInfo.shapeModeHandle = CaliMode.ShapeModelID;
+            //caliperInfo.ShapeModeRoi = SelectedRoi;
+            //caliperInfo.shapeModeHandle = CaliMode.ShapeModelID;
 
-            // 然后清除建立模板的ROI  绘制两个卡尺ROI
-            foreach (var roi in RoiList)
-            {
-                roiItems.Add(roi);
-            }
+            //// 然后清除建立模板的ROI  绘制两个卡尺ROI
+            //foreach (var roi in RoiList)
+            //{
+            //    roiItems.Add(roi);
+            //}
 
 
 
@@ -171,7 +171,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             //var posZ = MotionService!.AxisZ!.GetPosition();
             //var filePath = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{curdata.Row}_dieCol_{curdata.Column}_stageX_{posx}_stageY_{posy}_stageZ_{posZ}{curdata.Pos}.bmp");
             //bmp.Save(filePath, ImageFormat.Bmp);
-            //isSave = true;
+            isSave = true;
 
 
         }
@@ -179,28 +179,109 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         [RelayCommand]
         public void TestMove()
         {
-            //Task.Run(() =>
-            //{
-            //    foreach (var item in data)
-            //    {
-            //        isSave = false;
-            //        curdata = item;
-            //        MotionService!.AxesAbsMove3D(new Position3D { X = item.X, Y = item.Y, Z = item.Z });
-            //        while (!isSave)
-            //        {
-            //            Thread.Sleep(500);
-            //        }
-            //    }
-            //    MessageBox.Show("拍照完成");
-            //});
+            int nDistance = 10;
 
-            double x, y;
-            //卡尺测量
-            (x, y) = CaliperService.GetMarkeLocal(CurrentFrameData.ToHObject(), caliperInfo.ShapeModeRoi, caliperInfo.shapeModeHandle, roiItems, 25);
 
-            RowColumn res = new RowColumn(y, x);
+            List<TestPos> list = new List<TestPos>();
+            Position2D rd = new Position2D { X = Math.Round(MotionService!.AxisX!.GetPosition(), 4), Y = Math.Round(MotionService!.AxisY!.GetPosition(), 4) };
+            Position2D ru = new Position2D { X = rd.X, Y = rd.Y - nDistance };
+            Position2D lu = new Position2D { X = rd.X + nDistance, Y = rd.Y - nDistance };
+            Position2D ld = new Position2D { X = rd.X + nDistance, Y = rd.Y };
 
-            CrossCenterData = res;
+            for (int i = 0; i < 5; i++)
+            {
+                for (int j = 0; j < 5; j++)
+                {
+
+                    int curDistance = 80;
+                    int rr = j == 4 ? 20 : 0;
+                    int cc = i == 4 ? -20 : 0;
+
+                    TestPos addPos = new TestPos();
+                    addPos.RightDown = new Position2D((rd.X + curDistance * j) - rr, (rd.Y - curDistance * i) - cc);
+                    addPos.RightUp = new Position2D((ru.X + curDistance * j) - rr, (ru.Y - curDistance * i) - cc);
+                    addPos.LeftUp = new Position2D((lu.X + curDistance * j) - rr, (lu.Y - curDistance * i) - cc);
+                    addPos.LeftDown = new Position2D((ld.X + curDistance * j) - rr, (ld.Y - curDistance * i) - cc);
+                    addPos.Row = i + 1;
+                    addPos.Column = j + 1;
+                    list.Add(addPos);
+                }
+
+            }
+            Task.Run(() =>
+            {
+                foreach (var item in list)
+                {
+                    isSave = false;
+                    Position2D position2D = item.RightDown;
+                    MotionService!.AxesAbsMove2D(position2D);
+                    while (!isSave)
+                    {
+                        Thread.Sleep(500);
+                    }
+                    var bmp = CurrentFrameData.ToBitmap();
+                    var posx = MotionService!.AxisX!.GetPosition();
+                    var posy = MotionService!.AxisY!.GetPosition();
+
+                    var filePath = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{item.Row}_dieCol_{item.Column}_stageX_{posx}_stageY_{posy}左下角.bmp");
+                    bmp.Save(filePath, ImageFormat.Bmp);
+                    Thread.Sleep(500);
+                    isSave = false;
+                    position2D = item.RightUp;
+                    MotionService!.AxesAbsMove2D(position2D);
+
+                    while (!isSave)
+                    {
+                        Thread.Sleep(500);
+                    }
+                    bmp = CurrentFrameData.ToBitmap();
+                    posx = MotionService!.AxisX!.GetPosition();
+                    posy = MotionService!.AxisY!.GetPosition();
+
+                    filePath = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{item.Row}_dieCol_{item.Column}_stageX_{posx}_stageY_{posy}左上角.bmp");
+                    bmp.Save(filePath, ImageFormat.Bmp);
+                    Thread.Sleep(500);
+
+                    isSave = false;
+                    position2D = item.LeftUp;
+                    MotionService!.AxesAbsMove2D(position2D);
+                    while (!isSave)
+                    {
+                        Thread.Sleep(500);
+                    }
+                    bmp = CurrentFrameData.ToBitmap();
+                    posx = MotionService!.AxisX!.GetPosition();
+                    posy = MotionService!.AxisY!.GetPosition();
+
+                    filePath = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{item.Row}_dieCol_{item.Column}_stageX_{posx}_stageY_{posy}右上角.bmp");
+                    bmp.Save(filePath, ImageFormat.Bmp);
+                    Thread.Sleep(500);
+
+                    isSave = false;
+                    position2D = item.LeftDown;
+                    MotionService!.AxesAbsMove2D(position2D);
+                    while (!isSave)
+                    {
+                        Thread.Sleep(500);
+                    }
+                    bmp = CurrentFrameData.ToBitmap();
+                    posx = MotionService!.AxisX!.GetPosition();
+                    posy = MotionService!.AxisY!.GetPosition();
+
+                    filePath = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{item.Row}_dieCol_{item.Column}_stageX_{posx}_stageY_{posy}右下角.bmp");
+                    bmp.Save(filePath, ImageFormat.Bmp);
+                    Thread.Sleep(500);
+                }
+                MessageBox.Show("拍照完成");
+            });
+
+            //double x, y;
+            ////卡尺测量
+            //(x, y) = CaliperService.GetMarkeLocal(CurrentFrameData.ToHObject(), caliperInfo.ShapeModeRoi, caliperInfo.shapeModeHandle, roiItems, 25);
+
+            //RowColumn res = new RowColumn(y, x);
+
+            //CrossCenterData = res;
 
         }
 
@@ -1019,5 +1100,14 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         public double Row { get; set; }
         public double Column { get; set; }
         public string Pos { get; set; }
+    }
+    public class TestPos
+    {
+        public Position2D RightDown { get; set; }
+        public Position2D RightUp { get; set; }
+        public Position2D LeftUp { get; set; }
+        public Position2D LeftDown { get; set; }
+        public double Row { get; set; }
+        public double Column { get; set; }
     }
 }

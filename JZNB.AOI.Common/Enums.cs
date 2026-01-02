@@ -525,8 +525,10 @@ namespace JZNB.AOI.Common
     {
         [Display(Name = "Custom")]
         Custom,
-        [Display(Name = "Two Corner")]
-        TwoCorner,
+        [Display(Name = "LeftTop Two Corner")]
+        LeftTopTwoCorner,
+        [Display(Name = "Right Two Corner")]
+        RightTopTwoCorner,
         [Display(Name = "Four Corner")]
         FourCorner,
     }

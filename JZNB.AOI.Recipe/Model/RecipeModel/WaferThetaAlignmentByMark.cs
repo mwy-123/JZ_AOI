@@ -14,7 +14,7 @@ namespace JZNB.AOI.Recipe.Model
 {
     public class WaferThetaAlignmentByMark : RecipeModuleBase
     {
-        private MarkPosition _leftMark;
+        private MarkPosition _leftMark = new MarkPosition();
         public MarkPosition LeftMark
         {
             get
@@ -26,7 +26,7 @@ namespace JZNB.AOI.Recipe.Model
                 SetProperty(ref _leftMark, value);
             }
         }
-        private MarkPosition _rightMark;
+        private MarkPosition _rightMark = new MarkPosition();
         public MarkPosition RightMark
         {
             get
@@ -52,24 +52,8 @@ namespace JZNB.AOI.Recipe.Model
             RightMark = new MarkPosition() { Name = "RightMark" };
         }
 
-        public override void SaveMarkTempelates(string documentPath)
-        {
-            string subDir = "WaferThetaAlignmentByMark";
-
-            string filePathLeft = Path.Combine(documentPath, subDir, LeftMark.Name, ".bmp");
-            string filePathRight = Path.Combine(documentPath, subDir, RightMark.Name, ".bmp");
-            LeftMark.TemplatePath = filePathLeft;
-            RightMark.TemplatePath = filePathRight;
-        }
-
-        public override void LoadMarkTempelates(string documentPath)
-        {
-            string subDir = "WaferThetaAlignmentByMark";
-            LeftMark.LoadTemplate();
-            RightMark.LoadTemplate();
-        }
-
-        public override bool Run()
+   
+        public override bool Run(MeasureRecipe recipe)
         {
             return true;
         }

@@ -115,10 +115,15 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 if (ReferenceCaliperType == CaliperType.Linear)
                 {
-                    if (MarkType == MarkType.TwoCorner)
+                    if (MarkType == MarkType.LeftTopTwoCorner)
                     {
                         ReferenceUnitMarks.Add(_selectedReferenceUnit.LeftTopPosition);
                         ReferenceUnitMarks.Add(_selectedReferenceUnit.RightBottomPosition);
+                    }
+                    else if(MarkType == MarkType.RightTopTwoCorner)
+                    {
+                        ReferenceUnitMarks.Add(_selectedReferenceUnit.RightTopPosition);
+                        ReferenceUnitMarks.Add(_selectedReferenceUnit.LeftBottomPosition);
                     }
                     else if (MarkType == MarkType.FourCorner)
                     {
@@ -231,11 +236,17 @@ namespace JZNB.AOI.Recipe.ViewModel
             MeasureDieMarks.Clear();
             if (die != null)
             {
-                if(MarkType == MarkType.TwoCorner)
+                if(MarkType == MarkType.LeftTopTwoCorner)
                 {
                     MeasureDieMarks.Add(die.LeftTopPosition);
                     MeasureDieMarks.Add(die.RightBottomPosition);
                  
+                }
+                else if (MarkType == MarkType.RightTopTwoCorner)
+                {
+                    MeasureDieMarks.Add(die.RightTopPosition);
+                    MeasureDieMarks.Add(die.LeftBottomPosition);
+
                 }
                 else if(MarkType == MarkType.FourCorner)
                 {
@@ -947,7 +958,7 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         public bool RunTeach()
         {
-            var referenceDies = _currentRecipe.DieShift.Run();
+            var referenceDies = _currentRecipe.DieShift.Run(_currentRecipe);
 
             return true;
         }

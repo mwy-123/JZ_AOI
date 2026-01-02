@@ -116,12 +116,26 @@ namespace JZNB.AOI.Service.Motion
                 LogService.Instance.Info($"Axis {AxisName} MoveAbsolute Start", ModuleName);
                 if (!CheckServoEnable() || !EnableServo(true))
                     return false;
-
                 // 执行绝对运动
-
+                var vel = GetVelocity();
+                var acc = GetAcc();
+                double p = GetPosition();
+                double d = pos - GetPosition();
+                double d1 = Math.Abs(d);
+                double d2 = d1 / vel;
+                double d3 = d2 * 1000;
+                ;
+                int t = (int)d3 + 2000;
                 Channel!.ToPoint(MotionFlags.ACSC_NONE, Axis, pos);
-                if (!WaitMotion())
+                if (!WaitMotion(t))
+                {
+                    var state = Channel.GetAxisState(Axis);
+             
                     return false;
+                }
+                Channel.EndSequence(Axis);
+
+
                 LogService.Instance.Info($"Axis {AxisName} MoveAbsolute End", ModuleName);
                 return true;
             }
@@ -348,12 +362,26 @@ namespace JZNB.AOI.Service.Motion
                 LogService.Instance.Warn($"停止轴失败: {ex.Message}", ModuleName);
             }
         }
-        private double GetVelocity()
+        public double GetVelocity()
         {
             try
             {
                 double velocity = Channel!.GetVelocity(Axis);
                 return velocity;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Warn($"读取轴速度失败: {ex.Message}", ModuleName);
+                return 10;
+            }
+
+        }
+        public double GetAcc()
+        {
+            try
+            {
+                double acc = Channel!.GetAcceleration(Axis);
+                return acc;
             }
             catch (Exception ex)
             {

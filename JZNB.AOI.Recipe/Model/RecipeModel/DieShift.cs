@@ -156,19 +156,26 @@ namespace JZNB.AOI.Recipe.Model
             DisplayName = "Die Shift";
         }
 
-        public override void SaveMarkTempelates(string documentPath)
-        {
-
-        }
-
-        public override void LoadMarkTempelates(string documentPath)
-        {
-
-        }
+ 
         private DateTime newJobTime;
         private string timeStr = "";
-        public override bool Run()
+
+        private void SetAllUnitOffset(Position2D offset)
         {
+            foreach(UnitInfo unit in ReferenceUnits)
+            {
+                unit.StagePosition.X = unit.StagePosition.X - offset.X;
+                unit.StagePosition.Y = unit.StagePosition.Y - offset.Y;
+            }
+            foreach (UnitInfo unit in MeasureUnits)
+            {
+                unit.StagePosition.X = unit.StagePosition.X - offset.X;
+                unit.StagePosition.Y = unit.StagePosition.Y - offset.Y;
+            }
+        }
+        public override bool Run(MeasureRecipe recipe)
+        {
+            SetAllUnitOffset(recipe.WaferOffsetAlignmentByMark.NowWaferOffset);
             newJobTime = DateTime.Now;
             timeStr = newJobTime.ToString("yy_MM_dd_HH_mm_ss");
             IMotionService motionService = NavContainer.NavService.Services.GetService<IMotionService>();
@@ -177,7 +184,7 @@ namespace JZNB.AOI.Recipe.Model
             ICaliperService caliperService = NavContainer.NavService.Services.GetService<ICaliperService>();
 
             //补全基准点拍照得到值
-            var references = SetUnitPos(ReferenceUnits,caliperService,heightMeasureService,motionService,cameraService);
+            var references = SetUnitPos(ReferenceUnits,recipe.WaferOffsetAlignmentByMark.NowWaferOffset,caliperService,heightMeasureService,motionService,cameraService);
             if(references ==null)
             {
                 return false;
@@ -211,7 +218,7 @@ namespace JZNB.AOI.Recipe.Model
             return true;
         }
 
-        private List<DieResult> SetUnitPos(List<UnitInfo> units, ICaliperService caliperService, IHeightMeasureSensorService heightMeasure, IMotionService motionService,ICameraService cameraService)
+        private List<DieResult> SetUnitPos(List<UnitInfo> units,Position2D offset, ICaliperService caliperService, IHeightMeasureSensorService heightMeasure, IMotionService motionService,ICameraService cameraService)
         {
             List<DieResult> dieResults = new List<DieResult>();
             List<UnitInfo> unitInfos = new List<UnitInfo>();
@@ -227,7 +234,12 @@ namespace JZNB.AOI.Recipe.Model
                 unitInfos.Add(unitInfo);
 
             }
-            foreach(var unitInfo in unitInfos)
+            foreach (UnitInfo unit in unitInfos)
+            {
+                unit.StagePosition.X = unit.StagePosition.X - offset.X;
+                unit.StagePosition.Y = unit.StagePosition.Y - offset.Y;
+            }
+            foreach (var unitInfo in unitInfos)
             {
                 var heightPos = new Position3D(unitInfo.LeftTopPosition.X- heightMeasureOffset.X, unitInfo.LeftTopPosition.Y - heightMeasureOffset.Y, heighMeasureZPos);
                 motionService.AxesAbsMove3D(heightPos);
@@ -345,6 +357,7 @@ namespace JZNB.AOI.Recipe.Model
                 newDie = d.DeepCopyBySerialization();
                 dies.Add(newDie);
             }
+
             foreach (var unit in measureUnits)
             {
                 List<DieInfo> unitDies = new List<DieInfo>();

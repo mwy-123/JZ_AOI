@@ -100,17 +100,7 @@ namespace JZNB.AOI.Recipe.Model
             DisplayName = "Wafer Map Info";
         }
 
-        public override void SaveMarkTempelates(string documentPath)
-        {
-
-        }
-
-        public override void LoadMarkTempelates(string documentPath)
-        {
-
-        }
-
-        public override bool Run()
+        public override bool Run(MeasureRecipe recipe)
         {
             return true;
         }

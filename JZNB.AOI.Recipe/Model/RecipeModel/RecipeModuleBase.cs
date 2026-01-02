@@ -69,9 +69,8 @@ namespace JZNB.AOI.Recipe.Model
             }
         }
 
-        public abstract void SaveMarkTempelates(string documentPath);
-        public abstract void LoadMarkTempelates(string documentPath);
+
         
-        public abstract bool Run();
+        public abstract bool Run(MeasureRecipe recipe);
     }
 }

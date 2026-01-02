@@ -105,6 +105,8 @@ namespace JZNB.AOI.Recipe.Model
         public static Position3D HeightMeasurePos = new Position3D(42.6015,173.2717, -33.184);
         public static double HeightMeasureZPos = -33.184;
 
+        public static Position2D WaferCenter = new Position2D(187.5106,254.2474);
+
         public static Position3D GetOffsetBetweenWhite10XHeightMeasure()
         {
             var res = new Position3D();
@@ -153,17 +155,11 @@ namespace JZNB.AOI.Recipe.Model
 
         private void SaveMarkTemplate()
         {
-            WaferThetaAlignmentByMark.SaveMarkTempelates(RecipeAttachmentPath);
-            WaferOffsetAlignmentByMark.SaveMarkTempelates(RecipeAttachmentPath);
-            WaferMapInfo.SaveMarkTempelates(RecipeAttachmentPath);
-            DieShift.SaveMarkTempelates(RecipeAttachmentPath);
+
         }
         private void LoadMarkTempelate()
         {
-            WaferThetaAlignmentByMark.LoadMarkTempelates (RecipeAttachmentPath);
-            WaferOffsetAlignmentByMark.LoadMarkTempelates(RecipeAttachmentPath);
-            WaferMapInfo.LoadMarkTempelates(RecipeAttachmentPath);
-            DieShift.LoadMarkTempelates(RecipeAttachmentPath);
+
         }
         public bool SaveRecipe()
         {

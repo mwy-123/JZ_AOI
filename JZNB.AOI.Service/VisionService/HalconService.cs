@@ -78,14 +78,13 @@ namespace JZNB.AOI.Service.VisionService
             }
             return result;
         }
-        public static List<ShapeMatchResult> TestFindAll(string imagePath,string modelPath)
+        public static List<ShapeMatchResult> TestFindAll(string imagePath,string modelPath,double score = 0.5)
         {
             //查找
             HObject ho_Image;
             HOperatorSet.GenEmptyObj(out ho_Image);
             ho_Image.Dispose();
             HOperatorSet.ReadImage(out ho_Image, imagePath);
-
 
             HTuple hv_Row = new HTuple(), hv_Column = new HTuple();
             HTuple hv_Angle = new HTuple(), hv_Score = new HTuple();
@@ -95,7 +94,7 @@ namespace JZNB.AOI.Service.VisionService
             HOperatorSet.ReadShapeModel(modelPath, out hv_ModelID);
 
             hv_Row.Dispose(); hv_Column.Dispose(); hv_Angle.Dispose(); hv_Score.Dispose();
-            HOperatorSet.FindShapeModel(ho_Image, hv_ModelID, -0.39, 0.79, 0.5, 0, 0.5, "least_squares", 0, 0.9, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
+            HOperatorSet.FindShapeModel(ho_Image, hv_ModelID, -0.39, 0.79, score, 0, 0.5, "least_squares", 0, 0.9, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
 
             List<ShapeMatchResult> UnitsResult = new List<ShapeMatchResult>();
             if (hv_Row.Length > 0)
@@ -125,6 +124,11 @@ namespace JZNB.AOI.Service.VisionService
         public static bool TestFindOne(string imagePath, string modelPath,out ShapeMatchResult unitsResult)
         {
             //查找
+            unitsResult = new ShapeMatchResult();
+            if (!File.Exists(modelPath) || !File.Exists(imagePath))
+            {
+                return false;
+            }
             HObject ho_Image;
             HOperatorSet.GenEmptyObj(out ho_Image);
             ho_Image.Dispose();
@@ -134,6 +138,7 @@ namespace JZNB.AOI.Service.VisionService
             HTuple hv_Angle = new HTuple(), hv_Score = new HTuple();
 
             HTuple hv_ModelID = new HTuple();
+           
             HOperatorSet.ReadShapeModel(modelPath, out hv_ModelID);
 
             hv_Row.Dispose(); hv_Column.Dispose(); hv_Angle.Dispose(); hv_Score.Dispose();

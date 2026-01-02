@@ -2,6 +2,7 @@
 using Cognex.VisionPro.PMAlign;
 using JZNB.AOI.Common;
 using JZNB.AOI.Model;
+using SqlSugar;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -31,7 +32,7 @@ namespace JZNB.AOI.Recipe.Model.RecipeModel
             set { SetProperty(ref _offsetMark, value); }
         }
         public string OffsetMarkSaveName { get; set;} = "OffsetMark.shm";
-
+        public Position2D NowWaferOffset = new Position2D();
         public List<MarkPosition> _check = new List<MarkPosition>();
         public List<MarkPosition> CheckMarks
         {
@@ -47,23 +48,8 @@ namespace JZNB.AOI.Recipe.Model.RecipeModel
 
 
 
-        public override void SaveMarkTempelates(string documentPath)
-        {
-            
-           
-        }
 
-        public override void LoadMarkTempelates(string documentPath)
-        {
-            string subDir = "WaferOffsetAlignmentByMark";
-            _offsetMark.LoadTemplate();
-            foreach (var item in _check)
-            {
-                item.LoadTemplate();
-            }
-        }
-
-        public override bool Run()
+        public override bool Run(MeasureRecipe recipe)
         {
             return true;
         }

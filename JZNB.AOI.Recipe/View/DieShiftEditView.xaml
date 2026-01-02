@@ -70,6 +70,14 @@
                                 </GroupBox>
                                 <DataGrid Margin="5" ItemsSource="{Binding ReferenceUnitMarks}" SelectedItem="{Binding SelectedReferenceUnitMarks}" AutoGenerateColumns="False" IsReadOnly="True">
                                     <DataGrid.Columns>
+                                        <DataGridTextColumn Header="{DynamicResource NameStr}" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
+                                            <DataGridTextColumn.ElementStyle>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="TextAlignment" Value="Center"/>
+                                                    <Setter Property="Padding" Value="5,0"/>
+                                                </Style>
+                                            </DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
                                         <DataGridTextColumn Header="{DynamicResource X_mm}" Binding="{Binding X, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock">
@@ -159,13 +167,19 @@
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="EdgeTransition:" VerticalAlignment="Center"/>
                                             <controls:EnumComboBox EnumType="{x:Type common:EdgeTransition}" Margin="5" Grid.Column="1" SelectedEnum="{Binding MeasureEdgeTransition}" Width="100" HorizontalAlignment="Left" />
-
                                         </StackPanel>
-                                    
                                     </StackPanel>
                                 </GroupBox>
                                 <DataGrid Margin="5" ItemsSource="{Binding MeasureDieMarks}" SelectedItem="{Binding SelectedMeasureDieMarks}" AutoGenerateColumns="False" IsReadOnly="True">
                                     <DataGrid.Columns>
+                                        <DataGridTextColumn Header="{DynamicResource NameStr}" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
+                                            <DataGridTextColumn.ElementStyle>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="TextAlignment" Value="Center"/>
+                                                    <Setter Property="Padding" Value="5,0"/>
+                                                </Style>
+                                            </DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
                                         <DataGridTextColumn Header="{DynamicResource X_mm}" Binding="{Binding X, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock">

@@ -96,13 +96,8 @@ namespace JZNB.AOI.Recipe.ViewModel
             SelectedCamera.MFTurret.MoveDesignateLens(SelectedLens.Magnification);
         }
 
-
-
-
         [ObservableProperty]
         private double _visionThreshold = 50;
-
-        
 
         //光源亮度
         [ObservableProperty]
@@ -340,7 +335,6 @@ namespace JZNB.AOI.Recipe.ViewModel
                 Color = "Red",
                
             };
-
             // 发送消息给ImageDisplayView
             WeakReferenceMessenger.Default.Send( new DrawRoiRequestMessage(request),Commons.TOKEN_DRAW_ROI_REQUEST);  // 消息频道
         }

@@ -65,17 +65,12 @@ namespace JZNB.AOI.Recipe.Model
 
 
 
-        public override void LoadMarkTempelates(string documentPath)
-        {
-        }
 
-        public override bool Run()
+        public override bool Run(MeasureRecipe recipe)
         {
             return true;
         }
 
-        public override void SaveMarkTempelates(string documentPath)
-        {
-        }
+
     }
 }

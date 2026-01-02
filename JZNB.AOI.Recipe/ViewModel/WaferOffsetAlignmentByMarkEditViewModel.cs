@@ -68,8 +68,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             
         }
 
-        private const string CreateOffsetMarkROIMessage = "WaferOffsetAlignmentMarkROI";
-        private const string CreateOffsetCheckMarkROIMessage = "WaferOffsetAlignmentCheckMarkROI";
+
 
         //将stage当前位置设置为waferThetaAlignmentByMark的leftPosition
         [RelayCommand]
@@ -86,20 +85,19 @@ namespace JZNB.AOI.Recipe.ViewModel
         [RelayCommand]
         private void TestFindOffsetMark()
         {
-            if (CurImageSource == null) 
-            {
-                MessageBox.Show("请先采集图片!","Tips:",MessageBoxButton.OK);
-                return;
-            }
+         
             var markPosition = _waferOffsetAlignmentByMark.OffsetMark;
             if (markPosition == null)
             {
                 MessageBox.Show("请先配置Mark点！", "Tips:", MessageBoxButton.OK);
                 return;
             }
-            _motionService.AxesAbsMove3D(markPosition);
+            var re = _motionService.AxesAbsMove3D(markPosition);
 
-
+            if(re == false)
+            {
+                return;
+            }
             var img = _cameraService.GetImageByCameraKey(markPosition.CameraKey);
             var dir = Path.Combine(_currentRecipe.RecipeRunningDirPath,_waferOffsetAlignmentByMark.Name);
             var imgName = $"{markPosition.Name}_{DateTime.Now.ToString("yyyyMMddHHmmss")}.bmp";
@@ -112,7 +110,11 @@ namespace JZNB.AOI.Recipe.ViewModel
             var cameraSize = new Position2D(camera.Config.Width,camera.Config.Height);
             var scale = _cameraService.GetPixelEquivalentByCameraAndLens(markPosition.CameraKey, markPosition.LensKey);
 
+            var pos1 = OpenCVAlgService.GetTemplatePosOfStage(markPosition.TemplatePos,new Position2D(markPosition.X,markPosition.Y), (int)cameraSize.X, (int)cameraSize.Y,new Position2D(scale.Y,scale.X));
+
             var pos = OpenCVAlgService.GetTemplatePosOfStage(new Position2D(posRes.Column,posRes.Row),new Position2D(markPosition.X,markPosition.Y), (int)cameraSize.X, (int)cameraSize.Y,new Position2D(scale.Y,scale.X));
+            var offset = new Position2D(Math.Round((pos1.X - pos.X),5) , Math.Round((pos1.Y - pos.Y), 5));
+            _waferOffsetAlignmentByMark.NowWaferOffset  = offset;
         }
 
         [RelayCommand]
@@ -136,7 +138,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             positionInfo.Y = offsetMark.Y;
             positionInfo.Z = offsetMark.Z;
             positionInfo.Theta = offsetMark.Theta;
-            _motionService.GoToPosition(positionInfo);
+            _motionService.AxesAbsMove3D(positionInfo);
             //_cameraService.CaptureImage(SelectedCamera);
             JZMat img = CurImageSource.ToJZMat();
             EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
@@ -159,7 +161,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             var checkMark = new MarkPosition();
             CheckMarks.Add(checkMark);
             SelectedCheckMark = checkMark;
-            //SendCreateROIMessage();
+           // SendCreateROIMessage();
         }
         [RelayCommand]
         private void ResetCheckMark()
@@ -186,11 +188,11 @@ namespace JZNB.AOI.Recipe.ViewModel
         private void SendCreateROIMessage(Guid guid)
         {
             // Stop grabbing
-            _cameraService.StopGrabbingAll();
-            CurImageSource = _cameraService.GetImageByCameraKey(SelectedCamera.GetKey());
+            
 
             if(SelectedCamera.GetKey() != string.Empty)
             {
+                _cameraService.StopGrabbingAll();
                 CurImageSource = _cameraService.GetImageByCameraKey(SelectedCamera.GetKey());
             }
 
@@ -221,7 +223,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 IsCreateCheckROI = false;
             }
-            else if (message.Value.RequestId.ToString() == CreateOffsetCheckMarkROIMessage)
+            else if (message.Value.RequestId.ToString() == _setOffsetMark.ToString())
             {
                 IsCreateCheckROI = true;
             }
@@ -312,11 +314,8 @@ namespace JZNB.AOI.Recipe.ViewModel
             _axisZ = _motionService?.AxisZ;
             _axisR = _motionService?.AxisR;
 
-            if(_algTool == IntPtr.Zero)
-            {
-                _algTool = OpenCVAlgService.CreateMeasuerTool();
-            }
-            WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage>(this, ResloveRoi);
+ 
+             WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(this, Commons.TOKEN_DRAW_ROI_COMPLETED, ResloveRoi);
         }
 
         public bool RunTeach()
@@ -342,14 +341,6 @@ namespace JZNB.AOI.Recipe.ViewModel
             //当页面被卸载时保存recipe数据
             SaveRecipeData();
 
-            if (_algTool != IntPtr.Zero)
-            {
-                var res = OpenCVAlgService.DeleteMeasureAB1(_algTool);
-                if(res != 0)
-                {
-                    LogService.Error($"DeleteMeasureAB1 Error: {res}");
-                }
-            }
         }
     }
 
