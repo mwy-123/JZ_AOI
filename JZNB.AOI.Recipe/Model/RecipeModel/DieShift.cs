@@ -13,6 +13,15 @@ using Microsoft.Extensions.DependencyInjection;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Runtime;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Tasks;
+using System.Xml.Serialization;
+using System.Reflection;
 
 
 namespace JZNB.AOI.Recipe.Model
@@ -60,7 +69,7 @@ namespace JZNB.AOI.Recipe.Model
         {
             get => _measureMarkType;
             set
-            {
+             {
                 if (value != _measureMarkType)
                 {
                     _measureMarkType = value;
@@ -181,12 +190,13 @@ namespace JZNB.AOI.Recipe.Model
             //深拷贝并且补全偏移量校准offset
             var referenceUnit = GetOffsetUnits(recipe, ReferenceUnits);
             //测高并且拍照识别获取基准点结果
-            var references = SetUnitPos(referenceUnit, caliperService,heightMeasureService,motionService,cameraService);
+            var references = SetUnitPos(referenceUnit, recipe.RecipeName,caliperService,heightMeasureService,motionService,cameraService);
             if(references ==null)
             {
                 return false;
             }
             List<Position2D> refencePos = new List<Position2D>();
+            refencePos.Clear();
             foreach (var reference in references)
             {
                 var pos = new Position2D();
@@ -206,13 +216,32 @@ namespace JZNB.AOI.Recipe.Model
 
       
             List<MeasureUnitResult> unitResults = new List<MeasureUnitResult>();
-            GrabAndGetRes(refencePos, measureUnit, cameraService, motionService, caliperService, unitResults);
+            GrabAndGetRes(refencePos, measureUnit,recipe.RecipeName, cameraService, motionService, caliperService, out unitResults);
 
+            List< DieShiftResultInfo > resultsForCSV = new List< DieShiftResultInfo >();
             //todo 打印结果
             foreach(var unit in  unitResults)
             {
-
+      
+                foreach(var die in unit.Dies)
+                {
+                    var resultsInfo = new DieShiftResultInfo();
+                    resultsInfo.ID = unit.ID;
+                    resultsInfo.Row = unit.Row;
+                    resultsInfo.Col = unit.Col;
+                    resultsInfo.DieID = die.ID;
+                    resultsInfo.Angle = die.Result.Angle;
+                    resultsInfo.MidPointX = die.Result.Midpoint.X;
+                    resultsInfo.MidPointY = die.Result.Midpoint.Y;
+                    resultsForCSV.Add(resultsInfo);
+                }
             }
+            ;
+            string imageSaveDir = Path.Combine("D:\\AB1Config\\RunningTimes\\Job", recipe.RecipeName, "DieShift", timeStr);
+            string csvName = "resultsCSV.csv";
+            string path = Path.Combine(imageSaveDir, csvName);
+            CsvHelper.ExportToCsv<DieShiftResultInfo>(resultsForCSV, path);
+            GC.Collect();
             return true;
         }
         //设置偏移量
@@ -231,10 +260,9 @@ namespace JZNB.AOI.Recipe.Model
             return newUnits;
         }
 
-        private List<DieResult> SetUnitPos(List<UnitInfo> units, ICaliperService caliperService, IHeightMeasureSensorService heightMeasure, IMotionService motionService,ICameraService cameraService)
+        private List<DieResult> SetUnitPos(List<UnitInfo> units, string recipeName, ICaliperService caliperService, IHeightMeasureSensorService heightMeasure, IMotionService motionService,ICameraService cameraService)
         {
             var dieResults = new List<DieResult>();
-           // List<UnitInfo> unitInfos = new List<UnitInfo>();
             //补全，获取高度差
             var heightMeasureOffset = MeasureRecipe.GetOffsetBetweenWhite10XHeightMeasure();
             double heighBaseValue = MeasureRecipe.HeightBaseValue;
@@ -257,13 +285,21 @@ namespace JZNB.AOI.Recipe.Model
                 //设置对应镜头
                 if (cameraKey == string.Empty || lensKey == string.Empty)
                 {
-                    cameraKey = unit.LeftTopPosition.CameraKey;
-                    lensKey = unit.LeftTopPosition.LensKey;
+                    if(ReferenceMarkType == MarkType.LeftTopTwoCorner)
+                    {
+                        cameraKey = unit.LeftTopPosition.CameraKey;
+                        lensKey = unit.LeftTopPosition.LensKey;
+                    }
+                    else if(ReferenceMarkType == MarkType.RightTopTwoCorner)
+                    {
+                        cameraKey = unit.RightTopPosition.CameraKey;
+                        lensKey = unit.RightTopPosition.LensKey;
+                    }
                     ChangeLens(cameraKey,lensKey,cameraService);
                 }
               
                 //需要补全图像保存位置
-                string imageSaveDir = Path.Combine("D:\\AB1Config\\RunningTimes\\Job","DieShift", timeStr, "Reference");
+                string imageSaveDir = Path.Combine("D:\\AB1Config\\RunningTimes\\Job", recipeName,"DieShift", timeStr, "Reference");
                 if (!Directory.Exists(imageSaveDir))
                 {
                     Directory.CreateDirectory(imageSaveDir);
@@ -287,18 +323,17 @@ namespace JZNB.AOI.Recipe.Model
                 {
                     var leftTop = new Position2D();
                     var rightBottom = new Position2D();
-                    MoveAndGrab(unit.LeftTopPosition, savePath,caliperService,motionService,cameraService, leftTop);
-                    MoveAndGrab(unit.RightBottomPosition, savePath,caliperService,motionService,cameraService, rightBottom);
+                    MoveAndGrab(unit.LeftTopPosition, savePath,caliperService,motionService,cameraService,out leftTop);
+                    MoveAndGrab(unit.RightBottomPosition, savePath,caliperService,motionService,cameraService, out rightBottom);
                     dieResult.LeftTopPos = leftTop;
                     dieResult.RightBottomPos = rightBottom;
-
                 }
                 else if(ReferenceMarkType == MarkType.RightTopTwoCorner)
                 {
                     var rightTop = new Position2D();
                     var leftBottom = new Position2D();
-                    MoveAndGrab(unit.RightTopPosition, savePath, caliperService, motionService, cameraService, rightTop);
-                    MoveAndGrab(unit.LeftBottomPosition, savePath, caliperService, motionService, cameraService, leftBottom);
+                    MoveAndGrab(unit.RightTopPosition, savePath, caliperService, motionService, cameraService, out rightTop);
+                    MoveAndGrab(unit.LeftBottomPosition, savePath, caliperService, motionService, cameraService, out leftBottom);
                     dieResult.RightTopPos = rightTop;
                     dieResult.LeftBottomPos = leftBottom;
                 }
@@ -324,12 +359,18 @@ namespace JZNB.AOI.Recipe.Model
                 var heightPos = new Position3D(mark.X - heightMeasureOffset.X, mark.Y - heightMeasureOffset.Y, heighMeasureZPos);
                 motionService.AxesAbsMove3D(heightPos);
                 var heightResult = heightMeasure.StartOneAcquisition();
+                heightMeasure.StopAcquisition();
                 if (heightResult == null)
                 {
                     return false;
                 }
                 if(heightResult.Count<2)
                 {
+                    return false;
+                }
+                if (heightResult[1] == 0)
+                {
+                    mark.Z = heighMeasureZPos + heightMeasureOffset.Z;
                     return false;
                 }
                 heightMeasure.StopAcquisition();
@@ -349,19 +390,32 @@ namespace JZNB.AOI.Recipe.Model
         /// <param name="cameraService"></param>
         /// <param name="stagePos"></param>
         /// <returns></returns>
-        public bool MoveAndGrab(MarkPosition mark,string savePath,ICaliperService caliperService, IMotionService motionService,ICameraService cameraService,Position2D stagePos)
+        public bool MoveAndGrab(MarkPosition mark,string savePath,ICaliperService caliperService, IMotionService motionService,ICameraService cameraService,out Position2D stagePos)
         {
+            stagePos = new Position2D();
+            if (!mark.IsActive)
+            {
+                return true;
+            }
             string saveNamePos = $"_stageX_{mark.X.ToString("0.0000")}_stageY_{mark.Y.ToString("0.0000")}_stageZ_{mark.Z.ToString("0.0000")}.bmp";
-            savePath = savePath +"//"+ saveNamePos;
+            savePath = savePath + saveNamePos;
             string cameraKey = mark.CameraKey;
             string lensKey = mark.LensKey;
             var scale = cameraService.GetPixelEquivalentByCameraAndLens(cameraKey, lensKey);
             var CameraSize = new Position2D(cameraService.GetCamera(cameraKey).Config.Width, cameraService.GetCamera(cameraKey).Config.Height);
             motionService.AxesAbsMove3D(mark);
             var image = cameraService.GetImageByCameraKey(cameraKey);
-            image.ToBitmap().Save(savePath, ImageFormat.Bmp);
+            try 
+            {
+                image.ToBitmap().Save(savePath, ImageFormat.Bmp);
+            }
+            catch (Exception e)
+            {
+            
+            }
+            
             CaliperInfo caliper = mark.CaliperInfo.GetCaliperInfo();
-            HObject h_image;
+            HObject h_image = new HObject();
             HOperatorSet.ReadImage(out h_image, savePath);
             var caliperPos = caliperService.GetMarkeLocal(h_image, caliper);
             h_image.Dispose();
@@ -389,12 +443,13 @@ namespace JZNB.AOI.Recipe.Model
 
                 foreach (var die in dies)
                 {
+                    var newDie = die.DeepCopyBySerialization();
                     //先把Unit中心坐标转换为目标相机镜头坐标系
-                    string waferMapCameraKey = die.LeftTopPosition.CameraKey;
-                    string waferMapLenskey = die.LeftTopPosition.LensKey;
+                    string waferMapCameraKey = newDie.LeftTopPosition.CameraKey;
+                    string waferMapLenskey = newDie.LeftTopPosition.LensKey;
 
-                    string dieCameraKey = die.LeftTopPosition.CameraKey;
-                    string dieLenskey = die.LeftTopPosition.LensKey;
+                    string dieCameraKey = newDie.LeftTopPosition.CameraKey;
+                    string dieLenskey = newDie.LeftTopPosition.LensKey;
 
                     //获取unit相机镜头和实际测量die的相机镜头偏移量
                     var cameraOffset = cameraService.GetCameraLensOffset(waferMapCameraKey, waferMapLenskey, dieCameraKey, dieLenskey);
@@ -407,11 +462,11 @@ namespace JZNB.AOI.Recipe.Model
                     var unitStagePos = new Position2D(uX, uY);
 
                     //写入选测die的stage坐标
-                    SetDieMarkPos(die.LeftTopPosition, unitStagePos);
-                    SetDieMarkPos(die.RightBottomPosition, unitStagePos);
-                    SetDieMarkPos(die.LeftBottomPosition, unitStagePos);
-                    SetDieMarkPos(die.RightTopPosition, unitStagePos);
-                    unitDies.Add(die);
+                    SetDieMarkPos(newDie.LeftTopPosition, unitStagePos);
+                    SetDieMarkPos(newDie.RightBottomPosition, unitStagePos);
+                    SetDieMarkPos(newDie.LeftBottomPosition, unitStagePos);
+                    SetDieMarkPos(newDie.RightTopPosition, unitStagePos);
+                    unitDies.Add(newDie);
                 }
                 unit.DieInfos = unitDies;
             }
@@ -472,7 +527,7 @@ namespace JZNB.AOI.Recipe.Model
         /// <param name="caliperService"></param>
         /// <param name="res">量测结果</param>
         /// <returns></returns>
-        private bool GrabAndGetRes(List<Position2D> referenceDies,List<UnitInfo> measureDies,ICameraService cameraService,IMotionService motionService, ICaliperService caliperService,  List<MeasureUnitResult> res)
+        private bool GrabAndGetRes(List<Position2D> referenceDies,List<UnitInfo> measureDies,string recipeName,ICameraService cameraService,IMotionService motionService, ICaliperService caliperService,out  List<MeasureUnitResult> res)
         {
             res = new List<MeasureUnitResult>();
 
@@ -488,7 +543,7 @@ namespace JZNB.AOI.Recipe.Model
             }
 
             //设定拍照存图路径
-            string imageSaveDir = Path.Combine("D:\\AB1Config\\RunningTimes\\Job", "DieShift", timeStr, "Measure");
+            string imageSaveDir = Path.Combine("D:\\AB1Config\\RunningTimes\\Job", recipeName, "DieShift", timeStr, "Measure");
             if(!Directory.Exists(imageSaveDir))
             {
                 Directory.CreateDirectory(imageSaveDir);
@@ -503,18 +558,18 @@ namespace JZNB.AOI.Recipe.Model
 
                     string unitSaveName = $"unitRow_{unit.Row}_unitCol_{unit.Column}_dieID_{die.Index}";
                     string imageSavePath = Path.Combine(imageSaveDir, unitSaveName);
-
+                    ;
                     var leftTopStgaePos = new Position2D();
-                    bool leftTopRes = MoveAndGrab(die.LeftTopPosition, imageSavePath,caliperService,motionService,cameraService, leftTopStgaePos);
+                    bool leftTopRes = MoveAndGrab(die.LeftTopPosition, imageSavePath,caliperService,motionService,cameraService, out leftTopStgaePos);
 
                     var leftBottomStgaePos = new Position2D();
-                    bool leftBottomRes = MoveAndGrab(die.LeftBottomPosition, imageSavePath, caliperService, motionService, cameraService, leftBottomStgaePos);
+                    bool leftBottomRes = MoveAndGrab(die.LeftBottomPosition, imageSavePath, caliperService, motionService, cameraService, out leftBottomStgaePos);
 
                     var rightTopStgaePos = new Position2D();
-                    bool rightTopRes = MoveAndGrab(die.RightTopPosition, imageSavePath, caliperService, motionService, cameraService, rightTopStgaePos);
+                    bool rightTopRes = MoveAndGrab(die.RightTopPosition, imageSavePath, caliperService, motionService, cameraService, out rightTopStgaePos);
 
                     var rightBottomStgaePos = new Position2D();
-                    bool rightBottomRes = MoveAndGrab(die.LeftTopPosition, imageSavePath, caliperService, motionService, cameraService, rightBottomStgaePos);
+                    bool rightBottomRes = MoveAndGrab(die.LeftTopPosition, imageSavePath, caliperService, motionService, cameraService, out rightBottomStgaePos);
                     
                     List<Point> measurePoints = new List<Point>();
                     TransformResult dieShiftResult = new TransformResult();
@@ -561,7 +616,8 @@ namespace JZNB.AOI.Recipe.Model
             camera?.MFTurret?.MoveDesignateLens(lensConfig!.Magnification);*/
             return true;
         }
- 
+
+
     }
     public class DieResult
     {
@@ -625,6 +681,114 @@ namespace JZNB.AOI.Recipe.Model
         public MeasureDieResult()
         {
 
+        }
+    }
+
+    public class DieShiftResultInfo
+    {
+        public DieShiftResultInfo(int iD, int row, int col, int dieID, double angle, double midPointX, double midPointY)
+        {
+            ID = iD;
+            Row = row;
+            Col = col;
+            DieID = dieID;
+            Angle = angle;
+            MidPointX = midPointX;
+            MidPointY = midPointY;
+            
+        }
+        public DieShiftResultInfo()
+        {
+
+        }
+        public int ID { get; set; }
+        public int Row { get; set; }
+        public int Col { get; set; }
+        public int DieID { get; set; }
+        public double Angle { get; set; }
+        public double MidPointX { get; set; }
+        public double MidPointY { get; set; }
+        public double StageX { get; set; }
+        public double StageY { get; set; }
+
+    }
+    public static class CsvHelper
+    {
+        /// <summary>
+        /// 将 List 对象导出为 CSV 文件
+        /// </summary>
+        /// <typeparam name="T">对象类型</typeparam>
+        /// <param name="list">数据列表</param>
+        /// <param name="filePath">文件路径</param>
+        /// <param name="includeHeader">是否包含表头</param>
+        /// <param name="delimiter">分隔符，默认逗号</param>
+        public static void ExportToCsv<T>(List<T> list, string filePath, bool includeHeader = true, char delimiter = ',')
+        {
+            if (list == null || list.Count == 0)
+                throw new ArgumentException("列表不能为空");
+
+            var csvContent = GenerateCsvContent(list, includeHeader, delimiter);
+            File.WriteAllText(filePath, csvContent, Encoding.UTF8);
+        }
+
+        /// <summary>
+        /// 生成 CSV 字符串内容
+        /// </summary>
+        public static string GenerateCsvContent<T>(List<T> list, bool includeHeader = true, char delimiter = ',')
+        {
+            var sb = new StringBuilder();
+            var type = typeof(T);
+            var properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                               .Where(p => p.CanRead)
+                               .ToArray();
+
+            // 写入表头
+            if (includeHeader && properties.Length > 0)
+            {
+                var headers = properties.Select(p => EscapeCsvField(p.Name));
+                sb.AppendLine(string.Join(delimiter, headers));
+            }
+
+            // 写入数据行
+            foreach (var item in list)
+            {
+                var values = properties.Select(p =>
+                {
+                    try
+                    {
+                        var value = p.GetValue(item, null);
+                        return EscapeCsvField(value?.ToString() ?? string.Empty);
+
+                    }
+                    catch 
+                    {
+                        return null;
+                    }
+
+                });
+                sb.AppendLine(string.Join(delimiter, values));
+            }
+
+            return sb.ToString();
+        }
+
+        /// <summary>
+        /// CSV 字段转义处理
+        /// </summary>
+        private static string EscapeCsvField(string field)
+        {
+            if (string.IsNullOrEmpty(field))
+                return string.Empty;
+
+            // 如果字段包含逗号、双引号或换行符，用双引号包围
+            if (field.Contains(',') || field.Contains('"') || field.Contains('\n') || field.Contains('\r'))
+            {
+                // 将字段中的双引号替换为两个双引号
+                field = field.Replace("\"", "\"\"");
+                return $"\"{field}\"";
+            }
+
+            return field;
         }
     }
 }

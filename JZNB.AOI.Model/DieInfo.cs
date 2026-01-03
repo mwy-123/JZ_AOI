@@ -204,46 +204,43 @@ namespace JZNB.AOI.Model
             set { SetProperty(ref _diePosition, value); }
         }
 
-        private MarkPosition _leftTopPosition =new MarkPosition();
+        private MarkPosition _leftTopPosition =new MarkPosition("LeftTopPosition");
         /// <summary>
         ///  Die 左上方点位数据
         /// </summary>
-        [TemplateName ("LeftTopPosition")]
+    
         public MarkPosition LeftTopPosition
         {
             get { return _leftTopPosition; }
             set { SetProperty(ref _leftTopPosition, value); }
         }
 
-        private MarkPosition _rightBottomPosition= new MarkPosition();
+        private MarkPosition _rightBottomPosition= new MarkPosition("RightBottomPosition");
         /// <summary>
         ///  Die 右下方点位数据
         /// </summary>
-        [TemplateName("RightBottomPosition")]
         public MarkPosition RightBottomPosition
         {
             get { return _rightBottomPosition; }
             set { SetProperty(ref _rightBottomPosition, value); }
 
         }
-        private MarkPosition _rightTopPosition= new MarkPosition();
+        private MarkPosition _rightTopPosition= new MarkPosition("RightTopPosition");
 
         /// <summary>
         ///  Die 右上方点位数据
         /// </summary>
-        [TemplateName("RightTopPosition")]
         public MarkPosition RightTopPosition
         {
             get { return _rightTopPosition; }
             set { SetProperty(ref _rightTopPosition, value); }
         }
 
-        private MarkPosition _leftBottomPosition = new MarkPosition();
+        private MarkPosition _leftBottomPosition = new MarkPosition("LeftBottomPosition");
 
         /// <summary>
         ///  Die 左下方点位数据
         /// </summary>
-        [TemplateName("LeftBottomPosition")]
         public MarkPosition LeftBottomPosition
         {
             get { return _leftBottomPosition; }

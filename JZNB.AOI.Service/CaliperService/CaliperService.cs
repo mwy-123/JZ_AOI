@@ -297,6 +297,7 @@ namespace JZNB.AOI.Service.CaliperService
                 matchAngle.Dispose();
                 matchScore.Dispose();
                 homMat2D.Dispose();
+                shapeModeHandle.Dispose();
 
                 // 释放边缘点结果
                 foreach (var row in allResultRows)
