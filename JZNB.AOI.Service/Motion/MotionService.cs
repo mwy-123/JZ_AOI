@@ -163,13 +163,12 @@ namespace JZNB.AOI.Service.Motion
                 if (!CheckAxisSoftLimit(eAxisName.Y.ToString(), pos.Y)) return false;
 
                 LogService.Instance.Info($"AxesAbsMove2D Start", logModule);
-
                 Axis[] arry = new Axis[] { AxisX!.Axis, AxisY!.Axis, Axis.ACSC_NONE };
                 double[] tarPos = new double[] { pos.X, pos.Y };
                 Channel.ToPointM(MotionFlags.ACSC_NONE, arry, tarPos);
                 Channel.EndSequenceM(arry);
-                AxisX.WaitMotion();
-                AxisY.WaitMotion();
+                AxisX.WaitMotion(20000);
+                AxisY.WaitMotion(20000);
                 LogService.Instance.Info($"AxesAbsMove2D End", logModule);
                 return true;
 
@@ -198,7 +197,7 @@ namespace JZNB.AOI.Service.Motion
                 LogService.Instance.Info($"AxesAbsMove3D Start", logModule);
                 Axis[] arry = new Axis[] { AxisX!.Axis, AxisY!.Axis, AxisZ!.Axis, Axis.ACSC_NONE };
                 double[] tarPos = new double[] { pos.X, pos.Y, pos.Z };
-                Channel.ToPoint(MotionFlags.ACSC_NONE, arry, tarPos);
+                Channel.ToPointM(MotionFlags.ACSC_NONE, arry, tarPos);
                 Channel.EndSequenceM(arry);
 
                 AxisX.WaitMotion(20000);

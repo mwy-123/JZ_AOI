@@ -198,17 +198,11 @@ namespace JZNB.AOI.Recipe.ViewModel
                     }
                     try
                     {
-                        var z = _motionService.AxisZ.GetPosition();
-                        var movePos = new Position() { X = pos.X, Y = pos.Y, Z = z };
-                        var xv = _axisX.GetVelocity();
-                        var yv = _axisY.GetVelocity();
-                        var xa = _axisZ.GetAcc();
-                        var ya = _axisZ.GetAcc();
-                        if (!MoveXY(movePos.X, movePos.Y))
+                      
+                        if (!_motionService.AxesAbsMove2D(pos))
                         {
 
                         }
-
                         var img = _cameraService.GetImageByCameraKey("WhiteLightCamera");
                         if (img == null)
                         {
