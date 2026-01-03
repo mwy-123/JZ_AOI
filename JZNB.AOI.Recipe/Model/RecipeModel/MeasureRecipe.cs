@@ -159,7 +159,7 @@ namespace JZNB.AOI.Recipe.Model
         }
         private void LoadMarkTempelate()
         {
-
+       
         }
         public bool SaveRecipe()
         {

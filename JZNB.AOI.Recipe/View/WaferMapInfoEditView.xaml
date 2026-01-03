@@ -133,7 +133,7 @@
                     </TabItem>
                 </TabControl>
                 <Grid Grid.Row="1" Margin="5">
-                    <motionControls:SingleAxisUC/>
+                    <motionControls:SingleAxisUC HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
                 </Grid>
             </Grid>
             <Grid Margin="5" Grid.Column="1">

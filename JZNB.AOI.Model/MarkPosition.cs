@@ -22,6 +22,7 @@ namespace JZNB.AOI.Model
         {
 
         }
+        public bool IsActive { get; set; } = false;
         /// <summary>
         /// 标记点位序号
         /// </summary>
@@ -61,7 +62,6 @@ namespace JZNB.AOI.Model
         /// </summary>
         public RowColumn DieRowColumn { get; set; }
 
-
         /// <summary>
         /// 卡尺检测阈值
         /// </summary>
@@ -69,7 +69,6 @@ namespace JZNB.AOI.Model
 
         
         public CaliperSave CaliperInfo { get; set;} = new CaliperSave();
-
 
         /// <summary>
         /// 模板中心在原图图像中的像素位置

@@ -61,6 +61,8 @@ namespace JZNB.AOI.Common
             X = x;
             Y = y;
         }
+
+       
     }
 
     public class Position3D: Position2D

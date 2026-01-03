@@ -36,23 +36,23 @@ namespace JZNB.AOI.Recipe.ViewModel
         [ObservableProperty]
         private bool _isEnable;
 
-        private MarkType _markType;
-        public MarkType MarkType
+
+        #endregion
+
+        #region 参考点参数
+        private MarkType _referenceMarkType;
+        public MarkType ReferenceMarkType
         {
-            get => _markType;
+            get => _referenceMarkType;
             set
             {
-                if (value != _markType)
+                if (value != _referenceMarkType)
                 {
-                    _markType = value;
+                    _referenceMarkType = value;
                     OnPropertyChanged();
                 }
             }
         }
-        #endregion
-
-        #region 参考点参数
-
         [ObservableProperty]
         private CaliperType _referenceCaliperType;
         
@@ -115,18 +115,30 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 if (ReferenceCaliperType == CaliperType.Linear)
                 {
-                    if (MarkType == MarkType.LeftTopTwoCorner)
+                    _selectedReferenceUnit.LeftTopPosition.IsActive = false;
+                    _selectedReferenceUnit.RightBottomPosition.IsActive = false;
+                    _selectedReferenceUnit.RightTopPosition.IsActive = false;
+                    _selectedReferenceUnit.LeftBottomPosition.IsActive = false;
+                    if (ReferenceMarkType == MarkType.LeftTopTwoCorner)
                     {
+                        _selectedReferenceUnit.LeftTopPosition.IsActive = true;
+                        _selectedReferenceUnit.RightBottomPosition.IsActive = true;
                         ReferenceUnitMarks.Add(_selectedReferenceUnit.LeftTopPosition);
                         ReferenceUnitMarks.Add(_selectedReferenceUnit.RightBottomPosition);
                     }
-                    else if(MarkType == MarkType.RightTopTwoCorner)
+                    else if(ReferenceMarkType == MarkType.RightTopTwoCorner)
                     {
+                        _selectedReferenceUnit.RightTopPosition.IsActive = true;
+                        _selectedReferenceUnit.LeftBottomPosition.IsActive = true;
                         ReferenceUnitMarks.Add(_selectedReferenceUnit.RightTopPosition);
                         ReferenceUnitMarks.Add(_selectedReferenceUnit.LeftBottomPosition);
                     }
-                    else if (MarkType == MarkType.FourCorner)
+                    else if (ReferenceMarkType == MarkType.FourCorner)
                     {
+                        _selectedReferenceUnit.LeftTopPosition.IsActive = true;
+                        _selectedReferenceUnit.RightBottomPosition.IsActive = true;
+                        _selectedReferenceUnit.RightTopPosition.IsActive = true;
+                        _selectedReferenceUnit.LeftBottomPosition.IsActive = true;
                         ReferenceUnitMarks.Add(_selectedReferenceUnit.LeftTopPosition);
                         ReferenceUnitMarks.Add(_selectedReferenceUnit.RightTopPosition);
                         ReferenceUnitMarks.Add(_selectedReferenceUnit.LeftBottomPosition);
@@ -138,10 +150,14 @@ namespace JZNB.AOI.Recipe.ViewModel
                     }
 
                 }
+                else
+                {
+                    //自定义mark尚未配置
+                }
             }
             else
             {
-
+                //空unit 清除
             }
 
         }
@@ -153,6 +169,19 @@ namespace JZNB.AOI.Recipe.ViewModel
         #endregion
 
         #region 测量参数
+        private MarkType _measureMarkType;
+        public MarkType MeasureMarkType
+        {
+            get => MeasureMarkType;
+            set
+            {
+                if (value != MeasureMarkType)
+                {
+                    MeasureMarkType = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
         private bool _isReuseVisionParameter;
         public bool IsReuseVisionParameter
         {
@@ -236,30 +265,46 @@ namespace JZNB.AOI.Recipe.ViewModel
             MeasureDieMarks.Clear();
             if (die != null)
             {
-                if(MarkType == MarkType.LeftTopTwoCorner)
+                if(MeasureCaliperType == CaliperType.Linear)
                 {
-                    MeasureDieMarks.Add(die.LeftTopPosition);
-                    MeasureDieMarks.Add(die.RightBottomPosition);
-                 
-                }
-                else if (MarkType == MarkType.RightTopTwoCorner)
-                {
-                    MeasureDieMarks.Add(die.RightTopPosition);
-                    MeasureDieMarks.Add(die.LeftBottomPosition);
+                    die.LeftTopPosition.IsActive = false;
+                    die.RightBottomPosition.IsActive = false;
+                    die.RightTopPosition.IsActive = false;
+                    die.LeftBottomPosition.IsActive = false;
 
-                }
-                else if(MarkType == MarkType.FourCorner)
-                {
-                    MeasureDieMarks.Add(die.LeftTopPosition);
-                    MeasureDieMarks.Add(die.RightTopPosition);
-                    MeasureDieMarks.Add(die.LeftBottomPosition);
-                    MeasureDieMarks.Add(die.RightBottomPosition);
+                    if (MeasureMarkType == MarkType.LeftTopTwoCorner)
+                    {
+                        die.LeftTopPosition.IsActive = true;
+                        die.RightBottomPosition.IsActive = true;
+                        MeasureDieMarks.Add(die.LeftTopPosition);
+                        MeasureDieMarks.Add(die.RightBottomPosition);
+                    }
+                    else if (MeasureMarkType == MarkType.RightTopTwoCorner)
+                    {
+                        die.RightTopPosition.IsActive = true;
+                        die.LeftBottomPosition.IsActive = true;
+                        MeasureDieMarks.Add(die.RightTopPosition);
+                        MeasureDieMarks.Add(die.LeftBottomPosition);
+                    }
+                    else if (MeasureMarkType == MarkType.FourCorner)
+                    {
+                        die.LeftTopPosition.IsActive = true;
+                        die.RightBottomPosition.IsActive = true;
+                        die.RightTopPosition.IsActive = true;
+                        die.LeftBottomPosition.IsActive = true;
+                        MeasureDieMarks.Add(die.LeftTopPosition);
+                        MeasureDieMarks.Add(die.RightTopPosition);
+                        MeasureDieMarks.Add(die.LeftBottomPosition);
+                        MeasureDieMarks.Add(die.RightBottomPosition);
+                    }
                 }
                 else
                 {
+                    //自定义mark尚未配置
 
                 }
             }
+            
         }
 
         [ObservableProperty]
@@ -944,7 +989,8 @@ namespace JZNB.AOI.Recipe.ViewModel
                 _dieShift.MeasureUnits = MeasureUnits.ToList();
                 _dieShift.IsEnable = IsEnable;
                 _dieShift.IsOneDie = IsOneDie;
-                _dieShift.MarkType = MarkType;
+                _dieShift.ReferenceMarkType = ReferenceMarkType;
+                _dieShift.MeasureMarkType = MeasureMarkType;
                 //_dieShift.ShiftRange = ra
                 SaveRecipeDataEvent?.Invoke(_currentRecipe);
             }

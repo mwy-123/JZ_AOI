@@ -198,14 +198,12 @@ namespace JZNB.AOI.Service.Motion
                 LogService.Instance.Info($"AxesAbsMove3D Start", logModule);
                 Axis[] arry = new Axis[] { AxisX!.Axis, AxisY!.Axis, AxisZ!.Axis, Axis.ACSC_NONE };
                 double[] tarPos = new double[] { pos.X, pos.Y, pos.Z };
-               /* Channel.ToPointM(MotionFlags.ACSC_NONE, arry, tarPos);
-                Channel.EndSequenceM(arry);*/ 
-                AxisX.MoveAbsolute(pos.X);
-                AxisY.MoveAbsolute(pos.Y);
-                AxisZ.MoveAbsolute(pos.Z);
-                AxisX.WaitMotion(3000);
-                AxisY.WaitMotion(3000);
-                AxisZ!.WaitMotion(3000);
+                Channel.ToPoint(MotionFlags.ACSC_NONE, arry, tarPos);
+                Channel.EndSequenceM(arry);
+
+                AxisX.WaitMotion(20000);
+                AxisY.WaitMotion(20000);
+                AxisZ!.WaitMotion(20000);
                 LogService.Instance.Info($"AxesAbsMove3D End", logModule);
                 return true;
 

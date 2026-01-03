@@ -73,7 +73,7 @@
                     <Button Margin="20,0" Content="{DynamicResource ThetaAlignment}" Command="{Binding ThetaAlignmentCommand}"/>
                 </StackPanel>
                 <Grid Margin="20">
-                    <motionControls:SingleAxisUC/>
+                    <motionControls:SingleAxisUC HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
                 </Grid>
             </StackPanel>
             <Grid Grid.Column="1">

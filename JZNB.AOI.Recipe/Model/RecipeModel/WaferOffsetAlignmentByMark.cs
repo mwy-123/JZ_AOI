@@ -24,7 +24,7 @@ namespace JZNB.AOI.Recipe.Model.RecipeModel
             get { return _offsetRange; }
             set { SetProperty(ref _offsetRange, value); }
         }
-
+        public Position2D LastOffset { get; set;} = new Position2D();
         public MarkPosition _offsetMark =new MarkPosition();
         public MarkPosition OffsetMark
         {
