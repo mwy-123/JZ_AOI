@@ -22,6 +22,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.Xml.Serialization;
 using System.Reflection;
+using JZNB.AOI.Model.Recipe;
 
 
 namespace JZNB.AOI.Recipe.Model
@@ -684,34 +685,7 @@ namespace JZNB.AOI.Recipe.Model
         }
     }
 
-    public class DieShiftResultInfo
-    {
-        public DieShiftResultInfo(int iD, int row, int col, int dieID, double angle, double midPointX, double midPointY)
-        {
-            ID = iD;
-            Row = row;
-            Col = col;
-            DieID = dieID;
-            Angle = angle;
-            MidPointX = midPointX;
-            MidPointY = midPointY;
-            
-        }
-        public DieShiftResultInfo()
-        {
 
-        }
-        public int ID { get; set; }
-        public int Row { get; set; }
-        public int Col { get; set; }
-        public int DieID { get; set; }
-        public double Angle { get; set; }
-        public double MidPointX { get; set; }
-        public double MidPointY { get; set; }
-        public double StageX { get; set; }
-        public double StageY { get; set; }
-
-    }
     public static class CsvHelper
     {
         /// <summary>

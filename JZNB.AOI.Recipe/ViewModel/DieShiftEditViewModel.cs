@@ -720,6 +720,30 @@ namespace JZNB.AOI.Recipe.ViewModel
             MeasureUnits.Add(SelectedUnit);
         }
         [RelayCommand]
+        private void AddAllUnit()
+        {
+            MeasureUnits.Clear();
+            var activeUnits = UnitInfos.Where(x=>x.IsActive == true);
+            if(activeUnits == null)
+            {
+                foreach (var unit in activeUnits)
+                {
+                    MeasureUnits.Add(unit);
+                }
+            }
+        }
+
+        [RelayCommand]
+        private void DeleteAllMeasureUnit()
+        {
+            if (MessageBox.Show("确认删除吗?", "Tips", MessageBoxButton.OKCancel) == MessageBoxResult.OK)
+            {
+                MeasureUnits.Clear();
+
+            }
+        }
+
+        [RelayCommand]
         private void DeleteMeasureUnit()
         {
             if (SelectedMeasureUnit == null)

@@ -843,8 +843,6 @@ namespace JZNB.AOI.Recipe.ViewModel
             _axisZ = _motionService?.AxisZ;
             _axisR = _motionService?.AxisR;
 
-
-
             WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(this, Commons.TOKEN_DRAW_ROI_COMPLETED, ResloveRoi);
 
 
