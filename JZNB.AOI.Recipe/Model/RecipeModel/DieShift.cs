@@ -223,17 +223,16 @@ namespace JZNB.AOI.Recipe.Model
             //todo 打印结果
             foreach(var unit in  unitResults)
             {
-      
                 foreach(var die in unit.Dies)
                 {
                     var resultsInfo = new DieShiftResultInfo();
                     resultsInfo.ID = unit.ID;
                     resultsInfo.Row = unit.Row;
                     resultsInfo.Col = unit.Col;
-                    resultsInfo.DieID = die.ID;
-                    resultsInfo.Angle = die.Result.Angle;
-                    resultsInfo.MidPointX = die.Result.Midpoint.X;
-                    resultsInfo.MidPointY = die.Result.Midpoint.Y;
+                    resultsInfo.DieNo = die.ID;
+                    resultsInfo.DeltaR = die.Result.Angle;
+                    resultsInfo.DeltaX = die.Result.Midpoint.X;
+                    resultsInfo.DeltaY = die.Result.Midpoint.Y;
                     resultsForCSV.Add(resultsInfo);
                 }
             }
@@ -516,8 +515,6 @@ namespace JZNB.AOI.Recipe.Model
             return true;
         }
 
-        
-
         /// <summary>
         /// 拍照量测所有Die的mark点并且输出结果
         /// </summary>
@@ -617,7 +614,6 @@ namespace JZNB.AOI.Recipe.Model
             camera?.MFTurret?.MoveDesignateLens(lensConfig!.Magnification);*/
             return true;
         }
-
 
     }
     public class DieResult
