@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Recipe"
              xmlns:i ="http://schemas.microsoft.com/xaml/behaviors"
-             MinWidth="600" MinHeight="600">
+             MinWidth="700" MinHeight="700">
     <Border ClipToBounds="True">
             <!-- Viewbox 保证控件可以缩放而保持比例 -->
             <!--<Viewbox Stretch="Uniform">

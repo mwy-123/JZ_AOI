@@ -18,7 +18,8 @@ namespace JZNB.AOI.Model.DbModel.Base
         X,
         Y,
         Z,
-        R
+        R,
+        Y2
     }
     /// <summary>
     /// ACS轴参数信息

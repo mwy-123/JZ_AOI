@@ -25,7 +25,7 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref efemEnable, value); OnPropertyChanged(); }
         }
 
-        private bool redCameraEnable = false;
+        private bool redCameraEnable = true;
         /// <summary>
         /// 是否启用红光相机
         /// </summary>
@@ -35,7 +35,7 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref redCameraEnable, value); OnPropertyChanged(); }
         }
 
-        private bool whiteCameraEnable = false;
+        private bool whiteCameraEnable = true;
         /// <summary>
         /// 是否启用白光相机
         /// </summary>
@@ -45,7 +45,7 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref whiteCameraEnable, value); OnPropertyChanged(); }
         }
 
-        private bool redLightEnable = false;
+        private bool redLightEnable = true;
         /// <summary>
         /// 是否启用红光光源
         /// </summary>
@@ -55,7 +55,7 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref redLightEnable, value); OnPropertyChanged(); }
         }
 
-        private bool whiteLightEnable = false;
+        private bool whiteLightEnable = true;
         /// <summary>
         /// 是否启用白光光源
         /// </summary>
@@ -75,7 +75,7 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref acsEnable, value); OnPropertyChanged(); }
         }
 
-        private bool redSwitcherEnable = false;
+        private bool redSwitcherEnable = true;
         /// <summary>
         /// 是否启用红光转塔
         /// </summary>
@@ -85,7 +85,7 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref redSwitcherEnable, value); OnPropertyChanged(); }
         }
 
-        private bool whiteSwitcherEnable = false;
+        private bool whiteSwitcherEnable = true;
         /// <summary>
         /// 是否启用白光转塔
         /// </summary>

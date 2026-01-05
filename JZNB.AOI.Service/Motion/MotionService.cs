@@ -32,6 +32,7 @@ namespace JZNB.AOI.Service.Motion
 
         public MotionAxis? AxisX { get; set; }
         public MotionAxis? AxisY { get; set; }
+        public MotionAxis? AxisY2 { get; set; }
         public MotionAxis? AxisZ { get; set; }
         public MotionAxis? AxisR { get; set; }
 
@@ -39,21 +40,24 @@ namespace JZNB.AOI.Service.Motion
         /// 连接以后再设置这个可以更新每个轴的IsConnected
         /// </summary>
         /// <param name="axisX"></param>
-        /// <param name="axisY"></param>
+        /// <param name="axisY1"></param>
         /// <param name="axisZ"></param>
         /// <param name="axisR"></param>
-        public void SetAllAxises(MotionAxis axisX, MotionAxis axisY, MotionAxis axisZ, MotionAxis axisR)
+        public void SetAllAxises(MotionAxis axisX, MotionAxis axisY1, MotionAxis axisY2, MotionAxis axisZ, MotionAxis axisR)
         {
             AxisX = axisX;
-            AxisY = axisY;
+            AxisY = axisY1;
+            AxisY2 = axisY2;
             AxisZ = axisZ;
             AxisR = axisR;
             AxisX.Channel = Channel;
             AxisY.Channel = Channel;
+            AxisY2.Channel= Channel;
             AxisZ.Channel = Channel;
             AxisR.Channel = Channel;
             AxisX.IsConnected = IsConnected;
             AxisY.IsConnected = IsConnected;
+            AxisY2.IsConnected = IsConnected;
             AxisZ.IsConnected = IsConnected;
             AxisR.IsConnected = IsConnected;
         }

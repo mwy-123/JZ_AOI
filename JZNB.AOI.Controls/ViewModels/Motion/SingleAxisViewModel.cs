@@ -29,63 +29,68 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         /// JOG运动模式选择
         /// </summary>
         [ObservableProperty]
-        public bool isJogMode = false;
+        private bool isJogMode = false;
         /// <summary>
         /// 相对运动模式选择
         /// </summary>
         [ObservableProperty]
-        public bool isRelativeMode = true;
+        private bool isRelativeMode = true;
         /// <summary>
         /// 绝对运动模式选择
         /// </summary>
         [ObservableProperty]
-        public bool isAbsoluteMode = false;
+        private bool isAbsoluteMode = false;
 
 
         /// <summary>
         /// 运动单位集合
         /// </summary>
         [ObservableProperty]
-        public ObservableCollection<string> _Unit;
+        private ObservableCollection<string> _Unit;
 
         /// <summary>
         /// 运动位置集合
         /// </summary>
         [ObservableProperty]
-        public ObservableCollection<string> _Pos;
+        private ObservableCollection<string> _Pos;
 
         /// <summary>
         /// 当前选择单位
         /// </summary>
         [ObservableProperty]
-        public string selectedUnit = "mm";
+        private string selectedUnit = "mm";
 
         /// <summary>
         /// 当选择位置
         /// </summary>
         [ObservableProperty]
-        public string selectedPos = "1";
+        private string selectedPos = "1";
 
         /// <summary>
         /// x轴当前位置
         /// </summary>
         [ObservableProperty]
-        public double axisCurPosX;
+        private double axisCurPosX;
         /// <summary>
         /// Y轴当前位置
         /// </summary>
         [ObservableProperty]
-        public double axisCurPosY;
+        private double axisCurPosY;
+        /// <summary>
+        /// Y2轴当前位置
+        /// </summary>
+        [ObservableProperty]
+        private double axisCurPosY2;
         /// <summary>
         /// Z轴当前位置
         /// </summary>
         [ObservableProperty]
-        public double axisCurPosZ;
+        private double axisCurPosZ;
         /// <summary>
         /// R轴当前位置
         /// </summary>
         [ObservableProperty]
-        public double axisCurPosR;
+        private double axisCurPosR;
 
         IMotionService motion;
         public SingleAxisViewModel(IMotionService motion)
@@ -213,11 +218,18 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         {
             if (motion == null || !motion.IsConnected || !GlobalData.CommonConfig.ACSEnable)
                 return;
+            double posY1 = 0;
+            double posY2 = 0;
+            AxisCurPosX = Math.Round(motion.AxisX!.GetPosition(), 6);
+            //motion.AxisY1!.GetPositionAxisY(out posY1, out posY2);
+            //AxisCurPosY = Math.Round(posY1, 6);
+            //AxisCurPosY2 = Math.Round(posY2, 6);
 
-            AxisCurPosX = Math.Round(motion.AxisX!.GetPosition(), 4);
-            AxisCurPosY = Math.Round(motion.AxisY!.GetPosition(), 4);
-            AxisCurPosZ = Math.Round(motion.AxisZ!.GetPosition(), 4);
-            AxisCurPosR = Math.Round(motion.AxisR!.GetPosition(), 4);
+            AxisCurPosY = Math.Round(motion.AxisY!.GetPosition(), 6);
+            AxisCurPosY2 = Math.Round(motion.AxisY2!.GetPosition(), 6);
+
+            AxisCurPosZ = Math.Round(motion.AxisZ!.GetPosition(), 6);
+            AxisCurPosR = Math.Round(motion.AxisR!.GetPosition(), 6);
 
         }
         /// <summary>

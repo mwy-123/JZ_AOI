@@ -291,8 +291,15 @@ namespace JZNB.AOI.Main
                     return;
                 }
 
-                var axisY = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
+                var axisY1 = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
 
+                tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.Y2.toString());
+                if (tmp == null)
+                {
+                    LogService.Instance.Error("Can not find axis Y infomation");
+                    return;
+                }
+                var axisY2 = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
 
                 tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.Z.toString());
                 if (tmp == null)
@@ -311,32 +318,33 @@ namespace JZNB.AOI.Main
                 }
 
                 var axisR = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
-                motion.SetAllAxises(axisX, axisY, axisZ, axisR);
+                motion.SetAllAxises(axisX, axisY1, axisY2, axisZ, axisR);
 
 
 
-                var para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.X.toString() && m.Type == eType.LOW.toString());
+                var para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.X.toString() && m.Type == eType.HIGH.toString());
                 if (para == null)
                 {
                     LogService.Instance.Error("Can not find axis X parameter");
                     return;
                 }
                 motion!.AxisX!.SetParam(para);
-                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Y.toString() && m.Type == eType.LOW.toString());
+                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Y.toString() && m.Type == eType.HIGH.toString());
                 if (para == null)
                 {
                     LogService.Instance.Error("Can not find axis Y parameter");
                     return;
                 }
                 motion!.AxisY!.SetParam(para);
-                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Z.toString() && m.Type == eType.LOW.toString());
+                motion!.AxisY2!.SetParam(para);
+                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Z.toString() && m.Type == eType.HIGH.toString());
                 if (para == null)
                 {
                     LogService.Instance.Error("Can not find axis Z parameter");
                     return;
                 }
                 motion!.AxisZ!.SetParam(para);
-                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.R.toString() && m.Type == eType.LOW.toString());
+                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.R.toString() && m.Type == eType.HIGH.toString());
                 if (para == null)
                 {
                     LogService.Instance.Error("Can not find axis R parameter");
@@ -823,6 +831,7 @@ namespace JZNB.AOI.Main
             List<AxisInfo> info = new List<AxisInfo>();
             info.add(new AxisInfo() { AxisName = eAxisName.X.toString(), AxisNumber = 1, HomeBufferIndex = 0 });
             info.add(new AxisInfo() { AxisName = eAxisName.Y.toString(), AxisNumber = 0, HomeBufferIndex = 1 });
+            info.add(new AxisInfo() { AxisName = eAxisName.Y2.toString(), AxisNumber = 2, HomeBufferIndex = 1 });
             info.add(new AxisInfo() { AxisName = eAxisName.Z.toString(), AxisNumber = 4, HomeBufferIndex = 2 });
             info.add(new AxisInfo() { AxisName = eAxisName.R.toString(), AxisNumber = 6, HomeBufferIndex = 5/*, PositiveSoftLimit = 360, NegativeSoftLimit = -360*/ });
             if (BaseDBService<AxisInfo>.Instance!.AsInsertable(info).ExecuteCommand() == 0)

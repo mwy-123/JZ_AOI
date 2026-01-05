@@ -23,6 +23,7 @@ using System.Threading.Tasks;
 using System.Xml.Serialization;
 using System.Reflection;
 using JZNB.AOI.Model.Recipe;
+using JZNB.AOI.Logging;
 
 
 namespace JZNB.AOI.Recipe.Model
@@ -161,7 +162,15 @@ namespace JZNB.AOI.Recipe.Model
             }
         }
 
-     
+        private string _runningMarksPath = "";
+        public void SetRunningMarksPath(string path)
+        {
+            _runningMarksPath = path;
+        }
+        public string GetRunningMarksPath()
+        {
+            return _runningMarksPath;
+        }
 
         public string MeasureDiesSaveName { get; set; } = "MeasureDies";
         public string ReferenceUnitsSaveName { get; set; } = "ReferenceUnits";
@@ -187,11 +196,13 @@ namespace JZNB.AOI.Recipe.Model
             ICaliperService caliperService = NavContainer.NavService.Services.GetService<ICaliperService>();
 
             //补全基准点拍照得到值
+            List<Position2D> allmarks = new List<Position2D>();
 
             //深拷贝并且补全偏移量校准offset
             var referenceUnit = GetOffsetUnits(recipe, ReferenceUnits);
+            List<Position2D> remarks;
             //测高并且拍照识别获取基准点结果
-            var references = SetUnitPos(referenceUnit, recipe.RecipeName,caliperService,heightMeasureService,motionService,cameraService);
+            var references = SetUnitPos(referenceUnit, recipe.RecipeName,caliperService,heightMeasureService,motionService,cameraService,out remarks);
             if(references ==null)
             {
                 return false;
@@ -205,6 +216,10 @@ namespace JZNB.AOI.Recipe.Model
                 pos = reference.GetCenterPos();
                 refencePos.Add(pos);
             }
+            foreach (var pos in remarks) 
+            {
+                allmarks.Add(pos);
+            }
 
             //深拷贝选测Unit，补上偏移量校正的offset
             var measureUnit = GetOffsetUnits(recipe, MeasureUnits);
@@ -215,10 +230,14 @@ namespace JZNB.AOI.Recipe.Model
             //测高并且补全选测Die的拍照高度
             SetDiesCameraHeight(measureUnit, heightMeasureService, motionService);
 
-      
-            List<MeasureUnitResult> unitResults = new List<MeasureUnitResult>();
-            GrabAndGetRes(refencePos, measureUnit,recipe.RecipeName, cameraService, motionService, caliperService, out unitResults);
+            List<Position2D> marks;
 
+            List<MeasureUnitResult> unitResults = new List<MeasureUnitResult>();
+            GrabAndGetRes(refencePos, measureUnit,recipe.RecipeName, cameraService, motionService, caliperService, out unitResults,out marks);
+            foreach (var pos in marks)
+            {
+                allmarks.Add(pos);
+            }
             List< DieShiftResultInfo > resultsForCSV = new List< DieShiftResultInfo >();
             //todo 打印结果
             foreach(var unit in  unitResults)
@@ -239,8 +258,13 @@ namespace JZNB.AOI.Recipe.Model
             ;
             string imageSaveDir = Path.Combine("D:\\AB1Config\\RunningTimes\\Job", recipe.RecipeName, "DieShift", timeStr);
             string csvName = "resultsCSV.csv";
+            string markcsvName = "marks.json";
             string path = Path.Combine(imageSaveDir, csvName);
+            string markpath = Path.Combine(imageSaveDir, markcsvName);
             CsvHelper.ExportToCsv<DieShiftResultInfo>(resultsForCSV, path);
+            JsonSerializerHelper.SerializeToFile<Position2D>(allmarks, markpath);
+            SetRunningMarksPath(markpath);
+
             GC.Collect();
             return true;
         }
@@ -248,7 +272,7 @@ namespace JZNB.AOI.Recipe.Model
         private List<UnitInfo> GetOffsetUnits(MeasureRecipe recipe, List<UnitInfo> units)
         {
             List<UnitInfo> newUnits = new List<UnitInfo>();
-            Position2D offset = recipe.WaferOffsetAlignmentByMark.LastOffset;
+            Position2D offset = recipe.WaferOffsetAlignmentByMark.NowWaferOffset;
             foreach (var unit in units) 
             {
                 UnitInfo newUnit = unit.DeepCopyBySerialization();
@@ -260,8 +284,9 @@ namespace JZNB.AOI.Recipe.Model
             return newUnits;
         }
 
-        private List<DieResult> SetUnitPos(List<UnitInfo> units, string recipeName, ICaliperService caliperService, IHeightMeasureSensorService heightMeasure, IMotionService motionService,ICameraService cameraService)
+        private List<DieResult> SetUnitPos(List<UnitInfo> units, string recipeName, ICaliperService caliperService, IHeightMeasureSensorService heightMeasure, IMotionService motionService,ICameraService cameraService,out List<Position2D> marks)
         {
+            marks = new List<Position2D>();
             var dieResults = new List<DieResult>();
             //补全，获取高度差
             var heightMeasureOffset = MeasureRecipe.GetOffsetBetweenWhite10XHeightMeasure();
@@ -334,6 +359,8 @@ namespace JZNB.AOI.Recipe.Model
                     var leftBottom = new Position2D();
                     MoveAndGrab(unit.RightTopPosition, savePath, caliperService, motionService, cameraService, out rightTop);
                     MoveAndGrab(unit.LeftBottomPosition, savePath, caliperService, motionService, cameraService, out leftBottom);
+                    marks.Add(rightTop);
+                    marks.Add(leftBottom);
                     dieResult.RightTopPos = rightTop;
                     dieResult.LeftBottomPos = leftBottom;
                 }
@@ -371,11 +398,14 @@ namespace JZNB.AOI.Recipe.Model
                 if (heightResult[1] == 0)
                 {
                     mark.Z = heighMeasureZPos + heightMeasureOffset.Z;
+                    LogService.Instance.Info($"heightMeasure:errer set default value:{heighMeasureZPos + heightMeasureOffset.Z}", "DieShift");
+
                     return false;
                 }
                 heightMeasure.StopAcquisition();
                 double heightValue = heightResult.FirstOrDefault();
-                
+                LogService.Instance.Info($"heightMeasure:{mark.Name},{heightPos.X},{heightPos.Y},{heightPos.Z}：{heightValue}", "DieShift");
+
                 mark.Z = heighMeasureZPos + (heighBaseValue - heightValue) / 1000 + heightMeasureOffset.Z;
             }
             return true;
@@ -419,8 +449,16 @@ namespace JZNB.AOI.Recipe.Model
             HOperatorSet.ReadImage(out h_image, savePath);
             var caliperPos = caliperService.GetMarkeLocal(h_image, caliper);
             h_image.Dispose();
+            LogService.Instance.Info($"caliper result:{caliperPos.x},{caliperPos.y}", "DieShift");
+            if(caliperPos.x.Equals(double.NaN)  || caliperPos.Equals(double.NaN))
+            {
+                stagePos = new Position2D(-999,-999);
+                return false;
+            }
+           
             var imagePos = new Position2D(caliperPos.x, caliperPos.y);
             stagePos = OpenCVAlgService.GetTemplatePosOfStage(imagePos, mark, (int)CameraSize.X, (int)CameraSize.Y, new Position2D(scale.X, scale.Y));
+
             return true;
         }
 
@@ -525,10 +563,11 @@ namespace JZNB.AOI.Recipe.Model
         /// <param name="caliperService"></param>
         /// <param name="res">量测结果</param>
         /// <returns></returns>
-        private bool GrabAndGetRes(List<Position2D> referenceDies,List<UnitInfo> measureDies,string recipeName,ICameraService cameraService,IMotionService motionService, ICaliperService caliperService,out  List<MeasureUnitResult> res)
+        private bool GrabAndGetRes(List<Position2D> referenceDies,List<UnitInfo> measureDies,string recipeName,ICameraService cameraService,IMotionService motionService, ICaliperService caliperService,out  List<MeasureUnitResult> res,out List<Position2D> marks)
         {
             res = new List<MeasureUnitResult>();
-
+            marks = new List<Position2D>();
+         
             //获取参考点以建立坐标系
             var basePoss = new List<Point>();
             foreach (var pos in referenceDies)
@@ -537,6 +576,8 @@ namespace JZNB.AOI.Recipe.Model
             }
             if(basePoss.Count != 2)
             {
+                marks = new List<Position2D>();
+
                 return false;
             }
 
@@ -575,12 +616,17 @@ namespace JZNB.AOI.Recipe.Model
                     {
                         measurePoints.Add(new Point(leftTopStgaePos.X, leftTopStgaePos.Y));
                         measurePoints.Add(new Point(rightBottomStgaePos.X, rightBottomStgaePos.Y));
+                        marks.Add(leftTopStgaePos);
+                        marks.Add(leftBottomStgaePos);
+
                         dieShiftResult = HalconService.CalculateLineInNewCoordinate(basePoss, measurePoints);
                     }
                     else if(MeasureMarkType == MarkType.RightTopTwoCorner)
                     {
                         measurePoints.Add(new Point(rightTopStgaePos.X, rightTopStgaePos.Y));
                         measurePoints.Add(new Point(leftBottomStgaePos.X, leftBottomStgaePos.Y));
+                        marks.Add(rightTopStgaePos);
+                        marks.Add(leftBottomStgaePos);
                         dieShiftResult = HalconService.CalculateLineInNewCoordinate(basePoss, measurePoints);
                     }
                     else if(MeasureMarkType == MarkType.FourCorner)
@@ -593,10 +639,7 @@ namespace JZNB.AOI.Recipe.Model
                     {
                         //自定义mark暂时没有更新
                     }
-                    else
-                    {
-                        //暂无
-                    }
+              
                     dieResult.Result = dieShiftResult;
                     measureDieResults.Add(dieResult);
                 }
@@ -761,4 +804,37 @@ namespace JZNB.AOI.Recipe.Model
             return field;
         }
     }
+
+    public class JsonSerializerHelper
+    {
+        // 序列化
+        public static string SerializeList<T>(List<T> list)
+        {
+            return JsonSerializer.Serialize(list);
+        }
+
+        // 序列化到文件
+        public static void SerializeToFile<T>(List<T> list, string filePath)
+        {
+            var json = JsonSerializer.Serialize(list, new JsonSerializerOptions
+            {
+                WriteIndented = true // 格式化的JSON
+            });
+            File.WriteAllText(filePath, json);
+        }
+
+        // 反序列化
+        public static List<T> DeserializeList<T>(string json)
+        {
+            return JsonSerializer.Deserialize<List<T>>(json);
+        }
+
+        // 从文件反序列化
+        public static List<T> DeserializeFromFile<T>(string filePath)
+        {
+            var json = File.ReadAllText(filePath);
+            return JsonSerializer.Deserialize<List<T>>(json);
+        }
+    }
+
 }

@@ -57,6 +57,7 @@
                                                     <TextBlock Text="Threshold" VerticalAlignment="Center"/>
                                                     <TextBlock Margin="3,0" Text=":" VerticalAlignment="Center"/>
                                                     <TextBox Width="80" Text="{Binding ReferenceThreshold}" VerticalAlignment="Center"/>
+                                                    <Button Content="SET" Command="{Binding SeReferenceParaDieCommand}"/>
                                                 </StackPanel>
                                             </Grid>
                                             <StackPanel Orientation="Horizontal">
@@ -162,6 +163,8 @@
                                                     <TextBlock Text="Threshold" VerticalAlignment="Center"/>
                                                     <TextBlock Margin="3,0" Text=":" VerticalAlignment="Center"/>
                                                     <TextBox Width="80" Text="{Binding MeasureThreshold}" VerticalAlignment="Center"/>
+                                                    <Button Content="SET" Command="{Binding SetMeasureParaDieCommand}"/>
+
                                                 </StackPanel>
                                             </Grid>
                                             <StackPanel Orientation="Horizontal">
@@ -240,6 +243,19 @@
                                         <Button Content="{DynamicResource Delete}" Command="{Binding DeleteMeasureUnitCommand}" Margin="2" Padding="10,3" Background="Red" Foreground="White"/>
                                     </StackPanel>
                                 </StackPanel>
+                            </TabItem>
+                            <TabItem Header="Test">
+                                <StackPanel>
+                                    <ListBox ItemsSource="{Binding RunningMarks}" SelectedItem="{Binding RunningMark}"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="LoadMarks" Command="{Binding LoadRunningMarkCommand}"/>
+                                        <Button Content="Move" Command="{Binding MoveRunningMarkCommand}"/>
+                                        <Button Content="MoveNext" Command="{Binding MoveNextRunningMarkCommand}"/>
+                                    </StackPanel>
+                                    
+                                </StackPanel>
+                                
+
                             </TabItem>
                         </TabControl>
                         <Grid>

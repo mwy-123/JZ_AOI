@@ -140,6 +140,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
                 {
                     LogService.Info("转塔通讯连接成功");
                     TextComm = "断开";
+                    CommunicateState = mfTurret!.IsConnected ? "已连接" : "未连接";
                     Load();
 
                 }
@@ -149,12 +150,14 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
                     mfTurret!.Disconnect();
                     LogService.Info("转塔通讯断开成功", logModule);
                     TextComm = "连接";
+                    CommunicateState = mfTurret!.IsConnected ? "已连接" : "未连接";
 
                 }
             }
             catch (Exception ex)
             {
                 TextComm = "连接";
+                CommunicateState = mfTurret!.IsConnected ? "已连接" : "未连接";
                 LogService.Info("转塔通讯异常" + ex.Message, logModule);
             }
 

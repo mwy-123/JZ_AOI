@@ -371,11 +371,34 @@ namespace JZNB.AOI.Recipe.ViewModel
         [RelayCommand]
         private void AddRefenceDie()
         {
-            if(SelectedUnit == null)
+           // if(SelectedUnit == null)
             {
-                MessageBox.Show("请先选择Unit!","Tips",MessageBoxButton.OK);
+                if(MessageBox.Show("请先选择Unit!","Tips",MessageBoxButton.OKCancel) == MessageBoxResult.Cancel)
+                {
+                    List<UnitInfo> us = new List<UnitInfo>();
+                    foreach (var unit in UnitInfos)
+                    {
+                        if (unit.Row == 25)
+                        {
+                            us.Add(unit);
+                            if (unit.Column > 45 && unit.IsActive)
+                            {
+                                ReferenceUnits.Add(unit);
+                            }
+
+                        }
+
+                    }
+
+                }
+                else
+                {
+                    ReferenceUnits.Add(SelectedUnit);
+                }
             }
-            ReferenceUnits.Add(SelectedUnit);
+           
+            
+          
         }
 
         [RelayCommand]
@@ -586,7 +609,39 @@ namespace JZNB.AOI.Recipe.ViewModel
 
 
         }
+        [RelayCommand]
+        private void SetMeasureParaDie()
+        {
+            if(SelectedMeasureDieMarks != null)
+            {
+                foreach(var measurePara in SelectedMeasureDieMarks.CaliperInfo.RakeParams)
+                {
+                    measurePara.RakeInfo.Threshold = MeasureThreshold;
+                    measurePara.RakeInfo.Elements = MeasureRakeElements;
+                }
+                
 
+            }
+
+
+        }
+
+        [RelayCommand]
+        private void SeReferenceParaDie()
+        {
+            if (SelectedReferenceUnitMarks != null)
+            {
+                foreach (var measurePara in SelectedReferenceUnitMarks.CaliperInfo.RakeParams)
+                {
+                    measurePara.RakeInfo.Threshold = MeasureThreshold;
+                    measurePara.RakeInfo.Elements = MeasureRakeElements;
+                }
+
+
+            }
+
+
+        }
         [RelayCommand]
         private void DeleteMeasureDie()
         {
@@ -723,8 +778,8 @@ namespace JZNB.AOI.Recipe.ViewModel
         private void AddAllUnit()
         {
             MeasureUnits.Clear();
-            var activeUnits = UnitInfos.Where(x=>x.IsActive == true);
-            if(activeUnits == null)
+            var activeUnits = UnitInfos.Where(x=>x.IsActive == true).ToList();
+            if(activeUnits != null)
             {
                 foreach (var unit in activeUnits)
                 {
@@ -1070,7 +1125,11 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         public bool RunTeach()
         {
-            var referenceDies = _currentRecipe.DieShift.Run(_currentRecipe);
+            for(int i = 0;i<10;i++)
+            {
+                var referenceDies = _currentRecipe.DieShift.Run(_currentRecipe);
+                Thread.Sleep(1000);
+            }
 
             return true;
         }
@@ -1162,5 +1221,50 @@ namespace JZNB.AOI.Recipe.ViewModel
             base.UnLoadedView();
         }
         #endregion
+        [ObservableProperty]
+        private ObservableCollection<Position2D> runningMarks = new ObservableCollection<Position2D>();
+        [ObservableProperty]
+        private Position2D runningMark;
+
+        [RelayCommand]
+        private void LoadRunningMark()
+        {
+            runningMarks.Clear();
+            var path = _dieShift.GetRunningMarksPath();
+            var marks= JsonSerializerHelper.DeserializeFromFile<Position2D>(path);
+            foreach(var mark in marks)
+            {
+                runningMarks.Add(mark);
+            }
+        }
+        [RelayCommand]
+        private void MoveRunningMark()
+        {
+            if(runningMark.X == 0)
+            {
+
+            }
+            else
+            {
+                _motionService.AxesAbsMove2D(runningMark);
+
+            }
+        }
+        [RelayCommand]
+        private void MoveNextRunningMark()
+        {
+            int i = 0;
+            int index = 0;
+            foreach (var mark in runningMarks)
+            {
+                if (mark == runningMark)
+                {
+                    index = i + 1;
+                }
+                i++;
+            }
+            runningMark = runningMarks[index];
+            LoadRunningMark();
+        }
     }
 }

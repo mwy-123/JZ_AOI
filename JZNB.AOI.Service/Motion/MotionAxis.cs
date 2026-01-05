@@ -130,7 +130,7 @@ namespace JZNB.AOI.Service.Motion
                 if (!WaitMotion(t))
                 {
                     var state = Channel.GetAxisState(Axis);
-             
+
                     return false;
                 }
                 Channel.EndSequence(Axis);
@@ -243,8 +243,23 @@ namespace JZNB.AOI.Service.Motion
             if (!IsConnected) return 0;
             try
             {
-                double pos = Channel!.GetFPosition(Axis);
-                return Math.Round(pos, 4);
+                double pos = 0;
+                if (AxisName == eAxisName.Y.ToString())
+                {
+                    double pos1 = Channel!.GetFPosition((Axis)0);
+                    double pos2 = Channel!.GetFPosition((Axis)2);
+                    pos = pos1 - pos2;
+
+                }
+                else if (AxisName == eAxisName.Y2.ToString())
+                {
+                    double pos1 = Channel!.GetFPosition((Axis)0);
+                    double pos2 = Channel!.GetFPosition((Axis)2);
+                    pos = pos2 + pos1;
+                }
+                else { pos = Channel!.GetFPosition(Axis); }
+
+                return pos;
             }
             catch
             {

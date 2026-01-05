@@ -853,7 +853,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         {
             string imagePath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferMapInfo.RecipeMoudelDirectory, _waferMapInfo.WaferImageSaveName);
 
-            List<ShapeMatchResult> units = TestFindUnit(imagePath,0.4);
+            List<ShapeMatchResult> units = TestFindUnit(imagePath,0.5);
            // List<UnitInfo> unitInfos = new List<UnitInfo>();
             HTuple mat = new HTuple();
             string matPath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferMapInfo.RecipeMoudelDirectory, _waferMapInfo.WaferMatSaveName);
@@ -938,7 +938,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 }
                 units.Add(item);
             }
-            
+            ;
             List<UnitInfo> activeUnits = allUnits.Where(x => x.IsActive).ToList();
             UnitInfos = units;
             ;

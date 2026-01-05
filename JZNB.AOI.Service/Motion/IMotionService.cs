@@ -13,9 +13,10 @@ namespace JZNB.AOI.Service.Motion
 {
     public interface IMotionService
     {
-        
+
         MotionAxis? AxisX { get; set; }
         MotionAxis? AxisY { get; set; }
+        MotionAxis? AxisY2 { get; set; }
         MotionAxis? AxisZ { get; set; }
         MotionAxis? AxisR { get; set; }
         /// <summary>
@@ -89,7 +90,7 @@ namespace JZNB.AOI.Service.Motion
         /// <param name="axisY"></param>
         /// <param name="axisZ"></param>
         /// <param name="axisR"></param>
-        void SetAllAxises(MotionAxis axisX, MotionAxis axisY, MotionAxis axisZ, MotionAxis axisR);
+        void SetAllAxises(MotionAxis axisX, MotionAxis axisY1, MotionAxis axisY2, MotionAxis axisZ, MotionAxis axisR);
 
 
         /// <summary>

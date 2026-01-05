@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using Emgu.CV.Dai;
 using Emgu.CV.Dnn;
 using JZ.AOI.Common;
 using JZNB.AOI.Algo.Structs;
@@ -274,8 +275,10 @@ namespace JZNB.AOI.Recipe.ViewModel
             markPosition.Theta = _axisR.GetPosition();
 
             markPosition.TemplatePath = tempelateSavePath;
-            markPosition.TemplatePos.X = rect.X + rect.Width / 2f;
-            markPosition.TemplatePos.Y = rect.Y + rect.Height / 2f;
+            var posRes = new ShapeMatchResult();
+            HalconService.TestFindOne(imgPath, markPosition.TemplatePath, out posRes);
+            markPosition.TemplatePos.X = posRes.Column;
+            markPosition.TemplatePos.Y = posRes.Row;
         }
         public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe)
         {
