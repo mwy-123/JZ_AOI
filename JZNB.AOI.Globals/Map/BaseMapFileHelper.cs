@@ -24,19 +24,7 @@ namespace JZNB.AOI.Globals.Map
     {
         public string ModuleName { get; set; } = "MapFileHelper";
         public Char MapBadBinChar { get; set; } = 'T';
-        //public  string MarkDieCode { get; set; } = "1";
-        //public  string NoDieCode { get; set; } = " ";
-        //public  string NotScanDieCode { get; set; } = "2";
-        //public  string GoodDieCode { get; set; } = "3";
-        //public  string NGDieCode { get; set; } = "4";
-
-        //public string BadBinCode { get; set; } = "T";
-        //public string MarkDieCode { get; set; } = "1";
-        //public string NoDieCode { get; set; } = "__";
-        //public string NotScanDieCode { get; set; } = "2";
-        //public string GoodDieCode { get; set; } = "01";
-        //public string NGDieCode { get; set; } = "4";
-        //public string UninspectedDieCode { get; set; } = "4";
+        
 
         public int EnableDieCount { get; set; }
 
@@ -213,6 +201,10 @@ namespace JZNB.AOI.Globals.Map
                         else if (bin == BinCodes.NoDie.Code)
                         {
                             code = BinCodes.NoDie;
+                        }
+                        else if (bin == BinCodes.UninspectedDie.Code)
+                        {
+                            code = BinCodes.UninspectedDie;
                         }
                         //剩下的是aoi ng的或者上有ng的
                         else
