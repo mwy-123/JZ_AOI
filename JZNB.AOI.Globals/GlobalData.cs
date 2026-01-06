@@ -1,6 +1,4 @@
-﻿using JZNB.AOI.Common;
-using JZNB.AOI.Globals.Camera.Bopixels;
-using JZNB.AOI.Globals.Map;
+﻿using JZNB.AOI.Globals.Map;
 using JZNB.AOI.Globals.Tower;
 using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.Camera;
@@ -9,14 +7,8 @@ using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.Model.DbModel.Job.EAP;
 using JZNB.AOI.Model.DbModel.Tower;
-using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks;
-using System.Windows.Controls.Primitives;
+
 
 namespace JZNB.AOI.Globals
 {

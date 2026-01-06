@@ -21,11 +21,8 @@ using System.Windows;
 using MessageBox = System.Windows.MessageBox;
 using Point = System.Windows.Point;
 using Path = System.IO.Path;
-
 using Rect = System.Windows.Rect;
-using OpenCvSharp;
-using System.Windows.Automation.Text;
-using HandyControl.Controls;
+
 
 namespace JZNB.AOI.Recipe.ViewModel
 {
@@ -419,32 +416,11 @@ namespace JZNB.AOI.Recipe.ViewModel
             UnitStep = WaferMapInfo.GetUnitStep();
 
         }
-        public Position2D UnitStep = new Position2D();
+        public Position2D UnitStep { get; set; } = new Position2D();
         Position2D _unitleftTop = new Position2D();
         Position2D _unitRightBottom = new Position2D();
 
-        [RelayCommand]
-        private void TeachNext()
-        {
-            if(TeachButtonContent == "Next")
-            {
-                _unitleftTop.X = _axisX.GetPosition();
-                _unitleftTop.Y = _axisY.GetPosition();
-                TeachButtonContent = "OK";
-            }
-            else if(TeachButtonContent == "OK")
-            {
-                _unitRightBottom.X = _axisX.GetPosition();
-                _unitRightBottom.Y = _axisY.GetPosition();
-                Position2D unitSize = new Position2D();
-                unitSize.X = Math.Abs(_unitRightBottom.X - _unitleftTop.X); 
-                unitSize.Y = Math.Abs(_unitRightBottom.Y - _unitleftTop.Y);
-                UnitSize = unitSize;
-                TeachButtonContent = "Next";
-                TipsVisibility = Visibility.Hidden;
-            }
-           
-        }
+
 
         [RelayCommand]
         private void TeachCancel()
@@ -591,6 +567,48 @@ namespace JZNB.AOI.Recipe.ViewModel
         {
             _waferMapInfo.CameraKey = SelectedCamera.GetKey();
             _waferMapInfo.LensKey = SelectedLens.Name;
+        }
+
+        private Position2D _unitSizeLeftTop = new Position2D();
+        [RelayCommand]
+        private void SetUnitSizeLeftTop()
+        {
+            _unitSizeLeftTop.X = _motionService.AxisX.GetPosition();
+            _unitSizeLeftTop.Y = _motionService.AxisY.GetPosition();
+        }
+        [RelayCommand]
+        private void SetUnitSizeRightBottom()
+        {
+            var rightBottomPos = new Position2D();
+            rightBottomPos.X = _motionService.AxisX.GetPosition();
+            rightBottomPos.Y = _motionService.AxisY.GetPosition();
+
+            UnitSize.X = rightBottomPos.X - _unitSizeLeftTop.X;
+            UnitSize.Y = rightBottomPos.Y - _unitSizeLeftTop.Y;
+            _waferMapInfo.UnitSize = UnitSize;
+          
+
+        }
+
+        private Position2D _unitStepFirst = new Position2D();
+        [RelayCommand]
+        private void SetStepUnitFirst()
+        {
+            _unitStepFirst.X = _motionService.AxisX.GetPosition();
+            _unitStepFirst.Y = _motionService.AxisY.GetPosition();
+
+        }
+
+        [RelayCommand]
+        private void SetStepUnitNext()
+        {
+            var nextPos = new Position2D();
+            nextPos.X = _motionService.AxisX.GetPosition();
+            nextPos.Y = _motionService.AxisY.GetPosition();
+            UnitStep.X = nextPos.X - _unitStepFirst.X;
+            UnitStep.Y = nextPos.Y - _unitStepFirst.Y;
+            _waferMapInfo.UnitStep = UnitStep;
+
         }
 
         private Position2D GetUnitMapStartPos()

@@ -252,5 +252,26 @@ namespace JZNB.AOI.Model.Camera
             Soh = new SohCalibration();
             MarkPointReference = new Position3D();
         }
+
+        public Position3D GetCaliPos(string cameraKey, string lensKey)
+        {
+            // 1. 根据 cameraKey 匹配对应的相机对象
+            CameraCalibration targetCamera = cameraKey?.ToLower() switch
+            {
+                "white" => WhriteCamera,   // 匹配白色相机
+                "red" => RedCamera,        // 匹配红色相机
+                _ => null                  // 未知Key返回null
+            };
+
+            // 2. 防御性检查：如果相机对象为空，抛出异常或返回默认值
+            if (targetCamera == null)
+            {
+                return new Position3D();
+            }
+
+            return targetCamera.LensCalibrations.FirstOrDefault(l => l.LensType.ToString() == lensKey).MarkPosition;
+
+        }
+
     }
 }

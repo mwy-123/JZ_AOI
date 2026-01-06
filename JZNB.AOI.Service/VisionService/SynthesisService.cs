@@ -1,4 +1,10 @@
-﻿using JZNB.AOI.Service.Motion;
+﻿using JZNB.AOI.Common;
+using JZNB.AOI.Globals;
+using JZNB.AOI.Logging;
+using JZNB.AOI.Model.Camera;
+using JZNB.AOI.NavContainer;
+using JZNB.AOI.Service.Camera;
+using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.Sensor;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -11,10 +17,55 @@ namespace JZNB.AOI.Service.VisionService
 {
     public class SynthesisService
     {
-        IHeightMeasureSensorService heightMeasureSensorService;
+        IHeightMeasureSensorService _heightMeasureSensorService;
+        ICameraService _cameraService;
+        IMotionService _motionService;
         public SynthesisService()
         {
-            heightMeasureSensorService = NavContainer.NavService.Services.GetService<IHeightMeasureSensorService>();
+            _heightMeasureSensorService = NavContainer.NavService.Services.GetService<IHeightMeasureSensorService>();
+            _cameraService = NavService.Services?.GetService<ICameraService>();
+            _motionService = NavService.Services?.GetService<IMotionService>();
+        }
+
+        public static Position3D GetOffsetByKey(string targetCameraKey, string tagretLensKey, string  oldCameraKey, string oldLensKey)
+        {
+            SystemCaliData systemCaliData = GlobalData.SystemCaliData;
+            var res = new Position3D();
+            var targetPos = new Position3D();   
+            var oldPos = new Position3D();
+            try
+            {
+                targetPos = systemCaliData.GetCaliPos(targetCameraKey, tagretLensKey);
+                oldPos = systemCaliData.GetCaliPos(oldCameraKey, oldLensKey);
+            }
+            catch (Exception)
+            {
+                return res;
+            }
+
+            res.X = oldPos.X - targetPos.X;
+            res.Y = oldPos.Y - targetPos.Y;
+            res.Z = oldPos.Z - targetPos.Z;
+            return res;
+        }
+
+        public static bool ChangeLens(string cameraKey, string lensKey)
+        {
+            var _cameraService = NavService.Services?.GetService<ICameraService>();
+            try
+            {
+                var cameara = _cameraService.GetCamera(cameraKey);
+                if(cameara.MFTurret.TurretConfig.CurrentLens.Name == lensKey)
+                {
+                    return true;
+                }
+                return _cameraService.SwitchToLens(cameraKey, lensKey);
+            }
+            catch (Exception e)
+            {
+                LogService.Instance.Error(e.ToString(), "ChangeLens");
+                return false;
+            }
         }
     }
 }

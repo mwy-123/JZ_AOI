@@ -499,12 +499,9 @@ namespace JZNB.AOI.Recipe.Model
 
                     string dieCameraKey = newDie.LeftTopPosition.CameraKey;
                     string dieLenskey = newDie.LeftTopPosition.LensKey;
-
                     //获取unit相机镜头和实际测量die的相机镜头偏移量
-                    var cameraOffset = cameraService.GetCameraLensOffset(waferMapCameraKey, waferMapLenskey, dieCameraKey, dieLenskey);
-                    //临时操作，以后只获取数据库信息
-                    cameraOffset = MeasureRecipe.GetLensOffset10X();
-
+                    var cameraOffset = SynthesisService.GetOffsetByKey(waferMapCameraKey, waferMapLenskey, dieCameraKey, dieLenskey);
+    
                     //补全unit相机镜头和实际测量die的相机镜头偏移量
                     double uX = unit.StagePosition.X - cameraOffset.X;
                     double uY = unit.StagePosition.Y - cameraOffset.Y;
@@ -530,6 +527,7 @@ namespace JZNB.AOI.Recipe.Model
             }
             mark.X = unitstagePos.X - mark.X;
             mark.Y = unitstagePos.Y - mark.Y;
+         
         }
 
         //测高获取拍照Z轴坐标

@@ -348,28 +348,18 @@ namespace JZNB.AOI.Recipe.ViewModel
             var pos = new Position();
             pos.X = SelectedUnit.StagePosition.X;
             pos.Y = SelectedUnit.StagePosition.Y;
-
             var offset = new Position3D();
 
-            if (SelectedCamera.GetKey() != _currentRecipe.WaferMapInfo.CameraKey)
-            {
-                return;
-            }
-            else
-            {
-                var CK = SelectedCamera.GetKey();
-                if (SelectedCamera.MFTurret.TurretConfig.CurrentLens.Name != _currentRecipe.WaferMapInfo.LensKey)
-                {
-                    offset = MeasureRecipe.GetLensOffset10X();
-                    pos.X = pos.X - offset.X;
-                    pos.Y = pos.Y - offset.Y;
-                    pos.Z = offset.Z;
-                }
-            }
+            offset = SynthesisService.GetOffsetByKey(SelectedCamera.GetKey(), SelectedLens.Name,_currentRecipe.WaferMapInfo.CameraKey, _currentRecipe.WaferMapInfo.LensKey);
+            pos.X = pos.X - offset.X;
+            pos.Y = pos.Y - offset.Y;
+            pos.Z = _axisZ.GetPosition();
+           
+
             var pos3D = new Position3D();
             pos3D.X = pos.X;
             pos3D.Y = pos.Y;
-            pos3D.Z = offset.Z;
+            pos3D.Z = pos.Z;
             _motionService.AxesAbsMove3D(pos3D);
         }
 
@@ -426,25 +416,14 @@ namespace JZNB.AOI.Recipe.ViewModel
             var pos = new Position();
             pos.X = SelectedReferenceUnit.StagePosition.X;
             pos.Y = SelectedReferenceUnit.StagePosition.Y; 
-            pos.Z = _axisZ.GetPosition();
-
+        
             var offset = new Position3D();
-           
-       
-      /*    
-                var CK = SelectedCamera.GetKey();
-                if (SelectedCamera.MFTurret.TurretConfig.CurrentLens.Name != _currentRecipe.WaferMapInfo.LensKey)
-                {
-                    
-     
-                }*/
-            offset = MeasureRecipe.GetLensOffset10X();
+
+            offset = SynthesisService.GetOffsetByKey(SelectedCamera.GetKey(), SelectedLens.Name, _currentRecipe.WaferMapInfo.CameraKey, _currentRecipe.WaferMapInfo.LensKey);
             offset = new Position3D();
             pos.X = pos.X - offset.X;
             pos.Y = pos.Y - offset.Y;
-            //pos.Z =  offset.Z;
-            pos.Z = _axisZ.GetPosition();
-
+      
             var pos3D = new Position3D();
             pos3D.X = pos.X;
             pos3D.Y = pos.Y;
@@ -489,7 +468,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 return;
             }
             var pos = new Position();
-            var offset = MeasureRecipe.GetLensOffset10X();
+            var offset = SynthesisService.GetOffsetByKey(SelectedCamera.GetKey(), SelectedLens.Name, _currentRecipe.WaferMapInfo.CameraKey, _currentRecipe.WaferMapInfo.LensKey);
             offset = new Position3D();
             pos.X = SelectedUnit.StagePosition.X - offset.X;
             pos.Y = SelectedUnit.StagePosition.Y - offset.Y;
@@ -502,8 +481,6 @@ namespace JZNB.AOI.Recipe.ViewModel
         {
             if (SelectedReferenceUnit == null) {  return; }
             ReferenceUnits.Remove(SelectedReferenceUnit);
-
-
         }
         //添加Mark点必须要先创建模板才能添加
         [RelayCommand]
@@ -693,22 +670,12 @@ namespace JZNB.AOI.Recipe.ViewModel
             //获取选择unit的坐标
             double uX = SelectedUnit.StagePosition.X;
             double uY = SelectedUnit.StagePosition.Y;
-            //获取相机偏移量
-            var offserCamera = new Position3D();
-            if(_currentRecipe.WaferMapInfo.CameraKey != SelectedMeasureDieMarks.CameraKey)
-            {
-                //
-            }
-
-            //获取镜头偏移量
+       
+            //获取相机镜头偏移量
             var lensOffset = new Position3D();
-            lensOffset = MeasureRecipe.GetLensOffset10X();
-            if(_currentRecipe.WaferMapInfo.LensKey != SelectedMeasureDieMarks.LensKey)
-            {
-                uX = uX - lensOffset.X;
-                uY = uY - lensOffset.Y;
-            }
-
+            lensOffset = SynthesisService.GetOffsetByKey(SelectedCamera.GetKey(), SelectedLens.Name,_currentRecipe.WaferMapInfo.CameraKey, _currentRecipe.WaferMapInfo.LensKey);
+            uX = uX - lensOffset.X;
+            uY = uY - lensOffset.Y;
             SelectedMeasureDieMarks.X = uX - _motionService.AxisX.GetPosition();
             SelectedMeasureDieMarks.Y = uY - _motionService.AxisY.GetPosition();
             SelectedMeasureDieMarks.Z = _motionService.AxisZ.GetPosition();

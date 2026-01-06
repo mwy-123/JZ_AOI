@@ -43,11 +43,18 @@ namespace JZNB.AOI.Recipe.Model
             set => SetProperty(ref _overlaPixel, value);
         }
 
-        private Position2D _unitSize;
+        private Position2D _unitSize = new Position2D();
         public Position2D UnitSize
         {
             get => _unitSize;
             set => SetProperty(ref _unitSize, value);
+        }
+
+        private Position2D _unitStep = new Position2D();
+        public Position2D UnitStep
+        {
+            get => _unitStep;
+            set => SetProperty(ref _unitStep, value);
         }
 
         private List<UnitInfo> unitInfos = new List<UnitInfo>();

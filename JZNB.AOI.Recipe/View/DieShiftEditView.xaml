@@ -259,6 +259,7 @@
                                 
 
                             </TabItem>
+                            
                         </TabControl>
                         <Grid>
                             <motionControls:SingleAxisUC HorizontalAlignment="Center" VerticalAlignment="Bottom" />
