@@ -173,6 +173,8 @@ namespace JZNB.AOI.Model.Camera
         [SugarColumn(IsIdentity = true, IsPrimaryKey = true)]
         public int SohCaliId { get; set; }
 
+        //todo 临时设置默认值
+        public double BaseValue { get; set; } = 0  ;
         /// <summary>
         /// 外键 - 关联系统标定数据ID
         /// </summary>
@@ -314,6 +316,11 @@ namespace JZNB.AOI.Model.Camera
 
             return targetCamera.LensCalibrations.FirstOrDefault(l => l.LensType.ToString() == lensKey).MarkPosition;
 
+        }
+
+        public SohCalibration GetCalisohPos()
+        {
+            return Soh;
         }
 
     }

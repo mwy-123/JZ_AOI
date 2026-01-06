@@ -180,7 +180,15 @@ namespace JZNB.AOI.Recipe.Model
             DisplayName = "Die Shift";
         }
 
-        private bool _isHeightMeasure;
+        private bool _isHeightMeasure = true;
+        public bool IsHeightMeasure
+        {
+            get => _isHeightMeasure;
+            set
+            {
+                SetProperty(ref _isHeightMeasure, value);
+            }
+        }
         private DateTime newJobTime;
         private string timeStr = "";
         
@@ -293,11 +301,13 @@ namespace JZNB.AOI.Recipe.Model
             marks = new List<Position2D>();
             var dieResults = new List<DieResult>();
             //补全，获取高度差
-            var heightMeasureOffset = MeasureRecipe.GetOffsetBetweenWhite10XHeightMeasure();
+            /*var heightMeasureOffset = MeasureRecipe.GetOffsetBetweenWhite10XHeightMeasure();
             double heighBaseValue = MeasureRecipe.HeightBaseValue;
-            double heighMeasureZPos = MeasureRecipe.HeightMeasureZPos;
+            double heighMeasureZPos = MeasureRecipe.HeightMeasureZPos;*/
 
-            if(_isHeightMeasure)
+        
+
+            if (_isHeightMeasure)
             {
                 foreach (var unit in units)
                 {
@@ -389,12 +399,15 @@ namespace JZNB.AOI.Recipe.Model
         public bool HeightMeasureAndSetZ(MarkPosition mark, IMotionService motionService, IHeightMeasureSensorService heightMeasure)
         {
             //以后从数据库拿
-            var heightMeasureOffset = MeasureRecipe.GetOffsetBetweenWhite10XHeightMeasure();
-            double heighBaseValue = MeasureRecipe.HeightBaseValue;
-            double heighMeasureZPos = MeasureRecipe.HeightMeasureZPos;
+            /*double heighBaseValue = MeasureRecipe.HeightBaseValue;
+            double heighMeasureZPos = MeasureRecipe.HeightMeasureZPos;*/
+            double heighBaseValue = SynthesisService.GetHeightMeasureBaseValue();
+
+
             if (mark.IsActive)
             {
-                var heightPos = new Position3D(mark.X - heightMeasureOffset.X, mark.Y - heightMeasureOffset.Y, heighMeasureZPos);
+                var heightMeasureOffset = SynthesisService.GetOffsetHeighMeasure(mark.CameraKey, mark.LensKey);
+                var heightPos = new Position3D(mark.X - heightMeasureOffset.X, mark.Y - heightMeasureOffset.Y, mark.Z - heightMeasureOffset.Z);
                 motionService.AxesAbsMove3D(heightPos);
                 var heightResult = heightMeasure.StartOneAcquisition();
                 heightMeasure.StopAcquisition();
@@ -408,16 +421,15 @@ namespace JZNB.AOI.Recipe.Model
                 }
                 if (heightResult[1] == 0)
                 {
-                    mark.Z = heighMeasureZPos + heightMeasureOffset.Z;
-                    LogService.Instance.Info($"heightMeasure:errer set default value:{heighMeasureZPos + heightMeasureOffset.Z}", "DieShift");
-
+                    //Mark测高失败，设置默认值
+                    LogService.Instance.Info($"heightMeasure:errer set default value:{mark.Z - heightMeasureOffset.Z + heightMeasureOffset.Z}", "DieShift");
                     return false;
                 }
                 heightMeasure.StopAcquisition();
                 double heightValue = heightResult.FirstOrDefault();
                 LogService.Instance.Info($"heightMeasure:{mark.Name},{heightPos.X},{heightPos.Y},{heightPos.Z}：{heightValue}", "DieShift");
 
-                mark.Z = heighMeasureZPos + (heighBaseValue - heightValue) / 1000 + heightMeasureOffset.Z;
+                mark.Z = mark.Z  + (heighBaseValue - heightValue) / 1000 ;
             }
             return true;
         }

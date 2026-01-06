@@ -48,6 +48,23 @@ namespace JZNB.AOI.Service.VisionService
             res.Z = oldPos.Z - targetPos.Z;
             return res;
         }
+        // 减
+        public static Position3D GetOffsetHeighMeasure(string cameraKey, string lensKey)
+        {
+            SystemCaliData systemCaliData = GlobalData.SystemCaliData;
+            var heightPos = systemCaliData.GetCalisohPos().MarkPosition;
+            var cameraPos = systemCaliData.GetCaliPos(cameraKey, lensKey);
+            var offset = new Position3D();
+            offset.X = cameraPos.X - heightPos.X;
+            offset.Y = cameraPos.Y - heightPos.Y;
+            offset.Z = cameraPos.Z - heightPos.Z;
+            return systemCaliData.GetCalisohPos().MarkPosition;
+        }
+        public static double GetHeightMeasureBaseValue ()
+        {
+             SystemCaliData systemCaliData = GlobalData.SystemCaliData;
+             return systemCaliData.GetCalisohPos().BaseValue;
+        }
 
         public static bool ChangeLens(string cameraKey, string lensKey)
         {

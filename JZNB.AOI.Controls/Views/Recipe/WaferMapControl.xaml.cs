@@ -123,26 +123,8 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
         }
 
-        public static readonly DependencyProperty IsCircleProperty =
-            DependencyProperty.Register(
-                nameof(IsCircle),
-                typeof(bool),
-                typeof(WaferMapControl),
-                new FrameworkPropertyMetadata(
-                    true,
-                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
-                    OnIsCirleChanged));
 
 
-        public bool IsCircle
-        {
-            get { return (bool)GetValue(IsCircleProperty); }
-            set { SetValue(IsCircleProperty, value); }
-        }
-        private static void OnIsCirleChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        {
-
-        }
 
         #endregion
 

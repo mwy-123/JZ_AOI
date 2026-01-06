@@ -28,7 +28,8 @@ namespace JZNB.AOI.Recipe.ViewModel
         #region 公共参数
         private DieShift _dieShift;
         public event Action<MeasureRecipe> SaveRecipeDataEvent;
-
+        [ObservableProperty]
+        private bool _isHeightMeasure = true;
         //晶圆图参数
         [ObservableProperty]
         private ObservableCollection<UnitInfo> _unitInfos = new ObservableCollection<UnitInfo>();
@@ -1060,7 +1061,8 @@ namespace JZNB.AOI.Recipe.ViewModel
             ReferenceMarkType = _dieShift.ReferenceMarkType;
             MeasureMarkType = _dieShift.MeasureMarkType;
             IsOneDie = _dieShift.IsOneDie;
-            if(_dieShift.ReferenceUnits != null)
+            IsHeightMeasure = _dieShift.IsHeightMeasure;
+            if (_dieShift.ReferenceUnits != null)
             {
                 foreach (var unit in _dieShift.ReferenceUnits)
                 {
@@ -1135,6 +1137,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 _dieShift.IsOneDie = IsOneDie;
                 _dieShift.ReferenceMarkType = ReferenceMarkType;
                 _dieShift.MeasureMarkType = MeasureMarkType;
+                _dieShift.IsHeightMeasure = IsHeightMeasure;
                 //_dieShift.ShiftRange = ra
                 SaveRecipeDataEvent?.Invoke(_currentRecipe);
             }

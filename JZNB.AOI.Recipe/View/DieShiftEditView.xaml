@@ -22,6 +22,7 @@
                     <StackPanel>
                         <StackPanel Margin="0,5" Orientation="Horizontal">
                             <CheckBox Foreground="Black" Content="{DynamicResource Enable}" IsChecked="{Binding IsEnable}"/>
+                            <CheckBox Margin="10,0" Foreground="Black" Content="Is height measure" IsChecked="{Binding IsHeightMeasure}"/>
                         </StackPanel>
                         <TabControl>
                             <TabItem Header="{DynamicResource SelectReferenceMark}">
@@ -256,8 +257,6 @@
                                     </StackPanel>
                                     
                                 </StackPanel>
-                                
-
                             </TabItem>
                             
                         </TabControl>
@@ -267,8 +266,6 @@
                     </StackPanel>
                 </ScrollViewer>
             </Grid>
-           
-
             <Grid Grid.Column="1">
                 <TabControl>
                     <TabItem Header="{DynamicResource VisionView}">
@@ -283,11 +280,10 @@
                                 <cameraControls:GrabView SelectedCamera="{Binding SelectedCamera}" />
                             </StackPanel>
                             <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurImageSource}"  Grid.Row="1"/>
-
                         </Grid>
                     </TabItem>
                     <TabItem Header="{DynamicResource WaferMap}">
-                        <recipeView:WaferMapControl ItemsSource="{Binding UnitInfos}" SelectedUnit="{Binding SelectedUnit}"/>
+                        <recipeView:WaferMapControl ItemsSource="{Binding UnitInfos}"  SelectedUnit="{Binding SelectedUnit}"/>
                     </TabItem>
                     <TabItem Header="{DynamicResource UnitMap}">
                     </TabItem>
