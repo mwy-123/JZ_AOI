@@ -227,6 +227,7 @@ namespace JZNB.AOI.Service.Motion
                 Channel.SetDeceleration(Axis, param.Deceleration);
                 Channel.SetKillDeceleration(Axis, param.KillDeceleration);
                 Channel.SetVelocity(Axis, param.Velocity);
+ 
                 LogService.Instance.Info($"Axis {AxisName} SetParam End", ModuleName);
                 return true;
             }

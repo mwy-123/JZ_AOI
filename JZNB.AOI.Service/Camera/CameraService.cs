@@ -11,6 +11,7 @@ using JZNB.AOI.Model.Camera.NinePointCali;
 using JZNB.AOI.Model.Light;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
+using JZNB.AOI.Resource.Converters;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.Light;
 using JZNB.AOI.Service.Turret;
@@ -1011,7 +1012,25 @@ namespace JZNB.AOI.Service.Camera
         /// <returns>切换是否成功</returns>
         public bool SwitchToLens(string cameraKey, string lensKey)
         {
-            return true;
+            ICamera camera = GetCamera(cameraKey);
+            if (camera != null)
+            {
+                LensConfig? magnification = camera.MFTurret?.TurretConfig?.LensList.Where(s => s.Magnification.GetDescription() == lensKey).First();
+                if (magnification != null)
+                {
+                    camera?.MFTurret?.MoveDesignateLens(magnification.Magnification);
+                    return true;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+            else
+            {
+                return false;
+            }
+
         }
 
 
