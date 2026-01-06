@@ -205,12 +205,7 @@ namespace JZNB.AOI.Model.Camera.RotationCenterCali
         /// </summary>
         public (double X, double Y) GetBenchmarkCameraChuckCenterPosition()
         {
-            return CaliBenchmarkCam switch
-            {
-                CameraType.WhiteLightCamera => (WhiteCamChuckCenterX, WhiteCamChuckCenterY),
-                CameraType.RedLightCamera => (RedCamChuckCenterX, RedCamChuckCenterY),
-                _ => throw new ArgumentException($"未知基准相机类型: {CaliBenchmarkCam}")
-            };
+            return (0,0);
         }
 
 

@@ -150,8 +150,11 @@ namespace JZNB.AOI.Globals
         /// </summary>
         public static RotationCenterCaliResult RotationCenterCaliResult = new();
 
+        /// <summary>
+        /// 相机相对间距坐标数据
+        /// </summary>
+        public static SystemCaliData SystemCaliData = new();
 
-       
         public static BaseMapFileHelper? MapFileHelper { get; set; }
     }
 }
