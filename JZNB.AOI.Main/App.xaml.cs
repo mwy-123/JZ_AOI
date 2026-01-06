@@ -22,6 +22,7 @@ using JZNB.AOI.Controls.Views.EFEM;
 using JZNB.AOI.Controls.Views.Job;
 using JZNB.AOI.Controls.Views.User;
 using JZNB.AOI.Globals;
+using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Globals.Camera.Bopixels;
 using JZNB.AOI.Globals.Light;
 using JZNB.AOI.Globals.Map;
@@ -33,6 +34,7 @@ using JZNB.AOI.Main.Views;
 using JZNB.AOI.Manual.ViewModels;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Alarm;
+using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.Camera.NinePointCali;
 using JZNB.AOI.Model.Camera.RotationCenterCali;
 using JZNB.AOI.Model.DbModel;
@@ -242,6 +244,54 @@ namespace JZNB.AOI.Main
             //GlobalData.RotationCenterCaliResult = rotationCali;
 
             #endregion
+
+            #region SystemCaliData
+
+            //var systemCaliData = BaseDBService<SystemCaliData>.Instance!
+            //    .AsQueryable()
+            //    .Includes(s => s.Cameras,
+            //        c => c.LensCalibrationList)
+            //    .First();
+
+
+            var writeles = BaseDBService<LensCalibration>.Instance!
+                .AsQueryable()
+                .Where(l => l.CameraCaliId == 1)
+                .ToList();
+
+            var writecamera = BaseDBService<CameraCalibration>.Instance!
+                .AsQueryable()
+                .Where(c => c.CameraCaliId == 1)
+                .First();
+
+            writecamera.LensCalibrationList = writeles;
+
+            var redles = BaseDBService<LensCalibration>.Instance!
+                .AsQueryable()
+                .Where(l => l.CameraCaliId == 2)
+                .ToList();
+
+            var redcamera = BaseDBService<CameraCalibration>.Instance!
+                .AsQueryable()
+                .Where(c => c.CameraCaliId == 2)
+                .First();
+
+            redcamera.LensCalibrationList = redles;
+
+            var sohCalibration = BaseDBService<SohCalibration>.Instance!
+            .AsQueryable()
+            .First();
+
+            SystemCaliData systemCali = new SystemCaliData();
+            systemCali.Cameras.Add(writecamera);
+            systemCali.Cameras.Add(redcamera);
+            systemCali.Soh = sohCalibration;
+
+
+            // 将完整数据赋值给全局变量
+            GlobalData.SystemCaliData = systemCali;
+            #endregion
+
 
             #region efem
             var configInfo = BaseDBService<EFEMConfigInfo>.Instance!.AsQueryable().First();
@@ -1085,7 +1135,7 @@ namespace JZNB.AOI.Main
 
 
             InitTurretAndLensDatabase();
-
+            InitSystemCalibrationDatabase();
 
             #region Tower
 
@@ -1567,6 +1617,213 @@ namespace JZNB.AOI.Main
 
             #endregion
             LogService.Instance.Info("TurretConfig, LensConfig, PixelSizeCaliResult 初始化完成", ModuleName);
+        }
+
+
+
+        /// <summary>
+        /// 初始化系统标定数据相关表
+        /// SystemCaliData -> CameraCalibration -> LensCalibration
+        ///                -> SohCalibration
+        /// </summary>
+        private void InitSystemCalibrationDatabase()
+        {
+            #region 系统标定数据相关表
+
+            if (!BaseDBService<SystemCaliData>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(SystemCaliData), false))
+            {
+
+                //根据 LightInfo 模型特性创建对应表结构 
+                BaseDBService<SystemCaliData>.Instance!.Context.CodeFirst.InitTables<SystemCaliData>();
+                if (!BaseDBService<SystemCaliData>.Instance.Context.DbMaintenance.IsAnyTable(nameof(SystemCaliData), false))
+                {
+                    var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                    LogService.Instance.Error($"{str}:SystemCaliData", ModuleName);
+                    return;
+                }
+
+                var isExistRedlight = BaseDBService<SystemCaliData>.Instance.Context.Queryable<SystemCaliData>().First();
+                if (isExistRedlight == null)
+                {
+                    //AsInsertable:插入初始数据
+                    int num = BaseDBService<SystemCaliData>.Instance!.AsInsertable(new SystemCaliData()
+                    {
+                        IsValid = false
+                    }).ExecuteCommand();
+                    //判断插入是否成功
+                    if (num == 0)
+                    {
+                        var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                        LogService.Instance.Error($"{str}:SystemCaliData", ModuleName);
+                        return;
+                    }
+                }
+            }
+
+            var isExistsystemCaliData = BaseDBService<SystemCaliData>.Instance.Context.Queryable<SystemCaliData>().First();
+
+            //相机标定数据层表
+            if (!BaseDBService<CameraCalibration>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CameraCalibration), false))
+            {
+                BaseDBService<CameraCalibration>.Instance!.Context.CodeFirst.InitTables<CameraCalibration>();
+                if (!BaseDBService<CameraCalibration>.Instance.Context.DbMaintenance.IsAnyTable(nameof(CameraCalibration), false))
+                {
+                    var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                    LogService.Instance.Error($"{str}:CameraCalibration", ModuleName);
+                    return;
+                }
+
+                var isExistRedlight = BaseDBService<CameraCalibration>.Instance.Context.Queryable<CameraCalibration>().First();
+                if (isExistRedlight == null)
+                {
+                    //AsInsertable:插入初始数据
+                    int num = BaseDBService<CameraCalibration>.Instance!.AsInsertable(new CameraCalibration()
+                    {
+                        SystemCaliDataId = isExistsystemCaliData.SystemCaliDataId,
+                        CameraId = CameraType.WhiteLightCamera,
+                        CameraName = "WhiteLightCamera"
+                    }).ExecuteCommand();
+                    //判断插入是否成功
+                    if (num == 0)
+                    {
+                        var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                        LogService.Instance.Error($"{str}:CameraCalibration", ModuleName);
+                        return;
+                    }
+
+                    num = BaseDBService<CameraCalibration>.Instance!.AsInsertable(new CameraCalibration()
+                    {
+                        SystemCaliDataId = isExistsystemCaliData.SystemCaliDataId,
+                        CameraId = CameraType.RedLightCamera,
+                        CameraName = "RedLightCamera"
+                    }).ExecuteCommand();
+                    //判断插入是否成功
+                    if (num == 0)
+                    {
+                        var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                        LogService.Instance.Error($"{str}:CameraCalibration", ModuleName);
+                        return;
+                    }
+                }
+            }
+
+            //SOH标定数据层表
+            if (!BaseDBService<SohCalibration>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(SohCalibration), false))
+            {
+
+                //根据 LightInfo 模型特性创建对应表结构 
+                BaseDBService<SohCalibration>.Instance!.Context.CodeFirst.InitTables<SohCalibration>();
+                if (!BaseDBService<SohCalibration>.Instance.Context.DbMaintenance.IsAnyTable(nameof(SohCalibration), false))
+                {
+                    var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                    LogService.Instance.Error($"{str}:SohCalibration", ModuleName);
+                    return;
+                }
+
+                var isExistRedlight = BaseDBService<SohCalibration>.Instance.Context.Queryable<SohCalibration>().First();
+                if (isExistRedlight == null)
+                {
+                    //AsInsertable:插入初始数据
+                    int num = BaseDBService<SohCalibration>.Instance!.AsInsertable(new SohCalibration()
+                    {
+                        SystemCaliDataId = isExistsystemCaliData.SystemCaliDataId,
+                        MarkPosition = new Position3D(0, 0, 0)
+                    }).ExecuteCommand();
+                    //判断插入是否成功
+                    if (num == 0)
+                    {
+                        var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                        LogService.Instance.Error($"{str}:SohCalibration", ModuleName);
+                        return;
+                    }
+                }
+            }
+
+            //镜头标定数据层表
+            if (!BaseDBService<LensCalibration>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(LensCalibration), false))
+            {
+
+                //根据 LightInfo 模型特性创建对应表结构 
+                BaseDBService<LensCalibration>.Instance!.Context.CodeFirst.InitTables<LensCalibration>();
+                if (!BaseDBService<LensCalibration>.Instance.Context.DbMaintenance.IsAnyTable(nameof(LensCalibration), false))
+                {
+                    var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                    LogService.Instance.Error($"{str}:LensCalibration", ModuleName);
+                    return;
+                }
+
+                var isExistwhitecamcali = BaseDBService<CameraCalibration>.Instance.Context.Queryable<CameraCalibration>().Where(s => s.CameraId == CameraType.WhiteLightCamera).First();
+                var isExistredcamcali = BaseDBService<CameraCalibration>.Instance.Context.Queryable<CameraCalibration>().Where(s => s.CameraId == CameraType.RedLightCamera).First();
+
+
+                var isExistLens = BaseDBService<LensCalibration>.Instance.Context.Queryable<LensCalibration>().First();
+                if (isExistLens == null)
+                {
+                    //AsInsertable:插入初始数据
+                    int num = BaseDBService<LensCalibration>.Instance!.AsInsertable(new LensCalibration()
+                    {
+                        CameraCaliId = isExistwhitecamcali.CameraCaliId,
+                        LensType = Magnification.Lens_2X,
+                        MarkPosition = new Position3D(0, 0, 0),
+                        IsCalibrated = false
+                    }).ExecuteCommand();
+                    //判断插入是否成功
+                    if (num == 0)
+                    {
+                        var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                        LogService.Instance.Error($"{str}:LensCalibration", ModuleName);
+                        return;
+                    }
+
+                     num = BaseDBService<LensCalibration>.Instance!.AsInsertable(new LensCalibration()
+                    {
+                        CameraCaliId = isExistwhitecamcali.CameraCaliId,
+                        LensType = Magnification.Lens_10X,
+                        MarkPosition = new Position3D(0, 0, 0),
+                        IsCalibrated = false
+                    }).ExecuteCommand();
+                    //判断插入是否成功
+                    if (num == 0)
+                    {
+                        var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                        LogService.Instance.Error($"{str}:LensCalibration", ModuleName);
+                        return;
+                    }
+
+                    num = BaseDBService<LensCalibration>.Instance!.AsInsertable(new LensCalibration()
+                    {
+                        CameraCaliId = isExistredcamcali.CameraCaliId,
+                        LensType = Magnification.Lens_5X,
+                        MarkPosition = new Position3D(0, 0, 0),
+                        IsCalibrated = false
+                    }).ExecuteCommand();
+                    //判断插入是否成功
+                    if (num == 0)
+                    {
+                        var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                        LogService.Instance.Error($"{str}:LensCalibration", ModuleName);
+                        return;
+                    }
+
+                    num = BaseDBService<LensCalibration>.Instance!.AsInsertable(new LensCalibration()
+                    {
+                        CameraCaliId = isExistredcamcali.CameraCaliId,
+                        LensType = Magnification.Lens_10X,
+                        MarkPosition = new Position3D(0, 0, 0),
+                        IsCalibrated = false
+                    }).ExecuteCommand();
+                    //判断插入是否成功
+                    if (num == 0)
+                    {
+                        var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                        LogService.Instance.Error($"{str}:LensCalibration", ModuleName);
+                        return;
+                    }
+                }
+            }
+            #endregion
+
+            LogService.Instance.Info("SystemCaliData, CameraCalibration, LensCalibration, SohCalibration 初始化完成", ModuleName);
         }
 
         private void InitVariables()

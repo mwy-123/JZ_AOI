@@ -1,25 +1,33 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿
+using CommunityToolkit.Mvvm.ComponentModel;
+using JZNB.AOI.Common;
+
+using SqlSugar;
+
+using System.Collections.ObjectModel;
+
 
 namespace JZNB.AOI.Model.Camera
 {
-    using CommunityToolkit.Mvvm.ComponentModel;
-    using JZNB.AOI.Common;
-    using System;
-    using System.Collections.ObjectModel;
-    using System.Linq;
 
     /// <summary>
     /// 单个镜头的标定数据
     /// </summary>
+    [SugarTable("LensCalibration")]
     public class LensCalibration : ObservableObject
     {
         private Magnification lensType;
         private Position3D markPosition;
         private bool isCalibrated;
+
+        [SugarColumn(IsIdentity = true, IsPrimaryKey = true)]
+        public int LensCaliId { get; set; }
+
+        /// <summary>
+        /// 外键 - 关联相机标定ID
+        /// </summary>
+        [SugarColumn(IsNullable = false)]
+        public int CameraCaliId { get; set; }
 
         /// <summary>
         /// 镜头类型
@@ -31,8 +39,9 @@ namespace JZNB.AOI.Model.Camera
         }
 
         /// <summary>
-        /// Mark点在该镜头下十字中心时的机械坐标
+        /// Mark点在该镜头下十字中心时的机械坐标（JSON存储）
         /// </summary>
+        [SugarColumn(IsJson = true, ColumnDataType = "nvarchar(500)")]
         public Position3D MarkPosition
         {
             get => markPosition;
@@ -63,12 +72,18 @@ namespace JZNB.AOI.Model.Camera
     /// <summary>
     /// 单个相机的标定数据
     /// </summary>
+    [SugarTable("CameraCalibration")]
     public class CameraCalibration : ObservableObject
     {
         private CameraType cameraId;
         private string cameraName;
-        private ObservableCollection<LensCalibration> lensCalibrations;
-        private int _baseLensIndex; // 基准镜头索引
+
+
+        [SugarColumn(IsIdentity = true, IsPrimaryKey = true)]
+        public int CameraCaliId { get; set; }
+
+
+        public int SystemCaliDataId { get; set; }
 
         /// <summary>
         /// 相机ID
@@ -89,21 +104,20 @@ namespace JZNB.AOI.Model.Camera
         }
 
         /// <summary>
-        /// 各镜头标定数据列表
+        /// 各镜头标定数据列表（一对多导航属性）
         /// </summary>
-        public ObservableCollection<LensCalibration> LensCalibrations
-        {
-            get => lensCalibrations;
-            set => SetProperty(ref lensCalibrations, value);
-        }
+        [SugarColumn(IsIgnore = true)]
+        [Navigate(NavigateType.OneToMany, nameof(LensCalibration.CameraCaliId))]
+        public List<LensCalibration> LensCalibrationList { get; set; }
 
         /// <summary>
-        /// 基准镜头索引（用于计算其他镜头的偏移量）
+        /// 用于UI绑定的ObservableCollection（不存数据库）
         /// </summary>
-        public int BaseLensIndex
+        [SugarColumn(IsIgnore = true)]
+        public ObservableCollection<LensCalibration> LensCalibrations
         {
-            get => _baseLensIndex;
-            set => SetProperty(ref _baseLensIndex, value);
+            get => new ObservableCollection<LensCalibration>(LensCalibrationList ?? new List<LensCalibration>());
+            set => LensCalibrationList = value?.ToList() ?? new List<LensCalibration>();
         }
 
         public CameraCalibration()
@@ -149,15 +163,26 @@ namespace JZNB.AOI.Model.Camera
     /// <summary>
     /// SOH测高传感器标定数据
     /// </summary>
+    [SugarTable("SohCalibration")]
     public class SohCalibration : ObservableObject
     {
         private string sensorId;
-        private Position3D markPosition;  
+        private Position3D markPosition;
         private bool isCalibrated;
+
+        [SugarColumn(IsIdentity = true, IsPrimaryKey = true)]
+        public int SohCaliId { get; set; }
+
+        /// <summary>
+        /// 外键 - 关联系统标定数据ID
+        /// </summary>
+        [SugarColumn(IsNullable = false)]
+        public int SystemCaliDataId { get; set; }
 
         /// <summary>
         /// 传感器ID
         /// </summary>
+        [SugarColumn(Length = 100, IsNullable = true)]
         public string SensorId
         {
             get => sensorId;
@@ -165,8 +190,9 @@ namespace JZNB.AOI.Model.Camera
         }
 
         /// <summary>
-        /// Mark点在SOH中心时的机械坐标(XY)
+        /// Mark点在SOH中心时的机械坐标（JSON存储）
         /// </summary>
+        [SugarColumn(IsJson = true, ColumnDataType = "nvarchar(500)")]
         public Position3D MarkPosition
         {
             get => markPosition;
@@ -191,45 +217,19 @@ namespace JZNB.AOI.Model.Camera
     /// <summary>
     /// 系统完整标定数据
     /// </summary>
+    [SugarTable("SystemCaliData")]
     public class SystemCaliData : ObservableObject
     {
-        private CameraCalibration whriteCamera;
-        private CameraCalibration redCamera;
-        private SohCalibration soh;
-        private string markPointId;
-        private Position3D markPointReference;  // Mark点的参考坐标
+        private Position3D markPointReference;
         private bool isValid;
 
-        /// <summary>
-        /// 相机1标定数据
-        /// </summary>
-        public CameraCalibration WhriteCamera
-        {
-            get => whriteCamera;
-            set => SetProperty(ref whriteCamera, value);
-        }
+        [SugarColumn(IsIdentity = true, IsPrimaryKey = true)]
+        public int SystemCaliDataId { get; set; }
 
         /// <summary>
-        /// 相机2标定数据
+        /// Mark点参考坐标（JSON存储）
         /// </summary>
-        public CameraCalibration RedCamera
-        {
-            get => redCamera;
-            set => SetProperty(ref redCamera, value);
-        }
-
-        /// <summary>
-        /// SOH传感器标定数据
-        /// </summary>
-        public SohCalibration Soh
-        {
-            get => soh;
-            set => SetProperty(ref soh, value);
-        }
-
-        /// <summary>
-        /// Mark点参考坐标
-        /// </summary>
+        [SugarColumn(IsJson = true, ColumnDataType = "nvarchar(500)")]
         public Position3D MarkPointReference
         {
             get => markPointReference;
@@ -245,12 +245,55 @@ namespace JZNB.AOI.Model.Camera
             set => SetProperty(ref isValid, value);
         }
 
+        // ========== 导航属性 ==========
+
+        /// <summary>
+        /// 相机标定数据列表（一对多）
+        /// </summary>
+        [SugarColumn(IsIgnore = true)]
+        [Navigate(NavigateType.OneToMany, nameof(CameraCalibration.SystemCaliDataId))]
+        public List<CameraCalibration> Cameras { get; set; }
+
+        /// <summary>
+        /// SOH传感器标定数据（一对一）
+        /// </summary>
+        [SugarColumn(IsIgnore = true)]
+        [Navigate(NavigateType.OneToOne, nameof(SohCalibration.SystemCaliDataId))]
+        public SohCalibration Soh { get; set; }
+
+        // ========== 便捷属性 ==========
+
+        /// <summary>
+        /// 白光相机标定数据
+        /// </summary>
+        [SugarColumn(IsIgnore = true)]
+        public CameraCalibration WhiteCamera =>
+            Cameras?.FirstOrDefault(c => c.CameraId == CameraType.WhiteLightCamera);
+
+        /// <summary>
+        /// 红光相机标定数据
+        /// </summary>
+        [SugarColumn(IsIgnore = true)]
+        public CameraCalibration RedCamera =>
+            Cameras?.FirstOrDefault(c => c.CameraId == CameraType.RedLightCamera);
+
         public SystemCaliData()
         {
-            WhriteCamera = new CameraCalibration(CameraType.WhiteLightCamera, "白光相机");
-            RedCamera = new CameraCalibration(CameraType.RedLightCamera, "红光相机");
-            Soh = new SohCalibration();
+            Cameras = new List<CameraCalibration>();
             MarkPointReference = new Position3D();
+        }
+
+        /// <summary>
+        /// 初始化默认相机数据
+        /// </summary>
+        public void InitializeDefaultCameras()
+        {
+            Cameras = new List<CameraCalibration>
+            {
+                new CameraCalibration(CameraType.WhiteLightCamera, "白光相机"),
+                new CameraCalibration(CameraType.RedLightCamera, "红光相机")
+            };
+            Soh = new SohCalibration();
         }
 
         public Position3D GetCaliPos(string cameraKey, string lensKey)
@@ -258,7 +301,7 @@ namespace JZNB.AOI.Model.Camera
             // 1. 根据 cameraKey 匹配对应的相机对象
             CameraCalibration targetCamera = cameraKey?.ToLower() switch
             {
-                "white" => WhriteCamera,   // 匹配白色相机
+                "white" => WhiteCamera,   // 匹配白色相机
                 "red" => RedCamera,        // 匹配红色相机
                 _ => null                  // 未知Key返回null
             };
