@@ -62,7 +62,7 @@ namespace JZNB.AOI.Model
         /// </summary>
         public double Height { get; set; }
 
-        private Position2D _stagePosition;
+        private Position2D _stagePosition = new Position2D();
 
         /// <summary>
         ///  Unit 位置

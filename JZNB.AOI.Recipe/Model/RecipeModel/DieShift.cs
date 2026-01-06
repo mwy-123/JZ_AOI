@@ -180,7 +180,7 @@ namespace JZNB.AOI.Recipe.Model
             DisplayName = "Die Shift";
         }
 
-
+        private bool _isHeightMeasure;
         private DateTime newJobTime;
         private string timeStr = "";
         
@@ -275,6 +275,10 @@ namespace JZNB.AOI.Recipe.Model
             Position2D offset = recipe.WaferOffsetAlignmentByMark.NowWaferOffset;
             foreach (var unit in units) 
             {
+                if(unit == null)
+                {
+                    continue;
+                }
                 UnitInfo newUnit = unit.DeepCopyBySerialization();
                 newUnit.StagePosition.X = unit.StagePosition.X - offset.X;
                 newUnit.StagePosition.Y = unit.StagePosition.Y - offset.Y;
@@ -293,14 +297,19 @@ namespace JZNB.AOI.Recipe.Model
             double heighBaseValue = MeasureRecipe.HeightBaseValue;
             double heighMeasureZPos = MeasureRecipe.HeightMeasureZPos;
 
-            foreach(var unit in units)
+            if(_isHeightMeasure)
             {
-                HeightMeasureAndSetZ(unit.LeftTopPosition,motionService,heightMeasure);
-                HeightMeasureAndSetZ(unit.LeftBottomPosition,motionService,heightMeasure);
-                HeightMeasureAndSetZ(unit.RightBottomPosition,motionService,heightMeasure);
-                HeightMeasureAndSetZ(unit.RightTopPosition,motionService,heightMeasure);
-                // unitInfo.RightBottomPosition.Z = heightResult.FirstOrDefault() - heightOffset.;
+                foreach (var unit in units)
+                {
+                    HeightMeasureAndSetZ(unit.LeftTopPosition, motionService, heightMeasure);
+                    HeightMeasureAndSetZ(unit.LeftBottomPosition, motionService, heightMeasure);
+                    HeightMeasureAndSetZ(unit.RightBottomPosition, motionService, heightMeasure);
+                    HeightMeasureAndSetZ(unit.RightTopPosition, motionService, heightMeasure);
+                    // unitInfo.RightBottomPosition.Z = heightResult.FirstOrDefault() - heightOffset.;
+                }
             }
+           
+         
             string cameraKey = string.Empty;
             string lensKey = string.Empty;
           
@@ -350,6 +359,8 @@ namespace JZNB.AOI.Recipe.Model
                     var rightBottom = new Position2D();
                     MoveAndGrab(unit.LeftTopPosition, savePath,caliperService,motionService,cameraService,out leftTop);
                     MoveAndGrab(unit.RightBottomPosition, savePath,caliperService,motionService,cameraService, out rightBottom);
+                    marks.Add(leftTop);
+                    marks.Add(rightBottom);
                     dieResult.LeftTopPos = leftTop;
                     dieResult.RightBottomPos = rightBottom;
                 }
@@ -526,29 +537,29 @@ namespace JZNB.AOI.Recipe.Model
         {
             foreach (var unit in measureDies)
             {
-                foreach(var die in unit.DieInfos)
+                if(_isHeightMeasure)
                 {
-                    HeightMeasureAndSetZ(die.LeftTopPosition, motionService, heightMeasure);
-                    HeightMeasureAndSetZ(die.RightBottomPosition, motionService, heightMeasure);
-                    HeightMeasureAndSetZ(die.LeftBottomPosition, motionService, heightMeasure);
-                    HeightMeasureAndSetZ(die.RightTopPosition, motionService, heightMeasure);
-                    /*Position3D posLeftTop = new Position3D();
-                    Position3D posRightButtom = new Position3D();
-                    
-                    posLeftTop.X = die.LeftTopPosition.X - heightMeasureOffset.X;
-                    posLeftTop.Y = die.LeftTopPosition.Y - heightMeasureOffset.Y;
-                    posLeftTop.Z = heightMeasureZPos;
-                    motionService.AxesAbsMove3D(posLeftTop);
-                    var leftHeight = heightMeasure.StartOneAcquisition();
-                    die.LeftTopPosition.Z = heightMeasureZPos + (heighBaseValue - leftHeight.FirstOrDefault()) / 1000+ heightMeasureOffset.Z  ;
+                    foreach (var die in unit.DieInfos)
+                    {
+                        HeightMeasureAndSetZ(die.LeftTopPosition, motionService, heightMeasure);
+                        HeightMeasureAndSetZ(die.RightBottomPosition, motionService, heightMeasure);
+                        HeightMeasureAndSetZ(die.LeftBottomPosition, motionService, heightMeasure);
+                        HeightMeasureAndSetZ(die.RightTopPosition, motionService, heightMeasure);
+                    }
 
-                    posRightButtom.X = die.RightBottomPosition.X - heightMeasureOffset.X;
-                    posRightButtom.Y = die.RightBottomPosition.Y - heightMeasureOffset.Y;
-                    posRightButtom.Z = heightMeasureZPos;
-                    motionService.AxesAbsMove3D(posRightButtom);
-                    var rightHeight = heightMeasure.StartOneAcquisition();
-                    die.RightBottomPosition.Z = heightMeasureZPos + (heighBaseValue - rightHeight.FirstOrDefault()) / 1000 + heightMeasureOffset.Z;*/
                 }
+                else
+                {
+                    double height = -30.869;
+                    foreach (var die in unit.DieInfos)
+                    {
+                        die.LeftTopPosition.Z = height;
+                        die.RightBottomPosition.Z = height;
+                        die.LeftBottomPosition.Z = height;
+                        die.RightTopPosition.Z = height;
+                    }
+                }
+
             }
             return true;
         }
@@ -608,7 +619,7 @@ namespace JZNB.AOI.Recipe.Model
                     bool rightTopRes = MoveAndGrab(die.RightTopPosition, imageSavePath, caliperService, motionService, cameraService, out rightTopStgaePos);
 
                     var rightBottomStgaePos = new Position2D();
-                    bool rightBottomRes = MoveAndGrab(die.LeftTopPosition, imageSavePath, caliperService, motionService, cameraService, out rightBottomStgaePos);
+                    bool rightBottomRes = MoveAndGrab(die.RightBottomPosition, imageSavePath, caliperService, motionService, cameraService, out rightBottomStgaePos);
                     
                     List<Point> measurePoints = new List<Point>();
                     TransformResult dieShiftResult = new TransformResult();
@@ -617,7 +628,7 @@ namespace JZNB.AOI.Recipe.Model
                         measurePoints.Add(new Point(leftTopStgaePos.X, leftTopStgaePos.Y));
                         measurePoints.Add(new Point(rightBottomStgaePos.X, rightBottomStgaePos.Y));
                         marks.Add(leftTopStgaePos);
-                        marks.Add(leftBottomStgaePos);
+                        marks.Add(rightBottomStgaePos);
 
                         dieShiftResult = HalconService.CalculateLineInNewCoordinate(basePoss, measurePoints);
                     }

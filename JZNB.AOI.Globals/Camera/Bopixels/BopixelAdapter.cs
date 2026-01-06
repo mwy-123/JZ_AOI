@@ -99,7 +99,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                 {
                     // 从SDK管理器获取采集卡句柄（参考BoPixelSSW5M6X1的配置）
                     _hCard = BopixelSdkManager.Instance.AcquireCard(_cardIndex, firmwareMode, linkConfig);
-
+                Thread.Sleep(1000);
                     // 创建相机句柄
                     _hCapture = Bopixel.scap_create_by_camera(_hCard, _cameraIndex);
                     if (_hCapture == nint.Zero)

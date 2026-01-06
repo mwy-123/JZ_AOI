@@ -302,7 +302,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                     //序列化
                     string filePath = Path.Combine(_selectedRecipeTreeNode.Path, _selectedRecipeTreeNode.Name, createName+".rcp");
                     XmlSerializationHelper.SerializeToXml((MeasureRecipe)treeItem.RecipeModel, filePath);
-
+                    treeItem.RecipeModel.RecipeFullPath = filePath;
                     LogService.Info($"{createName}.rcp file has been created.", "RecipeMoudel");
                 }
                 else
@@ -418,7 +418,11 @@ namespace JZNB.AOI.Recipe.ViewModel
                         string fullPath = Path.Combine(_selectedRecipeTreeNode.Path, _selectedRecipeTreeNode.Name);
                         FileInfo fileInfo = new FileInfo(fullPath);
                         string deletePath = Path.Combine(_deleteRootPath, "DeletedRecipes", $"{_selectedRecipeTreeNode.Name}_{DateTime.Now.ToString("yyyyMMddHHmmss")}");
-                        fileInfo.MoveTo(deletePath);
+                        if(File.Exists(deletePath))
+                        {
+                            fileInfo.MoveTo(deletePath);
+                        }
+
                         LogService.Info($"Recipe {_selectedRecipeTreeNode.Name} has been remove", "RecipeModule");
                     }
                     else

@@ -13,6 +13,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Navigation;
 
 namespace JZNB.AOI.Globals.Camera.Bopixels
@@ -75,6 +76,8 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// 当前帧（用于GrabOne）
         /// </summary>
         private FrameData? _currentFrame = null;
+
+        private bool IsGetGrabOne { get; set; } = false;
 
         /// <summary>
         /// 是否停止采集标志
@@ -460,9 +463,11 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
             {
                 StopGrabbing();
             }
+            IsGetGrabOne = true;
+            ConfigureSoftwareTriggerMode(Config.DeviceFramePeriod, Config.ExposureTime);
+            Config.TriggerSource = TriggerSource.Software;
+            Config.TriggerMode = TriggerMode.On;
 
-            // 配置为FreeRun模式
-            ConfigureFreeRunMode();
 
             // 启动采集
             if (!StartGrabbing(16))
@@ -474,12 +479,16 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
             _grabWaitEvent.Reset();
 
             // 发送软触发
-            _adapter.SoftwareTrigger();
+            TriggerOnce();
+
+
 
             // 等待图像返回
             int waitTime = timeout > 0 ? timeout : _waitTimeout;
             if (_grabWaitEvent.WaitOne(waitTime))
             {
+                StopGrabbing();
+                IsGetGrabOne = false;
                 return _currentFrame;
             }
 
@@ -524,6 +533,12 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                         // 更新当前帧（用于GrabOne）
                         _currentFrame = frame;
                         _grabWaitEvent.Set();
+
+                        if (IsGetGrabOne)
+                        {
+                            _frameProcessCts?.Cancel();
+                            continue;
+                        }
 
                         // 触发事件
                         FrameArrived?.Invoke(this, frame);

@@ -65,26 +65,26 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         {
             if (_sdkInitialized) return true;
 
-                if (_sdkInitialized) return true;
+            if (_sdkInitialized) return true;
 
-                try
+            try
+            {
+                _sdkInitialized = Bopixel.scap_init();
+                if (_sdkInitialized)
                 {
-                    _sdkInitialized = Bopixel.scap_init();
-                    if (_sdkInitialized)
-                    {
-                        LogService.Instance.Info("[BopixelSdk] SDK 初始化成功", "Bopixel");
-                    }
-                    else
-                    {
-                        LogService.Instance.Error("[BopixelSdk] SDK 初始化失败", "Bopixel");
-                    }
-                    return _sdkInitialized;
+                    LogService.Instance.Info("[BopixelSdk] SDK 初始化成功", "Bopixel");
                 }
-                catch (Exception ex)
+                else
                 {
-                    LogService.Instance.Error($"[BopixelSdk] SDK 初始化异常: {ex.Message}", "Bopixel");
-                    return false;
+                    LogService.Instance.Error("[BopixelSdk] SDK 初始化失败", "Bopixel");
                 }
+                return _sdkInitialized;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"[BopixelSdk] SDK 初始化异常: {ex.Message}", "Bopixel");
+                return false;
+            }
         }
 
         public bool InitializeLog(string logFolder, Bopixel.scap_log_level level = Bopixel.scap_log_level.scap_info)
@@ -268,22 +268,24 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         {
             if (_disposed) return;
 
-                foreach (var kv in _cards)
+            foreach (var kv in _cards)
+            {
+                if (kv.Value.Handle != nint.Zero)
                 {
-                    if (kv.Value.Handle != nint.Zero)
-                    {
-                        Bopixel.scap_close_card(kv.Value.Handle);
-                        LogService.Instance.Info($"[BopixelSdk] 强制关闭采集卡 {kv.Key}", "Bopixel");
-                    }
+                    Bopixel.scap_stop_capture(kv.Value.Handle);
+                    Bopixel.scap_close_by_camera(kv.Value.Handle);
+                    Bopixel.scap_close_card(kv.Value.Handle);
+                    LogService.Instance.Info($"[BopixelSdk] 强制关闭采集卡 {kv.Key}", "Bopixel");
                 }
-                _cards.Clear();
+            }
+            _cards.Clear();
 
-                if (_sdkInitialized)
-                {
-                    //Bopixel.scap_done();
-                    _sdkInitialized = false;
-                    LogService.Instance.Info("[BopixelSdk] SDK 已关闭", "Bopixel");
-                }
+            if (_sdkInitialized)
+            {
+                //Bopixel.scap_done();
+                _sdkInitialized = false;
+                LogService.Instance.Info("[BopixelSdk] SDK 已关闭", "Bopixel");
+            }
 
             _disposed = true;
         }

@@ -23,8 +23,6 @@ namespace JZNB.AOI.Recipe.Model
     {
         public MeasureRecipe _currentRecipe;
 
-        public IntPtr _algTool = IntPtr.Zero;
-
         public ICameraService _cameraService;
         public IMotionService _motionService;
         public OpenCVAlgService _openCVAlgService;
@@ -143,10 +141,7 @@ namespace JZNB.AOI.Recipe.Model
 
         public void UnLoadedView()
         {
-            if(_algTool != IntPtr.Zero)
-            {
-                OpenCVAlgService.DeleteMeasureAB1(_algTool);
-            }
+
         }
     }
 }

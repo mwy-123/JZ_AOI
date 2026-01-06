@@ -828,27 +828,35 @@ namespace JZNB.AOI.Controls.Views.Camera
                 return;
             }
 
-            if (caliData.Image == null || caliData.ContoursAffineTrans == null)
-            {
-                LogService.Instance.Warn("图像或轮廓数据为空", LogSource);
-                return;
-            }
+            //if (caliData.Image == null || caliData.ContoursAffineTrans == null)
+            //{
+            //    LogService.Instance.Warn("图像或轮廓数据为空", LogSource);
+            //    return;
+            //}
 
 
             HTuple hv_Width, hv_Height;
 
             try
             {
-                //先显示图像（设置窗口显示范围）
-                HOperatorSet.GetImageSize(caliData.Image, out hv_Width, out hv_Height);
-                HWindow.SetPart((HTuple)0, (HTuple)0, hv_Height - 1, hv_Width - 1);
-                HWindow.DispObj(caliData.Image);
+
+                if (caliData.Image != null && caliData.Image.IsInitialized())
+                {
+                    HWindow.DispObj(caliData.Image);
+                }
+
                 // 设置轮廓颜色和线宽
                 HOperatorSet.SetColor(HWindow, "green");
                 HOperatorSet.SetLineWidth(HWindow, 2);
+                HObject hObject = caliData.ContoursAffineTrans;
 
-                // 显示轮廓
-                HWindow.DispObj(caliData.ContoursAffineTrans);
+                if (caliData.ContoursAffineTrans != null && caliData.ContoursAffineTrans.IsInitialized())
+                {
+                    // 显示轮廓
+                    HWindow.DispObj(caliData.ContoursAffineTrans);
+                }
+
+
             }
             catch (Exception ex)
             {
@@ -1534,19 +1542,21 @@ namespace JZNB.AOI.Controls.Views.Camera
                     HOperatorSet.GetImageSize(image, out HTuple w, out HTuple h);
                     _internalImageWidth = w.D;
                     _internalImageHeight = h.D;
+
+                    if (_isFirstImage)
+                    {
+                        _isFirstImage = false;
+                        FitToWindowInternal();
+                        return;
+                    }
+
+                    //HWindow?.DispObj(image);
                 }
                 catch { }
-
-                if (_isFirstImage)
-                {
-                    _isFirstImage = false;
-                    FitToWindowInternal();
-                    return;
-                }
+                // 实时预览模式：立即显示
+                RenderFrame();
             }
 
-            // 实时预览模式：立即显示
-            RenderFrame();
         }
 
         /// <summary>

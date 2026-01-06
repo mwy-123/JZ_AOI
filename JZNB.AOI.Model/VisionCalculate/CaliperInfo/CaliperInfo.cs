@@ -21,6 +21,7 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
 
         public HTuple shapeModeHandle { get; set; } = new HTuple();
 
+        public bool IsShapeMode { get; set; }
         /// <summary>
         /// 卡尺类型
         /// </summary>
@@ -48,6 +49,7 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
         #region 参数
         public List<RakeParam> RakeParams { get; set; } = new();
 
+        public bool IsShapeMode { get; set; } = true;
         #endregion
 
         public bool GetShapeModeHandle(out HTuple hTuple)
@@ -70,16 +72,49 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
                 return false;
             }
         }
+        public bool GetNCCModeHandle(out HTuple hTuple)
+        {
+            hTuple = new HTuple();
+
+            if (File.Exists(ShapeModeHandlePath) == false)
+            {
+                return false;
+            }
+            // Initialize local and output iconic variables 
+            try
+            {
+                hTuple.Dispose();
+                HOperatorSet.ReadNccModel(ShapeModeHandlePath, out hTuple);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+        }
 
         public CaliperInfo GetCaliperInfo()
         {
             CaliperInfo caliperInfo = new CaliperInfo();
             HTuple hTuple = new HTuple();
-            if (GetShapeModeHandle(out hTuple) == false)
+            if(IsShapeMode)
             {
-                caliperInfo = null;
-                return caliperInfo;
+                if (GetShapeModeHandle(out hTuple) == false)
+                {
+                    caliperInfo = null;
+                    return caliperInfo;
+                }
+
             }
+            else
+            {
+                if (GetNCCModeHandle(out hTuple) == false)
+                {
+                    caliperInfo = null;
+                    return caliperInfo;
+                }
+            }
+            caliperInfo.IsShapeMode  = IsShapeMode;
             caliperInfo.ToolType = ToolType;
             caliperInfo.ShapeModeRoi = ShapeModeRoi;
             caliperInfo.shapeModeHandle = hTuple;

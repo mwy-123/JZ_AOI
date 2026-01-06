@@ -12,11 +12,14 @@ using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Win32;
 using Newtonsoft.Json.Linq;
+using OpenCvSharp;
 using System.Collections.ObjectModel;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Windows;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
 
 namespace JZNB.AOI.Recipe.ViewModel
 {
@@ -336,10 +339,12 @@ namespace JZNB.AOI.Recipe.ViewModel
         [RelayCommand]
         private void MoveSelectedUnit()
         {
+
             if (SelectedUnit == null)
             {
                 return;
             }
+     
             var pos = new Position();
             pos.X = SelectedUnit.StagePosition.X;
             pos.Y = SelectedUnit.StagePosition.Y;
@@ -371,68 +376,79 @@ namespace JZNB.AOI.Recipe.ViewModel
         [RelayCommand]
         private void AddRefenceDie()
         {
-           // if(SelectedUnit == null)
+            foreach(var unit in ReferenceUnits)
+            {
+                if(unit == null)
+                {
+                    ReferenceUnits.Remove(unit);
+                    return;
+                }
+            }
+            if(SelectedUnit == null)
             {
                 if(MessageBox.Show("请先选择Unit!","Tips",MessageBoxButton.OKCancel) == MessageBoxResult.Cancel)
                 {
                     List<UnitInfo> us = new List<UnitInfo>();
                     foreach (var unit in UnitInfos)
                     {
-                        if (unit.Row == 25)
+                        if (unit.Row == 8)
                         {
                             us.Add(unit);
-                            if (unit.Column > 45 && unit.IsActive)
+                            if (unit.Column == 7 )
                             {
                                 ReferenceUnits.Add(unit);
-                            }
+                            } 
 
                         }
 
                     }
 
                 }
-                else
-                {
-                    ReferenceUnits.Add(SelectedUnit);
-                }
+         
             }
-           
-            
-          
-        }
+            else
+            {
+                ReferenceUnits.Add(SelectedUnit);
+            }
 
+
+
+        }
+            
         [RelayCommand]
         private void MoveUnit()
         {
+ 
             if (SelectedReferenceUnit == null)
             {
                 return;
             }
             var pos = new Position();
             pos.X = SelectedReferenceUnit.StagePosition.X;
-            pos.Y = SelectedReferenceUnit.StagePosition.Y;
+            pos.Y = SelectedReferenceUnit.StagePosition.Y; 
+            pos.Z = _axisZ.GetPosition();
 
             var offset = new Position3D();
            
-            if (SelectedCamera.GetKey()!= _currentRecipe.WaferMapInfo.CameraKey)
-            {
-                return;
-            }
-            else
-            {
+       
+      /*    
                 var CK = SelectedCamera.GetKey();
                 if (SelectedCamera.MFTurret.TurretConfig.CurrentLens.Name != _currentRecipe.WaferMapInfo.LensKey)
                 {
-                    offset = MeasureRecipe.GetLensOffset10X();
-                    pos.X = pos.X - offset.X;
-                    pos.Y = pos.Y - offset.Y;
-                    pos.Z =  offset.Z;
-                }
-            }
+                    
+     
+                }*/
+            offset = MeasureRecipe.GetLensOffset10X();
+            offset = new Position3D();
+            pos.X = pos.X - offset.X;
+            pos.Y = pos.Y - offset.Y;
+            //pos.Z =  offset.Z;
+            pos.Z = _axisZ.GetPosition();
+
             var pos3D = new Position3D();
             pos3D.X = pos.X;
             pos3D.Y = pos.Y;
-            pos3D.Z = offset.Z;
+            pos3D.Z = _axisZ.GetPosition();;
             _motionService.AxesAbsMove3D(pos3D);
         }
         [RelayCommand]
@@ -468,15 +484,16 @@ namespace JZNB.AOI.Recipe.ViewModel
         [RelayCommand]
         private void MoveMeasureUnit()
         {
-            if (SelectedMeasureUnit == null)
+            if (SelectedUnit == null)
             {
                 return;
             }
             var pos = new Position();
             var offset = MeasureRecipe.GetLensOffset10X();
-            pos.X = SelectedMeasureUnit.StagePosition.X - offset.X;
-            pos.Y = SelectedMeasureUnit.StagePosition.Y - offset.Y;
-            pos.Z = offset.Z;
+            offset = new Position3D();
+            pos.X = SelectedUnit.StagePosition.X - offset.X;
+            pos.Y = SelectedUnit.StagePosition.Y - offset.Y;
+            pos.Z = _axisZ.GetPosition();
             _motionService.AxesAbsMove3D(pos);
         }
 
@@ -633,8 +650,8 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 foreach (var measurePara in SelectedReferenceUnitMarks.CaliperInfo.RakeParams)
                 {
-                    measurePara.RakeInfo.Threshold = MeasureThreshold;
-                    measurePara.RakeInfo.Elements = MeasureRakeElements;
+                    measurePara.RakeInfo.Threshold = ReferenceThreshold;
+                    measurePara.RakeInfo.Elements = ReferenceRakeElements;
                 }
 
 
@@ -783,7 +800,11 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 foreach (var unit in activeUnits)
                 {
-                    MeasureUnits.Add(unit);
+                    if(unit.Row == 2  )
+                    {
+                        if(unit.Column == 1|| unit.Column == 3|| unit.Column == 5||  unit.Column == 7)
+                            MeasureUnits.Add(unit);
+                    }
                 }
             }
         }
@@ -796,6 +817,34 @@ namespace JZNB.AOI.Recipe.ViewModel
                 MeasureUnits.Clear();
 
             }
+        }
+        [RelayCommand]
+        private void GrabFind()
+        {
+            var mark = SelectedMeasureDieMarks;
+            if (mark == null)
+            {
+                return;
+            }
+            var img = _cameraService.GetImageByCameraKey(mark.CameraKey);
+            var dir = Path.Combine(_currentRecipe.RecipeRunningDirPath, _dieShift.Name);
+            var imgName = $"{DateTime.Now.ToString("yymmdd-hhmmss")}.bmp";
+            HObject h_img = new HObject();
+            var bottomCaliper = mark.CaliperInfo.GetCaliperInfo();
+
+            if (img != null)
+            {
+                h_img = img.ToHObject();
+            }
+
+            var bottom = caliperService.GetMarkeLocal(h_img, bottomCaliper);
+            var bottomIamgePos = new Position2D(bottom.x, bottom.y);
+            var stagePos = new Position2D();
+            stagePos.X = _axisX.GetPosition();
+            stagePos.Y = _axisY.GetPosition();
+
+            var bottomStagePos = OpenCVAlgService.GetTemplatePosOfStage(bottomIamgePos, stagePos, (int)SelectedCamera.Config.Width, (int)SelectedCamera.Config.Height, new Position2D(SelectedCamera.MFTurret.TurretConfig.CurrentPixelSizeX, SelectedCamera.MFTurret.TurretConfig.CurrentPixelSizeY));
+            ;
         }
 
         [RelayCommand]
@@ -870,6 +919,12 @@ namespace JZNB.AOI.Recipe.ViewModel
             string dir = "";
             if (isUnitMark)
             {
+                int i = 1;
+                foreach(var u in UnitInfos)
+                {
+                    u.Id = i;
+                    i++;
+                }
                 dir = Path.Combine(_currentRecipe.RecipeAttachmentPath, _dieShift.Name, _dieShift.ReferenceUnitsSaveName,SelectedReferenceUnit.Id.ToString());
                 if (!Directory.Exists(dir))
                 {
@@ -948,7 +1003,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 if (message.Value.RequestId == measureDieMarkModel)
                 {
                     string imgPath = Path.Combine(_currentRecipe.RecipeRunningDirPath, _dieShift.Name, _dieShift.MeasureDiesSaveName, SelectedMeasureDie.Index.ToString(), "ModelImage.bmp");
-                    string tempelateSavePath = Path.Combine(dir, SelectedMeasureDieMarks.Name + ".shm");
+                    string tempelateSavePath = Path.Combine(dir, SelectedMeasureDieMarks.Name + ".ncm");
                     string imgDir = Path.Combine(_currentRecipe.RecipeRunningDirPath, _dieShift.Name, _dieShift.MeasureDiesSaveName, SelectedMeasureDie.Index.ToString());
 
                     if (!Directory.Exists(imgDir))
@@ -956,8 +1011,9 @@ namespace JZNB.AOI.Recipe.ViewModel
                         Directory.CreateDirectory(imgDir);
                     }
                     CurImageSource.ToBitmap().Save(imgPath, ImageFormat.Bmp);
-                    if (HalconService.CreateShapeModel(imgPath, tempelateSavePath, rect))
+                    if (HalconService.CreateNccModel(imgPath, tempelateSavePath, rect))
                     {
+                        SelectedMeasureDieMarks.CaliperInfo.IsShapeMode = false;
                         SelectedMeasureDieMarks.CaliperInfo.ToolType = MeasureCaliperType;
                         SelectedMeasureDieMarks.CaliperInfo.ShapeModeHandlePath = tempelateSavePath;
                         SelectedMeasureDieMarks.CaliperInfo.ShapeModeRoi = roi;
@@ -1125,7 +1181,7 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         public bool RunTeach()
         {
-            for(int i = 0;i<10;i++)
+            for(int i = 0;i<1;i++)
             {
                 var referenceDies = _currentRecipe.DieShift.Run(_currentRecipe);
                 Thread.Sleep(1000);
@@ -1205,7 +1261,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             var center = new Position2D();
             if(ReferenceMarkType == MarkType.LeftTopTwoCorner)
             {
-                center  = new Position2D((bottomStagePos.X - topStagePos.X) / 2, (bottomStagePos.Y - topStagePos.Y) / 2);
+                center  = new Position2D(topStagePos.X + (bottomStagePos.X - topStagePos.X) / 2, topStagePos.Y + (bottomStagePos.Y - topStagePos.Y) / 2);
             }
             else if(ReferenceMarkType == MarkType.RightTopTwoCorner)
             {
@@ -1251,6 +1307,41 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
         }
         [RelayCommand]
+        private void GrabAllMark()
+        {
+            // var savePath = SelectFolderWithForms();
+            var savePath = "C:\\Users\\Admin\\Desktop\\正反测试\\反\\mark图";
+            int i = 0;
+            foreach (var mark in runningMarks)
+            {
+                if (mark != null)
+                {
+                    if (mark.X == 0)
+                    {
+
+                    }
+                    else
+                    {
+                        try
+                        {
+                            _motionService.AxesAbsMove2D(mark);
+                            var img = _cameraService.GetImageByCameraKey(SelectedCamera.GetKey());
+                            var imgName = $"{i}-{mark.X}-{mark.Y}.bmp";
+                            var path = Path.Combine(savePath, imgName);
+                            img.ToBitmap().Save(path, ImageFormat.Bmp);
+                        }
+                        catch (Exception ex)
+                        {
+
+                        }
+
+                    }
+                }
+                i++;
+            }
+
+        }
+        [RelayCommand]
         private void MoveNextRunningMark()
         {
             int i = 0;
@@ -1265,6 +1356,20 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
             runningMark = runningMarks[index];
             LoadRunningMark();
+        }
+
+        public string SelectFolderWithForms()
+        {
+            var dlg = new OpenFolderDialog();
+            if(dlg.ShowDialog() == true)
+            {
+                return dlg.FolderName;
+             
+            }
+            else
+            {
+                return string.Empty;
+            }
         }
     }
 }

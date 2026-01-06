@@ -24,6 +24,8 @@ using Path = System.IO.Path;
 
 using Rect = System.Windows.Rect;
 using OpenCvSharp;
+using System.Windows.Automation.Text;
+using HandyControl.Controls;
 
 namespace JZNB.AOI.Recipe.ViewModel
 {
@@ -68,6 +70,7 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         #endregion
 
+        #region waferMap
 
         [ObservableProperty]
         private int _unitOverlap = 0;
@@ -100,8 +103,6 @@ namespace JZNB.AOI.Recipe.ViewModel
         private MotionAxis _axisZ;
         private MotionAxis _axisR;
 
-        //opencv 视觉工具指针
-        private IntPtr _algTool;
         public WaferMapInfoEditViewModel()
         {
             Title = "Wafer Map Info Edit";
@@ -802,51 +803,6 @@ namespace JZNB.AOI.Recipe.ViewModel
             return positions;
         }
 
-        public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe)
-        {
-            _waferMapInfo = recipeModule as WaferMapInfo;
-            if (_waferMapInfo == null || recipe == null)
-                return;
-
-            if (recipe.WaferMapInfo == _waferMapInfo)
-            {
-                _currentRecipe = recipe;
-            }
-            else
-            {
-                LogService.Error("WaferInfoEditViewModel LoadRecipeData Error: wafer info dose not match recipe");
-                return;
-            }
-            if (_waferMapInfo.UnitSize == null)
-            {
-                _waferMapInfo.UnitSize = new Position2D();
-            }
-
-            UnitSize = _waferMapInfo.UnitSize;
-
-            ObservableCollection<UnitInfo> unitInfos = new ObservableCollection<UnitInfo>();
-
-             MapRow = _waferMapInfo.MapRow ;
-             MapColumn = _waferMapInfo.MapColumn ;
-            foreach (var unit in _waferMapInfo.UnitInfos)
-            {
-                unitInfos.Add(unit);
-            }
-            UnitInfos = unitInfos;
-            MapRow =  _waferMapInfo.MapRow;
-            MapColumn = _waferMapInfo.MapColumn;
-
-            _cameraService = NavContainer.NavService.Services?.GetService<ICameraService>();
-            _motionService = NavContainer.NavService.Services?.GetService<IMotionService>();
-            _axisX = _motionService?.AxisX;
-            _axisY = _motionService?.AxisY;
-            _axisZ = _motionService?.AxisZ;
-            _axisR = _motionService?.AxisR;
-
-            WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(this, Commons.TOKEN_DRAW_ROI_COMPLETED, ResloveRoi);
-
-
-        }
 
         [RelayCommand]
         private void TestFindUnit()
@@ -949,40 +905,6 @@ namespace JZNB.AOI.Recipe.ViewModel
             return pos.X >= rect.Left && pos.X <= rect.Right && pos.Y >= rect.Top && pos.Y <= rect.Bottom;
         }
 
-        public bool SaveRecipeData()
-        {
-            try
-            {
-                //保存非引用类型数据
-                _waferMapInfo.MapRow = MapRow;
-                _waferMapInfo.MapColumn = MapColumn;
-                _waferMapInfo.UnitInfos = UnitInfos.ToList();
-            }
-            catch (Exception ex)
-            {
-                LogService.Error("WaferMapInfoEditViewModel SaveRecipeData Error:" + ex.ToString());
-                return false;
-            }
-            if(_currentRecipe==null)
-            {
-                LogService.Error("WaferMapInfoEditViewModel SaveRecipeData Error: current recipe is null");
-                return false;
-            }
-            SaveRecipeDataEvent?.Invoke(_currentRecipe);
-            return true;
-        }
-
-        public bool RunTeach()
-        {
-            return true;
-        }
-
-        public void UnLoadedView(object sender, RoutedEventArgs e)
-        {
-            //当页面被卸载时保存recipe数据
-            SaveRecipeData();
-        }
-
         private bool CreateTemplate(string imagePath, Rect roiRect)
         {
             if (imagePath == string.Empty)
@@ -1027,7 +949,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             string modelPath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferMapInfo.RecipeMoudelDirectory, _waferMapInfo.UnitTemplateSaveName);
             HOperatorSet.WriteShapeModel(hv_ModelID, modelPath);
             hv_ModelID.Dispose();
-        
+
 
 
             ho_Image.Dispose();
@@ -1041,7 +963,7 @@ namespace JZNB.AOI.Recipe.ViewModel
 
             return true;
         }
-        private void DrawRes(string imgPath,HTuple model, HTuple rows, HTuple cols, HTuple angles)
+        private void DrawRes(string imgPath, HTuple model, HTuple rows, HTuple cols, HTuple angles)
         {
             HTuple hv_HomMat2D = new HTuple();
             HObject ho_ContoursAffineTrans = new HObject(), image = new HObject(), ho_ImageCopy = new HObject(), hv_Model = new HObject();
@@ -1058,7 +980,7 @@ namespace JZNB.AOI.Recipe.ViewModel
 
             HOperatorSet.CopyImage(image, out ho_ImageCopy);
             string LogSource = "CaliService";
-        // 创建请求
+            // 创建请求
             var caliData = new CaliData
             {
                 Image = ho_ImageCopy,
@@ -1072,8 +994,8 @@ namespace JZNB.AOI.Recipe.ViewModel
                 new ShowCaliRoiMessage(caliData),  // 消息内容
                 Commons.TOKEN_CALI_ROI);  // 消息频道
         }
-        
-        private List<ShapeMatchResult> TestFindUnit(string imagePath,double sorce = 0.5)
+
+        private List<ShapeMatchResult> TestFindUnit(string imagePath, double sorce = 0.5)
         {
             //查找
             HObject ho_Image;
@@ -1092,7 +1014,7 @@ namespace JZNB.AOI.Recipe.ViewModel
 
             hv_Row.Dispose(); hv_Column.Dispose(); hv_Angle.Dispose(); hv_Score.Dispose();
             HOperatorSet.FindShapeModel(ho_Image, hv_ModelID, -0.39, 0.79, sorce, 0, 0.5, "least_squares", 0, 0.9, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
-            
+
             List<ShapeMatchResult> UnitsResult = new List<ShapeMatchResult>();
             if (hv_Row.Length > 0)
             {
@@ -1113,9 +1035,9 @@ namespace JZNB.AOI.Recipe.ViewModel
             hv_Column.Dispose();
             hv_Angle.Dispose();
             hv_Score.Dispose();
-     
+
             hv_ModelID.Dispose();
-            ho_Image.Dispose(); 
+            ho_Image.Dispose();
             return UnitsResult;
             ;
 
@@ -1147,6 +1069,198 @@ namespace JZNB.AOI.Recipe.ViewModel
                 return false;
             }
         }
+
+        #endregion
+
+
+        #region test
+
+        [ObservableProperty]
+        private bool _isCircle = true;
+        [ObservableProperty]
+        private int _testRow = 0;
+
+        [ObservableProperty]
+        private int _testCol = 0;
+
+        [ObservableProperty]
+        private double _testUnitSizeWidth = 0;
+
+        [ObservableProperty]
+        private double _testUnitSizeHeight = 0;
+
+        [ObservableProperty]
+        private double _testUnitStepX = 0;
+
+        [ObservableProperty]
+        private double _testUnitStepY = 0;
+
+        [ObservableProperty]
+        private double _firstUnitLeftTopX = 0;
+
+        [ObservableProperty]
+        private double _firstUnitLeftTopY = 0;
+
+        [ObservableProperty]
+        private ObservableCollection<UnitInfo> _testUnits = new ObservableCollection<UnitInfo>();
+
+        [ObservableProperty]
+        private UnitInfo _selectedTestUnit = new UnitInfo();
+
+        [RelayCommand]
+        private void SetTestWaferMapInfo()
+        {
+            
+            TestUnits.Clear();
+            int index = 1;
+            MapRow = TestRow;
+            MapColumn = TestCol;
+
+            for (int col = 1; col <= TestCol; col++)
+            {
+                for (int row = 1; row <= TestRow; row ++)
+                {
+                    UnitInfo unitInfo = new UnitInfo();
+                    unitInfo.Row = row;
+                    unitInfo.Column = col;
+                    unitInfo.Width = TestUnitSizeWidth;
+                    unitInfo.Height = TestUnitSizeHeight;
+                    unitInfo.IsActive = true;
+                    unitInfo.Id = index;
+
+                    TestUnits.Add(unitInfo);
+                    index++;
+                }
+            }
+        }
+        [RelayCommand]
+        private void ConfrimUnit()
+        {
+            if(SelectedTestUnit != null)
+            {
+                _waferMapInfo.CameraKey = SelectedCamera.GetKey();
+                _waferMapInfo.LensKey = SelectedLens.Name;
+                Position2D pos = new Position2D(_axisX.GetPosition(), _axisY.GetPosition());
+                if (SelectedTestUnit.StagePosition == null)
+                    SelectedTestUnit.StagePosition = new Position2D();
+                SelectedTestUnit.StagePosition.X = pos.X+ SelectedTestUnit.Width/2;
+                SelectedTestUnit.StagePosition.Y = pos.Y+ SelectedTestUnit.Height/2;
+                SetAllUnitPos();
+                _isCircle = false;
+                UnitInfos = TestUnits;
+                _waferMapInfo.UnitInfos = _testUnits.ToList();
+            }
+        }
+
+        private void SetAllUnitPos()
+        {
+            foreach(UnitInfo unitInfo in TestUnits)
+            {
+                int delRow = unitInfo.Row - SelectedTestUnit.Row;
+                int delCol = unitInfo.Column - SelectedTestUnit.Column ;
+                if (unitInfo.StagePosition == null)
+                    unitInfo.StagePosition = new Position2D();
+                unitInfo.StagePosition.X = delCol * TestUnitStepX + SelectedTestUnit.StagePosition.X;
+                unitInfo.StagePosition.Y = delRow * TestUnitStepY + SelectedTestUnit.StagePosition.Y;
+            }
+        }
+
+        [RelayCommand]
+        private void MoveUnit()
+        {
+            if (SelectedTestUnit != null)
+            {
+                var leftop = new Position2D(SelectedTestUnit.StagePosition.X - SelectedTestUnit.Width/2, SelectedTestUnit.StagePosition.Y - SelectedTestUnit.Height / 2);
+                _motionService.AxesAbsMove2D(leftop);
+            }
+        }
+
+        #endregion
+
+        #region base func
+
+        public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe)
+        {
+            _waferMapInfo = recipeModule as WaferMapInfo;
+            if (_waferMapInfo == null || recipe == null)
+                return;
+
+            if (recipe.WaferMapInfo == _waferMapInfo)
+            {
+                _currentRecipe = recipe;
+            }
+            else
+            {
+                LogService.Error("WaferInfoEditViewModel LoadRecipeData Error: wafer info dose not match recipe");
+                return;
+            }
+            if (_waferMapInfo.UnitSize == null)
+            {
+                _waferMapInfo.UnitSize = new Position2D();
+            }
+
+            UnitSize = _waferMapInfo.UnitSize;
+
+            ObservableCollection<UnitInfo> unitInfos = new ObservableCollection<UnitInfo>();
+
+            MapRow = _waferMapInfo.MapRow;
+            MapColumn = _waferMapInfo.MapColumn;
+            foreach (var unit in _waferMapInfo.UnitInfos)
+            {
+                unitInfos.Add(unit);
+            }
+            UnitInfos = unitInfos;
+            MapRow = _waferMapInfo.MapRow;
+            MapColumn = _waferMapInfo.MapColumn;
+
+            _cameraService = NavContainer.NavService.Services?.GetService<ICameraService>();
+            _motionService = NavContainer.NavService.Services?.GetService<IMotionService>();
+            _axisX = _motionService?.AxisX;
+            _axisY = _motionService?.AxisY;
+            _axisZ = _motionService?.AxisZ;
+            _axisR = _motionService?.AxisR;
+
+            WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(this, Commons.TOKEN_DRAW_ROI_COMPLETED, ResloveRoi);
+
+
+        }
+
+        public bool SaveRecipeData()
+        {
+            try
+            {
+                //保存非引用类型数据
+                _waferMapInfo.MapRow = MapRow;
+                _waferMapInfo.MapColumn = MapColumn;
+                _waferMapInfo.UnitInfos = UnitInfos.ToList();
+            }
+            catch (Exception ex)
+            {
+                LogService.Error("WaferMapInfoEditViewModel SaveRecipeData Error:" + ex.ToString());
+                return false;
+            }
+            if(_currentRecipe==null)
+            {
+                LogService.Error("WaferMapInfoEditViewModel SaveRecipeData Error: current recipe is null");
+                return false;
+            }
+            SaveRecipeDataEvent?.Invoke(_currentRecipe);
+            return true;
+        }
+
+        public bool RunTeach()
+        {
+            return true;
+        }
+
+        public void UnLoadedView(object sender, RoutedEventArgs e)
+        {
+            //当页面被卸载时保存recipe数据
+            SaveRecipeData();
+        }
+
+        #endregion
+
     }
 
 }

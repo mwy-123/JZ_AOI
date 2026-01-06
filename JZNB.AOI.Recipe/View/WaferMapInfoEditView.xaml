@@ -131,6 +131,84 @@
                             </StackPanel>
                         </ScrollViewer>
                     </TabItem>
+                    <TabItem Header="TestSet">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <TextBlock Text="测试配方，手动输入参数建立Die信息集合"/>
+                                <GroupBox Style="{DynamicResource BaseStyle}" Header="RowCol">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Orientation="Horizontal" Grid.Column="0">
+                                            <TextBlock Text="Row:" VerticalAlignment="Center"/>
+                                            <TextBox Width="50" Text="{Binding TestRow}"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Grid.Column="1">
+                                            <TextBlock Text="Col:" VerticalAlignment="Center"/>
+                                            <TextBox Width="50" Text="{Binding TestCol}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </GroupBox>
+                                <GroupBox Style="{DynamicResource BaseStyle}" Header="Size">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Orientation="Horizontal" Grid.Column="0">
+                                            <TextBlock Text="UnitSizeWidth:" VerticalAlignment="Center"/>
+                                            <TextBox Width="50" Text="{Binding TestUnitSizeWidth}"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Grid.Column="1">
+                                            <TextBlock Text="UnitSizeWidth:" VerticalAlignment="Center"/>
+                                            <TextBox Width="50" Text="{Binding TestUnitSizeHeight}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </GroupBox>
+                                <GroupBox Style="{DynamicResource BaseStyle}" Header="Step">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Orientation="Horizontal" Grid.Column="0">
+                                            <TextBlock Text="UnitStepX:" VerticalAlignment="Center"/>
+                                            <TextBox Width="50" Text="{Binding TestUnitStepX}"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Grid.Column="1">
+                                            <TextBlock Text="UnitStepY:" VerticalAlignment="Center"/>
+                                            <TextBox Width="50" Text="{Binding TestUnitStepY}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </GroupBox>
+                                
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Set test info" Background="Green" Command="{Binding SetTestWaferMapInfoCommand}"/>
+                                    <Button Content="ConfrimUnit" Background="Green" Command="{Binding ConfrimUnitCommand}"/>
+                                    <Button Content="Move" Background="Green" Command="{Binding MoveUnitCommand}"/>
+                                </StackPanel>
+                                <GroupBox Style="{DynamicResource BaseStyle}" Header="ConfirmUnitLeftTop">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Orientation="Horizontal" Grid.Column="0">
+                                            <TextBlock Text="StageX:" VerticalAlignment="Center"/>
+                                            <TextBox Width="50" Text="{Binding FirstUnitLeftTopX}"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Grid.Column="1">
+                                            <TextBlock Text="StageY:" VerticalAlignment="Center"/>
+                                            <TextBox Width="50" Text="{Binding FirstUnitLeftTopY}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </GroupBox>
+                                <ListBox ItemsSource="{Binding TestUnits}" SelectedItem="{Binding SelectedTestUnit}"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
                 </TabControl>
                 <Grid Grid.Row="1" Margin="5">
                     <motionControls:SingleAxisUC HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
@@ -139,7 +217,7 @@
             <Grid Margin="5" Grid.Column="1">
                 <TabControl SelectedItem="{Binding SelectedTabItem}">
                     <TabItem Header="{DynamicResource WaferMap}">
-                        <recipeControls:WaferMapControl ItemsSource="{Binding UnitInfos}" SelectedUnit="{Binding SelectedUnit}" />
+                        <recipeControls:WaferMapControl ItemsSource="{Binding UnitInfos}" IsCircle="{Binding IsCircle}" SelectedUnit="{Binding SelectedUnit}" />
                     </TabItem>
                     <TabItem Header="{DynamicResource VisionView}">
                         <Grid >

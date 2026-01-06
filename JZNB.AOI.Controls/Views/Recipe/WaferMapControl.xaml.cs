@@ -1,4 +1,5 @@
-﻿using JZNB.AOI.Common;
+﻿using HandyControl.Controls;
+using JZNB.AOI.Common;
 using JZNB.AOI.Model;
 using System;
 using System.Collections;
@@ -92,28 +93,25 @@ namespace JZNB.AOI.Controls.Views.Recipe
             if (newValue is IEnumerable<UnitInfo> waferMapItems)
             {
 
+                int maxRow = 0;
+                int maxCol = 0;
                 // 获取数据源
                 foreach (var item in waferMapItems)
                 {
-                    if (rowCol.ContainsKey(item.Row))
+                    if(item.Row > maxRow)
                     {
-                        rowCol[item.Row] = rowCol[item.Row] + 1;
+                        maxRow = item.Row;
                     }
-                    else
+                    if(item.Column > maxCol)
                     {
-                        rowCol.Add(item.Row, 0);
+                        maxCol = item.Column;
                     }
                 }
-                ;
-                if (rowCol.Count > 0)
-                {
-                    _rows = rowCol.Keys.Max();
-                    _cols = rowCol.Values.Max();
-                }
 
-                
+                _rows = maxRow;
+                _cols = maxCol;
 
-                DrawGridInsideCircleToRect(_rows,_cols);
+                DrawGridInsideCircleToRect(maxRow, maxCol);
 
 
 
@@ -122,6 +120,27 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
             //根据获得的行列生成长方形
 
+
+        }
+
+        public static readonly DependencyProperty IsCircleProperty =
+            DependencyProperty.Register(
+                nameof(IsCircle),
+                typeof(bool),
+                typeof(WaferMapControl),
+                new FrameworkPropertyMetadata(
+                    true,
+                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
+                    OnIsCirleChanged));
+
+
+        public bool IsCircle
+        {
+            get { return (bool)GetValue(IsCircleProperty); }
+            set { SetValue(IsCircleProperty, value); }
+        }
+        private static void OnIsCirleChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
 
         }
 
@@ -259,28 +278,35 @@ namespace JZNB.AOI.Controls.Views.Recipe
             double circleCenterX = _circleCenter.X;
             double circleCenterY = _circleCenter.Y;
             double radius = _circleRadius;
-
+            var unit = GetUnitByRowCol(0, 0);
             double canvasWidth = WaferMapCanvas.Width;
             double canvasHeight = WaferMapCanvas.Height;
 
-            double cellWidth = canvasWidth / cols;
-            double cellHeight = canvasHeight / rows;
+            if (unit != null)
+            {
+
+
+            }
+
+
+            double cellWidth = canvasWidth / (cols+1);
+            double cellHeight = canvasHeight / (rows+1);
             _girdSize = new Point(cellWidth, cellHeight);
             Color gridColor = Colors.Gray;
             gridBrush = new SolidColorBrush(gridColor);
             int i = 0;
             // 绘制格子单元格（只绘制在圆形内的）
-            for (int row = 0; row < rows; row++)
+            for (int row = 1; row <= rows; row++)
             {
-                for (int col = 0; col < cols; col++)
+                for (int col = 1; col <= cols; col++)
                 {
-                    if (!IsUnitActive(row, col))
+                    if(!GetUnitByRowCol(row, col).IsActive)
                     {
                         continue;
                     }
-
-                    double cellLeft = col * cellWidth;
-                    double cellTop = row * cellHeight;
+                    double cellLeft = (col -1) * cellWidth;
+                    
+                    double cellTop = (row - 1) * cellHeight;
                     double cellRight = cellLeft + cellWidth;
                     double cellBottom = cellTop + cellHeight;
 
@@ -456,7 +482,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
             return dx * dx + dy * dy <= _circleRadius * _circleRadius;
         }
 
-        private Color GetColorFromComboBox(ComboBox comboBox)
+        private Color GetColorFromComboBox(System.Windows.Controls.ComboBox comboBox)
         {
             if (comboBox.SelectedItem is ComboBoxItem selectedItem)
             {

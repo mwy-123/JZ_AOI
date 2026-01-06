@@ -1,4 +1,5 @@
-﻿using HalconDotNet;
+﻿using CommunityToolkit.Mvvm.Messaging;
+using HalconDotNet;
 using JZNB.AOI.Common;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Camera;
@@ -7,6 +8,7 @@ using JZNB.AOI.Model.VisionCalculate.CaliperResults;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.DirectoryServices.Protocols;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -182,22 +184,36 @@ namespace JZNB.AOI.Service.CaliperService
             double refCol = shapeModeRoi.Col;
 
             HTuple matchRow, matchCol, matchAngle, matchScore;
-            // 形状模板匹配
-            HOperatorSet.FindShapeModel(
-                       Image,                          // 输入图像
-                       shapeModeHandle,                // 模板句柄
-                       new HTuple(-Math.PI),           // 起始角度
-                       new HTuple(2 * Math.PI),        // 角度范围
-                       new HTuple(0.5),                // 最小匹配分数
-                       new HTuple(1),                  // 最大匹配数量
-                       new HTuple(0.5),                // 最大重叠
-                       "least_squares",                // 子像素精度
-                       new HTuple(0),                  // 金字塔层级
-                       new HTuple(0.9),                // 贪婪度
-                       out matchRow,
-                       out matchCol,
-                       out matchAngle,
-                       out matchScore);
+            if (caliperInfo.IsShapeMode)
+            {
+
+
+                //形状模板匹配
+                HOperatorSet.FindShapeModel(
+                           Image,                          // 输入图像
+                           shapeModeHandle,                // 模板句柄
+                           new HTuple(-Math.PI),           // 起始角度
+                           new HTuple(2 * Math.PI),        // 角度范围
+                           new HTuple(0.5),                // 最小匹配分数
+                           new HTuple(1),                  // 最大匹配数量
+                           new HTuple(0.5),                // 最大重叠
+                           "least_squares",                // 子像素精度
+                           new HTuple(0),                  // 金字塔层级
+                           new HTuple(0.9),                // 贪婪度
+                           out matchRow,
+                           out matchCol,
+                           out matchAngle,
+                           out matchScore);
+            }
+            else
+            {
+                HOperatorSet.FindNccModel(Image, shapeModeHandle, -0.39, 0.79, new HTuple(0.4), 1, 0.5, "true", 0, out matchRow,
+             out matchCol,
+             out matchAngle,
+             out matchScore);
+
+            }
+
 
             // 验证匹配结果
             if (matchScore.Length == 0 || matchScore.D < 0.5)
@@ -225,6 +241,19 @@ namespace JZNB.AOI.Service.CaliperService
             // 存储两组边缘点（对应两条直线）
             List<HTuple> allResultRows = new List<HTuple>();
             List<HTuple> allResultCols = new List<HTuple>();
+
+            CaliData cali = new CaliData()
+            {
+                Image = Image,
+                Guid = Guid.NewGuid(),
+                SourceId = "caliperService"
+            };
+
+
+            // 发送消息给ImageDisplayView
+            WeakReferenceMessenger.Default.Send(
+                new ShowCaliRoiMessage(cali),  // 消息内容
+                Commons.TOKEN_CALI_ROI);  // 消息频道
 
             try
             {
@@ -255,7 +284,7 @@ namespace JZNB.AOI.Service.CaliperService
                         Roitype = RoiType.RotatedRectangle
                     };
 
-                    if (rakeParam.RakeInfo == null)  
+                    if (rakeParam.RakeInfo == null)
                     {
                         LogService.Instance.Error("当前卡尺参数为空");
                         return (double.NaN, double.NaN);
@@ -266,12 +295,29 @@ namespace JZNB.AOI.Service.CaliperService
 
                     // 调用 rake 卡尺工具检测边缘
                     HObject regions;
-                    HTuple resultRow, resultCol;
+                    HTuple resultRow, resultCol, resultRow1, resultCol1;
                     rake(Image, out regions, rakeCaliperInfo, out resultRow, out resultCol);
-
+                    resultRow1 = new HTuple();
+                    resultCol1 = new HTuple();
                     // 存储边缘点（注意：这里不能立即释放 resultRow 和 resultCol）
                     allResultRows.Add(resultRow);
                     allResultCols.Add(resultCol);
+
+
+                    HOperatorSet.GenCrossContourXld(out HObject cross, resultRow, resultCol, 60, 0);
+
+                    CaliData caliData = new CaliData()
+                    {
+                        ContoursAffineTrans = cross,
+                        Guid = Guid.NewGuid(),
+                        SourceId = "caliperService"
+                    };
+
+
+                    // 发送消息给ImageDisplayView
+                    WeakReferenceMessenger.Default.Send(
+                        new ShowCaliRoiMessage(caliData),  // 消息内容
+                        Commons.TOKEN_CALI_ROI);  // 消息频道
 
                     // 释放 regions
                     regions.Dispose();
@@ -281,6 +327,7 @@ namespace JZNB.AOI.Service.CaliperService
                 if (FitLinesAndCalculateIntersection(allResultRows, allResultCols, out double x, out double y))
                 {
                     LogService.Instance.Info($"直线交点计算成功: X={x:F4}, Y={y:F4}");
+
                     return (x, y);
                 }
                 else
@@ -456,6 +503,21 @@ namespace JZNB.AOI.Service.CaliperService
                 {
                     return false;
                 }
+
+                HOperatorSet.GenCrossContourXld(out HObject cross, intersectRow, intersectCol, 60, 0);
+
+                CaliData caliData = new CaliData()
+                {
+                    ContoursAffineTrans = cross,
+                    Guid = Guid.NewGuid(),
+                    SourceId = "caliperService"
+                };
+
+
+                // 发送消息给ImageDisplayView
+                WeakReferenceMessenger.Default.Send(
+                    new ShowCaliRoiMessage(caliData),  // 消息内容
+                    Commons.TOKEN_CALI_ROI);  // 消息频道
 
                 // 设置输出值 (Column = X, Row = Y)
                 x = intersectCol.D;
@@ -766,7 +828,7 @@ namespace JZNB.AOI.Service.CaliperService
             HTuple hv_MsrHandle_Measure = new HTuple(), hv_RowEdge = new HTuple();
             HTuple hv_ColEdge = new HTuple(), hv_Amplitude = new HTuple();
             HTuple hv_tRow = new HTuple(), hv_tCol = new HTuple();
-           HTuple hv_t = new HTuple(), hv_Number = new HTuple(), hv_j = new HTuple();
+            HTuple hv_t = new HTuple(), hv_Number = new HTuple(), hv_j = new HTuple();
             HTuple hv_DetectWidth = new HTuple(), hv_Select = new HTuple();
             HTuple hv_Transition = new HTuple(), hv_RowArray = new HTuple();
             HTuple hv_ColumnArray = new HTuple(), hv_CurrentAmplitude = new HTuple();
@@ -777,7 +839,7 @@ namespace JZNB.AOI.Service.CaliperService
             HOperatorSet.GenEmptyObj(out ho_Rectangle);
             HOperatorSet.GenEmptyObj(out ho_Arrow1);
             hv_ResultRow = new HTuple();
-           hv_ResultColumn = new HTuple();
+            hv_ResultColumn = new HTuple();
             HObject hv_emphaImage = new HObject();
 
             //声明局部变量
@@ -829,9 +891,14 @@ namespace JZNB.AOI.Service.CaliperService
             //获取图像尺寸
             hv_Width.Dispose(); hv_Height.Dispose();
             HOperatorSet.GetImageSize(image, out hv_Width, out hv_Height);
-            HOperatorSet.Emphasize(image, out hv_emphaImage, 15, 15, 2.0);
-            image.Dispose();
-            HOperatorSet.ScaleImage(hv_emphaImage, out image, 1.3, -20);
+            //临时预处理！！！！
+            HOperatorSet.Threshold(image, out HObject ThrResult, 0, 170);
+            HOperatorSet.GetRegionPoints(ThrResult, out HTuple rows, out HTuple cols);
+            HOperatorSet.TupleGenConst(rows.Length, 200, out HTuple AllGrayval);
+            HOperatorSet.SetGrayval(image, rows, cols, AllGrayval);
+            //HOperatorSet.Emphasize(image, out hv_emphaImage, 15, 15, 2.0);
+            //image.Dispose();
+            //HOperatorSet.ScaleImage(hv_emphaImage, out image, 1.3, -20);
 
             //产生一个空显示对象，用于显示
             ho_Regions.Dispose();

@@ -251,6 +251,8 @@
                                         <Button Content="LoadMarks" Command="{Binding LoadRunningMarkCommand}"/>
                                         <Button Content="Move" Command="{Binding MoveRunningMarkCommand}"/>
                                         <Button Content="MoveNext" Command="{Binding MoveNextRunningMarkCommand}"/>
+                                        <Button Content="GrabAllMark" Command="{Binding GrabAllMarkCommand}"/>
+                                        <Button Content="GrabFind" Command="{Binding GrabFindCommand}"/>
                                     </StackPanel>
                                     
                                 </StackPanel>
