@@ -201,8 +201,6 @@ namespace JZNB.AOI.Model.Camera
             set => SetProperty(ref markPosition, value);
         }
 
-        //todo 临时设置默认值
-        public double BaseValue { get; set; } = 0;
 
         /// <summary>
         /// 是否已标定
