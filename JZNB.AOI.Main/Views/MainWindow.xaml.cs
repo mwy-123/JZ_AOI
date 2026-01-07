@@ -29,7 +29,6 @@ namespace JZNB.AOI.Main.Views
             {
                 if (dgLog.Items.Count > 0)
                 {
-
                     var item = dgLog.Items[dgLog.Items.Count - 1];
                     dgLog.ScrollIntoView(item);
                 }
