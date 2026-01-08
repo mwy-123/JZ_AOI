@@ -20,8 +20,8 @@ namespace JZNB.AOI.Auto.EAP
     public class EAPHandler
     {
         public string ModuleName { get; set; } = "EAPHandler";
-        IEfemService efem;
-        public EAPHandler(IEfemService efem)
+        BaseEFEMService efem;
+        public EAPHandler(BaseEFEMService efem)
         {
             this.efem = efem;
         }

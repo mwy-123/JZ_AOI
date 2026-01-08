@@ -57,8 +57,8 @@ namespace JZNB.AOI.Service.Sequence
         /// </summary>
         public string ModuleName { get; set; } = "Sequence";
 
-        IEfemService? efem;
-        public SequenceService(IEfemService efem)
+        BaseEFEMService? efem;
+        public SequenceService(BaseEFEMService efem)
         {
             this.efem = efem;
         }

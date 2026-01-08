@@ -1,9 +1,11 @@
-﻿using System;
+﻿using JZNB.AOI.Logging;
+using System;
 using System.CodeDom;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -44,13 +46,22 @@ namespace JZNB.AOI.Common
         {
             get
             {
-                bool res1 = _socket!.Poll(1000, SelectMode.SelectRead);
-                bool res2 = (_socket.Available == 0);
-                if (res1 && res2)
-                    return false;
-                else
-                    return true;
+                try
+                {
+                    bool res1 = _socket!.Poll(1000, SelectMode.SelectRead);
+                    bool res2 = (_socket.Available == 0);
+                    if (res1 && res2)
+                        return false;
+                    else
+                        return true;
 
+                }
+                catch (Exception ex)
+                {
+                    LogService.Instance.Warn($"{MethodBase.GetCurrentMethod()?.Name}-{ex}");
+                    return false;
+                }
+                
             }
         }
 
@@ -120,17 +131,27 @@ namespace JZNB.AOI.Common
                     {
                         _socket.EndConnect(asyncResult);
                         StartReceiveMessage();
-                        HandleClientConnected?.BeginInvoke(this, null, null);
+                        Task.Run(() =>
+                        {
+                            HandleClientConnected?.Invoke(this);
+                        });
+                      
                     }
                     catch (Exception ex)
                     {
-                        HandleException?.BeginInvoke(ex, null, null);
+                        Task.Run(() =>
+                        {
+                            HandleException?.Invoke(ex);
+                        });                 
                     }
                 }, null);
             }
             catch (Exception ex)
             {
-                HandleException?.BeginInvoke(ex, null, null);
+                Task.Run(() =>
+                {
+                    HandleException?.Invoke(ex);
+                });
             }
         }
 
@@ -143,17 +164,27 @@ namespace JZNB.AOI.Common
                     try
                     {
                         int length = _socket.EndSend(asyncResult);
-                        HandleSendMessage?.BeginInvoke(bytes, this, null, null);
+                        Task.Run(() =>
+                        {
+                            HandleSendMessage?.Invoke(bytes,this);
+                        });
+         
                     }
                     catch (Exception ex)
                     {
-                        HandleException?.BeginInvoke(ex, null, null);
+                        Task.Run(() =>
+                        {
+                            HandleException?.Invoke(ex);
+                        });        
                     }
                 }, null);
             }
             catch (Exception ex)
             {
-                HandleException?.BeginInvoke(ex, null, null);
+                Task.Run(() =>
+                {
+                    HandleException?.Invoke(ex);
+                });
                 Connect();
             }
         }
@@ -174,11 +205,18 @@ namespace JZNB.AOI.Common
             {
                 IsReceive = false;
                 _socket?.Disconnect(false);
-                HandleClientClose?.BeginInvoke(this, null, null);
+                Task.Run(() =>
+                {
+                    HandleClientClose?.Invoke(this);
+                });
             }
             catch (Exception ex)
             {
-                HandleException?.BeginInvoke(ex, null, null);
+                Task.Run(() =>
+                {
+                    HandleException?.Invoke(ex);
+                });
+               
             }
             finally
             {

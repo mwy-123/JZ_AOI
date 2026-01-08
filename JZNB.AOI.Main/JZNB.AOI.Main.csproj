@@ -11,7 +11,9 @@
   <ItemGroup>
     <None Remove="DLL\ACS.SPiiPlusNET.dll" />
     <None Remove="DLL\CEasyCapS.dll" />
+    <None Remove="DLL\halcon.dll" />
     <None Remove="DLL\halcondotnet.dll" />
+    <None Remove="DLL\hcanvas.dll" />
     <None Remove="DLL\jsoncpp.dll" />
     <None Remove="DLL\MeasureAB1.dll" />
     <None Remove="DLL\micsdk.dll" />
@@ -29,7 +31,13 @@
     <Content Include="DLL\CEasyCapS.dll">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="DLL\halcon.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <Content Include="DLL\halcondotnet.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="DLL\hcanvas.dll">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="DLL\jsoncpp.dll">

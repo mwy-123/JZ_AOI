@@ -131,11 +131,11 @@ namespace JZNB.AOI.Auto.ViewModel
         ISequenceService? seq;
         IMeasureService? measure;
         IDialogService? dialog;
-        IEfemService efem;
+        BaseEFEMService efem;
         WaferPresenceViewModel? wpVM;
 
         EAPHandler handler;
-        public AutoMainViewModel(IEfemService efem, ISequenceService seq, IMeasureService measure, IDialogService dialog, 
+        public AutoMainViewModel(BaseEFEMService efem, ISequenceService seq, IMeasureService measure, IDialogService dialog, 
             WaferPresenceViewModel wpvm,EAPHandler handler)
         {
             RecipeVM = NavService.Services?.GetRequiredService<RecipeViewModel>()!;

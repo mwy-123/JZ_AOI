@@ -64,8 +64,8 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         private string? mapping;
 
 
-        IEfemService efem;
-        public LoadPortViewModel(IEfemService efem)
+        BaseEFEMService efem;
+        public LoadPortViewModel(BaseEFEMService efem)
         {
             this.efem = efem;
             LotNo = "Lot_" + DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss");          

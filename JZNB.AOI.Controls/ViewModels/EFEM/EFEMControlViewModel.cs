@@ -38,7 +38,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
 
         private bool CanConnectExecute()
         {
-            return !efem.IsConnected;
+            return true;
         }
 
         /// <summary>
@@ -110,10 +110,10 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 else
                 {
                     var str = Utils.TryFindResource("ConnectSucceedStr", "Connect Succeed");
-                    LogService.Error(str, ModuleName);
+                    LogService.Info(str, ModuleName);
                 }
             }
-
+            NotifyCanExecute();
 
         }
 
@@ -464,10 +464,11 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             });
         }
 
-        IEfemService efem;
-        public EFEMControlViewModel(IEfemService efem)
+        BaseEFEMService efem;
+        public EFEMControlViewModel(BaseEFEMService efem)
         {
             this.efem = efem;
+            efem.ConnectionChangedAction = HandleConnectionChanged;
             var list = Enum.GetNames(typeof(ePickPlacePostion));
             Positions = new ObservableCollection<string>(list);
 
@@ -482,6 +483,15 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             {
                 Slots.Add(i.ToString());
             }
+        }
+
+        private void HandleConnectionChanged()
+        {
+            Utils.InvokeOnUIThread(() =>
+            {
+                NotifyCanExecute();
+            });
+         
         }
     }
 }

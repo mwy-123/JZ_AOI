@@ -305,7 +305,7 @@ namespace JZNB.AOI.Main
             GlobalData.EFEM = configInfo;
             str = Utils.TryFindResource("StartInitEFEMStr", "Start to init efem");
             LogService.Instance.Info(str, "EFEM");
-            var efem = NavService.Services?.GetRequiredService<IEfemService>();
+            var efem = NavService.Services?.GetRequiredService<BaseEFEMService>();
             string ip = GlobalData.EFEM.IP;
             var port = GlobalData.EFEM.Port;
             efem!.Connect(ip, port);
@@ -495,13 +495,13 @@ namespace JZNB.AOI.Main
             switch (brand)
             {
                 case eEFEMBrand.ST:
-                    NavService.Container.AddSingleton<IEfemService, STEFEMService>();
+                    NavService.Container.AddSingleton<BaseEFEMService, STEFEMService>();
                     break;
                 case eEFEMBrand.XW:
-                    NavService.Container.AddSingleton<IEfemService, XWEFEMService>();
+                    NavService.Container.AddSingleton<BaseEFEMService, XWEFEMService>();
                     break;
                 default:
-                    NavService.Container.AddSingleton<IEfemService, FCDEFEMService>();
+                    NavService.Container.AddSingleton<BaseEFEMService, FCDEFEMService>();
                     break;
             }
 
