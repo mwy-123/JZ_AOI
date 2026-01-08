@@ -18,8 +18,8 @@
             <CheckBox x:Name="chkDoorOpen" Content="DOOR OPEN" Checked="chkDoorOpen_Checked" Unchecked="chk_Unchecked" Margin="10"/>
             <CheckBox x:Name="chkPressureAbnormal" Content="Pressure Abnormal" Checked="chkPressureAbnormal_Checked" Unchecked="chk_Unchecked" Margin="10"/>
             <CheckBox x:Name="chkVaccumAbnormal" Content="Vaccum Abnormal" Checked="chkVaccumAbnormal_Checked" Unchecked="chk_Unchecked"  Margin="10"/>
-            <CheckBox x:Name="chkLP1FoupOn" Content="LP1 Foup On" Checked="chkLP1FoupOn_Checked" Unchecked="chk_Unchecked"  Margin="10"/>
-            <CheckBox x:Name="chkLP2FoupOn" Content="LP2 Foup On" Checked="chkLP2FoupOn_Checked" Unchecked="chk_Unchecked"  Margin="10"/>
+            <CheckBox x:Name="chkLP1FoupOn" Content="LP1 Foup On" Checked="chkLP1FoupOn_Checked" Unchecked="chkLP1FoupOn_Unchecked"  Margin="10"/>
+            <CheckBox x:Name="chkLP2FoupOn" Content="LP2 Foup On" Checked="chkLP2FoupOn_Checked" Unchecked="chkLP2FoupOn_Unchecked"  Margin="10"/>
         </StackPanel>
         <DataGrid x:Name="logDG" ItemsSource="{Binding Logs}" AutoGenerateColumns="False" CanUserReorderColumns="False" Margin="10" Style="{StaticResource DataGridBaseStyle}"
         CanUserDeleteRows="False" CanUserAddRows="False" CanUserResizeRows="False" Grid.Row="1" IsReadOnly="True">

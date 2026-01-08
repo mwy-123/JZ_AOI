@@ -60,7 +60,7 @@ namespace JZNB.AOI.Service.EFEM
         {
             return $"MOV:UNLOAD/ALIGNER/1/0/{(int)arm};\r";
         }
- 
+
 
         /// <summary>
         /// 获取放料到LoadPort命令
@@ -155,14 +155,14 @@ namespace JZNB.AOI.Service.EFEM
             return $"MOV:CLOSE/{loadPort.ToString()};\r";
         }
 
- 
+
 
         /// <summary>
         /// 获取CarrierID命令
         /// </summary>
         /// <param name="loadPort">LoadPort</param>
         /// <returns></returns>
-        protected virtual string GetCarrierIDCommand(eLoadPort loadPort)
+        protected override string GetCarrierIDCommand(eLoadPort loadPort)
         {
             return $"GET:CSTID/{loadPort.ToString()};\r";
         }
@@ -185,7 +185,7 @@ namespace JZNB.AOI.Service.EFEM
         /// 获取清除错误指令
         /// </summary>
         /// <returns></returns>
-        protected virtual string GetClearErrorCommand()
+        protected override string GetClearErrorCommand()
         {
             return $"SET:ERROR/CLEAR;\r";
         }
@@ -210,7 +210,7 @@ namespace JZNB.AOI.Service.EFEM
         protected override string GetSetTowerLedCommand(eTowerLed ledType, eLedState state)
         {
             var ledState = "";
-            if (state== eLedState.BLINK)
+            if (state == eLedState.BLINK)
             {
                 ledState = "FLASH_SLOW";
             }
@@ -241,7 +241,13 @@ namespace JZNB.AOI.Service.EFEM
             return $"MOV:GOTO/TOOL1/{(int)arm}/DOWN";
         }
 
-
+        /// <summary>
+        /// 从接收到的消息解析出mapping
+        /// </summary>
+        /// <param name="loadPort">LoadPort</param>
+        /// <param name="message">消息</param>
+        /// <param name="mapping"></param>
+        /// <returns></returns>
         protected override bool GetMappingFromMessage(eLoadPort loadPort, string message, out string mapping)
         {
 
@@ -271,16 +277,330 @@ namespace JZNB.AOI.Service.EFEM
 
         }
 
-
-        public override bool CheckMapping(string mapping)
+        /// <summary>
+        /// 检查Mapping是否正常
+        /// </summary>
+        /// <param name="mapping"></param>
+        /// <returns></returns>
+        public override bool IsMappingError(string mapping)
         {
             return mapping.Any(m => m != 'E' && m != 'P');
         }
 
+        /// <summary>
+        /// 转换成正常的mapping信息
+        /// </summary>
+        /// <param name="mapping"></param>
+        /// <returns></returns>
         public override string ConvertToNormalMapping(string mapping)
         {
             return mapping.Replace("E", "0").Replace("P", "1");
         }
+
+        protected override void HandleMessage(string message)
+        {
+            try
+            {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}-{message} {str}", ModuleName);
+                Thread.Sleep(1000);//dxm
+                var isStr = Utils.TryFindResource("IsStr", "is");
+                if (message.StartsWith("ABS:"))
+                {
+                    str = Utils.TryFindResource("ABSMessageReceivedStr", "ABS Message Received");
+                    LogService.Instance.Warn($"{str}", ModuleName);
+                    GlobalData.EmergencyStop = true;
+                    LogService.Instance.Warn($"GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
+                }
+                else if (message.StartsWith("INF:INIT/ALL"))
+                {
+                    Flag.IsHomeAll = true;
+                    LogService.Instance.Debug($"Flag.IsHomeAll {isStr} {Flag.IsHomeAll}", ModuleName);
+                }
+                else if (message.StartsWith("INF:ALIGN"))
+                {
+                    SendCommand(message.Replace("INF", "ACK"));
+                    Flag.IsAlign = true;
+                    LogService.Instance.Debug($"Flag.IsAlign {isStr} {Flag.IsAlign}", ModuleName);
+                }
+                else if (message.StartsWith("ACK:ALIGN/ALIGN1/D"))
+                {
+                    Flag.IsSetAlignAngle = true;
+                    LogService.Instance.Debug($"Flag.IsSetAlignAngle {isStr} {Flag.IsSetAlignAngle}", ModuleName);
+                }
+                else if (message.StartsWith("ACK:TOWER"))
+                {
+                    if (message.Contains("BUZZER"))
+                    {
+                        Flag.IsSetBuzzer = true;
+                        LogService.Instance.Debug($"Flag.IsSetBuzzer {isStr} {Flag.IsSetBuzzer}", ModuleName);
+                    }
+                    else
+                    {
+                        Flag.IsSetTowerLed = true;
+                        LogService.Instance.Debug($"Flag.IsSetTowerLed {isStr} {Flag.IsSetTowerLed}", ModuleName);
+                    }
+
+                }
+                else if (message.StartsWith("INF:MODE/LP1"))
+                {
+                    Flag.IsSetModeLP1 = true;
+                    LogService.Instance.Debug($"Flag.IsSetModeLP1 {isStr} {Flag.IsSetModeLP1}", ModuleName);
+                }
+                else if (message.StartsWith("INF:MODE/LP2"))
+                {
+                    Flag.IsSetModeLP2 = true;
+                    LogService.Instance.Debug($"Flag.IsSetModeLP2 {isStr} {Flag.IsSetModeLP2}", ModuleName);
+                }
+
+                else if (message.StartsWith("ACK:ERROR/CLEAR"))
+                {
+                    Flag.IsClearError = true;
+                    LogService.Instance.Debug($"Flag.IsClearError {isStr} {Flag.IsClearError}", ModuleName);
+                }
+                else if (message.StartsWith("INF:CSTID/LP1"))
+                {
+                    string[] strs = message.Split(new char[] { '/' }, StringSplitOptions.RemoveEmptyEntries);
+                    int index = message.LastIndexOf("/");
+                    if (strs.Length < 3)
+                    {
+                        var tmp = Utils.TryFindResource("CarrierIDFormatErrStr", "Carrier Id format is not correct");
+                        LogService.Instance.Debug("{tmp}", ModuleName);
+                    }
+                    else
+                    {
+                        LP1CarrierID = message.Substring(index + 1).Trim(';').Trim();
+                        Flag.IsGetLP1CarrierID = true;
+                        LogService.Instance.Debug($"Flag.IsGetLP1CarrierID {isStr} {Flag.IsGetLP1CarrierID}", ModuleName);
+                    }
+                }
+                else if (message.StartsWith("INF:CSTID/LP2"))
+                {
+                    string[] strs = message.Split(new char[] { '/' }, StringSplitOptions.RemoveEmptyEntries);
+                    int index = message.LastIndexOf("/");
+                    if (strs.Length < 3)
+                    {
+                        var tmp = Utils.TryFindResource("CarrierIDFormatErrStr", "Carrier Id format is not correct");
+                        LogService.Instance.Debug("{tmp}", ModuleName);
+                    }
+                    else
+                    {
+                        LP2CarrierID = message.Substring(index + 1).Trim(';').Trim();
+                        Flag.IsGetLP2CarrierID = true;
+                        LogService.Instance.Debug($"Flag.IsGetLP2CarrierID {isStr} {Flag.IsGetLP2CarrierID}", ModuleName);
+                    }
+                }
+                else if (message.StartsWith("INF:MAPDT/LP1"))
+                {
+
+                    if (GetMappingFromMessage(eLoadPort.LP1, message, out string mapping))
+                    {
+                        LP1Mapping = mapping;
+                        Flag.IsGetLP1Mapping = true;
+                        LogService.Instance.Debug($"Flag.IsGetLP1Mapping {isStr} {Flag.IsGetLP1Mapping}", ModuleName);
+                    }
+
+                }
+                else if (message.StartsWith("INF:MAPDT/LP2"))
+                {
+
+                    if (GetMappingFromMessage(eLoadPort.LP2, message, out string mapping))
+                    {
+                        LP2Mapping = mapping;
+                        Flag.IsGetLP2Mapping = true;
+                        LogService.Instance.Debug($"Flag.IsGetLP2Mapping {isStr} {Flag.IsGetLP2Mapping}", ModuleName);
+                    }
+
+                }
+                else if (message.StartsWith("INF:CLOSE/LP1"))
+                {
+                    Flag.IsCloseLP1 = true;
+                    LogService.Instance.Debug($"Flag.IsCloseLP1 {isStr} {Flag.IsCloseLP1}", ModuleName);
+                }
+                else if (message.StartsWith("INF:CLOSE/LP2"))
+                {
+                    Flag.IsCloseLP2 = true;
+                    LogService.Instance.Debug($"Flag.IsCloseLP2 {isStr} {Flag.IsCloseLP2}", ModuleName);
+                }
+                else if (message.StartsWith("INF:OPEN/LP1"))
+                {
+                    Flag.IsOpenLP1 = true;
+                    LogService.Instance.Debug($"Flag.IsOpenLP1 {isStr} {Flag.IsOpenLP1}", ModuleName);
+                }
+                else if (message.StartsWith("INF:OPEN/LP2"))
+                {
+                    Flag.IsOpenLP2 = true;
+                    LogService.Instance.Debug($"Flag.IsOpenLP2 {isStr} {Flag.IsOpenLP2}", ModuleName);
+                }
+                else if (message.StartsWith("INF:CLOSE/LP1"))
+                {
+                    Flag.IsCloseLP1 = true;
+                    LogService.Instance.Debug($"Flag.IsCloseLP1 {isStr} {Flag.IsCloseLP1}", ModuleName);
+                }
+                else if (message.StartsWith("INF:CLOSE/LP2"))
+                {
+                    Flag.IsCloseLP2 = true;
+                    LogService.Instance.Debug($"Flag.IsCloseLP2 {isStr} {Flag.IsCloseLP2}", ModuleName);
+                }
+                else if (message.StartsWith("INF:LOCK/LP1"))
+                {
+                    Flag.IsLockLP1 = true;
+                    LogService.Instance.Debug($"Flag.IsLockLP1 {isStr} {Flag.IsLockLP1}", ModuleName);
+                }
+                else if (message.StartsWith("INF:LOCK/LP2"))
+                {
+                    Flag.IsLockLP2 = true;
+                    LogService.Instance.Debug($"Flag.IsLockLP2 {isStr} {Flag.IsLockLP2}", ModuleName);
+                }
+                else if (message.StartsWith("INF:UNLOCK/LP1"))
+                {
+                    Flag.IsUnLockLP1 = true;
+                    LogService.Instance.Debug($"Flag.IsUnLockLP1 {isStr} {Flag.IsUnLockLP1}", ModuleName);
+                }
+                else if (message.StartsWith("INF:UNLOCK/LP2"))
+                {
+                    Flag.IsUnLockLP2 = true;
+                    LogService.Instance.Debug($"Flag.IsUnLockLP2 {isStr} {Flag.IsUnLockLP2}", ModuleName);
+                }
+                else if (message.StartsWith("INF:DOCK/LP1"))
+                {
+                    Flag.IsDockLP1 = true;
+                    LogService.Instance.Debug($"Flag.IsDockLP1 {isStr} {Flag.IsDockLP1}", ModuleName);
+                }
+                else if (message.StartsWith("INF:DOCK/LP2"))
+                {
+                    Flag.IsDockLP2 = true;
+                    LogService.Instance.Debug($"Flag.IsDockLP2 {isStr} {Flag.IsDockLP2}", ModuleName);
+                }
+
+                else if (message.StartsWith("INF:UNDOCK/LP1"))
+                {
+                    Flag.IsUnDockLP1 = true;
+                    LogService.Instance.Debug($"Flag.IsUnDockLP1 {isStr} {Flag.IsUnDockLP1}", ModuleName);
+                }
+                else if (message.StartsWith("INF:UNDOCK/LP2"))
+                {
+                    Flag.IsUnDockLP2 = true;
+                    LogService.Instance.Debug($"Flag.IsUnDockLP2 {isStr} {Flag.IsUnDockLP2}", ModuleName);
+                }
+                else if (message.StartsWith("INF:LOAD/"))
+                {
+                    if (message.Contains("P1"))
+                    {
+                        Flag.IsPickFromLP1 = true;
+                        LogService.Instance.Debug($"Flag.IsPickFromLP1 {isStr} {Flag.IsPickFromLP1}", ModuleName);
+                    }
+                    else if (message.Contains("P2"))
+                    {
+                        Flag.IsPickFromLP2 = true;
+                        LogService.Instance.Debug($"Flag.IsPickFromLP2 {isStr} {Flag.IsPickFromLP2}", ModuleName);
+                    }
+                    else if (message.Contains("ALIGN"))
+                    {
+                        Flag.IsPickFromAligner = true;
+                        LogService.Instance.Debug($"Flag.IsPickFromAligner {isStr} {Flag.IsPickFromAligner}", ModuleName);
+                    }
+                    else if (message.Contains("TRN"))
+                    {
+                        Flag.IsPickFromFlipper = true;
+                        LogService.Instance.Debug($"Flag.IsPickFromFlipper {isStr} {Flag.IsPickFromFlipper}", ModuleName);
+                    }
+                    else if (message.Contains("TOOL"))
+                    {
+                        Flag.IsPickFromStage = true;
+                        LogService.Instance.Debug($"Flag.IsPickFromStage {isStr} {Flag.IsPickFromStage}", ModuleName);
+                    }
+
+                }
+                else if (message.StartsWith("INF:UNLOAD"))
+                {
+                    if (message.Contains("P1"))
+                    {
+                        Flag.IsPlaceToLP1 = true;
+                        LogService.Instance.Debug($"Flag.IsPlaceToLP1 {isStr} {Flag.IsPlaceToLP1}", ModuleName);
+                    }
+                    else if (message.Contains("P2"))
+                    {
+                        Flag.IsPlaceToLP2 = true;
+                        LogService.Instance.Debug($"Flag.IsPlaceToLP2 {isStr} {Flag.IsPlaceToLP2}", ModuleName);
+                    }
+                    else if (message.Contains("ALIGN"))
+                    {
+                        Flag.IsPlaceToAligner = true;
+                        LogService.Instance.Debug($"Flag.IsPlaceToAligner {isStr} {Flag.IsPlaceToAligner}", ModuleName);
+                    }
+                    else if (message.Contains("TRN"))
+                    {
+                        Flag.IsPlaceToFlipper = true;
+                        LogService.Instance.Debug($"Flag.IsPlaceToFlipper {isStr} {Flag.IsPlaceToFlipper}", ModuleName);
+                    }
+                    else if (message.Contains("TOOL"))
+                    {
+                        Flag.IsPlaceToStage = true;
+                        LogService.Instance.Debug($"Flag.IsPlaceToStage {isStr} {Flag.IsPlaceToStage}", ModuleName);
+                    }
+
+                }
+                else if (message.StartsWith("EVT:SIGSTAT/IO1"))
+                {
+                    var state = message.Substring(message.LastIndexOf("/") + 1);
+                    uint num = Convert.ToUInt32(state, 16);
+                    EFEMDevice.EFEMIOState.DoorOpen = (num >> 9 & 0x00000001) == 1;
+                    if (EFEMDevice.EFEMIOState.DoorOpen)
+                    {
+                        var tmp = Utils.TryFindResource("DoorOpenStr", "Door is open");
+                        LogService.Instance.Error(tmp, ModuleName);
+                    }
+                    if (EFEMDevice.EFEMIOState.DoorOpen)
+                    {
+                        GlobalData.EmergencyStop = true;
+                        LogService.Instance.Warn($"GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
+                    }
+                }
+                else if (message.StartsWith("EVT:POD/LP1/"))
+                {
+                    var state = message.Substring(message.LastIndexOf("/") + 1);
+                    EFEMDevice.EFEMIOState.LP1FoupOn = state.ToUpper() == "PRESENT";
+                    if (EFEMDevice.EFEMIOState.LP1FoupOn != LP1OldState)
+                    {
+                        ProcessLP1OnOff();
+                    }
+                    LP1OldState = EFEMDevice.EFEMIOState.LP1FoupOn;
+                }
+                else if (message.StartsWith("EVT:POD/LP2/"))
+                {
+                    var state = message.Substring(message.LastIndexOf("/") + 1);
+                    EFEMDevice.EFEMIOState.LP2FoupOn = state.ToUpper() == "PRESENT";
+                    if (EFEMDevice.EFEMIOState.LP2FoupOn != LP2OldState)
+                    {
+                        ProcessLP2OnOff();
+                    }
+                    LP2OldState = EFEMDevice.EFEMIOState.LP2FoupOn;
+                }
+                else if (message.StartsWith("EVT:ALARM/"))
+                {
+                    GlobalData.EmergencyStop = true;
+                    LogService.Instance.Warn($"GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
+                    str = message.Replace("EVT:ALARM/", "");
+                    var infos = str.Split('/');
+                    if (infos.Length > 3)
+                    {
+                        LogService.Instance.Warn($"Alarm Name :{infos[0]},Type:{infos[1]},Code:{infos[2]}");
+                    }
+                }
+
+                string response = message.Replace("INF:", "ACK:") + ";\r";
+                Client!.SendString(response);
+                str = Utils.TryFindResource("EndStr", "end");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+            }
+
+
+        }
     }
-    
+
 }

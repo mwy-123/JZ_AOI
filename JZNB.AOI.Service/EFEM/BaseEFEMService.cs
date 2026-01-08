@@ -32,7 +32,7 @@ namespace JZNB.AOI.Service.EFEM
         /// <summary>
         /// 连接用Socket
         /// </summary>
-        private SocketClientHelper? Client { get; set; }
+        protected SocketClientHelper? Client { get; set; }
 
         /// <summary>
         /// 标志位
@@ -858,6 +858,7 @@ namespace JZNB.AOI.Service.EFEM
                     if (EFEMDevice.EFEMIOState.DoorOpen || EFEMDevice.EFEMIOState.VaccumAbnormal || EFEMDevice.EFEMIOState.PressureAbnormal)
                     {
                         GlobalData.EmergencyStop = true;
+                        LogService.Instance.Warn($"GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
                     }
 
                 }
@@ -881,7 +882,7 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="mapping"></param>
         /// <returns></returns>
-        public virtual bool CheckMapping(string mapping)
+        public virtual bool IsMappingError(string mapping)
         {
             return mapping.Any(m => m != '0' && m != '1');
         }
@@ -890,11 +891,14 @@ namespace JZNB.AOI.Service.EFEM
         {
             return mapping;
         }
+
+     
+
         #endregion
 
 
-        private bool LP1OldState = false;
-        private bool LP2OldState = false;
+        protected bool LP1OldState = false;
+        protected bool LP2OldState = false;
 
         /// <summary>
         /// 处理LP1料盒放上或者取下
@@ -1409,7 +1413,7 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="cmd">命令</param>
         /// <returns></returns>
-        private bool SendCommand(string cmd)
+        protected bool SendCommand(string cmd)
         {
             try
             {
@@ -2146,6 +2150,34 @@ namespace JZNB.AOI.Service.EFEM
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 Flag.IsGoToStage = false;
+                string cmd = GetGoToStageCommand(arm);
+                if (!SendCommand(cmd))
+                {
+                    return false;
+                }
+
+                if (!CheckProperty(nameof(Flag.IsGoToStage), GlobalData.EFEM.NoMoveTimeout))
+                {
+                    return false;
+                }
+                str = Utils.TryFindResource("SucceedStr", "Succeed");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+                return false;
+            }
+        }
+
+        public bool IsWaferPresentOnARM(eARM arm)
+        {
+            try
+            {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                Flag.IsARM1_Present = false;
                 string cmd = GetGoToStageCommand(arm);
                 if (!SendCommand(cmd))
                 {

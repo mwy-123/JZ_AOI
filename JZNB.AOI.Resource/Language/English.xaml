@@ -209,6 +209,7 @@
     <sys:String x:Key="CannotFindWaferPresenceInfoInDBStr">Can not Find Wafer Presence Information In Database</sys:String>
     <sys:String x:Key="JobIsRunningStr">Job Is Running,Can not Execute This Operation!</sys:String>
     <sys:String x:Key="EmergencyHappenedStr">Emergency Happend,Can not Execute This Operation!</sys:String>
+    <sys:String x:Key="ABSMessageReceivedStr">ABS Message Received!</sys:String>
 
     
    

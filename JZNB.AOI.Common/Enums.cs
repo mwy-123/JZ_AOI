@@ -449,7 +449,7 @@ namespace JZNB.AOI.Common
     /// </summary>
     public enum eARM
     {
-        ARM1,
+        ARM1 = 1,
         ARM2
     }
 
@@ -507,7 +507,6 @@ namespace JZNB.AOI.Common
         SB_ARM1_STAGE_BACK,
         SB_ARM2_STAGE_GOTO,
         SB_ARM2_STAGE_BACK
-
     }
 
     /// <summary>

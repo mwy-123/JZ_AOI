@@ -67,11 +67,27 @@ namespace JZNB.AOI.EFEMSimulator.Global
         private void HandleReceiveMessage(byte[] bytes, SocketServerHelper helper)
         {
             var message = Encoding.UTF8.GetString(bytes, 0, bytes.Length);
-            ProcessCommand(message);
+
+            
+            if(SimuGlobals.EFEMBrand == eEFEMBrand.FCD)
+            {
+                ProcessCommand_FCD(message);
+            }
+            else
+            {
+                ProcessCommand_ST(message);
+            }
+           
         }
 
         private void HandleAcceptMessage(SocketServerHelper helper)
         {
+            var brand = AppSettingHelper.GetAppSettingByKey("EFEMBrand");
+            if (!string.IsNullOrEmpty(brand) && Enum.TryParse<eEFEMBrand>(brand, out eEFEMBrand temp))
+            {
+                SimuGlobals.EFEMBrand = temp;
+            }
+            LogService.Instance.SimuInfo($"EFEM Brand is {SimuGlobals.EFEMBrand}", ModuleName);
             LogService.Instance.SimuInfo("Client connected: " + helper.ClientSocket!.RemoteEndPoint, ModuleName);
             string str = "INF:READY/COMM;\r";
 
@@ -103,9 +119,122 @@ namespace JZNB.AOI.EFEMSimulator.Global
 
 
 
+        private void ProcessCommand_FCD(string msg)
+        {
+            WeakReferenceMessenger.Default.Send(new CommandInfo()
+            {
+                DateTime = DateTime.Now,
+                Direction = eDirection.RECV,
+                Command = msg
+            });
+            if (msg.StartsWith("INF:"))
+            {
+                var response = msg.Replace("INF:", "ACK:");
+                WeakReferenceMessenger.Default.Send(new CommandInfo()
+                {
+                    DateTime = DateTime.Now,
+                    Direction = eDirection.SEND,
+                    Command = response
+                });
+                Write(response);
+
+            }
+            else if (msg.StartsWith("MOV:"))
+            {
+                var response = msg.Replace("MOV:", "INF:");
+                WeakReferenceMessenger.Default.Send(new CommandInfo()
+                {
+                    DateTime = DateTime.Now,
+                    Direction = eDirection.SEND,
+                    Command = response
+                });
+                Write(response);
+
+            }
+            else if (msg.StartsWith("SET:"))
+            {
+                var response = msg.Replace("SET:", "ACK:");
+                WeakReferenceMessenger.Default.Send(new CommandInfo()
+                {
+                    DateTime = DateTime.Now,
+                    Direction = eDirection.SEND,
+                    Command = response
+                });
+                Write(response);
+
+            }
+            else if (msg.StartsWith("GET:MAPDT/LP1"))
+            {
+                var response = msg.Replace("GET:", "INF:").Trim(new char[] { '\r', '\n', ';' }) + "/EEPPPPPPPPPPPPPPPPPPPPPPP;\r";
+                WeakReferenceMessenger.Default.Send(new CommandInfo()
+                {
+                    DateTime = DateTime.Now,
+                    Direction = eDirection.SEND,
+                    Command = response
+                });
+                Write(response);
+
+                response = msg.Replace("GET:", "EVT:").Trim(new char[] { '\r', '\n', ';' }) + "/EEPPPPPPPPPPPPPPPPPPPPPPP;\r";
+                WeakReferenceMessenger.Default.Send(new CommandInfo()
+                {
+                    DateTime = DateTime.Now,
+                    Direction = eDirection.SEND,
+                    Command = response
+                });
+                Write(response);
+
+            }
+            else if (msg.StartsWith("GET:MAPDT/LP2"))
+            {
+                var response = msg.Replace("GET:", "INF:").Trim(new char[] { '\r', '\n', ';' }) + "/EEEEPPPPPPPPPPPPPPPPPPPPP;\r";
+                WeakReferenceMessenger.Default.Send(new CommandInfo()
+                {
+                    DateTime = DateTime.Now,
+                    Direction = eDirection.SEND,
+                    Command = response
+                });
+                Write(response);
+
+                response = msg.Replace("GET:", "EVT:").Trim(new char[] { '\r', '\n', ';' }) + "/EEEEPPPPPPPPPPPPPPPPPPPPP;\r";
+                WeakReferenceMessenger.Default.Send(new CommandInfo()
+                {
+                    DateTime = DateTime.Now,
+                    Direction = eDirection.SEND,
+                    Command = response
+                });
+                Write(response);
 
 
-        private void ProcessCommand(string msg)
+            }
+            else if (msg.StartsWith("GET:CSTID/LP1"))
+            {
+                var response = msg.Replace("GET:", "INF:").Trim(new char[] { '\r', '\n', ';' }) + "/AAAAAA;\r";
+                WeakReferenceMessenger.Default.Send(new CommandInfo()
+                {
+                    DateTime = DateTime.Now,
+                    Direction = eDirection.SEND,
+                    Command = response
+                });
+                Write(response);
+
+            }
+            else if (msg.StartsWith("GET:CSTID/LP2"))
+            {
+                var response = msg.Replace("GET:", "INF:").Trim(new char[] { '\r', '\n', ';' }) + "/BBBBB;\r";
+                WeakReferenceMessenger.Default.Send(new CommandInfo()
+                {
+                    DateTime = DateTime.Now,
+                    Direction = eDirection.SEND,
+                    Command = response
+                });
+                Write(response);
+
+            }
+            
+
+        }
+
+        private void ProcessCommand_ST(string msg)
         {
             WeakReferenceMessenger.Default.Send(new CommandInfo()
             {

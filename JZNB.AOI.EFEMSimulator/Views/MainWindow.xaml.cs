@@ -63,7 +63,15 @@ namespace JZNB.AOI.EFEMSimulator.Views
 
         private void chkLP1FoupOn_Checked(object sender, RoutedEventArgs e)
         {
-            EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF08");
+            if (SimuGlobals.EFEMBrand == Common.eEFEMBrand.FCD)
+            {
+                EFEMMessageCenter.Instance.Write("EVT:POD/LP1/PRESENT");
+            }
+            else
+            {
+                EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF08");
+            }
+               
         }
 
         private void chk_Unchecked(object sender, RoutedEventArgs e)
@@ -73,7 +81,39 @@ namespace JZNB.AOI.EFEMSimulator.Views
 
         private void chkLP2FoupOn_Checked(object sender, RoutedEventArgs e)
         {
-            EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF10");
+            if (SimuGlobals.EFEMBrand == Common.eEFEMBrand.FCD)
+            {
+                EFEMMessageCenter.Instance.Write("EVT:POD/LP2/PRESENT");
+            }
+            else
+            {
+                EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF10");
+            }
+           
+        }
+
+        private void chkLP1FoupOn_Unchecked(object sender, RoutedEventArgs e)
+        {
+            if(SimuGlobals.EFEMBrand == Common.eEFEMBrand.FCD)
+            {
+                EFEMMessageCenter.Instance.Write("EVT:POD/LP1/EMPTY");
+            }
+            else
+            {
+                EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF00");
+            }
+        }
+
+        private void chkLP2FoupOn_Unchecked(object sender, RoutedEventArgs e)
+        {
+            if (SimuGlobals.EFEMBrand == Common.eEFEMBrand.FCD)
+            {
+                EFEMMessageCenter.Instance.Write("EVT:POD/LP2/EMPTY");
+            }
+            else
+            {
+                EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF00");
+            }
         }
     }
 }

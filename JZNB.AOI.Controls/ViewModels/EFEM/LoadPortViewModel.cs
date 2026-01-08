@@ -285,8 +285,14 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                     LogService.Instance.Error($"{str1}: {LoadPort} {str2}", ModuleName);
                     return;
                 }
+                if(efem.IsMappingError(mapping))
+                {
+                    str = Utils.TryFindResource("MappingFormatErrorStr", "Mapping format is not correct");
+                    LogService.Instance.Error($"{str}", ModuleName);
+                    return; 
+                }
 
-                Mapping = mapping;
+                Mapping = efem.ConvertToNormalMapping(mapping);
                 UpdateLoadPortDeviceByMapping();
                 UpdateSlotInfoByMapping();
 

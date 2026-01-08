@@ -31,7 +31,7 @@ namespace JZNB.AOI.EFEMSimulator.ViewModels
 
 
 
-        private ObservableCollection<CommandInfo> _Commands=new ObservableCollection<CommandInfo>();
+        private ObservableCollection<CommandInfo> _Commands = new ObservableCollection<CommandInfo>();
         public ObservableCollection<CommandInfo> Commands { get { return _Commands; } }
 
 
@@ -51,10 +51,10 @@ namespace JZNB.AOI.EFEMSimulator.ViewModels
         }
 
         public MainWindowViewModel()
-        {
+        {  
             LogService.Instance.LogEvent += Instance_LogEvent;
 
-            WeakReferenceMessenger.Default.Register<CommandInfo>(this,(obj,cmd) =>
+            WeakReferenceMessenger.Default.Register<CommandInfo>(this, (obj, cmd) =>
             {
                 Utils.InvokeOnUIThread(() =>
                 {
@@ -66,16 +66,16 @@ namespace JZNB.AOI.EFEMSimulator.ViewModels
                     Commands.Add(cmd);
                     CommandScrollToBottomRequested?.Invoke();
                 });
-                
+
             });
 
             EFEMMessageCenter.Instance.Init();
         }
 
-       
+
         private void Instance_LogEvent(LogInfo logInfo)
         {
-            if (logInfo.LogType== eLogType.SimuInfo || logInfo.LogType==eLogType.SimuError)
+            if (logInfo.LogType == eLogType.SimuInfo || logInfo.LogType == eLogType.SimuError)
             {
                 Utils.InvokeOnUIThread(() =>
                 {
@@ -88,9 +88,9 @@ namespace JZNB.AOI.EFEMSimulator.ViewModels
                     LogScrollToBottomRequested?.Invoke();
                 });
             }
-           
+
         }
 
-       
+
     }
 }
