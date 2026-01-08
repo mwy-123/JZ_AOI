@@ -74,7 +74,7 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref _NoMoveTimeout, value); OnPropertyChanged(); }
         }
 
-        private string brand = eEFEMBrand.ST.toString();
+        private string brand = eEFEMBrand.FCD.toString();
 
         public string  Brand
         {

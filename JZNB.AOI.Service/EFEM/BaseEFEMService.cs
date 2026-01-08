@@ -212,7 +212,7 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="arm">手臂</param>
         /// <returns></returns>
-        public virtual string GetPickFromAlignerCommand(eARM arm)
+        protected virtual string GetPickFromAlignerCommand(eARM arm)
         {
             return $"MOV:LOAD/ROB1/ALIGN1/{arm};\r";
         }
@@ -222,7 +222,7 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="arm">手臂</param>
         /// <returns></returns>
-        public virtual string GetPickFromFlipperCommand(eARM arm)
+        protected virtual string GetPickFromFlipperCommand(eARM arm)
         {
             return $"MOV:LOAD/ROB1/TRN/{arm};\r";
         }
@@ -234,7 +234,7 @@ namespace JZNB.AOI.Service.EFEM
         /// <param name="loadPort">LoadPort</param>
         /// <param name="slot">槽位号</param>
         /// <returns></returns>
-        public virtual string GetPickFromLoadPortCommand(eARM arm, eLoadPort loadPort, string slot)
+        protected virtual string GetPickFromLoadPortCommand(eARM arm, eLoadPort loadPort, string slot)
         {
             return $"MOV:LOAD/ROB1/{loadPort.ToString().Trim('L')}{slot.PadLeft(2, '0')}/{arm};\r";
         }
@@ -244,7 +244,7 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="arm"></param>
         /// <returns></returns>
-        public virtual string GetPickFromStageCommand(eARM arm)
+        protected virtual string GetPickFromStageCommand(eARM arm)
         {
             return $"MOV:LOAD/ROB1/LL1/{arm};\r";
         }
@@ -254,7 +254,7 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="arm">手臂</param>
         /// <returns></returns>
-        public virtual string GetPlaceToAlignerCommand(eARM arm)
+        protected virtual string GetPlaceToAlignerCommand(eARM arm)
         {
             return $"MOV:UNLOAD/ROB1/ALIGN1/{arm};\r";
         }
@@ -264,7 +264,7 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="arm">手臂</param>
         /// <returns></returns>
-        public virtual string GetPlaceToFlipperCommand(eARM arm)
+        protected virtual string GetPlaceToFlipperCommand(eARM arm)
         {
             return $"MOV:UNLOAD/ROB1/TRN1/{arm};\r";
         }
@@ -276,7 +276,7 @@ namespace JZNB.AOI.Service.EFEM
         /// <param name="loadPort">LoadPort</param>
         /// <param name="slot">槽位</param>
         /// <returns></returns>
-        public virtual string GetPlaceToLoadPortCommand(eARM arm, eLoadPort loadPort, string slot)
+        protected virtual string GetPlaceToLoadPortCommand(eARM arm, eLoadPort loadPort, string slot)
         {
             return $"MOV:UNLOAD/ROB1/{loadPort.ToString().Trim('L')}{slot.PadLeft(2, '0')}/{arm};\r";
         }
@@ -286,7 +286,7 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="arm">手臂</param>
         /// <returns></returns>
-        public virtual string GetPlaceToStageCommand(eARM arm)
+        protected virtual string GetPlaceToStageCommand(eARM arm)
         {
             return $"MOV:UNLOAD/ROB1/LL1/{arm};\r";
         }
@@ -296,7 +296,7 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="loadPort"></param>
         /// <returns></returns>
-        public virtual string GetMappingCommand(eLoadPort loadPort)
+        protected virtual string GetMappingCommand(eLoadPort loadPort)
         {
             return $"GET:MAPDT/{loadPort.ToString().Trim('L')};\r";
         }
@@ -306,7 +306,7 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="loadPort">LoadPort</param>
         /// <returns></returns>
-        public virtual string GetLockCommand(eLoadPort loadPort)
+        protected virtual string GetLockCommand(eLoadPort loadPort)
         {
             return $"MOV:LOCK/{loadPort.ToString().Trim('L')};\r";
         }
@@ -316,7 +316,7 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="loadPort"></param>
         /// <returns></returns>
-        public virtual string GetUnlockCommand(eLoadPort loadPort)
+        protected virtual string GetUnlockCommand(eLoadPort loadPort)
         {
             return $"MOV:UNLOCK/{loadPort.ToString().Trim('L')};\r";
         }
@@ -326,7 +326,7 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="loadPort"></param>
         /// <returns></returns>
-        public virtual string GetDockCommand(eLoadPort loadPort)
+        protected virtual string GetDockCommand(eLoadPort loadPort)
         {
             return $"MOV:DOCK/{loadPort.ToString().Trim('L')};\r";
         }
@@ -336,7 +336,7 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="loadPort">LoadPort</param>
         /// <returns></returns>
-        public virtual string GetUndockCommand(eLoadPort loadPort)
+        protected virtual string GetUndockCommand(eLoadPort loadPort)
         {
             return $"MOV:UNDOCK/{loadPort.ToString().Trim('L')};\r";
         }
@@ -346,7 +346,7 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="loadPort">LoadPort</param>
         /// <returns></returns>
-        public virtual string GetOpenLoadPortCommand(eLoadPort loadPort)
+        protected virtual string GetOpenLoadPortCommand(eLoadPort loadPort)
         {
             return $"MOV:OPEN/{loadPort.ToString().Trim('L')};\r"; 
         }
@@ -356,7 +356,7 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="loadPort"></param>
         /// <returns></returns>
-        public virtual string GetCloseLoadPortCommand(eLoadPort loadPort)
+        protected virtual string GetCloseLoadPortCommand(eLoadPort loadPort)
         {
             return $"MOV:CLOSE/{loadPort.ToString().Trim('L')};\r";
         }
@@ -365,7 +365,7 @@ namespace JZNB.AOI.Service.EFEM
         /// 获取初始化所有命令
         /// </summary>
         /// <returns></returns>
-        public virtual string GetHomeAllCommand()
+        protected virtual string GetHomeAllCommand()
         {
             return $"MOV:INIT/ALL;\r";
         }
@@ -374,7 +374,7 @@ namespace JZNB.AOI.Service.EFEM
         /// 获取有料状态查询命令
         /// </summary>
         /// <returns></returns>
-        public virtual string GetTrackStateCommand()
+        protected virtual string GetTrackStateCommand()
         {
             return $"GET:STATE/TRACK;\r";
         }
@@ -384,16 +384,17 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="loadPort">LoadPort</param>
         /// <returns></returns>
-        public virtual string GetCarrierIDCommand(eLoadPort loadPort)
+        protected virtual string GetCarrierIDCommand(eLoadPort loadPort)
         {
             return $"GET:CSTID/{loadPort.ToString().Trim('L')};\r";
         }
 
         /// <summary>
-        /// 获取Align命令
+        /// 获取寻边指令（为了兼容FCD，添加角度参数）
         /// </summary>
+        /// <param name="angle">角度</param>
         /// <returns></returns>
-        public virtual string GetAlignCommand()
+        protected virtual string GetAlignCommand(double angle=0)
         {
             return $"MOV:ALIGN/ALIGN1;\r";
         }
@@ -403,7 +404,7 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="angle"></param>
         /// <returns></returns>
-        public virtual string GetSetAlignAngleCommand(double angle)
+        protected virtual string GetSetAlignAngleCommand(double angle)
         {
            return $"SET:ALIGN/ALIGN1/D{angle.ToString("F2")};\r";
         }
@@ -412,7 +413,7 @@ namespace JZNB.AOI.Service.EFEM
         /// 获取清除错误指令
         /// </summary>
         /// <returns></returns>
-        public virtual string GetClearErrorCommand()
+        protected virtual string GetClearErrorCommand()
         {
             return $"SET:ERROR/CLEAR;\r";
         }
@@ -423,7 +424,7 @@ namespace JZNB.AOI.Service.EFEM
         /// <param name="loadPort">LoadPort</param>
         /// <param name="mode">模式</param>
         /// <returns></returns>
-        public virtual string GetSetModeCommand(eLoadPort loadPort, eEFEMMode mode)
+        protected virtual string GetSetModeCommand(eLoadPort loadPort, eEFEMMode mode)
         {
             return $"SET:MODE/{loadPort.ToString().Trim('L')}/{mode.ToString()};\r";
         }
@@ -434,7 +435,7 @@ namespace JZNB.AOI.Service.EFEM
         /// <param name="ledType">灯</param>
         /// <param name="state">状态</param>
         /// <returns></returns>
-        public virtual string GetSetTowerLedCommand(eTowerLed ledType, eLedState state)
+        protected virtual string GetSetTowerLedCommand(eTowerLed ledType, eLedState state)
         {
             return $"SET:SIGOUT/STOWER/{ledType}/{state};\r";
         }
@@ -444,9 +445,53 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="state">状态</param>
         /// <returns></returns>
-        public virtual string GetSetBuzzerCommand(eBuzzerState state)
+        protected virtual string GetSetBuzzerCommand(eBuzzerState state)
         {
             return $"SET:SIGOUT/STOWER/BUZZER1/{state};\r";
+        }
+
+        /// <summary>
+        /// 走到Stage等待位
+        /// </summary>
+        /// <param name="arm">手臂</param>
+        /// <returns></returns>
+        protected virtual string GetGoToStageCommand(eARM arm)
+        {
+            return $"MOV:GOTO/ROB1/LL1/{arm}";
+        }
+
+
+        /// <summary>
+        /// 设置寻边角度
+        /// </summary>
+        /// <param name="angle"></param>
+        /// <returns></returns>
+        public virtual bool SetAlignAngle(double angle)
+        {
+            try
+            {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                Flag.IsSetAlignAngle = false;
+                string cmd = GetSetAlignAngleCommand(angle);
+                if (!SendCommand(cmd))
+                {
+                    return false;
+                }
+
+                if (!CheckProperty(nameof(Flag.IsSetAlignAngle), GlobalData.EFEM.NoMoveTimeout))
+                {
+                    return false;
+                }
+                str = Utils.TryFindResource("SucceedStr", "Succeed");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+                return false;
+            }
         }
 
         /// <summary>
@@ -456,7 +501,7 @@ namespace JZNB.AOI.Service.EFEM
         /// <param name="message">消息</param>
         /// <param name="mapping"></param>
         /// <returns></returns>
-        public virtual bool GetMappingFromMessage(eLoadPort loadPort, string message, out string mapping)
+        protected virtual bool GetMappingFromMessage(eLoadPort loadPort, string message, out string mapping)
         {
 
             mapping = "";
@@ -492,7 +537,7 @@ namespace JZNB.AOI.Service.EFEM
         /// <param name="arm2Present">ARM2上有料</param>
         /// <param name="alignPresent">Aligner上有料</param>
         /// <returns></returns>
-        public virtual bool GetPresentState(string message, out bool arm1Present, out bool arm2Present, out bool alignPresent)
+        protected virtual bool GetPresentState(string message, out bool arm1Present, out bool arm2Present, out bool alignPresent)
         {
 
             arm1Present = true;
@@ -525,7 +570,7 @@ namespace JZNB.AOI.Service.EFEM
         /// 处理单个消息
         /// </summary>
         /// <param name="message"></param>
-        public virtual void HandleMessage(string message)
+        protected virtual void HandleMessage(string message)
         {
             try
             {
@@ -828,6 +873,22 @@ namespace JZNB.AOI.Service.EFEM
             }
 
 
+        }
+
+
+        /// <summary>
+        /// 检查Mapping是否正常
+        /// </summary>
+        /// <param name="mapping"></param>
+        /// <returns></returns>
+        public virtual bool CheckMapping(string mapping)
+        {
+            return mapping.Any(m => m != '0' && m != '1');
+        }
+
+        public virtual string ConvertToNormalMapping(string mapping)
+        {
+            return mapping;
         }
         #endregion
 
@@ -1888,14 +1949,14 @@ namespace JZNB.AOI.Service.EFEM
         /// 寻边
         /// </summary>
         /// <returns></returns>
-        public bool Align()
+        public bool Align(double angle=0)
         {
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 Flag.IsAlign = false;
-                string cmd = GetAlignCommand();
+                string cmd = GetAlignCommand(angle);
                 if (!SendCommand(cmd))
                 {
                     return false;
@@ -1916,38 +1977,6 @@ namespace JZNB.AOI.Service.EFEM
             }
         }
 
-        /// <summary>
-        /// 设置寻边角度
-        /// </summary>
-        /// <param name="angle"></param>
-        /// <returns></returns>
-        public bool SetAlignAngle(double angle)
-        {
-            try
-            {
-                var str = Utils.TryFindResource("StartStr", "Start");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-                Flag.IsSetAlignAngle = false;
-                string cmd = GetSetAlignAngleCommand(angle);
-                if (!SendCommand(cmd))
-                {
-                    return false;
-                }
-
-                if (!CheckProperty(nameof(Flag.IsSetAlignAngle), GlobalData.EFEM.NoMoveTimeout))
-                {
-                    return false;
-                }
-                str = Utils.TryFindResource("SucceedStr", "Succeed");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-                return true;
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
-                return false;
-            }
-        }
 
         /// <summary>
         /// 清除错误
@@ -2104,6 +2133,43 @@ namespace JZNB.AOI.Service.EFEM
                 return false;
             }
         }
+
+        /// <summary>
+        /// 走到Stage等待位
+        /// </summary>
+        /// <param name="arm"></param>
+        /// <returns></returns>
+        public bool GoToStage(eARM arm)
+        {
+            try
+            {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                Flag.IsGoToStage = false;
+                string cmd = GetGoToStageCommand(arm);
+                if (!SendCommand(cmd))
+                {
+                    return false;
+                }
+
+                if (!CheckProperty(nameof(Flag.IsGoToStage), GlobalData.EFEM.NoMoveTimeout))
+                {
+                    return false;
+                }
+                str = Utils.TryFindResource("SucceedStr", "Succeed");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+                return false;
+            }
+        }
+
+        
+
+
 
     }
 }

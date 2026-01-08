@@ -309,6 +309,7 @@ namespace JZNB.AOI.Main
             string ip = GlobalData.EFEM.IP;
             var port = GlobalData.EFEM.Port;
             efem!.Connect(ip, port);
+            
             str = Utils.TryFindResource("EFEMConnectedStr", "EFEM connected");
             LogService.Instance.Info(str, "EFEM");
             #endregion
