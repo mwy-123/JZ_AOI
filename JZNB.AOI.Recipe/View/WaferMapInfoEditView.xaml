@@ -35,17 +35,31 @@
                                 </StackPanel>
                         
                                 <GroupBox Margin="10,5" Style="{DynamicResource BaseStyle}" Header="{DynamicResource WaferMapRowColumn}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Margin="20,0,0,0" Text="{DynamicResource RowStr}" VerticalAlignment="Center"/>
-                                        <TextBlock Margin="5" Text=":" VerticalAlignment="Center"/>
-                                        <TextBox Width="50" Margin="5" Text="{Binding MapRow}"/>
-                                        <TextBlock Margin="15,0,0,0" Text="{DynamicResource ColumnStr}" VerticalAlignment="Center"/>
-                                        <TextBlock Margin="5" Text=":" VerticalAlignment="Center"/>
-                                        <TextBox Width="50" Margin="5" Text="{Binding MapColumn}"/>
-                                        <Button Content="{DynamicResource LoadStr}" Command="{Binding LoadImageCommand}" Margin="5,0"/>
-                                        <Button Content="CreateWaferMap" Command="{Binding CreateWaferMapCommand}" Margin="5,0"/>
-                                    
+                                    <StackPanel >
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Margin="20,0,0,0" Text="{DynamicResource RowStr}" VerticalAlignment="Center"/>
+                                            <TextBlock Margin="5" Text=":" VerticalAlignment="Center"/>
+                                            <TextBox Width="30" Margin="5" Text="{Binding MapRow}"/>
+                                            <TextBlock Margin="3,0,0,0" Text="{DynamicResource ColumnStr}" VerticalAlignment="Center"/>
+                                            <TextBlock Margin="5" Text=":" VerticalAlignment="Center"/>
+                                            <TextBox Width="30" Margin="5" Text="{Binding MapColumn}"/>
+                                            <Button Content="{DynamicResource LoadStr}" Command="{Binding LoadWaferMapImageCommand}" Margin="5,0"/>
+                                            <Button Content="CreateWaferMap" Command="{Binding CreateWaferMapCommand}" Margin="5,0"/>
+
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Margin="10,0,0,0" Text="min sorce" VerticalAlignment="Center"/>
+                                            <TextBlock Margin="3" Text=":" VerticalAlignment="Center"/>
+                                            <TextBox Margin="3" Width="50" Text="{Binding FindUnitMinSorce}" VerticalAlignment="Center"/>
+
+                                            <TextBlock Margin="5,0,0,0" Text="Unit count" VerticalAlignment="Center"/>
+                                            <TextBlock Margin="3" Text=":" VerticalAlignment="Center"/>
+                                            <TextBox Margin="3" Width="50" Text="{Binding FindUnitCount}" VerticalAlignment="Center"/>
+
+                                     
+                                        </StackPanel>
                                     </StackPanel>
+                                  
                                 </GroupBox>
                                 <Grid>
                                     <GroupBox Margin="10,5" Style="{DynamicResource BaseStyle}" Header="{DynamicResource Set}">
@@ -245,10 +259,46 @@
                             </Grid.RowDefinitions>
                             <StackPanel Orientation="Horizontal" Grid.Row="0">
                                 <cameraControls:SelectCameraView AutoLoadCameras="True" SelectedCamera="{Binding SelectedCamera}"/>
-                                <cameraControls:SwitchScopesView SelectLens="{Binding SelectedLens}"  Lens="{Binding Lens}"  LensSelectChangedCommand="{Binding LensSelectChangedCommand}"/>
-                                <cameraControls:GrabView SelectedCamera="{Binding SelectedCamera}" />
+                                <cameraControls:SwitchScopesView SelectLens="{Binding SelectLens}"  Lens="{Binding Lens}" LensSelectChangedCommand="{Binding LensSelectChangedCommand}"/>
+                                <cameraControls:GrabView  
+              IsSingleGrabEnabled="{Binding IsSingleGrabEnabled}"
+              IsContinuousGrabEnabled="{Binding IsContinuousGrabEnabled}"
+              IsContinuousStartVisible="{Binding IsContinuousStartVisible}"
+              IsContinuousStopVisible="{Binding IsContinuousStopVisible}"
+              IsIOGrabEnabled="{Binding IsIOGrabEnabled}"
+              IsIOStartVisible="{Binding IsIOStartVisible}"
+              IsIOStopVisible="{Binding IsIOStopVisible}"
+  
+              SingleGrabCommand="{Binding SingleGrabCommand}"
+              ContinuousGrabCommand="{Binding ContinuousGrabCommand}"
+              StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}"
+              StopIOGrabCommand="{Binding StopContinuousGrabCommand}"
+              IOGrabCommand="{Binding IOGrabCommand}"
+              SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
+
                             </StackPanel>
-                            <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurImageSource}" Grid.Row="1"/>
+                            <Grid Grid.Row="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="5*"/>
+                                    <ColumnDefinition Width="95*"/>
+                                </Grid.ColumnDefinitions>
+                                <cameraControls:ImageOperationView  
+                            Grid.Column="0"
+                             ShowSaveButton="True"
+                             ShowLoadButton="True"
+                              ShowCrosshairButton="True"
+                              ShowGridButton="True"
+                              DrawRectangleCommand="{Binding DrawRectangleCommand}"
+                              DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
+                              DrawCircleCommand="{Binding DrawCircleCommand}"
+                              DrawEllipseCommand="{Binding DrawEllipseCommand}"
+                              DrawPolygonCommand="{Binding DrawPolygonCommand}"
+                              DrawFreeRegionCommand="{Binding DrawFreeRegionCommand}"
+
+                              SaveImageCommand="{Binding SaveImageCommand}"
+                              LoadImageCommand="{Binding LoadImageCommand}"/>
+                                <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurrentFrameData}"  Grid.Column="1"/>
+                            </Grid>
                         </Grid>
                     </TabItem>
       

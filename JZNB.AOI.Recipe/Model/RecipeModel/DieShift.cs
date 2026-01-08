@@ -24,6 +24,8 @@ using System.Xml.Serialization;
 using System.Reflection;
 using JZNB.AOI.Model.Recipe;
 using JZNB.AOI.Logging;
+using JZNB.AOI.Globals;
+using JZNB.AOI.Model.Camera;
 
 
 namespace JZNB.AOI.Recipe.Model
@@ -105,6 +107,8 @@ namespace JZNB.AOI.Recipe.Model
                 SetProperty(ref _isOneDie, value);
             }
         }
+
+        public bool IsYAxisReflection { get; set; } = false;
 
         private CaliperType _referenceCaliperType;
         /// <summary>
@@ -195,7 +199,6 @@ namespace JZNB.AOI.Recipe.Model
 
         public override bool Run(MeasureRecipe recipe)
         {
-           
             newJobTime = DateTime.Now;
             timeStr = newJobTime.ToString("yy_MM_dd_HH_mm_ss");
             IMotionService motionService = NavContainer.NavService.Services.GetService<IMotionService>();
@@ -207,10 +210,11 @@ namespace JZNB.AOI.Recipe.Model
             List<Position2D> allmarks = new List<Position2D>();
 
             //深拷贝并且补全偏移量校准offset
-            var referenceUnit = GetOffsetUnits(recipe, ReferenceUnits);
+            var referenceUnit = GetOffsetRefenctUnits(recipe, ReferenceUnits);
             List<Position2D> remarks;
             //测高并且拍照识别获取基准点结果
-            var references = SetUnitPos(referenceUnit, recipe.RecipeName,caliperService,heightMeasureService,motionService,cameraService,out remarks);
+            Position2D offset = recipe.WaferOffsetAlignmentByMark.NowWaferOffset;
+            var references = SetUnitPos(referenceUnit, offset, recipe.RecipeName,caliperService,heightMeasureService,motionService,cameraService,out remarks);
             if(references ==null)
             {
                 return false;
@@ -233,7 +237,7 @@ namespace JZNB.AOI.Recipe.Model
             var measureUnit = GetOffsetUnits(recipe, MeasureUnits);
 
             //获取所有选测Die信息,并且赋值diemark点的stage坐标
-            var res = GetAllDiesAndSetXY(measureUnit, cameraService);
+            var res = GetAllDiesAndSetXY(measureUnit,recipe.WaferMapInfo.CameraKey, recipe.WaferMapInfo.LensKey);
 
             //测高并且补全选测Die的拍照高度
             SetDiesCameraHeight(measureUnit, heightMeasureService, motionService);
@@ -241,7 +245,7 @@ namespace JZNB.AOI.Recipe.Model
             List<Position2D> marks;
 
             List<MeasureUnitResult> unitResults = new List<MeasureUnitResult>();
-            GrabAndGetRes(refencePos, measureUnit,recipe.RecipeName, cameraService, motionService, caliperService, out unitResults,out marks);
+            GrabAndGetRes(refencePos, measureUnit,recipe.RecipeName,recipe.DieShift.IsYAxisReflection, cameraService, motionService, caliperService, out unitResults,out marks);
             foreach (var pos in marks)
             {
                 allmarks.Add(pos);
@@ -295,8 +299,25 @@ namespace JZNB.AOI.Recipe.Model
 
             return newUnits;
         }
+        //设置偏移量
+        private List<UnitInfo> GetOffsetRefenctUnits(MeasureRecipe recipe, List<UnitInfo> units)
+        {
+            List<UnitInfo> newUnits = new List<UnitInfo>();
+            foreach (var unit in units)
+            {
+                if (unit == null)
+                {
+                    continue;
+                }
+                UnitInfo newUnit = unit.DeepCopyBySerialization();
+              
+                newUnits.Add(newUnit);
+            }
 
-        private List<DieResult> SetUnitPos(List<UnitInfo> units, string recipeName, ICaliperService caliperService, IHeightMeasureSensorService heightMeasure, IMotionService motionService,ICameraService cameraService,out List<Position2D> marks)
+            return newUnits;
+        }
+
+        private List<DieResult> SetUnitPos(List<UnitInfo> units,Position2D offset, string recipeName, ICaliperService caliperService, IHeightMeasureSensorService heightMeasure, IMotionService motionService,ICameraService cameraService,out List<Position2D> marks)
         {
             marks = new List<Position2D>();
             var dieResults = new List<DieResult>();
@@ -304,7 +325,19 @@ namespace JZNB.AOI.Recipe.Model
             /*var heightMeasureOffset = MeasureRecipe.GetOffsetBetweenWhite10XHeightMeasure();
             double heighBaseValue = MeasureRecipe.HeightBaseValue;
             double heighMeasureZPos = MeasureRecipe.HeightMeasureZPos;*/
+       
+            foreach ( var unit in units)
+            {
+                unit.LeftTopPosition.X = unit.LeftTopPosition.X - offset.X;
+                unit.LeftTopPosition.Y = unit.LeftTopPosition.Y - offset.Y;
+                unit.RightBottomPosition.X = unit.RightBottomPosition.X - offset.X;
+                unit.RightBottomPosition.Y = unit.RightBottomPosition.Y - offset.Y;
 
+                unit.RightTopPosition.X = unit.RightTopPosition.X - offset.X;
+                unit.RightTopPosition.Y = unit.RightTopPosition.Y - offset.Y;
+                unit.LeftBottomPosition.X = unit.LeftBottomPosition.X - offset.X;
+                unit.LeftBottomPosition.Y = unit.LeftBottomPosition.Y - offset.Y;
+            }
         
 
             if (_isHeightMeasure)
@@ -339,7 +372,8 @@ namespace JZNB.AOI.Recipe.Model
                         cameraKey = unit.RightTopPosition.CameraKey;
                         lensKey = unit.RightTopPosition.LensKey;
                     }
-                    ChangeLens(cameraKey,lensKey,cameraService);
+     
+                    SynthesisService.ChangeLens  (cameraKey, lensKey);
                 }
               
                 //需要补全图像保存位置
@@ -407,7 +441,9 @@ namespace JZNB.AOI.Recipe.Model
             if (mark.IsActive)
             {
                 var heightMeasureOffset = SynthesisService.GetOffsetHeighMeasure(mark.CameraKey, mark.LensKey);
+
                 var heightPos = new Position3D(mark.X - heightMeasureOffset.X, mark.Y - heightMeasureOffset.Y, mark.Z - heightMeasureOffset.Z);
+             
                 motionService.AxesAbsMove3D(heightPos);
                 var heightResult = heightMeasure.StartOneAcquisition();
                 heightMeasure.StopAcquisition();
@@ -422,10 +458,20 @@ namespace JZNB.AOI.Recipe.Model
                 if (heightResult[1] == 0)
                 {
                     //Mark测高失败，设置默认值
-                    LogService.Instance.Info($"heightMeasure:errer set default value:{mark.Z - heightMeasureOffset.Z + heightMeasureOffset.Z}", "DieShift");
+                    LogService.Instance.Error($"heightMeasure:errer set default value:{mark.Z - heightMeasureOffset.Z + heightMeasureOffset.Z}", "DieShift");
                     return false;
                 }
-                heightMeasure.StopAcquisition();
+                else
+                {
+                    double heightValue1 = heightResult.FirstOrDefault();
+
+                    if (Math.Abs(heighBaseValue - heightValue1) >100)
+                    {
+                        return false;
+                    }
+                }
+               
+      
                 double heightValue = heightResult.FirstOrDefault();
                 LogService.Instance.Info($"heightMeasure:{mark.Name},{heightPos.X},{heightPos.Y},{heightPos.Z}：{heightValue}", "DieShift");
 
@@ -486,7 +532,7 @@ namespace JZNB.AOI.Recipe.Model
         }
 
         //获取所有Die,并且把Die的mark点坐标替换为目标相机镜头坐标系
-        private bool GetAllDiesAndSetXY(List<UnitInfo> measureUnits,ICameraService cameraService) 
+        private bool GetAllDiesAndSetXY(List<UnitInfo> measureUnits,string waferCamera,string waferLens) 
         {
             //深拷贝die的信息
             List<DieInfo> dies = new List<DieInfo>();
@@ -506,13 +552,22 @@ namespace JZNB.AOI.Recipe.Model
                 {
                     var newDie = die.DeepCopyBySerialization();
                     //先把Unit中心坐标转换为目标相机镜头坐标系
-                    string waferMapCameraKey = newDie.LeftTopPosition.CameraKey;
-                    string waferMapLenskey = newDie.LeftTopPosition.LensKey;
 
                     string dieCameraKey = newDie.LeftTopPosition.CameraKey;
                     string dieLenskey = newDie.LeftTopPosition.LensKey;
+                    if (MeasureMarkType == MarkType.LeftTopTwoCorner )
+                    {
+                        dieCameraKey = newDie.LeftTopPosition.CameraKey;
+                        dieLenskey = newDie.LeftTopPosition.LensKey;
+                    }
+                    else if(MeasureMarkType == MarkType.RightTopTwoCorner)
+                    {
+                        dieCameraKey = newDie.RightTopPosition.CameraKey;
+                        dieLenskey = newDie.RightTopPosition.LensKey;
+
+                    }
                     //获取unit相机镜头和实际测量die的相机镜头偏移量
-                    var cameraOffset = SynthesisService.GetOffsetByKey(waferMapCameraKey, waferMapLenskey, dieCameraKey, dieLenskey);
+                    var cameraOffset = SynthesisService.GetOffsetByKey(dieCameraKey, dieLenskey, waferCamera, waferLens);
     
                     //补全unit相机镜头和实际测量die的相机镜头偏移量
                     double uX = unit.StagePosition.X - cameraOffset.X;
@@ -584,7 +639,7 @@ namespace JZNB.AOI.Recipe.Model
         /// <param name="caliperService"></param>
         /// <param name="res">量测结果</param>
         /// <returns></returns>
-        private bool GrabAndGetRes(List<Position2D> referenceDies,List<UnitInfo> measureDies,string recipeName,ICameraService cameraService,IMotionService motionService, ICaliperService caliperService,out  List<MeasureUnitResult> res,out List<Position2D> marks)
+        private bool GrabAndGetRes(List<Position2D> referenceDies,List<UnitInfo> measureDies,string recipeName,bool yAxisReflection, ICameraService cameraService,IMotionService motionService, ICaliperService caliperService,out  List<MeasureUnitResult> res,out List<Position2D> marks)
         {
             res = new List<MeasureUnitResult>();
             marks = new List<Position2D>();
@@ -640,7 +695,7 @@ namespace JZNB.AOI.Recipe.Model
                         marks.Add(leftTopStgaePos);
                         marks.Add(rightBottomStgaePos);
 
-                        dieShiftResult = HalconService.CalculateLineInNewCoordinate(basePoss, measurePoints);
+                        dieShiftResult = HalconService.CalculateLineInNewCoordinate(basePoss, measurePoints, yAxisReflection);
                     }
                     else if(MeasureMarkType == MarkType.RightTopTwoCorner)
                     {
@@ -648,7 +703,7 @@ namespace JZNB.AOI.Recipe.Model
                         measurePoints.Add(new Point(leftBottomStgaePos.X, leftBottomStgaePos.Y));
                         marks.Add(rightTopStgaePos);
                         marks.Add(leftBottomStgaePos);
-                        dieShiftResult = HalconService.CalculateLineInNewCoordinate(basePoss, measurePoints);
+                        dieShiftResult = HalconService.CalculateLineInNewCoordinate(basePoss, measurePoints, yAxisReflection);
                     }
                     else if(MeasureMarkType == MarkType.FourCorner)
                     {
@@ -853,6 +908,7 @@ namespace JZNB.AOI.Recipe.Model
         // 从文件反序列化
         public static List<T> DeserializeFromFile<T>(string filePath)
         {
+           
             var json = File.ReadAllText(filePath);
             return JsonSerializer.Deserialize<List<T>>(json);
         }

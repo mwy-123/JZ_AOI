@@ -111,7 +111,96 @@ namespace JZNB.AOI.Service.VisionService
             }
             return result;
         }
+        public static bool CreateNccModel(string imagePath, string modelPath, Rect rect)
+        {
+            bool result = true;
+            HObject ho_Image, ho_ROI, ho_ImageReduced;
+            HTuple hv_ModelID = new HTuple();
 
+            HOperatorSet.GenEmptyObj(out ho_Image);
+            HOperatorSet.GenEmptyObj(out ho_ROI);
+            HOperatorSet.GenEmptyObj(out ho_ImageReduced);
+            try
+            {
+                ho_Image.Dispose(); ho_ROI.Dispose(); ho_ImageReduced.Dispose(); hv_ModelID.Dispose();
+                HOperatorSet.ReadImage(out ho_Image, imagePath);
+                HOperatorSet.Rgb1ToGray(ho_Image, out ho_Image);
+                HOperatorSet.GenRectangle1(out ho_ROI, rect.TopLeft.Y, rect.TopLeft.X, rect.BottomRight.Y, rect.BottomRight.X);
+
+                HOperatorSet.ReduceDomain(ho_Image, ho_ROI, out ho_ImageReduced);
+
+                HOperatorSet.CreateNccModel(ho_ImageReduced, "auto", -0.39, 0.79, "auto", "use_polarity", out hv_ModelID);
+                HOperatorSet.WriteNccModel(hv_ModelID, modelPath);
+
+            }
+            catch (Exception ex)
+            {
+                result = false;
+            }
+            finally
+            {
+                ho_Image.Dispose();
+                ho_ROI.Dispose();
+                ho_ImageReduced.Dispose();
+                hv_ModelID.Dispose();
+                //GC.Collect();
+            }
+            return result;
+        }
+
+        public static List<ShapeMatchResult> TestFindAllNCC(string imagePath,string modelPath, double sorce = 0.5)
+        {
+            if(File.Exists(modelPath) == false)
+            {
+                return new List<ShapeMatchResult>();
+            }
+            //查找
+            HObject ho_Image;
+            HOperatorSet.GenEmptyObj(out ho_Image);
+            ho_Image.Dispose();
+            HOperatorSet.ReadImage(out ho_Image, imagePath);
+            HOperatorSet.Rgb1ToGray(ho_Image, out ho_Image);
+
+            HTuple hv_Row = new HTuple(), hv_Column = new HTuple();
+            HTuple hv_Angle = new HTuple(), hv_Score = new HTuple();
+
+
+            HTuple hv_ModelID = new HTuple();
+            
+            HOperatorSet.ReadNccModel(modelPath, out hv_ModelID);
+
+            hv_Row.Dispose(); hv_Column.Dispose(); hv_Angle.Dispose(); hv_Score.Dispose();
+            //HOperatorSet.FindNccModel(ho_Image, hv_ModelID, -0.39, 0.79, sorce, 0, 0.5,"true", 0, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
+            HOperatorSet.FindNccModel(ho_Image, hv_ModelID, new HTuple(-Math.PI),
+                   new HTuple(2 * Math.PI), sorce, 0, 0.5,"true", 0, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
+     
+            List<ShapeMatchResult> UnitsResult = new List<ShapeMatchResult>();
+            if (hv_Row.Length > 0)
+            {
+                for (int i = 0; i < hv_Row.Length; i++)
+                {
+                    ShapeMatchResult res = new ShapeMatchResult();
+                    res.Row = hv_Row[i];
+                    res.Column = hv_Column[i];
+                    res.Angle = hv_Angle[i];
+                    res.Score = hv_Score[i];
+                    res.Scale = 1;
+                    res.ModelIndex = 0;
+                    UnitsResult.Add(res);
+                }
+            }
+            //DrawRes(imagePath, hv_ModelID, hv_Column, hv_Row, hv_Angle);
+            hv_Row.Dispose();
+            hv_Column.Dispose();
+            hv_Angle.Dispose();
+            hv_Score.Dispose();
+
+            hv_ModelID.Dispose();
+            ho_Image.Dispose();
+            return UnitsResult;
+            ;
+
+        }
         public static List<ShapeMatchResult> TestFindAll(string imagePath,string modelPath,double score = 0.5)
         {
             //查找
@@ -128,7 +217,7 @@ namespace JZNB.AOI.Service.VisionService
             HOperatorSet.ReadShapeModel(modelPath, out hv_ModelID);
 
             hv_Row.Dispose(); hv_Column.Dispose(); hv_Angle.Dispose(); hv_Score.Dispose();
-            HOperatorSet.FindShapeModel(ho_Image, hv_ModelID, -0.39, 0.79, score, 0, 0.5, "least_squares", 0, 0.9, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
+            HOperatorSet.FindShapeModel(ho_Image, hv_ModelID, -0.39, 0.79, score, 0, 0.5, "least_squares", 3, 0.1, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
 
             List<ShapeMatchResult> UnitsResult = new List<ShapeMatchResult>();
             if (hv_Row.Length > 0)
@@ -155,8 +244,9 @@ namespace JZNB.AOI.Service.VisionService
             ho_Image.Dispose();
             return UnitsResult;
         }
-        public static bool TestFindOne(string imagePath, string modelPath,out ShapeMatchResult unitsResult)
+        public static bool TestFindOne(string imagePath, string modelPath,out ShapeMatchResult unitsResult,out double score)
         {
+            score = 0;
             //查找
             unitsResult = new ShapeMatchResult();
             if (!File.Exists(modelPath) || !File.Exists(imagePath))
@@ -177,7 +267,16 @@ namespace JZNB.AOI.Service.VisionService
 
             hv_Row.Dispose(); hv_Column.Dispose(); hv_Angle.Dispose(); hv_Score.Dispose();
             HOperatorSet.FindShapeModel(ho_Image, hv_ModelID, -0.39, 0.79, 0.5, 0, 0.5, "least_squares", 1, 0.9, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
+            try
+            {
+                score = hv_Score.D;
 
+            }
+            catch
+            {
+                score = 0;
+                return false;
+            }
             hv_Row.Dispose();
             hv_Column.Dispose();
             hv_Angle.Dispose();
@@ -282,9 +381,10 @@ namespace JZNB.AOI.Service.VisionService
         /// </summary>
         /// <param name="basePoints">基准点集合（必须包含恰好2个点）</param>
         /// <param name="targetPoints">目标点集合（必须包含恰好2个点）</param>
+        /// <param name="IsYAxisReflection">当前计算是否绕Y镜像，默认不镜像</param>
         /// <returns>变换结果，包含角度和中点坐标</returns>
         /// <exception cref="ArgumentException">当点集合不包含恰好2个点时抛出</exception>
-        public static TransformResult CalculateLineInNewCoordinate(List<Model.Point> basePoints, List<Model.Point> targetPoints)
+        public static TransformResult CalculateLineInNewCoordinate(List<Model.Point> basePoints, List<Model.Point> targetPoints, bool IsYAxisReflection = false)
         {
             // 检查输入参数
             if (basePoints.Count != 2 || targetPoints.Count != 2)
@@ -303,10 +403,19 @@ namespace JZNB.AOI.Service.VisionService
 
             // 2. 计算X轴方向（基准线段方向：从点0到点1）
             Model.Point xAxis = (base2 - base1).Normalize();
+            Model.Point yAxis = new Model.Point();
 
-            // 3. 计算Y轴方向（垂直于X轴，正方向为下到上）
-            Model.Point yAxis = new Model.Point(xAxis.Y, -xAxis.X);  // 顺时针旋转90度，使Y正方向为下到上
+            if (!IsYAxisReflection)
+            {
+                // 3. 计算Y轴方向（垂直于X轴，正方向为下到上）
+                yAxis = new Model.Point(xAxis.Y, -xAxis.X);  // 顺时针旋转90度，使Y正方向为下到上
 
+            }
+            else
+            {
+                // 3. 计算Y轴方向（垂直于X轴，正方向为下到上）
+                yAxis = new Model.Point(-xAxis.Y, xAxis.X);  // 逆时针旋转90度，使Y正方向为下到上
+            }
             // 将目标点转换到新坐标系的内部函数
             Model.Point TransformPoint(Model.Point p)
             {
@@ -326,7 +435,7 @@ namespace JZNB.AOI.Service.VisionService
             // 计算目标线段在新坐标系下的角度
             Model.Point direction = newTarget2 - newTarget1;
             double angle = Math.Atan2(direction.Y, direction.X);
-
+            double angleDegree = angle * (180 / Math.PI);
             return new TransformResult(angle, midpoint);
         }
 

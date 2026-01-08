@@ -210,7 +210,7 @@ namespace JZNB.AOI.Model.Camera.RotationCenterCali
         /// </summary>
         public void ClearPoints()
         {
-            FineCaliPos.Clear();
+            ThickCaliPos.Clear();
             IsCalibrated = false;
         }
 
@@ -219,7 +219,7 @@ namespace JZNB.AOI.Model.Camera.RotationCenterCali
         /// </summary>
         public void AddPoint(double x, double y)
         {
-            FineCaliPos.Add(new RotaionCenterThickPos(FineCaliPos.Count, x, y));
+            ThickCaliPos.Add(new RotaionCenterThickPos(FineCaliPos.Count, x, y));
         }
 
         /// <summary>

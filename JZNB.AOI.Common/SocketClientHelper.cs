@@ -46,14 +46,12 @@ namespace JZNB.AOI.Common
         {
             get
             {
-                try
-                {
-                    bool res1 = _socket!.Poll(1000, SelectMode.SelectRead);
-                    bool res2 = (_socket.Available == 0);
-                    if (res1 && res2)
-                        return false;
-                    else
-                        return true;
+                bool res1 = _socket!.Poll(1000, SelectMode.SelectRead);
+                bool res2 = (_socket?.Available == 0);
+                if (res1 && res2)
+                    return false;
+                else
+                    return true;
 
                 }
                 catch (Exception ex)

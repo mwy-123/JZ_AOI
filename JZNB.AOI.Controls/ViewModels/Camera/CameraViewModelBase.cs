@@ -74,7 +74,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         [ObservableProperty]
         public ObservableCollection<ICamera> cameras = new();
 
-        public ICamera? selectedCamera;
+        private ICamera? selectedCamera;
         public ICamera? SelectedCamera
         {
             get => selectedCamera;
@@ -108,8 +108,16 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         [ObservableProperty]
         public RedLightController selectLightTable;
 
-        [ObservableProperty]
+     
         public FrameData? currentFrameData;
+        public FrameData? CurrentFrameData
+        {
+            get => currentFrameData;
+            set
+            {
+                SetProperty(ref currentFrameData, value);
+            }
+        }
 
         [ObservableProperty]
         private bool currentCameraIsConnected;
@@ -290,7 +298,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
                 });
             }
 
-            RegisterMessages();
+            //RegisterMessages();
 
         }
         #endregion

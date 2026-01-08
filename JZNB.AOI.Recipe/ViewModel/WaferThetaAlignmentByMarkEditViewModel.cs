@@ -29,7 +29,7 @@ using MessageBox = System.Windows.MessageBox;
 
 namespace JZNB.AOI.Recipe.ViewModel
 {
-    public partial class WaferThetaAlignmentByMarkEditViewModel : ViewModelBase, IRecipeEditViewModel
+    public partial class WaferThetaAlignmentByMarkEditViewModel : RecipeEditViewModelBase, IRecipeEditViewModel
     {
         private WaferThetaAlignmentByMark _waferThetaAlignmentByMark;
         private MeasureRecipe _currentRecipe;
@@ -37,64 +37,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         public event Action<MeasureRecipe> SaveRecipeDataEvent;
 
 
-        /// <summary>
-        /// 更新镜头列表（从当前选中相机的转塔获取）
-        /// </summary>
-        private void UpdateLensList()
-        {
-            try
-            {
-                Lens.Clear();
-                if (SelectedCamera is BopixelCamera bopixelCamera)
-                {
-                    var turretConfig = bopixelCamera.MFTurret?.TurretConfig;
-                    if (turretConfig?.LensList != null)
-                    {
-                        foreach (var lensConfig in turretConfig.EnabledLensList)
-                        {
-                            Lens.Add(lensConfig);
-                            // 同时更新像素尺寸表格
-                            var caliResult = lensConfig.PixelSizeCaliResult;
-                        }
-                        // 默认选择当前镜头
-                        SelectedLens = turretConfig.CurrentLens ?? Lens.FirstOrDefault();
-                    }
-                }
-            
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance.Error($"更新镜头列表失败: {ex.Message}", "RecipeMoudel");
-            }
-        }
 
-        private LensConfig _selectedLens;
-
-
-        /// <summary>
-        /// 镜头列表
-        /// </summary>
-        [ObservableProperty]
-        private ObservableCollection<LensConfig> lens = new();
-
-
-        public LensConfig? SelectedLens
-        {
-            get => _selectedLens;
-            set
-            {
-                if (SetProperty(ref _selectedLens, value))
-                {
-                    Changelens();
-                }
-            }
-        }
-        private void Changelens()
-        {
-            if (_selectedLens == null)
-                return;
-            SelectedCamera.MFTurret.MoveDesignateLens(SelectedLens.Magnification);
-        }
 
         [ObservableProperty]
         private double _visionThreshold = 50;
@@ -135,75 +78,11 @@ namespace JZNB.AOI.Recipe.ViewModel
         [ObservableProperty]
         private Visibility stopContinuousVisib = Visibility.Hidden;
 
-        /// <summary>
-        /// 执行实时采集开始命令
-        /// </summary>
-        [RelayCommand]
-        private async Task ContinuousGrab()
-        {
-            if (SelectedCamera == null || !SelectedCamera.IsConnected)
-            {
-                return;
-            }
-
-            try
-            {
-                continuousGrabVisib = Visibility.Hidden;
-                stopContinuousVisib = Visibility.Visible;
-                SelectedCamera.Config.CollectMode = CollectMode.FreeRun;
-
-                // 设置自由运行模式
-                switch (SelectedCamera)
-                {
-                    case BopixelCamera bopixelCamera:
-                        if (bopixelCamera.ConfigureFreeRunMode())
-                        {
-                            bopixelCamera.Config.TriggerSource = TriggerSource.LinkTrigger0;
-                        }
-                        break;
-                }
-
-                bool result = await Task.Run(() => SelectedCamera.StartGrabbing());
-   
-                if (!result)
-                {
-                    MessageBox.Show("启动采集失败", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
-            }
-            catch (Exception ex)
-            {
-                SelectedCamera.Config.CollectMode = CollectMode.None;
-
-                LogService.Instance.Error($"实时采集失败: {ex.Message}", "Camera");
-            }
-        }
 
 
 
 
 
-
-        /// <summary>
-        /// 停止采集
-        /// </summary>
-        [RelayCommand]
-        private async Task StopGrabAsync()
-        {
-            if (SelectedCamera == null ) return;
-
-            try
-            {
-                bool result = await Task.Run(() => SelectedCamera.StopGrabbing());
-                continuousGrabVisib = Visibility.Visible;
-                stopContinuousVisib = Visibility.Hidden;
-                string isstop = result ? "成功" : "失败";
-                LogService.Instance.Info($"{SelectedCamera.Config.Name} 停止采集 {isstop}", "Camera");
-            }
-            finally
-            {
-               
-            }
-        }
 
 
 
@@ -214,34 +93,10 @@ namespace JZNB.AOI.Recipe.ViewModel
         #endregion
 
 
-        private ICameraService _cameraService ;
 
-        private ICamera _selectedCamera;
-        public ICamera SelectedCamera
-        {
-            get => _selectedCamera;
-            set
-            {
-                if(_selectedCamera != null)
-                    _selectedCamera.FrameArrived -= _selectedCamera_FrameArrived;
+     
 
-                if (value == null)
-                    return;
 
-                if (SetProperty(ref _selectedCamera, value))
-                {
-                    UpdateLensList();
-                }
-                _selectedCamera.FrameArrived += _selectedCamera_FrameArrived;
-            }
-        }
-
-        private void _selectedCamera_FrameArrived(object? sender, FrameData e)
-        {
-            ImageSource = e;
-        }
-
-        private OpenCVAlgService _openCVAlgService;
         private IMotionService motionService;
         MotionAxis AxisX;
         MotionAxis AxisY;
@@ -251,7 +106,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         {
             Title = "Theta Alignment By Mark";
             _openCVAlgService = NavService.Services?.GetService<OpenCVAlgService>();
-            _cameraService = NavService.Services?.GetService<ICameraService>();
+            CameraService = NavService.Services?.GetService<ICameraService>();
             motionService = NavService.Services?.GetService<IMotionService>();
 
             AxisX = motionService.AxisX;
@@ -274,7 +129,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         private void SetLeftMark()
         {
             IsSetLeft = true;
-            if (SelectedLens == null)
+            if (SelectLens == null)
             {
                 MessageBox.Show("请先选择正确的镜头", "Tips:", MessageBoxButton.OK);
                 return;
@@ -293,7 +148,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         private void SetRightMark()
         {
             IsSetLeft = false;
-            if (SelectedLens == null)
+            if (SelectLens == null)
             {
                 MessageBox.Show("请先选择正确的镜头", "Tips:", MessageBoxButton.OK);
                 return;
@@ -316,12 +171,12 @@ namespace JZNB.AOI.Recipe.ViewModel
         private void SendCreateROIMessage(Guid guid)
         {
             // Stop grabbing
-            _cameraService.StopGrabbingAll();
+            CameraService.StopGrabbingAll();
             if(SelectedCamera == null)
             {
                 return;
             }
-            ImageSource =  _cameraService.GetImageByCameraKey(SelectedCamera.GetKey());
+            ImageSource =  CameraService.GetImageByCameraKey(SelectedCamera.GetKey());
             if (ImageSource.Data == null)
             {
                 return;
@@ -396,7 +251,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             HalconService.CreateShapeModel(imgPath, tempelateSavePath, rect);
 
             markPosition.CameraKey = SelectedCamera.GetKey();
-            markPosition.LensKey = SelectedLens.Name;
+            markPosition.LensKey = SelectLens.Name;
             markPosition.VisionThreshold = VisionThreshold;
             markPosition.LightValue = BrightFieldValue;
 
@@ -468,8 +323,8 @@ namespace JZNB.AOI.Recipe.ViewModel
             Position2D rightIamgePos = new Position2D();
             var leftRes = new ShapeMatchResult();
             var rightRes = new ShapeMatchResult();
-            var leftImagePos = HalconService.TestFindOne(leftImage, leftMark.TemplatePath, out leftRes);
-            var rightImagePos = HalconService.TestFindOne(rightImage, rightMark.TemplatePath, out rightRes);
+            var leftImagePos = HalconService.TestFindOne(leftImage, leftMark.TemplatePath, out leftRes, out double s);
+            var rightImagePos = HalconService.TestFindOne(rightImage, rightMark.TemplatePath, out rightRes, out double s1);
 
             leftIamgePos.X = leftRes.Column;
             leftIamgePos.Y = leftRes.Row;
@@ -477,7 +332,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             rightIamgePos.X = rightRes.Column;
             rightIamgePos.Y = rightRes.Row;
 
-            var ascale =_cameraService.GetPixelEquivalentByCameraAndLens(leftMark.CameraKey, leftMark.LensKey);
+            var ascale =CameraService.GetPixelEquivalentByCameraAndLens(leftMark.CameraKey, leftMark.LensKey);
             ascale.X = 0.00173;
             Position2D scale = new Position2D(ascale.X, ascale.Y);
             var leftMarkStage = OpenCVAlgService.GetTemplatePosOfStage(leftIamgePos, leftMark, leftIamge.Width, leftIamge.Height, scale);
@@ -541,8 +396,8 @@ namespace JZNB.AOI.Recipe.ViewModel
             string lensName = markPosition.LensKey;
             try
             {
-                ICamera camera = _cameraService.GetCamera(cameraName);
-                var lensConfigs = _cameraService.GetLensListByCameraKey(markPosition.CameraKey);
+                ICamera camera = CameraService.GetCamera(cameraName);
+                var lensConfigs = CameraService.GetLensListByCameraKey(markPosition.CameraKey);
                 LensConfig lens = lensConfigs.FirstOrDefault(x => x.Name == lensName);
                 //camera.MFTurret.MoveDesignateLens(lens.Magnification);
                // var cameraOffset = _cameraService.GetOffsetByCameraAndLens(cameraName, lensName);
@@ -568,7 +423,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 LogService.Error(ex.toString(), "MoveMarkPosition");
                 return false;
             }
-            image = _cameraService.GetImageByCameraKey(cameraName);
+            image = CameraService.GetImageByCameraKey(cameraName);
             return res;
         }
     }

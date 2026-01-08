@@ -63,6 +63,11 @@ namespace JZNB.AOI.Recipe.ViewModel
         private int _waferOverlap = 0;
 
         [ObservableProperty]
+        private double _findUnitMinSorce = 0.3;
+        [ObservableProperty]
+        private int _findUnitCount;
+
+        [ObservableProperty]
         private ObservableCollection<UnitInfo> _unitInfos = new ObservableCollection<UnitInfo>();
 
         #endregion
@@ -91,7 +96,7 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         private ICameraService _cameraService;
         private IMotionService _motionService;
-        private OpenCVAlgService _openCVAlgService;
+
 
         private MarkPosition _template;
 
@@ -107,7 +112,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         }
 
         [RelayCommand]
-        private void LoadImage()
+        private void LoadWaferMapImage()
         {
             string iamgePath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferMapInfo.Name, _waferMapInfo.WaferImageSaveName);
             string dir = System.IO.Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferMapInfo.Name);
@@ -120,7 +125,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 Bitmap image = new Bitmap(iamgePath);
                 _cameraService.StopGrabbingAll();
-                CurImageSource = FrameData.FromBitmap(image);
+                CurrentFrameData = FrameData.FromBitmap(image);
             }
         }
         private string newDirPath;
@@ -139,7 +144,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 return;
             }
             _waferMapInfo.CameraKey = SelectedCamera.GetKey();
-            _waferMapInfo.LensKey = SelectedLens.Name;
+            _waferMapInfo.LensKey = SelectLens.Name;
             _isCancel = false;
             _canMove = false;
             Task.Run((Action)(() => {
@@ -161,22 +166,28 @@ namespace JZNB.AOI.Recipe.ViewModel
                     // scaleX = SelectedCamera.MFTurret.TurretConfig.CurrentLens.PixelSizeCaliResult.PixelSizeX;
                     // scaleY = SelectedCamera.MFTurret.TurretConfig.CurrentLens.PixelSizeCaliResult.PixelSizeY;
 
-                    var scale = _cameraService.GetPixelEquivalentByCameraAndLens(SelectedCamera.GetKey(), SelectedLens.Name);
+                    var scale = _cameraService.GetPixelEquivalentByCameraAndLens(SelectedCamera.GetKey(), SelectLens.Name);
 
                     var cameraScale = new Position2D(scale.Y, scale.X);
                     var cameraSize = new Position2D(SelectedCamera.Config.Width, SelectedCamera.Config.Height);
 
                     double waferR = _currentRecipe.WaferInfo.WaferRadius;
-
+    
                     var waferCenter = new Position2D(GlobalData.RotationCenterCaliResult.CenterX, GlobalData.RotationCenterCaliResult.CenterY);
                     waferCenter = MeasureRecipe.WaferCenter;
-
-
                     if (waferCenter == null)
                     {
                         return;
                     }
-                    poss = GetWaferMapPos(waferR, cameraScale, cameraSize, waferCenter);
+                    string whiteCamera = _cameraService.GetAllCameras().Where(x => x.Config.CameraType == CameraType.WhiteLightCamera).FirstOrDefault().Config.Name;
+                    string lensKey = _cameraService.GetCamera(whiteCamera).MFTurret.TurretConfig.LensList.Where(x => x.Magnification == Magnification.Lens_2X).FirstOrDefault().Name;
+                    //获取当前相机镜头与标定中心镜头偏移量
+                    var waferCenterOffset = SynthesisService.GetOffsetByKey(SelectedCamera.GetKey(), SelectLens.Name, whiteCamera, lensKey);
+                    var newWaferCenter = new Position2D();
+                    newWaferCenter.X = waferCenter.X -waferCenterOffset.X;
+                    newWaferCenter.Y = waferCenter.Y - waferCenterOffset.Y;
+                   
+                    poss = GetWaferMapPos(waferR, cameraScale, cameraSize, newWaferCenter);
                     ;
                 }
                 catch
@@ -201,7 +212,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                         {
 
                         }
-                        var img = _cameraService.GetImageByCameraKey("WhiteLightCamera");
+                        var img = _cameraService.GetImageByCameraKey(SelectedCamera.GetKey());
                         if (img == null)
                         {
                             _canMove = true;
@@ -343,9 +354,10 @@ namespace JZNB.AOI.Recipe.ViewModel
             HObject tileImg = new HObject();
             affineMat.Dispose();
             tileImg.Dispose();
-            //um scaleX = 0.01735
-            double scaleX = _cameraService.GetPixelEquivalentByCameraAndLens(SelectedCamera.GetKey(),SelectedLens.Name).X;
-            var res = TileImg.AB1TileImgs(Path.Combine(newDirPath, dataFileName), 0.03, scaleX*1000, out tileImg, out affineMat);
+      
+            double scaleX = _cameraService.GetPixelEquivalentByCameraAndLens(SelectedCamera.GetKey(),SelectLens.Name).X;
+            //scaleX = 0.00069;
+            var res = TileImg.AB1TileImgs(Path.Combine(newDirPath, dataFileName), 0.1, scaleX*1000, out tileImg, out affineMat);
             if(!res)
             {
                 LogService.Error("拼图发生异常，拼图失败！", "RecipeModule");
@@ -566,7 +578,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         private void SetCameraLens()
         {
             _waferMapInfo.CameraKey = SelectedCamera.GetKey();
-            _waferMapInfo.LensKey = SelectedLens.Name;
+            _waferMapInfo.LensKey = SelectLens.Name;
         }
 
         private Position2D _unitSizeLeftTop = new Position2D();
@@ -723,7 +735,7 @@ namespace JZNB.AOI.Recipe.ViewModel
        
                 HObject unitImg = new HObject();
                 HTuple unitMat = new HTuple();
-                TileImg.AB1TileImgs(Path.Combine(newDirPath, dataFileName), 0.03, scale.X,out unitImg,out unitMat);
+                TileImg.AB1TileImgs(Path.Combine(newDirPath, dataFileName), 0.1, scale.X,out unitImg,out unitMat);
                 //保存两个文件地址
                 string tileImgPath = Path.Combine(newDirPath, "TileImg.bmp");
                 string matPath = Path.Combine(newDirPath, "TileMat.tup");
@@ -827,7 +839,10 @@ namespace JZNB.AOI.Recipe.ViewModel
         {
             string imagePath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferMapInfo.RecipeMoudelDirectory, _waferMapInfo.WaferImageSaveName);
 
-            List<ShapeMatchResult> units = TestFindUnit(imagePath,0.5);
+            string modelPath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferMapInfo.RecipeMoudelDirectory, _waferMapInfo.UnitTemplateSaveName);
+            List<ShapeMatchResult> units = HalconService.TestFindAll(imagePath, modelPath,FindUnitMinSorce);
+
+            FindUnitCount = units.Count;
            // List<UnitInfo> unitInfos = new List<UnitInfo>();
             HTuple mat = new HTuple();
             string matPath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferMapInfo.RecipeMoudelDirectory, _waferMapInfo.WaferMatSaveName);
@@ -835,8 +850,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             int i = 0;
             //var rect = GetUnitByROI(new Rect());
             //获取Unit直接的间隔
-            var unitStep = WaferMapInfo.GetUnitStep();
-            var unitSize = WaferMapInfo.GetUnitSize();
+           
             _arrUnitInfos.Clear();
             foreach (var item in units)
             {
@@ -845,15 +859,15 @@ namespace JZNB.AOI.Recipe.ViewModel
                 {
                     Id = i,
                     StagePosition = new Position2D() { X = posX, Y = posY },
-                    Width = unitSize.X,
-                    Height = unitSize.Y,
+                    Width = UnitSize.X,
+                    Height = UnitSize.Y,
                 });
                 i++;
             }
             mat.Dispose();
             ;
-            MapColumn  = (int)(_currentRecipe.WaferInfo.WaferRadius*2 / unitStep.X);
-            MapRow = (int)(_currentRecipe.WaferInfo.WaferRadius * 2 / unitStep.Y);
+            MapColumn  = (int)(_currentRecipe.WaferInfo.WaferRadius*2 / UnitStep.X);
+            MapRow = (int)(_currentRecipe.WaferInfo.WaferRadius * 2 / UnitStep.Y);
             List<Position2D> stagepos = new List<Position2D>();
             foreach (var item in _arrUnitInfos)
             {
@@ -868,6 +882,8 @@ namespace JZNB.AOI.Recipe.ViewModel
         [RelayCommand]
         private void CreateWaferMap()
         {
+            _waferMapInfo.CameraKey = SelectedCamera.GetKey();
+            _waferMapInfo.LensKey = SelectLens.Name;
             //获取wafer中心点
             var waferCenter = new Position2D(GlobalData.RotationCenterCaliResult.CenterX, GlobalData.RotationCenterCaliResult.CenterY);
             waferCenter = MeasureRecipe.WaferCenter;
@@ -1013,53 +1029,8 @@ namespace JZNB.AOI.Recipe.ViewModel
                 Commons.TOKEN_CALI_ROI);  // 消息频道
         }
 
-        private List<ShapeMatchResult> TestFindUnit(string imagePath, double sorce = 0.5)
-        {
-            //查找
-            HObject ho_Image;
-            HOperatorSet.GenEmptyObj(out ho_Image);
-            ho_Image.Dispose();
-            HOperatorSet.ReadImage(out ho_Image, imagePath);
 
 
-            HTuple hv_Row = new HTuple(), hv_Column = new HTuple();
-            HTuple hv_Angle = new HTuple(), hv_Score = new HTuple();
-
-
-            HTuple hv_ModelID = new HTuple();
-            string modelPath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferMapInfo.RecipeMoudelDirectory, _waferMapInfo.UnitTemplateSaveName);
-            HOperatorSet.ReadShapeModel(modelPath, out hv_ModelID);
-
-            hv_Row.Dispose(); hv_Column.Dispose(); hv_Angle.Dispose(); hv_Score.Dispose();
-            HOperatorSet.FindShapeModel(ho_Image, hv_ModelID, -0.39, 0.79, sorce, 0, 0.5, "least_squares", 0, 0.9, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
-
-            List<ShapeMatchResult> UnitsResult = new List<ShapeMatchResult>();
-            if (hv_Row.Length > 0)
-            {
-                for (int i = 0; i < hv_Row.Length; i++)
-                {
-                    ShapeMatchResult res = new ShapeMatchResult();
-                    res.Row = hv_Row[i];
-                    res.Column = hv_Column[i];
-                    res.Angle = hv_Angle[i];
-                    res.Score = hv_Score[i];
-                    res.Scale = 1;
-                    res.ModelIndex = 0;
-                    UnitsResult.Add(res);
-                }
-            }
-            //DrawRes(imagePath, hv_ModelID, hv_Column, hv_Row, hv_Angle);
-            hv_Row.Dispose();
-            hv_Column.Dispose();
-            hv_Angle.Dispose();
-            hv_Score.Dispose();
-
-            hv_ModelID.Dispose();
-            ho_Image.Dispose();
-            return UnitsResult;
-            ;
-
-        }
 
         /// <summary>
         /// 拼图坐标转换接口
@@ -1157,7 +1128,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             if(SelectedTestUnit != null)
             {
                 _waferMapInfo.CameraKey = SelectedCamera.GetKey();
-                _waferMapInfo.LensKey = SelectedLens.Name;
+                _waferMapInfo.LensKey = SelectLens.Name;
                 Position2D pos = new Position2D(_axisX.GetPosition(), _axisY.GetPosition());
                 if (SelectedTestUnit.StagePosition == null)
                     SelectedTestUnit.StagePosition = new Position2D();
@@ -1218,7 +1189,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
 
             UnitSize = _waferMapInfo.UnitSize;
-
+            UnitStep = _waferMapInfo.UnitStep;
             ObservableCollection<UnitInfo> unitInfos = new ObservableCollection<UnitInfo>();
 
             MapRow = _waferMapInfo.MapRow;
@@ -1227,6 +1198,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 unitInfos.Add(unit);
             }
+            UnitInfos = unitInfos;
             UnitInfos = unitInfos;
             MapRow = _waferMapInfo.MapRow;
             MapColumn = _waferMapInfo.MapColumn;

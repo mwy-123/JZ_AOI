@@ -77,32 +77,54 @@
                 </Grid>
             </StackPanel>
             <Grid Grid.Column="1">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-                <StackPanel Orientation="Horizontal" Grid.Row="0">
-                    <cameraControls:SelectCameraView AutoLoadCameras="True" SelectedCamera="{Binding SelectedCamera}"/>
-                    <cameraControls:SwitchScopesView SelectLens="{Binding SelectedLens}"  Lens="{Binding Lens}" LensSelectChangedCommand="{Binding LensSelectChangedCommand}"/>
-                    <Button Content="开启实时拍照" Command="{Binding ContinuousGrabCommand}" Visibility="{Binding ContinuousGrabVisib}"/>
-                    <Button Content="关闭实时拍照" Command="{Binding StopGrabAsyncCommand}" Visibility="{Binding StopContinuousVisib}"/>
-                    <!--<cameraControls:GrabView SelectedCamera="{Binding SelectedCamera}" 
-                                             IsSingleGrabEnabled="{Binding IsSingleGrabEnabled}"
-                                             IsContinuousGrabEnabled="{Binding IsContinuousGrabEnabled}"
-                                             IsContinuousStartVisible="{Binding IsContinuousStartVisible}"
-                                             IsContinuousStopVisible="{Binding IsContinuousStopVisible}"
-                                             IsIOGrabEnabled="{Binding IsIOGrabEnabled}"
-                                             IsIOStartVisible="{Binding IsIOStartVisible}"
-                                             IsIOStopVisible="{Binding IsIOStopVisible}"
-                                             SingleGrabCommand="{Binding SingleGrabCommand}"
-                                             StopIOGrabCommand="{Binding StopContinuousGrabCommand}"
-                                             IOGrabCommand="{Binding IOGrabCommand}"
-                                             ContinuousGrabCommand="{Binding ContinuousGrabCommand}" 
-                                             StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}" />-->
-                    
-                </StackPanel>
+                <Grid >
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal" Grid.Row="0">
+                        <cameraControls:SelectCameraView AutoLoadCameras="True" SelectedCamera="{Binding SelectedCamera}"/>
+                        <cameraControls:SwitchScopesView SelectLens="{Binding SelectLens}"  Lens="{Binding Lens}" LensSelectChangedCommand="{Binding LensSelectChangedCommand}"/>
+                        <cameraControls:GrabView  
+              IsSingleGrabEnabled="{Binding IsSingleGrabEnabled}"
+              IsContinuousGrabEnabled="{Binding IsContinuousGrabEnabled}"
+              IsContinuousStartVisible="{Binding IsContinuousStartVisible}"
+              IsContinuousStopVisible="{Binding IsContinuousStopVisible}"
+              IsIOGrabEnabled="{Binding IsIOGrabEnabled}"
+              IsIOStartVisible="{Binding IsIOStartVisible}"
+              IsIOStopVisible="{Binding IsIOStopVisible}"
+  
+              SingleGrabCommand="{Binding SingleGrabCommand}"
+              ContinuousGrabCommand="{Binding ContinuousGrabCommand}"
+              StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}"
+              StopIOGrabCommand="{Binding StopContinuousGrabCommand}"
+              IOGrabCommand="{Binding IOGrabCommand}"
+              SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
 
-                <cameraControls:ImageDisplayView Name="IamgeView"  FrameData="{Binding ImageSource}"  Grid.Row="1"/>
+                    </StackPanel>
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="5*"/>
+                            <ColumnDefinition Width="95*"/>
+                        </Grid.ColumnDefinitions>
+                        <cameraControls:ImageOperationView  
+                            Grid.Column="0"
+                             ShowSaveButton="True"
+                             ShowLoadButton="True"
+                              ShowCrosshairButton="True"
+                              ShowGridButton="True"
+                              DrawRectangleCommand="{Binding DrawRectangleCommand}"
+                              DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
+                              DrawCircleCommand="{Binding DrawCircleCommand}"
+                              DrawEllipseCommand="{Binding DrawEllipseCommand}"
+                              DrawPolygonCommand="{Binding DrawPolygonCommand}"
+                              DrawFreeRegionCommand="{Binding DrawFreeRegionCommand}"
+
+                              SaveImageCommand="{Binding SaveImageCommand}"
+                              LoadImageCommand="{Binding LoadImageCommand}"/>
+                        <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurrentFrameData}"  Grid.Column="1"/>
+                    </Grid>
+                </Grid>
 
 
             </Grid>

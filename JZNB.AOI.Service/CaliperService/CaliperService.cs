@@ -199,7 +199,7 @@ namespace JZNB.AOI.Service.CaliperService
                            new HTuple(0.5),                // 最大重叠
                            "least_squares",                // 子像素精度
                            new HTuple(0),                  // 金字塔层级
-                           new HTuple(0.9),                // 贪婪度
+                           new HTuple(0.1),                // 贪婪度
                            out matchRow,
                            out matchCol,
                            out matchAngle,
@@ -891,11 +891,7 @@ namespace JZNB.AOI.Service.CaliperService
             //获取图像尺寸
             hv_Width.Dispose(); hv_Height.Dispose();
             HOperatorSet.GetImageSize(image, out hv_Width, out hv_Height);
-            //临时预处理！！！！
-            HOperatorSet.Threshold(image, out HObject ThrResult, 0, 170);
-            HOperatorSet.GetRegionPoints(ThrResult, out HTuple rows, out HTuple cols);
-            HOperatorSet.TupleGenConst(rows.Length, 200, out HTuple AllGrayval);
-            HOperatorSet.SetGrayval(image, rows, cols, AllGrayval);
+
             //HOperatorSet.Emphasize(image, out hv_emphaImage, 15, 15, 2.0);
             //image.Dispose();
             //HOperatorSet.ScaleImage(hv_emphaImage, out image, 1.3, -20);
@@ -1094,7 +1090,7 @@ namespace JZNB.AOI.Service.CaliperService
                 //Amplitude ：边缘的幅值（梯度强度） 边缘幅值实际上是 图像梯度的大小 ，它反映了图像在某个位置上灰度值变化的剧烈程度。
                 //Distance ：边缘点到测量线起点的距离
                 hv_RowEdge.Dispose(); hv_ColEdge.Dispose(); hv_Amplitude.Dispose(); hv_Distance.Dispose();
-                HOperatorSet.MeasurePos(ho_Image, hv_MsrHandle_Measure, rakeCaliperInfo.Sigma, rakeCaliperInfo.Threshold,
+                HOperatorSet.MeasurePos(image, hv_MsrHandle_Measure, rakeCaliperInfo.Sigma, rakeCaliperInfo.Threshold,
                     hv_Transition, hv_Select, out hv_RowEdge, out hv_ColEdge,
                     out hv_Amplitude, out hv_Distance);
 
@@ -1249,6 +1245,6 @@ namespace JZNB.AOI.Service.CaliperService
             Dispose(false);
         }
 
-        #endregion    }
+        #endregion    
     }
 }
