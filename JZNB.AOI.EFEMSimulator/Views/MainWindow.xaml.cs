@@ -1,6 +1,8 @@
 ﻿using CommunityToolkit.Mvvm.Messaging;
+using JZNB.AOI.Common;
 using JZNB.AOI.EFEMSimulator.Global;
 using JZNB.AOI.EFEMSimulator.ViewModels;
+using JZNB.AOI.Globals;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -63,7 +65,7 @@ namespace JZNB.AOI.EFEMSimulator.Views
 
         private void chkLP1FoupOn_Checked(object sender, RoutedEventArgs e)
         {
-            if (SimuGlobals.EFEMBrand == Common.eEFEMBrand.FCD)
+            if (GlobalData.EFEM.Brand == eEFEMBrand.FCD.ToString())
             {
                 EFEMMessageCenter.Instance.Write("EVT:POD/LP1/PRESENT");
             }
@@ -81,7 +83,7 @@ namespace JZNB.AOI.EFEMSimulator.Views
 
         private void chkLP2FoupOn_Checked(object sender, RoutedEventArgs e)
         {
-            if (SimuGlobals.EFEMBrand == Common.eEFEMBrand.FCD)
+            if (GlobalData.EFEM.Brand == eEFEMBrand.FCD.ToString())
             {
                 EFEMMessageCenter.Instance.Write("EVT:POD/LP2/PRESENT");
             }
@@ -94,7 +96,7 @@ namespace JZNB.AOI.EFEMSimulator.Views
 
         private void chkLP1FoupOn_Unchecked(object sender, RoutedEventArgs e)
         {
-            if(SimuGlobals.EFEMBrand == Common.eEFEMBrand.FCD)
+            if (GlobalData.EFEM.Brand == eEFEMBrand.FCD.ToString())
             {
                 EFEMMessageCenter.Instance.Write("EVT:POD/LP1/EMPTY");
             }
@@ -106,7 +108,7 @@ namespace JZNB.AOI.EFEMSimulator.Views
 
         private void chkLP2FoupOn_Unchecked(object sender, RoutedEventArgs e)
         {
-            if (SimuGlobals.EFEMBrand == Common.eEFEMBrand.FCD)
+            if (GlobalData.EFEM.Brand == eEFEMBrand.FCD.ToString())
             {
                 EFEMMessageCenter.Instance.Write("EVT:POD/LP2/EMPTY");
             }

@@ -219,10 +219,15 @@ namespace JZNB.AOI.Main
 
             if (loginWindow.ShowDialog() == true)
             {
-                // 登录成功，创建并显示主窗口
-                var mainWindow = NavService.Services!.GetRequiredService<MainWindow>();
-                MainWindow = mainWindow; // 设置为应用程序主窗口
-                mainWindow.Show();
+                var initWindow = NavService.Services!.GetRequiredService<InitWindow>();
+                if(initWindow.ShowDialog()==true)
+                {
+                    // 初始化完成，创建并显示主窗口
+                    var mainWindow = NavService.Services!.GetRequiredService<MainWindow>();
+                    MainWindow = mainWindow; // 设置为应用程序主窗口
+                    mainWindow.Show();
+                }
+               
             }
             else
             {
@@ -293,26 +298,7 @@ namespace JZNB.AOI.Main
             #endregion
 
 
-            #region efem
-            var configInfo = BaseDBService<EFEMConfigInfo>.Instance!.AsQueryable().First();
-            if (configInfo == null)
-            {
-                str = Utils.TryFindResource("ReadEFEMConfigFailedStr", "Read EFEM Config Failed");
-                LogService.Instance.Error(str, ModuleName);
-                return;
-            }
-
-            GlobalData.EFEM = configInfo;
-            str = Utils.TryFindResource("StartInitEFEMStr", "Start to init efem");
-            LogService.Instance.Info(str, "EFEM");
-            var efem = NavService.Services?.GetRequiredService<BaseEFEMService>();
-            string ip = GlobalData.EFEM.IP;
-            var port = GlobalData.EFEM.Port;
-            efem!.Connect(ip, port);
-            
-            str = Utils.TryFindResource("EFEMConnectedStr", "EFEM connected");
-            LogService.Instance.Info(str, "EFEM");
-            #endregion
+          
             #region motion
             if (GlobalData.CommonConfig.ACSEnable)
             {
@@ -405,12 +391,21 @@ namespace JZNB.AOI.Main
             }
             #endregion
 
+            #region Sensor
+            var sensor = NavService.Services?.GetRequiredService<IHeightMeasureSensorService>();
+
+            sensor.Connect("192.168.81.150");
+            #endregion
+
 
         }
         void RegisterServices()
         {
             NavService.Container.AddSingleton<MainWindowViewModel>();
             NavService.Container.AddSingleton<MainWindow>();
+
+            NavService.Container.AddSingleton<InitWindowViewModel>();
+            NavService.Container.AddSingleton<InitWindow>();
 
             NavService.Container.AddSingleton<LoginWindowViewModel>();
             NavService.Container.AddSingleton<RecipeViewModel>();
@@ -481,6 +476,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<WaferPresenceViewModel>();
 
             NavService.Container.AddSingleton<EAPHandler>();
+            NavService.Container.AddSingleton<ClarityDetectionViewModel>();
 
             RegisterEFEMService();
         }
@@ -880,10 +876,10 @@ namespace JZNB.AOI.Main
             }
 
             List<AxisInfo> info = new List<AxisInfo>();
-            info.add(new AxisInfo() { AxisName = eAxisName.X.toString(), AxisNumber = 1, HomeBufferIndex = 0 });
-            info.add(new AxisInfo() { AxisName = eAxisName.Y.toString(), AxisNumber = 0, HomeBufferIndex = 1 });
+            info.add(new AxisInfo() { AxisName = eAxisName.X.toString(), AxisNumber = 1, HomeBufferIndex = 0, PositiveSoftLimit = 466, NegativeSoftLimit = -50 });
+            info.add(new AxisInfo() { AxisName = eAxisName.Y.toString(), AxisNumber = 0, HomeBufferIndex = 1 ,PositiveSoftLimit = 463, NegativeSoftLimit = -55 });
             info.add(new AxisInfo() { AxisName = eAxisName.Y2.toString(), AxisNumber = 2, HomeBufferIndex = 1 });
-            info.add(new AxisInfo() { AxisName = eAxisName.Z.toString(), AxisNumber = 4, HomeBufferIndex = 2 });
+            info.add(new AxisInfo() { AxisName = eAxisName.Z.toString(), AxisNumber = 4, HomeBufferIndex = 2, PositiveSoftLimit = 28, NegativeSoftLimit = -43 });
             info.add(new AxisInfo() { AxisName = eAxisName.R.toString(), AxisNumber = 6, HomeBufferIndex = 5/*, PositiveSoftLimit = 360, NegativeSoftLimit = -360*/ });
             if (BaseDBService<AxisInfo>.Instance!.AsInsertable(info).ExecuteCommand() == 0)
             {
@@ -922,8 +918,8 @@ namespace JZNB.AOI.Main
                 Velocity = 500,
                 Acceleration = 5000,
                 Deceleration = 5000,
-                KillDeceleration = 6000,
-                Jerk = 2500
+                KillDeceleration = 10000,
+                Jerk = 50000
             });
             motion.add(new MotionParam()
             {
@@ -932,8 +928,8 @@ namespace JZNB.AOI.Main
                 Velocity = 500,
                 Acceleration = 5000,
                 Deceleration = 5000,
-                KillDeceleration = 6000,
-                Jerk = 2500
+                KillDeceleration = 10000,
+                Jerk = 50000
             });
             motion.add(new MotionParam()
             {
@@ -942,8 +938,8 @@ namespace JZNB.AOI.Main
                 Velocity = 50,
                 Acceleration = 500,
                 Deceleration = 500,
-                KillDeceleration = 600,
-                Jerk = 250
+                KillDeceleration = 1000,
+                Jerk = 5000
             });
             motion.add(new MotionParam()
             {
@@ -952,8 +948,8 @@ namespace JZNB.AOI.Main
                 Velocity = 2,
                 Acceleration = 20,
                 Deceleration = 20,
-                KillDeceleration = 24,
-                Jerk = 10
+                KillDeceleration = 40,
+                Jerk = 200
             });
             #endregion
             #region LOW
@@ -964,8 +960,8 @@ namespace JZNB.AOI.Main
                 Velocity = 100,
                 Acceleration = 1000,
                 Deceleration = 1000,
-                KillDeceleration = 1200,
-                Jerk = 500
+                KillDeceleration = 2000,
+                Jerk = 10000
             });
             motion.add(new MotionParam()
             {
@@ -974,8 +970,8 @@ namespace JZNB.AOI.Main
                 Velocity = 100,
                 Acceleration = 1000,
                 Deceleration = 1000,
-                KillDeceleration = 1200,
-                Jerk = 500
+                KillDeceleration = 2000,
+                Jerk = 10000
             });
             motion.add(new MotionParam()
             {
@@ -984,8 +980,8 @@ namespace JZNB.AOI.Main
                 Velocity = 30,
                 Acceleration = 300,
                 Deceleration = 300,
-                KillDeceleration = 360,
-                Jerk = 150
+                KillDeceleration = 600,
+                Jerk = 3000
             });
             motion.add(new MotionParam()
             {
@@ -994,8 +990,8 @@ namespace JZNB.AOI.Main
                 Velocity = 1,
                 Acceleration = 10,
                 Deceleration = 10,
-                KillDeceleration = 12,
-                Jerk = 5
+                KillDeceleration = 20,
+                Jerk = 100
             });
             #endregion
             if (BaseDBService<MotionParam>.Instance!.AsInsertable(motion).ExecuteCommand() == 0)
@@ -1450,7 +1446,7 @@ namespace JZNB.AOI.Main
                 Protocol = Protocol.SerialPort,
                 TcpIpAddress = "192.168.1.100",
                 TcpPort = 5000,
-                SerialPort = 6,                     // COM3
+                SerialPort = 80,                     // COM3
                 SerialPortBaudRate = 115200,
                 SerialPortDataBits = 8,
                 SerialPortParity = Parity.Even,
@@ -1540,7 +1536,7 @@ namespace JZNB.AOI.Main
                 Protocol = Protocol.SerialPort,
                 TcpIpAddress = "192.168.1.101",
                 TcpPort = 5001,
-                SerialPort = 4,                     // COM4
+                SerialPort = 7,                     // COM4
                 SerialPortBaudRate = 115200,
                 SerialPortDataBits = 8,
                 SerialPortParity = Parity.Even,

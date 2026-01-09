@@ -27,8 +27,9 @@ namespace JZNB.AOI.Service.VisionService
             _motionService = NavService.Services?.GetService<IMotionService>();
         }
 
-        public static Position3D GetOffsetByKey(string targetCameraKey, string tagretLensKey, string  oldCameraKey, string oldLensKey)
+        public static Position3D GetOffsetByKey(string targetCameraKey, string tagretLensKey, string oldCameraKey , string oldLensKey)
         {
+
             SystemCaliData systemCaliData = GlobalData.SystemCaliData;
             var res = new Position3D();
             var targetPos = new Position3D();   
@@ -51,6 +52,9 @@ namespace JZNB.AOI.Service.VisionService
         // 减
         public static Position3D GetOffsetHeighMeasure(string cameraKey, string lensKey)
         {
+            ///
+            ///        public static Position3D White10X = new Position3D(42.6015, 237.9857, -33.184);
+        //public static Position3D HeightMeasurePos = new Position3D(42.6015, 173.2717, -33.184);
             SystemCaliData systemCaliData = GlobalData.SystemCaliData;
             var heightPos = systemCaliData.GetCalisohPos().MarkPosition;
             var cameraPos = systemCaliData.GetCaliPos(cameraKey, lensKey);
@@ -58,12 +62,24 @@ namespace JZNB.AOI.Service.VisionService
             offset.X = cameraPos.X - heightPos.X;
             offset.Y = cameraPos.Y - heightPos.Y;
             offset.Z = cameraPos.Z - heightPos.Z;
-            return systemCaliData.GetCalisohPos().MarkPosition;
+          // offset.Z =  heightPos.Z;
+
+
+
+            return offset;
         }
+
+        public static Position3D GetCameraLensZ(string cameraKey, string lensKey)
+        {
+            SystemCaliData systemCaliData = GlobalData.SystemCaliData;
+            Position3D cameraPos = systemCaliData.GetCaliPos(cameraKey, lensKey);
+            return cameraPos;
+        }
+
         public static double GetHeightMeasureBaseValue ()
         {
-             SystemCaliData systemCaliData = GlobalData.SystemCaliData;
-             return systemCaliData.GetCalisohPos().BaseValue;
+
+             return GlobalData.SystemCaliData.Soh.BaseValue;
         }
 
         public static bool ChangeLens(string cameraKey, string lensKey)

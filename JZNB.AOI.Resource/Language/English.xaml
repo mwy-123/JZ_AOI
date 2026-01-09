@@ -204,12 +204,13 @@
     <sys:String x:Key="CannotFindWaferStr">Can not Find Wafer</sys:String>
     <sys:String x:Key="WaferPresenceStr">Wafer Presence Information</sys:String>
     <sys:String x:Key="CancelStr">Cancel</sys:String>
-    <sys:String x:Key="ConfirmSafetyStr">Important!!!Please Make Sure Wafer And Machine Safety and Continue!</sys:String>
+    <sys:String x:Key="ConfirmSafetyStr">WARN!!!  Please Make Sure Wafer And Machine Safety Before Continue!</sys:String>
     <sys:String x:Key="PleaseWaitStr">Please Wait...</sys:String>
     <sys:String x:Key="CannotFindWaferPresenceInfoInDBStr">Can not Find Wafer Presence Information In Database</sys:String>
     <sys:String x:Key="JobIsRunningStr">Job Is Running,Can not Execute This Operation!</sys:String>
     <sys:String x:Key="EmergencyHappenedStr">Emergency Happend,Can not Execute This Operation!</sys:String>
-    <sys:String x:Key="ABSMessageReceivedStr">ABS Message Received!</sys:String>
+    <sys:String x:Key="ABSMessageReceivedStr">ABS Message Received</sys:String>
+    <sys:String x:Key="PresentMessageErrorStr">Present Message Error</sys:String>
 
     
    

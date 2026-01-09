@@ -93,60 +93,67 @@ namespace JZNB.AOI.Recipe.ViewModel
                 MessageBox.Show("请先配置Mark点！", "Tips:", MessageBoxButton.OK);
                 return;
             }
-            var re = _motionService.AxesAbsMove3D(markPosition);
-
-            if(re == false)
-            {
-                return;
-            }
-            var img = _cameraService.GetImageByCameraKey(markPosition.CameraKey);
+ 
+            var img = CameraService.GetImageByCameraKey(markPosition.CameraKey);
             var dir = Path.Combine(_currentRecipe.RecipeRunningDirPath,_waferOffsetAlignmentByMark.Name);
             var imgName = $"{markPosition.Name}_{DateTime.Now.ToString("yyyyMMddHHmmss")}.bmp";
            
             img.ToBitmap().Save(Path.Combine(dir, imgName),ImageFormat.Bmp);
             var posRes = new ShapeMatchResult();
-            HalconService.TestFindOne(Path.Combine(dir, imgName), markPosition.TemplatePath,out posRes);
+            HalconService.TestFindOne(Path.Combine(dir, imgName), markPosition.TemplatePath,out posRes,out double s);
 
-            var camera = _cameraService.GetCamera(markPosition.CameraKey);
+            var camera = CameraService.GetCamera(markPosition.CameraKey);
             var cameraSize = new Position2D(camera.Config.Width,camera.Config.Height);
-            var scale = _cameraService.GetPixelEquivalentByCameraAndLens(markPosition.CameraKey, markPosition.LensKey);
-
-            var pos1 = OpenCVAlgService.GetTemplatePosOfStage(markPosition.TemplatePos,new Position2D(markPosition.X,markPosition.Y), (int)cameraSize.X, (int)cameraSize.Y,new Position2D(scale.Y,scale.X));
-
-            var pos = OpenCVAlgService.GetTemplatePosOfStage(new Position2D(posRes.Column,posRes.Row),new Position2D(markPosition.X,markPosition.Y), (int)cameraSize.X, (int)cameraSize.Y,new Position2D(scale.Y,scale.X));
-            var offset = new Position2D(Math.Round((pos1.X - pos.X),5) , Math.Round((pos1.Y - pos.Y), 5));
+            var scale = CameraService.GetPixelEquivalentByCameraAndLens(markPosition.CameraKey, markPosition.LensKey);
+            var pos1 = _waferOffsetAlignmentByMark.MarkStagePos;
+            var stagePos = new Position2D();
+            stagePos.X = _axisX.GetPosition();
+            stagePos.Y = _axisY.GetPosition();
+            var pos = OpenCVAlgService.GetTemplatePosOfStage(new Position2D(posRes.Column,posRes.Row), stagePos, (int)cameraSize.X, (int)cameraSize.Y,new Position2D(scale.Y,scale.X));
+            var offset = new Position2D(Math.Round((pos1.X  - pos.X ),5) , Math.Round((pos1.Y-pos.Y), 5));
             _waferOffsetAlignmentByMark.NowWaferOffset  = offset;
+            OffsetMarkScore = s;
+            OffsetMarkImgPos.X = offset.X;
+            OffsetMarkImgPos.Y = offset.Y;
+
         }
 
         [RelayCommand]
         private void TestOffsetAlignment()
         {
-            MarkPosition offsetMark = _waferOffsetAlignmentByMark.OffsetMark;
-            if (CurImageSource == null)
-            {
-                MessageBox.Show("请先采集图片!", "Tips:", MessageBoxButton.OK);
-                return;
-            }
-            if (offsetMark == null)
+            var markPosition = _waferOffsetAlignmentByMark.OffsetMark;
+            if (markPosition == null)
             {
                 MessageBox.Show("请先配置Mark点！", "Tips:", MessageBoxButton.OK);
                 return;
             }
-        
-            //移动到目标位置然后采图
-            Position positionInfo = new Position();
-            positionInfo.X = offsetMark.X;
-            positionInfo.Y = offsetMark.Y;
-            positionInfo.Z = offsetMark.Z;
-            positionInfo.Theta = offsetMark.Theta;
-            _motionService.AxesAbsMove3D(positionInfo);
-            //_cameraService.CaptureImage(SelectedCamera);
-            JZMat img = CurImageSource.ToJZMat();
-            EveryDieNoMat everyDieNoMat = new EveryDieNoMat();
-            double imgPosx = 0, imgPosy = 0;
-          
-            _offsetMarkImgPos.X = imgPosx;
-            _offsetMarkImgPos.Y = imgPosy;
+            var re = MotionService.AxesAbsMove3D(markPosition);
+
+            if (re == false)
+            {
+                return;
+            }
+            var img = CameraService.GetImageByCameraKey(markPosition.CameraKey);
+            var dir = Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferOffsetAlignmentByMark.Name);
+            var imgName = $"{markPosition.Name}_{DateTime.Now.ToString("yyyyMMddHHmmss")}.bmp";
+
+            img.ToBitmap().Save(Path.Combine(dir, imgName), ImageFormat.Bmp);
+            var posRes = new ShapeMatchResult();
+            HalconService.TestFindOne(Path.Combine(dir, imgName), markPosition.TemplatePath, out posRes, out double s);
+
+            var camera = CameraService.GetCamera(markPosition.CameraKey);
+            var cameraSize = new Position2D(camera.Config.Width, camera.Config.Height);
+            var scale = CameraService.GetPixelEquivalentByCameraAndLens(markPosition.CameraKey, markPosition.LensKey);
+            var pos1 = _waferOffsetAlignmentByMark.MarkStagePos;
+            var stagePos = new Position2D();
+            stagePos.X = _axisX.GetPosition();
+            stagePos.Y = _axisX.GetPosition();
+            var pos = OpenCVAlgService.GetTemplatePosOfStage(new Position2D(posRes.Column, posRes.Row), stagePos, (int)cameraSize.X, (int)cameraSize.Y, new Position2D(scale.Y, scale.X));
+            var offset = new Position2D(Math.Round((pos1.X - pos.X), 5), Math.Round((pos1.Y - pos.Y), 5));
+            _waferOffsetAlignmentByMark.NowWaferOffset = offset;
+            OffsetMarkScore = s;
+            OffsetMarkImgPos.X = offset.X;
+            OffsetMarkImgPos.Y = offset.Y;
 
 
         }
@@ -193,11 +200,11 @@ namespace JZNB.AOI.Recipe.ViewModel
 
             if(SelectedCamera.GetKey() != string.Empty)
             {
-                _cameraService.StopGrabbingAll();
-                CurImageSource = _cameraService.GetImageByCameraKey(SelectedCamera.GetKey());
+                CameraService.StopGrabbingAll();
+                currentFrameData = CameraService.GetImageByCameraKey(SelectedCamera.GetKey());
             }
 
-            if (CurImageSource.Data == null)
+            if (currentFrameData.Data == null)
             {
                 return;
             }
@@ -261,11 +268,11 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 Directory.CreateDirectory(Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferOffsetAlignmentByMark.Name));
             }
-            CurImageSource.ToBitmap().Save(imgPath, ImageFormat.Bmp);
+            currentFrameData.ToBitmap().Save(imgPath, ImageFormat.Bmp);
             HalconService.CreateShapeModel(imgPath, tempelateSavePath, rect);
 
             markPosition.CameraKey = SelectedCamera.GetKey();
-            markPosition.LensKey = SelectedLens.Name;
+            markPosition.LensKey = SelectLens.Name;
             markPosition.VisionThreshold = VisionThreshold;
             markPosition.LightValue = BrightFieldValue;
 
@@ -275,8 +282,17 @@ namespace JZNB.AOI.Recipe.ViewModel
             markPosition.Theta = _axisR.GetPosition();
 
             markPosition.TemplatePath = tempelateSavePath;
+            var camera = CameraService.GetCamera(markPosition.CameraKey);
+            var cameraSize = new Position2D(camera.Config.Width, camera.Config.Height);
+            var scale = CameraService.GetPixelEquivalentByCameraAndLens(markPosition.CameraKey, markPosition.LensKey);
+
             var posRes = new ShapeMatchResult();
-            HalconService.TestFindOne(imgPath, markPosition.TemplatePath, out posRes);
+            HalconService.TestFindOne(imgPath, markPosition.TemplatePath, out posRes, out double s);
+            var posImg = new Position2D();
+            posImg.X = posRes.Column;
+            posImg.Y = posRes.Row;
+            var pos1 = OpenCVAlgService.GetTemplatePosOfStage(posImg, new Position2D(markPosition.X, markPosition.Y), (int)cameraSize.X, (int)cameraSize.Y, new Position2D(scale.Y, scale.X));
+            _waferOffsetAlignmentByMark.MarkStagePos = pos1;
             markPosition.TemplatePos.X = posRes.Column;
             markPosition.TemplatePos.Y = posRes.Row;
         }
@@ -310,12 +326,12 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
             OffsetRange = _waferOffsetAlignmentByMark.OffsetRange;
 
-            _cameraService = NavContainer.NavService.Services?.GetService<ICameraService>();
-            _motionService = NavContainer.NavService.Services?.GetService<IMotionService>();
-            _axisX = _motionService?.AxisX;
-            _axisY = _motionService?.AxisY;
-            _axisZ = _motionService?.AxisZ;
-            _axisR = _motionService?.AxisR;
+            CameraService = NavContainer.NavService.Services?.GetService<ICameraService>();
+            MotionService = NavContainer.NavService.Services?.GetService<IMotionService>();
+            _axisX = MotionService?.AxisX;
+            _axisY = MotionService?.AxisY;
+            _axisZ = MotionService?.AxisZ;
+            _axisR = MotionService?.AxisR;
 
  
              WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(this, Commons.TOKEN_DRAW_ROI_COMPLETED, ResloveRoi);

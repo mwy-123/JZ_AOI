@@ -487,7 +487,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
             int waitTime = timeout > 0 ? timeout : _waitTimeout;
             if (_grabWaitEvent.WaitOne(waitTime))
             {
-                StopGrabbing();
+                //StopGrabbing();
                 IsGetGrabOne = false;
                 return _currentFrame;
             }
@@ -534,11 +534,11 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                         _currentFrame = frame;
                         _grabWaitEvent.Set();
 
-                        if (IsGetGrabOne)
-                        {
-                            _frameProcessCts?.Cancel();
-                            continue;
-                        }
+                        //if (IsGetGrabOne)
+                        //{
+                        //    //_frameProcessCts?.Cancel();
+                        //    continue;
+                        //}
 
                         // 触发事件
                         FrameArrived?.Invoke(this, frame);

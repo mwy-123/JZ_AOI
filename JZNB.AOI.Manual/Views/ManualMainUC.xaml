@@ -41,8 +41,7 @@
             </TabItem>
 
             <TabItem Header="{DynamicResource MotionIo}">
-                <motion:MotionIoUC Width="1200"
-                                   HorizontalAlignment="Left" />
+                <motion:MotionIoUC HorizontalAlignment="Left" />
             </TabItem>
         </TabControl>
 

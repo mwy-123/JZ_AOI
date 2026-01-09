@@ -1,0 +1,59 @@
+﻿<Window x:Class="JZNB.AOI.Main.Views.InitWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:JZNB.AOI.Main.Views"
+        xmlns:vm="clr-namespace:JZNB.AOI.Main.ViewModels" FontSize="26"
+        d:DataContext="{d:DesignInstance Type=vm:InitWindowViewModel}"
+        mc:Ignorable="d" WindowStyle="None" WindowStartupLocation="CenterScreen"
+        Background="{StaticResource LightInfoBrush}"
+        Title="InitHardwareWindow" Height="450" Width="800">
+    <Grid  Margin="5">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition />
+        </Grid.RowDefinitions>
+       
+            <TextBlock Text="{StaticResource ConfirmSafetyStr}" FontSize="20" FontWeight="Bold" 
+VerticalAlignment="Center" TextWrapping="Wrap" Margin="5" Style="{StaticResource TextBlockDefaultDanger}"/>
+
+        <Border Grid.Row="1" BorderBrush="Gray" BorderThickness="1">
+            <Button Grid.Row="1" Content="{DynamicResource InitStr}" Style="{StaticResource ButtonDanger}" Width="200" Margin="10"
+        Command="{Binding InitCommand}" CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}"/>
+        </Border>
+        
+        <Grid Grid.Row="2">
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition />
+                <RowDefinition />
+                <RowDefinition />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <Border Grid.Row="0" Grid.Column="0" BorderBrush="Gray" BorderThickness="1">
+                <TextBlock  Text="EFEM" Style="{StaticResource TextBlockDefaultPrimary}" Margin="5"/>
+            </Border>
+            <Border Grid.Row="0" Grid.Column="1" BorderBrush="Gray" BorderThickness="1"
+                    Background="{Binding IsEFEMInitOK, Converter={StaticResource InitStateToBackgroundConverter}}">
+                <TextBlock  Text="{Binding EFEMInitMessage}" Style="{StaticResource TextBlockDefaultPrimary}" HorizontalAlignment="Left"
+                Margin="5"/>
+            </Border>
+
+            <Border Grid.Row="1" Grid.Column="0" BorderBrush="Gray" BorderThickness="1">
+                <TextBlock  Text="Motion" Style="{StaticResource TextBlockDefaultPrimary}" Margin="5"/>
+            </Border>
+            <Border Grid.Row="1" Grid.Column="1" BorderBrush="Gray" BorderThickness="1"
+                    Background="{Binding IsMotionInitOK, Converter={StaticResource InitStateToBackgroundConverter}}">
+                <TextBlock  Text="{Binding MotionInitMessage}" Style="{StaticResource TextBlockDefaultPrimary}" HorizontalAlignment="Left"
+                    Margin="5"/>
+            </Border>
+
+        </Grid>
+    </Grid>
+</Window>

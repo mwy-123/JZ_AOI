@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using Dm;
 using HalconDotNet;
+using HandyControl.Controls;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.Camera;
 using JZNB.AOI.Globals;
@@ -12,12 +13,15 @@ using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.Camera.RotationCenterCali;
 using JZNB.AOI.Model.Turret;
+using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Resource.Converters;
+using JZNB.AOI.Service.CaliperService;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Camera.CaliService;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.Motion;
+using JZNB.AOI.Service.VisionService;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Identity.Client;
 using System;
@@ -31,6 +35,8 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media.Media3D;
 using System.Windows.Threading;
+using static Emgu.Util.Platform;
+using MessageBox = HandyControl.Controls.MessageBox;
 
 namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 {
@@ -178,9 +184,106 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         [RelayCommand]
         public async Task StartThickCali()
         {
-            (RotationCenterCaliResult!.CenterX, RotationCenterCaliResult!.CenterY) = CaliService!.QuasiCircle(RotationCenterCaliMode);
+            //(double X, double Y) = CaliService!.QuasiCircle(RotationCenterCaliMode);
 
-            MotionService!.AxesAbsMove2D(new Position2D(x: RotationCenterCaliResult!.CenterX, y: RotationCenterCaliResult!.CenterY));
+            //MotionService!.AxesAbsMove2D(new Position2D(x: X, y: Y));
+
+
+            List<double> Rows = new List<double>();
+            List<double> Cols = new List<double>();
+
+            HTuple row = new HTuple();
+            HTuple Col = new HTuple();
+
+            HObject cross = new HObject();
+            HObject image = new HObject();
+            HObject region = new HObject();
+            ICaliperService caliperService = NavService.Services?.GetService<ICaliperService>();
+
+            Position2D scale = new Position2D(SelectedCamera.MFTurret.TurretConfig.CurrentLens.PixelSizeCaliResult.PixelSizeX, SelectedCamera.MFTurret.TurretConfig.CurrentLens.PixelSizeCaliResult.PixelSizeY);
+
+
+            for (int i = 0; i < RotationCenterCaliMode.ThickCaliPos.Count; i++)
+            {
+                MotionService!.AxesAbsMove2D(new Position2D(x: RotationCenterCaliMode.ThickCaliPos[i].X, y: RotationCenterCaliMode.ThickCaliPos[i].Y));
+
+
+                Thread.Sleep(300);
+                CurrentFrameData = SelectedCamera?.GrabOne(500);
+                image.Dispose();
+                image = CurrentFrameData.ToHObject();
+                HOperatorSet.GetImageSize(image, out HTuple width, out HTuple height);
+                RakeCaliperInfo rakeCaliperInfo = new RakeCaliperInfo();
+                rakeCaliperInfo.Threshold = 20;
+                rakeCaliperInfo.Elements = 30;
+                rakeCaliperInfo.Select = EdgeSelect.First;
+                rakeCaliperInfo.Transition = EdgeTransition.Positive;
+                rakeCaliperInfo.SetRakeParam(RoiList[i]);
+                region.Dispose();
+                row.Dispose(); Col.Dispose();
+
+
+
+                caliperService.rake(image,out region, rakeCaliperInfo, out row, out Col);
+
+                cross.Dispose();
+                HOperatorSet.GenCrossContourXld(out cross, row, Col, 15, 0.37);
+
+                for (int j = 0; j < row.Length; j++)
+                {
+                    Position2D currentPos =  OpenCVAlgService.GetTemplatePosOfStage(new Position2D(x: Col[j], y: row[j]), new Position2D(x: RotationCenterCaliMode.ThickCaliPos[i].X, y: RotationCenterCaliMode.ThickCaliPos[i].Y), (int)width, (int)height, scale);
+                    Cols.Add(currentPos.X);
+                    Rows.Add(currentPos.Y);
+                }
+            }
+
+            LogService.Instance.Error("。。。。。");
+
+            HObject contour = new HObject();
+
+            HTuple ListRows = new HTuple();
+            HTuple ListCols = new HTuple();
+
+
+            foreach (var item in Rows)
+            {
+                HOperatorSet.TupleConcat(ListRows, item, out ListRows);
+            }
+
+            foreach (var item in Cols)
+            {
+                HOperatorSet.TupleConcat(ListCols, item, out ListCols);
+            }
+
+            // 步骤1：从机械坐标点生成 XLD 轮廓
+            // rows 对应 Y 坐标，cols 对应 X 坐标
+            HOperatorSet.GenContourPolygonXld(out contour, ListRows, ListCols);
+
+            // 步骤2：使用代数方法拟合圆
+            // Algorithm 参数说明：
+            //   "algebraic" - 代数拟合，计算速度快，适合粗定位
+            //   "ahuber"    - 带 Huber 权重的代数拟合，对离群点更鲁棒
+            //   "atukey"    - 带 Tukey 权重的代数拟合，对离群点最鲁棒
+            //   "geometric" - 几何拟合，更精确但计算量大
+            HOperatorSet.FitCircleContourXld(
+                contour,
+                "algebraic",    // Algorithm: 代数拟合算法
+                -1,             // MaxNumPoints: -1表示使用所有点
+                0,              // MaxClosureDist: 最大闭合距离，0表示不闭合
+                0,              // ClippingEndPoints: 裁剪端点数，0表示不裁剪
+                3,              // Iterations: 迭代次数
+                2,              // ClippingFactor: 裁剪因子
+                out HTuple centerRow,
+                out HTuple centerCol,
+                out HTuple radius,
+                out HTuple startPhi,
+                out HTuple endPhi,
+                out HTuple pointOrder);
+            HOperatorSet.GenCircle(out HObject circle111, centerRow, centerCol, radius);
+            HOperatorSet.Boundary(circle111, out HObject border, "inner");
+            HOperatorSet.GenCrossContourXld(out HObject cor111, ListRows, ListCols, 15, 0);
+
+            LogService.Instance.Error($"centerRow{centerRow}- centerCol{centerCol} radius{radius} ");
         }
 
         /// <summary>
@@ -780,23 +883,24 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         public (double MachineX, double MachineY) GetPiexToMachine(FrameData image, int pixeX, int pixeY)
         {
 
-            HTuple hv_Mat = new HTuple();
             HTuple ResMachineX, ResMachineY;
-            hv_Mat.Dispose();
-            HOperatorSet.ReadTuple("C:/Users/Admin/Desktop/GrayMat.tup", out hv_Mat);
 
             double currentMachineX = MotionService!.AxisX!.GetPosition();
             double currentMachineY = MotionService!.AxisY!.GetPosition();
 
-            int imageWidth = (int)image.Width / 2;
-            int imageHeight = (int)image.Height / 2;
+            double imageWidth = image.Width / 2;
+            double imageHeight = image.Height / 2;
+            SelectLens!.PixelSizeCaliResult.DoublesToMat2D();
 
-            HOperatorSet.AffineTransPoint2d(hv_Mat, pixeX - imageHeight, pixeY - imageWidth, out ResMachineX, out ResMachineY);
+            HOperatorSet.AffineTransPoint2d(SelectLens!.PixelSizeCaliResult.Mat2D, pixeX - imageHeight, pixeY - imageWidth, out ResMachineX, out ResMachineY);
 
             double MachineX = currentMachineX - ResMachineX;
             double MachineY = currentMachineY - ResMachineY;
-            hv_Mat.Dispose();
+
             ResMachineX.Dispose(); ResMachineY.Dispose();
+            MotionService.AxisX.MoveAbsolute(MachineX);
+            MotionService.AxisY.MoveAbsolute(MachineY);
+
             return (MachineX, MachineY);
         }
     }

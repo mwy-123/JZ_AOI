@@ -67,6 +67,12 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         BaseEFEMService efem;
         public LoadPortViewModel(BaseEFEMService efem)
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                EFEMDevice.EFEMIOState.LP1FoupOn = true;
+                EFEMDevice.EFEMIOState.LP2FoupOn = true;
+                CarrierID = "AAAAAA";
+            }
             this.efem = efem;
             LotNo = "Lot_" + DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss");          
 
@@ -204,10 +210,11 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             foreach (var item in items)
             {
                 var slot = (SlotInfo)item;
-                if (slot.IsAtCarrier)
-                {
-                    SelectedSlots.Add(slot);
-                }
+                //if (slot.IsAtCarrier)
+                //{
+                //    SelectedSlots.Add(slot);
+                //}
+                SelectedSlots.Add(slot);
 
             }
             str = Utils.TryFindResource("EndStr", "End");
@@ -285,7 +292,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                     LogService.Instance.Error($"{str1}: {LoadPort} {str2}", ModuleName);
                     return;
                 }
-                if(efem.IsMappingError(mapping))
+                if(!efem.IsMappingCorrect(mapping))
                 {
                     str = Utils.TryFindResource("MappingFormatErrorStr", "Mapping format is not correct");
                     LogService.Instance.Error($"{str}", ModuleName);

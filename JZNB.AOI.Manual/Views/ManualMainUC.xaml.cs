@@ -24,7 +24,6 @@ namespace JZNB.AOI.Manual.Views
     /// </summary>
     public partial class ManualMainUC : UserControl
     {
-      
 
         public ManualMainUC()
         {

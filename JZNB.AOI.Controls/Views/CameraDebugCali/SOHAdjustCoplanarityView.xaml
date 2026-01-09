@@ -1,8 +1,8 @@
 ﻿<UserControl x:Class="JZNB.AOI.Controls.Views.CameraDebugCali.SOHAdjustCoplanarityView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.CameraDebugCali"
              xmlns:hc="https://handyorg.github.io/handycontrol"
              xmlns:icon="http://metro.mahapps.com/winfx/xaml/iconpacks"
@@ -10,68 +10,83 @@
              xmlns:camera="clr-namespace:JZNB.AOI.Controls.Views.Camera"
              xmlns:convert="clr-namespace:JZNB.AOI.Resource.Converters;assembly=JZNB.AOI.Resource"
              xmlns:sv="http://sharpvectors.codeplex.com/svgc/"
-             xmlns:vm ="clr-namespace:JZNB.AOI.Controls.ViewModels.CameraDebugCali"
+             xmlns:vm="clr-namespace:JZNB.AOI.Controls.ViewModels.CameraDebugCali"
              d:DataContext="{d:DesignInstance Type=vm:SOHAdjustCoplanarityViewMode}"
-             mc:Ignorable="d" 
-             d:DesignHeight="1800" d:DesignWidth="2000">
+             mc:Ignorable="d"
+             d:DesignHeight="1800"
+             d:DesignWidth="2000">
     <UserControl.Resources>
-        <convert:Int2BooleanConverter x:Key="Int2BooleanConverter"/>
+        <convert:Int2BooleanConverter x:Key="Int2BooleanConverter" />
         <!-- 按钮样式 -->
-        <Style x:Key="ActionButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonPrimary}">
-            <Setter Property="MinWidth" Value="100"/>
-            <Setter Property="Height" Value="36"/>
-            <Setter Property="Margin" Value="5"/>
-            <Setter Property="hc:BorderElement.CornerRadius" Value="4"/>
+        <Style x:Key="ActionButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource ButtonPrimary}">
+            <Setter Property="MinWidth"
+                    Value="100" />
+            <Setter Property="Height"
+                    Value="36" />
+            <Setter Property="Margin"
+                    Value="5" />
+            <Setter Property="hc:BorderElement.CornerRadius"
+                    Value="4" />
         </Style>
 
-        <Style x:Key="SecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonDefault}">
-            <Setter Property="MinWidth" Value="100"/>
-            <Setter Property="Height" Value="36"/>
-            <Setter Property="Margin" Value="5"/>
-            <Setter Property="hc:BorderElement.CornerRadius" Value="4"/>
+        <Style x:Key="SecondaryButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource ButtonDefault}">
+            <Setter Property="MinWidth"
+                    Value="100" />
+            <Setter Property="Height"
+                    Value="36" />
+            <Setter Property="Margin"
+                    Value="5" />
+            <Setter Property="hc:BorderElement.CornerRadius"
+                    Value="4" />
         </Style>
     </UserControl.Resources>
 
     <Grid Margin="10">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="400" MinWidth="400"/>
-            <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="400"
+                              MinWidth="400" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
         <!-- ==================== 左侧控制面板 ==================== -->
-        <ScrollViewer Grid.Column="0" 
+        <ScrollViewer Grid.Column="0"
                       VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="0,0,5,0">
 
                 <!-- 提示信息卡片 -->
-                <hc:Card Margin="0,0,0,10" 
+                <hc:Card Margin="0,0,0,10"
                          Effect="{StaticResource EffectShadow2}"
                          BorderThickness="0">
                     <StackPanel>
                         <DockPanel Margin="5,5,0,5">
-                            <icon:PackIconMaterial Kind="InformationOutline" 
-                                                   Width="20" Height="20"
+                            <icon:PackIconMaterial Kind="InformationOutline"
+                                                   Width="20"
+                                                   Height="20"
                                                    Foreground="{DynamicResource PrimaryBrush}"
                                                    VerticalAlignment="Center"
-                                                   DockPanel.Dock="Left"/>
-                            <TextBlock Text="操作提示" 
-                                       FontSize="14" 
+                                                   DockPanel.Dock="Left" />
+                            <TextBlock Text="操作提示"
+                                       FontSize="14"
                                        FontWeight="Bold"
                                        Margin="8,0,0,0"
                                        VerticalAlignment="Center"
-                                       Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                       Foreground="{DynamicResource PrimaryTextBrush}" />
                         </DockPanel>
-                        <Border Background="{DynamicResource SecondaryRegionBrush}" 
-                                CornerRadius="4" 
+                        <Border Background="{DynamicResource SecondaryRegionBrush}"
+                                CornerRadius="4"
                                 Padding="12">
-                            <TextBlock TextWrapping="Wrap" 
+                            <TextBlock TextWrapping="Wrap"
                                        Foreground="{DynamicResource SecondaryTextBrush}"
                                        LineHeight="22">
-                                <Run Text="标定板测高点"/>
-                                <LineBreak/>
-                                <Run Text="使用测高传感器来调整标定板与轴的运动平面的共面度"/>
+                                <Run Text="标定板测高点" />
+                                <LineBreak />
+                                <Run Text="使用测高传感器来调整标定板与轴的运动平面的共面度" />
                             </TextBlock>
                         </Border>
                     </StackPanel>
@@ -81,25 +96,25 @@
                     <StackPanel Orientation="Vertical">
                         <!-- 亮度控制 -->
                         <DockPanel Margin="0,5,0,0">
-                            <icon:PackIconMaterial Kind="Lightbulb" 
-                                                   Width="20" Height="20"
+                            <icon:PackIconMaterial Kind="Lightbulb"
+                                                   Width="20"
+                                                   Height="20"
                                                    Foreground="{DynamicResource PrimaryBrush}"
-                                                   VerticalAlignment="Center"/>
-                            <TextBlock Text="亮度控制" 
-                                       FontSize="14" 
+                                                   VerticalAlignment="Center" />
+                            <TextBlock Text="亮度控制"
+                                       FontSize="14"
                                        FontWeight="Bold"
                                        Margin="8,0,0,0"
-                                       VerticalAlignment="Center"/>
+                                       VerticalAlignment="Center" />
                         </DockPanel>
-                        <camera:LightIntensityView
-                                ShowMinMaxIcons="True"
-                                CurrentIntensity="{Binding SelectedCamera.LightControl.CurrentIntensity, Mode=TwoWay}"
-                                MinIntensity="{Binding SelectedCamera.LightControl.LightInfo.MinIntensity}"
-                                MaxIntensity="{Binding SelectedCamera.LightControl.LightInfo.MaxIntensity}"
-                                IsConnected="{Binding SelectedCamera.LightControl.IsConnected}"
-                                NumericBoxWidth="90"
-                                NumericBoxHeight="26"
-                            Margin="0,0,0,10"/>
+                        <camera:LightIntensityView ShowMinMaxIcons="True"
+                                                   CurrentIntensity="{Binding SelectedCamera.LightControl.CurrentIntensity, Mode=TwoWay}"
+                                                   MinIntensity="{Binding SelectedCamera.LightControl.LightInfo.MinIntensity}"
+                                                   MaxIntensity="{Binding SelectedCamera.LightControl.LightInfo.MaxIntensity}"
+                                                   IsConnected="{Binding SelectedCamera.LightControl.IsConnected}"
+                                                   NumericBoxWidth="90"
+                                                   NumericBoxHeight="26"
+                                                   Margin="0,0,0,10" />
                     </StackPanel>
                 </hc:Card>
 
@@ -108,20 +123,24 @@
                         <!-- 亮度控制 -->
                         <DockPanel Margin="0,5,0,5">
                             <!-- 相机图标 -->
-                            <sv:SvgIcon Fill="{DynamicResource PrimaryBrush }" UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/SetExposure.svg" Width="20" Height="20" Margin="5,0,5,0"/>
-                            <TextBlock Text="曝光增益设置" 
-                                       FontSize="14" 
+                            <sv:SvgIcon Fill="{DynamicResource PrimaryBrush }"
+                                        UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/SetExposure.svg"
+                                        Width="20"
+                                        Height="20"
+                                        Margin="5,0,5,0" />
+                            <TextBlock Text="曝光增益设置"
+                                       FontSize="14"
                                        FontWeight="Bold"
                                        Margin="8,0,0,0"
-                                       VerticalAlignment="Center"/>
+                                       VerticalAlignment="Center" />
                         </DockPanel>
                         <!-- 曝光与增益模块 -->
                         <camera:ExposureGainView Margin="15,0,0,0"
-                        ExposureTime="{Binding SelectedCamera.Config.ExposureTime, Mode=TwoWay}"
-                        Gain="{Binding SelectedCamera.Config.Gain, Mode=TwoWay}"
-                        ApplyExposureCommand="{Binding ApplyExposureCommand}"
-                        TextBoxWidth="220"
-                        ApplyGainCommand="{Binding ApplyGainCommand}"/>
+                                                 ExposureTime="{Binding SelectedCamera.Config.ExposureTime, Mode=TwoWay}"
+                                                 Gain="{Binding SelectedCamera.Config.Gain, Mode=TwoWay}"
+                                                 ApplyExposureCommand="{Binding ApplyExposureCommand}"
+                                                 TextBoxWidth="220"
+                                                 ApplyGainCommand="{Binding ApplyGainCommand}" />
 
                     </StackPanel>
                 </hc:Card>
@@ -132,274 +151,139 @@
                          BorderThickness="0">
                     <StackPanel>
                         <DockPanel Margin="5,5,0,5">
-                            <icon:PackIconMaterial Kind="AxisArrow" 
-                                                   Width="20" Height="20"
+                            <icon:PackIconMaterial Kind="AxisArrow"
+                                                   Width="20"
+                                                   Height="20"
                                                    Foreground="{DynamicResource PrimaryBrush}"
-                                                   VerticalAlignment="Center"/>
-                            <TextBlock Text="轴控制" 
-                                       FontSize="14" 
+                                                   VerticalAlignment="Center" />
+                            <TextBlock Text="轴控制"
+                                       FontSize="14"
                                        FontWeight="Bold"
                                        Margin="8,0,0,0"
-                                       VerticalAlignment="Center"/>
+                                       VerticalAlignment="Center" />
                         </DockPanel>
-                        <axis:SingleAxisUC Margin="0,0,0,5"/>
-                    </StackPanel>
-                </hc:Card>
-
-                <!-- 标定板共面度参数选择 -->
-                <hc:Card Margin="0,0,0,10" Effect="{StaticResource EffectShadow2}" BorderThickness="0">
-                    <StackPanel Orientation="Vertical">
-                        <!-- 标题栏 -->
-                        <DockPanel Margin="5,5,0,5">
-                            <icon:PackIconMaterial Kind="TuneVertical" 
-                                   Width="20" Height="20"
-                                   Foreground="{DynamicResource PrimaryBrush}"
-                                   VerticalAlignment="Center"/>
-                            <TextBlock Text="标定板共面度参数设置" 
-                       FontSize="14" 
-                       FontWeight="Bold"
-                       Margin="8,0,0,0"
-                       VerticalAlignment="Center"/>
-                        </DockPanel>
-
-                        <!-- 参数设置区域 -->
-                        <Border Background="{DynamicResource SecondaryRegionBrush}" 
-                CornerRadius="4" 
-                Padding="10"
-                Margin="5">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <!-- 第一行：移动方向 -->
-                                <TextBlock Grid.Row="0" Grid.Column="0"
-                           Text="移动方向:" 
-                           VerticalAlignment="Center"
-                           Margin="0,0,10,10"
-                           FontWeight="SemiBold"/>
-                                <StackPanel Grid.Row="0" Grid.Column="1" 
-                            Orientation="Horizontal"
-                            Margin="0,0,0,10">
-                                    <RadioButton Content="X 轴方向" 
-                                 GroupName="MoveDirection"
-                                 IsChecked="{Binding IsXDirection}"
-                                 Style="{StaticResource RadioButtonIcon}"
-                                 Margin="0,0,20,0"/>
-                                    <RadioButton Content="Y 轴方向" 
-                                 GroupName="MoveDirection"
-                                 IsChecked="{Binding IsYDirection}"
-                                 Style="{StaticResource RadioButtonIcon}"/>
-                                </StackPanel>
-
-                                <!-- 第二行：步距设置 -->
-                                <TextBlock Grid.Row="1" Grid.Column="0"
-                           Text="移动步距:" 
-                           VerticalAlignment="Center"
-                           Margin="0,0,10,10"
-                           FontWeight="SemiBold"/>
-                                <StackPanel Grid.Row="1" Grid.Column="1" 
-                            Orientation="Horizontal"
-                            Margin="0,0,0,10">
-                                    <hc:NumericUpDown Value="{Binding StepDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                      Minimum="0.001"
-                                      Maximum="1000"
-                                      Increment="0.1"
-                                      DecimalPlaces="3"
-                                      Width="120"
-                                      Height="30"
-                                      hc:InfoElement.Placeholder="输入步距"
-                                      Style="{StaticResource NumericUpDownExtend}"/>
-                                    <TextBlock Text="mm" 
-                               VerticalAlignment="Center"
-                               Margin="8,0,0,0"
-                               Foreground="{DynamicResource SecondaryTextBrush}"/>
-                                </StackPanel>
-
-                                <!-- 第三行：移动次数 -->
-                                <TextBlock Grid.Row="2" Grid.Column="0"
-                           Text="移动次数:" 
-                           VerticalAlignment="Center"
-                           Margin="0,0,10,0"
-                           FontWeight="SemiBold"/>
-                                <StackPanel Grid.Row="2" Grid.Column="1" 
-                            Orientation="Horizontal">
-                                    <hc:NumericUpDown Value="{Binding MoveCount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                      Minimum="1"
-                                      Maximum="100"
-                                      Increment="1"
-                                      DecimalPlaces="0"
-                                      Width="120"
-                                      Height="30"
-                                      hc:InfoElement.Placeholder="输入次数"
-                                      Style="{StaticResource NumericUpDownExtend}"/>
-                                    <TextBlock Text="次" 
-                               VerticalAlignment="Center"
-                               Margin="8,0,0,0"
-                               Foreground="{DynamicResource SecondaryTextBrush}"/>
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-
-                        <!-- 预览信息 -->
-                        <Border Background="{DynamicResource InfoBrush}" 
-                CornerRadius="4" 
-                Padding="10"
-                Margin="5,0,5,5"
-                Opacity="0.8">
-                            <StackPanel Orientation="Horizontal">
-                                <icon:PackIconMaterial Kind="InformationOutline" 
-                                       Width="16" Height="16"
-                                       Foreground="White"
-                                       VerticalAlignment="Center"/>
-                                <TextBlock Margin="8,0,0,0"
-                           VerticalAlignment="Center"
-                           Foreground="White">
-                                    <TextBlock.Text>
-                                        <MultiBinding StringFormat="将沿 {0} 轴方向，每次移动 {1:F3} mm，共移动 {2} 次，总行程 {3:F3} mm">
-                                            <Binding Path="SelectedDirectionText"/>
-                                            <Binding Path="StepDistance"/>
-                                            <Binding Path="MoveCount"/>
-                                            <Binding Path="TotalDistance"/>
-                                        </MultiBinding>
-                                    </TextBlock.Text>
-                                </TextBlock>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- 操作按钮 -->
-                        <UniformGrid Columns="3" Margin="5,5,5,10">
-                            <Button Command="{Binding StartCoplanarityMeasureCommand}"
-                    Style="{StaticResource ButtonSuccess}"
-                    Margin="2"
-                    Height="36"
-                    hc:BorderElement.CornerRadius="4"
-                    IsEnabled="{Binding CanStartMeasure}">
-                                <StackPanel Orientation="Horizontal">
-                                    <icon:PackIconMaterial Kind="Play" 
-                                           Width="16" Height="16"
-                                           VerticalAlignment="Center"/>
-                                    <TextBlock Text="开始测量" 
-                               Margin="5,0,0,0"
-                               VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
-
-                            <Button Command="{Binding StopCoplanarityMeasureCommand}"
-                    Style="{StaticResource ButtonDanger}"
-                    Margin="2"
-                    Height="36"
-                    hc:BorderElement.CornerRadius="4"
-                    IsEnabled="{Binding IsMeasuring}">
-                                <StackPanel Orientation="Horizontal">
-                                    <icon:PackIconMaterial Kind="Stop" 
-                                           Width="16" Height="16"
-                                           VerticalAlignment="Center"/>
-                                    <TextBlock Text="停止测量" 
-                               Margin="5,0,0,0"
-                               VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
-
-                            <Button Command="{Binding ResetParametersCommand}"
-                    Style="{StaticResource ButtonWarning}"
-                    Margin="2"
-                    Height="36"
-                    hc:BorderElement.CornerRadius="4">
-                                <StackPanel Orientation="Horizontal">
-                                    <icon:PackIconMaterial Kind="Refresh" 
-                                           Width="16" Height="16"
-                                           VerticalAlignment="Center"/>
-                                    <TextBlock Text="重置参数" 
-                               Margin="5,0,0,0"
-                               VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
-                        </UniformGrid>
+                        <axis:SingleAxisUC Margin="0,0,0,5" />
                     </StackPanel>
                 </hc:Card>
 
                 <!-- 标定点位管理 -->
-                <hc:Card Margin="0,0,0,10" Effect="{StaticResource EffectShadow2}" BorderThickness="0">
+                <hc:Card Margin="0,0,0,10"
+                         Effect="{StaticResource EffectShadow2}"
+                         BorderThickness="0">
                     <StackPanel>
                         <!-- 标题栏 -->
                         <DockPanel Margin="5,5,0,5">
-                            <sv:SvgIcon Fill="{DynamicResource PrimaryBrush}" 
-                        UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/PosMags.svg" 
-                        Width="20" Height="20" Margin="5,0,5,0"/>
-                            <TextBlock Text="标定板平行面调整" 
-                               FontSize="14" 
-                               FontWeight="Bold"
-                               Margin="8,0,0,0"
-                               VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding CaliBoardAnglePos.Count, StringFormat='共 {0} 个点位'}" 
-                               FontSize="12"
-                               Margin="15,0,0,0"
-                               VerticalAlignment="Center"
-                               Foreground="{DynamicResource SecondaryTextBrush}"/>
+                            <sv:SvgIcon Fill="{DynamicResource PrimaryBrush}"
+                                        UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/PosMags.svg"
+                                        Width="20"
+                                        Height="20"
+                                        Margin="5,0,5,0" />
+                            <TextBlock Text="标定板平行面调整"
+                                       FontSize="14"
+                                       FontWeight="Bold"
+                                       Margin="8,0,0,0"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding CaliBoardAnglePos.Count, StringFormat='共 {0} 个点位'}"
+                                       FontSize="12"
+                                       Margin="15,0,0,0"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource SecondaryTextBrush}" />
                         </DockPanel>
+                        <Border Background="{DynamicResource InfoBrush}"
+                                CornerRadius="4"
+                                Padding="10"
+                                Margin="5,0,5,5"
+                                Opacity="0.8">
+                            <StackPanel Orientation="Horizontal">
+                                <icon:PackIconMaterial Kind="InformationOutline"
+                                                       Width="16"
+                                                       Height="16"
+                                                       Foreground="White"
+                                                       VerticalAlignment="Center" />
+                                <TextBlock Text="采图计算十字中心与角度矫正"
+                                           Margin="8,0,0,0"
+                                           VerticalAlignment="Center"
+                                           Foreground="White" />
 
-                        <!-- 添加需要移动的点位 -->
-                        <UniformGrid Columns="3" Margin="0,5,0,5">
-                            <Button Command="{Binding AddCurrentPosCommand}"
+
+                            </StackPanel>
+                        </Border>
+
+                        <UniformGrid Columns="3"
+                                     Margin="0,5,0,5">
+
+                            <Button Command="{Binding CreateCrossMoldCommand}"
+                                    Style="{StaticResource ButtonPrimary}"
+                                    Margin="2"
+                                    Width="140"
+                                    Height="36"
+                                    hc:BorderElement.CornerRadius="4"
+                                    ToolTip="绘制ROI区域创建模板">
+                                <StackPanel Orientation="Horizontal">
+                                    <icon:PackIconMaterial Kind="CameraMeteringCenter"
+                                                           Width="16"
+                                                           Height="16"
+                                                           VerticalAlignment="Center" />
+                                    <TextBlock Text="创建十字模板"
+                                               Margin="5,0,0,0"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding CalculatorCrossPositionCommand}"
+                                    Style="{StaticResource ButtonWarning}"
+                                    Margin="2"
+                                    Width="140"
+                                    Height="36"
+                                    hc:BorderElement.CornerRadius="4"
+                                    ToolTip="计算十字图像坐标">
+                                <StackPanel Orientation="Horizontal">
+                                    <icon:PackIconMaterial Kind="Calculator"
+                                                           Width="16"
+                                                           Height="16"
+                                                           VerticalAlignment="Center" />
+                                    <TextBlock Text="计算十字坐标"
+                                               Margin="5,0,0,0"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding StartAngleRectifyCommand}"
                                     Style="{StaticResource ButtonSuccess}"
                                     Margin="2"
                                     Width="120"
                                     Height="36"
                                     hc:BorderElement.CornerRadius="4"
-                                    ToolTip="添加当前机械位置作为标定点">
+                                    ToolTip="进行标定板角度矫正">
                                 <StackPanel Orientation="Horizontal">
-                                    <icon:PackIconMaterial Kind="GenderTransgender" 
-                                                           Width="16" Height="16"
-                                                           VerticalAlignment="Center"/>
-                                    <TextBlock Text="获取测高值" 
+                                    <icon:PackIconMaterial Kind="AngleAcute"
+                                                           Width="16"
+                                                           Height="16"
+                                                           VerticalAlignment="Center" />
+                                    <TextBlock Text="开始角度矫正"
                                                Margin="5,0,0,0"
-                                               VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
-
-                            <Button Command="{Binding GetSOHCommand}"
-                                    Style="{StaticResource ButtonInfo}"
-                                    Margin="2"
-                                    Height="40"
-                                    hc:BorderElement.CornerRadius="4">
-                                <StackPanel Orientation="Horizontal">
-                                    <icon:PackIconMaterial Kind="SetSplit" 
-                                                           Width="16" Height="16"
-                                                           VerticalAlignment="Center"/>
-                                    <TextBlock Text="设置测高点" 
-                                               Margin="5,0,0,0"
-                                               VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
-
-                            <Button Command="{Binding GetCrossCenterCommand}"
-                                    Style="{StaticResource ButtonPrimary}"
-                                    Margin="2"
-                                    Width="120"
-                                    Height="36"
-                                    hc:BorderElement.CornerRadius="4"
-                                    ToolTip="检测当前十字坐标">
-                                <StackPanel Orientation="Horizontal">
-                                    <icon:PackIconMaterial Kind="CameraMeteringCenter" 
-                                                           Width="16" Height="16"
-                                                           VerticalAlignment="Center"/>
-                                    <TextBlock Text="获取十字中心" 
-                                               Margin="5,0,0,0"
-                                               VerticalAlignment="Center"/>
+                                               VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
                         </UniformGrid>
-
+                        <Border Background="{DynamicResource SecondaryRegionBrush}"
+                                CornerRadius="4"
+                                Padding="10"
+                                Margin="5">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="矫正角度:"
+                                           VerticalAlignment="Bottom"
+                                           Margin="0,0,10,0"
+                                           FontWeight="SemiBold" />
+                                <TextBox Text="{Binding AngleValue}"
+                                         Width="100" />
+                                <TextBlock Text="°"
+                                           VerticalAlignment="Top"
+                                           Margin="8,0,0,0"
+                                           Foreground="{DynamicResource SecondaryTextBrush}" />
+                            </StackPanel>
+                        </Border>
                         <!-- 标定点位DataGrid（新增右键菜单+行内移动按钮） -->
                         <DataGrid x:Name="CalibrationPosDataGrid"
-                                  ItemsSource="{Binding CaliBoardAnglePos}"
+                                  ItemsSource="{Binding CrossCenterPos}"
                                   SelectedItem="{Binding SelectedCaliBoardAnglePos, Mode=TwoWay}"
                                   AutoGenerateColumns="False"
                                   CanUserAddRows="False"
@@ -413,44 +297,52 @@
                             <DataGrid.ContextMenu>
                                 <ContextMenu Width="150">
                                     <!-- 更新选中坐标 -->
-                                    <MenuItem Header="更新坐标" 
-                                            Command="{Binding PlacementTarget.DataContext.UpdateSelectedPosCommand, 
+                                    <MenuItem Header="更新坐标"
+                                              Command="{Binding PlacementTarget.DataContext.UpdateSelectedPosCommand, 
                                             RelativeSource={RelativeSource AncestorType=ContextMenu}}"
-                                            CommandParameter="{Binding PlacementTarget.SelectedItem, 
+                                              CommandParameter="{Binding PlacementTarget.SelectedItem, 
                                             RelativeSource={RelativeSource AncestorType=ContextMenu}}"
-                                            IsEnabled="{Binding PlacementTarget.SelectedItem, 
+                                              IsEnabled="{Binding PlacementTarget.SelectedItem, 
                                             RelativeSource={RelativeSource AncestorType=ContextMenu}, 
                                             Converter={StaticResource Object2BooleanConverter}}">
                                         <MenuItem.Icon>
-                                            <icon:PackIconMaterial Kind="Update" Width="16" Height="16"/>
+                                            <icon:PackIconMaterial Kind="Update"
+                                                                   Width="16"
+                                                                   Height="16" />
                                         </MenuItem.Icon>
                                     </MenuItem>
 
                                     <!-- 删除选中坐标 -->
-                                    <MenuItem Header="删除坐标" 
-                                            Command="{Binding PlacementTarget.DataContext.DelSelectedPosCommand, 
+                                    <MenuItem Header="删除坐标"
+                                              Command="{Binding PlacementTarget.DataContext.DelSelectedPosCommand, 
                                             RelativeSource={RelativeSource AncestorType=ContextMenu}}"
-                                            CommandParameter="{Binding PlacementTarget.SelectedItem, 
+                                              CommandParameter="{Binding PlacementTarget.SelectedItem, 
                                             RelativeSource={RelativeSource AncestorType=ContextMenu}}"
-                                            IsEnabled="{Binding PlacementTarget.SelectedItem, 
+                                              IsEnabled="{Binding PlacementTarget.SelectedItem, 
                                             RelativeSource={RelativeSource AncestorType=ContextMenu}, 
                                             Converter={StaticResource Object2BooleanConverter}}">
                                         <MenuItem.Icon>
-                                            <icon:PackIconMaterial Kind="Delete" Width="16" Height="16" Foreground="Red"/>
+                                            <icon:PackIconMaterial Kind="Delete"
+                                                                   Width="16"
+                                                                   Height="16"
+                                                                   Foreground="Red" />
                                         </MenuItem.Icon>
                                     </MenuItem>
 
-                                    <Separator/>
+                                    <Separator />
 
                                     <!-- 删除所有坐标 -->
-                                    <MenuItem Header="删除所有坐标" 
-                                          Command="{Binding PlacementTarget.DataContext.DelAllPosCommand, 
+                                    <MenuItem Header="删除所有坐标"
+                                              Command="{Binding PlacementTarget.DataContext.DelAllPosCommand, 
                                                     RelativeSource={RelativeSource AncestorType=ContextMenu}}"
-                                          IsEnabled="{Binding PlacementTarget.DataContext.CalibrationPositions.Count, 
+                                              IsEnabled="{Binding PlacementTarget.DataContext.CalibrationPositions.Count, 
                                                       RelativeSource={RelativeSource AncestorType=ContextMenu}, 
                                                       Converter={StaticResource Int2BooleanConverter}}">
                                         <MenuItem.Icon>
-                                            <icon:PackIconMaterial Kind="DeleteForever" Width="16" Height="16" Foreground="Red"/>
+                                            <icon:PackIconMaterial Kind="DeleteForever"
+                                                                   Width="16"
+                                                                   Height="16"
+                                                                   Foreground="Red" />
                                         </MenuItem.Icon>
                                     </MenuItem>
                                 </ContextMenu>
@@ -459,98 +351,551 @@
 
                             <DataGrid.Columns>
 
-                                <DataGridTextColumn Header="序号" 
-                                    Binding="{Binding Index}" 
-                                    Width="10*">
+                                <DataGridTextColumn Header="序号"
+                                                    Binding="{Binding Index}"
+                                                    Width="10*">
                                     <DataGridTextColumn.HeaderStyle>
                                         <Style TargetType="DataGridColumnHeader">
-                                            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                            <Setter Property="HorizontalContentAlignment"
+                                                    Value="Center" />
                                         </Style>
                                     </DataGridTextColumn.HeaderStyle>
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
-                                            <Setter Property="HorizontalAlignment" Value="Center"/>
-                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                            <Setter Property="HorizontalAlignment"
+                                                    Value="Center" />
+                                            <Setter Property="VerticalAlignment"
+                                                    Value="Center" />
                                         </Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
 
 
-                                <DataGridTextColumn Header="X轴" 
-                                    Binding="{Binding X, StringFormat=F3}" 
-                                    Width="15*">
+                                <DataGridTextColumn Header="X轴"
+                                                    Binding="{Binding X, StringFormat=F3}"
+                                                    Width="15*">
                                     <DataGridTextColumn.HeaderStyle>
                                         <Style TargetType="DataGridColumnHeader">
-                                            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                            <Setter Property="HorizontalContentAlignment"
+                                                    Value="Center" />
                                         </Style>
                                     </DataGridTextColumn.HeaderStyle>
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
-                                            <Setter Property="HorizontalAlignment" Value="Center"/>
-                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                            <Setter Property="HorizontalAlignment"
+                                                    Value="Center" />
+                                            <Setter Property="VerticalAlignment"
+                                                    Value="Center" />
                                         </Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
 
-                                <DataGridTextColumn Header="Y轴" 
-                                    Binding="{Binding Y, StringFormat=F3}" 
-                                    Width="15*">
+                                <DataGridTextColumn Header="Y轴"
+                                                    Binding="{Binding Y, StringFormat=F3}"
+                                                    Width="15*">
                                     <DataGridTextColumn.HeaderStyle>
                                         <Style TargetType="DataGridColumnHeader">
-                                            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                            <Setter Property="HorizontalContentAlignment"
+                                                    Value="Center" />
                                         </Style>
                                     </DataGridTextColumn.HeaderStyle>
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
-                                            <Setter Property="HorizontalAlignment" Value="Center"/>
-                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                            <Setter Property="HorizontalAlignment"
+                                                    Value="Center" />
+                                            <Setter Property="VerticalAlignment"
+                                                    Value="Center" />
                                         </Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
 
-                                <DataGridTextColumn Header="Z轴" 
-                                    Binding="{Binding Z, StringFormat=F3}" 
-                                    Width="15*">
+                                <DataGridTextColumn Header="Z轴"
+                                                    Binding="{Binding Z, StringFormat=F3}"
+                                                    Width="15*">
                                     <DataGridTextColumn.HeaderStyle>
                                         <Style TargetType="DataGridColumnHeader">
-                                            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                            <Setter Property="HorizontalContentAlignment"
+                                                    Value="Center" />
                                         </Style>
                                     </DataGridTextColumn.HeaderStyle>
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
-                                            <Setter Property="HorizontalAlignment" Value="Center"/>
-                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                            <Setter Property="HorizontalAlignment"
+                                                    Value="Center" />
+                                            <Setter Property="VerticalAlignment"
+                                                    Value="Center" />
                                         </Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
 
                                 <!-- 行内移动按钮列 -->
-                                <DataGridTemplateColumn Header="操作" Width="17*">
+                                <DataGridTemplateColumn Header="操作"
+                                                        Width="17*">
                                     <DataGridTemplateColumn.HeaderStyle>
                                         <Style TargetType="DataGridColumnHeader">
-                                            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                            <Setter Property="HorizontalContentAlignment"
+                                                    Value="Center" />
                                         </Style>
                                     </DataGridTemplateColumn.HeaderStyle>
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Grid HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center">
                                                 <!-- 关键修改在这里 -->
                                                 <Button Command="{Binding DataContext.MoveToSelectedPosCommand, 
                                           RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                    CommandParameter="{Binding}"
-                                                    Style="{StaticResource ButtonInfo}"
-                                                    Width="70"
-                                                    HorizontalAlignment="Left"
-                                                    Height="28"
-                                                    hc:BorderElement.CornerRadius="4">
+                                                        CommandParameter="{Binding}"
+                                                        Style="{StaticResource ButtonInfo}"
+                                                        Width="70"
+                                                        HorizontalAlignment="Left"
+                                                        Height="28"
+                                                        hc:BorderElement.CornerRadius="4">
                                                     <StackPanel Orientation="Horizontal">
-                                                        <sv:SvgIcon Fill="{DynamicResource WhiteBrush}" 
-                                    UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/PosMove.svg" 
-                                    Width="14" Height="14" VerticalAlignment="Center"/>
-                                                        <TextBlock Text="移动" 
-                                   Margin="3,0,0,0"
-                                   VerticalAlignment="Center"
-                                   FontSize="12"/>
+                                                        <sv:SvgIcon Fill="{DynamicResource WhiteBrush}"
+                                                                    UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/PosMove.svg"
+                                                                    Width="14"
+                                                                    Height="14"
+                                                                    VerticalAlignment="Center" />
+                                                        <TextBlock Text="移动"
+                                                                   Margin="3,0,0,0"
+                                                                   VerticalAlignment="Center"
+                                                                   FontSize="12" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </hc:Card>
+
+                <!-- 标定板共面度参数选择 -->
+                <hc:Card Margin="0,0,0,10"
+                         Effect="{StaticResource EffectShadow2}"
+                         BorderThickness="0">
+                    <StackPanel Orientation="Vertical">
+                        <!-- 标题栏 -->
+                        <DockPanel Margin="5,5,0,5">
+                            <icon:PackIconMaterial Kind="TuneVertical"
+                                                   Width="20"
+                                                   Height="20"
+                                                   Foreground="{DynamicResource PrimaryBrush}"
+                                                   VerticalAlignment="Center" />
+                            <TextBlock Text="标定板共面度参数设置"
+                                       FontSize="14"
+                                       FontWeight="Bold"
+                                       Margin="8,0,0,0"
+                                       VerticalAlignment="Center" />
+                        </DockPanel>
+
+                        <!-- 参数设置区域 -->
+                        <Border Background="{DynamicResource SecondaryRegionBrush}"
+                                CornerRadius="4"
+                                Padding="10"
+                                Margin="5">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- 第一行：移动方向 -->
+                                <TextBlock Grid.Row="0"
+                                           Grid.Column="0"
+                                           Text="移动方向:"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,10,10"
+                                           FontWeight="SemiBold" />
+                                <StackPanel Grid.Row="0"
+                                            Grid.Column="1"
+                                            Orientation="Horizontal"
+                                            Margin="0,0,0,10">
+                                    <RadioButton Content="X 轴方向"
+                                                 GroupName="MoveDirection"
+                                                 IsChecked="{Binding IsXDirection}"
+                                                 Style="{StaticResource RadioButtonIcon}"
+                                                 Margin="0,0,20,0" />
+                                    <RadioButton Content="Y 轴方向"
+                                                 GroupName="MoveDirection"
+                                                 IsChecked="{Binding IsYDirection}"
+                                                 Style="{StaticResource RadioButtonIcon}" />
+                                </StackPanel>
+
+                                <!-- 第二行：步距设置 -->
+                                <TextBlock Grid.Row="1"
+                                           Grid.Column="0"
+                                           Text="移动步距:"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,10,10"
+                                           FontWeight="SemiBold" />
+                                <StackPanel Grid.Row="1"
+                                            Grid.Column="1"
+                                            Orientation="Horizontal"
+                                            Margin="0,0,0,10">
+                                    <hc:NumericUpDown Value="{Binding StepDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      Minimum="0.001"
+                                                      Maximum="1000"
+                                                      Increment="0.1"
+                                                      DecimalPlaces="3"
+                                                      Width="120"
+                                                      Height="30"
+                                                      hc:InfoElement.Placeholder="输入步距"
+                                                      Style="{StaticResource NumericUpDownExtend}" />
+                                    <TextBlock Text="mm"
+                                               VerticalAlignment="Center"
+                                               Margin="8,0,0,0"
+                                               Foreground="{DynamicResource SecondaryTextBrush}" />
+                                </StackPanel>
+
+                                <!-- 第三行：移动次数 -->
+                                <TextBlock Grid.Row="2"
+                                           Grid.Column="0"
+                                           Text="移动次数:"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,10,0"
+                                           FontWeight="SemiBold" />
+                                <StackPanel Grid.Row="2"
+                                            Grid.Column="1"
+                                            Orientation="Horizontal">
+                                    <hc:NumericUpDown Value="{Binding MoveCount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      Minimum="1"
+                                                      Maximum="100"
+                                                      Increment="1"
+                                                      DecimalPlaces="0"
+                                                      Width="120"
+                                                      Height="30"
+                                                      hc:InfoElement.Placeholder="输入次数"
+                                                      Style="{StaticResource NumericUpDownExtend}" />
+                                    <TextBlock Text="次"
+                                               VerticalAlignment="Center"
+                                               Margin="8,0,0,0"
+                                               Foreground="{DynamicResource SecondaryTextBrush}" />
+                                </StackPanel>
+                                <!-- 第四行：测高值 -->
+                                <TextBlock Grid.Row="3"
+                                           Grid.Column="0"
+                                           Text="测高数据:"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,10,0"
+                                           FontWeight="SemiBold" />
+                                <StackPanel Grid.Row="3"
+                                            Grid.Column="1"
+                                            Orientation="Horizontal">
+                                    <TextBox Text="{Binding CurMeasureValue}"
+                                             Width="120"
+                                             Margin="0 5 0 0"
+                                             IsReadOnly="True" />
+                                    <TextBlock Text="um"
+                                               VerticalAlignment="Center"
+                                               Margin="8,0,0,0"
+                                               Foreground="{DynamicResource SecondaryTextBrush}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- 预览信息 -->
+                        <Border Background="{DynamicResource InfoBrush}"
+                                CornerRadius="4"
+                                Padding="10"
+                                Margin="5,0,5,5"
+                                Opacity="0.8">
+                            <StackPanel Orientation="Horizontal">
+                                <icon:PackIconMaterial Kind="InformationOutline"
+                                                       Width="16"
+                                                       Height="16"
+                                                       Foreground="White"
+                                                       VerticalAlignment="Center" />
+                                <TextBlock Margin="8,0,0,0"
+                                           VerticalAlignment="Center"
+                                           Foreground="White">
+                                    <TextBlock.Text>
+                                        <MultiBinding StringFormat="将沿 {0} 轴方向，每次移动 {1:F3} mm，共移动 {2} 次，总行程 {3:F3} mm">
+                                            <Binding Path="SelectedDirectionText" />
+                                            <Binding Path="StepDistance" />
+                                            <Binding Path="MoveCount" />
+                                            <Binding Path="TotalDistance" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 操作按钮 -->
+                        <StackPanel Orientation="Horizontal"
+                                    Margin="5">
+                            <Button Command="{Binding StartSingleMeasureCommand}"
+                                    Style="{StaticResource ButtonSuccess}"
+                                    Margin="2"
+                                    Height="36"
+                                    hc:BorderElement.CornerRadius="4"
+                                    IsEnabled="{Binding CanStartMeasure}">
+                                <StackPanel Orientation="Horizontal">
+                                    <icon:PackIconMaterial Kind="Play"
+                                                           Width="16"
+                                                           Height="16"
+                                                           VerticalAlignment="Center" />
+                                    <TextBlock Text="单次测量"
+                                               Margin="5,0,0,0"
+                                               VerticalAlignment="Center"
+                                               ToolTip="只测量当前位置的一次数据"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding StartCoplanarityMeasureCommand}"
+                                    Style="{StaticResource ButtonSuccess}"
+                                    Margin="2"
+                                    Height="36"
+                                    hc:BorderElement.CornerRadius="4"
+                                    IsEnabled="{Binding CanStartMeasure}">
+                                <StackPanel Orientation="Horizontal">
+                                    <icon:PackIconMaterial Kind="Play"
+                                                           Width="16"
+                                                           Height="16"
+                                                           VerticalAlignment="Center" />
+                                    <TextBlock Text="开始测量"
+                                               Margin="5,0,0,0"
+                                               ToolTip="根据设置参数测量多点"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Command="{Binding StopCoplanarityMeasureCommand}"
+                                    Style="{StaticResource ButtonDanger}"
+                                    Margin="2"
+                                    Height="36"
+                                    hc:BorderElement.CornerRadius="4"
+                                    IsEnabled="{Binding IsMeasuring}">
+                                <StackPanel Orientation="Horizontal">
+                                    <icon:PackIconMaterial Kind="Stop"
+                                                           Width="16"
+                                                           Height="16"
+                                                           VerticalAlignment="Center" />
+                                    <TextBlock Text="停止测量"
+                                               Margin="5,0,0,0"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Command="{Binding AddCurrentPosCommand}"
+                                    Style="{StaticResource ButtonWarning}"
+                                    Margin="2"
+                                    Height="36"
+                                    hc:BorderElement.CornerRadius="4">
+                                <StackPanel Orientation="Horizontal">
+                                    <icon:PackIconMaterial Kind="PlusCircle"
+                                                           Width="16"
+                                                           Height="16"
+                                                           VerticalAlignment="Center" />
+                                    <TextBlock Text="添加位置"
+                                               Margin="5,0,0,0"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                        <DataGrid ItemsSource="{Binding SOHPosData}"
+                                  SelectedItem="{Binding SelectedCaliBoardAnglePos, Mode=TwoWay}"
+                                  AutoGenerateColumns="False"
+                                  CanUserAddRows="False"
+                                  CanUserDeleteRows="False"
+                                  Margin="0,5,0,0"
+                                  RowHeight="35"
+                                  Padding="0"
+                                  hc:BorderElement.CornerRadius="4"
+                                  SelectionMode="Single">
+
+                            <!-- DataGrid右键菜单 -->
+                            <DataGrid.ContextMenu>
+                                <ContextMenu Width="150">
+                                    <!-- 更新选中坐标 -->
+                                    <MenuItem Header="更新坐标"
+                                              Command="{Binding PlacementTarget.DataContext.UpdateSelectedPosCommand, 
+                                                        RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                              CommandParameter="{Binding PlacementTarget.SelectedItem, 
+                                                                 RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                              IsEnabled="{Binding PlacementTarget.SelectedItem, 
+                                                          RelativeSource={RelativeSource AncestorType=ContextMenu}, 
+                                                          Converter={StaticResource Object2BooleanConverter}}">
+                                        <MenuItem.Icon>
+                                            <icon:PackIconMaterial Kind="Update"
+                                                                   Width="16"
+                                                                   Height="16" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                    <!-- 删除选中坐标 -->
+                                    <MenuItem Header="删除坐标"
+                                              Command="{Binding PlacementTarget.DataContext.DelSelectedPosCommand, 
+                                                        RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                              CommandParameter="{Binding PlacementTarget.SelectedItem, 
+                                                                 RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                              IsEnabled="{Binding PlacementTarget.SelectedItem, 
+                                                          RelativeSource={RelativeSource AncestorType=ContextMenu}, 
+                                                          Converter={StaticResource Object2BooleanConverter}}">
+                                        <MenuItem.Icon>
+                                            <icon:PackIconMaterial Kind="Delete"
+                                                                   Width="16"
+                                                                   Height="16"
+                                                                   Foreground="Red" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                    <Separator />
+
+                                    <!-- 删除所有坐标 -->
+                                    <MenuItem Header="删除所有坐标"
+                                              Command="{Binding PlacementTarget.DataContext.DelAllPosCommand, 
+                                                        RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                              IsEnabled="{Binding PlacementTarget.DataContext.CalibrationPositions.Count, 
+                                                          RelativeSource={RelativeSource AncestorType=ContextMenu}, 
+                                                          Converter={StaticResource Int2BooleanConverter}}">
+                                        <MenuItem.Icon>
+                                            <icon:PackIconMaterial Kind="DeleteForever"
+                                                                   Width="16"
+                                                                   Height="16"
+                                                                   Foreground="Red" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                </ContextMenu>
+                            </DataGrid.ContextMenu>
+
+
+                            <DataGrid.Columns>
+
+                                <DataGridTextColumn Header="序号"
+                                                    Binding="{Binding Index}"
+                                                    Width="10*">
+                                    <DataGridTextColumn.HeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader">
+                                            <Setter Property="HorizontalContentAlignment"
+                                                    Value="Center" />
+                                        </Style>
+                                    </DataGridTextColumn.HeaderStyle>
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="HorizontalAlignment"
+                                                    Value="Center" />
+                                            <Setter Property="VerticalAlignment"
+                                                    Value="Center" />
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+
+
+                                <DataGridTextColumn Header="X轴"
+                                                    Binding="{Binding X, StringFormat=F4}"
+                                                    Width="15*">
+                                    <DataGridTextColumn.HeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader">
+                                            <Setter Property="HorizontalContentAlignment"
+                                                    Value="Center" />
+                                        </Style>
+                                    </DataGridTextColumn.HeaderStyle>
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="HorizontalAlignment"
+                                                    Value="Center" />
+                                            <Setter Property="VerticalAlignment"
+                                                    Value="Center" />
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+
+                                <DataGridTextColumn Header="Y轴"
+                                                    Binding="{Binding Y, StringFormat=F4}"
+                                                    Width="15*">
+                                    <DataGridTextColumn.HeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader">
+                                            <Setter Property="HorizontalContentAlignment"
+                                                    Value="Center" />
+                                        </Style>
+                                    </DataGridTextColumn.HeaderStyle>
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="HorizontalAlignment"
+                                                    Value="Center" />
+                                            <Setter Property="VerticalAlignment"
+                                                    Value="Center" />
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+
+                                <DataGridTextColumn Header="Z轴"
+                                                    Binding="{Binding Z, StringFormat=F4}"
+                                                    Width="15*">
+                                    <DataGridTextColumn.HeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader">
+                                            <Setter Property="HorizontalContentAlignment"
+                                                    Value="Center" />
+                                        </Style>
+                                    </DataGridTextColumn.HeaderStyle>
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="HorizontalAlignment"
+                                                    Value="Center" />
+                                            <Setter Property="VerticalAlignment"
+                                                    Value="Center" />
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="测高值"
+                                                    Binding="{Binding SOHValue, StringFormat=F2}"
+                                                    Width="15*">
+                                    <DataGridTextColumn.HeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader">
+                                            <Setter Property="HorizontalContentAlignment"
+                                                    Value="Center" />
+                                        </Style>
+                                    </DataGridTextColumn.HeaderStyle>
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="HorizontalAlignment"
+                                                    Value="Center" />
+                                            <Setter Property="VerticalAlignment"
+                                                    Value="Center" />
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+
+                                <!-- 行内移动按钮列 -->
+                                <DataGridTemplateColumn Header="操作"
+                                                        Width="17*">
+                                    <DataGridTemplateColumn.HeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader">
+                                            <Setter Property="HorizontalContentAlignment"
+                                                    Value="Center" />
+                                        </Style>
+                                    </DataGridTemplateColumn.HeaderStyle>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Grid HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center">
+                                                <!-- 关键修改在这里 -->
+                                                <Button Command="{Binding DataContext.MoveToSelectedPosCommand, 
+                                                               RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}"
+                                                        Style="{StaticResource ButtonInfo}"
+                                                        Width="60"
+                                                        Padding="0"
+                                                        HorizontalAlignment="Left"
+                                                        Height="28"
+                                                        hc:BorderElement.CornerRadius="4">
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                                                        <sv:SvgIcon Fill="{DynamicResource WhiteBrush}"
+                                                                    UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/PosMove.svg"
+                                                                    Width="14"
+                                                                    Height="14"
+                                                                    VerticalAlignment="Center" />
+                                                        <TextBlock Text="移动"
+                                                                   Margin="2,0,0,0"
+                                                                   VerticalAlignment="Center"
+                                                                   FontSize="12" />
                                                     </StackPanel>
                                                 </Button>
                                             </Grid>
@@ -565,120 +910,117 @@
         </ScrollViewer>
 
         <!-- 分隔线 -->
-        <GridSplitter Grid.Column="1" 
-                      Width="6" 
+        <GridSplitter Grid.Column="1"
+                      Width="6"
                       HorizontalAlignment="Center"
                       VerticalAlignment="Stretch"
                       Background="Transparent"
-                      ShowsPreview="True"/>
+                      ShowsPreview="True" />
 
         <!-- ==================== 右侧相机和图像显示区域 ==================== -->
-        <Grid Grid.Column="2" Margin="5,0,0,0">
+        <Grid Grid.Column="2"
+              Margin="5,0,0,0">
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
             <!-- 相机控制工具栏 -->
-            <hc:Card Grid.Row="0" 
+            <hc:Card Grid.Row="0"
                      Margin="0,0,0,10"
                      Padding="10,8"
                      Effect="{StaticResource EffectShadow2}"
                      BorderThickness="0">
                 <DockPanel>
                     <!-- 右侧控制模块 -->
-                    <WrapPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <WrapPanel HorizontalAlignment="Left"
+                               VerticalAlignment="Center">
                         <!-- 相机选择模块 -->
-                        <Border BorderBrush="{DynamicResource BorderBrush}" 
+                        <Border BorderBrush="{DynamicResource BorderBrush}"
                                 Background="Transparent"
-
                                 Padding="0,0,15,0"
                                 Margin="10,0,0,0">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal"
+                                        VerticalAlignment="Center">
 
                                 <camera:SelectCameraView ShowRefreshButton="True"
                                                          CameraSource="{Binding Cameras}"
                                                          SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"
                                                          SelectionChangedCommand="{Binding CameraSelectionChangedCommand}"
                                                          RefreshCommand="{Binding RefreshCamerasCommand}"
-                                                         ComboBoxWidth="160"/>
+                                                         ComboBoxWidth="160" />
                             </StackPanel>
                         </Border>
 
-                        <camera:SwitchScopesView
-                            Lens="{Binding Lens}"
-                            SelectLens="{Binding SelectLens}"
-                            LensSelectChangedCommand="{Binding LensSelectChangedCommand}"
-                            ComboBoxWidth="120"/>
+                        <camera:SwitchScopesView Lens="{Binding Lens}"
+                                                 SelectLens="{Binding SelectLens}"
+                                                 LensSelectChangedCommand="{Binding LensSelectChangedCommand}"
+                                                 ComboBoxWidth="120" />
 
 
                         <!-- 采集控制模块 -->
-                        <Border BorderBrush="{DynamicResource BorderBrush}" 
+                        <Border BorderBrush="{DynamicResource BorderBrush}"
                                 Background="Transparent"
                                 Padding="0,0,15,0"
                                 Margin="10,0,10,0">
-                            <camera:GrabView
-                                    Margin="2,0,2,0"     
-                                    IsSingleGrabEnabled="{Binding IsSingleGrabEnabled}"
-                                    IsContinuousGrabEnabled="{Binding IsContinuousGrabEnabled}"
-                                    IsContinuousStartVisible="{Binding IsContinuousStartVisible}"
-                                    IsContinuousStopVisible="{Binding IsContinuousStopVisible}"
-                                    IsIOGrabEnabled="{Binding IsIOGrabEnabled}"
-                                    IsIOStartVisible="{Binding IsIOStartVisible}"
-                                    IsIOStopVisible="{Binding IsIOStopVisible}"
-                        
-                                    SingleGrabCommand="{Binding SingleGrabCommand}"
-                                    ContinuousGrabCommand="{Binding ContinuousGrabCommand}"
-                                    StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}"
-                                    StopIOGrabCommand="{Binding StopContinuousGrabCommand}"
-                                    IOGrabCommand="{Binding IOGrabCommand}"
-                                    SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
+                            <camera:GrabView Margin="2,0,2,0"
+                                             IsSingleGrabEnabled="{Binding IsSingleGrabEnabled}"
+                                             IsContinuousGrabEnabled="{Binding IsContinuousGrabEnabled}"
+                                             IsContinuousStartVisible="{Binding IsContinuousStartVisible}"
+                                             IsContinuousStopVisible="{Binding IsContinuousStopVisible}"
+                                             IsIOGrabEnabled="{Binding IsIOGrabEnabled}"
+                                             IsIOStartVisible="{Binding IsIOStartVisible}"
+                                             IsIOStopVisible="{Binding IsIOStopVisible}"
+                                             SingleGrabCommand="{Binding SingleGrabCommand}"
+                                             ContinuousGrabCommand="{Binding ContinuousGrabCommand}"
+                                             StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}"
+                                             StopIOGrabCommand="{Binding StopContinuousGrabCommand}"
+                                             IOGrabCommand="{Binding IOGrabCommand}"
+                                             SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}" />
                         </Border>
                     </WrapPanel>
                 </DockPanel>
             </hc:Card>
 
             <!-- 图像显示区域 -->
-            <hc:Card Grid.Row="1" 
+            <hc:Card Grid.Row="1"
                      Padding="5"
                      Effect="{StaticResource EffectShadow2}"
                      BorderThickness="0">
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="5*"/>
-                        <ColumnDefinition Width="95*"/>
+                        <ColumnDefinition Width="5*" />
+                        <ColumnDefinition Width="95*" />
                     </Grid.ColumnDefinitions>
                     <!-- 图像操作模块 -->
-                    <camera:ImageOperationView 
-                                Grid.Column="0"
-                                ShowSaveButton="True"
-                                ShowLoadButton="True"
-                                 ShowCrosshairButton="True"
-                                 ShowGridButton="True"
-                                IsRectangleVisible="False"
-                                IsRotatedRectangleVisible="False"
-                                IsDrawCircleVisible="False"
-                                IsDrawEllipseVisible="False"
-                                IsDrawPolygonVisible="False"
-                                IsDrawFreeRegionVisible="False"
-                        
-                                 SaveImageCommand="{Binding SaveImageCommand}"
-                                 LoadImageCommand="{Binding LoadImageCommand}"/>
+                    <camera:ImageOperationView Grid.Column="0"
+                                               ShowSaveButton="True"
+                                               ShowLoadButton="True"
+                                               ShowCrosshairButton="True"
+                                               ShowGridButton="True"
+                                               IsRectangleVisible="True"
+                                               IsRotatedRectangleVisible="False"
+                                               IsDrawCircleVisible="False"
+                                               IsDrawEllipseVisible="False"
+                                               IsDrawPolygonVisible="False"
+                                               IsDrawFreeRegionVisible="False"
+                                               DrawRectangleCommand="{Binding DrawRectangleCommand}"
+                                               SaveImageCommand="{Binding SaveImageCommand}"
+                                               LoadImageCommand="{Binding LoadImageCommand}" />
 
                     <!-- 图像显示视图 -->
-                    <camera:ImageDisplayView
-                            Grid.Column="1"
-                            SelectCamera="{Binding SelectedCamera}"
-                            StatusText="{Binding StatusText}"
-                            IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
-                            IsBusy ="{Binding IsBusy}"
-                            IsGrabbing="{Binding SelectedCamera.IsGrabbing}"
-                            FrameCount="{Binding FrameCount}"
-                            CrossCenterData="{Binding CrossCenterData, Mode=TwoWay}"
-                            IsCalibrating="{Binding IsCalibrating, Mode=TwoWay}"
-                            RoiList="{Binding RoiList}"
-                            IsDrawingRoi="{Binding IsDrawingRoi, Mode=TwoWay}"
-                            FrameData="{Binding CurrentFrameData}"/>
+                    <camera:ImageDisplayView Grid.Column="1"
+                                             SelectCamera="{Binding SelectedCamera}"
+                                             StatusText="{Binding StatusText}"
+                                             IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
+                                             IsBusy="{Binding IsBusy}"
+                                             IsGrabbing="{Binding SelectedCamera.IsGrabbing}"
+                                             FrameCount="{Binding FrameCount}"
+                                             CrossCenterData="{Binding CrossCenterData, Mode=TwoWay}"
+                                             IsCalibrating="{Binding IsCalibrating, Mode=TwoWay}"
+                                             RoiList="{Binding RoiList}"
+                                             IsDrawingRoi="{Binding IsDrawingRoi, Mode=TwoWay}"
+                                             FrameData="{Binding CurrentFrameData}" />
 
                 </Grid>
             </hc:Card>

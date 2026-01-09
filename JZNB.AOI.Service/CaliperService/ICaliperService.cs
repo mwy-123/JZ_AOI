@@ -63,5 +63,18 @@ namespace JZNB.AOI.Service.CaliperService
            HTuple homMat2D,
            double rectRow, double rectCol, double rectPhi, double rectLength1, double rectLength2,
            out double newRow, out double newCol, out double newPhi, out double newLength1, out double newLength2);
+
+
+
+        /// <summary>
+        /// 边缘检测工具，类似于Halcon中的rake工具
+        /// 它沿着指定的直线方向，在多个位置放置测量矩形，检测边缘并返回边缘点坐标
+        /// </summary>
+        /// <param name="ho_Image">输入参数 待检测的输入图像</param>
+        /// <param name="ho_Regions">输出参数 显示区域对象，包含所有测量矩形和箭头的XLD轮廓</param>
+        /// <param name="rakeCaliperInfo">rake卡尺工具参数</param>
+        /// <param name="hv_ResultRow">输出参数 检测到的边缘点行坐标数组</param>
+        /// <param name="hv_ResultColumn">输出参数 检测到的边缘点列坐标数组</param>
+        void rake(HObject ho_Image, out HObject ho_Regions, RakeCaliperInfo rakeCaliperInfo, out HTuple hv_ResultRow, out HTuple hv_ResultColumn);
     }
 }

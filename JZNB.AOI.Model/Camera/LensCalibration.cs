@@ -304,8 +304,8 @@ namespace JZNB.AOI.Model.Camera
             // 1. 根据 cameraKey 匹配对应的相机对象
             CameraCalibration targetCamera = cameraKey?.ToLower() switch
             {
-                "white" => WhiteCamera,   // 匹配白色相机
-                "red" => RedCamera,        // 匹配红色相机
+                "whitelightcamera" => WhiteCamera,   // 匹配白色相机
+                "redlightcamera" => RedCamera,        // 匹配红色相机
                 _ => null                  // 未知Key返回null
             };
 
@@ -315,8 +315,28 @@ namespace JZNB.AOI.Model.Camera
                 return new Position3D();
             }
 
-            return targetCamera.LensCalibrations.FirstOrDefault(l => l.LensType.ToString() == lensKey).MarkPosition;
+            Magnification magnification = new Magnification();
+            switch (lensKey)
+            {
+                case "白光10X镜头":
+                case "红光10X镜头":
+                    magnification = Magnification.Lens_10X;
+                    break;
+                case "白光5X镜头":
+                case "红光5X镜头":
+                    magnification = Magnification.Lens_5X;
+                    break;
 
+                case "白光2X镜头":
+                case "红光2X镜头":
+                    magnification = Magnification.Lens_2X;
+                    break;
+                default:
+                    break;
+            }
+
+            LensCalibration lensCalibration =  targetCamera.LensCalibrations.Where(l => l.LensType == magnification).First();
+            return lensCalibration.MarkPosition;
         }
 
         public SohCalibration GetCalisohPos()

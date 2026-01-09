@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace JZNB.AOI.Model.Camera.CaliBoard
 {
-    public class SOHPos : Position2D
+    public class SOHPos : Position3D
     {
 		private int index;
 

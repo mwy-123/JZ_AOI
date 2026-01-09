@@ -89,7 +89,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                 AxisStateZ.AxisArrive = (0x0008 & ret) > 0;
                 AxisStateZ.AxisMEL = (0x0010 & ret) > 0;
                 AxisStateZ.AxisPEL = (0x0020 & ret) > 0;
-                AxisStateZ.AxisAlarm = (0x0040 & ret) > 0;
+                AxisStateZ.AxisAlarm =false/* (0x0040 & ret) > 0*/;
                 ret = motion.AxisR!.GetAxisState();
                 AxisStateR.AxisServo = (0x0002 & ret) > 0;
                 AxisStateR.AxisArrive = (0x0008 & ret) > 0;
@@ -118,7 +118,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                 LogService.Info($"Aixs {axisName} servo success!");
             }
             else
-                LogService.Info($"Aixs {axisName} servo fail!");
+                LogService.Warn($"Aixs {axisName} servo fail!");
 
         }
         [RelayCommand]
@@ -137,8 +137,10 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                     _ => false
                 })
                 {
-                    LogService.Info($"Aixs {axisName} home fail!");
+                    LogService.Info($"Aixs {axisName} home success!");
                 }
+                else
+                    LogService.Warn($"Aixs {axisName} home fail!");
             });
 
         }
@@ -167,7 +169,28 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             motion.AxisR!.SetParam(info);
 
         }
+        [RelayCommand]
+        private void FaultClear(string axisName)
+        {
+            if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion.IsConnected) return;
 
+            Task.Run(() =>
+            {
+                if (axisName switch
+                {
+                    "X" => motion.AxisX!.FaultClear(),
+                    "Y" => motion.AxisY!.FaultClear(),
+                    "Z" => motion.AxisZ!.FaultClear(),
+                    "R" => motion.AxisR!.FaultClear(),
+                    _ => false
+                })
+                {
+                    LogService.Info($"Aixs {axisName} FaultClear success!");
+                }
+                else
+                    LogService.Warn($"Aixs {axisName} FaultClear fail!");
+            });
+        }
         [RelayCommand]
         public void Unloaded()
         {

@@ -32,6 +32,7 @@ namespace JZNB.AOI.Controls.ViewModels.Sensor
         public SensorViewModel(IHeightMeasureSensorService sensor)
         {
             this.sensor = sensor;
+            TextSTILComm = sensor.IsConnected ? "断开" : "连接";
         }
 
         #region STIL

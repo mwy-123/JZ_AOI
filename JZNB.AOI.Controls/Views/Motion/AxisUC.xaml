@@ -8,10 +8,6 @@
              xmlns:vm="clr-namespace:JZNB.AOI.Controls.ViewModels.Motion"
              d:DataContext="{d:DesignInstance vm:AxisViewModel}"
              mc:Ignorable="d"
-             MinHeight="450"
-             MinWidth="650"
-             MaxHeight="450"
-             MaxWidth="650"
              d:DesignHeight="450"
              d:DesignWidth="650">
     <UserControl.Resources>
@@ -198,9 +194,9 @@
                                        Foreground="{Binding AxisStateX.AxisMEL,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="1"
                                        Grid.Column="3" />
-                           
-                            
-                           
+
+
+
                             <TextBlock Style="{StaticResource TextBlockStyle }"
                                        Foreground="{Binding AxisStateX.AxisArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="1"
@@ -225,9 +221,9 @@
                                        Foreground="{Binding AxisStateY.AxisMEL,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="2"
                                        Grid.Column="3" />
-                            
-                          
-                           
+
+
+
                             <TextBlock Style="{StaticResource TextBlockStyle }"
                                        Foreground="{Binding AxisStateY.AxisArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="2"
@@ -252,9 +248,9 @@
                                        Foreground="{Binding AxisStateZ.AxisMEL,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="3"
                                        Grid.Column="3" />
-                            
-                           
-                           
+
+
+
                             <TextBlock Style="{StaticResource TextBlockStyle }"
                                        Foreground="{Binding AxisStateZ.AxisArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="3"
@@ -279,7 +275,7 @@
                                        Foreground="{Binding AxisStateR.AxisMEL,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="4"
                                        Grid.Column="3" />
-                           
+
                             <TextBlock Style="{StaticResource TextBlockStyle }"
                                        Foreground="{Binding AxisStateR.AxisArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="4"
@@ -294,7 +290,7 @@
                 <Grid Grid.Row="1">
                     <GroupBox Header="Axis Operate"
                               FontSize="20">
-                        <Grid Width="325"
+                        <Grid Width="Auto"
                               HorizontalAlignment="Left">
                             <Grid.RowDefinitions>
                                 <RowDefinition />
@@ -307,6 +303,7 @@
                                 <ColumnDefinition Width="55" />
                                 <ColumnDefinition Width="90" />
                                 <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="90"/>
                                 <ColumnDefinition Width="90"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="{DynamicResource AxisName}"
@@ -321,10 +318,14 @@
                                        Style="{StaticResource TBlockStyle }"
                                        Grid.Row="0"
                                        Grid.Column="2" />
+                            <TextBlock Text="{DynamicResource AxisClear}"
+                                             Style="{StaticResource TBlockStyle }"
+                                             Grid.Row="0"
+                                             Grid.Column="3" />
                             <TextBlock Text="{DynamicResource AxisSpeed}"
                                        Style="{StaticResource TBlockStyle }"
                                        Grid.Row="0"
-                                       Grid.Column="3" />
+                                       Grid.Column="4" />
                             <TextBlock Text="X"
                                        Style="{StaticResource TBlockStyle }"
                                        Grid.Row="1"
@@ -352,13 +353,22 @@
                                     Padding="0"
                                     Grid.Row="1"
                                     Grid.Column="2" />
-                            
-                            
+                            <Button Content="{DynamicResource AxisClear}"
+                                              Command="{Binding FaultClearCommand}"
+                                              CommandParameter="X"
+                                              VerticalAlignment="Center"
+                                              HorizontalAlignment="Center"
+                                              Margin="5"
+                                              Width="70"
+                                              Height="25"
+                                              Padding="0"
+                                              Grid.Row="1"
+                                              Grid.Column="3" />
                             <TextBlock Text="Y"
                                        Style="{StaticResource TBlockStyle }"
                                        Grid.Row="2"
                                        Grid.Column="0" />
-                            
+
                             <Button Content="servo"
                                     Command="{Binding ServoCommand}"
                                     CommandParameter="Y"
@@ -382,13 +392,24 @@
                                     Padding="0"
                                     Grid.Row="2"
                                     Grid.Column="2" />
-                            
-                            
+                            <Button Content="{DynamicResource AxisClear}"
+                                    Command="{Binding FaultClearCommand}"
+                                    CommandParameter="Y"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="5"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="2"
+                                    Grid.Column="3" />
+
+
                             <TextBlock Text="Z"
                                        Style="{StaticResource TBlockStyle }"
                                        Grid.Row="3"
                                        Grid.Column="0" />
-                           
+
                             <Button Content="servo"
                                     Command="{Binding ServoCommand}"
                                     CommandParameter="Z"
@@ -412,13 +433,23 @@
                                     Padding="0"
                                     Grid.Row="3"
                                     Grid.Column="2" />
-                            
-                            
+                            <Button Content="{DynamicResource AxisClear}"
+                                    Command="{Binding FaultClearCommand}"
+                                    CommandParameter="Z"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="5"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="3"
+                                    Grid.Column="3" />
+
                             <TextBlock Text="R"
                                        Style="{StaticResource TBlockStyle }"
                                        Grid.Row="4"
                                        Grid.Column="0" />
-                            
+
                             <Button Content="servo"
                                     Command="{Binding ServoCommand}"
                                     CommandParameter="R"
@@ -442,6 +473,18 @@
                                     Padding="0"
                                     Grid.Row="4"
                                     Grid.Column="2" />
+                            <Button Content="{DynamicResource AxisClear}"
+                                    Command="{Binding FaultClearCommand}"
+                                    CommandParameter="R"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="5"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="4"
+                                    Grid.Column="3" />
+
                             <Button Content="HIGH"
                                     Command="{Binding SetSpeedCommand}"
                                     CommandParameter="HIGH"
@@ -452,7 +495,7 @@
                                     Height="25"
                                     Padding="0"
                                     Grid.Row="1"
-                                    Grid.Column="3" />
+                                    Grid.Column="4" />
                             <Button Content="LOW"
                                     Command="{Binding SetSpeedCommand}"
                                     CommandParameter="LOW"
@@ -463,7 +506,7 @@
                                     Height="25"
                                     Padding="0"
                                     Grid.Row="2"
-                                    Grid.Column="3" />
+                                    Grid.Column="4" />
                         </Grid>
                     </GroupBox>
                 </Grid>

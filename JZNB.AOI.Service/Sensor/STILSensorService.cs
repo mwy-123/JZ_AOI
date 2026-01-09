@@ -27,7 +27,7 @@ namespace JZNB.AOI.Service.Sensor
         private cAcqParam l_AcqParam = new cAcqParam();
 
 
-        public bool IsConnected => throw new NotImplementedException();
+        public bool IsConnected { get; set; } = false;
 
         public bool Connect(string ip)
         {
@@ -54,9 +54,9 @@ namespace JZNB.AOI.Service.Sensor
             else
             {
                 LogService.Instance.Info("cExample : Error : Open (No sensor or bad sensor)");
-                result = false;
+                  result = false;
             }
-            return result;
+            return IsConnected = result;
         }
 
         public void Disconnect()
@@ -164,7 +164,7 @@ namespace JZNB.AOI.Service.Sensor
                             if (sError == enSensorError.MCHR_ERROR_NONE)
                             {
                                 DataOutput = printUserBuffer(fArrayDatas, ids_out, nbdataRead, nb_out);
-                                
+
                             }
                             else
                             {
@@ -178,7 +178,7 @@ namespace JZNB.AOI.Service.Sensor
                         break;
                     }
                 }
-                
+
                 m_exit_event_do.Set();
             }
             catch (Exception ex)

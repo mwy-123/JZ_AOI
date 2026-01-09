@@ -45,7 +45,7 @@ namespace JZNB.AOI.Recipe.Model.RecipeModel
             Name = "WaferOffsetAlignmentByMark";
             DisplayName = "Wafer Offset Alignment By Mark";
         }
-
+        public Position2D MarkStagePos {  get; set;} = new Position2D();
 
 
 

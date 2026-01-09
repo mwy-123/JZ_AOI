@@ -282,9 +282,13 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="mapping"></param>
         /// <returns></returns>
-        public override bool IsMappingError(string mapping)
+        public override bool IsMappingCorrect(string mapping)
         {
-            return mapping.Any(m => m != 'E' && m != 'P');
+            if(!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
+            return mapping.Any(m => m == 'E' || m == 'P');
         }
 
         /// <summary>
@@ -410,6 +414,33 @@ namespace JZNB.AOI.Service.EFEM
                         Flag.IsGetLP2Mapping = true;
                         LogService.Instance.Debug($"Flag.IsGetLP2Mapping {isStr} {Flag.IsGetLP2Mapping}", ModuleName);
                     }
+
+                }
+                else if (message.StartsWith("INF:MAPDT/WTR/"))
+                {
+                    str = message.Substring(message.LastIndexOf("/") + 1);
+                    if(str.Length!=2 || str.Any(m=>m!='E' && m!='P'))
+                    {
+                        str = Utils.TryFindResource("PresentMessageErrorStr", "Present Message Error");
+                        LogService.Instance.Error($"{str}",ModuleName);
+                        return;
+                    }
+                    Flag.IsARM1_Present = str[0] == 'P';
+                    Flag.IsARM2_Present = str[1] == 'P';
+                    Flag.IsTrackState = true;
+
+                }
+                else if (message.StartsWith("INF:MAPDT/ALIGNER/"))
+                {
+                    str = message.Substring(message.LastIndexOf("/") + 1);
+                    if (str!="E" && str!="P")
+                    {
+                        str = Utils.TryFindResource("PresentMessageErrorStr", "Present Message Error");
+                        LogService.Instance.Error($"{str}", ModuleName);
+                        return;
+                    }
+                    Flag.IsAligner_Present = str == "P";
+                    Flag.IsTrackState = true;
 
                 }
                 else if (message.StartsWith("INF:CLOSE/LP1"))
@@ -601,6 +632,61 @@ namespace JZNB.AOI.Service.EFEM
 
 
         }
+
+        public override bool TrackState(out bool ARM1Present, out bool ARM2Present, out bool AlignerPresent)
+        {
+            ARM1Present = true;
+            ARM2Present = true;
+            AlignerPresent = true;
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                ARM1Present = false;
+                ARM2Present = false;
+                AlignerPresent = false;
+                return true;
+            }
+            try
+            {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                Flag.IsTrackState = false;
+                string cmd = $"GET:MAPDT/WTR";
+                if (!SendCommand(cmd))
+                {
+                    return false;
+                }
+
+                if (!CheckProperty(nameof(Flag.IsTrackState), GlobalData.EFEM.MoveTimeout))
+                {
+                    return false;
+                }
+                ARM1Present = Flag.IsARM1_Present;
+                ARM2Present = Flag.IsARM2_Present;
+
+                Flag.IsTrackState = false;
+                cmd = $"GET:MAPDT/ALIGNER";
+                if (!SendCommand(cmd))
+                {
+                    return false;
+                }
+
+                if (!CheckProperty(nameof(Flag.IsTrackState), GlobalData.EFEM.MoveTimeout))
+                {
+                    return false;
+                }
+                AlignerPresent = Flag.IsAligner_Present;
+
+                str = Utils.TryFindResource("SucceedStr", "Succeed");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+                return false;
+            }
+        }
+   
     }
 
 }

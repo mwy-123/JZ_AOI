@@ -23,6 +23,7 @@
                         <StackPanel Margin="0,5" Orientation="Horizontal">
                             <CheckBox Foreground="Black" Content="{DynamicResource Enable}" IsChecked="{Binding IsEnable}"/>
                             <CheckBox Margin="10,0" Foreground="Black" Content="Is height measure" IsChecked="{Binding IsHeightMeasure}"/>
+                            <CheckBox Margin="10,0" Foreground="Black" Content="YAxisReflection " IsChecked="{Binding IsYAxisReflection}"/>
                         </StackPanel>
                         <TabControl>
                             <TabItem Header="{DynamicResource SelectReferenceMark}">
@@ -236,6 +237,8 @@
                                 <StackPanel>
                                     <ListBox Margin="5" ItemsSource="{Binding MeasureUnits}" SelectedItem="{Binding SelectedMeasureUnit}" MinHeight="50"/>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button Content="Invert" Command="{Binding InvertMeasureUnitCommand}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />
+
                                         <Button Content="move" Command="{Binding MoveMeasureUnitCommand}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />
                                         <Button Content="Add all" Command="{Binding AddAllUnitCommand}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />
                                         <Button Content="Delete all" Command="{Binding DeleteAllMeasureUnitCommand}" Margin="2" Padding="10,3" Background="Red" Foreground="White"/>
@@ -276,10 +279,46 @@
                             </Grid.RowDefinitions>
                             <StackPanel Orientation="Horizontal" Grid.Row="0">
                                 <cameraControls:SelectCameraView AutoLoadCameras="True" SelectedCamera="{Binding SelectedCamera}"/>
-                                <cameraControls:SwitchScopesView SelectLens="{Binding SelectedLens}"  Lens="{Binding Lens}" LensSelectChangedCommand="{Binding LensSelectChangedCommand}"/>
-                                <cameraControls:GrabView SelectedCamera="{Binding SelectedCamera}" />
+                                <cameraControls:SwitchScopesView SelectLens="{Binding SelectLens}"  Lens="{Binding Lens}" LensSelectChangedCommand="{Binding LensSelectChangedCommand}"/>
+                                <cameraControls:GrabView  
+                                    IsSingleGrabEnabled="{Binding IsSingleGrabEnabled}"
+                                    IsContinuousGrabEnabled="{Binding IsContinuousGrabEnabled}"
+                                    IsContinuousStartVisible="{Binding IsContinuousStartVisible}"
+                                    IsContinuousStopVisible="{Binding IsContinuousStopVisible}"
+                                    IsIOGrabEnabled="{Binding IsIOGrabEnabled}"
+                                    IsIOStartVisible="{Binding IsIOStartVisible}"
+                                    IsIOStopVisible="{Binding IsIOStopVisible}"
+                        
+                                    SingleGrabCommand="{Binding SingleGrabCommand}"
+                                    ContinuousGrabCommand="{Binding ContinuousGrabCommand}"
+                                    StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}"
+                                    StopIOGrabCommand="{Binding StopContinuousGrabCommand}"
+                                    IOGrabCommand="{Binding IOGrabCommand}"
+                                    SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
+
                             </StackPanel>
-                            <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurImageSource}"  Grid.Row="1"/>
+                            <Grid Grid.Row="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="5*"/>
+                                    <ColumnDefinition Width="95*"/>
+                                </Grid.ColumnDefinitions>
+                                <cameraControls:ImageOperationView  
+                                                  Grid.Column="0"
+                                                   ShowSaveButton="True"
+                                                   ShowLoadButton="True"
+                                                    ShowCrosshairButton="True"
+                                                    ShowGridButton="True"
+                                                    DrawRectangleCommand="{Binding DrawRectangleCommand}"
+                                                    DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
+                                                    DrawCircleCommand="{Binding DrawCircleCommand}"
+                                                    DrawEllipseCommand="{Binding DrawEllipseCommand}"
+                                                    DrawPolygonCommand="{Binding DrawPolygonCommand}"
+                                                    DrawFreeRegionCommand="{Binding DrawFreeRegionCommand}"
+
+                                                    SaveImageCommand="{Binding SaveImageCommand}"
+                                                    LoadImageCommand="{Binding LoadImageCommand}"/>
+                                <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurrentFrameData}"  Grid.Column="1"/>
+                            </Grid>
                         </Grid>
                     </TabItem>
                     <TabItem Header="{DynamicResource WaferMap}">

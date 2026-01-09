@@ -96,9 +96,8 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         public SingleAxisViewModel(IMotionService motion)
         {
             this.motion = motion;
-            Unit = new ObservableCollection<string>() { "um", "mm", "cm" };
-            Pos = new ObservableCollection<string>() { "0.01", "0.1", "34.1997", "23.596", "0.5", "1", "3", "5", "10", "50", "100" };
-
+            Unit = new ObservableCollection<string>() { "um", "mm" };
+            Pos = new ObservableCollection<string>() { "0.01", "0.1", "0.5", "1", "3", "5", "10", "50", "100" };
         }
 
 
@@ -218,18 +217,14 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         {
             if (motion == null || !motion.IsConnected || !GlobalData.CommonConfig.ACSEnable)
                 return;
-            double posY1 = 0;
-            double posY2 = 0;
-            AxisCurPosX = Math.Round(motion.AxisX!.GetPosition(), 6);
-            //motion.AxisY1!.GetPositionAxisY(out posY1, out posY2);
-            //AxisCurPosY = Math.Round(posY1, 6);
-            //AxisCurPosY2 = Math.Round(posY2, 6);
 
-            AxisCurPosY = Math.Round(motion.AxisY!.GetPosition(), 6);
-            AxisCurPosY2 = Math.Round(motion.AxisY2!.GetPosition(), 6);
+            AxisCurPosX = Math.Round(motion.AxisX!.GetPosition(), 5);
 
-            AxisCurPosZ = Math.Round(motion.AxisZ!.GetPosition(), 6);
-            AxisCurPosR = Math.Round(motion.AxisR!.GetPosition(), 6);
+            AxisCurPosY = Math.Round(motion.AxisY!.GetPosition(), 5);
+            AxisCurPosY2 = Math.Round(motion.AxisY2!.GetPosition(), 5);
+
+            AxisCurPosZ = Math.Round(motion.AxisZ!.GetPosition(), 5);
+            AxisCurPosR = Math.Round(motion.AxisR!.GetPosition(), 5);
 
         }
         /// <summary>
@@ -240,10 +235,14 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         private void AxisStop(string strAxis)
         {
             if (motion == null || !motion.IsConnected || !GlobalData.CommonConfig.ACSEnable) return;
-            motion.AxisX!.Stop();
-            motion.AxisY!.Stop();
-            motion.AxisZ!.Stop();
-            motion.AxisR!.Stop();
+            Task.Run(() =>
+            {
+                motion.AxisX!.Stop();
+                motion.AxisY!.Stop();
+                motion.AxisZ!.Stop();
+                motion.AxisR!.Stop();
+            });
+
         }
         [RelayCommand]
         public void Unloaded()
