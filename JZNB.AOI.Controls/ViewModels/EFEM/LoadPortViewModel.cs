@@ -204,10 +204,11 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             foreach (var item in items)
             {
                 var slot = (SlotInfo)item;
-                if (slot.IsAtCarrier)
-                {
-                    SelectedSlots.Add(slot);
-                }
+                //if (slot.IsAtCarrier)
+                //{
+                //    SelectedSlots.Add(slot);
+                //}
+                SelectedSlots.Add(slot);
 
             }
             str = Utils.TryFindResource("EndStr", "End");
