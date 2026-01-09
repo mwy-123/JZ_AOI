@@ -60,7 +60,7 @@ namespace JZNB.AOI.Model.Base
         public bool IsARM2_Present { get; set; }
         public bool IsAligner_Present { get; set; }
 
-        
+
         #endregion
     }
 }

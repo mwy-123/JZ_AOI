@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.Messaging;
 using JZNB.AOI.Common;
 using JZNB.AOI.EFEMSimulator.Model;
+using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using System;
 using System.Net;
@@ -69,7 +70,7 @@ namespace JZNB.AOI.EFEMSimulator.Global
             var message = Encoding.UTF8.GetString(bytes, 0, bytes.Length);
 
             
-            if(SimuGlobals.EFEMBrand == eEFEMBrand.FCD)
+            if(GlobalData.EFEM.Brand == eEFEMBrand.FCD.ToString())
             {
                 ProcessCommand_FCD(message);
             }
@@ -82,12 +83,8 @@ namespace JZNB.AOI.EFEMSimulator.Global
 
         private void HandleAcceptMessage(SocketServerHelper helper)
         {
-            var brand = AppSettingHelper.GetAppSettingByKey("EFEMBrand");
-            if (!string.IsNullOrEmpty(brand) && Enum.TryParse<eEFEMBrand>(brand, out eEFEMBrand temp))
-            {
-                SimuGlobals.EFEMBrand = temp;
-            }
-            LogService.Instance.SimuInfo($"EFEM Brand is {SimuGlobals.EFEMBrand}", ModuleName);
+           
+            LogService.Instance.SimuInfo($"EFEM Brand is {GlobalData.EFEM.Brand}", ModuleName);
             LogService.Instance.SimuInfo("Client connected: " + helper.ClientSocket!.RemoteEndPoint, ModuleName);
             string str = "INF:READY/COMM;\r";
 
@@ -196,6 +193,50 @@ namespace JZNB.AOI.EFEMSimulator.Global
                 Write(response);
 
                 response = msg.Replace("GET:", "EVT:").Trim(new char[] { '\r', '\n', ';' }) + "/EEEEPPPPPPPPPPPPPPPPPPPPP;\r";
+                WeakReferenceMessenger.Default.Send(new CommandInfo()
+                {
+                    DateTime = DateTime.Now,
+                    Direction = eDirection.SEND,
+                    Command = response
+                });
+                Write(response);
+
+
+            }
+            else if (msg.StartsWith("GET:MAPDT/WTR"))
+            {
+                var response = msg.Replace("GET:", "INF:").Trim(new char[] { '\r', '\n', ';' }) + "/EE;\r";
+                WeakReferenceMessenger.Default.Send(new CommandInfo()
+                {
+                    DateTime = DateTime.Now,
+                    Direction = eDirection.SEND,
+                    Command = response
+                });
+                Write(response);
+
+                response = msg.Replace("GET:", "EVT:").Trim(new char[] { '\r', '\n', ';' }) + "/EE;\r";
+                WeakReferenceMessenger.Default.Send(new CommandInfo()
+                {
+                    DateTime = DateTime.Now,
+                    Direction = eDirection.SEND,
+                    Command = response
+                });
+                Write(response);
+
+
+            }
+            else if (msg.StartsWith("GET:MAPDT/ALIGNER"))
+            {
+                var response = msg.Replace("GET:", "INF:").Trim(new char[] { '\r', '\n', ';' }) + "/E;\r";
+                WeakReferenceMessenger.Default.Send(new CommandInfo()
+                {
+                    DateTime = DateTime.Now,
+                    Direction = eDirection.SEND,
+                    Command = response
+                });
+                Write(response);
+
+                response = msg.Replace("GET:", "EVT:").Trim(new char[] { '\r', '\n', ';' }) + "/E;\r";
                 WeakReferenceMessenger.Default.Send(new CommandInfo()
                 {
                     DateTime = DateTime.Now,

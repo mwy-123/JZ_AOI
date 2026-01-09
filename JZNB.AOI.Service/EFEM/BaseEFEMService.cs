@@ -80,7 +80,7 @@ namespace JZNB.AOI.Service.EFEM
         /// <param name="propName">属性名称</param>
         /// <param name="timeout">超时</param>
         /// <returns></returns>
-        private bool CheckProperty(string propName, int timeout)
+        protected bool CheckProperty(string propName, int timeout)
         {
             return Task.Run(() =>
             {
@@ -348,7 +348,7 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         protected virtual string GetOpenLoadPortCommand(eLoadPort loadPort)
         {
-            return $"MOV:OPEN/{loadPort.ToString().Trim('L')};\r"; 
+            return $"MOV:OPEN/{loadPort.ToString().Trim('L')};\r";
         }
 
         /// <summary>
@@ -394,7 +394,7 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="angle">角度</param>
         /// <returns></returns>
-        protected virtual string GetAlignCommand(double angle=0)
+        protected virtual string GetAlignCommand(double angle = 0)
         {
             return $"MOV:ALIGN/ALIGN1;\r";
         }
@@ -406,7 +406,7 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         protected virtual string GetSetAlignAngleCommand(double angle)
         {
-           return $"SET:ALIGN/ALIGN1/D{angle.ToString("F2")};\r";
+            return $"SET:ALIGN/ALIGN1/D{angle.ToString("F2")};\r";
         }
 
         /// <summary>
@@ -459,6 +459,8 @@ namespace JZNB.AOI.Service.EFEM
         {
             return $"MOV:GOTO/ROB1/LL1/{arm}";
         }
+
+
 
 
         /// <summary>
@@ -892,7 +894,48 @@ namespace JZNB.AOI.Service.EFEM
             return mapping;
         }
 
-     
+        /// <summary>
+        /// 获取在料状态
+        /// </summary>
+        /// <param name="ARM1Present">ARM1有料</param>
+        /// <param name="ARM2Present">ARM2有料</param>
+        /// <param name="AlignerPresent">Aligner有料</param>
+        /// <returns></returns>
+        public virtual bool TrackState(out bool ARM1Present, out bool ARM2Present, out bool AlignerPresent)
+        {
+            ARM1Present = true;
+            ARM2Present = true;
+            AlignerPresent = true;
+            try
+            {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                Flag.IsTrackState = false;
+                string cmd = GetTrackStateCommand();
+                if (!SendCommand(cmd))
+                {
+                    return false;
+                }
+
+                if (!CheckProperty(nameof(Flag.IsTrackState), GlobalData.EFEM.MoveTimeout))
+                {
+                    return false;
+                }
+                ARM1Present = Flag.IsARM1_Present;
+                ARM2Present = Flag.IsARM2_Present;
+                AlignerPresent = Flag.IsAligner_Present;
+                str = Utils.TryFindResource("SucceedStr", "Succeed");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+                return false;
+            }
+        }
+
+
 
         #endregion
 
@@ -972,7 +1015,7 @@ namespace JZNB.AOI.Service.EFEM
                 }
             });
         }
-       
+
         /// <summary>
         /// 从Aligner取料
         /// </summary>
@@ -1853,46 +1896,7 @@ namespace JZNB.AOI.Service.EFEM
             }
         }
 
-        /// <summary>
-        /// 获取在料状态
-        /// </summary>
-        /// <param name="ARM1Present">ARM1有料</param>
-        /// <param name="ARM2Present">ARM2有料</param>
-        /// <param name="AlignerPresent">Aligner有料</param>
-        /// <returns></returns>
-        public bool TrackState(out bool ARM1Present, out bool ARM2Present, out bool AlignerPresent)
-        {
-            ARM1Present = true;
-            ARM2Present = true;
-            AlignerPresent = true;
-            try
-            {
-                var str = Utils.TryFindResource("StartStr", "Start");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-                Flag.IsTrackState = false;
-                string cmd = GetTrackStateCommand();
-                if (!SendCommand(cmd))
-                {
-                    return false;
-                }
-
-                if (!CheckProperty(nameof(Flag.IsTrackState), GlobalData.EFEM.MoveTimeout))
-                {
-                    return false;
-                }
-                ARM1Present = Flag.IsARM1_Present;
-                ARM2Present = Flag.IsARM2_Present;
-                AlignerPresent = Flag.IsAligner_Present;
-                str = Utils.TryFindResource("SucceedStr", "Succeed");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-                return true;
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
-                return false;
-            }
-        }
+      
 
         /// <summary>
         /// 获取CarrierID
@@ -1953,7 +1957,7 @@ namespace JZNB.AOI.Service.EFEM
         /// 寻边
         /// </summary>
         /// <returns></returns>
-        public bool Align(double angle=0)
+        public bool Align(double angle = 0)
         {
             try
             {
@@ -2171,35 +2175,9 @@ namespace JZNB.AOI.Service.EFEM
             }
         }
 
-        public bool IsWaferPresentOnARM(eARM arm)
-        {
-            try
-            {
-                var str = Utils.TryFindResource("StartStr", "Start");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-                Flag.IsARM1_Present = false;
-                string cmd = GetGoToStageCommand(arm);
-                if (!SendCommand(cmd))
-                {
-                    return false;
-                }
 
-                if (!CheckProperty(nameof(Flag.IsGoToStage), GlobalData.EFEM.NoMoveTimeout))
-                {
-                    return false;
-                }
-                str = Utils.TryFindResource("SucceedStr", "Succeed");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-                return true;
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
-                return false;
-            }
-        }
 
-        
+
 
 
 

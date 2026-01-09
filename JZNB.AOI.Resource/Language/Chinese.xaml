@@ -217,6 +217,8 @@
     <sys:String x:Key="JobIsRunningStr">正在工作，暂时不能执行此操作!</sys:String>
     <sys:String x:Key="EmergencyHappenedStr">有异常发生，暂时不能执行此操作!</sys:String>
     <sys:String x:Key="ABSMessageReceivedStr">收到ABS消息</sys:String>
+    <sys:String x:Key="PresentMessageErrorStr">是否有料信息错误</sys:String>
+
 
 
 
