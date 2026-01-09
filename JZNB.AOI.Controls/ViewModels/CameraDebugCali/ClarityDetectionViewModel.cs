@@ -23,6 +23,11 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
     {
         public override string LogSource => "ClarityDetectionViewModel";
 
+        public ClarityDetectionViewModel()
+        {
+            RegisterMessages();
+        }
+
         /// <summary>
         /// 检测到的圆形个数
         /// </summary>

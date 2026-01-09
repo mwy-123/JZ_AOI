@@ -386,31 +386,7 @@ namespace JZNB.AOI.Service.Motion
             }
         }
 
-        private int GetRuningTime(double distance)
-        {
-            int runTime = 60000;
-            double slope = 1 + 0.09;
-            distance = Math.Abs(distance);
-            try
-            {
-                if (distance <= minPos)
-                {
-                    runTime = Convert.ToInt32(4 * Math.Pow(distance / (2 * MotionInfo!.Jerk), 1.0 / 3.0) * 1000 * slope) + 10000;
-                }
-                else
-                {
-                    runTime = Convert.ToInt32((4 * accTime + (distance - minPos) / MotionInfo!.Velocity) * 1000 * slope) + 10000;
-                }
-
-                return runTime;
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance.Warn($"获取当前速度轴运行时间失败: {ex.Message}", ModuleName);
-                return 60000;
-            }
-
-        }
+      
         /// <summary>
         /// 清除错误
         /// </summary>
