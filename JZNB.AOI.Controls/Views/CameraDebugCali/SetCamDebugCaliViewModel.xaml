@@ -36,6 +36,9 @@
                 <TabItem Header="Wafer Map Test">
                     <local:WaferMapTestView/>
                 </TabItem>
+                <TabItem Header="清晰度分析工具">
+                    <local:ClarityDetectionView />
+                </TabItem>
             </TabControl>
         </TabControl>
     </Grid>

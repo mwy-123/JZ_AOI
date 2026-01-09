@@ -481,6 +481,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<WaferPresenceViewModel>();
 
             NavService.Container.AddSingleton<EAPHandler>();
+            NavService.Container.AddSingleton<ClarityDetectionViewModel>();
 
             RegisterEFEMService();
         }

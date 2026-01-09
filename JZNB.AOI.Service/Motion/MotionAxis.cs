@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Printing;
 using System.Reflection;
 using System.Text;
 using System.Threading.Channels;
@@ -33,6 +34,14 @@ namespace JZNB.AOI.Service.Motion
         private int HomeBufferIndex { get; set; }
 
         /// <summary>
+        /// 到达最大速度加速度段所用时间
+        /// </summary>
+        private double accTime = 0;
+        /// <summary>
+        /// 到达最大速度运动的距离
+        /// </summary>
+        private double minPos = 0;
+        /// <summary>
         /// 单轴运动安全事件
         /// </summary>
         private event Func<double, bool>? SingleAxisMotionSafetyEvent;
@@ -51,8 +60,9 @@ namespace JZNB.AOI.Service.Motion
             SingleAxisMotionSafetyEvent = motionSafetyController!.CheckSingleAxisMotionSafety(AxisName);
             SingleAxisHomeSafetyEvent = motionSafetyController!.CheckSingleAxisHomeSafety(AxisName);
         }
-        public bool Home(int timeout = 10000)
+        public bool Home(int timeout = 120000)
         {
+           
             try
             {
                 if (!(bool)SingleAxisHomeSafetyEvent!.Invoke())
@@ -75,7 +85,7 @@ namespace JZNB.AOI.Service.Motion
                     state = Channel.GetProgramState(buffer);
                     Thread.Sleep(200);
                     retryCount++;
-                } while (state != ProgramStates.ACSC_PST_COMPILED && retryCount < 300);
+                } while (state != ProgramStates.ACSC_PST_COMPILED && retryCount < timeout / 200);
 
                 if (state != ProgramStates.ACSC_PST_COMPILED)
                 {
@@ -117,25 +127,13 @@ namespace JZNB.AOI.Service.Motion
                 if (!CheckServoEnable() || !EnableServo(true))
                     return false;
                 // 执行绝对运动
-                var vel = GetVelocity();
-                var acc = GetAcc();
-                double p = GetPosition();
-                double d = pos - GetPosition();
-                double d1 = Math.Abs(d);
-                double d2 = d1 / vel;
-                double d3 = d2 * 1000;
-                ;
-                int t = (int)d3 + 2000;
                 Channel!.ToPoint(MotionFlags.ACSC_NONE, Axis, pos);
-                if (!WaitMotion(t))
-                {
-                    var state = Channel.GetAxisState(Axis);
 
+                double distance = Math.Abs(pos - GetPosition());
+                if (!WaitMotion(GetRuningTime(distance)))
                     return false;
-                }
+
                 Channel.EndSequence(Axis);
-
-
                 LogService.Instance.Info($"Axis {AxisName} MoveAbsolute End", ModuleName);
                 return true;
             }
@@ -164,10 +162,13 @@ namespace JZNB.AOI.Service.Motion
 
                 if (!CheckServoEnable() || !EnableServo(true))
                     return false;
+
+                DateTime startTime = DateTime.Now;
                 Channel!.ToPoint(MotionFlags.ACSC_AMF_RELATIVE, Axis, pos);
 
-                if (!WaitMotion())
+                if (!WaitMotion(GetRuningTime(pos)))
                     return false;
+                LogService.Instance.Warn($"运动时间:{(DateTime.Now - startTime).TotalMilliseconds}", ModuleName);
                 LogService.Instance.Info($"Axis {AxisName} MoveRelative End", ModuleName);
                 return true;
             }
@@ -204,6 +205,7 @@ namespace JZNB.AOI.Service.Motion
             try
             {
                 LogService.Instance.Info($"Axis {AxisName} WaitMotion Start Timeout:{timeout}", ModuleName);
+
                 Channel!.WaitMotionEnd((Axis)AxisNumber, timeout);
                 LogService.Instance.Info($"Axis {AxisName} WaitMotion End", ModuleName);
                 return true;
@@ -229,6 +231,9 @@ namespace JZNB.AOI.Service.Motion
                 Channel.SetVelocity(Axis, param.Velocity);
  
                 LogService.Instance.Info($"Axis {AxisName} SetParam End", ModuleName);
+
+                accTime = Math.Pow(MotionInfo.Velocity / MotionInfo.Jerk, 1.0 / 2.0);
+                minPos = 2 * MotionInfo.Jerk * Math.Pow(accTime, 3);
                 return true;
             }
             catch (Exception ex)
@@ -378,6 +383,34 @@ namespace JZNB.AOI.Service.Motion
                 LogService.Instance.Warn($"停止轴失败: {ex.Message}", ModuleName);
             }
         }
+
+        private int GetRuningTime(double distance)
+        {
+            int runTime = 60000;
+            double slope = 1 + 0.09;
+            distance = Math.Abs(distance);
+            try
+            {
+                if (distance <= minPos)
+                {
+                    runTime = Convert.ToInt32(4 * Math.Pow(distance / (2 * MotionInfo!.Jerk), 1.0 / 3.0) * 1000 * slope) + 10000;
+                }
+                else
+                {
+                    runTime = Convert.ToInt32((4 * accTime + (distance - minPos) / MotionInfo!.Velocity) * 1000 * slope) + 10000;
+                }
+
+                return runTime;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Warn($"获取当前速度轴运行时间失败: {ex.Message}", ModuleName);
+                return 60000;
+            }
+
+        }
+
+
         public double GetVelocity()
         {
             try

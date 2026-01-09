@@ -118,7 +118,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                 LogService.Info($"Aixs {axisName} servo success!");
             }
             else
-                LogService.Info($"Aixs {axisName} servo fail!");
+                LogService.Warn($"Aixs {axisName} servo fail!");
 
         }
         [RelayCommand]
@@ -137,8 +137,10 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                     _ => false
                 })
                 {
-                    LogService.Info($"Aixs {axisName} home fail!");
+                    LogService.Info($"Aixs {axisName} home success!");
                 }
+                else
+                    LogService.Warn($"Aixs {axisName} home fail!");
             });
 
         }
