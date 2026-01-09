@@ -219,10 +219,15 @@ namespace JZNB.AOI.Main
 
             if (loginWindow.ShowDialog() == true)
             {
-                // 登录成功，创建并显示主窗口
-                var mainWindow = NavService.Services!.GetRequiredService<MainWindow>();
-                MainWindow = mainWindow; // 设置为应用程序主窗口
-                mainWindow.Show();
+                var initWindow = NavService.Services!.GetRequiredService<InitWindow>();
+                if(initWindow.ShowDialog()==true)
+                {
+                    // 初始化完成，创建并显示主窗口
+                    var mainWindow = NavService.Services!.GetRequiredService<MainWindow>();
+                    MainWindow = mainWindow; // 设置为应用程序主窗口
+                    mainWindow.Show();
+                }
+               
             }
             else
             {
@@ -293,26 +298,7 @@ namespace JZNB.AOI.Main
             #endregion
 
 
-            #region efem
-            var configInfo = BaseDBService<EFEMConfigInfo>.Instance!.AsQueryable().First();
-            if (configInfo == null)
-            {
-                str = Utils.TryFindResource("ReadEFEMConfigFailedStr", "Read EFEM Config Failed");
-                LogService.Instance.Error(str, ModuleName);
-                return;
-            }
-
-            GlobalData.EFEM = configInfo;
-            str = Utils.TryFindResource("StartInitEFEMStr", "Start to init efem");
-            LogService.Instance.Info(str, "EFEM");
-            var efem = NavService.Services?.GetRequiredService<BaseEFEMService>();
-            string ip = GlobalData.EFEM.IP;
-            var port = GlobalData.EFEM.Port;
-            efem!.Connect(ip, port);
-            
-            str = Utils.TryFindResource("EFEMConnectedStr", "EFEM connected");
-            LogService.Instance.Info(str, "EFEM");
-            #endregion
+          
             #region motion
             if (GlobalData.CommonConfig.ACSEnable)
             {
@@ -411,6 +397,9 @@ namespace JZNB.AOI.Main
         {
             NavService.Container.AddSingleton<MainWindowViewModel>();
             NavService.Container.AddSingleton<MainWindow>();
+
+            NavService.Container.AddSingleton<InitWindowViewModel>();
+            NavService.Container.AddSingleton<InitWindow>();
 
             NavService.Container.AddSingleton<LoginWindowViewModel>();
             NavService.Container.AddSingleton<RecipeViewModel>();

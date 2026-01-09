@@ -72,7 +72,21 @@ namespace JZNB.AOI.Service.EFEM
         /// <summary>
         /// 连接状态
         /// </summary>
-        public bool IsConnected { get => Client!.IsConnected; }
+        public bool IsConnected
+        {
+            get
+            {
+                if (!GlobalData.CommonConfig.EFEMEnable)
+                {
+                    return true;
+                }
+                if(Client==null)
+                {
+                    return false;
+                }
+                return Client.IsConnected;
+            }
+        }
 
         /// <summary>
         /// 检查标志位的值
@@ -82,6 +96,10 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         protected bool CheckProperty(string propName, int timeout)
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
             return Task.Run(() =>
             {
                 DateTime start = DateTime.Now;
@@ -114,6 +132,11 @@ namespace JZNB.AOI.Service.EFEM
         /// <param name="port">端口</param>
         public void Connect(string ip, int port)
         {
+           if(!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return;
+            }
+
             Client = new SocketClientHelper(ip, port);
             Client.HandleClientClose = new Action<SocketClientHelper>(HandleClientClose);
             Client.HandleClientConnected = new Action<SocketClientHelper>(HandleClientConnected);
@@ -470,6 +493,10 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         public virtual bool SetAlignAngle(double angle)
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -884,9 +911,13 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="mapping"></param>
         /// <returns></returns>
-        public virtual bool IsMappingError(string mapping)
+        public virtual bool IsMappingCorrect(string mapping)
         {
-            return mapping.Any(m => m != '0' && m != '1');
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
+            return mapping.All(m => m == '0' || m == '1');
         }
 
         public virtual string ConvertToNormalMapping(string mapping)
@@ -906,6 +937,13 @@ namespace JZNB.AOI.Service.EFEM
             ARM1Present = true;
             ARM2Present = true;
             AlignerPresent = true;
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                ARM1Present = false;
+                ARM2Present = false;
+                AlignerPresent = false;
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -1024,6 +1062,11 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         public bool PickFromAligner(eARM arm, string slot = "1")
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
+
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -1073,6 +1116,10 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         public bool PickFromFlipper(eARM arm, string slot = "1")
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -1124,6 +1171,10 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         public bool PickFromLoadPort(eARM arm, eLoadPort loadPort, string slot)
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -1191,6 +1242,10 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         public bool PickFromStage(eARM arm, string slot = "1")
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -1242,6 +1297,10 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         public bool PlaceToAligner(eARM arm, string slot = "1")
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -1292,6 +1351,10 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         public bool PlaceToFlipper(eARM arm, string slot = "1")
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -1342,6 +1405,10 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         public bool PlaceToLoadPort(eARM arm, eLoadPort loadPort, string slot)
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -1409,6 +1476,10 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         public bool PlaceToStage(eARM arm, string slot = "1")
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -1458,6 +1529,10 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         protected bool SendCommand(string cmd)
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -1532,6 +1607,11 @@ namespace JZNB.AOI.Service.EFEM
         public bool GetMapping(eLoadPort loadPort, out string mapping)
         {
             mapping = "";
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                mapping = "1111111111111111111111111";
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -1584,6 +1664,10 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         public bool Lock(eLoadPort loadPort)
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -1632,6 +1716,10 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         public bool Unlock(eLoadPort loadPort)
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -1680,6 +1768,10 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         public bool Dock(eLoadPort loadPort)
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -1727,6 +1819,10 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         public bool Undock(eLoadPort loadPort)
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -1775,6 +1871,10 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         public bool OpenLoadPort(eLoadPort loadPort)
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -1823,6 +1923,10 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         public bool CloseLoadPort(eLoadPort loadPort)
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -1870,6 +1974,10 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         public bool HomeAll()
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -1896,7 +2004,7 @@ namespace JZNB.AOI.Service.EFEM
             }
         }
 
-      
+
 
         /// <summary>
         /// 获取CarrierID
@@ -1907,6 +2015,11 @@ namespace JZNB.AOI.Service.EFEM
         public bool GetCarrierID(eLoadPort loadPort, out string carrierID)
         {
             carrierID = "";
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                carrierID = "AAAAAA";
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -1959,6 +2072,10 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         public bool Align(double angle = 0)
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -1992,6 +2109,10 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         public bool ClearError()
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -2026,6 +2147,10 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         public bool SetMode(eLoadPort loadPort, eEFEMMode mode)
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
@@ -2074,6 +2199,10 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         public bool SetTowerLed(eTowerLed ledType, eLedState state)
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
             try
             {
                 if (state == eLedState.KEEP)
@@ -2112,6 +2241,10 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         public bool SetBuzzer(eBuzzerState state)
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
             try
             {
                 if (state == eBuzzerState.KEEP)
@@ -2149,6 +2282,10 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         public bool GoToStage(eARM arm)
         {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");

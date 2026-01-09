@@ -30,7 +30,7 @@
                 <TextBlock  Grid.Row="0" Grid.Column="0" Text="{DynamicResource LotStr}" Margin="5" VerticalAlignment="Center" HorizontalAlignment="Left"/>
                 <TextBox Margin="5" Grid.Row="0" Grid.Column="1" Text="{Binding LotNo}" VerticalAlignment="Center"/>
                 <TextBlock  Grid.Row="1" Grid.Column="0" Text="{DynamicResource CarrierIDStr}" Margin="5" VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                <TextBox Margin="5" Grid.Row="1" Grid.Column="1" Text="{Binding CarrierID}" VerticalAlignment="Center"/>
+                <TextBox Margin="5" Grid.Row="1" Grid.Column="1" Text="{Binding CarrierID}" VerticalAlignment="Center" IsEnabled="False"/>
 
                 <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
                     <Button Style="{StaticResource CommonButton}" Content="{DynamicResource LoadStr}" Command="{Binding LoadCommand}" Margin="10" MinWidth="100"/>

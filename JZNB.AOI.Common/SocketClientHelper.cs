@@ -45,10 +45,13 @@ namespace JZNB.AOI.Common
         public bool IsConnected
         {
             get
-            {
-          
+            {                
                 try
                 {
+                    if (_socket == null)
+                    {
+                        return false;
+                    }
                     bool res1 = _socket!.Poll(1000, SelectMode.SelectRead);
                     bool res2 = (_socket?.Available == 0);
                     if (res1 && res2)

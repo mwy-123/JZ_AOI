@@ -12,4 +12,5 @@
     <cvt:BoolToACSIOStateConverter x:Key="BoolToACSIOStateConverter" />
     <cvt:TowerStateConverter x:Key="TowerStateConverter" />
     <cvt:MapDieToColorConverter x:Key="MapDieToColorConverter" />
+    <cvt:InitStateToBackgroundConverter x:Key="InitStateToBackgroundConverter" />
 </ResourceDictionary>

@@ -282,9 +282,13 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="mapping"></param>
         /// <returns></returns>
-        public override bool IsMappingError(string mapping)
+        public override bool IsMappingCorrect(string mapping)
         {
-            return mapping.Any(m => m != 'E' && m != 'P');
+            if(!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
+            return mapping.Any(m => m == 'E' || m == 'P');
         }
 
         /// <summary>
@@ -634,6 +638,13 @@ namespace JZNB.AOI.Service.EFEM
             ARM1Present = true;
             ARM2Present = true;
             AlignerPresent = true;
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                ARM1Present = false;
+                ARM2Present = false;
+                AlignerPresent = false;
+                return true;
+            }
             try
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
