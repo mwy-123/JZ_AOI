@@ -27,5 +27,14 @@ namespace JZNB.AOI.Main.Views
             InitializeComponent();
             DataContext = NavService.Services!.GetRequiredService<InitWindowViewModel>();
         }
+
+        private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.Source is System.Windows.Controls.Button)
+                return;
+
+            if (e.ChangedButton == MouseButton.Left)
+                this.DragMove();
+        }
     }
 }
