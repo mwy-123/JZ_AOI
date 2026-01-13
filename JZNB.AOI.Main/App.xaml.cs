@@ -1836,7 +1836,7 @@ namespace JZNB.AOI.Main
                 VarID = (int)eVariableName.MachineState,
                 Name = eVariableName.MachineState.ToString(),
                 Type = "SV",
-                ValueFormat = SecsFormat.I1.ToString()
+                ValueFormat = SecsFormat.U1.ToString()
 
             });
             GlobalData.EAPVariables.Add(new VariableInfo()
@@ -1851,7 +1851,7 @@ namespace JZNB.AOI.Main
                 VarID = (int)eVariableName.ControlState,
                 Name = eVariableName.ControlState.ToString(),
                 Type = "SV",
-                ValueFormat = SecsFormat.I1.ToString()
+                ValueFormat = SecsFormat.U1.ToString()
             });
             GlobalData.EAPVariables.Add(new VariableInfo()
             {
@@ -1872,20 +1872,20 @@ namespace JZNB.AOI.Main
                 VarID = (int)eVariableName.CurrentControlJobState,
                 Name = eVariableName.CurrentControlJobState.ToString(),
                 Type = "DV",
-                ValueFormat = SecsFormat.I1.ToString()
+                ValueFormat = SecsFormat.U1.ToString()
             });
             GlobalData.EAPVariables.Add(new VariableInfo()
             {
                 VarID = (int)eVariableName.CurrentProcessJobState,
                 Name = eVariableName.CurrentProcessJobState.ToString(),
                 Type = "DV",
-                ValueFormat = SecsFormat.I1.ToString()
+                ValueFormat = SecsFormat.U1.ToString()
             });
             GlobalData.EAPVariables.Add(new VariableInfo()
             {
                 VarID = (int)eVariableName.CurrentRecipe,
                 Name = eVariableName.CurrentRecipe.ToString(),
-                Type = "SV",
+                Type = "DV",
                 ValueFormat = SecsFormat.ASCII.ToString()
             });
             GlobalData.EAPVariables.Add(new VariableInfo()
@@ -1897,6 +1897,13 @@ namespace JZNB.AOI.Main
             });
             GlobalData.EAPVariables.Add(new VariableInfo()
             {
+                VarID = (int)eVariableName.CurrentLoadPortNum,
+                Name = eVariableName.CurrentLoadPortNum.ToString(),
+                Type = "DV",
+                ValueFormat = SecsFormat.U1.ToString()
+            });
+            GlobalData.EAPVariables.Add(new VariableInfo()
+            {
                 VarID = (int)eVariableName.CurrentCarrierID,
                 Name = eVariableName.CurrentCarrierID.ToString(),
                 Type = "DV",
@@ -1904,8 +1911,8 @@ namespace JZNB.AOI.Main
             });
             GlobalData.EAPVariables.Add(new VariableInfo()
             {
-                VarID = (int)eVariableName.CurrentWaferID,
-                Name = eVariableName.CurrentWaferID.ToString(),
+                VarID = (int)eVariableName.CurrentMeasureWaferID,
+                Name = eVariableName.CurrentMeasureWaferID.ToString(),
                 Type = "DV",
                 ValueFormat = SecsFormat.ASCII.ToString()
             });
@@ -1942,28 +1949,28 @@ namespace JZNB.AOI.Main
                 VarID = (int)eVariableName.DieShift,
                 Name = eVariableName.DieShift.ToString(),
                 Type = "DV",
-                ValueFormat = SecsFormat.F8.ToString()
+                ValueFormat = SecsFormat.ASCII.ToString()
             });
             GlobalData.EAPVariables.Add(new VariableInfo()
             {
                 VarID = (int)eVariableName.SOH,
                 Name = eVariableName.SOH.ToString(),
                 Type = "DV",
-                ValueFormat = SecsFormat.F8.ToString()
+                ValueFormat = SecsFormat.ASCII.ToString()
             });
             GlobalData.EAPVariables.Add(new VariableInfo()
             {
                 VarID = (int)eVariableName.TTV,
                 Name = eVariableName.TTV.ToString(),
                 Type = "DV",
-                ValueFormat = SecsFormat.F8.ToString()
+                ValueFormat = SecsFormat.ASCII.ToString()
             });
             GlobalData.EAPVariables.Add(new VariableInfo()
             {
                 VarID = (int)eVariableName.Warp,
                 Name = eVariableName.Warp.ToString(),
                 Type = "DV",
-                ValueFormat = SecsFormat.F8.ToString()
+                ValueFormat = SecsFormat.ASCII.ToString()
             });
         }
 

@@ -592,24 +592,24 @@ namespace JZNB.AOI.Common
     {
         MachineState = 1001,       //SV I1 1:IDLE 2:RUN 3:ALARM 
         EquipmentModel,         //EC ASCII
-        ControlState,           //SV I1 1:OFFLINE 2:ONLINELOCAL 3:ONLINEREMOTE
+        ControlState,           //SV U1 1:OFFLINE 2:ONLINELOCAL 3:ONLINEREMOTE
         CurrentControlJob,      //DV ASCII
         CurrentProcessJob,      //DV ASCII
         CurrentControlJobState, //DV I1
         CurrentProcessJobState, //DV I1
         CurrentRecipe,          //SV ASCII
         CurrentLot,          //DV ASCII
-        CurrentLoadPort,     //DV I1 1:LP1 2:ONLINELOCAL 3:ONLINEREMOTE
+        CurrentLoadPortNum,     //DV I1 1:LP1 2:LP2
         CurrentCarrierID,     //DV ASCII
-        CurrentWaferID,     //DV ASCII
+        CurrentMeasureWaferID,     //DV ASCII
         Rows,                //DV U4
         Columns,             //DV U4
         CurrentRow,          //DV U4
         CurrentColumn,       //DV U4
-        DieShift,            //DV F8
-        SOH,                 //DVF8
-        TTV,                 //DV F8
-        Warp,                //DV F8
+        DieShift,            //DV ASCII
+        SOH,                 //DV ASCII
+        TTV,                 //DV ASCII
+        Warp,                //DV ASCII
     }
 
     public enum eEventName
