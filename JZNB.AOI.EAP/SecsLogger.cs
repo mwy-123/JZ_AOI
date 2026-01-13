@@ -11,48 +11,48 @@ namespace JZNB.AOI.EAP
 {
     public class SecsLogger : ISecsGemLogger
     {
-        public string ModuleName { get; set; } = "EAP";
         public void MessageIn(SecsMessage msg, int id)
         {
-            EAPEntry.Instance.Log.Debug($"RECV:{msg.ToSml()}\n");
-            LogService.Instance.Debug($"RECV:{msg.ToSml()}\n", ModuleName);
+            EAPEntry.Instance.SECSLog.Debug($"RECV:{msg.ToSml()}\n");
+            EAPEntry.Instance.EAPLog.Debug($"RECV:{msg.ToSml()}\n");
 
         }
 
         public void MessageOut(SecsMessage msg, int id)
         {
-            EAPEntry.Instance.Log.Debug($"SEND:{msg.ToSml()}\n");
+            EAPEntry.Instance.SECSLog.Debug($"SEND:{msg.ToSml()}\n");
             //LogService.Instance.Debug($"SEND: [0x{id:X8}] {msg.ToSml()}\n", ModuleName);
-            LogService.Instance.Debug($"SEND:{msg.ToSml()}\n", ModuleName);
+            EAPEntry.Instance.EAPLog.Debug($"SEND:{msg.ToSml()}\n");
 
         }
 
         public void Debug(string msg)
         {
-            LogService.Instance.Debug($"{msg}", ModuleName);
+            EAPEntry.Instance.EAPLog.Debug($"{msg}");
         }
 
         public void Info(string msg)
         {
-            LogService.Instance.Info($"{msg}", ModuleName);
+            EAPEntry.Instance.EAPLog.Info($"{msg}");
         }
 
         public void Warning(string msg)
         {
-            LogService.Instance.Warn($"{msg}", ModuleName);
+            EAPEntry.Instance.EAPLog.Warn($"{msg}");
+            LogService.Instance.Warn($"{msg}","EAP");
         }
 
 
         public void Error(string msg, SecsMessage? message, Exception? ex)
         {
-            LogService.Instance.Error($"{msg}", ModuleName);
+            EAPEntry.Instance.EAPLog.Error($"{msg}");
             if (message != null)
             {
-                EAPEntry.Instance.Log.Error($"{message.ToSml()}");
+                EAPEntry.Instance.SECSLog.Error($"{message.ToSml()}");
             }
             if (ex != null)
             {
-                LogService.Instance.Error($"{ex}", ModuleName);
+                LogService.Instance.Error($"{ex}", "EAP");
             }
 
         }

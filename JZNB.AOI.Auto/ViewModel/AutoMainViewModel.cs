@@ -153,15 +153,20 @@ namespace JZNB.AOI.Auto.ViewModel
                 PrepareJobByS2F41();
                 RunJob();
             });
+            InitEAPFunc();
             
         }
 
         private void InitEAPFunc()
         {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
             EAPEntry.Instance.ChangeAccessFunc = handler.HandleChangeAccess;
             EAPEntry.Instance.EnableDisableEventFunc = handler.HandleEnableDisableEvent;
             EAPEntry.Instance.LinkReportFunc = handler.HandleLinkReport;
             EAPEntry.Instance.DefineReportFunc = handler.HandleDefineReport;
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
         }
 
         /// <summary>

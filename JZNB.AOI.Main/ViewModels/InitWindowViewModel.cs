@@ -86,14 +86,14 @@ namespace JZNB.AOI.Main.ViewModels
             var motionTask = Task.Run(() =>
             {
                 MotionInitMessage = "Motion Init";
-                Task.Delay(5000).Wait();//模拟
+                Task.Delay(1000).Wait();//模拟
                 MotionInitMessage = "Motion Init Succeed";
                 IsMotionInitOK = true;
             });
 
             Task.WhenAll(efemTask, motionTask).ContinueWith(t =>
             {
-                Task.Delay(2000).Wait();
+                Task.Delay(1000).Wait();
                 if (IsEFEMInitOK && IsMotionInitOK)
                 {
                     Utils.InvokeOnUIThread(() =>

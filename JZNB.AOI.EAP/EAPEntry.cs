@@ -51,7 +51,8 @@ namespace JZNB.AOI.EAP
         /// </summary>
         public string ModuleName { get; set; } = "EAP";
 
-        public ILog Log = LogManager.GetLogger("EAP");
+        public ILog SECSLog = LogManager.GetLogger("SECS");
+        public ILog EAPLog = LogManager.GetLogger("EAP");
 
         private static EAPEntry? instance;
         private EAPEntry() { }
