@@ -17,6 +17,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Text;
+using JZNB.AOI.Model.RecipeModel;
 using System.Windows;
 using MessageBox = System.Windows.MessageBox;
 using Point = System.Windows.Point;

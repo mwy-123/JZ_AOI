@@ -6,6 +6,7 @@
              xmlns:conv="clr-namespace:JZNB.AOI.Recipe.Model"
              xmlns:sv="http://sharpvectors.codeplex.com/svgc/"
              xmlns:controls ="clr-namespace:JZNB.AOI.Controls;assembly=JZNB.AOI.Controls"
+             xmlns:recipeControls="clr-namespace:JZNB.AOI.Controls.Views.Recipe;assembly=JZNB.AOI.Controls"
              xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.Views" 
              mc:Ignorable="d" 

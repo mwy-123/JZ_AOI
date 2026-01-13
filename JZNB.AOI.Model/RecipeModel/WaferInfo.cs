@@ -3,7 +3,7 @@ using JZ.AOI.Common;
 using JZNB.AOI.Common;
 
 
-namespace JZNB.AOI.Recipe.Model
+namespace JZNB.AOI.Model.RecipeModel
 {
     [Serializable]
     public partial class WaferInfo : RecipeModuleBase

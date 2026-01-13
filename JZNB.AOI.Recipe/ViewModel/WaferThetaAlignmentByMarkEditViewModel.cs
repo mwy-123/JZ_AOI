@@ -6,10 +6,8 @@ using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.Views.Camera;
 using JZNB.AOI.Globals.Camera.Adapter;
-using JZNB.AOI.Globals.Camera.Bopixels;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model;
-using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
@@ -18,13 +16,11 @@ using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
 using Microsoft.Extensions.DependencyInjection;
-using System.Collections.ObjectModel;
-using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Windows;
-using System.Windows.Media;
-using System.Windows.Threading;
+using JZNB.AOI.Model.RecipeModel;
+
 using MessageBox = System.Windows.MessageBox;
 
 namespace JZNB.AOI.Recipe.ViewModel

@@ -496,6 +496,22 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
             return null;
         }
 
+
+        /// <summary>
+        /// 开始IO采集
+        /// </summary>
+        /// <returns></returns>
+        public bool StartIOGrab()
+        {
+            Config.CollectMode = CollectMode.Hardware;
+            ConfigureCameraIoHardwareTriggerMode("Line1");
+            Config.TriggerMode = TriggerMode.On;
+            Config.TriggerSource = TriggerSource.Line1;
+             StartGrabbing();
+            return true;
+        }
+
+
         #endregion
 
         #region 帧处理

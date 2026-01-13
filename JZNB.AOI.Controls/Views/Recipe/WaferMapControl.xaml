@@ -14,9 +14,9 @@
                 <Canvas.RenderTransform>
                     <ScaleTransform x:Name="MapScaleTransform" />
                 </Canvas.RenderTransform>
-            <Canvas.Clip>
-                <EllipseGeometry x:Name="WaferCircle">
-                    </EllipseGeometry>
+            <!--<Canvas.Clip>
+               --><!--<EllipseGeometry x:Name="WaferCircle"/>-->
+
                 <!--<Path x:Name="Notch" StrokeThickness="1" Fill="LightGray" Stroke="LightGray">
                     <Path.Data>
                         <PathGeometry>
@@ -27,8 +27,8 @@
                             </PathFigure>
                         </PathGeometry>
                     </Path.Data>
-                </Path>-->
-            </Canvas.Clip>
+                </Path>--><!--
+            </Canvas.Clip>-->
                    
 
                     <!-- 圆形会在代码中动态添加 -->

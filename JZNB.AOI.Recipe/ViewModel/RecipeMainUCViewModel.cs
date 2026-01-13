@@ -12,8 +12,13 @@ using System.IO;
 using System.Windows;
 using JZ.AOI.Common;
 using System.Reflection;
+using JZNB.AOI.Controls.Views.Recipe;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Recipe.Model;
+using JZNB.AOI.Model.RecipeModel;
+using JZNB.AOI.Model.Recipe;
+using JZNB.AOI.Controls.ViewModels.Recipe;
+
 using SqlSugar;
 
 

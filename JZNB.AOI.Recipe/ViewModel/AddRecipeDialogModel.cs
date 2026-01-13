@@ -3,7 +3,7 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Service.Dialog;
 using System.Windows;
 using JZNB.AOI.Logging;
-using JZNB.AOI.Recipe.Model;
+using JZNB.AOI.Model.Recipe;
 
 namespace JZNB.AOI.Recipe.ViewModel
 {

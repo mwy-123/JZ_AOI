@@ -1,9 +1,8 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using JZ.AOI.Common;
+using JZNB.AOI.Model.RecipeModel;
 
-
-
-namespace JZNB.AOI.Recipe.Model
+namespace JZNB.AOI.Model.Recipe
 {
     public partial class RecipeDiretoryTreeItem: TreeItemBase
     {

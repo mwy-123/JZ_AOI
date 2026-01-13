@@ -12,7 +12,6 @@ using JZNB.AOI.Model;
 using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Recipe.Model;
-using JZNB.AOI.Recipe.Model.RecipeModel;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
@@ -25,6 +24,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
+using JZNB.AOI.Model.RecipeModel;
 
 namespace JZNB.AOI.Recipe.ViewModel
 {

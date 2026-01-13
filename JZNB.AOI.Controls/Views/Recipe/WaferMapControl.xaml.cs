@@ -266,8 +266,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
             if (unit != null)
             {
-
-
+               
             }
 
 
@@ -453,10 +452,10 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
             return intersections;
         }
-        private Point GetCircleCenter()
+       /* private Point GetCircleCenter()
         {
             return WaferCircle.Center;
-        }
+        }*/
         private bool IsPointInCircle(Point point)
         {
             double dx = point.X - _circleCenter.X;
@@ -492,7 +491,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
         int _cols;
         private Path _notch;
         private NotchDirection _notchType = NotchDirection.Top;
-        private void DiawSector(NotchDirection notchType)
+       /* private void DiawSector(NotchDirection notchType)
         {
             //Path path = new Path();
             if(_notch != null)
@@ -549,7 +548,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
             pthGeometry.Figures.Add(NotchFigure);
             notch.Data = pthGeometry;
             WaferMapCanvas.Children.Add(notch);
-        }
+        }*/
 
         private void DrawCircle()
         {
@@ -558,20 +557,15 @@ namespace JZNB.AOI.Controls.Views.Recipe
             double canvasHeight = WaferMapCanvas.Height;
 
             double radius = Math.Min(canvasWidth, canvasHeight) / 2;
-            WaferCircle.RadiusX = radius;
+           /* WaferCircle.RadiusX = radius;
             WaferCircle.RadiusY = radius;
-            WaferCircle.Center = new Point(canvasWidth / 2, canvasHeight /2 );
+            WaferCircle.Center = new Point(canvasWidth / 2, canvasHeight /2 );*/
 
-            /*WaferCircle.Width = radius*2;
-            WaferCircle.Height = radius*2;
-            WaferCircle.Fill = Brushes.White;
-            WaferCircle.Stroke = Brushes.Black;
-            WaferCircle.StrokeThickness = 2;*/
+          
             
             Point leftTop = new Point(0,0);
 
-            /*Canvas.set(WaferCircle, leftTop.X);
-            Canvas.SetTop(WaferCircle, leftTop.Y);*/
+        
 
             _circleCenter.X = leftTop.X + radius;
             _circleCenter.Y = leftTop.Y + radius;
@@ -594,7 +588,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
             {
                 DrawGridInsideCircleToRect(_rows, _cols);
             }
-            DiawSector(NotchDirection.Top);
+            //DiawSector(NotchDirection.Top);
         }
 
         void DrawUnit(int row, int column,double width,double height)

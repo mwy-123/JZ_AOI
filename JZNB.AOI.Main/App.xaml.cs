@@ -20,6 +20,7 @@ using JZNB.AOI.Controls.Views.CameraDebugCali;
 using JZNB.AOI.Controls.Views.Common;
 using JZNB.AOI.Controls.Views.EFEM;
 using JZNB.AOI.Controls.Views.Job;
+using JZNB.AOI.Controls.Views.Recipe;
 using JZNB.AOI.Controls.Views.User;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.Camera.Adapter;
@@ -478,6 +479,8 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<EAPHandler>();
             NavService.Container.AddSingleton<ClarityDetectionViewModel>();
 
+            NavService.Container.AddSingleton<SelectRecipeTreeViewModel>();
+            NavService.Container.AddSingleton<SelectRecipeTreeView>();
             RegisterEFEMService();
         }
         void RegisterEFEMService()

@@ -1,10 +1,9 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using JZ.AOI.Common;
 using JZNB.AOI.Common;
-using JZNB.AOI.Recipe.Model.RecipeModel;
 using System.IO;
 
-namespace JZNB.AOI.Recipe.Model
+namespace JZNB.AOI.Model.RecipeModel
 {
     public class MeasureRecipe: ObservableObject
     {

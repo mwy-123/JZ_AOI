@@ -5,6 +5,7 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Recipe.Model;
 using JZNB.AOI.Service.Camera;
 using System.Collections.ObjectModel;
+using JZNB.AOI.Model.RecipeModel;
 using System.Windows;
 
 namespace JZNB.AOI.Recipe.ViewModel

@@ -10,7 +10,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Documents;
 
-namespace JZNB.AOI.Recipe.Model
+namespace JZNB.AOI.Model.RecipeModel
 {
     public class WaferThetaAlignmentByMark : RecipeModuleBase
     {

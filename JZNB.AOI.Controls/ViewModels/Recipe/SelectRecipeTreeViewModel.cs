@@ -3,11 +3,12 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using CommunityToolkit.Mvvm.Messaging.Messages;
 using JZNB.AOI.Common;
-using JZNB.AOI.Recipe.Model;
 using System.Collections.ObjectModel;
+using JZNB.AOI.Model.Recipe;
+using JZNB.AOI.Model.RecipeModel;
 using System.IO;
 
-namespace JZNB.AOI.Recipe.ViewModel
+namespace JZNB.AOI.Controls.ViewModels.Recipe
 {
     public partial class SelectRecipeTreeViewModel : ViewModelBase
     {

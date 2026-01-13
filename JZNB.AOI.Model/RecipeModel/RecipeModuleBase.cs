@@ -1,9 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using JZNB.AOI.Model;
-using System.IO;
 using System.Xml.Serialization;
 
-namespace JZNB.AOI.Recipe.Model
+namespace JZNB.AOI.Model.RecipeModel
 {
     public abstract class RecipeModuleBase: ObservableObject
     {

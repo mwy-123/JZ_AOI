@@ -1,19 +1,6 @@
-﻿using Cognex.VisionPro;
-using Cognex.VisionPro.PMAlign;
-using JZNB.AOI.Common;
-using JZNB.AOI.Model;
-using SqlSugar;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
-using System.Xml.Serialization;
+﻿using JZNB.AOI.Common;
 
-namespace JZNB.AOI.Recipe.Model.RecipeModel
+namespace JZNB.AOI.Model.RecipeModel
 {
     public class WaferOffsetAlignmentByMark: RecipeModuleBase
     {
@@ -46,8 +33,6 @@ namespace JZNB.AOI.Recipe.Model.RecipeModel
             DisplayName = "Wafer Offset Alignment By Mark";
         }
         public Position2D MarkStagePos {  get; set;} = new Position2D();
-
-
 
         public override bool Run(MeasureRecipe recipe)
         {

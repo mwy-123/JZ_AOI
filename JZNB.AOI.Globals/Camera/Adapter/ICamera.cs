@@ -84,6 +84,8 @@ namespace JZNB.AOI.Globals.Camera.Adapter
 
         FrameData? GrabOne(int timeout);
 
+        bool StartIOGrab();
+
         string GetKey();
 
         RoiItem? GetRoiItem();

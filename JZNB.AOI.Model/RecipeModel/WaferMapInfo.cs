@@ -4,12 +4,11 @@ using JZ.AOI.Common;
 using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
 using JZNB.AOI.Model;
-using SharpVectors.Dom.Svg;
 using System.IO;
 using System.Windows;
 
 
-namespace JZNB.AOI.Recipe.Model
+namespace JZNB.AOI.Model.RecipeModel
 {
     [Serializable]
     public partial class WaferMapInfo : RecipeModuleBase

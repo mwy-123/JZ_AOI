@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using JZ.AOI.Common;
-using JZNB.AOI.Recipe.Model;
+using JZNB.AOI.Model.RecipeModel;
+
 using System.Xml.Serialization;
 
 namespace JZNB.AOI.Recipe.Model

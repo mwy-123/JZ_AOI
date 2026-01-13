@@ -2,11 +2,7 @@
 using JZNB.AOI.Recipe.ViewModel;
 using JZNB.AOI.Recipe.Views;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+
 
 namespace JZNB.AOI.Recipe
 {
@@ -22,8 +18,7 @@ namespace JZNB.AOI.Recipe
         {
             //注册视图模型
             NavService.Container.AddSingleton<RecipeMainUCViewModel>();
-            NavService.Container.AddSingleton<SelectRecipeTreeViewModel>();
-            NavService.Container.AddSingleton<SelectRecipeTreeView>();
+
 
             NavService.Container.AddTransient<AddRecipeDialog>();
             NavService.Container.AddTransient<AddRecipeDialogModel>();

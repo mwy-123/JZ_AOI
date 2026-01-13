@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
+using JZNB.AOI.Model.RecipeModel;
 using System.Windows.Media;
 
 namespace JZNB.AOI.Recipe.Model

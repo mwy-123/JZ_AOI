@@ -1,4 +1,4 @@
-﻿using JZNB.AOI.Recipe.Model;
+﻿using JZNB.AOI.Model.RecipeModel;
 using System.Windows;
 
 namespace JZNB.AOI.Recipe.Model

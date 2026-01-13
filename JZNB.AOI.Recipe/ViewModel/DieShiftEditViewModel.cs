@@ -21,6 +21,8 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Windows;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
+using JZNB.AOI.Model.RecipeModel;
+
 
 namespace JZNB.AOI.Recipe.ViewModel
 {

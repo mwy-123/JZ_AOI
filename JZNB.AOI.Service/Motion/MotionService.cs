@@ -394,6 +394,7 @@ namespace JZNB.AOI.Service.Motion
             }
 
         }
+
         /// <summary>
         /// 关闭PEG功能和位置映射关系
         /// </summary>

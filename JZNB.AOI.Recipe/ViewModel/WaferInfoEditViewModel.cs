@@ -4,6 +4,7 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.Recipe.Model;
 using System.Windows;
+using JZNB.AOI.Model.RecipeModel;
 
 namespace JZNB.AOI.Recipe.ViewModel
 {

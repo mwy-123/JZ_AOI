@@ -1,17 +1,19 @@
 ﻿using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
+using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.Sensor;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using System.Collections.Concurrent;
+using System.IO;
+using System.Reflection;
 using System.Text;
-using System.Threading.Tasks;
+using System.Text.Json;
+
 
 namespace JZNB.AOI.Service.VisionService
 {
@@ -25,6 +27,45 @@ namespace JZNB.AOI.Service.VisionService
             _heightMeasureSensorService = NavContainer.NavService.Services.GetService<IHeightMeasureSensorService>();
             _cameraService = NavService.Services?.GetService<ICameraService>();
             _motionService = NavService.Services?.GetService<IMotionService>();
+        }
+        BlockingCollection<FrameData> _images = new BlockingCollection<FrameData>();
+        private void GrabAll(string cameraKey,List<MarkPosition> marks)
+        {
+            var camera = _cameraService.GetCamera(cameraKey);   
+            if (camera == null)
+            {
+                return;
+            }
+            camera.StartIOGrab();
+
+            //todo运动点位
+            camera.StopGrabbing();
+        }
+
+
+        public static bool ChangeLens(string cameraKey, string lensKey, ICameraService cameraService)
+        {
+            /*var  camera = cameraService.GetCamera(cameraKey);
+            LensConfig lensConfig = new LensConfig();
+            camera?.MFTurret?.MoveDesignateLens(lensConfig!.Magnification);*/
+            return true;
+        }
+
+        private void GetImagesByI0(string cameraKey)
+        {
+            var camera = _cameraService.GetCamera(cameraKey);
+            if (camera == null)
+            {
+                return;
+            }
+            camera.IndexedFrameArrived -= Camera_IndexedFrameArrived;
+            camera.IndexedFrameArrived += Camera_IndexedFrameArrived;
+        }
+        
+        private void Camera_IndexedFrameArrived(object? sender, KeyValuePair<DieLocaInfo, FrameData> e)
+        {
+            var key = e.Key;
+            _images.TryAdd(e.Value);
         }
 
         private void RunGrabAllPosition(string cameraKey)
@@ -104,6 +145,119 @@ namespace JZNB.AOI.Service.VisionService
                 LogService.Instance.Error(e.ToString(), "ChangeLens");
                 return false;
             }
+        }
+    }
+
+    public static class CsvHelper
+    {
+        /// <summary>
+        /// 将 List 对象导出为 CSV 文件
+        /// </summary>
+        /// <typeparam name="T">对象类型</typeparam>
+        /// <param name="list">数据列表</param>
+        /// <param name="filePath">文件路径</param>
+        /// <param name="includeHeader">是否包含表头</param>
+        /// <param name="delimiter">分隔符，默认逗号</param>
+        public static void ExportToCsv<T>(List<T> list, string filePath, bool includeHeader = true, char delimiter = ',')
+        {
+            if (list == null || list.Count == 0)
+                return;
+
+            var csvContent = GenerateCsvContent(list, includeHeader, delimiter);
+            File.WriteAllText(filePath, csvContent, Encoding.UTF8);
+        }
+
+        /// <summary>
+        /// 生成 CSV 字符串内容
+        /// </summary>
+        public static string GenerateCsvContent<T>(List<T> list, bool includeHeader = true, char delimiter = ',')
+        {
+            var sb = new StringBuilder();
+            var type = typeof(T);
+            var properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                               .Where(p => p.CanRead)
+                               .ToArray();
+
+            // 写入表头
+            if (includeHeader && properties.Length > 0)
+            {
+                var headers = properties.Select(p => EscapeCsvField(p.Name));
+                sb.AppendLine(string.Join(delimiter, headers));
+            }
+
+            // 写入数据行
+            foreach (var item in list)
+            {
+                var values = properties.Select(p =>
+                {
+                    try
+                    {
+                        var value = p.GetValue(item, null);
+                        return EscapeCsvField(value?.ToString() ?? string.Empty);
+
+                    }
+                    catch
+                    {
+                        return null;
+                    }
+
+                });
+                sb.AppendLine(string.Join(delimiter, values));
+            }
+
+            return sb.ToString();
+        }
+
+        /// <summary>
+        /// CSV 字段转义处理
+        /// </summary>
+        private static string EscapeCsvField(string field)
+        {
+            if (string.IsNullOrEmpty(field))
+                return string.Empty;
+
+            // 如果字段包含逗号、双引号或换行符，用双引号包围
+            if (field.Contains(',') || field.Contains('"') || field.Contains('\n') || field.Contains('\r'))
+            {
+                // 将字段中的双引号替换为两个双引号
+                field = field.Replace("\"", "\"\"");
+                return $"\"{field}\"";
+            }
+
+            return field;
+        }
+    }
+
+    public class JsonSerializerHelper
+    {
+        // 序列化
+        public static string SerializeList<T>(List<T> list)
+        {
+            return JsonSerializer.Serialize(list);
+        }
+
+        // 序列化到文件
+        public static void SerializeToFile<T>(List<T> list, string filePath)
+        {
+            var json = JsonSerializer.Serialize(list, new JsonSerializerOptions
+            {
+                WriteIndented = true // 格式化的JSON
+            });
+            File.WriteAllText(filePath, json);
+        }
+
+        // 反序列化
+        public static List<T> DeserializeList<T>(string json)
+        {
+            return JsonSerializer.Deserialize<List<T>>(json);
+        }
+
+        // 从文件反序列化
+        public static List<T> DeserializeFromFile<T>(string filePath)
+        {
+
+            var json = File.ReadAllText(filePath);
+            return JsonSerializer.Deserialize<List<T>>(json);
         }
     }
 }
