@@ -71,6 +71,11 @@ namespace JZNB.AOI.Model
         public CaliperSave CaliperInfo { get; set;} = new CaliperSave();
 
         /// <summary>
+        /// 测高位置相对本mark拍照位置偏移量
+        /// </summary>
+        public Position2D HeightMeasurePos { get; set; } = new Position2D();
+
+        /// <summary>
         /// 模板中心在原图图像中的像素位置
         /// </summary>
         public Position2D TemplatePos { get; set; } = new Position2D();

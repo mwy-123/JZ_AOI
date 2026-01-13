@@ -72,5 +72,7 @@ namespace JZNB.AOI.Recipe.Model
 
         
         public abstract bool Run(MeasureRecipe recipe);
+        public abstract bool Cancel();
+
     }
 }

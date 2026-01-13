@@ -119,6 +119,7 @@
                                     </DataGrid>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                         <Button Content="SetPos" Command="{Binding SetUnitMarkCommand}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />
+                                        <Button Content="SetHMPos" Command="{Binding SetReferenceHeightMeasurePosCommand}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />
                                         <Button Content="SetModel" Command="{Binding SetUnitMarkModelCommand}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />
                                         <Button Content="SetLine1" Command="{Binding SetUnitMarkLine1Command}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />
                                         <Button Content="SetLine2" Command="{Binding SetUnitMarkLine2Command}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />
@@ -226,6 +227,7 @@
                                     </DataGrid>
                                     <StackPanel Orientation="Horizontal" Margin="5" HorizontalAlignment="Right">
                                         <Button Content="SetPos" Command="{Binding SetMeasureMarkPosCommand}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />
+                                        <Button Content="SetHMPos" Command="{Binding SetMeasureHeightMeasurePosCommand}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />
                                         <Button Content="SetModel" Command="{Binding SetMeasureMarkModelCommand}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />
                                         <Button Content="SetLine1" Command="{Binding SetMeasureMarkLine1Command}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />
                                         <Button Content="SetLine2" Command="{Binding SetMeasureMarkLine2Command}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />
@@ -258,7 +260,10 @@
                                         <Button Content="GrabAllMark" Command="{Binding GrabAllMarkCommand}"/>
                                         <Button Content="GrabFind" Command="{Binding GrabFindCommand}"/>
                                     </StackPanel>
-                                    
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Test cycle:" VerticalAlignment="Center"/>
+                                        <TextBox Margin="3" Text="{Binding TestCycleTimes}" Width="40"/>
+                                    </StackPanel>
                                 </StackPanel>
                             </TabItem>
                             

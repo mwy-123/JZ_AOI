@@ -9,6 +9,7 @@ namespace JZNB.AOI.Recipe.Model
         public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe);
         public bool SaveRecipeData();
         public bool RunTeach();
+        public bool CancelTeach();
 
         public void UnLoadedView(object sender, RoutedEventArgs e);
     }

@@ -147,7 +147,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             var pos1 = _waferOffsetAlignmentByMark.MarkStagePos;
             var stagePos = new Position2D();
             stagePos.X = _axisX.GetPosition();
-            stagePos.Y = _axisX.GetPosition();
+            stagePos.Y = _axisY.GetPosition();
             var pos = OpenCVAlgService.GetTemplatePosOfStage(new Position2D(posRes.Column, posRes.Row), stagePos, (int)cameraSize.X, (int)cameraSize.Y, new Position2D(scale.Y, scale.X));
             var offset = new Position2D(Math.Round((pos1.X - pos.X), 5), Math.Round((pos1.Y - pos.Y), 5));
             _waferOffsetAlignmentByMark.NowWaferOffset = offset;
@@ -341,6 +341,7 @@ namespace JZNB.AOI.Recipe.ViewModel
         {
             return true;
         }
+        public bool CancelTeach() { return true; }
 
         public bool SaveRecipeData()
         {

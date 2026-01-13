@@ -104,6 +104,8 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             CrossCenterPos = new ObservableCollection<SOHPos>();
             SOHPosData = new ObservableCollection<SOHPos>();
             IsXDirection = true;
+            //RegisterMessages();
+
         }
 
         [RelayCommand]

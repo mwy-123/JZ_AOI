@@ -47,6 +47,11 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         [ObservableProperty]
         private ObservableCollection<double> greyscaleValue = new ObservableCollection<double>();
 
+        public ClarityDetectionViewModel()
+        {
+            //RegisterMessages();
+        }
+
         /// <summary>
         /// 获取清晰度
         /// </summary>

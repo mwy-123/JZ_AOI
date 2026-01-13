@@ -106,6 +106,10 @@ namespace JZNB.AOI.Recipe.ViewModel
             return true;
         }
 
+        public bool CancelTeach()
+        {
+            return true;
+        }
         public void UnLoadedView(object sender, RoutedEventArgs e)
         {
             //当页面被卸载时保存recipe数据

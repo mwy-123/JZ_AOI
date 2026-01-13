@@ -128,6 +128,7 @@
                         <controls:DescriptionButton  Description="{DynamicResource RunStr}" Width="60" Height="35" Padding="2" Margin="10,0" IsEnabled="{Binding RunEnable}" Command="{Binding RunRecipeCommand}">
                             <sv:SvgIcon Fill="Black" IsHitTestVisible="False" UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/run.svg" />
                         </controls:DescriptionButton>
+                        <Button Content="Puase" Width="60" Height="35" Padding="2" Margin="10,0" Command="{Binding PuaseRecipeCommand}"/>
                     </StackPanel>
                 </Grid>
             </Border>

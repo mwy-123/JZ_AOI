@@ -58,7 +58,30 @@ namespace JZNB.AOI.Service.VisionService
             {
                 ho_Image.Dispose(); ho_ROI.Dispose(); ho_ImageReduced.Dispose(); hv_ModelID.Dispose();
                 HOperatorSet.ReadImage(out ho_Image, imagePath);
-                HOperatorSet.ReduceDomain(ho_Image, region,out ho_ImageReduced);
+
+                //**************************临时加的**********************************
+                HOperatorSet.GaussFilter(ho_Image, out ho_Image, 3);
+                HOperatorSet.Emphasize(ho_Image, out ho_Image, 7, 7, 1.5);
+                HOperatorSet.ScaleImageMax(ho_Image, out ho_Image);
+                //HOperatorSet.ReduceDomain(ho_Image, region, out ho_ImageReduced);
+
+                //HOperatorSet.Threshold(ho_ImageReduced, out HObject region1, 235, 255);
+                //HOperatorSet.DilationCircle(region1, out region1, 2);
+                //HOperatorSet.ErosionCircle(region1, out region1, 2);
+                //HOperatorSet.FillUp(region1, out region1);
+
+                //HOperatorSet.Connection(region1, out HObject connectedRegions);
+
+                //HOperatorSet.SelectShape(connectedRegions, out HObject selectedRegions, "area", "and", 3000, 99999);
+                //HOperatorSet.ClosingCircle(selectedRegions, out selectedRegions, 15);
+
+                //HOperatorSet.Union1(selectedRegions, out HObject regionUnion);
+
+                //HOperatorSet.AreaCenter(regionUnion, out HTuple area, out HTuple row, out HTuple column);
+
+                //**************************临时加的**********************************
+
+                HOperatorSet.ReduceDomain(ho_Image, region, out ho_ImageReduced);
 
                 //创建边缘模板(精度高，易漏)
                 HOperatorSet.CreateShapeModel(ho_ImageReduced, "auto", -3.14, 6.28, "auto", "auto", "use_polarity", "auto", "auto", out hv_ModelID);
@@ -201,7 +224,7 @@ namespace JZNB.AOI.Service.VisionService
             ;
 
         }
-        public static List<ShapeMatchResult> TestFindAll(string imagePath,string modelPath,double score = 0.5)
+        public static List<ShapeMatchResult> TestFindAllShape(string imagePath,string modelPath,double score = 0.5)
         {
             //查找
             HObject ho_Image;

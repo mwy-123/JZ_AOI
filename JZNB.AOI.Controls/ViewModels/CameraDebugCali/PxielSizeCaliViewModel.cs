@@ -137,14 +137,14 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             //    return;
             //}
 
-            //var bmp = CurrentFrameData.ToBitmap();
-            //var posx = MotionService!.AxisX!.GetPosition();
+            var bmp = CurrentFrameData.ToBitmap();
+            var posx = MotionService!.AxisX!.GetPosition();
 
-            //var posY1 = MotionService!.AxisY!.GetPosition();
-            //var posY2 = MotionService!.AxisY2!.GetPosition();
-            //var posZ = MotionService!.AxisZ!.GetPosition();
-            //var filePath = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{SelectRow}_dieCol_{SelectCol}_stageX_{posx}_stageY1_{posY1}_stageZ_{posZ}{CurrentDiePos}.bmp");
-            //bmp.Save(filePath, ImageFormat.Bmp);
+            var posY1 = MotionService!.AxisY!.GetPosition();
+            var posY2 = MotionService!.AxisY2!.GetPosition();
+            var posZ = MotionService!.AxisZ!.GetPosition();
+            var filePath = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{SelectRow}_dieCol_{SelectCol}_stageX_{posx}_stageY1_{posY1}_stageZ_{posZ}{CurrentDiePos}.bmp");
+            bmp.Save(filePath, ImageFormat.Bmp);
             //var filePath2 = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{SelectRow}_dieCol_{SelectCol}_stageX_{posx}_stageY2_{posY2}_stageZ_{posZ}{CurrentDiePos}.bmp");
             //bmp.Save(filePath2, ImageFormat.Bmp);
 
@@ -182,7 +182,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             //var posZ = MotionService!.AxisZ!.GetPosition();
             //var filePath = Path.Combine(Commons.AcquireImagesDir, $"dieRow_{curdata.Row}_dieCol_{curdata.Column}_stageX_{posx}_stageY_{posy}_stageZ_{posZ}{curdata.Pos}.bmp");
             //bmp.Save(filePath, ImageFormat.Bmp);
-            isSave = false;
+            //isSave = false;
 
 
         }

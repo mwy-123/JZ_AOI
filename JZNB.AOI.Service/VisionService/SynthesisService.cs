@@ -27,6 +27,11 @@ namespace JZNB.AOI.Service.VisionService
             _motionService = NavService.Services?.GetService<IMotionService>();
         }
 
+        private void RunGrabAllPosition(string cameraKey)
+        {
+            var grabCamera = _cameraService.GetCamera(cameraKey);
+            //grabCamera.
+        }
         public static Position3D GetOffsetByKey(string targetCameraKey, string tagretLensKey, string oldCameraKey , string oldLensKey)
         {
 

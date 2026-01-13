@@ -333,7 +333,7 @@
 
 
                                 <DataGridTextColumn Header="X轴" 
-                                    Binding="{Binding X, StringFormat=F3}" 
+                                    Binding="{Binding X, StringFormat=F8}" 
                                     Width="15*">
                                     <DataGridTextColumn.HeaderStyle>
                                         <Style TargetType="DataGridColumnHeader">
@@ -349,7 +349,7 @@
                                 </DataGridTextColumn>
 
                                 <DataGridTextColumn Header="Y轴" 
-                                    Binding="{Binding Y, StringFormat=F3}" 
+                                    Binding="{Binding Y, StringFormat=F8}" 
                                     Width="15*">
                                     <DataGridTextColumn.HeaderStyle>
                                         <Style TargetType="DataGridColumnHeader">
@@ -365,7 +365,7 @@
                                 </DataGridTextColumn>
 
                                 <DataGridTextColumn Header="Z轴" 
-                                    Binding="{Binding Z, StringFormat=F3}" 
+                                    Binding="{Binding Z, StringFormat=F8}" 
                                     Width="15*">
                                     <DataGridTextColumn.HeaderStyle>
                                         <Style TargetType="DataGridColumnHeader">

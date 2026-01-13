@@ -15,8 +15,10 @@ namespace JZNB.AOI.Recipe.Model
             DisplayName = "Wafer center";
         }
 
-
-
+        public override bool Cancel()
+        {
+            return true;
+        }
 
         public override bool Run(MeasureRecipe recipe)
         {

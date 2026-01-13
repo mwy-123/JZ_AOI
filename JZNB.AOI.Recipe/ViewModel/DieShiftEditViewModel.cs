@@ -225,6 +225,8 @@ namespace JZNB.AOI.Recipe.ViewModel
         [ObservableProperty]
         private int _measureRakeElements;
 
+
+
         [ObservableProperty]
         private double _measureThreshold;
 
@@ -340,6 +342,32 @@ namespace JZNB.AOI.Recipe.ViewModel
         }
 
         #region 参考点方法
+        [RelayCommand]
+        private void SetReferenceHeightMeasurePos()
+        {
+            if (SelectedReferenceUnitMarks == null)
+            {
+                MessageBox.Show("请先选择Mark点!", "Tips", MessageBoxButton.OK);
+                return;
+            }
+
+
+            if (MessageBox.Show("确认是否已经设置了拍照位置?","Tips:",MessageBoxButton.OKCancel) == MessageBoxResult.OK) 
+            {
+
+                var nowPos = new Position2D();
+
+                nowPos.X = MotionService.AxisX.GetPosition();
+                nowPos.Y = MotionService.AxisY.GetPosition();
+     
+                var heightMeasureOffset = new Position2D();
+
+                SelectedReferenceUnitMarks.HeightMeasurePos.X = SelectedReferenceUnitMarks.X - nowPos.X;
+                SelectedReferenceUnitMarks.HeightMeasurePos.Y = SelectedReferenceUnitMarks.Y - nowPos.Y;
+            }
+
+
+        }
         [RelayCommand]
         private void MoveSelectedUnit()
         {
@@ -662,6 +690,32 @@ namespace JZNB.AOI.Recipe.ViewModel
         }
 
         [RelayCommand]
+        private void SetMeasureHeightMeasurePos()
+        {
+            if (SelectedUnit == null)
+            {
+                MessageBox.Show("请先在晶粒分布图选择一个unit!", "Tips", MessageBoxButton.OK);
+                return;
+            }
+            if (MessageBox.Show("确认是否已经设置了拍照位置?", "Tips:", MessageBoxButton.OKCancel) == MessageBoxResult.OK)
+            {
+
+                var nowPos = new Position2D();
+
+                nowPos.X = MotionService.AxisX.GetPosition();
+                nowPos.Y = MotionService.AxisY.GetPosition();
+
+                var heightMeasureOffset = new Position2D();
+                //TODO 反向计算减少人为操作失误
+                SelectedMeasureDieMarks.HeightMeasurePos.X = _lastMeasureMarkStagePos.X - nowPos.X;
+                SelectedMeasureDieMarks.HeightMeasurePos.Y = _lastMeasureMarkStagePos.Y - nowPos.Y;
+
+
+            }
+           
+        }
+        private Position3D _lastMeasureMarkStagePos= new Position3D();
+        [RelayCommand]
         private void SetMeasureMarkPos()
         {
             if(SelectedUnit == null)
@@ -694,6 +748,10 @@ namespace JZNB.AOI.Recipe.ViewModel
             SelectedMeasureDieMarks.Y = uY - MotionService.AxisY.GetPosition();
             SelectedMeasureDieMarks.Z = MotionService.AxisZ.GetPosition();
             SelectedMeasureDieMarks.Theta = MotionService.AxisR.GetPosition();
+
+            _lastMeasureMarkStagePos.X = MotionService.AxisX.GetPosition(); 
+            _lastMeasureMarkStagePos.Y = MotionService.AxisY.GetPosition();
+            _lastMeasureMarkStagePos.Z = MotionService.AxisZ.GetPosition();
         }
         [RelayCommand]
         private void SetMeasureMarkModel()
@@ -842,11 +900,8 @@ namespace JZNB.AOI.Recipe.ViewModel
         {
             _dieShift.MeasureUnits.Clear();
             var units = GetInvertMeasureInits();
-            foreach (var u in units)
-            {
-                _dieShift.MeasureUnits.Add(u);
-            }
-            ;
+            // 批量添加
+            _dieShift.MeasureUnits.AddRange(units); 
         }
 
         private List<UnitInfo> GetInvertMeasureInits()
@@ -952,7 +1007,8 @@ namespace JZNB.AOI.Recipe.ViewModel
                         Directory.CreateDirectory(imgDir);
                     }
                     currentFrameData.ToBitmap().Save(imgPath, ImageFormat.Bmp);
-                    if(HalconService.CreateShapeModel(imgPath, tempelateSavePath, rect))
+
+                    if (HalconService.CreateShapeModel(imgPath, tempelateSavePath, rect))
                     {
                         SelectedReferenceUnitMarks.CaliperInfo.ToolType = ReferenceCaliperType;
                         SelectedReferenceUnitMarks.CaliperInfo.ShapeModeHandlePath = tempelateSavePath;
@@ -1198,12 +1254,18 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         public bool RunTeach()
         {
-            for(int i = 0;i<1;i++)
+            for(int i = 0;i<TestCycleTimes;i++)
             {
                 var referenceDies = _currentRecipe.DieShift.Run(_currentRecipe);
                 Thread.Sleep(1000);
             }
 
+            return true;
+        }
+        public bool CancelTeach()
+        {
+            _currentRecipe.DieShift.Cancel();
+            TestCycleTimes = 1;
             return true;
         }
         ICaliperService caliperService;
@@ -1260,6 +1322,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 return;
             }
             var top = caliperService.GetMarkeLocal(ho_Image, topCaliper);
+            //HOperatorSet.GenCrossContourXld(out HObject cross, top.y, top.x, 10, 0.5);
             if(top == (double.NaN, double.NaN))
             {
                 return;
@@ -1283,6 +1346,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             HOperatorSet.ReadImage(out h_bottom, imagePath);
             var bottomCaliper = buttomPos.CaliperInfo.GetCaliperInfo();
             var bottom = caliperService.GetMarkeLocal(h_bottom, bottomCaliper);
+            //HOperatorSet.GenCrossContourXld(out  cross, bottom.y, bottom.x, 10, 0.5);
             var bottomIamgePos = new Position2D(bottom.x, bottom.y);
 
             var bottomStagePos = OpenCVAlgService.GetTemplatePosOfStage(bottomIamgePos, buttomPos, (int)cameraWidth, (int)cameraHeight, scale1);
@@ -1311,7 +1375,8 @@ namespace JZNB.AOI.Recipe.ViewModel
         [ObservableProperty]
         private Position2D runningMark;
 
-       
+        [ObservableProperty]
+        private int _testCycleTimes= 1;
 
         [RelayCommand]
         private void LoadRunningMark()

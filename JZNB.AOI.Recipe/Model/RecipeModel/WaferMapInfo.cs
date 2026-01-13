@@ -65,7 +65,7 @@ namespace JZNB.AOI.Recipe.Model
         }
 
         public string RecipeMoudelDirectory { get; set; } = "WaferMapInfo";
-        public string UnitTemplateSaveName { get; set; } = "UnitTemplate.shm";
+        public string UnitTemplateSaveName { get; set; } = "UnitTemplate";
         public string UnitMapSaveName { get; set; } = "UnitImage.bmp";
         public string UnitMatSaveName { get; set; } = "UnitMat.tup";
 
@@ -112,5 +112,9 @@ namespace JZNB.AOI.Recipe.Model
             return true;
         }
 
+        public override bool Cancel()
+        {
+            return true;
+        }
     }
 }

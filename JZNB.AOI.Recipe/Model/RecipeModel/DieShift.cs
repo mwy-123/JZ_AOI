@@ -199,6 +199,7 @@ namespace JZNB.AOI.Recipe.Model
 
         public override bool Run(MeasureRecipe recipe)
         {
+            _isCancel = false;
             newJobTime = DateTime.Now;
             timeStr = newJobTime.ToString("yy_MM_dd_HH_mm_ss");
             IMotionService motionService = NavContainer.NavService.Services.GetService<IMotionService>();
@@ -211,9 +212,11 @@ namespace JZNB.AOI.Recipe.Model
 
             //深拷贝并且补全偏移量校准offset
             var referenceUnit = GetOffsetRefenctUnits(recipe, ReferenceUnits);
-            List<Position2D> remarks;
+            if (_isCancel)
+                return false;
             //测高并且拍照识别获取基准点结果
             Position2D offset = recipe.WaferOffsetAlignmentByMark.NowWaferOffset;
+            List<Position2D> remarks;
             var references = SetUnitPos(referenceUnit, offset, recipe.RecipeName,caliperService,heightMeasureService,motionService,cameraService,out remarks);
             if(references ==null)
             {
@@ -303,8 +306,12 @@ namespace JZNB.AOI.Recipe.Model
         private List<UnitInfo> GetOffsetRefenctUnits(MeasureRecipe recipe, List<UnitInfo> units)
         {
             List<UnitInfo> newUnits = new List<UnitInfo>();
+            if(_isCancel)
+                return newUnits;
             foreach (var unit in units)
             {
+                if (_isCancel)
+                    break;
                 if (unit == null)
                 {
                     continue;
@@ -344,20 +351,29 @@ namespace JZNB.AOI.Recipe.Model
             {
                 foreach (var unit in units)
                 {
+                    if (_isCancel)
+                        return dieResults;
                     HeightMeasureAndSetZ(unit.LeftTopPosition, motionService, heightMeasure);
+                    if (_isCancel)
+                        return dieResults;
                     HeightMeasureAndSetZ(unit.LeftBottomPosition, motionService, heightMeasure);
+                    if (_isCancel)
+                        return dieResults;
                     HeightMeasureAndSetZ(unit.RightBottomPosition, motionService, heightMeasure);
+                    if (_isCancel)
+                        return dieResults;
                     HeightMeasureAndSetZ(unit.RightTopPosition, motionService, heightMeasure);
                     // unitInfo.RightBottomPosition.Z = heightResult.FirstOrDefault() - heightOffset.;
                 }
             }
            
-         
             string cameraKey = string.Empty;
             string lensKey = string.Empty;
           
             foreach (var unit in units)
             {
+                if (_isCancel)
+                    return dieResults;
                 var dieCenter = new Point();
                 //设置对应镜头
                 if (cameraKey == string.Empty || lensKey == string.Empty)
@@ -402,7 +418,11 @@ namespace JZNB.AOI.Recipe.Model
                     var leftTop = new Position2D();
                     var rightBottom = new Position2D();
                     MoveAndGrab(unit.LeftTopPosition, savePath,caliperService,motionService,cameraService,out leftTop);
+                    if (_isCancel)
+                        return dieResults;
                     MoveAndGrab(unit.RightBottomPosition, savePath,caliperService,motionService,cameraService, out rightBottom);
+                    if (_isCancel)
+                        return dieResults;
                     marks.Add(leftTop);
                     marks.Add(rightBottom);
                     dieResult.LeftTopPos = leftTop;
@@ -413,13 +433,19 @@ namespace JZNB.AOI.Recipe.Model
                     var rightTop = new Position2D();
                     var leftBottom = new Position2D();
                     MoveAndGrab(unit.RightTopPosition, savePath, caliperService, motionService, cameraService, out rightTop);
+                    if (_isCancel)
+                        return dieResults;
                     MoveAndGrab(unit.LeftBottomPosition, savePath, caliperService, motionService, cameraService, out leftBottom);
+                    if (_isCancel)
+                        return dieResults;
                     marks.Add(rightTop);
                     marks.Add(leftBottom);
                     dieResult.RightTopPos = rightTop;
                     dieResult.LeftBottomPos = leftBottom;
                 }
                 dieResults.Add(dieResult);
+                if (_isCancel)
+                    return dieResults;
             }
             return dieResults;
         }
@@ -442,8 +468,11 @@ namespace JZNB.AOI.Recipe.Model
             {
                 var heightMeasureOffset = SynthesisService.GetOffsetHeighMeasure(mark.CameraKey, mark.LensKey);
 
-                var heightPos = new Position3D(mark.X - heightMeasureOffset.X, mark.Y - heightMeasureOffset.Y, mark.Z - heightMeasureOffset.Z);
-             
+                var changedMarkPos = new Position3D(mark.X - heightMeasureOffset.X, mark.Y - heightMeasureOffset.Y, mark.Z - heightMeasureOffset.Z);
+                var heightPos = new Position3D();
+                heightPos.X = changedMarkPos.X - mark.HeightMeasurePos.X;
+                heightPos.Y = changedMarkPos.Y - mark.HeightMeasurePos.Y;
+                heightPos.Z = changedMarkPos.Z;
                 motionService.AxesAbsMove3D(heightPos);
                 var heightResult = heightMeasure.StartOneAcquisition();
                 heightMeasure.StopAcquisition();
@@ -467,6 +496,7 @@ namespace JZNB.AOI.Recipe.Model
 
                     if (Math.Abs(heighBaseValue - heightValue1) >100)
                     {
+                        LogService.Instance.Error($"heightMeasure:errer set default value:{heightValue1}", "DieShift");
                         return false;
                     }
                 }
@@ -510,7 +540,7 @@ namespace JZNB.AOI.Recipe.Model
             }
             catch (Exception e)
             {
-            
+                return false;
             }
             
             CaliperInfo caliper = mark.CaliperInfo.GetCaliperInfo();
@@ -602,26 +632,46 @@ namespace JZNB.AOI.Recipe.Model
         {
             foreach (var unit in measureDies)
             {
+                if(_isCancel)
+                {
+                    return false;
+                }
                 if(_isHeightMeasure)
                 {
                     foreach (var die in unit.DieInfos)
                     {
+                        if (_isCancel)
+                        {
+                            return false;
+                        }
                         HeightMeasureAndSetZ(die.LeftTopPosition, motionService, heightMeasure);
+                        if (_isCancel)
+                        {
+                            return false;
+                        }
                         HeightMeasureAndSetZ(die.RightBottomPosition, motionService, heightMeasure);
+                        if (_isCancel)
+                        {
+                            return false;
+                        }
                         HeightMeasureAndSetZ(die.LeftBottomPosition, motionService, heightMeasure);
+                        if (_isCancel)
+                        {
+                            return false;
+                        }
                         HeightMeasureAndSetZ(die.RightTopPosition, motionService, heightMeasure);
                     }
 
                 }
                 else
                 {
-                    double height = -30.869;
+
                     foreach (var die in unit.DieInfos)
                     {
-                        die.LeftTopPosition.Z = height;
+                        /*die.LeftTopPosition.Z = height;
                         die.RightBottomPosition.Z = height;
                         die.LeftBottomPosition.Z = height;
-                        die.RightTopPosition.Z = height;
+                        die.RightTopPosition.Z = height;*/
                     }
                 }
 
@@ -668,6 +718,10 @@ namespace JZNB.AOI.Recipe.Model
                 List<MeasureDieResult> measureDieResults = new List<MeasureDieResult>();
                 foreach (var die in unit.DieInfos)
                 {
+                    if(_isCancel)
+                    {
+                        return false;
+                    }
                     MeasureDieResult dieResult = new MeasureDieResult();
                     dieResult.ID = die.Index;
 
@@ -688,6 +742,10 @@ namespace JZNB.AOI.Recipe.Model
                     
                     List<Point> measurePoints = new List<Point>();
                     TransformResult dieShiftResult = new TransformResult();
+                    if (_isCancel)
+                    {
+                        return false;
+                    }
                     if (MeasureMarkType == MarkType.LeftTopTwoCorner)
                     {
                         measurePoints.Add(new Point(leftTopStgaePos.X, leftTopStgaePos.Y));
@@ -696,6 +754,10 @@ namespace JZNB.AOI.Recipe.Model
                         marks.Add(rightBottomStgaePos);
 
                         dieShiftResult = HalconService.CalculateLineInNewCoordinate(basePoss, measurePoints, yAxisReflection);
+                    }
+                    if (_isCancel)
+                    {
+                        return false;
                     }
                     else if(MeasureMarkType == MarkType.RightTopTwoCorner)
                     {
@@ -724,7 +786,7 @@ namespace JZNB.AOI.Recipe.Model
             }
             return true;
         }
-
+        private bool _isCancel = false;
         //切换对应镜头方法，需实现
         private bool ChangeLens(string cameraKey,string lensKey,ICameraService cameraService)
         {
@@ -734,6 +796,12 @@ namespace JZNB.AOI.Recipe.Model
             return true;
         }
 
+        public override bool Cancel()
+        {
+            _isCancel = true;
+
+            return true;
+        }
     }
     public class DieResult
     {
@@ -814,7 +882,7 @@ namespace JZNB.AOI.Recipe.Model
         public static void ExportToCsv<T>(List<T> list, string filePath, bool includeHeader = true, char delimiter = ',')
         {
             if (list == null || list.Count == 0)
-                throw new ArgumentException("列表不能为空");
+                return;
 
             var csvContent = GenerateCsvContent(list, includeHeader, delimiter);
             File.WriteAllText(filePath, csvContent, Encoding.UTF8);

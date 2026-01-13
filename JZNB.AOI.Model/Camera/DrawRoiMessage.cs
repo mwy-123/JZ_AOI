@@ -103,6 +103,8 @@ namespace JZNB.AOI.Model.Camera
     { 
         public HObject Image { get; set; }
 
+        public string Color { get; set; } = "green";
+
         public HObject ContoursAffineTrans { get; set; }
 
         public Guid Guid { get; set; } = Guid.NewGuid();

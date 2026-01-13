@@ -846,7 +846,7 @@ namespace JZNB.AOI.Controls.Views.Camera
                 }
 
                 // 设置轮廓颜色和线宽
-                HOperatorSet.SetColor(HWindow, "green");
+                HOperatorSet.SetColor(HWindow, caliData.Color);
                 HOperatorSet.SetLineWidth(HWindow, 2);
                 HObject hObject = caliData.ContoursAffineTrans;
 

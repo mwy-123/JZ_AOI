@@ -56,7 +56,9 @@
                                             <TextBlock Margin="3" Text=":" VerticalAlignment="Center"/>
                                             <TextBox Margin="3" Width="50" Text="{Binding FindUnitCount}" VerticalAlignment="Center"/>
 
-                                     
+
+                                            <CheckBox Content="IsShapeModel" IsChecked="{Binding IsShapeModel}"/>
+
                                         </StackPanel>
                                     </StackPanel>
                                   
@@ -220,6 +222,7 @@
                                     <Button Content="Set test info" Background="Green" Command="{Binding SetTestWaferMapInfoCommand}"/>
                                     <Button Content="ConfrimUnit" Background="Green" Command="{Binding ConfrimUnitCommand}"/>
                                     <Button Content="Move" Background="Green" Command="{Binding MoveUnitCommand}"/>
+                                    <Button Content="SetCamera" Background="Green" Command="{Binding SetCameraCommand}"/>
                                 </StackPanel>
                                 <GroupBox Style="{DynamicResource BaseStyle}" Header="ConfirmUnitLeftTop">
                                     <Grid>

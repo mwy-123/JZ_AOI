@@ -9,46 +9,49 @@
              mc:Ignorable="d" 
              d:DesignHeight="600" d:DesignWidth="350">
     <Grid Background="{DynamicResource UserControlDefaultBackground}">
-        <TreeView ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" ItemsSource="{Binding RecipeDirectoryTreeItems}" Name="RecipeDirectoryTreeView">
-            <i:Interaction.Triggers>
-                <i:EventTrigger EventName="SelectedItemChanged">
-                    <i:InvokeCommandAction Command="{Binding RecipeDirectorySelectionChangedCommand}" CommandParameter="{Binding SelectedItem, ElementName=RecipeDirectoryTreeView}"/>
-                </i:EventTrigger>
-            </i:Interaction.Triggers>
-            <TreeView.ItemTemplate>
-                <HierarchicalDataTemplate ItemsSource="{Binding Children}">
-                    <StackPanel Orientation="Horizontal" Background="Transparent" Margin="2">
-                        <sv:SvgIcon Margin="5" Name="NodeIcon" Fill="DarkBlue" Width="25" Height="25" IsHitTestVisible="False"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/dir.svg" />
-                        <TextBlock Text="{Binding DisplayName}" FontSize="25" ToolTip="{Binding ToolTip}" VerticalAlignment="Center"/>
-                    </StackPanel>
-                    <HierarchicalDataTemplate.Triggers>
-                        <DataTrigger Binding="{Binding IsRecipeFile}" Value="True">
-                            <Setter TargetName="NodeIcon" Property="UriSource" Value="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/file.svg"/>
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding IsRecipeFile}" Value="False">
-                            <Setter TargetName="NodeIcon" Property="UriSource" Value="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/dir.svg"/>
-                        </DataTrigger>
-                    </HierarchicalDataTemplate.Triggers>
-                </HierarchicalDataTemplate>
-            </TreeView.ItemTemplate>
-            <TreeView.ItemContainerStyle>
-                <Style TargetType="TreeViewItem">
-                    <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
-                    <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
-                    <Setter Property="ContextMenu" Value="{Binding ContextMenu}"/>
-                    <Setter Property="Background" Value="Transparent"/>
-                    <Setter Property="BorderThickness" Value="0"/>
-                    <Style.Triggers>
-                        <Trigger Property="IsSelected" Value="True">
-                            <Setter Property="Background" Value="LightYellow"/>
-                            <Setter Property="Foreground" Value="Black"/>
-                        </Trigger>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Background" Value="#FFF5F5DC"/>
-                        </Trigger>
-                    </Style.Triggers>
-                </Style>
-            </TreeView.ItemContainerStyle>
-        </TreeView>
+   
+            <TreeView ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" ItemsSource="{Binding RecipeDirectoryTreeItems}" Name="RecipeDirectoryTreeView" >
+                <i:Interaction.Triggers>
+                    <i:EventTrigger EventName="SelectedItemChanged">
+                        <i:InvokeCommandAction Command="{Binding RecipeDirectorySelectionChangedCommand}" CommandParameter="{Binding SelectedItem, ElementName=RecipeDirectoryTreeView}"/>
+                    </i:EventTrigger>
+                </i:Interaction.Triggers>
+                <TreeView.ItemTemplate>
+                    <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                        <StackPanel Orientation="Horizontal" Background="Transparent" Margin="2">
+                            <sv:SvgIcon Margin="5" Name="NodeIcon" Fill="DarkBlue" Width="25" Height="25" IsHitTestVisible="False"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/dir.svg" />
+                            <TextBlock Text="{Binding DisplayName}" FontSize="25" ToolTip="{Binding ToolTip}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <HierarchicalDataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsRecipeFile}" Value="True">
+                                <Setter TargetName="NodeIcon" Property="UriSource" Value="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/file.svg"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsRecipeFile}" Value="False">
+                                <Setter TargetName="NodeIcon" Property="UriSource" Value="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/dir.svg"/>
+                            </DataTrigger>
+                        </HierarchicalDataTemplate.Triggers>
+                    </HierarchicalDataTemplate>
+                </TreeView.ItemTemplate>
+                <TreeView.ItemContainerStyle>
+                    <Style TargetType="TreeViewItem">
+                        <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+                        <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                        <Setter Property="ContextMenu" Value="{Binding ContextMenu}"/>
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="BorderThickness" Value="0"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="LightYellow"/>
+                                <Setter Property="Foreground" Value="Black"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#FFF5F5DC"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </TreeView.ItemContainerStyle>
+            </TreeView>
+    
+        
     </Grid>
 </UserControl>

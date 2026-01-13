@@ -14,6 +14,7 @@ using JZ.AOI.Common;
 using System.Reflection;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Recipe.Model;
+using SqlSugar;
 
 
 namespace JZNB.AOI.Recipe.ViewModel
@@ -170,6 +171,8 @@ namespace JZNB.AOI.Recipe.ViewModel
         {
             RecipeEditSelectedItem = selectedItem;
             _runRecipeFunc = null;
+
+            _pauseRecipeFunc = null;
             if (selectedItem == null)
             {
                 return;
@@ -200,9 +203,13 @@ namespace JZNB.AOI.Recipe.ViewModel
             SaveEnable = true;
             RunEnable = true;
             _runRecipeFunc = editViewModel.RunTeach;
+            _pauseRecipeFunc = editViewModel.CancelTeach;
 
         }
         Func<bool> _runRecipeFunc = null;
+
+        Func<bool> _pauseRecipeFunc = null;
+
         private IRecipeEditViewModel _editViewModel;
         [RelayCommand]
         private void SaveRecipeData()
@@ -240,6 +247,27 @@ namespace JZNB.AOI.Recipe.ViewModel
             RunEnable = true;
             SaveEnable = true;
             return result;
+        }
+
+        [RelayCommand]
+        public async Task<bool> PuaseRecipe()
+        {
+
+            try
+            {
+                await Task.Run(() =>
+                {
+                    _pauseRecipeFunc();
+
+                });
+            }
+            catch (Exception ex)
+            {
+                LogService.Error("RecipeMainUCViewModel RunRecipe Error:" + ex.ToString(), "RecipeMoudel");
+            }
+            RunEnable = true;
+            SaveEnable = true;
+            return true;
         }
 
         string rootPath = "D:\\AB1Config\\Recipes\\";

@@ -1871,6 +1871,8 @@ namespace JZNB.AOI.Service.Camera
                 }
                 _cameras.Clear();
 
+                BopixelSdkManager.Instance.Dispose();
+
                 foreach (var factory in _factories.Values)
                 {
                     if (factory is IDisposable disposable)
@@ -1886,8 +1888,6 @@ namespace JZNB.AOI.Service.Camera
                     }
                 }
                 _factories.Clear();
-
-                BopixelSdkManager.Instance.Dispose();
 
 
                 LogService.Instance.Info("[CameraService] 资源释放完成", LogSource);

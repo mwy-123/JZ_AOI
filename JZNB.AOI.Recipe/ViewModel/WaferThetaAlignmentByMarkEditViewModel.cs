@@ -365,6 +365,10 @@ namespace JZNB.AOI.Recipe.ViewModel
         {
             return true;
         }
+        public bool CancelTeach()
+        {
+            return true;
+        }
 
         public bool SaveRecipeData()
         {

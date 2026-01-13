@@ -53,6 +53,11 @@ namespace JZNB.AOI.Recipe.Model.RecipeModel
         {
             return true;
         }
+
+        public override bool Cancel()
+        {
+            return true;
+        }
     }
 
 }

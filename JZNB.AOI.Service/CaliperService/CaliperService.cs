@@ -183,6 +183,12 @@ namespace JZNB.AOI.Service.CaliperService
             double refRow = shapeModeRoi.Row;
             double refCol = shapeModeRoi.Col;
 
+
+            HOperatorSet.GaussFilter(Image, out Image, 3);
+            HOperatorSet.Emphasize(Image, out Image, 7, 7, 1.5);
+            HOperatorSet.ScaleImageMax(Image, out Image);
+
+
             HTuple matchRow, matchCol, matchAngle, matchScore;
             if (caliperInfo.IsShapeMode)
             {
@@ -194,7 +200,7 @@ namespace JZNB.AOI.Service.CaliperService
                            shapeModeHandle,                // 模板句柄
                            new HTuple(-Math.PI),           // 起始角度
                            new HTuple(2 * Math.PI),        // 角度范围
-                           new HTuple(0.5),                // 最小匹配分数
+                           new HTuple(0.15),                // 最小匹配分数
                            new HTuple(1),                  // 最大匹配数量
                            new HTuple(0.5),                // 最大重叠
                            "least_squares",                // 子像素精度
@@ -216,7 +222,7 @@ namespace JZNB.AOI.Service.CaliperService
 
 
             // 验证匹配结果
-            if (matchScore.Length == 0 || matchScore.D < 0.5)
+            if (matchScore.Length == 0 || matchScore.D < 0.1)
             {
                 LogService.Instance.Error($"模板匹配失败，分数: {(matchScore.Length > 0 ? matchScore.D.ToString("F3") : "无")}");
                 matchRow.Dispose();
@@ -225,6 +231,14 @@ namespace JZNB.AOI.Service.CaliperService
                 matchScore.Dispose();
                 return (double.NaN, double.NaN);
             }
+
+            HOperatorSet.GetShapeModelContours(out HObject modelContours, shapeModeHandle, 3);
+            HOperatorSet.VectorAngleToRigid(0, 0, 0, matchRow, matchCol, matchAngle, out HTuple homMat2D1);
+
+            //将模板轮廓按照变换矩阵进行旋转和平移
+            HOperatorSet.AffineTransContourXld(modelContours, out HObject ho_ContoursAffineTrans,
+                homMat2D1);
+
 
             // 获取匹配到的位置和角度
             double foundRow = matchRow.D;
@@ -273,6 +287,8 @@ namespace JZNB.AOI.Service.CaliperService
                     TransformRectangle2(homMat2D, roi.Row, roi.Col, roi.Phi, roi.Length1, roi.Length2,
                         out row, out col, out phi, out length1, out length2);
 
+                    HOperatorSet.GenRectangle2(out HObject rectangle,row,col, phi, length1, length2);
+
                     // 创建变换后的临时 ROI（不修改原始 ROI）
                     RoiItem transformedRoi = new RoiItem
                     {
@@ -304,7 +320,7 @@ namespace JZNB.AOI.Service.CaliperService
                     allResultCols.Add(resultCol);
 
 
-                    HOperatorSet.GenCrossContourXld(out HObject cross, resultRow, resultCol, 60, 0);
+                    HOperatorSet.GenCrossContourXld(out HObject cross, resultRow, resultCol, 2, 0);
 
                     CaliData caliData = new CaliData()
                     {
@@ -504,11 +520,12 @@ namespace JZNB.AOI.Service.CaliperService
                     return false;
                 }
 
-                HOperatorSet.GenCrossContourXld(out HObject cross, intersectRow, intersectCol, 60, 0);
+                HOperatorSet.GenCrossContourXld(out HObject cross, intersectRow, intersectCol, 20, 0);
 
                 CaliData caliData = new CaliData()
                 {
                     ContoursAffineTrans = cross,
+                    Color = "red",
                     Guid = Guid.NewGuid(),
                     SourceId = "caliperService"
                 };

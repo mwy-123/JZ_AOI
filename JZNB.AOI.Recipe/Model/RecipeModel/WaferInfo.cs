@@ -63,8 +63,10 @@ namespace JZNB.AOI.Recipe.Model
    
         }
 
-
-
+        public override bool Cancel()
+        {
+            return true;
+        }
 
         public override bool Run(MeasureRecipe recipe)
         {
