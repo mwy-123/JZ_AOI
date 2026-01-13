@@ -64,7 +64,7 @@
                         </TabControl>
                     </Border>
                     <Border Grid.Column="1" BorderBrush="Gray" BorderThickness="1">
-                        <rcp:RecipeView MinWidth="300"/>
+                        <rcp:SelectRecipeTreeView MinWidth="300"/>
                     </Border>
 
                 </Grid>

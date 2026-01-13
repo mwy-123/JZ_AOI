@@ -77,7 +77,8 @@ namespace JZNB.AOI.Auto.ViewModel
         /// 对应Recipe选择ViewModel
         /// </summary>
         [ObservableProperty]
-        private RecipeViewModel? recipeVM;
+        //private RecipeViewModel? recipeVM;
+        private SelectRecipeTreeViewModel? recipeVM;
 
 
         /// <summary>
@@ -138,7 +139,8 @@ namespace JZNB.AOI.Auto.ViewModel
         public AutoMainViewModel(BaseEFEMService efem, ISequenceService seq, IMeasureService measure, IDialogService dialog, 
             WaferPresenceViewModel wpvm,EAPHandler handler)
         {
-            RecipeVM = NavService.Services?.GetRequiredService<RecipeViewModel>()!;
+            //RecipeVM = NavService.Services?.GetRequiredService<RecipeViewModel>()!;
+            RecipeVM = NavService.Services?.GetRequiredService<SelectRecipeTreeViewModel>()!;
             this.efem = efem;
             this.seq = seq;
             this.measure = measure;
@@ -596,7 +598,7 @@ namespace JZNB.AOI.Auto.ViewModel
                 StartTime = DateTime.Now,
                 PJGuid = Guid.NewGuid(),//62c428dd-0f8c-493f-aec6-93a35fccd4a5
                 PJName = "PJ_" + DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss"),
-                RecipeName = RecipeVM!.SelectedRecipe!.FullPath!,
+                RecipeName = RecipeVM!.SelectedRecipe!.RecipeFullPath!,
                 Creator = "LOCAL",
                 Lot = lot,
                 LotGuid = lot.LotGuid
@@ -712,7 +714,7 @@ namespace JZNB.AOI.Auto.ViewModel
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
-                if (RecipeVM!.SelectedRecipe == null || !RecipeVM!.SelectedRecipe!.FullPath!.EndsWith("rcp"))
+                if (RecipeVM!.SelectedRecipe == null || !RecipeVM!.SelectedRecipe!.RecipeFullPath!.EndsWith("rcp"))
                 {
                     str = Utils.TryFindResource("SelectRecipeStr", "Please select recipe");
                     LogService.Instance.Warn($"{str}", ModuleName);
