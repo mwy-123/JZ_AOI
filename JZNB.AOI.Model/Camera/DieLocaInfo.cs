@@ -9,6 +9,7 @@ namespace JZNB.AOI.Model.Camera
 {
     public class DieLocaInfo : ObservableObject
     {
+        public int Index { get; set; }
         public ulong DieCol { get; set; }
 
         public ulong DirRow { get; set; }

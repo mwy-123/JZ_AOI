@@ -76,19 +76,16 @@ namespace JZNB.AOI.Model.RecipeModel
             }
         }
         private double _shiftRange;
+
+        public string MethodName { get; set;}
         /// <summary>
         ///  Dieshift 范围
         /// </summary>
-        public double ShiftRange
-        {
-            get => _shiftRange;
-            set
-            {
-                SetProperty(ref _shiftRange, value);
-                OnPropertyChanged();
-            }
-        }
-        
+        public double DeltaXRange { get; set; }
+        public double DeltaYRange { get; set; }
+        public double DeltaRRange { get; set; }
+        public double DeltaDistanceRange { get; set; }
+
         private bool _isOneDie;
         /// <summary>
         /// 是否仅对单条 Dieshift

@@ -11,7 +11,7 @@ namespace JZNB.AOI.Model
     {
         public double Angle { get; set; }        // 角度（弧度）
         public Point Midpoint { get; set; }      // 中点在新坐标系下的坐标
-
+        public double Distance { get; set; }
         public TransformResult()
         {
             Angle = 0;
