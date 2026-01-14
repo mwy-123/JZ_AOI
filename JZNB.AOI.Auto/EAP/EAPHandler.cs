@@ -678,6 +678,7 @@ namespace JZNB.AOI.Auto.EAP
             try
             {
                 EAPEntry.Instance.ManualEvent.WaitOne();
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}-Variable Name:{name},Value:{value}", ModuleName);
                 var variable = GlobalData.EAPVariables.FirstOrDefault(m => m.Name == name.toString());
                 if (variable == null)
                 {

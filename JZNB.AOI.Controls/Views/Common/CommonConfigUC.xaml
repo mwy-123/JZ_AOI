@@ -91,6 +91,13 @@
                       Margin="5"
                       Grid.Row="2"
                       Grid.Column="1" />
+
+            <CheckBox Content="{DynamicResource UseEFEMSimulatorStr}"
+          Style="{StaticResource CheckBoxBaseStyle}"
+          IsChecked="{Binding Config.UseEFEMSimulator}"
+          Margin="5"
+          Grid.Row="2"
+          Grid.Column="2" />
         </Grid>
         
 

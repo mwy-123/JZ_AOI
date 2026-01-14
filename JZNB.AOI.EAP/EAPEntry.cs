@@ -94,7 +94,6 @@ namespace JZNB.AOI.EAP
                         if (instance == null)
                         {
                             instance = new EAPEntry();
-                            log4net.Config.XmlConfigurator.ConfigureAndWatch(new FileInfo("EAP.config"));
                         }
                     }
                 }
@@ -112,8 +111,7 @@ namespace JZNB.AOI.EAP
         public string ModuleName { get; set; } = "EAP";
         public uint DATAID { get; set; } = 0;
 
-        public ILog SECSLog = LogManager.GetLogger("SECS");
-        public ILog EAPLog = LogManager.GetLogger("EAP");
+
 
         /// <summary>
         /// SecsGemÊµÀý
@@ -486,6 +484,7 @@ namespace JZNB.AOI.EAP
             try
             {
                 ManualEvent.WaitOne();
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{eventName.toString()}", ModuleName);
                 var eventInfo = GlobalData.EAPEvents.FirstOrDefault(m => m.Name == eventName.toString());
                 if (eventInfo == null)
                 {

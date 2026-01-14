@@ -52,6 +52,7 @@ namespace JZNB.AOI.Service.Sequence
     }
     public class SequenceService : ISequenceService
     {
+        public Action<eVariableName, string> UpdateVariableAction { get; set; }
         /// <summary>
         /// 模块名称，打印log用
         /// </summary>
@@ -436,7 +437,8 @@ namespace JZNB.AOI.Service.Sequence
 
 
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
-            eEFEMDevice pos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
+            eEFEMDevice occupyPos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
+            eEFEMDevice unoccupyPos = tmp.InLoadPort == eLoadPort.LP1 ? eEFEMDevice.LP1 : eEFEMDevice.LP2;
             LoadPortDevice lpDevice = tmp.InLoadPort == eLoadPort.LP1 ? EFEMDevice.LP1 : EFEMDevice.LP2;
             var wafer = lpDevice.Wafers.FirstOrDefault(m => m.InSlot == tmp.InSlot);
             if (wafer == null)
@@ -461,11 +463,13 @@ namespace JZNB.AOI.Service.Sequence
                 armDevice.Wafer = wafer;
                 lpDevice.Wafers.Remove(wafer);
                 WeakReferenceMessenger.Default.Send<WaferInfo, string>(wafer, Commons.TOKEN_UPDATE_SLOT);
-                if (!UpdateWaferPresence(wafer, pos))
+                if (!UpdateWaferPresence(wafer, occupyPos))
                 {
                     EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
                     return false;
                 }
+                ReportOccupiedEvent(wafer, occupyPos);
+                ReportUnOccupiedEvent(wafer, unoccupyPos);
 
             }
             str = Utils.TryFindResource("EndStr", "End");
@@ -512,6 +516,7 @@ namespace JZNB.AOI.Service.Sequence
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
+            eEFEMDevice unoccupyPos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
             if (armDevice.Wafer == null)
             {
@@ -523,7 +528,7 @@ namespace JZNB.AOI.Service.Sequence
 
 
             LoadPortDevice lpDevice = armDevice.Wafer.OutLoadPort == eLoadPort.LP1 ? EFEMDevice.LP1 : EFEMDevice.LP2;
-            eEFEMDevice pos = armDevice.Wafer.OutLoadPort == eLoadPort.LP1 ? eEFEMDevice.LP1 : eEFEMDevice.LP2;
+            eEFEMDevice occupyPos = armDevice.Wafer.OutLoadPort == eLoadPort.LP1 ? eEFEMDevice.LP1 : eEFEMDevice.LP2;
             var wafer = lpDevice.Wafers.FirstOrDefault(m => m.InSlot == armDevice.Wafer.OutSlot);
             if (wafer != null)
             {
@@ -536,16 +541,16 @@ namespace JZNB.AOI.Service.Sequence
             if (result)
             {
                 armDevice.Wafer.IsUnloaded = true;
-                if (!UpdateWaferPresence(armDevice.Wafer, pos))
+                if (!UpdateWaferPresence(armDevice.Wafer, occupyPos))
                 {
                     EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
                     return false;
                 }
                 WeakReferenceMessenger.Default.Send<WaferInfo, string>(armDevice.Wafer, Commons.TOKEN_UPDATE_SLOT);
                 lpDevice.Wafers.Add(armDevice.Wafer!);
+                ReportOccupiedEvent(armDevice.Wafer, occupyPos);
+                ReportUnOccupiedEvent(armDevice.Wafer, unoccupyPos);
                 armDevice.Wafer = null;
-
-
             }
 
             str = Utils.TryFindResource("EndStr", "End");
@@ -561,6 +566,7 @@ namespace JZNB.AOI.Service.Sequence
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
+            eEFEMDevice unoccupyPos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
             if (armDevice.Wafer != null && !armDevice.Wafer.IsAligned && EFEMDevice.Aligner.Wafer == null)
             {
@@ -574,6 +580,8 @@ namespace JZNB.AOI.Service.Sequence
                     }
                     EFEMDevice.Aligner.Wafer = armDevice.Wafer;
                     armDevice.Wafer = null;
+                    ReportOccupiedEvent(EFEMDevice.Aligner.Wafer, eEFEMDevice.ALIGNER);
+                    ReportUnOccupiedEvent(EFEMDevice.Aligner.Wafer, unoccupyPos);
                 }
                 var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
                 var str2 = Utils.TryFindResource("FailedStr", "Failed");
@@ -596,7 +604,7 @@ namespace JZNB.AOI.Service.Sequence
             eEFEMDevice pos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
             if (armDevice.Wafer == null && EFEMDevice.Aligner.Wafer != null)
             {
-                var result = efem.PickFromAligner(arm, EFEMDevice.Aligner.Wafer.InSlot);
+                var result = efem!.PickFromAligner(arm, EFEMDevice.Aligner.Wafer.InSlot);
                 if (result)
                 {
                     if (!UpdateWaferPresence(EFEMDevice.Aligner.Wafer, pos))
@@ -607,6 +615,8 @@ namespace JZNB.AOI.Service.Sequence
                     armDevice.Wafer = EFEMDevice.Aligner.Wafer;
                     armDevice.Wafer.IsAligned = true;
                     EFEMDevice.Aligner.Wafer = null;
+                    ReportOccupiedEvent(armDevice.Wafer, pos);
+                    ReportUnOccupiedEvent(armDevice.Wafer, eEFEMDevice.ALIGNER);
                 }
                 var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
                 var str2 = Utils.TryFindResource("FailedStr", "Failed");
@@ -623,6 +633,8 @@ namespace JZNB.AOI.Service.Sequence
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
+            eEFEMDevice unoccupyPos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
+
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
             if (armDevice.Wafer != null && EFEMDevice.Flipper.Wafer == null)
             {
@@ -637,6 +649,8 @@ namespace JZNB.AOI.Service.Sequence
                     armDevice.Wafer.IsFliped = !armDevice.Wafer.IsFliped;
                     EFEMDevice.Flipper.Wafer = armDevice.Wafer;
                     armDevice.Wafer = null;
+                    ReportOccupiedEvent(EFEMDevice.Flipper.Wafer, eEFEMDevice.FLIPPER);
+                    ReportUnOccupiedEvent(EFEMDevice.Flipper.Wafer, unoccupyPos);
                 }
                 var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
                 var str2 = Utils.TryFindResource("FailedStr", "Failed");
@@ -667,6 +681,8 @@ namespace JZNB.AOI.Service.Sequence
                     }
                     armDevice.Wafer = EFEMDevice.Flipper.Wafer;
                     EFEMDevice.Flipper.Wafer = null;
+                    ReportOccupiedEvent(armDevice.Wafer, pos);
+                    ReportUnOccupiedEvent(armDevice.Wafer, eEFEMDevice.FLIPPER);
                 }
                 var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
                 var str2 = Utils.TryFindResource("FailedStr", "Failed");
@@ -685,6 +701,8 @@ namespace JZNB.AOI.Service.Sequence
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
+            eEFEMDevice unoccupyPos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
+
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
             if (armDevice.Wafer != null && !armDevice.Wafer.IsMeasured && EFEMDevice.Stage.Wafer == null)
             {
@@ -698,6 +716,9 @@ namespace JZNB.AOI.Service.Sequence
                     }
                     EFEMDevice.Stage.Wafer = armDevice.Wafer;
                     armDevice.Wafer = null;
+                    ReportOccupiedEvent(EFEMDevice.Stage.Wafer, eEFEMDevice.STAGE);
+                    ReportUnOccupiedEvent(EFEMDevice.Stage.Wafer, unoccupyPos);
+
                 }
                 var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
                 var str2 = Utils.TryFindResource("FailedStr", "Failed");
@@ -717,7 +738,7 @@ namespace JZNB.AOI.Service.Sequence
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
-            ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
+            ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;          
             eEFEMDevice pos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
             if (armDevice.Wafer == null && EFEMDevice.Stage.Wafer != null)
             {
@@ -732,6 +753,8 @@ namespace JZNB.AOI.Service.Sequence
                     armDevice.Wafer = EFEMDevice.Stage.Wafer;
                     armDevice.Wafer.IsMeasured = true;
                     EFEMDevice.Stage.Wafer = null;
+                    ReportOccupiedEvent(armDevice.Wafer, pos);
+                    ReportUnOccupiedEvent(armDevice.Wafer, eEFEMDevice.STAGE);
                 }
                 var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
                 var str2 = Utils.TryFindResource("FailedStr", "Failed");
@@ -744,5 +767,23 @@ namespace JZNB.AOI.Service.Sequence
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             return true;
         }
+
+        private void ReportOccupiedEvent(WaferInfo wafer,eEFEMDevice location)
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{wafer.WaferID} {location}",ModuleName);
+            UpdateVariableAction?.Invoke(eVariableName.CurrentSubstrateID, wafer.WaferID);
+            UpdateVariableAction?.Invoke(eVariableName.CurrentSubstrateLocation, location.ToString());
+            EAPEntry.Instance.ReportEvent(eEventName.Occupied);
+        }
+
+        private void ReportUnOccupiedEvent(WaferInfo wafer, eEFEMDevice location)
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{wafer.WaferID} {location}",ModuleName);
+            UpdateVariableAction?.Invoke(eVariableName.CurrentSubstrateID, wafer.WaferID);
+            UpdateVariableAction?.Invoke(eVariableName.CurrentSubstrateLocation, location.ToString());
+            EAPEntry.Instance.ReportEvent(eEventName.Unoccupied);
+        }
+
+
     }
 }

@@ -8,16 +8,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="EAP.config" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Content Include="EAP.config">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <PackageReference Include="Secs4Net" Version="2.4.4" />
     <PackageReference Include="Secs4Net.Json" Version="2.4.2" />

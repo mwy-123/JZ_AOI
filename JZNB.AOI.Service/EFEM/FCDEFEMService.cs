@@ -307,7 +307,6 @@ namespace JZNB.AOI.Service.EFEM
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}-{message} {str}", ModuleName);
-                Thread.Sleep(1000);//dxm
                 var isStr = Utils.TryFindResource("IsStr", "is");
                 if (message.StartsWith("ABS:"))
                 {

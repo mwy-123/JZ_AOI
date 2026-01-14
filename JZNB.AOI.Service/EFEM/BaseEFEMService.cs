@@ -223,7 +223,7 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         public void Disconnect()
         {
-            if (Client!.IsConnected)
+            if (Client!= null && Client.IsConnected)
             {
                 Client.Close();
             }
