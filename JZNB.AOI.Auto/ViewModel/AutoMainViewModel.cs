@@ -136,8 +136,8 @@ namespace JZNB.AOI.Auto.ViewModel
         WaferPresenceViewModel? wpVM;
 
         EAPHandler handler;
-        public AutoMainViewModel(BaseEFEMService efem, ISequenceService seq, IMeasureService measure, IDialogService dialog, 
-            WaferPresenceViewModel wpvm,EAPHandler handler)
+        public AutoMainViewModel(BaseEFEMService efem, ISequenceService seq, IMeasureService measure, IDialogService dialog,
+            WaferPresenceViewModel wpvm, EAPHandler handler)
         {
             //RecipeVM = NavService.Services?.GetRequiredService<RecipeViewModel>()!;
             RecipeVM = NavService.Services?.GetRequiredService<SelectRecipeTreeViewModel>()!;
@@ -156,7 +156,7 @@ namespace JZNB.AOI.Auto.ViewModel
                 RunJob();
             });
             InitEAPFunc();
-            
+
         }
 
         private void InitEAPFunc()
@@ -169,16 +169,16 @@ namespace JZNB.AOI.Auto.ViewModel
             EAPEntry.Instance.S1F21_GetDVNameListFunc = handler.S1F21_GetDVNameList;
             EAPEntry.Instance.S1F23_GetCENameListFunc = handler.S1F23_GetCENameList;
 
-           
+
             EAPEntry.Instance.S2F13_GetSelectedECItemFunc = handler.S2F13_GetSelectedECItem;
             EAPEntry.Instance.S2F29_GetECNameListFunc = handler.S2F29_GetECNameList;
-            EAPEntry.Instance.S2F31_SetDateTimeFunc = handler.S2F31_SetDateTime;  
+            EAPEntry.Instance.S2F31_SetDateTimeFunc = handler.S2F31_SetDateTime;
             EAPEntry.Instance.S2F33_DefineReportFunc = handler.S2F33_DefineReport;
             EAPEntry.Instance.S2F35_LinkReportFunc = handler.S2F35_LinkReport;
             EAPEntry.Instance.S2F37_EnableDisableEventFunc = handler.S2F37_EnableDisableEvent;
             EAPEntry.Instance.S2F41_HostCommandSendAction = handler.S2F41_HostCommandSend;
             EAPEntry.Instance.S2F57_GetEnableEventFunc = handler.S2F57_GetEnableEvent;
-          
+
 
             EAPEntry.Instance.S3F27_ChangeAccessFunc = handler.S3F27_ChangeAccess;
             EAPEntry.Instance.S3F17_CarrierAction = handler.S3F17_CarrierAction;
@@ -218,12 +218,109 @@ namespace JZNB.AOI.Auto.ViewModel
                                 EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
                                 return;
                             }
+                            UpdateVariableAfterControlJobSelected(cj);
                             RunControlJob(cj);
                         }
                     }
                 }
             });
         }
+
+        #region UpdateVariableAndReportEvent   
+        /// <summary>
+        /// 更新变量上报事件-选择Control Job后
+        /// </summary>
+        /// <param name="cj"></param>
+        private void UpdateVariableAfterControlJobSelected(ControlJob cj)
+        {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            handler.UpdateVariableByName(eVariableName.CurrentControlJob, cj.CJName);
+            handler.UpdateVariableByName(eVariableName.CurrentControlJobState, eControlJobState.SELECTED.ToString());
+            handler.UpdateVariableByName(eVariableName.CurrentLoadPortNum, cj.LoadPortNum.ToString());
+            if (GlobalData.EAPCarrierIDDict.ContainsKey(cj.LoadPortNum))
+            {
+                handler.UpdateVariableByName(eVariableName.CurrentCarrierID, GlobalData.EAPCarrierIDDict[cj.LoadPortNum]);
+            }           
+
+            EAPEntry.Instance.ReportEvent(eEventName.ControlJobStateChanged);
+
+
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+        }
+
+        /// <summary>
+        /// 更新变量上报事件-开始Control Job后
+        /// </summary>
+        /// <param name="cj"></param>
+        private void UpdateVariableAfterControlJobStart(ControlJob cj)
+        {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            handler.UpdateVariableByName(eVariableName.MachineState, eMachineState.RUN.ToString());
+            handler.UpdateVariableByName(eVariableName.CurrentControlJobState, eControlJobState.EXECUTING.ToString());
+            EAPEntry.Instance.ReportEvent(eEventName.MachineStateChanged);
+            EAPEntry.Instance.ReportEvent(eEventName.ControlJobStateChanged);
+
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+        }
+
+        /// <summary>
+        /// 更新变量上报事件-完成Control Job后
+        /// </summary>
+        /// <param name="cj"></param>
+        private void UpdateVariableAfterControlJobCompleted(ControlJob cj)
+        {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            handler.UpdateVariableByName(eVariableName.MachineState, eMachineState.IDLE.ToString());
+            handler.UpdateVariableByName(eVariableName.CurrentControlJobState, eControlJobState.COMPLETED.ToString());
+            EAPEntry.Instance.ReportEvent(eEventName.MachineStateChanged);
+            EAPEntry.Instance.ReportEvent(eEventName.ControlJobStateChanged);
+
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+        }
+
+        /// <summary>
+        /// 更新变量上报事件-中止Control Job后
+        /// </summary>
+        /// <param name="cj"></param>
+        private void UpdateVariableAfterControlJobAborted(ControlJob cj)
+        {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            handler.UpdateVariableByName(eVariableName.MachineState, eMachineState.RUN.ToString());
+            handler.UpdateVariableByName(eVariableName.CurrentControlJob, cj.CJName);
+            handler.UpdateVariableByName(eVariableName.CurrentControlJobState, eControlJobState.ABORTED.ToString());
+            EAPEntry.Instance.ReportEvent(eEventName.MachineStateChanged);
+            EAPEntry.Instance.ReportEvent(eEventName.ControlJobStateChanged);
+
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+        }
+
+
+        /// <summary>
+        /// 更新变量上报事件-Process Job SettingUp后
+        /// </summary>
+        /// <param name="cj"></param>
+        private void UpdateVariableAfterProcessJobSettingUp(ProcessJob pj)
+        {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            handler.UpdateVariableByName(eVariableName.CurrentProcessJob, pj.PJName);
+            handler.UpdateVariableByName(eVariableName.CurrentProcessJobState, eProcessJobState.SETTINGUP.ToString());
+            EAPEntry.Instance.ReportEvent(eEventName.ProcessJobStateChanged);
+
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+        }
+
+
+        #endregion
 
         /// <summary>
         /// 运行Control JOB
@@ -236,12 +333,15 @@ namespace JZNB.AOI.Auto.ViewModel
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+
                 cj.State = eControlJobState.EXECUTING.ToString();
                 if (!UpdateControlJobState(cj))
                 {
                     EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
                     return false;
                 }
+                UpdateVariableAfterControlJobStart(cj);
+
                 str = Utils.TryFindResource("ControlJobStr", "Control Job");
                 LogService.Instance.Info($"{str}:{cj.CJName}", ModuleName);
                 foreach (var pj in cj.PJList!)
@@ -251,15 +351,23 @@ namespace JZNB.AOI.Auto.ViewModel
                         break;
                     }
                 }
-
-                str = Utils.TryFindResource("EndStr", "End");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 cj.State = eControlJobState.COMPLETED.ToString();
                 if (!UpdateControlJobState(cj))
                 {
                     EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
                     return false;
                 }
+                str = Utils.TryFindResource("RemoveCarrierIDByKeyStr", "Remove CarrierID By Key");
+                LogService.Instance.Info($"{str}:{cj.LoadPortNum}", ModuleName);
+                if (GlobalData.EAPCarrierIDDict.ContainsKey(cj.LoadPortNum))
+                {
+                    GlobalData.EAPCarrierIDDict.Remove(cj.LoadPortNum);
+                }
+
+
+                str = Utils.TryFindResource("EndStr", "End");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+
                 return true;
             }
             catch (Exception ex)
@@ -275,7 +383,16 @@ namespace JZNB.AOI.Auto.ViewModel
                     var str = Utils.TryFindResource("AllJobsCompleteStr", "All jobs completed");
                     LogService.Instance.Info(str, ModuleName);
                     Commons.IsBusy = false;
-                    GlobalData.TowerState.Alarm = true;
+                    if (cj.State == eControlJobState.COMPLETED.ToString())
+                    {
+                        GlobalData.TowerState.Alarm = false;
+                        UpdateVariableAfterControlJobCompleted(cj);
+                    }
+                    else
+                    {
+                        GlobalData.TowerState.Alarm = true;
+                        UpdateVariableAfterControlJobAborted(cj);
+                    }
                     GlobalData.JobEvent.Reset();
                     str = Utils.TryFindResource("ResetJobEventStr", "Set job event");
                     LogService.Instance.Info($"{str}", ModuleName);
@@ -285,7 +402,11 @@ namespace JZNB.AOI.Auto.ViewModel
 
         }
 
-
+        /// <summary>
+        /// 运行Process Job
+        /// </summary>
+        /// <param name="pj"></param>
+        /// <returns></returns>
         private bool RunProcessJob(ProcessJob pj)
         {
             try
@@ -295,12 +416,14 @@ namespace JZNB.AOI.Auto.ViewModel
                 str = Utils.TryFindResource("ProcessJobStr", "Process Job");
                 LogService.Instance.Info($"{str}:{pj.PJName}", ModuleName);
 
+
                 pj.State = eProcessJobState.SETTINGUP.ToString();
                 if (!UpdateProcessJobState(pj))
                 {
                     EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
                     return false;
                 }
+                UpdateVariableAfterProcessJobSettingUp(pj);
                 var rules = new List<RuleInfo>();
 
                 //添加到规则中
@@ -523,14 +646,14 @@ namespace JZNB.AOI.Auto.ViewModel
                 CycleTime = 1,
                 State = eCommonState.Wait.ToString(),
             };
-            var eapSlots = GlobalData.EAPSlotMaps.Where(m => m.Presence && m.Lot == GlobalData.EAPLot)
+            var eapSlots = GlobalData.EAPSlotMaps.Where(m => m.Presence && m.Lot == GlobalData.EAPSelectedLot)
                 .Select(m => m.SlotNumber).ToList();
 
             LotInfo lot = new LotInfo()
             {
                 StartTime = DateTime.Now,
                 LotGuid = Guid.NewGuid(),//1aeab44d-5bc0-4a2d-868b-a670cdf9fa25
-                LotName = GlobalData.EAPLot,
+                LotName = GlobalData.EAPSelectedLot,
                 State = eCommonState.Wait.ToString(),
                 Slots = string.Join(",", eapSlots)
 
@@ -544,7 +667,7 @@ namespace JZNB.AOI.Auto.ViewModel
                 StartTime = DateTime.Now,
                 PJGuid = Guid.NewGuid(),//62c428dd-0f8c-493f-aec6-93a35fccd4a5
                 PJName = "PJ_" + DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss"),
-                RecipeName = GlobalData.EAPRecipe,
+                RecipeName = GlobalData.EAPPPSelectRecipe,
                 Creator = "EAP",
                 Lot = lot,
                 LotGuid = lot.LotGuid
@@ -558,7 +681,8 @@ namespace JZNB.AOI.Auto.ViewModel
                 Creator = "EAP",
                 CJGuid = Guid.NewGuid(),
                 State = eControlJobState.QUEUED.ToString(),
-                LoadPort = "LP" + GlobalData.EAPLoadPortNum.ToString(),
+                LoadPortNum = GlobalData.EAPOpenedLoadPortNum,
+                LoadPort = "LP" + GlobalData.EAPOpenedLoadPortNum.ToString(),
             };
             cj.PJList = new List<ProcessJob>();
             cj.PJList.Add(pj);
@@ -635,6 +759,7 @@ namespace JZNB.AOI.Auto.ViewModel
                 Creator = GlobalData.CurrentUser!.UserName,
                 CJGuid = Guid.NewGuid(),
                 State = eControlJobState.QUEUED.ToString(),
+                LoadPortNum = (int)LPVM!.LoadPort,
                 LoadPort = LPVM!.LoadPort.ToString(),
             };
             cj.PJList = new List<ProcessJob>();
@@ -814,11 +939,11 @@ namespace JZNB.AOI.Auto.ViewModel
             if (result.HasValue && result.Value == true)
             {
                 var wafers = wpVM!.Wafers;
-                if(wafers==null || (wafers!=null && wafers.Count==0))
+                if (wafers == null || (wafers != null && wafers.Count == 0))
                 {
                     return;
                 }
-                if(JobDBService<WaferPresence>.Instance!.AsUpdateable(wafers!.ToList()).ExecuteCommand()<0)
+                if (JobDBService<WaferPresence>.Instance!.AsUpdateable(wafers!.ToList()).ExecuteCommand() < 0)
                 {
                     str = Utils.TryFindResource("UpdateWaferPresenceFailedStr", "Update Wafer Presence Failed");
                     LogService.Instance.Error(str, ModuleName);
@@ -858,13 +983,13 @@ namespace JZNB.AOI.Auto.ViewModel
 
             try
             {
-                if(Commons.IsBusy)
+                if (Commons.IsBusy)
                 {
                     str = Utils.TryFindResource("JobIsRunningStr", "Job Is Running,Can not Execute This Operation!");
                     LogService.Instance.Warn($"{str}", ModuleName);
                     return true;
                 }
-                if(GlobalData.EmergencyStop)
+                if (GlobalData.EmergencyStop)
                 {
                     str = Utils.TryFindResource("EmergencyHappenedStr", "Emergency Happend,Can not Execute This Operation!");
                     LogService.Instance.Warn($"{str}", ModuleName);
@@ -974,7 +1099,7 @@ namespace JZNB.AOI.Auto.ViewModel
                     return false;
                 }
 
-                if(arm1Present||arm2Present||alignerPresent)
+                if (arm1Present || arm2Present || alignerPresent)
                 {
                     return false;
                 }
@@ -984,7 +1109,7 @@ namespace JZNB.AOI.Auto.ViewModel
                 //dxm
 
                 #endregion
-             
+
                 str = Utils.TryFindResource("EndStr", "End");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
                 return true;

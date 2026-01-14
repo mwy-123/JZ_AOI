@@ -441,7 +441,7 @@ namespace JZNB.AOI.Auto.EAP
                         return;
                     }
                     item = wrapper.PrimaryMessage.SecsItem!.Items[1][i][1];
-                    GlobalData.EAPRecipe = item.GetString();
+                    GlobalData.EAPPPSelectRecipe = item.GetString();
                 }
                 else if (hostCommand == eHostCommand.START)
                 {
@@ -464,7 +464,7 @@ namespace JZNB.AOI.Auto.EAP
                         return;
                     }
                     item = wrapper.PrimaryMessage.SecsItem!.Items[1][i][1];
-                    GlobalData.EAPLot = item.GetString();
+                    GlobalData.EAPSelectedLot = item.GetString();
                     WeakReferenceMessenger.Default.Send<string, string>("", Commons.TOKEN_RUN_JOB_S2F41);
 
                 }

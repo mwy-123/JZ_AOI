@@ -94,7 +94,7 @@ namespace JZNB.AOI.EAP
                         if (instance == null)
                         {
                             instance = new EAPEntry();
-                            log4net.Config.XmlConfigurator.ConfigureAndWatch(new FileInfo("log4net.config"));
+                            log4net.Config.XmlConfigurator.ConfigureAndWatch(new FileInfo("EAP.config"));
                         }
                     }
                 }

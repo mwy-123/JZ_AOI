@@ -116,7 +116,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 var loadPortNum = data.Item3;
                 var lp = loadPortNum == 1 ? eLoadPort.LP1 : eLoadPort.LP2;
                 LoadPort = lp;
-                GlobalData.EAPLoadPortNum = loadPortNum;
+                GlobalData.EAPOpenedLoadPortNum = loadPortNum;
                 if (!efem.GetCarrierID(LoadPort, out string carrierID))
                 {
                     var str1 = Utils.TryFindResource("GetCarrierIDStr", "Get carrierID");
@@ -131,6 +131,15 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                     LogService.Instance.Error($"{str}", ModuleName);
                     return;
                 }
+                if(GlobalData.EAPCarrierIDDict.ContainsKey(loadPortNum))
+                {
+                    GlobalData.EAPCarrierIDDict[loadPortNum] = carrierID;
+                }
+                else
+                {
+                    GlobalData.EAPCarrierIDDict.Add(loadPortNum, carrierID);
+                }
+
                 if (!Enum.TryParse<eCarrierAction>(cmd, out eCarrierAction action))
                 {
                     var str = Utils.TryFindResource("CommandFromEAPErrorStr", "Command From EAP Error");
