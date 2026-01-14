@@ -1,6 +1,5 @@
 ﻿using Dm.util;
 using JZNB.AOI.Alarm.ViewModels;
-using JZNB.AOI.Auto.EAP;
 using JZNB.AOI.Auto.ViewModel;
 using JZNB.AOI.Common;
 using JZNB.AOI.Config.ViewModels;
@@ -56,6 +55,7 @@ using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Camera.CaliService;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.Dialog;
+using JZNB.AOI.Service.EAP;
 using JZNB.AOI.Service.EFEM;
 using JZNB.AOI.Service.Light;
 using JZNB.AOI.Service.Measure;
@@ -483,12 +483,13 @@ namespace JZNB.AOI.Main
             NavService.Container.AddKeyedTransient<IUserControl, WaferPresenceUC>("WaferPresence");
             NavService.Container.AddSingleton<WaferPresenceViewModel>();
 
-            NavService.Container.AddSingleton<EAPHandler>();
             NavService.Container.AddSingleton<ClarityDetectionViewModel>();
 
             NavService.Container.AddSingleton<SelectRecipeTreeViewModel>();
             NavService.Container.AddSingleton<SelectRecipeTreeView>();
             RegisterEFEMService();
+
+            NavService.Container.AddSingleton<EAPService>();
         }
         void RegisterEFEMService()
         {
@@ -2008,8 +2009,8 @@ namespace JZNB.AOI.Main
             });
             GlobalData.EAPEvents.Add(new EventInfo()
             {
-                CEID = (int)eEventName.ControlStateChenged,
-                Name = eEventName.ControlStateChenged.ToString()
+                CEID = (int)eEventName.ControlJobStateChanged,
+                Name = eEventName.ControlJobStateChanged.ToString()
             });
             GlobalData.EAPEvents.Add(new EventInfo()
             {

@@ -616,7 +616,7 @@ namespace JZNB.AOI.Common
     public enum eEventName
     {
         MachineStateChanged = 2001,
-        ControlStateChenged,
+        ControlStateChanged,
         ControlJobStateChanged,
         ProcessJobStateChanged,
         MaterialArrived,

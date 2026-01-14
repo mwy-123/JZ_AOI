@@ -4,6 +4,7 @@ using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.EFEM;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Base;
+using JZNB.AOI.Service.EAP;
 using Microsoft.IdentityModel.Logging;
 using System;
 using System.Collections.Concurrent;
@@ -68,6 +69,12 @@ namespace JZNB.AOI.Service.EFEM
         /// 消息集合
         /// </summary>
         BlockingCollection<string> MessageList = new BlockingCollection<string>();
+
+        protected EAPService eap;
+        public BaseEFEMService(EAPService eap)
+        {
+            this.eap = eap;
+        }
 
         /// <summary>
         /// 连接状态
@@ -990,7 +997,7 @@ namespace JZNB.AOI.Service.EFEM
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-
+                
                 if (EFEMDevice.EFEMIOState.LP1FoupOn)
                 {
                     var tmp = Utils.TryFindResource("LP1FoupOnStr", "LP1 Foup on");
@@ -1007,17 +1014,22 @@ namespace JZNB.AOI.Service.EFEM
                     EFEMDevice.LP1.CarrierID = carrierID;
                     var tuple = new Tuple<eLoadPort, string>(eLoadPort.LP1, carrierID);
                     WeakReferenceMessenger.Default.Send(tuple, Commons.TOKEN_UPDATE_CARRIER_ID);
+                    eap.ReportMaterialArrived(1, carrierID);
                 }
                 else
                 {
                     var tmp = Utils.TryFindResource("LP1FoupOffStr", "LP1 Foup off");
                     LogService.Instance.Info(tmp, ModuleName);
+
+                    eap.ReportMaterialRemoved(1, EFEMDevice.LP1.CarrierID);
+                    eap.ReportReadyToUnload(1);
                 }
 
 
             });
 
         }
+
 
         /// <summary>
         /// 处理LP2料盒放上或者取下
@@ -1044,12 +1056,15 @@ namespace JZNB.AOI.Service.EFEM
                     EFEMDevice.LP2.CarrierID = carrierID;
                     var tuple = new Tuple<eLoadPort, string>(eLoadPort.LP2, carrierID);
                     WeakReferenceMessenger.Default.Send(tuple, Commons.TOKEN_UPDATE_CARRIER_ID);
+                    eap.ReportMaterialArrived(2, carrierID);
                 }
                 else
                 {
                     var tmp = Utils.TryFindResource("LP2FoupOffStr", "LP2 Foup off");
                     LogService.Instance.Info(tmp, ModuleName);
 
+                    eap.ReportMaterialRemoved(2, EFEMDevice.LP1.CarrierID);
+                    eap.ReportReadyToUnload(2);
                 }
             });
         }

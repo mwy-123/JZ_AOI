@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using CommunityToolkit.Mvvm.Messaging.Messages;
 using JZNB.AOI.Algo;
-using JZNB.AOI.Auto.EAP;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Job;
@@ -20,6 +19,7 @@ using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.Dialog;
+using JZNB.AOI.Service.EAP;
 using JZNB.AOI.Service.EFEM;
 using JZNB.AOI.Service.Measure;
 using JZNB.AOI.Service.Sequence;
@@ -135,9 +135,9 @@ namespace JZNB.AOI.Auto.ViewModel
         BaseEFEMService efem;
         WaferPresenceViewModel? wpVM;
 
-        EAPHandler handler;
+        EAPService eap;
         public AutoMainViewModel(BaseEFEMService efem, ISequenceService seq, IMeasureService measure, IDialogService dialog,
-            WaferPresenceViewModel wpvm, EAPHandler handler)
+            WaferPresenceViewModel wpvm,EAPService eap)
         {
             //RecipeVM = NavService.Services?.GetRequiredService<RecipeViewModel>()!;
             RecipeVM = NavService.Services?.GetRequiredService<SelectRecipeTreeViewModel>()!;
@@ -146,8 +146,7 @@ namespace JZNB.AOI.Auto.ViewModel
             this.measure = measure;
             this.dialog = dialog;
             this.wpVM = wpvm;
-            this.handler = handler;
-            seq.UpdateVariableAction = handler.UpdateVariableByName;
+            this.eap = eap;
 
             StartRunJobQueueTask();
 
@@ -165,25 +164,25 @@ namespace JZNB.AOI.Auto.ViewModel
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
 
-            EAPEntry.Instance.S1F11_GetSVNameListFunc = handler.S1F11_GetSVNameList;
-            EAPEntry.Instance.S1F13_GetSelectedSVItemFunc = handler.S1F13_GetSelectedSVItem;
-            EAPEntry.Instance.S1F21_GetDVNameListFunc = handler.S1F21_GetDVNameList;
-            EAPEntry.Instance.S1F23_GetCENameListFunc = handler.S1F23_GetCENameList;
+            EAPEntry.Instance.S1F11_GetSVNameListFunc = eap.S1F11_GetSVNameList;
+            EAPEntry.Instance.S1F13_GetSelectedSVItemFunc = eap.S1F13_GetSelectedSVItem;
+            EAPEntry.Instance.S1F21_GetDVNameListFunc = eap.S1F21_GetDVNameList;
+            EAPEntry.Instance.S1F23_GetCENameListFunc = eap.S1F23_GetCENameList;
 
 
-            EAPEntry.Instance.S2F13_GetSelectedECItemFunc = handler.S2F13_GetSelectedECItem;
-            EAPEntry.Instance.S2F29_GetECNameListFunc = handler.S2F29_GetECNameList;
-            EAPEntry.Instance.S2F31_SetDateTimeFunc = handler.S2F31_SetDateTime;
-            EAPEntry.Instance.S2F33_DefineReportFunc = handler.S2F33_DefineReport;
-            EAPEntry.Instance.S2F35_LinkReportFunc = handler.S2F35_LinkReport;
-            EAPEntry.Instance.S2F37_EnableDisableEventFunc = handler.S2F37_EnableDisableEvent;
-            EAPEntry.Instance.S2F41_HostCommandSendAction = handler.S2F41_HostCommandSend;
-            EAPEntry.Instance.S2F57_GetEnableEventFunc = handler.S2F57_GetEnableEvent;
+            EAPEntry.Instance.S2F13_GetSelectedECItemFunc = eap.S2F13_GetSelectedECItem;
+            EAPEntry.Instance.S2F29_GetECNameListFunc = eap.S2F29_GetECNameList;
+            EAPEntry.Instance.S2F31_SetDateTimeFunc = eap.S2F31_SetDateTime;
+            EAPEntry.Instance.S2F33_DefineReportFunc = eap.S2F33_DefineReport;
+            EAPEntry.Instance.S2F35_LinkReportFunc = eap.S2F35_LinkReport;
+            EAPEntry.Instance.S2F37_EnableDisableEventFunc = eap.S2F37_EnableDisableEvent;
+            EAPEntry.Instance.S2F41_HostCommandSendAction = eap.S2F41_HostCommandSend;
+            EAPEntry.Instance.S2F57_GetEnableEventFunc = eap.S2F57_GetEnableEvent;
 
 
-            EAPEntry.Instance.S3F27_ChangeAccessFunc = handler.S3F27_ChangeAccess;
-            EAPEntry.Instance.S3F17_CarrierAction = handler.S3F17_CarrierAction;
-            EAPEntry.Instance.S3F27_ChangeAccessFunc = handler.S3F27_ChangeAccess;
+            EAPEntry.Instance.S3F27_ChangeAccessFunc = eap.S3F27_ChangeAccess;
+            EAPEntry.Instance.S3F17_CarrierAction = eap.S3F17_CarrierAction;
+            EAPEntry.Instance.S3F27_ChangeAccessFunc = eap.S3F27_ChangeAccess;
 
 
 
@@ -220,7 +219,7 @@ namespace JZNB.AOI.Auto.ViewModel
                                 EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
                                 return;
                             }
-                            UpdateVariableAfterControlJobSelected(cj);
+                            eap.ReportControlJobSelected(cj);
                             RunControlJob(cj);
                         }
                     }
@@ -228,147 +227,7 @@ namespace JZNB.AOI.Auto.ViewModel
             });
         }
 
-        #region UpdateVariableAndReportEvent   
-        /// <summary>
-        /// 更新变量上报事件-选择Control Job后
-        /// </summary>
-        /// <param name="cj"></param>
-        private void UpdateVariableAfterControlJobSelected(ControlJob cj)
-        {
-            var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            handler.UpdateVariableByName(eVariableName.CurrentControlJob, cj.CJName);
-            handler.UpdateVariableByName(eVariableName.CurrentControlJobState, eControlJobState.SELECTED.ToString());
-            handler.UpdateVariableByName(eVariableName.CurrentLoadPortNum, cj.LoadPortNum.ToString());
-            if (GlobalData.EAPCarrierIDDict.ContainsKey(cj.LoadPortNum))
-            {
-                handler.UpdateVariableByName(eVariableName.CurrentCarrierID, GlobalData.EAPCarrierIDDict[cj.LoadPortNum]);
-            }
-
-            EAPEntry.Instance.ReportEvent(eEventName.ControlJobStateChanged);
-
-
-            str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-        }
-
-        /// <summary>
-        /// 更新变量上报事件-开始Control Job后
-        /// </summary>
-        /// <param name="cj"></param>
-        private void UpdateVariableAfterControlJobStart(ControlJob cj)
-        {
-            var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            handler.UpdateVariableByName(eVariableName.MachineState, eMachineState.RUN.ToString());
-            handler.UpdateVariableByName(eVariableName.CurrentControlJobState, eControlJobState.EXECUTING.ToString());
-            EAPEntry.Instance.ReportEvent(eEventName.MachineStateChanged);
-            EAPEntry.Instance.ReportEvent(eEventName.ControlJobStateChanged);
-
-            str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-        }
-
-        /// <summary>
-        /// 更新变量上报事件-完成Control Job后
-        /// </summary>
-        /// <param name="cj"></param>
-        private void UpdateVariableAfterControlJobCompleted(ControlJob cj)
-        {
-            var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            handler.UpdateVariableByName(eVariableName.MachineState, eMachineState.IDLE.ToString());
-            handler.UpdateVariableByName(eVariableName.CurrentControlJobState, eControlJobState.COMPLETED.ToString());
-            EAPEntry.Instance.ReportEvent(eEventName.MachineStateChanged);
-            EAPEntry.Instance.ReportEvent(eEventName.ControlJobStateChanged);
-
-            str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-        }
-
-        /// <summary>
-        /// 更新变量上报事件-中止Control Job后
-        /// </summary>
-        /// <param name="cj"></param>
-        private void UpdateVariableAfterControlJobAborted(ControlJob cj)
-        {
-            var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            handler.UpdateVariableByName(eVariableName.MachineState, eMachineState.RUN.ToString());
-            handler.UpdateVariableByName(eVariableName.CurrentControlJob, cj.CJName);
-            handler.UpdateVariableByName(eVariableName.CurrentControlJobState, eControlJobState.ABORTED.ToString());
-            EAPEntry.Instance.ReportEvent(eEventName.MachineStateChanged);
-            EAPEntry.Instance.ReportEvent(eEventName.ControlJobStateChanged);
-
-            str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-        }
-
-
-        /// <summary>
-        /// 更新变量上报事件-Process Job SettingUp后
-        /// </summary>
-        /// <param name="cj"></param>
-        private void UpdateVariableAfterProcessJobSettingUp(ProcessJob pj)
-        {
-            var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            handler.UpdateVariableByName(eVariableName.CurrentProcessJob, pj.PJName);
-            handler.UpdateVariableByName(eVariableName.CurrentProcessJobState, eProcessJobState.SETTINGUP.ToString());
-            EAPEntry.Instance.ReportEvent(eEventName.ProcessJobStateChanged);
-
-            str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-        }
-
-        /// <summary>
-        /// 更新变量上报事件-Process Job Processing
-        /// </summary>
-        /// <param name="cj"></param>
-        private void UpdateVariableAfterProcessJobProcessing(ProcessJob pj)
-        {
-            var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            handler.UpdateVariableByName(eVariableName.CurrentProcessJobState, eProcessJobState.PROCESSING.ToString());
-            EAPEntry.Instance.ReportEvent(eEventName.ProcessJobStateChanged);
-
-            str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-        }
-
-
-        /// <summary>
-        /// 更新变量上报事件-Process Job Processing
-        /// </summary>
-        /// <param name="cj"></param>
-        private void UpdateVariableAfterProcessJobComplete(ProcessJob pj)
-        {
-            var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            handler.UpdateVariableByName(eVariableName.CurrentProcessJobState, eProcessJobState.COMPLETED.ToString());
-            EAPEntry.Instance.ReportEvent(eEventName.ProcessJobStateChanged);
-
-            str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-        }
-
-        /// <summary>
-        /// 更新变量上报事件-Process Job Abort
-        /// </summary>
-        /// <param name="cj"></param>
-        private void UpdateVariableAfterProcessJobAbort(ProcessJob pj)
-        {
-            var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            handler.UpdateVariableByName(eVariableName.CurrentProcessJobState, eProcessJobState.ABORTED.ToString());
-            EAPEntry.Instance.ReportEvent(eEventName.ProcessJobStateChanged);
-
-            str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-        }
-
-
-        #endregion
+     
 
         /// <summary>
         /// 运行Control JOB
@@ -389,7 +248,7 @@ namespace JZNB.AOI.Auto.ViewModel
                     EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
                     return false;
                 }
-                UpdateVariableAfterControlJobStart(cj);
+                eap.ReportControlJobStart(cj);
 
                 str = Utils.TryFindResource("ControlJobStr", "Control Job");
                 LogService.Instance.Info($"{str}:{cj.CJName}", ModuleName);
@@ -401,7 +260,7 @@ namespace JZNB.AOI.Auto.ViewModel
                         //当前面的Process Job失败，后续的Process Job全部更新为ABORTED
                         pj.State = eProcessJobState.ABORTED.ToString();
                         LogService.Instance.Info($"{pj.PJName}:{pj.State}");
-                        UpdateVariableAfterProcessJobAbort(pj);
+                        eap.ReportProcessJobAbort(pj);
                     }
                     else
                     {
@@ -410,24 +269,39 @@ namespace JZNB.AOI.Auto.ViewModel
                         {
                             pj.State = eProcessJobState.ABORTED.ToString();
                             LogService.Instance.Info($"{pj.PJName}:{pj.State}");
-                            UpdateVariableAfterProcessJobAbort(pj);
+                            eap.ReportProcessJobAbort(pj);
                         }
                         else
                         {
                             pj.State = eProcessJobState.COMPLETED.ToString();
                             LogService.Instance.Info($"{pj.PJName}:{pj.State}");
-                            UpdateVariableAfterProcessJobComplete(pj);
+                            eap.ReportProcessJobComplete(pj);
                         }
                     }
                     
                 }
-                cj.State = eControlJobState.COMPLETED.ToString();
-                LogService.Instance.Info($"{cj.CJName}:{cj.State}");
+                if (result)
+                {
+                    cj.State = eControlJobState.COMPLETED.ToString();
+                    LogService.Instance.Info($"{cj.CJName}:{cj.State}");
+                    eap.ReportControlJobCompleted(cj);
+                }
+                else
+                {
+                    cj.State = eControlJobState.ABORTED.ToString();
+                    LogService.Instance.Info($"{cj.CJName}:{cj.State}");
+                    eap.ReportControlJobAborted(cj);
+                }
+
+
                 if (!UpdateControlJobState(cj))
                 {
                     EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
                     return false;
                 }
+
+
+
                 str = Utils.TryFindResource("RemoveCarrierIDByKeyStr", "Remove CarrierID By Key");
                 LogService.Instance.Info($"{str}:{cj.LoadPortNum}", ModuleName);
                 if (GlobalData.EAPCarrierIDDict.ContainsKey(cj.LoadPortNum))
@@ -457,12 +331,12 @@ namespace JZNB.AOI.Auto.ViewModel
                     if (cj.State == eControlJobState.COMPLETED.ToString())
                     {
                         GlobalData.TowerState.Alarm = false;
-                        UpdateVariableAfterControlJobCompleted(cj);
+                       eap.ReportControlJobCompleted(cj);
                     }
                     else
                     {
                         GlobalData.TowerState.Alarm = true;
-                        UpdateVariableAfterControlJobAborted(cj);
+                        eap.ReportControlJobAborted(cj);
                     }
                     GlobalData.JobEvent.Reset();
                     str = Utils.TryFindResource("ResetJobEventStr", "Set job event");
@@ -495,7 +369,7 @@ namespace JZNB.AOI.Auto.ViewModel
                     EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
                     return false;
                 }
-                UpdateVariableAfterProcessJobSettingUp(pj);
+                eap.ReportProcessJobSettingUp(pj);
                 var rules = new List<RuleInfo>();
 
                 //添加到规则中
@@ -563,7 +437,7 @@ namespace JZNB.AOI.Auto.ViewModel
                     EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
                     return false;
                 }
-                UpdateVariableAfterProcessJobProcessing(pj);
+                eap.ReportProcessJobProcessing(pj);
 
                 str = Utils.TryFindResource("StartRunSequenceStr", "Start to run sequence");
                 LogService.Instance.Info($"{str}", ModuleName);
@@ -582,7 +456,7 @@ namespace JZNB.AOI.Auto.ViewModel
                         EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
                         return false;
                     }
-                    UpdateVariableAfterProcessJobAbort(pj);
+                    eap.ReportProcessJobAbort(pj);
                     return false;
                 }
 
@@ -596,7 +470,7 @@ namespace JZNB.AOI.Auto.ViewModel
                     EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
                     return false;
                 }
-                UpdateVariableAfterProcessJobComplete(pj);
+                eap.ReportProcessJobComplete(pj);
 
                 str = Utils.TryFindResource("EndStr", "End");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);

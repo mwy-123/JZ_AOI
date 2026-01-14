@@ -2,10 +2,12 @@
 using Azure;
 using Azure.Core;
 using CommunityToolkit.Mvvm.Messaging;
+using Dm;
 using Dm.util;
 using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
+using JZNB.AOI.Model;
 using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.Model.DbModel.Job.EAP;
@@ -38,6 +40,8 @@ namespace JZNB.AOI.EAP
 
     public class EAPEntry
     {
+
+
         #region Func
         public Func<PrimaryMessageWrapper, Item>? S3F27_ChangeAccessFunc;
 
@@ -72,11 +76,6 @@ namespace JZNB.AOI.EAP
 
         #endregion
 
-        /// <summary>
-        /// 模块名称，打印log用
-        /// </summary>
-
-
         #region Singleton
         private static EAPEntry? instance;
         private EAPEntry() { }
@@ -107,10 +106,11 @@ namespace JZNB.AOI.EAP
 
         #region FieldAndProperty
 
-        public ManualResetEvent ManualEvent = new ManualResetEvent(true);
         public string ModuleName { get; set; } = "EAP";
-        public uint DATAID { get; set; } = 0;
 
+        public ManualResetEvent ManualEvent = new ManualResetEvent(true);
+
+        private uint DATAID { get; set; } = 0;    
 
 
         /// <summary>
@@ -479,6 +479,66 @@ namespace JZNB.AOI.EAP
             };
             var response = secsGem!.SendAsync(message);
         }
+     
+
+
+        /// <summary>
+        /// 获取指定vid的值
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public Item? GetValueByVID(uint id)
+        {
+            Item? item = null;
+            var vid = GlobalData.EAPVariables.FirstOrDefault(m => m.VarID == id);
+            if (vid != null)
+            {
+
+                var format = (SecsFormat)Enum.Parse(typeof(SecsFormat), vid.ValueFormat);
+                switch (format)
+                {
+                    case SecsFormat.I1:
+                        item = Item.I1(Convert.ToSByte(vid.Value));
+                        break;
+                    case SecsFormat.I2:
+                        item = Item.I2(Convert.ToInt16(vid.Value));
+                        break;
+                    case SecsFormat.I4:
+                        item = Item.I4(Convert.ToInt16(vid.Value));
+                        break;
+                    case SecsFormat.I8:
+                        item = Item.I8(Convert.ToInt32(vid.Value));
+                        break;
+                    case SecsFormat.U1:
+                        item = Item.U1(Convert.ToByte(vid.Value));
+                        break;
+                    case SecsFormat.U2:
+                        item = Item.U2(Convert.ToUInt16(vid.Value));
+                        break;
+                    case SecsFormat.U4:
+                        item = Item.U4(Convert.ToUInt32(vid.Value));
+                        break;
+                    case SecsFormat.U8:
+                        item = Item.U8(Convert.ToUInt64(vid.Value));
+                        break;
+
+                    case SecsFormat.F4:
+                        item = Item.F4((float)Convert.ToDouble(vid.Value));
+                        break;
+                    case SecsFormat.F8:
+                        item = Item.F8(Convert.ToDouble(vid.Value));
+                        break;
+                    case SecsFormat.Boolean:
+                        item = Item.Boolean(Convert.ToBoolean(vid.Value));
+                        break;
+                    default:
+                        item = Item.A(vid.Value);
+                        break;
+                }
+            }
+            return item;
+        }
+
         public void ReportEvent(eEventName eventName)
         {
             try
@@ -538,64 +598,6 @@ namespace JZNB.AOI.EAP
                 ManualEvent.Set();
             }
 
-        }
-
-
-        /// <summary>
-        /// 获取指定vid的值
-        /// </summary>
-        /// <param name="id"></param>
-        /// <returns></returns>
-        public Item? GetValueByVID(uint id)
-        {
-            Item? item = null;
-            var vid = GlobalData.EAPVariables.FirstOrDefault(m => m.VarID == id);
-            if (vid != null)
-            {
-
-                var format = (SecsFormat)Enum.Parse(typeof(SecsFormat), vid.ValueFormat);
-                switch (format)
-                {
-                    case SecsFormat.I1:
-                        item = Item.I1(Convert.ToSByte(vid.Value));
-                        break;
-                    case SecsFormat.I2:
-                        item = Item.I2(Convert.ToInt16(vid.Value));
-                        break;
-                    case SecsFormat.I4:
-                        item = Item.I4(Convert.ToInt16(vid.Value));
-                        break;
-                    case SecsFormat.I8:
-                        item = Item.I8(Convert.ToInt32(vid.Value));
-                        break;
-                    case SecsFormat.U1:
-                        item = Item.U1(Convert.ToByte(vid.Value));
-                        break;
-                    case SecsFormat.U2:
-                        item = Item.U2(Convert.ToUInt16(vid.Value));
-                        break;
-                    case SecsFormat.U4:
-                        item = Item.U4(Convert.ToUInt32(vid.Value));
-                        break;
-                    case SecsFormat.U8:
-                        item = Item.U8(Convert.ToUInt64(vid.Value));
-                        break;
-
-                    case SecsFormat.F4:
-                        item = Item.F4((float)Convert.ToDouble(vid.Value));
-                        break;
-                    case SecsFormat.F8:
-                        item = Item.F8(Convert.ToDouble(vid.Value));
-                        break;
-                    case SecsFormat.Boolean:
-                        item = Item.Boolean(Convert.ToBoolean(vid.Value));
-                        break;
-                    default:
-                        item = Item.A(vid.Value);
-                        break;
-                }
-            }
-            return item;
         }
 
     }

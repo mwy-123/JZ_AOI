@@ -1,14 +1,17 @@
 ﻿using CommunityToolkit.Mvvm.Messaging;
 using Dm.util;
-using Emgu.CV.Reg;
 using JZNB.AOI.Common;
 using JZNB.AOI.EAP;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
+using JZNB.AOI.Model;
 using JZNB.AOI.Model.Base;
+using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.Model.DbModel.Job.EAP;
+using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.EFEM;
+using Microsoft.Extensions.DependencyInjection;
 using Secs4Net;
 using System;
 using System.Collections.Generic;
@@ -18,16 +21,14 @@ using System.Text;
 using System.Threading.Tasks;
 using EventInfo = JZNB.AOI.Model.DbModel.Job.EAP.EventInfo;
 
-namespace JZNB.AOI.Auto.EAP
+namespace JZNB.AOI.Service.EAP
 {
-    public class EAPHandler
+    public class EAPService
     {
-        public string ModuleName { get; set; } = "EAPHandler";
-        BaseEFEMService efem;
-        public EAPHandler(BaseEFEMService efem)
-        {
-            this.efem = efem;
-        }
+        public string ModuleName { get; set; } = "EAPService";
+
+
+        private BaseEFEMService efem;
 
         #region S1
         /// <summary>
@@ -696,6 +697,158 @@ namespace JZNB.AOI.Auto.EAP
                 EAPEntry.Instance.ManualEvent.Set();
             }
         }
+
+        public void ReportMaterialArrived(int loadportNum, string carrierID)
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{loadportNum} {carrierID}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentLoadPortNum, loadportNum.toString());
+            UpdateVariableByName(eVariableName.CurrentCarrierID, carrierID);
+            EAPEntry.Instance.ReportEvent(eEventName.MaterialArrived);
+        }
+
+        public void ReportMaterialRemoved(int loadportNum, string carrierID)
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{loadportNum} {carrierID}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentLoadPortNum, loadportNum.toString());
+            UpdateVariableByName(eVariableName.CurrentCarrierID, carrierID);
+            EAPEntry.Instance.ReportEvent(eEventName.MaterialRemoved);
+        }
+        public void ReportReadyToUnload(int loadportNum)
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{loadportNum}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentLoadPortNum, loadportNum.toString());
+            EAPEntry.Instance.ReportEvent(eEventName.MaterialRemoved);
+        }
+        public void ReportOccupiedEvent(WaferInfo wafer, eEFEMDevice location)
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{wafer.WaferID} {location}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentSubstrateID, wafer.WaferID);
+            UpdateVariableByName(eVariableName.CurrentSubstrateLocation, location.ToString());
+            EAPEntry.Instance.ReportEvent(eEventName.Occupied);
+        }
+
+        public void ReportUnOccupiedEvent(WaferInfo wafer, eEFEMDevice location)
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{wafer.WaferID} {location}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentSubstrateID, wafer.WaferID);
+            UpdateVariableByName(eVariableName.CurrentSubstrateLocation, location.ToString());
+            EAPEntry.Instance.ReportEvent(eEventName.Unoccupied);
+        }
+
+
+
+        public void ReportControlJobSelected(ControlJob cj)
+        {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentControlJob, cj.CJName);
+            UpdateVariableByName(eVariableName.CurrentControlJobState, eControlJobState.SELECTED.ToString());
+            UpdateVariableByName(eVariableName.CurrentLoadPortNum, cj.LoadPortNum.ToString());
+            if (GlobalData.EAPCarrierIDDict.ContainsKey(cj.LoadPortNum))
+            {
+                UpdateVariableByName(eVariableName.CurrentCarrierID, GlobalData.EAPCarrierIDDict[cj.LoadPortNum]);
+            }
+
+            EAPEntry.Instance.ReportEvent(eEventName.ControlJobStateChanged);
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+        }
+
+        public void ReportControlJobStart(ControlJob cj)
+        {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            UpdateVariableByName(eVariableName.MachineState, eMachineState.RUN.ToString());
+            UpdateVariableByName(eVariableName.CurrentControlJobState, eControlJobState.EXECUTING.ToString());
+            EAPEntry.Instance.ReportEvent(eEventName.MachineStateChanged);
+            EAPEntry.Instance.ReportEvent(eEventName.ControlJobStateChanged);
+
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+        }
+
+
+        public void ReportControlJobCompleted(ControlJob cj)
+        {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            UpdateVariableByName(eVariableName.MachineState, eMachineState.IDLE.ToString());
+            UpdateVariableByName(eVariableName.CurrentControlJobState, eControlJobState.COMPLETED.ToString());
+            EAPEntry.Instance.ReportEvent(eEventName.MachineStateChanged);
+            EAPEntry.Instance.ReportEvent(eEventName.ControlJobStateChanged);
+
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+        }
+
+
+        public void ReportControlJobAborted(ControlJob cj)
+        {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            UpdateVariableByName(eVariableName.MachineState, eMachineState.RUN.ToString());
+            UpdateVariableByName(eVariableName.CurrentControlJob, cj.CJName);
+            UpdateVariableByName(eVariableName.CurrentControlJobState, eControlJobState.ABORTED.ToString());
+            EAPEntry.Instance.ReportEvent(eEventName.MachineStateChanged);
+            EAPEntry.Instance.ReportEvent(eEventName.ControlJobStateChanged);
+
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+        }
+
+        public void ReportProcessJobSettingUp(ProcessJob pj)
+        {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentProcessJob, pj.PJName);
+            UpdateVariableByName(eVariableName.CurrentProcessJobState, eProcessJobState.SETTINGUP.ToString());
+            EAPEntry.Instance.ReportEvent(eEventName.ProcessJobStateChanged);
+
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+        }
+
+        public void ReportProcessJobProcessing(ProcessJob pj)
+        {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentProcessJobState, eProcessJobState.PROCESSING.ToString());
+            EAPEntry.Instance.ReportEvent(eEventName.ProcessJobStateChanged);
+
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+        }
+
+        public void ReportProcessJobComplete(ProcessJob pj)
+        {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentProcessJobState, eProcessJobState.COMPLETED.ToString());
+            EAPEntry.Instance.ReportEvent(eEventName.ProcessJobStateChanged);
+
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+        }
+
+
+        public void ReportProcessJobAbort(ProcessJob pj)
+        {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentProcessJobState, eProcessJobState.ABORTED.ToString());
+            EAPEntry.Instance.ReportEvent(eEventName.ProcessJobStateChanged);
+
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+        }
+
+
+        public void ReportControlStateChange(eControlState state)
+        {
+            UpdateVariableByName(eVariableName.ControlState, ((int)state).ToString());
+            EAPEntry.Instance.ReportEvent(eEventName.ControlStateChanged);
+        }
+
 
 
 

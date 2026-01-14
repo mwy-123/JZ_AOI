@@ -14,7 +14,6 @@ namespace JZNB.AOI.Service.Sequence
     /// </summary>
     public interface ISequenceService
     {
-        public Action<eVariableName,string> UpdateVariableAction { get; set; }
         double AlignAngle { get; set; }
         /// <summary>
         /// 实施作业
