@@ -163,10 +163,33 @@ namespace JZNB.AOI.Auto.ViewModel
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
-            EAPEntry.Instance.ChangeAccessFunc = handler.HandleChangeAccess;
-            EAPEntry.Instance.EnableDisableEventFunc = handler.HandleEnableDisableEvent;
-            EAPEntry.Instance.LinkReportFunc = handler.HandleLinkReport;
-            EAPEntry.Instance.DefineReportFunc = handler.HandleDefineReport;
+
+            EAPEntry.Instance.S1F11_GetSVNameListFunc = handler.S1F11_GetSVNameList;
+            EAPEntry.Instance.S1F13_GetSelectedSVItemFunc = handler.S1F13_GetSelectedSVItem;
+            EAPEntry.Instance.S1F21_GetDVNameListFunc = handler.S1F21_GetDVNameList;
+            EAPEntry.Instance.S1F23_GetCENameListFunc = handler.S1F23_GetCENameList;
+
+           
+            EAPEntry.Instance.S2F13_GetSelectedECItemFunc = handler.S2F13_GetSelectedECItem;
+            EAPEntry.Instance.S2F29_GetECNameListFunc = handler.S2F29_GetECNameList;
+            EAPEntry.Instance.S2F31_SetDateTimeFunc = handler.S2F31_SetDateTime;  
+            EAPEntry.Instance.S2F33_DefineReportFunc = handler.S2F33_DefineReport;
+            EAPEntry.Instance.S2F35_LinkReportFunc = handler.S2F35_LinkReport;
+            EAPEntry.Instance.S2F37_EnableDisableEventFunc = handler.S2F37_EnableDisableEvent;
+            EAPEntry.Instance.S2F41_HostCommandSendAction = handler.S2F41_HostCommandSend;
+            EAPEntry.Instance.S2F57_GetEnableEventFunc = handler.S2F57_GetEnableEvent;
+          
+
+            EAPEntry.Instance.S3F27_ChangeAccessFunc = handler.S3F27_ChangeAccess;
+            EAPEntry.Instance.S3F17_CarrierAction = handler.S3F17_CarrierAction;
+            EAPEntry.Instance.S3F27_ChangeAccessFunc = handler.S3F27_ChangeAccess;
+
+
+
+
+
+
+
             str = Utils.TryFindResource("EndStr", "End");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
         }

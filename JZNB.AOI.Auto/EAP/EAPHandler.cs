@@ -1,8 +1,11 @@
-﻿using Dm.util;
+﻿using CommunityToolkit.Mvvm.Messaging;
+using Dm.util;
 using Emgu.CV.Reg;
 using JZNB.AOI.Common;
+using JZNB.AOI.EAP;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
+using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.DbModel.Job.EAP;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.EFEM;
@@ -26,202 +29,168 @@ namespace JZNB.AOI.Auto.EAP
             this.efem = efem;
         }
 
-        public Item HandleChangeAccess(PrimaryMessageWrapper wrapper)
+        #region S1
+        /// <summary>
+        /// 获得所有的SV
+        /// </summary>
+        /// <returns></returns>
+        public Item S1F11_GetSVNameList()
         {
-            try
+            var svs = GlobalData.EAPVariables.Where(m => m.Type == eVariableType.SV.ToString()).ToList();
+            List<Item> items = new List<Item>();
+            foreach (var sv in svs)
             {
-                var count = wrapper.PrimaryMessage.SecsItem!.Count;
-                if (count != 2)
-                {
-                    LogService.Instance.Error("ChangeAccess Format is Error", ModuleName);
-                    return Item.L(
-
-                                     Item.U1((byte)eCAACK.InvalidDataOrArgument),
-                                     Item.L()
-                                     );
-                }
-                var tmp = wrapper.PrimaryMessage.SecsItem.Items[0].FirstValue<byte>();
-                if (!Enum.TryParse<eEFEMMode>(tmp.toString(), out eEFEMMode mode))
-                {
-                    LogService.Instance.Error("ChangeAccess input mode is Error", ModuleName);
-                    return Item.L(
-                                    Item.U1((byte)eCAACK.InvalidDataOrArgument),
-                                    Item.L()
-                                    );
-                }
-                List<Item> items = new List<Item>();
-                count = wrapper.PrimaryMessage.SecsItem.Items[1].Count;
-                bool result = true;
-                for (int i = 0; i < count; i++)
-                {
-                    var num = wrapper.PrimaryMessage.SecsItem.Items[1][i].FirstValue<byte>();
-
-                    if (!efem!.SetMode((eLoadPort)(num), mode))
-                    {
-                        result = false;
-                        items.add(Item.L
-                                    (
-                                        Item.U1((byte)(i + 1)),
-                                        Item.U4((uint)eCAACK.CommandPerformedWithError),
-                                        Item.A("Perform Error")
-                                     ));
-                    }
-                    else
-                    {
-                        items.add(Item.L
-                                    (
-                                        Item.U1((byte)(i + 1)),
-                                        Item.U4((byte)eCAACK.OK),
-                                        Item.A("")
-                                     ));
-                    }
-
-                }
-                var resultItem = result ? Item.B((byte)eCAACK.OK) : Item.B((byte)eCAACK.CommandPerformedWithError);
-
-                return Item.L(
-                        resultItem,
-                        Item.L(items)
-                    );
-
+                items.Add(Item.L
+                    (
+                        Item.U4(sv.VarID),
+                        Item.A(sv.Name),
+                        Item.A(sv.Unit)
+                    ));
             }
-            catch (Exception ex)
-            {
-                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
-                return Item.L(
-                                    Item.B((byte)eCAACK.CommandPerformedWithError),
-                                    Item.L()
-                                    );
-            }
+            return Item.L(items);
         }
 
-        public eERACK HandleEnableDisableEvent(PrimaryMessageWrapper wrapper)
+        /// <summary>
+        /// 获取指定的SV的值
+        /// </summary>
+        /// <param name="wrapper"></param>
+        /// <returns></returns>
+        public Item S1F13_GetSelectedSVItem(PrimaryMessageWrapper wrapper)
         {
-            try
+            var ids = wrapper.PrimaryMessage.SecsItem!.Items.Select(m => m.FirstValue<UInt32>()).ToList();
+            List<Item> items = new List<Item>();
+            for (int i = 0; i < ids.Count; i++)
             {
-                var count = wrapper.PrimaryMessage.SecsItem!.Count;
-                if (count != 2)
+                var tmp = EAPEntry.Instance.GetValueByVID(ids[i]);
+                if (tmp == null)
                 {
-                    LogService.Instance.Error("EnableDisableEvent Format is Error", ModuleName);
-                    return eERACK.Denied;
+                    LogService.Instance.Warn("Can not find ID:", ids[i].ToString());
+                    continue;
                 }
-                var enable = wrapper.PrimaryMessage.SecsItem.Items[0].FirstValue<Boolean>();
-                count = wrapper.PrimaryMessage.SecsItem!.Items[1].Count;
-                if (count == 0)
-                {
-                    GlobalData.EAPEvents.ForEach(m => m.Enable = enable);
-                    if (JobDBService<EventInfo>.Instance!.AsUpdateable(GlobalData.EAPEvents).ExecuteCommand() == 0)
-                    {
-                        var str = Utils.TryFindResource("UpdateDataFailedStr", "Update Data Failed");
-                        LogService.Instance.Error($"{str}:EventInfo", ModuleName);
-                        return eERACK.Denied;
-                    }
-                    return eERACK.OK;
-                }
-                List<uint> evIDs = new List<uint>();
-                for (int i = 0; i < count; i++)
-                {
-                    var id = wrapper.PrimaryMessage.SecsItem!.Items[1][i].FirstValue<uint>();
-                    evIDs.Add(id);
-                }
-                var result = true;
-                evIDs.ForEach(id =>
-                {
-                    var ev = GlobalData.EAPEvents.FirstOrDefault(m => m.CEID == id);
-                    if (ev == null)
-                    {
-                        LogService.Instance.Error($"Can not find CEID={id}");
-                        result = false;
-                    }
-                    ev!.Enable = enable;
-                });
-                if (!result)
-                {
-                    return eERACK.Denied;
-                }
-                if (JobDBService<EventInfo>.Instance!.AsUpdateable(GlobalData.EAPEvents).ExecuteCommand() == 0)
-                {
-                    var str = Utils.TryFindResource("UpdateDataFailedStr", "Update Data Failed");
-                    LogService.Instance.Error($"{str}:EventInfo", ModuleName);
-                    return eERACK.Denied;
-                }
-                return eERACK.OK;
+                items.Add(tmp);
             }
-            catch (Exception ex)
-            {
-                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
-                return eERACK.Denied;
-            }
-
+            return Item.L(items);
         }
 
-
-        public eLRACK HandleLinkReport(PrimaryMessageWrapper wrapper)
+        /// <summary>
+        /// 获取所有DV
+        /// </summary>
+        /// <returns></returns>
+        public Item S1F21_GetDVNameList()
         {
-            try
+            var dvs = GlobalData.EAPVariables.Where(m => m.Type == eVariableType.DV.ToString()).ToList();
+            List<Item> items = new List<Item>();
+            foreach (var dv in dvs)
             {
-                GlobalData.EAPEventReport.clear();
-                if (JobDBService<EventReportInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(EventReportInfo), false))
-                {
-                    if (!JobDBService<EventReportInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(EventReportInfo)))
-                    {
-                        var str = Utils.TryFindResource("TruncateTableFailedStr", " Truncate Table Failed");
-                        LogService.Instance.Error($"{str}:EventReportInfo", ModuleName);
-                        return eLRACK.OutOfSpace;
-                    }
-                }
-                var count = wrapper.PrimaryMessage.SecsItem!.Count;
-                if (count != 2)
-                {
-                    LogService.Instance.Error("LinkReport Format is Error", ModuleName);
-                    return eLRACK.InvalidFormat;
-                }
-                count = wrapper.PrimaryMessage.SecsItem!.Items[1].Count;
-                if (count == 0)
-                {
-                    return eLRACK.OK;
-                }
-
-                for (int i = 0; i < count; i++)
-                {
-                    var eventID = wrapper.PrimaryMessage.SecsItem!.Items[1][i][0].FirstValue<uint>();
-                    var ev = GlobalData.EAPEvents.FirstOrDefault(m => m.CEID == eventID);
-                    if (ev == null)
-                    {
-                        return eLRACK.InvalidCEID;
-                    }
-
-                    var reportCount = wrapper.PrimaryMessage.SecsItem!.Items[1][i][1].Count;
-                    for (int j = 0; j < reportCount; j++)
-                    {
-                        var reportID = wrapper.PrimaryMessage.SecsItem!.Items[1][i][1][j].FirstValue<uint>();
-                        var rpt = GlobalData.EAPReports.FirstOrDefault(m => m.ReportID == reportID);
-                        if (rpt == null)
-                        {
-                            return eLRACK.InvalidRPTID;
-                        }
-                        GlobalData.EAPEventReport.add(new EventReportInfo() { EventID = eventID, ReportID = reportID });
-                    }
-                }
-
-                if (JobDBService<EventReportInfo>.Instance!.AsInsertable(GlobalData.EAPEventReport).ExecuteCommand() == 0)
-                {
-                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
-                    LogService.Instance.Error($"{str}:EventReportInfo", ModuleName);
-                    return eLRACK.OutOfSpace;
-                }
-                return eLRACK.OK;
+                items.Add(Item.L
+                    (
+                        Item.U4((uint)dv.VarID),
+                        Item.A(dv.Name),
+                        Item.A(dv.Unit)
+                    ));
             }
-
-            catch (Exception ex)
-            {
-                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
-                return eLRACK.OutOfSpace;
-            }
+            return Item.L(items);
         }
 
+        /// <summary>
+        /// 获取所有的EVENT
+        /// </summary>
+        /// <returns></returns>
+        public Item S1F23_GetCENameList()
+        {
+            var events = GlobalData.EAPEvents.Where(m => m.Enable).ToList();
 
-        public eDRACK HandleDefineReport(PrimaryMessageWrapper wrapper)
+            List<Item> items = new List<Item>();
+            List<Item> idItems = new List<Item>();
+            foreach (var ev in events)
+            {
+                var vids = new List<VariableInfo>();
+                if (ev.Reports != null)
+                {
+                    ev.Reports!.ForEach(m =>
+                    {
+                        vids.AddRange(m.Variables!);
+                    });
+                    var ids = vids.Select(m => m.VarID).Distinct().ToList();
+
+                    ids.ForEach(m =>
+                    {
+                        idItems.add(Item.A(m.toString()));
+                    });
+                }
+
+                items.Add(Item.L
+                    (
+                        Item.U4((uint)ev.CEID),
+                        Item.A(ev.Name),
+                        Item.L(idItems)
+                    ));
+            }
+            return Item.L(items);
+        }
+
+        #endregion
+
+        #region S2
+
+        /// <summary>
+        /// 获取指定的EC的值
+        /// </summary>
+        /// <param name="wrapper"></param>
+        /// <returns></returns>
+        public Item S2F13_GetSelectedECItem(PrimaryMessageWrapper wrapper)
+        {
+            var ids = wrapper.PrimaryMessage.SecsItem!.Items.Select(m => m.FirstValue<UInt32>()).ToList();
+            List<Item> items = new List<Item>();
+            for (int i = 0; i < ids.Count; i++)
+            {
+                var tmp = EAPEntry.Instance.GetValueByVID(ids[i]);
+                if (tmp == null)
+                {
+                    LogService.Instance.Warn("Can not find ID:", ids[i].ToString());
+                    continue;
+                }
+                items.Add(tmp);
+            }
+            return Item.L(items);
+        }
+
+        /// <summary>
+        /// 获取所有EC
+        /// </summary>
+        /// <returns></returns>
+        public Item S2F29_GetECNameList()
+        {
+            var ecs = GlobalData.EAPVariables.Where(m => m.Type == eVariableType.EC.ToString()).ToList();
+            List<Item> items = new List<Item>();
+            foreach (var ec in ecs)
+            {
+                items.Add(Item.L
+                    (
+                        Item.U4((uint)ec.VarID),
+                        Item.A(ec.Name),
+                        Item.A(ec.MinValue),
+                        Item.A(ec.MaxValue),
+                        Item.A(ec.DefValue),
+                        Item.A(ec.Unit)
+                    ));
+            }
+            return Item.L(items);
+        }
+        public bool S2F31_SetDateTime(PrimaryMessageWrapper wrapper)
+        {
+
+            string dateStr = wrapper.PrimaryMessage.SecsItem!.GetString();
+            bool result = Utils.SetLocalTimeByStr(dateStr);
+            if (!result)
+            {
+                LogService.Instance.Error("Set Date Time Failed", ModuleName);
+                return false;
+            }
+            return true;
+
+        }
+        public eDRACK S2F33_DefineReport(PrimaryMessageWrapper wrapper)
         {
             try
             {
@@ -306,7 +275,429 @@ namespace JZNB.AOI.Auto.EAP
 
         }
 
-       
+        public eLRACK S2F35_LinkReport(PrimaryMessageWrapper wrapper)
+        {
+            try
+            {
+                GlobalData.EAPEventReport.clear();
+                if (JobDBService<EventReportInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(EventReportInfo), false))
+                {
+                    if (!JobDBService<EventReportInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(EventReportInfo)))
+                    {
+                        var str = Utils.TryFindResource("TruncateTableFailedStr", " Truncate Table Failed");
+                        LogService.Instance.Error($"{str}:EventReportInfo", ModuleName);
+                        return eLRACK.OutOfSpace;
+                    }
+                }
+                var count = wrapper.PrimaryMessage.SecsItem!.Count;
+                if (count != 2)
+                {
+                    LogService.Instance.Error("LinkReport Format is Error", ModuleName);
+                    return eLRACK.InvalidFormat;
+                }
+                count = wrapper.PrimaryMessage.SecsItem!.Items[1].Count;
+                if (count == 0)
+                {
+                    return eLRACK.OK;
+                }
+
+                for (int i = 0; i < count; i++)
+                {
+                    var eventID = wrapper.PrimaryMessage.SecsItem!.Items[1][i][0].FirstValue<uint>();
+                    var ev = GlobalData.EAPEvents.FirstOrDefault(m => m.CEID == eventID);
+                    if (ev == null)
+                    {
+                        return eLRACK.InvalidCEID;
+                    }
+
+                    var reportCount = wrapper.PrimaryMessage.SecsItem!.Items[1][i][1].Count;
+                    for (int j = 0; j < reportCount; j++)
+                    {
+                        var reportID = wrapper.PrimaryMessage.SecsItem!.Items[1][i][1][j].FirstValue<uint>();
+                        var rpt = GlobalData.EAPReports.FirstOrDefault(m => m.ReportID == reportID);
+                        if (rpt == null)
+                        {
+                            return eLRACK.InvalidRPTID;
+                        }
+                        GlobalData.EAPEventReport.add(new EventReportInfo() { EventID = eventID, ReportID = reportID });
+                    }
+                }
+
+                if (JobDBService<EventReportInfo>.Instance!.AsInsertable(GlobalData.EAPEventReport).ExecuteCommand() == 0)
+                {
+                    var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:EventReportInfo", ModuleName);
+                    return eLRACK.OutOfSpace;
+                }
+                return eLRACK.OK;
+            }
+
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+                return eLRACK.OutOfSpace;
+            }
+        }
+        public eERACK S2F37_EnableDisableEvent(PrimaryMessageWrapper wrapper)
+        {
+            try
+            {
+                var count = wrapper.PrimaryMessage.SecsItem!.Count;
+                if (count != 2)
+                {
+                    LogService.Instance.Error("EnableDisableEvent Format is Error", ModuleName);
+                    return eERACK.Denied;
+                }
+                var enable = wrapper.PrimaryMessage.SecsItem.Items[0].FirstValue<Boolean>();
+                count = wrapper.PrimaryMessage.SecsItem!.Items[1].Count;
+                if (count == 0)
+                {
+                    GlobalData.EAPEvents.ForEach(m => m.Enable = enable);
+                    if (JobDBService<EventInfo>.Instance!.AsUpdateable(GlobalData.EAPEvents).ExecuteCommand() == 0)
+                    {
+                        var str = Utils.TryFindResource("UpdateDataFailedStr", "Update Data Failed");
+                        LogService.Instance.Error($"{str}:EventInfo", ModuleName);
+                        return eERACK.Denied;
+                    }
+                    return eERACK.OK;
+                }
+                List<uint> evIDs = new List<uint>();
+                for (int i = 0; i < count; i++)
+                {
+                    var id = wrapper.PrimaryMessage.SecsItem!.Items[1][i].FirstValue<uint>();
+                    evIDs.Add(id);
+                }
+                var result = true;
+                evIDs.ForEach(id =>
+                {
+                    var ev = GlobalData.EAPEvents.FirstOrDefault(m => m.CEID == id);
+                    if (ev == null)
+                    {
+                        LogService.Instance.Error($"Can not find CEID={id}");
+                        result = false;
+                    }
+                    ev!.Enable = enable;
+                });
+                if (!result)
+                {
+                    return eERACK.Denied;
+                }
+                if (JobDBService<EventInfo>.Instance!.AsUpdateable(GlobalData.EAPEvents).ExecuteCommand() == 0)
+                {
+                    var str = Utils.TryFindResource("UpdateDataFailedStr", "Update Data Failed");
+                    LogService.Instance.Error($"{str}:EventInfo", ModuleName);
+                    return eERACK.Denied;
+                }
+                return eERACK.OK;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+                return eERACK.Denied;
+            }
+
+        }
+
+        /// <summary>
+        /// 处理S2F41消息
+        /// </summary>
+        /// <param name="wrapper"></param>
+        public void S2F41_HostCommandSend(PrimaryMessageWrapper wrapper)
+        {
+            Task.Run(() =>
+            {
+                var count = wrapper.PrimaryMessage.SecsItem!.Items.Count();
+                if (count != 2)
+                {
+                    LogService.Instance.Error("Format is not correct", ModuleName);
+                    return;
+                }
+
+                var cmd = wrapper.PrimaryMessage.SecsItem!.Items[0].GetString();
+                if (!Enum.TryParse<eHostCommand>(cmd, out eHostCommand hostCommand))
+                {
+                    LogService.Instance.Error("The Host Command is not correct", ModuleName);
+                    return;
+                }
+
+                if (hostCommand == eHostCommand.PP_SELECT)
+                {
+                    Item item = wrapper.PrimaryMessage.SecsItem!.Items[1];
+                    bool result = false;
+                    int i = 0;
+
+                    for (; i < item.Count; i++)
+                    {
+                        var subItem = item[i][0];
+                        if (subItem.GetString().ToUpper() == "PPID")
+                        {
+                            result = true;
+                            break;
+                        }
+                    }
+                    if (!result)
+                    {
+                        LogService.Instance.Error("Can not find PPID", ModuleName);
+                        return;
+                    }
+                    item = wrapper.PrimaryMessage.SecsItem!.Items[1][i][1];
+                    GlobalData.EAPRecipe = item.GetString();
+                }
+                else if (hostCommand == eHostCommand.START)
+                {
+                    Item item = wrapper.PrimaryMessage.SecsItem!.Items[1];
+                    bool result = false;
+                    int i = 0;
+
+                    for (; i < item.Count; i++)
+                    {
+                        var subItem = item[i][0];
+                        if (subItem.GetString().ToUpper() == "LOTID")
+                        {
+                            result = true;
+                            break;
+                        }
+                    }
+                    if (!result)
+                    {
+                        LogService.Instance.Error("Can not find LOTID", ModuleName);
+                        return;
+                    }
+                    item = wrapper.PrimaryMessage.SecsItem!.Items[1][i][1];
+                    GlobalData.EAPLot = item.GetString();
+                    WeakReferenceMessenger.Default.Send<string, string>("", Commons.TOKEN_RUN_JOB_S2F41);
+
+                }
+            });
+        }
+
+
+        /// <summary>
+        /// 获取使能的Event
+        /// </summary>
+        /// <returns></returns>
+        public Item S2F57_GetEnableEvent()
+        {
+            var evs = GlobalData.EAPEvents.Where(m => m.Enable == true).ToList();
+            List<Item> items = new List<Item>();
+            foreach (var ev in evs)
+            {
+                items.Add(Item.U4(ev.CEID));
+            }
+            return Item.L(items);
+        }
+
+        #endregion
+
+        #region S3
+
+        /// <summary>
+        /// S3F17消息的处理
+        /// </summary>
+        /// <param name="wrapper"></param>
+        public void S3F17_CarrierAction(PrimaryMessageWrapper wrapper)
+        {
+            Task.Run(() =>
+            {
+                var count = wrapper.PrimaryMessage.SecsItem!.Items.Count();
+                if (count != 5)
+                {
+                    LogService.Instance.Error("Format is not correct", ModuleName);
+                    return;
+                }
+                var cmd = wrapper.PrimaryMessage.SecsItem!.Items[1].GetString();
+                var carrierID = wrapper.PrimaryMessage.SecsItem!.Items[2].GetString();
+                var loadPortNum = wrapper.PrimaryMessage.SecsItem!.Items[3].FirstValue<byte>();
+                var tuple = new Tuple<string, string, byte>(cmd, carrierID, loadPortNum);
+                count = wrapper.PrimaryMessage.SecsItem!.Items[4].Count;
+
+                if (count == 0)
+                {
+                    //未带有SlotMap
+                    WeakReferenceMessenger.Default.Send<Tuple<string, string, byte>, string>(tuple, Commons.TOKEN_OPEN_CARRIER);
+                    return;
+                }
+                else
+                {
+                    //带有SlotMap
+                    GetSlotMaps(wrapper);
+                }
+
+
+            });
+
+        }
+
+        public Item S3F27_ChangeAccess(PrimaryMessageWrapper wrapper)
+        {
+            try
+            {
+                var count = wrapper.PrimaryMessage.SecsItem!.Count;
+                if (count != 2)
+                {
+                    LogService.Instance.Error("ChangeAccess Format is Error", ModuleName);
+                    return Item.L(
+
+                                     Item.U1((byte)eCAACK.InvalidDataOrArgument),
+                                     Item.L()
+                                     );
+                }
+                var tmp = wrapper.PrimaryMessage.SecsItem.Items[0].FirstValue<byte>();
+                if (!Enum.TryParse<eEFEMMode>(tmp.toString(), out eEFEMMode mode))
+                {
+                    LogService.Instance.Error("ChangeAccess input mode is Error", ModuleName);
+                    return Item.L(
+                                    Item.U1((byte)eCAACK.InvalidDataOrArgument),
+                                    Item.L()
+                                    );
+                }
+                List<Item> items = new List<Item>();
+                count = wrapper.PrimaryMessage.SecsItem.Items[1].Count;
+                bool result = true;
+                for (int i = 0; i < count; i++)
+                {
+                    var num = wrapper.PrimaryMessage.SecsItem.Items[1][i].FirstValue<byte>();
+
+                    if (!efem!.SetMode((eLoadPort)(num), mode))
+                    {
+                        result = false;
+                        items.add(Item.L
+                                    (
+                                        Item.U1((byte)(i + 1)),
+                                        Item.U4((uint)eCAACK.CommandPerformedWithError),
+                                        Item.A("Perform Error")
+                                     ));
+                    }
+                    else
+                    {
+                        items.add(Item.L
+                                    (
+                                        Item.U1((byte)(i + 1)),
+                                        Item.U4((byte)eCAACK.OK),
+                                        Item.A("")
+                                     ));
+                    }
+
+                }
+                var resultItem = result ? Item.B((byte)eCAACK.OK) : Item.B((byte)eCAACK.CommandPerformedWithError);
+
+                return Item.L(
+                        resultItem,
+                        Item.L(items)
+                    );
+
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+                return Item.L(
+                                    Item.B((byte)eCAACK.CommandPerformedWithError),
+                                    Item.L()
+                                    );
+            }
+        }
+
+        /// <summary>
+        /// 从消息中解析出SlotMaps
+        /// </summary>
+        /// <param name="wrapper"></param>
+        private void GetSlotMaps(PrimaryMessageWrapper wrapper)
+        {
+            var count = wrapper.PrimaryMessage.SecsItem!.Items[4].Count;
+            if (count != 5)
+            {
+                LogService.Instance.Error("SlotMap Format is Error", ModuleName);
+                return;
+            }
+            var i = 1;
+            for (; i <= 25; i++)
+            {
+                GlobalData.EAPSlotMaps.Add(new SlotMap()
+                {
+                    SlotNumber = i,
+                });
+            }
+
+            Item item = null;
+            bool result = false;
+            for (i = 0; i < 25; i++)
+            {
+                item = wrapper.PrimaryMessage.SecsItem!.Items[4][i][0];
+                if (item.GetString().ToUpper() == "SLOTMAP")
+                {
+                    result = true;
+                    break;
+                }
+            }
+            if (!result)
+            {
+                LogService.Instance.Error("Can not find SlotMap", ModuleName);
+                return;
+            }
+            item = wrapper.PrimaryMessage.SecsItem!.Items[4][i][1];
+            for (i = 0; i < item.Count; i++)
+            {
+                var slotmap = GlobalData.EAPSlotMaps[i];
+                var subItem = item.Items[i];
+                var num = subItem.FirstValue<byte>();
+                if (num == 3)
+                {
+                    slotmap.Presence = true;
+                }
+            }
+            result = false;
+            for (i = 0; i < 25; i++)
+            {
+                item = wrapper.PrimaryMessage.SecsItem!.Items[4][i][0];
+                if (item.GetString().ToUpper() == "CONTENTMAP")
+                {
+                    result = true;
+                    break;
+                }
+            }
+            if (!result)
+            {
+                LogService.Instance.Error("Can not find CONTENTMAP", ModuleName);
+                return;
+            }
+            item = wrapper.PrimaryMessage.SecsItem!.Items[4][i][1];
+            for (i = 0; i < 25; i++)
+            {
+                var slotmap = GlobalData.EAPSlotMaps[i];
+                slotmap.Lot = item.Items[i][0].GetString();
+                slotmap.WaferID = item.Items[i][1].GetString();
+
+            }
+
+        }
+
+        #endregion
+
+        public void UpdateVariableByName(eVariableName name, string value)
+        {
+            try
+            {
+                EAPEntry.Instance.ManualEvent.WaitOne();
+                var variable = GlobalData.EAPVariables.FirstOrDefault(m => m.Name == name.toString());
+                if (variable == null)
+                {
+                    LogService.Instance.Error($"Can not find VID Name={name}", ModuleName);
+                    return;
+                }
+                variable.Value = value;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+            }
+            finally
+            {
+                EAPEntry.Instance.ManualEvent.Set();
+            }
+        }
+
+
+
 
     }
 }
