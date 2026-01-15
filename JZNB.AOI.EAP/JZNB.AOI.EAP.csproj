@@ -20,10 +20,4 @@
     <ProjectReference Include="..\JZNB.AOI.Logging\JZNB.AOI.Logging.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <None Update="log4net.config">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
-
 </Project>

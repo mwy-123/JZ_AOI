@@ -14,6 +14,7 @@ using JZNB.AOI.Service.Batch;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.DbService.Batch;
 using JZNB.AOI.Service.Dialog;
+using JZNB.AOI.Service.EAP;
 using JZNB.AOI.Service.User;
 using Microsoft.Extensions.DependencyInjection;
 using Secs4Net;
@@ -182,10 +183,11 @@ namespace JZNB.AOI.Main.ViewModels
         /// 滚动Log到最下面委托
         /// </summary>
         public Action? ScrollToBottomRequested;
-
-        public MainWindowViewModel(IDialogService service)
+        EAPService eap;
+        public MainWindowViewModel(IDialogService service,EAPService eap)
         { 
-            
+            this.eap = eap;
+
             UserService = NavService.Services?.GetRequiredService<IUserService>()!;           
 
             LogService.Instance.LogEvent += Instance_LogEvent;
@@ -221,11 +223,10 @@ namespace JZNB.AOI.Main.ViewModels
 
             WeakReferenceMessenger.Default.Register<object, string>(this, Commons.TOKEN_UPDATE_HOST, (sender, data) =>
             {
-                //测试EAP主动上报
-                //EAPEntry.Instance.ReportCommonEvent(eEventName.MachineStateChanged);
-
                 ControlState = (eControlState)data;
                 LogService.Debug($"ControlState is {ControlState}");
+
+                eap.ReportControlStateChange(ControlState);
             });
 
             try

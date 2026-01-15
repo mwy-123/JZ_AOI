@@ -4,6 +4,7 @@ using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.EFEM;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Base;
+using JZNB.AOI.Service.EAP;
 using Microsoft.IdentityModel.Logging;
 using System;
 using System.Collections.Concurrent;
@@ -19,6 +20,10 @@ namespace JZNB.AOI.Service.EFEM
 {
     public class FCDEFEMService : BaseEFEMService
     {
+        public FCDEFEMService(EAPService eap):base(eap)
+        {
+            
+        }
         /// <summary>
         /// 获取从Aligner取料的命令
         /// </summary>
@@ -307,7 +312,6 @@ namespace JZNB.AOI.Service.EFEM
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}-{message} {str}", ModuleName);
-                Thread.Sleep(1000);//dxm
                 var isStr = Utils.TryFindResource("IsStr", "is");
                 if (message.StartsWith("ABS:"))
                 {

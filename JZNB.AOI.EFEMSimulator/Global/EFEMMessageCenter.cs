@@ -105,6 +105,7 @@ namespace JZNB.AOI.EFEMSimulator.Global
             try
             {
                 LogService.Instance.SimuInfo($"{MethodBase.GetCurrentMethod()?.Name} start", ModuleName);
+                Thread.Sleep(1000);
                 Server?.SendString(message);
             }
             catch (Exception ex)

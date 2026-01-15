@@ -46,7 +46,8 @@ namespace JZNB.AOI.Model
             set { SetProperty(ref _column, value); }
         }
 
-
+        //是否处理完成
+        public bool IsProcessed { get; set;} = false;
         /// <summary>
         ///  Unit 是否激活
         /// </summary>
@@ -72,6 +73,9 @@ namespace JZNB.AOI.Model
             get { return _stagePosition; }
             set { SetProperty(ref _stagePosition, value); }
         }
+
+
+
 
         /// <summary>
         ///  Unit 左上方点位参数
@@ -174,26 +178,21 @@ namespace JZNB.AOI.Model
             set { SetProperty(ref _index, value); }
         }
 
-        private int _row;
-        /// <summary>
-        ///  Die 行号
-        /// </summary>
-        public int Row
-        {
-            get { return _row; }
-            set { SetProperty(ref _row, value); }
-        }
+        //是否处理完成
+        public bool IsProcessedDieShift { get; set; } = false;
 
-        private int _column;
-        /// <summary>
-        ///  Die 列号
-        /// </summary>
-        public int Column
+        private DieShiftValue dieShiftValue = new DieShiftValue();
+        public DieShiftValue DieShiftBaseValue
         {
-            get { return _column; }
-            set { SetProperty(ref _column, value); }
+            get { return dieShiftValue; }
+            set { SetProperty(ref dieShiftValue, value); }
         }
-
+        private DieShiftValue dieShiftOffsetValue = new DieShiftValue();
+        public DieShiftValue DieShiftOffsetValue
+        {
+            get { return dieShiftOffsetValue; }
+            set { SetProperty(ref dieShiftOffsetValue, value); }
+        }
         private Position2D _diePosition;
         /// <summary>
         ///  Die 点位数据
@@ -203,12 +202,11 @@ namespace JZNB.AOI.Model
             get { return _diePosition; }
             set { SetProperty(ref _diePosition, value); }
         }
-
+        
         private MarkPosition _leftTopPosition =new MarkPosition("LeftTopPosition");
         /// <summary>
         ///  Die 左上方点位数据
         /// </summary>
-    
         public MarkPosition LeftTopPosition
         {
             get { return _leftTopPosition; }
@@ -225,8 +223,8 @@ namespace JZNB.AOI.Model
             set { SetProperty(ref _rightBottomPosition, value); }
 
         }
-        private MarkPosition _rightTopPosition= new MarkPosition("RightTopPosition");
 
+        private MarkPosition _rightTopPosition= new MarkPosition("RightTopPosition");
         /// <summary>
         ///  Die 右上方点位数据
         /// </summary>
@@ -237,7 +235,6 @@ namespace JZNB.AOI.Model
         }
 
         private MarkPosition _leftBottomPosition = new MarkPosition("LeftBottomPosition");
-
         /// <summary>
         ///  Die 左下方点位数据
         /// </summary>
@@ -245,6 +242,19 @@ namespace JZNB.AOI.Model
         {
             get { return _leftBottomPosition; }
             set { SetProperty(ref _leftBottomPosition, value); }
+        }
+
+        private MarkPosition referenceMark1 = new MarkPosition("ReferenceMark1");
+        public MarkPosition ReferenceMark1
+        {
+            get { return referenceMark1; }
+            set { SetProperty(ref referenceMark1, value); }
+        }
+        private MarkPosition referenceMark2 = new MarkPosition("ReferenceMark2");
+        public MarkPosition ReferenceMark2
+        {
+            get { return referenceMark2; }
+            set { SetProperty(ref referenceMark2, value); }
         }
 
         private bool _isGood;
@@ -280,6 +290,7 @@ namespace JZNB.AOI.Model
         }
 
         private UnitInfo _unitInfo;
+        //所属Unit
         public UnitInfo UnitInfo
         {
             get { return _unitInfo; }
@@ -334,6 +345,28 @@ namespace JZNB.AOI.Model
             }
 
         }
+    }
 
+    public class DieShiftValue : Position2D
+    {
+        private double r;
+        public double R
+        {
+            get { return r; }
+            set 
+            {
+                SetProperty(ref r, value);
+            }
+        }
+
+        private double distance;
+        public double Distance
+        {
+            get { return distance; }
+            set 
+            {
+                SetProperty(ref distance, value);
+            }
+        }
     }
 }

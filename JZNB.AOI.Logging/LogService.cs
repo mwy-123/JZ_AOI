@@ -26,6 +26,9 @@ namespace JZNB.AOI.Logging
         /// </summary>
         static ILog log = LogManager.GetLogger("DefaultLog");
 
+        static ILog SECSLog = LogManager.GetLogger("SECS");
+        static ILog EAPLog = LogManager.GetLogger("EAP");
+
         private static LogService? instance = null;
 
         private static object obj = new object();
@@ -140,5 +143,59 @@ namespace JZNB.AOI.Logging
             log.Debug(tmp);
             AddLog(new LogInfo() { DateTime = DateTime.Now, LogType = eLogType.SimuInfo, Message = tmp });
         }
+
+        /// <summary>
+        /// 显示EAP info信息
+        /// </summary>
+        /// <param name="message">信息</param>
+        public void EAPInfo(string message)
+        {
+            EAPLog.Info(message);
+        }
+
+        /// <summary>
+        /// 显示EAP debug信息
+        /// </summary>
+        /// <param name="message">信息</param>
+        public void EAPDebug(string message)
+        {
+            EAPLog.Debug(message);
+        }
+
+        /// <summary>
+        /// 显示EAP info信息
+        /// </summary>
+        /// <param name="message">信息</param>
+        public void EAPWarn(string message)
+        {
+            EAPLog.Warn(message);
+        }
+        /// <summary>
+        /// 显示EAP error信息
+        /// </summary>
+        /// <param name="message">信息</param>
+        public void EAPError(string message)
+        {
+            EAPLog.Error(message);
+        }
+
+        /// <summary>
+        /// 显示SECS info信息
+        /// </summary>
+        /// <param name="message">信息</param>
+        public void SECSInfo(string message)
+        {
+            SECSLog.Info(message);
+        }
+
+        /// <summary>
+        /// 显示SECS error信息
+        /// </summary>
+        /// <param name="message">信息</param>
+        public void SECSError(string message)
+        {
+            SECSLog.Error(message);
+        }
+
     }
 }
