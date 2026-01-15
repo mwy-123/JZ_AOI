@@ -7,6 +7,7 @@ using JZNB.AOI.Config.Views;
 using JZNB.AOI.Controls.ViewModels.Camera;
 using JZNB.AOI.Controls.ViewModels.CameraDebugCali;
 using JZNB.AOI.Controls.ViewModels.Common;
+using JZNB.AOI.Controls.ViewModels.Data;
 using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Job;
 using JZNB.AOI.Controls.ViewModels.Motion;
@@ -45,7 +46,7 @@ using JZNB.AOI.Model.DbModel.Tower;
 using JZNB.AOI.Model.Light;
 using JZNB.AOI.Model.Map;
 using JZNB.AOI.Model.Motion;
-using JZNB.AOI.Model.Result;
+using JZNB.AOI.Model.Recipe;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
@@ -128,32 +129,36 @@ namespace JZNB.AOI.Main
 
             //result = GlobalData.MapFileHelper!.SaveMapToFile(@"E:\Backup\项目\ab1项目\导入map\test.txt", map);
 
-            List<DieShiftResult> results = new List<DieShiftResult>();
+            //List<DieShiftResultInfo> results = new List<DieShiftResultInfo>();
 
-            //for(int i=1;i<=10;i++)
+            //for (int i = 1; i <= 10; i++)
             //{
-            //    results.add(new DieShiftResult()
+            //    results.add(new DieShiftResultInfo()
             //    {
             //        Time = DateTime.Now,
             //        DieNo = i,
-            //        Method = "CenterOffsetAndAngle",
+            //        Methods = "CenterOffsetAndAngle",
+            //        ReferencePoint1="0001",
+            //        ReferencePoint2="0002",
+            //        MeasurePoint1="0001",
+            //        MeasurePoint2="0002",
             //        Result = true,
-            //        DeltaXBase= -6.91,
-            //        DeltaYBase= 20.87,
+            //        DeltaXBase = -6.91,
+            //        DeltaYBase = 20.87,
             //        DeltaRBase = -0.84386,
-            //        DeltaDistanceBase=0,
-            //        DeltaXRange=5,
-            //        DeltaYRange=5,
+            //        DeltaDistanceBase = 0,
+            //        DeltaXRange = 5,
+            //        DeltaYRange = 5,
             //        DeltaRRange = 0.2,
-            //        DeltaDistanceRange=5,
-            //        DeltaX= -7.51,
-            //        DeltaY= 21.7,
-            //        DeltaR= -0.83823,
-            //        DeltaDistance= 22.9627981744386,
-            //        XOffset= - 0.6,
-            //        Yoffset= 0.83,
-            //        ROffset= 0.00563,
-            //        Distanceoffset= 1.02416
+            //        DeltaDistanceRange = 5,
+            //        DeltaX = -7.51,
+            //        DeltaY = 21.7,
+            //        DeltaR = -0.83823,
+            //        DeltaDistance = 22.9627981744386,
+            //        XOffset = -0.6,
+            //        YOffset = 0.83,
+            //        ROffset = 0.00563,
+            //        DistanceOffset = 1.02416
             //    });
             //}
             //DieShiftResultHelper.SaveResultToCsv(results, @"D:\test.csv");
@@ -491,6 +496,8 @@ namespace JZNB.AOI.Main
             RegisterEFEMService();
 
             NavService.Container.AddSingleton<EAPService>();
+
+            NavService.Container.AddSingleton<DieShiftDataViewModel>();
         }
         void RegisterEFEMService()
         {

@@ -1,0 +1,43 @@
+﻿<UserControl x:Class="JZNB.AOI.Controls.Views.Data.DieShiftDataUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Data"
+             xmlns:vm="clr-namespace:JZNB.AOI.Controls.ViewModels.Data"
+             mc:Ignorable="d" 
+             d:DataContext="{d:DesignInstance vm:DieShiftDataViewModel}"
+             d:DesignHeight="450" d:DesignWidth="1600">
+    <Grid Margin="5">
+        <DataGrid ItemsSource="{Binding Results}" Style="{StaticResource CommonDataGridStyle}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID" Binding="{Binding ID}" Width="Auto"/>
+                <DataGridTextColumn Header="Row" Binding="{Binding Row}" Width="Auto"/>
+                <DataGridTextColumn Header="Col" Binding="{Binding Col}" Width="Auto"/>
+                <DataGridTextColumn Header="DieNo" Binding="{Binding DieNo}" Width="Auto"/>
+                <DataGridTextColumn Header="Methods" Binding="{Binding Methods}" Width="Auto"/>
+                <!--<DataGridTextColumn Header="ReferencePoint1" Binding="{Binding ReferencePoint1}" Width="Auto"/>
+                <DataGridTextColumn Header="ReferencePoint2" Binding="{Binding ReferencePoint2}" Width="Auto"/>
+                <DataGridTextColumn Header="MeasurePoint1" Binding="{Binding MeasurePoint1}" Width="Auto"/>
+                <DataGridTextColumn Header="MeasurePoint2" Binding="{Binding MeasurePoint2}" Width="Auto"/>-->
+                <DataGridTextColumn Header="Result" Binding="{Binding Result}" Width="Auto"/>
+                <DataGridTextColumn Header="DeltaXBase" Binding="{Binding DeltaXBase}" Width="Auto"/>
+                <DataGridTextColumn Header="DeltaYBase" Binding="{Binding DeltaYBase}" Width="Auto"/>
+                <DataGridTextColumn Header="DeltaRBase" Binding="{Binding DeltaRBase}" Width="Auto"/>
+                <DataGridTextColumn Header="DeltaDistanceBase" Binding="{Binding DeltaDistanceBase}" Width="Auto"/>
+                <DataGridTextColumn Header="DeltaXRange" Binding="{Binding DeltaXRange}" Width="Auto"/>
+                <DataGridTextColumn Header="DeltaYRange" Binding="{Binding DeltaYRange}" Width="Auto"/>
+                <DataGridTextColumn Header="DeltaRRange" Binding="{Binding DeltaRRange}" Width="Auto"/>
+                <DataGridTextColumn Header="DeltaDistanceRange" Binding="{Binding DeltaDistanceRange}" Width="Auto"/>
+                <DataGridTextColumn Header="DeltaX" Binding="{Binding DeltaX}" Width="*"/>
+                <DataGridTextColumn Header="DeltaY" Binding="{Binding DeltaY}" Width="*"/>
+                <DataGridTextColumn Header="DeltaR" Binding="{Binding DeltaR}" Width="*"/>
+                <DataGridTextColumn Header="DeltaDistance" Binding="{Binding DeltaDistance}" Width="*"/>
+                <DataGridTextColumn Header="XOffset" Binding="{Binding XOffset}" Width="*"/>
+                <DataGridTextColumn Header="YOffset" Binding="{Binding YOffset}" Width="*"/>
+                <DataGridTextColumn Header="ROffset" Binding="{Binding ROffset}" Width="*"/>
+                <DataGridTextColumn Header="DistanceOffset" Binding="{Binding DistanceOffset}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>    
+    </Grid>
+</UserControl>

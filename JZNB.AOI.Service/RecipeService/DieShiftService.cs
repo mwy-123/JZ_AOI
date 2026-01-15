@@ -6,7 +6,6 @@ using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.Recipe;
 using JZNB.AOI.Model.RecipeModel;
-using JZNB.AOI.Model.Result;
 using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.CaliperService;

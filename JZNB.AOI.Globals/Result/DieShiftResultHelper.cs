@@ -1,6 +1,6 @@
 ﻿using JZNB.AOI.Common;
 using JZNB.AOI.Logging;
-using JZNB.AOI.Model.Result;
+using JZNB.AOI.Model.Recipe;
 using SqlSugar;
 using System;
 using System.Collections.Generic;
@@ -15,7 +15,7 @@ namespace JZNB.AOI.Globals.Result
     public class DieShiftResultHelper
     {
         private static string ModuleName { get; set; } = "DieShiftResultHelper";
-        public static bool SaveResultToCsv(List<DieShiftResult> result, string filePath)
+        public static bool SaveResultToCsv(List<DieShiftResultInfo> result, string filePath)
         {
             try
             {
@@ -24,9 +24,9 @@ namespace JZNB.AOI.Globals.Result
 
                 using (StreamWriter sw = new StreamWriter(filePath,false))
                 {
-                    var names = typeof(DieShiftResult).GetProperties().Select(m => m.Name).ToList();
+                    var names = typeof(DieShiftResultInfo).GetProperties().Select(m => m.Name).ToList();
                     sw.WriteLine(string.Join(",", names));
-                    Type type = typeof(DieShiftResult);
+                    Type type = typeof(DieShiftResultInfo);
                     result.ForEach(m =>
                     {
                         var values = names.Select(n => type.GetProperty(n)!.GetValue(m)!.ToString()).ToList();

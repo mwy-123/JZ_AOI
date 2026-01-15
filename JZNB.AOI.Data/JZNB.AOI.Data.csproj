@@ -7,4 +7,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\JZNB.AOI.Controls\JZNB.AOI.Controls.csproj" />
+  </ItemGroup>
+
 </Project>
