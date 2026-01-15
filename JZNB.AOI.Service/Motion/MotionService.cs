@@ -52,7 +52,7 @@ namespace JZNB.AOI.Service.Motion
             AxisR = axisR;
             AxisX.Channel = Channel;
             AxisY.Channel = Channel;
-            AxisY2.Channel= Channel;
+            AxisY2.Channel = Channel;
             AxisZ.Channel = Channel;
             AxisR.Channel = Channel;
             AxisX.IsConnected = IsConnected;
@@ -262,59 +262,66 @@ namespace JZNB.AOI.Service.Motion
         /// <param name="pointX">X轴点位集合</param>
         /// <param name="pointZ">Z轴点位集合</param>
         /// <returns></returns>
-        public bool InterpolationMoveXZ(List<double> pointX, List<double> pointZ)
+        public bool InterpolationMoveDirX(List<List<Position3D>> position3Ds)
         {
             try
             {
                 LogService.Instance.Info($"InterpolationMoveXZ Start", logModule);
-                double baseXZ = 0;    //Z轴开始补偿时,X轴的起始点位置
-                double increamentXZ = 0;  //Z轴补偿数组对应于X轴间隔的距离
-                increamentXZ = Math.Abs(pointX[1] - pointX[0]);
-                bool dir = pointX[0] < pointX[1]; //true:正方向运行  false:负方向运行
-
-                //运动到开始点
-                AxisX!.MoveAbsolute(pointX[0] + (dir ? -1 : 1));
-                AxisZ!.MoveAbsolute(pointZ[0]);
-                Thread.Sleep(50);
-
-                //反向走时反转顺序
-                if (!dir)
+                int rowNum = 1;
+                foreach (var position3D in position3Ds)
                 {
-                    pointZ.Reverse(); //翻转Z轴集合
-                    baseXZ = pointX.LastOrDefault();
+                    LogService.Instance.Info($"Start Row{rowNum++}", logModule);
+                    List<double> pointX;
+                    List<double> pointY;
+                    List<double> pointZ;
 
-                }
-                else
-                {
-                    baseXZ = pointX[0];
-                }
-                //补满99个
-                if (pointX.Count < 99)
-                {
-                    int needCount = 99 - pointX.Count;
-                    var lastZ = pointZ.LastOrDefault();
-                    var lastX = pointX.LastOrDefault();
-                    pointZ.AddRange(Enumerable.Repeat(lastZ, needCount));
-                    pointX.AddRange(Enumerable.Repeat(lastX, needCount));
+                    int tiggerCount = 200;
+
+                    pointX = position3D.Select(a => a.X).ToList();
+                    pointY = position3D.Select(a => a.Y).ToList();
+                    pointZ = position3D.Select(a => a.Z).ToList();
+                    bool dir = pointX[0] < pointX[1]; //true:正方向运行  false:负方向运行
+                                                      //运动到开始点
+                    Position3D start = new Position3D(pointX[0] + (dir ? -1 : 1), pointY[0], pointZ[0]);
+                    AxesAbsMove3D(start);
+                    Thread.Sleep(50);
+
+                    //补满数组
+                    if (pointX.Count < tiggerCount)
+                    {
+                        int needCount = tiggerCount - pointX.Count;
+
+                        var lastZ = pointZ.LastOrDefault();
+                        var lastX = pointX.LastOrDefault();
+                        var lastY = pointY.LastOrDefault();
+                        pointZ.AddRange(Enumerable.Repeat(lastZ, needCount));
+                        pointX.AddRange(Enumerable.Repeat(lastX, needCount));
+                        pointY.AddRange(Enumerable.Repeat(lastY, needCount));
+                    }
+
+                    var Array_X_Pos = pointX.Select(x => (float)x).ToArray();
+                    var Array_XZ_Comp = pointZ.Select(x => (float)x).ToArray();
+                    var Array_XY_Comp = pointY.Select(x => (float)x).ToArray();
+                    Channel.RunBuffer(ProgramBuffer.ACSC_BUFFER_6, null);
+                    Thread.Sleep(50);
+                    Channel.WriteVariable(Array_X_Pos, "TrigArrX");
+                    Channel.WriteVariable(Array_XZ_Comp, "Array_XZ_Comp");
+                    Channel.WriteVariable(Array_XY_Comp, "Array_XY_Comp");
+                    Channel.WriteVariable((float)pointX.Count, "TriggCountX");
+                    Channel.WriteVariable(Array_X_Pos, "Array_X_Pos");
+                    //Channel.WriteVariable((float)baseXZ, "Base_XZ");
+                    // Channel.WriteVariable((float)increamentXZ, "Increament_XZ");
+                    Channel.WriteVariable((float)0, "Y_COM");
+                    Channel.WriteVariable((float)1, "X_COM");
+                    Thread.Sleep(50);
+                    //X轴运动到飞拍的终点
+                    AxisX.MoveAbsolute(pointX.LastOrDefault() + (dir ? 1 : -1));
+                    Thread.Sleep(10);
+                    //关闭PEG功能和XZ的位置映射关系
+                    ClosePEGAndLocationMapping();
                 }
 
-                var array_posx = pointX.Select(x => (float)x).ToArray();
-                var array_posz = pointZ.Select(x => (float)x).ToArray();
-                Channel.RunBuffer(ProgramBuffer.ACSC_BUFFER_6, null);
-                Thread.Sleep(50);
-                Channel.WriteVariable(array_posx, "TrigArrX");
-                Channel.WriteVariable(array_posz, "Array_XZ");
-                Channel.WriteVariable((float)pointX.Count, "TriggCountX");
-                Channel.WriteVariable((float)baseXZ, "Base_XZ");
-                Channel.WriteVariable((float)increamentXZ, "Increament_XZ");
-                Channel.WriteVariable((float)0, "Y_COM");
-                Channel.WriteVariable((float)1, "X_COM");
-                Thread.Sleep(50);
-                //X轴运动到飞拍的终点
-                AxisX.MoveAbsolute(pointX.LastOrDefault() + (dir ? 1 : -1));
-                Thread.Sleep(10);
-                //关闭PEG功能和XZ的位置映射关系
-                ClosePEGAndLocationMapping();
+
                 LogService.Instance.Info("插补运动XZ平面完成", logModule);
                 return true;
             }
@@ -333,56 +340,59 @@ namespace JZNB.AOI.Service.Motion
         /// <param name="pointY">X轴点位集合</param>
         /// <param name="pointZ">Z轴点位集合</param>
         /// <returns></returns>
-        public bool InterpolationMoveYZ(List<double> pointY, List<double> pointZ)
+        public bool InterpolationMoveDirY(List<List<Position3D>> position3Ds)
         {
             try
             {
                 LogService.Instance.Info($"InterpolationMoveYZ Start", logModule);
-                double baseYZ = 0;    //Z轴开始补偿时,Y轴的起始点位置
-                double increamentYZ = 0;  //Z轴补偿数组对应于Y轴间隔的距离
-                increamentYZ = Math.Abs(pointY[1] - pointY[0]);
-                bool dir = pointY[0] < pointY[1]; //true:正方向运行  false:负方向运行
-                //运动到开始点
-                AxisY!.MoveAbsolute(pointY[0] + (dir ? -1 : 1));
-                AxisZ!.MoveAbsolute(pointZ[0]);
-                Thread.Sleep(50);
-                //反向走时反转顺序
-                if (!dir)
+                int colNum = 1;
+                foreach (var position3D in position3Ds)
                 {
-                    pointZ.Reverse(); //翻转Z轴集合
-                    baseYZ = pointY[pointY.Count - 1];
-                }
-                else
-                {
-                    baseYZ = pointY[0];
-                }
-                //补满99个
-                if (pointY.Count < 99)
-                {
-                    int needCount = 99 - pointY.Count;
-                    var lastZ = pointZ.LastOrDefault();
-                    var lastX = pointY.LastOrDefault();
-                    pointZ.AddRange(Enumerable.Repeat(lastZ, needCount));
-                    pointY.AddRange(Enumerable.Repeat(lastX, needCount));
-                }
-                var array_posx = pointY.Select(x => (float)x).ToArray();
-                var array_posz = pointZ.Select(x => (float)x).ToArray();
+                    LogService.Instance.Info($"Start Row{colNum++}", logModule);
+                    List<double> pointX;
+                    List<double> pointY;
+                    List<double> pointZ;
 
-                Channel.RunBuffer(ProgramBuffer.ACSC_BUFFER_7, null);
-                Channel.WriteVariable(array_posx, "TrigArrY");
-                Channel.WriteVariable(array_posz, "Array_YZ");
-                Thread.Sleep(50);
-                Channel.WriteVariable((float)pointY.Count, "TriggCountY");
-                Channel.WriteVariable((float)baseYZ, "Base_YZ");
-                Channel.WriteVariable((float)increamentYZ, "Increament_YZ");
-                Channel.WriteVariable((float)1, "Y_COM");
-                Channel.WriteVariable((float)0, "X_COM");
+                    int tiggerCount = 200;
 
-                //X轴运动到飞拍的终点
-                AxisY.MoveAbsolute(pointY.LastOrDefault() + (dir ? 1 : -1));
-                Thread.Sleep(10);
-                //关闭PEG功能和XZ的位置映射关系
-                ClosePEGAndLocationMapping();
+                    pointX = position3D.Select(a => a.X).ToList();
+                    pointY = position3D.Select(a => a.Y).ToList();
+                    pointZ = position3D.Select(a => a.Z).ToList();
+                    bool dir = pointY[0] < pointY[1]; //true:正方向运行  false:负方向运行
+                                                      //运动到开始点
+                    Position3D start = new Position3D(pointX[0], pointY[0] + (dir ? -1 : 1), pointZ[0]);
+                    AxesAbsMove3D(start);
+                    Thread.Sleep(50);
+                    //补满99个
+                    if (pointY.Count < tiggerCount)
+                    {
+                        int needCount = tiggerCount - pointY.Count;
+                        var lastZ = pointZ.LastOrDefault();
+                        var lastX = pointX.LastOrDefault();
+                        var lastY = pointY.LastOrDefault();
+                        pointZ.AddRange(Enumerable.Repeat(lastZ, needCount));
+                        pointX.AddRange(Enumerable.Repeat(lastX, needCount));
+                        pointY.AddRange(Enumerable.Repeat(lastY, needCount));
+                    }
+                    var Array_Y_Pos = pointY.Select(x => (float)x).ToArray();
+                    var Array_YZ_Comp = pointZ.Select(x => (float)x).ToArray();
+                    var Array_YX_Comp = pointX.Select(x => (float)x).ToArray();
+                    Channel.RunBuffer(ProgramBuffer.ACSC_BUFFER_7, null);
+                    Channel.WriteVariable(Array_Y_Pos, "TrigArrY");
+                    Channel.WriteVariable(Array_Y_Pos, "Array_Y_Pos");
+                    Channel.WriteVariable(Array_YZ_Comp, "Array_YZ_Comp");
+                    Channel.WriteVariable(Array_YX_Comp, "Array_YX_Comp");
+                    Thread.Sleep(50);
+                    Channel.WriteVariable((float)pointY.Count, "TriggCountY");
+                    Channel.WriteVariable((float)1, "Y_COM");
+                    Channel.WriteVariable((float)0, "X_COM");
+
+                    //X轴运动到飞拍的终点
+                    AxisY.MoveAbsolute(pointY.LastOrDefault() + (dir ? 1 : -1));
+                    Thread.Sleep(10);
+                    //关闭PEG功能和XZ的位置映射关系
+                    ClosePEGAndLocationMapping();
+                }
                 LogService.Instance.Info("插补运动YZ平面完成", logModule);
                 return true;
             }

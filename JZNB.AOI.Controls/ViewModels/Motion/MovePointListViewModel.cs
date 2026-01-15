@@ -63,6 +63,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         [RelayCommand]
         public void DeletePoint()
         {
+            motion.ClosePEGAndLocationMapping();
             MovePointInfo.Remove(SelectedMovePoint);
         }
         [RelayCommand]
@@ -125,36 +126,70 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         public void StartMove()
         {
             #region PEG测试
-            //List<double> x = new List<double>();
-            //List<double> z = new List<double>();
+            List<double> x = new List<double>();
+            List<double> z = new List<double>();
+            List<double> y = new List<double>();
 
-            //for (int i = 1; i < 11; i++)
-            //{
-            //    x.Add((i * 5));
+            x.Add(5);
+            x.Add(8);
+            x.Add(10);
+            x.Add(13);
+            x.Add(17);
+            x.Add(22);
+            x.Add(34);
+            x.Add(80);
+            x.Add(100);
+            x.Add(120);
 
-            //}
+            y.Add(1.06);
+            y.Add(1.01);
+            y.Add(1.05);
+            y.Add(1.03);
+            y.Add(1.05);
+            y.Add(1.1);
+            y.Add(1.08);
+            y.Add(1.09);
+            y.Add(1.07);
+            y.Add(1.3);
 
-            //z.Add(-1.06);
-            //z.Add(-1.01);
-            //z.Add(-1.05);
-            //z.Add(-1.03);
-            //z.Add(-1.05);
-            //z.Add(-1.1);
-            //z.Add(-1.08);
-            //z.Add(-1.09);
-            //z.Add(-1.07);
-            //z.Add(-1.3);
+            z.Add(-1.06);
+            z.Add(-1.01);
+            z.Add(-1.05);
+            z.Add(-1.03);
+            z.Add(-1.05);
+            z.Add(-1.1);
+            z.Add(-1.08);
+            z.Add(-1.09);
+            z.Add(-1.07);
+            z.Add(-1.3);
 
-            //////X,Y,Z运动到飞拍点位起点
-            ////motion.AxisX.MoveAbsolute(x[0]);
-            ////motion.AxisZ.MoveAbsolute(-1.1);
-            //////写入飞拍的数据和Z轴位置跟随数据，开启PEG功能
-            //motion.InterpolationMoveYZ(x, z);
-            ////X轴运动到飞拍的终点
-            ////motion.AxisX.MoveAbsolute(x.LastOrDefault());
-            //////关闭PEG功能和XZ的位置映射关系
-            ////motion.ClosePEGAndLocationMapping();
-            //return;
+            List<Position3D> position3Ds = new List<Position3D>();
+            //position3Ds.Add(new Position3D(5, 1.06, -1.06));
+            //position3Ds.Add(new Position3D(7, 1.01, -1.04));
+            //position3Ds.Add(new Position3D(11, 1.02, -1.02));
+            //position3Ds.Add(new Position3D(16, 1.07, -1.11));
+            //position3Ds.Add(new Position3D(22, 1.02, -1.12));
+            //position3Ds.Add(new Position3D(35, 1.03, -1.46));
+            //position3Ds.Add(new Position3D(47, 1.01, -1.25));
+
+            position3Ds.Add(new Position3D(1.06, 5, -1.06));
+            position3Ds.Add(new Position3D(1.01, 7, -1.04));
+            position3Ds.Add(new Position3D(1.02, 11, -1.02));
+            position3Ds.Add(new Position3D(1.07, 16, -1.11));
+            position3Ds.Add(new Position3D(1.02, 22, -1.12));
+            position3Ds.Add(new Position3D(1.03, 35, -1.46));
+            position3Ds.Add(new Position3D(1.01, 47, -1.25));
+
+            ////X,Y,Z运动到飞拍点位起点
+            //motion.AxisX.MoveAbsolute(x[0]);
+            //motion.AxisZ.MoveAbsolute(-1.1);
+            ////写入飞拍的数据和Z轴位置跟随数据，开启PEG功能
+            //motion.InterpolationMoveDirY(position3Ds);
+            //X轴运动到飞拍的终点
+            //motion.AxisX.MoveAbsolute(x.LastOrDefault());
+            ////关闭PEG功能和XZ的位置映射关系
+            //motion.ClosePEGAndLocationMapping();
+            return;
             #endregion
 
             if (string.IsNullOrEmpty(SelectedAxisInedx))
