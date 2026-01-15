@@ -31,7 +31,7 @@ namespace JZNB.AOI.Recipe.ViewModel
     {
         private WaferMapInfo _waferMapInfo;
         public event Action<MeasureRecipe> SaveRecipeDataEvent;
-
+        
         #region wafer
         [ObservableProperty]
         private int _mapRow;

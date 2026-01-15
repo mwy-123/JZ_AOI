@@ -126,7 +126,7 @@ namespace JZNB.AOI.Service.Motion
         /// <param name="pointX">X轴点位集合</param>
         /// <param name="pointZ">Z轴点位集合</param>
         /// <returns></returns>
-        bool InterpolationMoveXZ(List<double> pointX, List<double> pointZ);
+        bool InterpolationMoveDirX(List<List<Position3D>> position3Ds);
 
         /// <summary>
         /// 插补运动 YZ平面
@@ -134,7 +134,7 @@ namespace JZNB.AOI.Service.Motion
         /// <param name="pointY">X轴点位集合</param>
         /// <param name="pointZ">Z轴点位集合</param>
         /// <returns></returns>
-        bool InterpolationMoveYZ(List<double> pointY, List<double> pointZ);
+        bool InterpolationMoveDirY(List<List<Position3D>> position3Ds);
 
         /// <summary>
         /// 关闭PEG功能和位置映射关系
