@@ -1,5 +1,4 @@
-﻿using JZNB.AOI.Controls.Views.Recipe;
-using JZNB.AOI.Model.Map;
+﻿using JZNB.AOI.Model.Recipe;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,82 +21,48 @@ namespace JZNB.AOI.Controls.Views.Map
     /// </summary>
     public partial class DieShiftMapUC : UserControl
     {
-        #region 依赖属性
-
-        public static readonly DependencyProperty DiePositionsProperty =
-            DependencyProperty.Register("Dies", typeof(List<MapDie>),
-                typeof(DieShiftMapUC),
-                new PropertyMetadata(null, OnDiePositionsChanged));
+        #region Dependency Properties
 
         public static readonly DependencyProperty WaferDiameterProperty =
-            DependencyProperty.Register("WaferDiameter", typeof(double),
-                typeof(DieShiftMapUC),
-                new PropertyMetadata(300.0, OnWaferPropertyChanged));
+            DependencyProperty.Register("WaferDiameter", typeof(double), typeof(DieShiftMapUC),
+                new PropertyMetadata(600.0, OnWaferParametersChanged));
+
+        public static readonly DependencyProperty RowsProperty =
+            DependencyProperty.Register("Rows", typeof(int), typeof(DieShiftMapUC),
+                new PropertyMetadata(20, OnWaferParametersChanged));
+
+        public static readonly DependencyProperty ColumnsProperty =
+            DependencyProperty.Register("Columns", typeof(int), typeof(DieShiftMapUC),
+                new PropertyMetadata(20, OnWaferParametersChanged));
 
         public static readonly DependencyProperty DieWidthProperty =
-            DependencyProperty.Register("DieWidth", typeof(double),
-                typeof(DieShiftMapUC),
-                new PropertyMetadata(10.0, OnWaferPropertyChanged));
+            DependencyProperty.Register("DieWidth", typeof(double), typeof(DieShiftMapUC),
+                new PropertyMetadata(10.0, OnWaferParametersChanged));
 
         public static readonly DependencyProperty DieHeightProperty =
-            DependencyProperty.Register("DieHeight", typeof(double),
-                typeof(DieShiftMapUC),
-                new PropertyMetadata(10.0, OnWaferPropertyChanged));
-
-        public static readonly DependencyProperty ShowDeviationsProperty =
-            DependencyProperty.Register("ShowDeviations", typeof(bool),
-                typeof(DieShiftMapUC),
-                new PropertyMetadata(true, OnDisplayPropertyChanged));
-
-        public static readonly DependencyProperty ShowAxesProperty =
-            DependencyProperty.Register("ShowAxes", typeof(bool),
-                typeof(DieShiftMapUC),
-                new PropertyMetadata(true, OnDisplayPropertyChanged));
-
-        public static readonly DependencyProperty ShowOriginLinesProperty =
-            DependencyProperty.Register("ShowOriginLines", typeof(bool),
-                typeof(DieShiftMapUC),
-                new PropertyMetadata(true, OnDisplayPropertyChanged));
-
-        public static readonly DependencyProperty ShowGridProperty =
-            DependencyProperty.Register("ShowGrid", typeof(bool),
-                typeof(DieShiftMapUC),
-                new PropertyMetadata(true, OnDisplayPropertyChanged));
-
-        public static readonly DependencyProperty XAxisIntervalProperty =
-            DependencyProperty.Register("XAxisInterval", typeof(double),
-                typeof(DieShiftMapUC),
-                new PropertyMetadata(25.0, OnAxisPropertyChanged));
-
-        public static readonly DependencyProperty YAxisIntervalProperty =
-            DependencyProperty.Register("YAxisInterval", typeof(double),
-                typeof(DieShiftMapUC),
-                new PropertyMetadata(25.0, OnAxisPropertyChanged));
-
-        public static readonly DependencyProperty AxisLabelFormatProperty =
-            DependencyProperty.Register("AxisLabelFormat", typeof(string),
-                typeof(DieShiftMapUC),
-                new PropertyMetadata("F0", OnDisplayPropertyChanged));
-
-        public static readonly DependencyProperty ShowAxisArrowsProperty =
-            DependencyProperty.Register("ShowAxisArrows", typeof(bool),
-                typeof(DieShiftMapUC),
-                new PropertyMetadata(true, OnDisplayPropertyChanged));
+            DependencyProperty.Register("DieHeight", typeof(double), typeof(DieShiftMapUC),
+                new PropertyMetadata(10.0, OnWaferParametersChanged));
 
         #endregion
 
-        #region 属性
-
-        public List<MapDie> Dies
-        {
-            get => (List<MapDie>)GetValue(DiePositionsProperty);
-            set => SetValue(DiePositionsProperty, value);
-        }
+        #region Properties
 
         public double WaferDiameter
         {
             get => (double)GetValue(WaferDiameterProperty);
             set => SetValue(WaferDiameterProperty, value);
+        }
+
+        public int Rows
+        {
+            get => (int)GetValue(RowsProperty);
+            set => SetValue(RowsProperty, value);
+        }
+
+        public int Columns
+        {
+            get => (int)GetValue(ColumnsProperty);
+            set => SetValue(ColumnsProperty, value);
         }
 
         public double DieWidth
@@ -112,812 +77,598 @@ namespace JZNB.AOI.Controls.Views.Map
             set => SetValue(DieHeightProperty, value);
         }
 
-        public bool ShowDeviations
-        {
-            get => (bool)GetValue(ShowDeviationsProperty);
-            set => SetValue(ShowDeviationsProperty, value);
-        }
-
-        public bool ShowAxes
-        {
-            get => (bool)GetValue(ShowAxesProperty);
-            set => SetValue(ShowAxesProperty, value);
-        }
-
-        public bool ShowOriginLines
-        {
-            get => (bool)GetValue(ShowOriginLinesProperty);
-            set => SetValue(ShowOriginLinesProperty, value);
-        }
-
-        public bool ShowGrid
-        {
-            get => (bool)GetValue(ShowGridProperty);
-            set => SetValue(ShowGridProperty, value);
-        }
-
-        public double XAxisInterval
-        {
-            get => (double)GetValue(XAxisIntervalProperty);
-            set => SetValue(XAxisIntervalProperty, value);
-        }
-
-        public double YAxisInterval
-        {
-            get => (double)GetValue(YAxisIntervalProperty);
-            set => SetValue(YAxisIntervalProperty, value);
-        }
-
-        public string AxisLabelFormat
-        {
-            get => (string)GetValue(AxisLabelFormatProperty);
-            set => SetValue(AxisLabelFormatProperty, value);
-        }
-
-        public bool ShowAxisArrows
-        {
-            get => (bool)GetValue(ShowAxisArrowsProperty);
-            set => SetValue(ShowAxisArrowsProperty, value);
-        }
-
         #endregion
 
-        #region 私有字段
+        #region Private Fields
 
-        private double _canvasWidth;
-        private double _canvasHeight;
-        private double _scale;
+        // 颜色定义 - 根据比例
+        private static readonly SolidColorBrush GreenBrush = Brushes.Green;      // <60%
+        private static readonly SolidColorBrush BlueBrush = Brushes.Blue;        // [60%,80%)
+        private static readonly SolidColorBrush PurpleBrush = Brushes.Purple;    // [80%,100%)
+        private static readonly SolidColorBrush RedBrush = Brushes.Red;          // >100%
+        private static readonly SolidColorBrush GrayBrush = Brushes.Gray;        // 零偏移
+        private static readonly SolidColorBrush LightBlueBrush = new SolidColorBrush(Color.FromArgb(100, 173, 216, 230)); // 无数据
+
+        // 箭头参数
+        private const double ArrowScale = 25.0; // 箭头缩放系数
+        private const double MinArrowLength = 0;
+        private const double MaxArrowLength = 30;
+
+        // 布局参数
         private Point _center;
-        private bool _isInitialized = false;
-        private double _displayWaferDiameter;
-        private double _displayAxisLength;
+        private double _radius;
+        private double _spacingX;
+        private double _spacingY;
+        private double _dieDiagonalLength = 0; // Die对角线长度
 
+        // 数据存储
+        private Dictionary<(int, int), DieShiftUnitResultInfo> _dieData = new Dictionary<(int, int), DieShiftUnitResultInfo>();
+        private Dictionary<(int, int), Canvas> _arrowElements = new Dictionary<(int, int), Canvas>();
+        private bool _isInitialized = false;
 
         #endregion
+
+        #region Constructor
 
         public DieShiftMapUC()
         {
-            InitializeComponent();         
-            Loaded += OnLoaded;
-            Dies = GenerateTestData();
+            InitializeComponent();           
         }
 
-        private List<MapDie> GenerateTestData()
+        #endregion
+
+        #region Event Handlers
+
+        private void UserControl_Loaded(object sender, RoutedEventArgs e)
         {
-            var positions = new List<MapDie>();
-            var random = new Random(123);
-
-            // Die对角线长度
-            double dieDiagonal = Math.Sqrt(DieWidth * DieWidth + DieHeight * DieHeight);
-
-
-            // 生成测试点（以晶圆中心为原点）
-            for (int i = -15; i <= 15; i+=2)
-            {
-                for (int j = -15; j <= 15; j+=2)
-                {
-                    double idealX = i * DieWidth;
-                    double idealY = j * DieHeight;
-
-                    // 检查是否在晶圆内
-                    if (Math.Sqrt(idealX * idealX + idealY * idealY) <= WaferDiameter)
-                    {
-                        // 生成随机偏差
-                        double deviation = random.NextDouble() * 15; // 0-15mm
-                        double angle = random.NextDouble() * Math.PI * 2;
-
-                        double actualX = idealX + Math.Cos(angle) * deviation;
-                        double actualY = idealY + Math.Sin(angle) * deviation;
-
-                        positions.Add(new MapDie(
-                            i + 15, // 转换为正索引
-                            j + 15,
-                            idealX,
-                            idealY,
-                            actualX,
-                            actualY
-                        ));
-                    }
-                }
-            }
-
-            return positions;
+            InitializeControl();
+            GenerateTestData();
         }
 
-        private void OnLoaded(object sender, RoutedEventArgs e)
+        private static void OnWaferParametersChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            Dispatcher.BeginInvoke(new Action(() =>
+            var control = (DieShiftMapUC)d;
+            if (control._isInitialized)
             {
-                _isInitialized = true;
-                UpdateDisplay();
-            }), System.Windows.Threading.DispatcherPriority.Loaded);
-        }
-
-        private void OnCanvasSizeChanged(object sender, SizeChangedEventArgs e)
-        {
-            if (e.NewSize.Width > 0 && e.NewSize.Height > 0)
-            {
-                _canvasWidth = e.NewSize.Width;
-                _canvasHeight = e.NewSize.Height;
-                if (_canvasWidth > 50 && _canvasHeight > 50 && _isInitialized)
-                {
-                    UpdateDisplay();
-                }
+                control.RedrawAll();
             }
         }
 
-        private static void OnDiePositionsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        {
-            var control = d as DieShiftMapUC;
-            control?.SafeUpdateDisplay();
-        }
+        #endregion
 
-        private static void OnWaferPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        {
-            var control = d as DieShiftMapUC;
-            control?.SafeUpdateDisplay();
-        }
+        #region Initialization
 
-        private static void OnDisplayPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private void InitializeControl()
         {
-            var control = d as DieShiftMapUC;
-            control?.SafeUpdateDisplay();
-        }
-
-        private static void OnAxisPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        {
-            var control = d as DieShiftMapUC;
-            control?.SafeUpdateDisplay();
-        }
-
-        private void SafeUpdateDisplay()
-        {
-            if (_isInitialized && _canvasWidth > 50 && _canvasHeight > 50)
-            {
-                UpdateDisplay();
-            }
-        }
-
-        private void UpdateDisplay()
-        {
-            if (_canvasWidth <= 50 || _canvasHeight <= 50)
-            {
-                _canvasWidth = MainCanvas.ActualWidth;
-                _canvasHeight = MainCanvas.ActualHeight;
-                if (_canvasWidth <= 50 || _canvasHeight <= 50) return;
-            }
-
-            if (Dies == null || Dies.Count == 0)
+            if (ActualWidth <= 0 || ActualHeight <= 0)
                 return;
 
-            ClearCanvas();
-            SetupWaferCircle();
-            DrawGrid();
-            DrawAxes();
-            DrawDeviations();
+            CalculateLayout();
+            CalculateDieDiagonalLength();
+            DrawWaferOutline();
+            // 不再自动绘制所有箭头，只绘制有数据的箭头
+            DrawAllDataArrows();
+            _isInitialized = true;
         }
 
-        private void ClearCanvas()
+        private void CalculateLayout()
         {
-            GridCanvas.Children.Clear();
-            DeviationCanvas.Children.Clear();
-            // 只清除MainCanvas上的坐标轴元素
-            RemoveAxesFromMainCanvas();
+            double canvasWidth = ActualWidth;
+            double canvasHeight = ActualHeight;
+
+            double margin = 40;
+            double availableWidth = canvasWidth - 2 * margin;
+            double availableHeight = canvasHeight - 2 * margin;
+
+            // 使用可用区域的最小值作为绘制尺寸
+            double drawSize = Math.Min(availableWidth, availableHeight);
+
+            _radius = Math.Min(drawSize / 2, WaferDiameter / 2);
+            // 中心点应该是Canvas的中心，不是size/2
+            _center = new Point(canvasWidth / 2, canvasHeight / 2);
+
+            _spacingX = (2 * _radius) / Columns;
+            _spacingY = (2 * _radius) / Rows;
         }
 
-        private void RemoveAxesFromMainCanvas()
+        private void CalculateDieDiagonalLength()
         {
-            // 移除MainCanvas上的坐标轴相关元素
-            var elementsToRemove = new List<UIElement>();
+            _dieDiagonalLength = Math.Sqrt(DieWidth * DieWidth + DieHeight * DieHeight);
+        }
 
-            foreach (UIElement element in MainCanvas.Children)
+        private void RedrawAll()
+        {
+            MainCanvas.Children.Clear();
+            _arrowElements.Clear();
+
+            CalculateLayout();
+            CalculateDieDiagonalLength();
+            DrawWaferOutline();
+            // 重新绘制所有已添加的数据箭头
+            DrawAllDataArrows();
+        }
+
+        #endregion
+
+        #region Drawing Methods
+
+        private void DrawWaferOutline()
+        {
+            var circle = new Ellipse
             {
-                if (element is Line || element is TextBlock || element is Polygon)
+                Width = _radius * 2,
+                Height = _radius * 2,
+                Stroke = Brushes.LightGray,
+                StrokeThickness = 1.5,
+                Fill = Brushes.Transparent
+            };
+
+            Canvas.SetLeft(circle, _center.X - _radius);
+            Canvas.SetTop(circle, _center.Y - _radius);
+            MainCanvas.Children.Add(circle);
+        }
+
+        private Point GetDieCenter(int row, int col)
+        {
+            double startX = _center.X - _radius;
+            double startY = _center.Y - _radius;
+
+            // 计算每个Die的间距
+            double cellWidth = (2 * _radius) / Columns;
+            double cellHeight = (2 * _radius) / Rows;
+
+            // Die中心点 = 起始位置 + (列号 + 0.5) * 单元格宽度
+            double x = startX + (col + 0.5) * cellWidth;
+            double y = startY + (row + 0.5) * cellHeight;
+
+            return new Point(x, y);
+        }
+
+        private bool IsPointInWafer(Point point)
+        {
+            double dx = point.X - _center.X;
+            double dy = point.Y - _center.Y;
+            double distance = Math.Sqrt(dx * dx + dy * dy);
+            return distance <= _radius;
+        }
+
+        // 只绘制有数据的箭头
+        private void DrawAllDataArrows()
+        {
+            foreach (var kvp in _dieData)
+            {
+                var row = kvp.Key.Item1;
+                var col = kvp.Key.Item2;
+                var center = GetDieCenter(row, col);
+                if (IsPointInWafer(center))
                 {
-                    elementsToRemove.Add(element);
+                    DrawSingleArrow(row, col, center, kvp.Value);
                 }
             }
+        }
 
-            foreach (var element in elementsToRemove)
+        // 绘制单个箭头
+        private void DrawSingleArrow(int row, int col, Point center, DieShiftUnitResultInfo data)
+        {
+            RemoveArrow(row, col);
+            var arrow = CreateArrowElement(center, row, col, data);
+
+            if (arrow != null)
+            {
+                MainCanvas.Children.Add(arrow);
+                _arrowElements[(row, col)] = arrow;
+            }
+        }
+
+        private void RemoveArrow(int row, int col)
+        {
+            if (_arrowElements.TryGetValue((row, col), out var element))
             {
                 MainCanvas.Children.Remove(element);
+                _arrowElements.Remove((row, col));
             }
         }
 
-  
-
-        private void SetupWaferCircle()
+        private Canvas CreateArrowElement(Point center, int row, int col, DieShiftUnitResultInfo data)
         {
-            if (_canvasWidth <= 50 || _canvasHeight <= 50 || WaferDiameter <= 0) return;
+            var canvas = new Canvas();
+            bool hasData = data != null;
 
-            // 计算包含25mm边距的显示直径
-            _displayWaferDiameter = WaferDiameter + 50; // 直径两边各加25mm
+            double xOffset = hasData ? data.XOffset : 0;
+            double yOffset = hasData ? data.YOffset : 0;
+            double dieShift = Math.Sqrt(xOffset * xOffset + yOffset * yOffset); // 偏移长度
 
-            _displayAxisLength = _displayWaferDiameter + 50;
+            // 计算偏移比例（偏移长度 / Die对角线长度）
+            double ratio = _dieDiagonalLength > 0 ? dieShift / _dieDiagonalLength : 0;
 
-            double margin = 40; // 画布边距
-            double availableWidth = _canvasWidth - margin * 2;
-            double availableHeight = _canvasHeight - margin * 2;
-
-            // 使用显示直径来计算缩放比例
-            double scaleX = availableWidth / _displayWaferDiameter;
-            double scaleY = availableHeight / _displayWaferDiameter;
-            _scale = Math.Min(scaleX, scaleY);
-
-            if (_scale <= 0) _scale = 1.0;
-
-            _center = new Point(_canvasWidth / 2, _canvasHeight / 2);
-
-            // 绘制晶圆圆（实际尺寸）
-            WaferCircle.Width = _displayWaferDiameter * _scale;//WaferDiameter->displayDiameter
-            WaferCircle.Height = _displayWaferDiameter * _scale;
-            Canvas.SetLeft(WaferCircle, _center.X - WaferCircle.Width / 2);
-            Canvas.SetTop(WaferCircle, _center.Y - WaferCircle.Height / 2);
-        }
-
-        private void DrawAxes()
-        {
-            if (!ShowAxes) return;
-
-            // 使用包含边距的Axis显示半径
-            double displayRadius = (_displayAxisLength) / 2; 
-
-            // 绘制坐标轴（以晶圆中心为原点）
-            Point origin = TransformToCanvas(0, 0);
-            Point xAxisStart = TransformToCanvas(-displayRadius, 0);
-            Point xAxisEnd = TransformToCanvas(displayRadius, 0);
-
-            // WPF坐标系中Y轴正方向是向下的，所以翻转Y轴以符合数学习惯
-            Point yAxisStart = TransformToCanvas(0, displayRadius);   // WPF底部对应数学负Y
-            Point yAxisEnd = TransformToCanvas(0, -displayRadius);    // WPF顶部对应数学正Y
-
-            // X轴 - 超出晶圆区域
-            Line xAxisLine = new Line
+            if (dieShift < 0.001)
             {
-                X1 = xAxisStart.X,
-                Y1 = origin.Y,
-                X2 = xAxisEnd.X,
-                Y2 = origin.Y,
-                Stroke = Brushes.Black,
-                StrokeThickness = 1
-            };
-            MainCanvas.Children.Add(xAxisLine);
-
-            // Y轴 - 超出晶圆区域
-            Line yAxisLine = new Line
-            {
-                X1 = origin.X,
-                Y1 = yAxisStart.Y,  // WPF底部（数学负Y）
-                X2 = origin.X,
-                Y2 = yAxisEnd.Y,    // WPF顶部（数学正Y）
-                Stroke = Brushes.Black,
-                StrokeThickness = 1
-            };
-            MainCanvas.Children.Add(yAxisLine);
-
-            // 绘制原点十字线
-            if (ShowOriginLines)
-            {
-                Line xOriginLine = new Line
-                {
-                    X1 = origin.X,
-                    Y1 = 0,
-                    X2 = origin.X,
-                    Y2 = _canvasHeight,
-                    Stroke = Brushes.LightGray,
-                    StrokeThickness = 0.5,
-                    StrokeDashArray = new DoubleCollection { 2, 2 }
-                };
-                MainCanvas.Children.Add(xOriginLine);
-
-                Line yOriginLine = new Line
-                {
-                    X1 = 0,
-                    Y1 = origin.Y,
-                    X2 = _canvasWidth,
-                    Y2 = origin.Y,
-                    Stroke = Brushes.LightGray,
-                    StrokeThickness = 0.5,
-                    StrokeDashArray = new DoubleCollection { 2, 2 }
-                };
-                MainCanvas.Children.Add(yOriginLine);
-            }
-
-            // 绘制刻度线和标签
-            DrawTicksAndLabels(_displayWaferDiameter / 2, origin);
-
-            // 绘制坐标轴箭头 - 超出晶圆区域
-            if (ShowAxisArrows)
-            {
-                DrawAxisArrows(xAxisEnd, yAxisEnd);
-            }
-
-            // 绘制坐标轴标题 - 超出晶圆区域
-            DrawAxisTitles(xAxisEnd, yAxisEnd, displayRadius);
-        }
-
-        private void DrawAxisTitles(Point xAxisEnd, Point yAxisEnd, double displayRadius)
-        {
-            // 绘制X轴标题（超出晶圆区域）
-            TextBlock xAxisTitle = new TextBlock
-            {
-                Text = "X",
-                FontSize = 11,
-                FontWeight = FontWeights.Bold,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                Foreground = Brushes.DarkBlue
-            };
-            // X轴标题放在X轴末端更远的位置
-            Canvas.SetLeft(xAxisTitle, xAxisEnd.X + 30);
-            Canvas.SetTop(xAxisTitle, xAxisEnd.Y);
-            MainCanvas.Children.Add(xAxisTitle);
-
-            // 绘制Y轴标题 - 超出晶圆区域
-            TextBlock yAxisTitle = new TextBlock
-            {
-                Text = "Y",
-                FontSize = 11,
-                FontWeight = FontWeights.Bold,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                Foreground = Brushes.DarkBlue,
-                LayoutTransform = new RotateTransform(-90)
-            };
-
-            // 放置在Y轴顶部更远的位置
-            double titleLeft = yAxisEnd.X;
-            double titleTop = yAxisEnd.Y - 15;   // 在Y轴顶部稍上方
-
-            Canvas.SetLeft(yAxisTitle, titleLeft);
-            Canvas.SetTop(yAxisTitle, titleTop);
-            MainCanvas.Children.Add(yAxisTitle);
-        }
-
-        private void DrawGrid()
-        {
-            if (!ShowGrid || Dies.Count == 0) return;
-
-            // 使用实际晶圆半径绘制网格
-            double waferRadius = WaferDiameter / 2;
-            double gridSpacingX = DieWidth;
-            double gridSpacingY = DieHeight;
-
-            // 从晶圆中心开始向外绘制网格
-            // 向右的网格线
-            for (double x = gridSpacingX; x <= waferRadius; x += gridSpacingX)
-            {
-                // 右侧网格线
-                DrawGridLineVertical(x, waferRadius);
-                // 左侧网格线
-                DrawGridLineVertical(-x, waferRadius);
-            }
-
-            // 向上的网格线
-            for (double y = gridSpacingY; y <= waferRadius; y += gridSpacingY)
-            {
-                // 上方网格线
-                DrawGridLineHorizontal(y, waferRadius);
-                // 下方网格线
-                DrawGridLineHorizontal(-y, waferRadius);
-            }
-
-            // 绘制中心网格线
-            DrawGridLineVertical(0, waferRadius);
-            DrawGridLineHorizontal(0, waferRadius);
-        }
-
-        private void DrawAxisArrows(Point xAxisEnd, Point yAxisEnd)
-        {
-            // X轴箭头 - 超出晶圆区域
-            Polygon xArrow = new Polygon
-            {
-                Points = new PointCollection
-        {
-            new Point(xAxisEnd.X, xAxisEnd.Y),           // 箭头顶点（右端）
-            new Point(xAxisEnd.X - 15, xAxisEnd.Y - 8),  // 左下
-            new Point(xAxisEnd.X - 15, xAxisEnd.Y + 8)   // 左上
-        },
-                Fill = Brushes.Black,
-                Stroke = Brushes.Black,
-                StrokeThickness = 1
-            };
-            MainCanvas.Children.Add(xArrow);
-
-            // Y轴箭头 - yAxisEnd现在是WPF的顶部（数学正Y）
-            Polygon yArrow = new Polygon
-            {
-                Points = new PointCollection
-        {
-            new Point(yAxisEnd.X, yAxisEnd.Y),           // 箭头顶点（WPF顶部）
-            new Point(yAxisEnd.X - 8, yAxisEnd.Y + 15),  // 左下（在WPF中向下）
-            new Point(yAxisEnd.X + 8, yAxisEnd.Y + 15)   // 右下（在WPF中向下）
-        },
-                Fill = Brushes.Black,
-                Stroke = Brushes.Black,
-                StrokeThickness = 1
-            };
-            MainCanvas.Children.Add(yArrow);
-        }
-
-        private void DrawTicksAndLabels(double waferRadius, Point origin)
-        {
-            double tickIntervalX = XAxisInterval;
-            double tickIntervalY = YAxisInterval;
-            if (tickIntervalX <= 0) tickIntervalX = 20.0;
-            if (tickIntervalY <= 0) tickIntervalY = 20.0;
-
-            // X轴刻度 - 只绘制到晶圆边缘，但标签会显示在扩展区域内
-            for (double x = -waferRadius; x <= waferRadius; x += tickIntervalX)
-            {
-                if (Math.Abs(x) < 0.001) continue;
-
-                Point tickPoint = TransformToCanvas(x, 0);
-
-                // 刻度线 - 稍微加长以在扩展区域内更明显
-                Line tickLine = new Line
-                {
-                    X1 = tickPoint.X,
-                    Y1 = origin.Y - 8,
-                    X2 = tickPoint.X,
-                    Y2 = origin.Y,
-                    Stroke = Brushes.Black,
-                    StrokeThickness = 1
-                };
-                MainCanvas.Children.Add(tickLine);
-
-                // 标签 - 放在扩展区域内
-                TextBlock label = new TextBlock
-                {
-                    Text = x.ToString(AxisLabelFormat),
-                    FontSize = 10,
-                    Foreground = Brushes.Black,
-                    HorizontalAlignment = HorizontalAlignment.Center
-                };
-                Canvas.SetLeft(label, tickPoint.X - 12);
-                Canvas.SetTop(label, origin.Y + 12);
-                MainCanvas.Children.Add(label);
-            }
-
-            // Y轴刻度
-            for (double mathY = -waferRadius; mathY <= waferRadius; mathY += tickIntervalY)
-            {
-                if (Math.Abs(mathY) < 0.001) continue;
-
-                Point tickPoint = TransformToCanvas(0, mathY);
-
-                // 刻度线 - 稍微加长
-                Line tickLine = new Line
-                {
-                    X1 = origin.X - 8,
-                    Y1 = tickPoint.Y,
-                    X2 = origin.X,
-                    Y2 = tickPoint.Y,
-                    Stroke = Brushes.Black,
-                    StrokeThickness = 1
-                };
-                MainCanvas.Children.Add(tickLine);
-
-                // 标签 - 放在扩展区域内
-                TextBlock label = new TextBlock
-                {
-                    Text = mathY.ToString(AxisLabelFormat),
-                    FontSize = 10,
-                    Foreground = Brushes.Black,
-                    HorizontalAlignment = HorizontalAlignment.Right
-                };
-                Canvas.SetLeft(label, origin.X - 30);
-                Canvas.SetTop(label, tickPoint.Y - 10);
-                MainCanvas.Children.Add(label);
-            }
-
-            // 原点标签
-            TextBlock originLabel = new TextBlock
-            {
-                Text = "0",
-                FontSize = 10,
-                Foreground = Brushes.Black,
-                FontWeight = FontWeights.Bold
-            };
-            Canvas.SetLeft(originLabel, origin.X + 5);
-            Canvas.SetTop(originLabel, origin.Y + 5);
-            MainCanvas.Children.Add(originLabel);
-        }
-
-
-        private void DrawGridLineVertical(double x, double waferRadius)
-        {
-            var topPoint = TransformToCanvas(x, waferRadius);
-            var bottomPoint = TransformToCanvas(x, -waferRadius);
-
-            var line = new Line
-            {
-                X1 = topPoint.X,
-                Y1 = topPoint.Y,
-                X2 = bottomPoint.X,
-                Y2 = bottomPoint.Y,
-                Stroke = Brushes.LightGray,
-                StrokeThickness = 0.5,
-                Opacity = 0.2
-            };
-
-            GridCanvas.Children.Add(line);
-        }
-
-        private void DrawGridLineHorizontal(double y, double waferRadius)
-        {
-            var leftPoint = TransformToCanvas(-waferRadius, y);
-            var rightPoint = TransformToCanvas(waferRadius, y);
-
-            var line = new Line
-            {
-                X1 = leftPoint.X,
-                Y1 = leftPoint.Y,
-                X2 = rightPoint.X,
-                Y2 = rightPoint.Y,
-                Stroke = Brushes.LightGray,
-                StrokeThickness = 0.5,
-                Opacity = 0.2
-            };
-
-            GridCanvas.Children.Add(line);
-        }
-
-        private Point TransformToCanvas(double x, double y)
-        {
-            // 将物理坐标转换为画布坐标（原点在晶圆中心）
-            var canvasX = _center.X + x * _scale;
-            var canvasY = _center.Y + y * _scale;
-            return new Point(canvasX, canvasY);
-        }
-
-        private bool IsPointInWafer(double x, double y)
-        {
-            var distance = Math.Sqrt(x * x + y * y);
-            return distance <= WaferDiameter / 2;
-        }
-
-        private void DrawDeviations()
-        {
-            if (!ShowDeviations || Dies.Count == 0) return;
-
-            foreach (var die in Dies)
-            {
-                if (!IsPointInWafer(die.IdealX, die.IdealY) &&
-                    !IsPointInWafer(die.ActualX, die.ActualY))
-                    continue;
-
-                var idealPoint = TransformToCanvas(die.IdealX, die.IdealY);
-                var actualPoint = TransformToCanvas(die.ActualX, die.ActualY);
-
-                DrawSimpleScaledDeviation(idealPoint, actualPoint, die);
-            }
-        }
-
-        private void DrawSimpleScaledDeviation(Point idealPoint, Point actualPoint, MapDie die)
-        {
-            double deviation = die.Deviation;
-            double diagonal = Math.Sqrt(DieWidth * DieWidth + DieHeight * DieHeight);
-            double ratio = deviation / diagonal;
-
-            double dx = actualPoint.X - idealPoint.X;
-            double dy = actualPoint.Y - idealPoint.Y;
-            double length = Math.Sqrt(dx * dx + dy * dy);
-
-            double lineWidth = Math.Max(0.8, Math.Min(2.0, deviation * 0.1));
-            double arrowSize = Math.Max(4.0, Math.Min(9.0, length * 0.35));
-            double arrowWidth = Math.Max(2.0, Math.Min(6.0, length * 0.25));
-
-            Color deviationColor = GetColorByDeviationRatio(ratio);
-            Brush deviationBrush = new SolidColorBrush(deviationColor);
-
-            ToolTip sharedToolTip = CreateSharedToolTip(die, ratio);
-
-            if (length > 1)
-            {
-                double ux = dx / length;
-                double uy = dy / length;
-
-                // 主线条终点（箭头开始的地方）
-                Point arrowStart = new Point(
-                    idealPoint.X + ux * (length - arrowSize * 0.3),
-                    idealPoint.Y + uy * (length - arrowSize * 0.3));
-
-                // 1. 绘制主线条（到箭头起点）
-                var mainLine = new Line
-                {
-                    X1 = idealPoint.X,
-                    Y1 = idealPoint.Y,
-                    X2 = arrowStart.X,
-                    Y2 = arrowStart.Y,
-                    Stroke = deviationBrush,
-                    StrokeThickness = lineWidth,
-                    StrokeEndLineCap = PenLineCap.Round,
-                    Opacity = 0.9
-                };
-
-                mainLine.ToolTip = sharedToolTip;
-                DeviationCanvas.Children.Add(mainLine);
-
-                // 2. 使用两条线绘制V型箭头（替换原来的Polygon）
-                // 箭头尖在actualPoint
-                double arrowTipX = actualPoint.X;
-                double arrowTipY = actualPoint.Y;
-
-                // 计算箭头两侧的点（保持原来的计算逻辑）
-                double vx = -uy * arrowWidth;
-                double vy = ux * arrowWidth;
-
-                double leftX = arrowTipX - ux * arrowSize + vx;
-                double leftY = arrowTipY - uy * arrowSize + vy;
-
-                double rightX = arrowTipX - ux * arrowSize - vx;
-                double rightY = arrowTipY - uy * arrowSize - vy;
-
-                // 绘制左侧箭头线
-                var leftArrowLine = new Line
-                {
-                    X1 = arrowTipX,
-                    Y1 = arrowTipY,
-                    X2 = leftX,
-                    Y2 = leftY,
-                    Stroke = deviationBrush,
-                    StrokeThickness = lineWidth * 0.5, // 保持原来的粗细
-                    Opacity = 0.9
-                };
-
-                // 绘制右侧箭头线
-                var rightArrowLine = new Line
-                {
-                    X1 = arrowTipX,
-                    Y1 = arrowTipY,
-                    X2 = rightX,
-                    Y2 = rightY,
-                    Stroke = deviationBrush,
-                    StrokeThickness = lineWidth * 0.5, // 保持原来的粗细
-                    Opacity = 0.9
-                };
-
-                leftArrowLine.ToolTip = sharedToolTip;
-                rightArrowLine.ToolTip = sharedToolTip;
-
-                DeviationCanvas.Children.Add(leftArrowLine);
-                DeviationCanvas.Children.Add(rightArrowLine);
-
-                // 3. 连接线（从主线条末端到箭头底部中心）
-                double arrowBaseCenterX = (leftX + rightX) / 2;
-                double arrowBaseCenterY = (leftY + rightY) / 2;
-
-                var connectorLine = new Line
-                {
-                    X1 = arrowStart.X,
-                    Y1 = arrowStart.Y,
-                    X2 = arrowBaseCenterX,
-                    Y2 = arrowBaseCenterY,
-                    Stroke = deviationBrush,
-                    StrokeThickness = lineWidth * 0.7,
-                    Opacity = 0.8
-                };
-
-                connectorLine.ToolTip = sharedToolTip;
-                DeviationCanvas.Children.Add(connectorLine);
-            }
-            else if (length > 0.3)
-            {
-                // 小偏差：只画线
-                var line = new Line
-                {
-                    X1 = idealPoint.X,
-                    Y1 = idealPoint.Y,
-                    X2 = actualPoint.X,
-                    Y2 = actualPoint.Y,
-                    Stroke = deviationBrush,
-                    StrokeThickness = lineWidth,
-                    StrokeEndLineCap = PenLineCap.Round,
-                    Opacity = 0.9
-                };
-
-                line.ToolTip = sharedToolTip;
-                DeviationCanvas.Children.Add(line);
-            }
-            else
-            {
-                // 极小偏差：点
+                // 零偏移 - 绘制小圆点
                 var dot = new Ellipse
                 {
-                    Width = 2,
-                    Height = 2,
-                    Fill = deviationBrush,
-                    ToolTip = sharedToolTip
+                    Width = 4,
+                    Height = 4,
+                    Fill = hasData ? GrayBrush : LightBlueBrush,
+                    Stroke = Brushes.Transparent
                 };
-
-                Canvas.SetLeft(dot, idealPoint.X - 1);
-                Canvas.SetTop(dot, idealPoint.Y - 1);
-                DeviationCanvas.Children.Add(dot);
+                Canvas.SetLeft(dot, center.X - 2);
+                Canvas.SetTop(dot, center.Y - 2);
+                canvas.Children.Add(dot);
             }
-        }
-
-        private Color GetColorByDeviationRatio(double ratio)
-        {
-            if (ratio < 0.6)
-                return Colors.Green;      // 绿色
-            else if (ratio < 0.8)
-                return Colors.Blue;     // 蓝色
-            else if (ratio < 1.0)
-                return Colors.Purple;     // 紫色
             else
-                return Colors.Red;      // 红色
+            {
+                // 计算箭头方向和长度
+                double magnitude = dieShift * ArrowScale;
+                magnitude = Math.Max(MinArrowLength, Math.Min(MaxArrowLength, magnitude));
+
+                // 数学坐标系：Y正方向向上，屏幕坐标系：Y正方向向下，所以Y取反
+                double directionX = xOffset / dieShift;  // X方向单位向量
+                double directionY = -yOffset / dieShift; // Y方向单位向量（取反）
+
+                // 计算箭头终点
+                double endX = center.X + directionX * magnitude;
+                double endY = center.Y + directionY * magnitude;
+
+                // 根据比例选择颜色
+                Brush arrowBrush = GetArrowColorByRatio(ratio, hasData);
+
+                // 绘制"→"样式箭头，传递ratio参数
+                DrawArrowSymbol(canvas, center, endX, endY, arrowBrush, hasData, ratio);
+            }
+
+            // 设置Tooltip（添加比例信息）
+            canvas.ToolTip = CreateTooltip(row, col, xOffset, yOffset, dieShift, ratio, hasData);
+
+            return canvas;
         }
 
-
-        private ToolTip CreateSharedToolTip(MapDie die, double ratio)
+        /// <summary>
+        /// 根据比例获取箭头颜色
+        /// </summary>
+        private Brush GetArrowColorByRatio(double ratio, bool hasData)
         {
-            var stackPanel = new StackPanel
+            if (!hasData) return LightBlueBrush;
+
+            // 根据比例范围返回不同颜色
+            if (ratio < 0.6)              // <60%
+                return GreenBrush;
+            else if (ratio < 0.8)         // [60%, 80%)
+                return BlueBrush;
+            else if (ratio < 1.0)         // [80%, 100%)
+                return PurpleBrush;
+            else                          // >100%
+                return RedBrush;
+        }
+
+        /// <summary>
+        /// 使用Path绘制"→"箭头
+        /// </summary>
+        private void DrawArrowSymbol(Canvas canvas, Point start, double endX, double endY, Brush brush, bool hasData, double ratio = 0)
+        {
+            double dx = endX - start.X;
+            double dy = endY - start.Y;
+            double length = Math.Sqrt(dx * dx + dy * dy);
+
+            if (length < 3) return;
+
+            double ux = dx / length;
+            double uy = dy / length;
+
+            // 箭头参数
+            double headLength = 5.0;
+            double headWidth = 3.0;
+
+            // 计算箭头头部点
+            Point tip = new Point(endX, endY);
+
+            // 计算箭头头部的两个角点
+            double backX = endX - ux * headLength;
+            double backY = endY - uy * headLength;
+
+            Point left = new Point(
+                backX + headWidth * uy,
+                backY - headWidth * ux);
+
+            Point right = new Point(
+                backX - headWidth * uy,
+                backY + headWidth * ux);
+
+            // 创建Path
+            PathFigure figure = new PathFigure
             {
-                Margin = new Thickness(5)
+                StartPoint = start,
+                IsClosed = false,
+                IsFilled = false
             };
 
-            var titleRow = CreateTooltipRow("Row", die.Row.ToString(), "Column", die.Column.ToString());
-            stackPanel.Children.Add(titleRow);
+            // 添加主线段
+            figure.Segments.Add(new LineSegment(tip, true));
 
-            double offsetX = die.ActualX - die.IdealX;
-            double offsetY = die.ActualY - die.IdealY;
-            var offsetRow = CreateTooltipRow("Shift X", $"{offsetX:F3} mm", "Shift Y", $"{offsetY:F3} mm");
-            stackPanel.Children.Add(offsetRow);
+            // 添加箭头头部
+            figure.Segments.Add(new LineSegment(left, true));
+            figure.Segments.Add(new LineSegment(tip, true));
+            figure.Segments.Add(new LineSegment(right, true));
 
-            var idealRow = CreateTooltipRow("Ideal X", $"{die.IdealX:F3} mm", "Ideal Y", $"{die.IdealY:F3} mm");
-            stackPanel.Children.Add(idealRow);
+            PathGeometry geometry = new PathGeometry();
+            geometry.Figures.Add(figure);
 
-            var actualRow = CreateTooltipRow("Actual X", $"{die.ActualX:F3} mm", "Actual Y", $"{die.ActualY:F3} mm");
-            stackPanel.Children.Add(actualRow);
+            Path path = new Path
+            {
+                Data = geometry,
+                Stroke = brush,
+                StrokeThickness = hasData ? GetLineThicknessByRatio(ratio) : 1.0,
+                StrokeLineJoin = PenLineJoin.Round
+            };
+
+            canvas.Children.Add(path);
+        }
+
+        /// <summary>
+        /// 根据比例获取线宽
+        /// </summary>
+        private double GetLineThicknessByRatio(double ratio)
+        {
+            if (ratio < 0.6) return 1.0;
+            else if (ratio < 0.8) return 1.2;
+            else if (ratio < 1.0) return 1.5;
+            else return 2.0;
+        }
+
+        private ToolTip CreateTooltip(int row, int col, double xOffset, double yOffset,
+                                     double dieShift, double ratio, bool hasData)
+        {
+            string tooltipText;
+
+            if (hasData)
+            {
+                // 获取颜色范围描述
+                string colorRange = GetColorRangeDescription(ratio);
+
+                tooltipText = $"Row: {row}\n" +
+                             $"Col: {col}\n" +
+                             $"OffsetX: {xOffset:+0.000;-0.000}\n" +
+                             $"OffsetY: {yOffset:+0.000;-0.000}\n" +
+                             $"DieShift: {dieShift:0.000}";
+            }
+            else
+            {
+                tooltipText = $"Row: {row}\n" +
+                             $"Col: {col}\n" +
+                             $"Offset X: 0.000\n" +
+                             $"OffsetY: 0.000\n" +
+                             $"DieShift: 0.000";
+            }
 
             return new ToolTip
             {
-                Content = stackPanel,
+                Content = tooltipText,
                 Background = Brushes.White,
-                BorderBrush = Brushes.LightGray,
+                BorderBrush = Brushes.Black,
                 BorderThickness = new Thickness(1),
-                Padding = new Thickness(0)
+                Padding = new Thickness(5),
+                FontSize = 11
             };
         }
 
-        private StackPanel CreateTooltipRow(string label1, string value1, string label2, string value2)
+        /// <summary>
+        /// 获取颜色范围描述
+        /// </summary>
+        private string GetColorRangeDescription(double ratio)
         {
-            var row = new StackPanel { Orientation = Orientation.Horizontal };
-
-            var col1 = new StackPanel { Orientation = Orientation.Horizontal };
-            col1.Children.Add(new TextBlock
-            {
-                Text = $"{label1}:",
-                Width = 60,
-                FontWeight = FontWeights.SemiBold
-            });
-            col1.Children.Add(new TextBlock
-            {
-                Text = value1,
-                Margin = new Thickness(5, 0, 20, 0)
-            });
-
-            var col2 = new StackPanel { Orientation = Orientation.Horizontal };
-            col2.Children.Add(new TextBlock
-            {
-                Text = $"{label2}:",
-                Width = 40,
-                FontWeight = FontWeights.SemiBold
-            });
-            col2.Children.Add(new TextBlock
-            {
-                Text = value2,
-                Margin = new Thickness(5, 0, 0, 0)
-            });
-
-            row.Children.Add(col1);
-            row.Children.Add(col2);
-
-            return row;
+            if (ratio < 0.6)
+                return "绿色 (<60%)";
+            else if (ratio < 0.8)
+                return "蓝色 ([60%, 80%))";
+            else if (ratio < 1.0)
+                return "紫色 ([80%, 100%))";
+            else
+                return "红色 (>100%)";
         }
 
-        private Brush GetRatioColorBrush(double ratio)
+        #endregion
+
+        #region Public API - 核心修改：添加数据时立即绘制箭头
+
+        /// <summary>
+        /// 添加或更新Die数据，并立即绘制箭头
+        /// </summary>
+        public void AddOrUpdateDieData(DieShiftUnitResultInfo die)
         {
-            return new SolidColorBrush(GetColorByDeviationRatio(ratio));
+            if (die == null) return;
+
+            // 存储数据
+            _dieData[(die.Row, die.Column)] = die;
+
+            // 立即绘制箭头
+            if (_isInitialized)
+            {
+                var center = GetDieCenter(die.Row, die.Column);
+                if (IsPointInWafer(center))
+                {
+                    DrawSingleArrow(die.Row, die.Column, center, die);
+                }
+            }
         }
+
+        /// <summary>
+        /// 批量添加或更新Die数据，逐个绘制箭头
+        /// </summary>
+        public void AddOrUpdateDieDataRange(IEnumerable<DieShiftUnitResultInfo> dies)
+        {
+            if (dies == null) return;
+
+            foreach (var die in dies)
+            {
+                AddOrUpdateDieData(die);
+            }
+        }
+
+        /// <summary>
+        /// 移除指定位置的Die数据
+        /// </summary>
+        public void RemoveDieData(int row, int col)
+        {
+            _dieData.Remove((row, col));
+
+            if (_isInitialized)
+            {
+                var center = GetDieCenter(row, col);
+                if (IsPointInWafer(center))
+                {
+                    // 移除箭头
+                    RemoveArrow(row, col);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 清除所有Die数据和箭头
+        /// </summary>
+        public void ClearAllData()
+        {
+            _dieData.Clear();
+
+            // 清除所有箭头
+            if (_isInitialized)
+            {
+                foreach (var element in _arrowElements.Values)
+                {
+                    MainCanvas.Children.Remove(element);
+                }
+                _arrowElements.Clear();
+            }
+        }
+
+        public DieShiftUnitResultInfo GetDieData(int row, int col)
+        {
+            return _dieData.ContainsKey((row, col)) ? _dieData[(row, col)] : null;
+        }
+
+        #endregion
+
+        #region Test Data Generation - 修改为逐个添加
+
+        public void GenerateTestData()
+        {
+            ClearAllData();
+
+            Random random = new Random();
+
+            double centerRow = Rows / 2.0;
+            double centerCol = Columns / 2.0;
+
+            // 使用Die对角线作为基准
+            double dieDiagonal = _dieDiagonalLength;
+            if (dieDiagonal <= 0) dieDiagonal = Math.Sqrt(100 + 100); // 默认10x10
+
+            // 逐个添加数据，会逐个绘制箭头
+            for (int row = 0; row < Rows; row++)
+            {
+                for (int col = 0; col < Columns; col++)
+                {
+                    var center = GetDieCenter(row, col);
+                    if (!IsPointInWafer(center))
+                        continue;
+
+                    double offsetLength = random.NextDouble() * dieDiagonal * 1.2;
+
+                    // 随机方向
+                    double angle = random.NextDouble() * Math.PI * 2;
+                    double xOffset = Math.Cos(angle) * offsetLength;
+                    double yOffset = Math.Sin(angle) * offsetLength;
+
+                    // 10%的Die为零偏移
+                    if (random.NextDouble() < 0.1)
+                    {
+                        xOffset = 0;
+                        yOffset = 0;
+                    }
+
+                    // 逐个添加数据，会触发箭头绘制
+                    var die = new DieShiftUnitResultInfo(
+                        row, col,
+                        $"Die({row},{col})",
+                        xOffset, yOffset, 0, 0
+                    );
+
+                    AddOrUpdateDieData(die);
+
+                }
+            }
+        }
+
+        public void GenerateDirectionTestData()
+        {
+            ClearAllData();
+
+            // 使用Die对角线作为基准
+            double dieDiagonal = _dieDiagonalLength;
+            if (dieDiagonal <= 0) dieDiagonal = Math.Sqrt(100 + 100);
+
+            int midRow = Rows / 2;
+            int midCol = Columns / 2;
+
+            // 四个象限的不同方向和比例，逐个添加
+            for (int row = 0; row < Rows; row++)
+            {
+                for (int col = 0; col < Columns; col++)
+                {
+                    var center = GetDieCenter(row, col);
+                    if (!IsPointInWafer(center))
+                        continue;
+
+                    double xOffset = 0, yOffset = 0;
+                    double ratio = 0;
+
+                    if (row < midRow && col < midCol)
+                    {
+                        // 第二象限：左上 - 小比例 (<60%)
+                        ratio = 0.4;
+                        xOffset = -dieDiagonal * ratio;
+                        yOffset = dieDiagonal * ratio;
+                    }
+                    else if (row < midRow && col >= midCol)
+                    {
+                        // 第一象限：右上 - 中等比例 ([60%, 80%))
+                        ratio = 0.7;
+                        xOffset = dieDiagonal * ratio;
+                        yOffset = dieDiagonal * ratio;
+                    }
+                    else if (row >= midRow && col < midCol)
+                    {
+                        // 第三象限：左下 - 大比例 ([80%, 100%))
+                        ratio = 0.9;
+                        xOffset = -dieDiagonal * ratio;
+                        yOffset = -dieDiagonal * ratio;
+                    }
+                    else if (row >= midRow && col >= midCol)
+                    {
+                        // 第四象限：右下 - 超大比例 (>100%)
+                        ratio = 1.2;
+                        xOffset = dieDiagonal * ratio;
+                        yOffset = -dieDiagonal * ratio;
+                    }
+
+                    // 中心点设置为零偏移
+                    if (Math.Abs(row - midRow) < 1 && Math.Abs(col - midCol) < 1)
+                    {
+                        xOffset = 0;
+                        yOffset = 0;
+                        ratio = 0;
+                    }
+
+                    // 逐个添加数据，会触发箭头绘制
+                    var die = new DieShiftUnitResultInfo(
+                        row, col,
+                        $"({row},{col})",
+                        xOffset, yOffset, 0, 0
+                    );
+
+                    AddOrUpdateDieData(die);
+                }
+            }
+        }
+
+        #endregion
     }
 }

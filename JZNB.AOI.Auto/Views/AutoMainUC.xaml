@@ -27,9 +27,8 @@
                         <map:WaferMapUC Diameter="600" Rows="21" Columns="21" CanZoom="True" />                     
                     </TabItem>
                     <TabItem Header="{DynamicResource DieShiftMapStr}">
-                        <!--<Image Source="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/wafer.png"  Stretch="Uniform" Margin="5"/>-->
-                        <map:DieShiftMapUC />
-                        <!--<map:PositionWaferMapUC Diameter="300" Rows="21" Columns="21" CanZoom="True"/>-->
+                        <!--<Image Source="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/wafer.png"  Stretch="Uniform" Margin="5"/>-->               
+                        <map:DieShiftMapUC />                        
                     </TabItem>
                     <TabItem Header="{DynamicResource MonitorStr}">
                         <job:JobMonitorUC />
