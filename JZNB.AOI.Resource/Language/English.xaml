@@ -28,7 +28,8 @@
     <sys:String x:Key="CreateTableFailedStr">Create Table Failed</sys:String>
     <sys:String x:Key="CannotFindUserStr">Can not find User</sys:String>
     <sys:String x:Key="PasswordErrorStr">Password is Error</sys:String>
-    <sys:String x:Key="AppStartStr">Application started</sys:String>
+    <sys:String x:Key="AppStartStr">Application Started</sys:String>
+    <sys:String x:Key="AppExitStr">Application Exit</sys:String>
     <sys:String x:Key="CannotFindDirStr">Can not find directory</sys:String>
     <sys:String x:Key="RecipeStr">Recipe</sys:String>
     <sys:String x:Key="AddStr">Add</sys:String>
@@ -46,7 +47,8 @@
     <sys:String x:Key="MoveTimeoutStr">Move Timeout(ms)</sys:String>
     <sys:String x:Key="NoMoveTimeoutStr">No Move Timeout(ms)</sys:String>
     <sys:String x:Key="StartRunSequenceStr">Start to run sequence</sys:String>
-    <sys:String x:Key="RunSequenceCompletedStr">Run sequence completed</sys:String>
+    <sys:String x:Key="RunSequenceCompletedStr">Run Sequence Completed</sys:String>
+    <sys:String x:Key="RunSequenceFailedStr">Run Sequence Failed</sys:String>
     <sys:String x:Key="CannotFindJobStr">Can not find job</sys:String>
     <sys:String x:Key="SetJobEventStr">Set job event</sys:String>
     <sys:String x:Key="ResetJobEventStr">Reset job event</sys:String>
@@ -211,6 +213,8 @@
     <sys:String x:Key="EmergencyHappenedStr">Emergency Happend,Can not Execute This Operation!</sys:String>
     <sys:String x:Key="ABSMessageReceivedStr">ABS Message Received</sys:String>
     <sys:String x:Key="PresentMessageErrorStr">Present Message Error</sys:String>
+    <sys:String x:Key="RemoveCarrierIDByKeyStr">Remove CarrierID By Key</sys:String>
+    <sys:String x:Key="UseEFEMSimulatorStr">Use EFEM Simulator</sys:String>
 
     
    

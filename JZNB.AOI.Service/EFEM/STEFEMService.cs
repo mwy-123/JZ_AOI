@@ -4,6 +4,7 @@ using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.EFEM;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Base;
+using JZNB.AOI.Service.EAP;
 using Microsoft.IdentityModel.Logging;
 using System;
 using System.Collections.Concurrent;
@@ -19,6 +20,9 @@ namespace JZNB.AOI.Service.EFEM
 {
     public class STEFEMService : BaseEFEMService
     {
-
+        public STEFEMService(EAPService eap):base(eap)
+        {
+            
+        }
     }
 }

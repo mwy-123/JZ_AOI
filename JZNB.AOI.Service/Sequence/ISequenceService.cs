@@ -1,4 +1,5 @@
-﻿using JZNB.AOI.Model.Base;
+﻿using JZNB.AOI.Common;
+using JZNB.AOI.Model.Base;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;

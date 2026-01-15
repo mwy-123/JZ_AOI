@@ -407,7 +407,7 @@ namespace JZNB.AOI.Service.VisionService
         /// <param name="IsYAxisReflection">当前计算是否绕Y镜像，默认不镜像</param>
         /// <returns>变换结果，包含角度和中点坐标</returns>
         /// <exception cref="ArgumentException">当点集合不包含恰好2个点时抛出</exception>
-        public static TransformResult CalculateLineInNewCoordinate(List<Model.Point> basePoints, List<Model.Point> targetPoints, bool IsYAxisReflection = false)
+        public static TransformResult CalculateLineInNewCoordinate(List<Model.Point> basePoints, List<Model.Point> targetPoints, bool IsYAxisReflection = false,bool isAngle = false)
         {
             // 检查输入参数
             if (basePoints.Count != 2 || targetPoints.Count != 2)
@@ -458,8 +458,16 @@ namespace JZNB.AOI.Service.VisionService
             // 计算目标线段在新坐标系下的角度
             Model.Point direction = newTarget2 - newTarget1;
             double angle = Math.Atan2(direction.Y, direction.X);
+            //角度
             double angleDegree = angle * (180 / Math.PI);
-            return new TransformResult(angle, midpoint);
+            if(isAngle)
+            {
+                return new TransformResult(angleDegree, midpoint);
+            }
+            else
+            {
+                return new TransformResult(angle, midpoint);
+            }
         }
 
 

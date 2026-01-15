@@ -39,17 +39,17 @@ namespace JZNB.AOI.Common
 
     public class Position2D: ObservableObject
     {
-        private double _X;
+        private double x;
         public double X
         {
-            get { return _X; }
-            set { SetProperty(ref _X, value); }
+            get { return x; }
+            set { SetProperty(ref x, value); }
         }
-        private double _Y;
+        private double y;
         public double Y
         {
-            get { return _Y; }
-            set { SetProperty(ref _Y, value); }
+            get { return y; }
+            set { SetProperty(ref y, value); }
         }
         public Position2D()
         {
@@ -115,17 +115,17 @@ namespace JZNB.AOI.Common
 
     public class RectSize:ObservableObject
     {
-        private double _Width;
+        private double width;
         public double Width
         {
-            get { return _Width; }
-            set { SetProperty(ref _Width, value); OnPropertyChanged(); }
+            get { return width; }
+            set { SetProperty(ref width, value); OnPropertyChanged(); }
         }
-        private double _Height;
+        private double height;
         public double Height
         {
-            get { return _Height; }
-            set { SetProperty(ref _Height, value); OnPropertyChanged(); }
+            get { return height; }
+            set { SetProperty(ref height, value); OnPropertyChanged(); }
         }
         public RectSize()
         {

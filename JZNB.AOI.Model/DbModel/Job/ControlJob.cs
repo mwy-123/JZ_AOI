@@ -26,6 +26,8 @@ namespace JZNB.AOI.Model.DbModel.Job
         [SugarColumn(IsNullable = false)]
         public string CJName { get; set; } = "";
 
+        public int LoadPortNum { get; set; } = 1;
+
         /// <summary>
         /// 操作的料盒
         /// </summary>

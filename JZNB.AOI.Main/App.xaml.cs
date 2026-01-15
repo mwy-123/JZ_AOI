@@ -1,6 +1,5 @@
 ﻿using Dm.util;
 using JZNB.AOI.Alarm.ViewModels;
-using JZNB.AOI.Auto.EAP;
 using JZNB.AOI.Auto.ViewModel;
 using JZNB.AOI.Common;
 using JZNB.AOI.Config.ViewModels;
@@ -56,6 +55,7 @@ using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Camera.CaliService;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.Dialog;
+using JZNB.AOI.Service.EAP;
 using JZNB.AOI.Service.EFEM;
 using JZNB.AOI.Service.Light;
 using JZNB.AOI.Service.Measure;
@@ -95,7 +95,7 @@ namespace JZNB.AOI.Main
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
             LogService.Instance.Init();
-            var str = Utils.TryFindResource<string>("AppStartStr", "Application started");
+            var str = Utils.TryFindResource<string>("AppStartStr", "Application Started");
             LogService.Instance.Info(str, ModuleName);
             //InitDatabase();//默认屏蔽掉
             InitGlobalData();
@@ -206,6 +206,13 @@ namespace JZNB.AOI.Main
             GlobalData.TowerConfigs.clear();
             GlobalData.TowerConfigs.AddRange(towerConfig);
 
+            #endregion
+
+            #region EAP
+            GlobalData.EAPEvents = JobDBService<EventInfo>.Instance!.AsQueryable().ToList();
+            GlobalData.EAPVariables = JobDBService<VariableInfo>.Instance!.AsQueryable().ToList();
+            GlobalData.EAPEventReport = JobDBService<EventReportInfo>.Instance!.AsQueryable().ToList();
+            GlobalData.EAPReports = JobDBService<ReportInfo>.Instance!.AsQueryable().ToList();
             #endregion
 
 
@@ -476,12 +483,13 @@ namespace JZNB.AOI.Main
             NavService.Container.AddKeyedTransient<IUserControl, WaferPresenceUC>("WaferPresence");
             NavService.Container.AddSingleton<WaferPresenceViewModel>();
 
-            NavService.Container.AddSingleton<EAPHandler>();
             NavService.Container.AddSingleton<ClarityDetectionViewModel>();
 
             NavService.Container.AddSingleton<SelectRecipeTreeViewModel>();
             NavService.Container.AddSingleton<SelectRecipeTreeView>();
             RegisterEFEMService();
+
+            NavService.Container.AddSingleton<EAPService>();
         }
         void RegisterEFEMService()
         {
@@ -1371,6 +1379,14 @@ namespace JZNB.AOI.Main
                     return;
                 }
             }
+            //根据 ControlJob 模型特性创建对应表结构 
+            JobDBService<EventReportInfo>.Instance!.Context.CodeFirst.InitTables<EventReportInfo>();
+            if (!JobDBService<EventReportInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(EventReportInfo), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                LogService.Instance.Error($"{str}:EventReportInfo", ModuleName);
+                return;
+            }
             #endregion
 
             #region WaferPresence
@@ -1911,8 +1927,15 @@ namespace JZNB.AOI.Main
             });
             GlobalData.EAPVariables.Add(new VariableInfo()
             {
-                VarID = (int)eVariableName.CurrentMeasureWaferID,
-                Name = eVariableName.CurrentMeasureWaferID.ToString(),
+                VarID = (int)eVariableName.CurrentSubstrateID,
+                Name = eVariableName.CurrentSubstrateID.ToString(),
+                Type = "DV",
+                ValueFormat = SecsFormat.ASCII.ToString()
+            });
+            GlobalData.EAPVariables.Add(new VariableInfo()
+            {
+                VarID = (int)eVariableName.CurrentSubstrateLocation,
+                Name = eVariableName.CurrentSubstrateLocation.ToString(),
                 Type = "DV",
                 ValueFormat = SecsFormat.ASCII.ToString()
             });
@@ -1986,8 +2009,8 @@ namespace JZNB.AOI.Main
             });
             GlobalData.EAPEvents.Add(new EventInfo()
             {
-                CEID = (int)eEventName.ControlStateChenged,
-                Name = eEventName.ControlStateChenged.ToString()
+                CEID = (int)eEventName.ControlJobStateChanged,
+                Name = eEventName.ControlJobStateChanged.ToString()
             });
             GlobalData.EAPEvents.Add(new EventInfo()
             {
@@ -2113,15 +2136,21 @@ namespace JZNB.AOI.Main
 
         private void App_Exit(object sender, ExitEventArgs e)
         {
-            var str = Utils.TryFindResource<string>("UnhandledExceptionStr", "Unhandled Exception");
+            var str = Utils.TryFindResource<string>("AppExitStr", "Application Exit");
             LogService.Instance.Info(str, "App");
 
-            IAlarmService alarmService = NavService.Services!.GetRequiredService<IAlarmService>();
-            ICameraService cameraService = NavService.Services!.GetService<ICameraService>();
+            GlobalData.StopJob = true;
+            GlobalData.StopTimer = true;
 
-            cameraService.Dispose();
+            IAlarmService? alarmService = NavService.Services!.GetRequiredService<IAlarmService>();
+            ICameraService? cameraService = NavService.Services!.GetService<ICameraService>();
+            BaseEFEMService? efemService = NavService.Services!.GetService<BaseEFEMService>();
+
+            cameraService?.Dispose();
             //统一取消所有报警订阅
             alarmService.UnsubscribeAll();
+
+            efemService?.Disconnect();
         }
 
         private void App_DispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

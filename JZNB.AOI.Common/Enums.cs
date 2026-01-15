@@ -601,7 +601,8 @@ namespace JZNB.AOI.Common
         CurrentLot,          //DV ASCII
         CurrentLoadPortNum,     //DV I1 1:LP1 2:LP2
         CurrentCarrierID,     //DV ASCII
-        CurrentMeasureWaferID,     //DV ASCII
+        CurrentSubstrateID,     //DV ASCII
+        CurrentSubstrateLocation, //DV ASCII
         Rows,                //DV U4
         Columns,             //DV U4
         CurrentRow,          //DV U4
@@ -615,7 +616,7 @@ namespace JZNB.AOI.Common
     public enum eEventName
     {
         MachineStateChanged = 2001,
-        ControlStateChenged,
+        ControlStateChanged,
         ControlJobStateChanged,
         ProcessJobStateChanged,
         MaterialArrived,

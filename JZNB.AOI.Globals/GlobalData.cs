@@ -92,21 +92,26 @@ namespace JZNB.AOI.Globals
         public static List<EventReportInfo> EAPEventReport { get; set; } = new List<EventReportInfo>();
 
         /// <summary>
-        /// EAP待运行料盒序号
+        /// EAP最新打开的料盒序号，S2F41运行job用
         /// </summary>
-        public static int EAPLoadPortNum = 1;
+        public static int EAPOpenedLoadPortNum = 1;
 
 
         /// <summary>
-        /// EAP待运行料盒序号
+        /// S2F41 PPSELECT选择的配方
         /// </summary>
-        public static string EAPRecipe = "";
+        public static string EAPPPSelectRecipe = "";
 
 
         /// <summary>
-        /// EAP待运行批号
+        /// S2F41 运行job指定的批号
         /// </summary>
-        public static string EAPLot = "";
+        public static string EAPSelectedLot = "";
+
+        /// <summary>
+        /// S16F15用于存储CarrierID的字典
+        /// </summary>
+        public static Dictionary<int,string> EAPCarrierIDDict = new Dictionary<int, string>();
 
         /// <summary>
         /// 存储第二次S3F17传过来的SlotMap
