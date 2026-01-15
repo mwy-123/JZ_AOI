@@ -19,7 +19,7 @@ using System.Windows;
 using JZNB.AOI.Model.RecipeModel;
 using System.Windows.Media;
 
-namespace JZNB.AOI.Recipe.Model
+namespace JZNB.AOI.ViewTool.RecipeTool
 {
     public class RecipeEditViewModelBase : CameraViewModelBase
     {

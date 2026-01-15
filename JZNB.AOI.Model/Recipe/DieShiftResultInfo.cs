@@ -7,10 +7,8 @@ using System.Threading.Tasks;
 
 namespace JZNB.AOI.Model.Recipe
 {
-
     public class DieShiftResultInfo
     {
-
         public DieShiftResultInfo()
         {
 

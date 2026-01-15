@@ -2,7 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using JZ.AOI.Common;
 using JZNB.AOI.Common;
-using JZNB.AOI.Recipe.Model;
+using JZNB.AOI.ViewTool.RecipeTool;
 using JZNB.AOI.Service.Camera;
 using System.Collections.ObjectModel;
 using JZNB.AOI.Model.RecipeModel;

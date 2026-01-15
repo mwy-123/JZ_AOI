@@ -13,7 +13,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace JZNB.AOI.Recipe.Views
+namespace JZNB.AOI.Recipe.DieShiftModule.Views
 {
     /// <summary>
     /// DieShiftEditView.xaml 的交互逻辑

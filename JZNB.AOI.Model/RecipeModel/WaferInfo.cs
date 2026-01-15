@@ -26,6 +26,16 @@ namespace JZNB.AOI.Model.RecipeModel
         [ObservableProperty]
         private double waferRadius = 150;
 
+        private double loadWaferAngle = 0;
+        public double LoadWaferAngle
+        {
+            get => loadWaferAngle;
+            set
+            {
+                SetProperty(ref loadWaferAngle, value);
+            }
+        }
+
         /// <summary>
         /// 循环次数
         /// </summary>

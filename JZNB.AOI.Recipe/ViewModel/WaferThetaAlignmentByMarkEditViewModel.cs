@@ -11,7 +11,7 @@ using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
-using JZNB.AOI.Recipe.Model;
+using JZNB.AOI.ViewTool.RecipeTool;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;

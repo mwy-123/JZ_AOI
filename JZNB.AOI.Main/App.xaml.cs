@@ -49,6 +49,7 @@ using JZNB.AOI.Model.Result;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
+using JZNB.AOI.Recipe.DieShiftModule;
 using JZNB.AOI.Service.Alarm;
 using JZNB.AOI.Service.CaliperService;
 using JZNB.AOI.Service.Camera;
@@ -517,6 +518,8 @@ namespace JZNB.AOI.Main
         void ModuleInit()
         {
             RecipeModule.RegisterModule();
+            DieShiftModule.RegisterModule();
+
         }
         /// <summary>
         /// 数据库初始化

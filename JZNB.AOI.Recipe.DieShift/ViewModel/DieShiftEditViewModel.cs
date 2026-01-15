@@ -7,7 +7,7 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
-using JZNB.AOI.Recipe.Model;
+using JZNB.AOI.ViewTool.RecipeTool;
 using JZNB.AOI.Service.CaliperService;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
@@ -18,13 +18,13 @@ using Newtonsoft.Json.Linq;
 using OpenCvSharp;
 using System.Collections.ObjectModel;
 using System.Drawing.Imaging;
+using JZNB.AOI.ViewTool.RecipeTool;
 using System.IO;
 using System.Windows;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
 using JZNB.AOI.Model.RecipeModel;
 
 
-namespace JZNB.AOI.Recipe.ViewModel
+namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
 {
     public partial class DieShiftEditViewModel : RecipeEditViewModelBase, IRecipeEditViewModel
     {

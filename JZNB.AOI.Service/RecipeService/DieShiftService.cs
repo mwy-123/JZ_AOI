@@ -14,9 +14,7 @@ using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.Service.VisionService;
-using log4net;
 using Microsoft.Extensions.DependencyInjection;
-using Secs4Net;
 using System.Collections.Concurrent;
 using System.Drawing.Imaging;
 using System.IO;
@@ -997,21 +995,16 @@ namespace JZNB.AOI.Service.RecipeService
 
         }
         public delegate void DieShiftDieResultEvent(DieShiftResultInfo resultInfo);
-
         // 声明事件
         public event DieShiftDieResultEvent DieResultEvent;
-
         public void TriggerDieResultEvent(DieShiftResultInfo resultInfo)
         {
             // 触发事件
             DieResultEvent?.Invoke(resultInfo);
         }
-
         public delegate void DieShiftUnitResultEvent(DieShiftUnitResultInfo resultInfo);
-
         // 声明事件
         public event DieShiftUnitResultEvent UnitResultEvent;
-
         public void TriggerUnitResultEvent(DieShiftUnitResultInfo resultInfo)
         {
             // 触发事件

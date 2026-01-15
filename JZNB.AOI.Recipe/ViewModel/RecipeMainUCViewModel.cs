@@ -1,25 +1,26 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using JZNB.AOI.Common;
-using JZNB.AOI.NavContainer;
-using JZNB.AOI.Recipe.Views;
-using Microsoft.Extensions.DependencyInjection;
-using System.Collections.ObjectModel;
-using System.Windows.Controls;
-using JZNB.AOI.Service.Dialog;
-using System.IO;
-using System.Windows;
+using Dm.util;
 using JZ.AOI.Common;
-using System.Reflection;
+using JZNB.AOI.Common;
+using JZNB.AOI.Controls.ViewModels.Recipe;
 using JZNB.AOI.Controls.Views.Recipe;
 using JZNB.AOI.Logging;
-using JZNB.AOI.Recipe.Model;
-using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.Model.Recipe;
-using JZNB.AOI.Controls.ViewModels.Recipe;
-
+using JZNB.AOI.Model.RecipeModel;
+using JZNB.AOI.NavContainer;
+using JZNB.AOI.Recipe.Views;
+using JZNB.AOI.Service.Dialog;
+using JZNB.AOI.ViewTool.RecipeTool;
+using Microsoft.Extensions.DependencyInjection;
 using SqlSugar;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Reflection;
+using System.Windows;
+using System.Windows.Controls;
+using System.Xml.Linq;
 
 
 namespace JZNB.AOI.Recipe.ViewModel
@@ -96,10 +97,14 @@ namespace JZNB.AOI.Recipe.ViewModel
         }
         private void LoadRecipeEditTree(MeasureRecipe recipe)
         {
+            
             RecipeEditTreeItems.Clear(); 
             PropertyInfo[] propertyInfos = recipe.GetType().GetProperties();
             for(int i=0;i< propertyInfos.Length;i++)
             {
+                string viewNamespace = "JZNB.AOI.Recipe.Views";
+                string viewModelNamespace = "JZNB.AOI.Recipe.ViewModel";
+                string directory = "";
                 var prop = propertyInfos[i];
                 var baseType = prop.PropertyType.BaseType;
                 if(baseType == typeof(RecipeModuleBase))
@@ -107,7 +112,28 @@ namespace JZNB.AOI.Recipe.ViewModel
                     var recipeModule= prop.GetValue(recipe) as RecipeModuleBase;
                     if(recipeModule != null)
                     {
-                        var types = GetRecipeModuleEditViewType(recipeModule.Name);
+                        string moduleName = AppSettingHelper.GetAppSettingByKey(prop.Name);
+
+                        if(moduleName != null)
+                        {
+                            //已配置项目dll
+                            string currentAppPath = AppDomain.CurrentDomain.BaseDirectory;
+                            if(!File.Exists(currentAppPath + moduleName+".dll"))
+                            {
+                                continue;
+                            }
+                            else
+                            {
+                                viewNamespace = moduleName + ".Views";
+                                viewModelNamespace = moduleName + ".ViewModel";
+                                directory = currentAppPath;
+                            }
+                        }
+                        var types = GetRecipeModuleEditViewType(recipeModule.Name, viewNamespace, viewModelNamespace, directory);
+                        if(types.Item1 == null || types.Item2 == null)
+                        {
+                            continue;
+                        }
                         RecipeModuleTreeItem treeItem = new RecipeModuleTreeItem((uint)i, recipeModule.Name, recipeModule.DisplayName, recipeModule);
                         treeItem.EditViewType = types.Item1;
                         treeItem.EditViewModelType = types.Item2;
@@ -141,12 +167,20 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
         }
 
-        private Tuple<Type, Type> GetRecipeModuleEditViewType(string recipeModuleName)
+        private Tuple<Type, Type> GetRecipeModuleEditViewType(string recipeModuleName,string viewNamespace, string viewModelNamespace, string directoryName)
         {
-            string viewNamespace = "JZNB.AOI.Recipe.Views";
-            string viewModelNamespace = "JZNB.AOI.Recipe.ViewModel";
-            Type[] viewTypes = Assembly.GetExecutingAssembly().GetTypes().Where(t => String.Equals(t.Namespace, viewNamespace, StringComparison.Ordinal)).ToArray();
-            Type[] viewModelTypes = Assembly.GetExecutingAssembly().GetTypes().Where(t => String.Equals(t.Namespace, viewModelNamespace, StringComparison.Ordinal)).ToArray();
+            List<Type> viewTypes = null;
+            List<Type> viewModelTypes = null;
+            if(directoryName == "")
+            {
+                viewTypes = Assembly.GetExecutingAssembly().GetTypes().Where(t => String.Equals(t.Namespace, viewNamespace, StringComparison.Ordinal)).ToList();
+                viewModelTypes = Assembly.GetExecutingAssembly().GetTypes().Where(t => String.Equals(t.Namespace, viewModelNamespace, StringComparison.Ordinal)).ToList();
+            }
+            else
+            {
+                viewTypes = FindTypesInNamespaceFromDirectory(directoryName,viewNamespace);
+                viewModelTypes = FindTypesInNamespaceFromDirectory(directoryName,viewModelNamespace);
+            }
             Type viewType = null;
             Type viewModelType = null;
 
@@ -155,6 +189,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 if(type.Name == recipeModuleName+"EditView")
                 {
                     viewType = type;
+                    break;
                 }
             }
             foreach (Type type in viewModelTypes)
@@ -162,11 +197,72 @@ namespace JZNB.AOI.Recipe.ViewModel
                 if (type.Name == recipeModuleName + "EditViewModel")
                 {
                     viewModelType = type;
+                    break;
                 }
             }
             return new Tuple<Type, Type>(viewType, viewModelType);
         }
+        public static List<Type> FindTypesInNamespace(string namespaceName)
+        {
+            var types = new List<Type>();
 
+            // 获取当前应用程序域中所有已加载的程序集
+            var assemblies = AppDomain.CurrentDomain.GetAssemblies();
+
+            foreach (var assembly in assemblies)
+            {
+                try
+                {
+                    // 筛选出指定命名空间的类型
+                    var namespaceTypes = assembly.GetTypes()
+                        .Where(t => t.Namespace == namespaceName);
+
+                    types.AddRange(namespaceTypes);
+                }
+                catch (ReflectionTypeLoadException ex)
+                {
+                    // 处理可能加载失败的类型
+                    var loadedTypes = ex.Types.Where(t => t != null && t.Namespace == namespaceName);
+                    types.AddRange(loadedTypes);
+                }
+            }
+
+            return types;
+        }
+
+        public static List<Type> FindTypesInNamespaceFromDirectory(string directoryPath, string namespaceName)
+        {
+            var types = new List<Type>();
+
+            if (!Directory.Exists(directoryPath))
+                return types;
+
+            // 获取目录下所有dll文件
+            var dllFiles = Directory.GetFiles(directoryPath, "*.dll");
+
+            foreach (var dllFile in dllFiles)
+            {
+                try
+                {
+                    // 加载程序集
+                    var assembly = Assembly.LoadFrom(dllFile);
+                    var assemblyTypes = assembly.GetTypes()
+                        .Where(t => t.Namespace == namespaceName && t.IsPublic);
+
+                    types.AddRange(assemblyTypes);
+                }
+                catch (Exception ex) when (
+                    ex is BadImageFormatException ||
+                    ex is ReflectionTypeLoadException ||
+                    ex is FileLoadException)
+                {
+                    // 忽略无法加载的程序集
+                    Console.WriteLine($"无法加载程序集 {dllFile}: {ex.Message}");
+                }
+            }
+
+            return types;
+        }
         /// <summary>
         /// recipe编辑界面选择变化
         /// </summary>

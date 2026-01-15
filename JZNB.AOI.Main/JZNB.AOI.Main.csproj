@@ -87,6 +87,7 @@
     <ProjectReference Include="..\JZNB.AOI.Manual\JZNB.AOI.Manual.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Model\JZNB.AOI.Model.csproj" />
     <ProjectReference Include="..\JZNB.AOI.NavContainer\JZNB.AOI.NavContainer.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.Recipe.DieShift\JZNB.AOI.Recipe.DieShiftModule.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Recipe\JZNB.AOI.Recipe.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Resource\JZNB.AOI.Resource.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Service\JZNB.AOI.Service.csproj" />

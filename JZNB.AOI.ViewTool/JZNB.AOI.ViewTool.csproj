@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\JZNB.AOI.Common\JZNB.AOI.Common.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.Controls\JZNB.AOI.Controls.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.History\JZNB.AOI.History.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.Logging\JZNB.AOI.Logging.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.Log\JZNB.AOI.Log.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.Model\JZNB.AOI.Model.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.NavContainer\JZNB.AOI.NavContainer.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.Resource\JZNB.AOI.Resource.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.Service\JZNB.AOI.Service.csproj" />
+  </ItemGroup>
+
+</Project>

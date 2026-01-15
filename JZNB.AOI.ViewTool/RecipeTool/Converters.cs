@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Windows.Data;
 using System.Windows.Media;
 
-namespace JZNB.AOI.Recipe.Model
+namespace JZNB.AOI.ViewTool.RecipeTool
 {
     public class BooleanToColorConverter : IValueConverter
     {

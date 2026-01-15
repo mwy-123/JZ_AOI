@@ -1,9 +1,9 @@
 ﻿using JZNB.AOI.Model.RecipeModel;
 using System.Windows;
 
-namespace JZNB.AOI.Recipe.Model
+namespace JZNB.AOI.ViewTool.RecipeTool
 {
-    internal interface  IRecipeEditViewModel
+    public interface  IRecipeEditViewModel
     {
         public event Action<MeasureRecipe> SaveRecipeDataEvent;
         public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe);

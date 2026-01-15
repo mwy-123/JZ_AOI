@@ -85,6 +85,7 @@
     <sys:String x:Key="JumpDistance">Jump distance</sys:String>
     <sys:String x:Key="LoadStr">Load</sys:String>
     <sys:String x:Key="Overlap">Overlap</sys:String>
+    <sys:String x:Key="LoadWaferAngle">Load Wafer Angle</sys:String>
 
 
 </ResourceDictionary>

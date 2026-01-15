@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="JZNB.AOI.Recipe.Views.DieShiftEditView"
+﻿<UserControl x:Class="JZNB.AOI.Recipe.DieShiftModule.Views.DieShiftEditView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
@@ -8,7 +8,7 @@
              xmlns:cameraControls="clr-namespace:JZNB.AOI.Controls.Views.Camera;assembly=JZNB.AOI.Controls"
              xmlns:common="clr-namespace:JZNB.AOI.Common;assembly=JZNB.AOI.Common"
              xmlns:recipeView ="clr-namespace:JZNB.AOI.Controls.Views.Recipe;assembly=JZNB.AOI.Controls"
-             xmlns:local="clr-namespace:JZNB.AOI.Recipe.Views"
+             xmlns:local="clr-namespace:JZNB.AOI.Recipe.DieShiftModule.Views"
              mc:Ignorable="d" 
              d:DesignHeight="800" d:DesignWidth="1200">
     <Border Background="{StaticResource BackgroundBrush}">

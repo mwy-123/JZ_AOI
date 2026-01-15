@@ -84,6 +84,7 @@
     <sys:String x:Key="JumpDistance">跃程</sys:String>
     <sys:String x:Key="LoadStr">加载</sys:String>
     <sys:String x:Key="Overlap">重复</sys:String>
+    <sys:String x:Key="LoadWaferAngle">晶圆上载角度</sys:String>
 
 
 </ResourceDictionary>

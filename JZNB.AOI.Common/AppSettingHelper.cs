@@ -23,5 +23,6 @@ namespace JZNB.AOI.Common
                 return ConfigurationManager.AppSettings[key];
             return null;
         }
+
     }
 }

@@ -7,7 +7,6 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
-using JZNB.AOI.Recipe.Model;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
@@ -23,11 +22,12 @@ using MessageBox = System.Windows.MessageBox;
 using Point = System.Windows.Point;
 using Path = System.IO.Path;
 using Rect = System.Windows.Rect;
+using JZNB.AOI.ViewTool.RecipeTool;
 
 
 namespace JZNB.AOI.Recipe.ViewModel
 {
-    public partial class WaferMapInfoEditViewModel : RecipeEditViewModelBase, IRecipeEditViewModel
+    public partial class WaferMapInfoEditViewModel : RecipeEditViewModelBase , IRecipeEditViewModel
     {
         private WaferMapInfo _waferMapInfo;
         public event Action<MeasureRecipe> SaveRecipeDataEvent;

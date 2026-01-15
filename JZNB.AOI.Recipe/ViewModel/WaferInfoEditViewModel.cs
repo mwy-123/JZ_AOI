@@ -2,7 +2,7 @@
 using JZ.AOI.Common;
 using JZNB.AOI.Common;
 using JZNB.AOI.Model.Turret;
-using JZNB.AOI.Recipe.Model;
+using JZNB.AOI.ViewTool.RecipeTool;
 using System.Windows;
 using JZNB.AOI.Model.RecipeModel;
 
@@ -27,6 +27,9 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         [ObservableProperty]
         private RectSize _dieSize;
+
+        [ObservableProperty]
+        private double loadWaferAngle;
 
         [ObservableProperty]
         private double _dieStep;
@@ -73,6 +76,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             DieStep = _waferInfo.DieStep;
             WaferRowCount = _waferInfo.WaferRowCount;
             WaferColCount = _waferInfo.WaferColCount;
+            LoadWaferAngle = _waferInfo.LoadWaferAngle;
         }
 
         public bool SaveRecipeData()
@@ -82,6 +86,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 _waferInfo.WaferSize = WaferSize;
                 _waferInfo.FiducialType = FiducialType;
                 _waferInfo.CycleCount = CycleCount;
+                _waferInfo.LoadWaferAngle = LoadWaferAngle;
             }
             catch (Exception ex)
             {
