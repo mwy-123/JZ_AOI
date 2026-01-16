@@ -14,6 +14,7 @@ using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.EFEM;
 using Microsoft.Extensions.DependencyInjection;
+using OpenCvSharp;
 using Secs4Net;
 using System;
 using System.Collections.Generic;
@@ -989,13 +990,21 @@ namespace JZNB.AOI.Service.EAP
 
         public void ReportControlStateChange(eControlState state)
         {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             UpdateVariableByName(eVariableName.ControlState, ((int)state).ToString());
             EAPEntry.Instance.ReportEvent(eEventName.ControlStateChanged);
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
         }
 
         public void ReportAlarm(AlarmType alarm)
         {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             EAPEntry.Instance.ReportAlarm(alarm);
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
         }
 
         private Item GetS16F15FormatErrorItem()
@@ -1023,6 +1032,9 @@ namespace JZNB.AOI.Service.EAP
         private ControlJob? eapCJ = null;
         public Item S16F15_PRJobMultiCreate(PrimaryMessageWrapper wrapper)
         {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+
             eapCJ = new ControlJob();
             eapCJ.CJGuid = Guid.NewGuid();
             eapCJ.Creator = "EAP";
@@ -1114,6 +1126,9 @@ namespace JZNB.AOI.Service.EAP
                 secsItems.add(Item.A(pj.PJName));
             });
 
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+
             return Item.L(
                 Item.L(secsItems),
                 Item.L(
@@ -1126,6 +1141,7 @@ namespace JZNB.AOI.Service.EAP
 
         public Item GetS14F9FormatErrorItem()
         {
+
             return Item.L(
                     //OBJSPEC
                     Item.A(),
@@ -1139,6 +1155,8 @@ namespace JZNB.AOI.Service.EAP
         }
         public Item S14F9_ControlJobCreate(PrimaryMessageWrapper wrapper)
         {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             var count = wrapper.PrimaryMessage.SecsItem!.Items.Count();
             if (count != 3)
             {
@@ -1223,6 +1241,9 @@ namespace JZNB.AOI.Service.EAP
             var cj = Utils.DeepCopy(eapCJ);
             WeakReferenceMessenger.Default.Send<ControlJob, string>(cj, Commons.TOKEN_ADD_JOB_S14F9);
             eapCJ = null;
+
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             return Item.L(
                 Item.A(cj.CJName),
                 cjItem,
