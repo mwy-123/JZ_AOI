@@ -1022,11 +1022,12 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         public void ProcessLP1OnOff()
         {
+            int loadPortNum = 1;
             Task.Run(() =>
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-                int loadPortNum = 1;
+                
                 if (EFEMDevice.EFEMIOState.LP1FoupOn)
                 {
                     Task.Delay(3000).Wait();// 等待3秒保证E84通讯完成
@@ -1077,6 +1078,15 @@ namespace JZNB.AOI.Service.EFEM
 
                     eap.ReportMaterialRemoved(loadPortNum, EFEMDevice.LP1.CarrierID);
                     eap.ReportReadyToUnload(loadPortNum);//天车可以放下一个了
+
+
+                    str = Utils.TryFindResource("RemoveCarrierIDByKeyStr", "Remove CarrierID By Key");
+                    LogService.Instance.Info($"{str}:{loadPortNum}", ModuleName);
+                    if (GlobalData.EAPCarrierIDDict.ContainsKey(loadPortNum))
+                    {
+                        GlobalData.EAPCarrierIDDict.Remove(loadPortNum);
+                    }
+
                 }
 
 
@@ -1090,11 +1100,12 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         public void ProcessLP2OnOff()
         {
+            int loadPortNum = 2;
             Task.Run(() =>
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-                int loadPortNum = 2;
+             
                 if (EFEMDevice.EFEMIOState.LP2FoupOn)
                 {
                     Task.Delay(3000).Wait();// 等待3秒保证E84通讯完成
@@ -1142,6 +1153,13 @@ namespace JZNB.AOI.Service.EFEM
 
                     eap.ReportMaterialRemoved(loadPortNum, EFEMDevice.LP1.CarrierID);
                     eap.ReportReadyToUnload(loadPortNum);//天车可以放下一个了
+
+                    str = Utils.TryFindResource("RemoveCarrierIDByKeyStr", "Remove CarrierID By Key");
+                    LogService.Instance.Info($"{str}:{loadPortNum}", ModuleName);
+                    if (GlobalData.EAPCarrierIDDict.ContainsKey(loadPortNum))
+                    {
+                        GlobalData.EAPCarrierIDDict.Remove(loadPortNum);
+                    }
                 }
             });
         }

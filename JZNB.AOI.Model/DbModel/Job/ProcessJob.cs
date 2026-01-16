@@ -46,6 +46,13 @@ namespace JZNB.AOI.Model.DbModel.Job
 
 
         /// <summary>
+        /// CarrierID
+        /// </summary>
+        [SugarColumn(IsNullable = false)]
+        public string CarrierID { get; set; } = "";
+
+
+        /// <summary>
         /// 开始时间
         /// </summary>
         public DateTime StartTime { get; set; } = DateTime.Now;

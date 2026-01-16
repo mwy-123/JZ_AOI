@@ -115,6 +115,12 @@ namespace JZNB.AOI.Common
         public static string TOKEN_RUN_JOB_S2F41 = "RUN_JOB_S2F41";
 
         /// <summary>
+        /// 添加Job
+        /// </summary>
+
+        public static string TOKEN_ADD_JOB_S14F9 = "ADD_JOB_S14F9";
+
+        /// <summary>
         /// 更新塔灯
         /// </summary>
         public static string TOKEN_UPDATE_TOWER_LED = "UPDATE_TOWER_LED";

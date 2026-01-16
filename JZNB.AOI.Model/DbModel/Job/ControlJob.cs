@@ -29,6 +29,12 @@ namespace JZNB.AOI.Model.DbModel.Job
         public int LoadPortNum { get; set; } = 1;
 
         /// <summary>
+        /// CarrierID
+        /// </summary>
+        [SugarColumn(IsNullable = false)]
+        public string CarrierID { get; set; } = "";
+
+        /// <summary>
         /// 操作的料盒
         /// </summary>
         public string LoadPort { get; set; } = eLoadPort.LP1.ToString();

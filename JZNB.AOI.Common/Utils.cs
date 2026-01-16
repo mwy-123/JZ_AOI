@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
@@ -43,6 +44,12 @@ namespace JZNB.AOI.Common
             LogService.Instance.Error($"Failed to find a resource named '{key}' of type {typeof(T)}. Using default value '{defaultValue}'");
 
             return defaultValue;
+        }
+
+        public static T DeepCopy<T>(T obj)
+        {
+            var jsonString = JsonSerializer.Serialize(obj);
+            return JsonSerializer.Deserialize<T>(jsonString);
         }
 
 

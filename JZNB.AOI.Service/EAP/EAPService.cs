@@ -498,8 +498,9 @@ namespace JZNB.AOI.Service.EAP
         /// S3F17消息的处理
         /// </summary>
         /// <param name="wrapper"></param>
-        public void S3F17_CarrierAction(PrimaryMessageWrapper wrapper)
+        public Item S3F17_CarrierAction(PrimaryMessageWrapper wrapper)
         {
+
             Task.Run(() =>
             {
                 var count = wrapper.PrimaryMessage.SecsItem!.Items.Count();
@@ -509,7 +510,13 @@ namespace JZNB.AOI.Service.EAP
                     return;
                 }
                 var cmd = wrapper.PrimaryMessage.SecsItem!.Items[1].GetString();
-                var loadPortNum = wrapper.PrimaryMessage.SecsItem!.Items[2].FirstValue<byte>();
+                var carrierID = wrapper.PrimaryMessage.SecsItem!.Items[2].GetString();
+                if (!GlobalData.EAPCarrierIDDict.Values.Contains(carrierID))
+                {
+                    LogService.Instance.Error($"Can not find {carrierID}", ModuleName);
+                    return;
+                }
+                var loadPortNum = wrapper.PrimaryMessage.SecsItem!.Items[3].FirstValue<byte>();
                 GlobalData.EAPOpenedLoadPortNum = loadPortNum;
                 var tuple = new Tuple<string, byte>(cmd, loadPortNum);
                 count = wrapper.PrimaryMessage.SecsItem!.Items[4].Count;
@@ -552,6 +559,11 @@ namespace JZNB.AOI.Service.EAP
 
 
             });
+
+            return Item.L(
+                            Item.U1(0),
+                            Item.L()
+                            );
 
         }
 
@@ -986,9 +998,239 @@ namespace JZNB.AOI.Service.EAP
             EAPEntry.Instance.ReportAlarm(alarm);
         }
 
+        private Item GetS16F15FormatErrorItem()
+        {
+            return Item.L(
+              Item.L(
+                  //PRJOBID
+                  Item.A()
+                  ),
+              Item.L(
+                  //ACKA
+                  Item.Boolean(false),
+
+                  Item.L(
+                      Item.L(
+                          //ERRORCODE
+                          Item.U4(12),
+                          Item.A("Format is not correct")
+                          )
+                      )
+                  )
+
+              );
+        }
+        private ControlJob? eapCJ = null;
+        public Item S16F15_PRJobMultiCreate(PrimaryMessageWrapper wrapper)
+        {
+            eapCJ = new ControlJob();
+            eapCJ.CJGuid = Guid.NewGuid();
+            eapCJ.Creator = "EAP";
+            var count = wrapper.PrimaryMessage.SecsItem!.Items.Count();
+            if (count != 2)
+            {
+                LogService.Instance.Error("Format is not correct", ModuleName);
+                return GetS16F15FormatErrorItem();
+            }
+            var pjItems = wrapper.PrimaryMessage.SecsItem.Items[1];
+            List<ProcessJob> pjList = new List<ProcessJob>();
+            for (int i = 0; i < pjItems.Count; i++)
+            {
+                var pjItem = pjItems.Items[i];
+                if (pjItem.Count != 6)
+                {
+                    LogService.Instance.Error("Format is not correct", ModuleName);
+                    return GetS16F15FormatErrorItem();
+                }
+                var pjName = pjItem.Items[0].GetString();
+                var carriersItem = pjItem.Items[2];
+                if (carriersItem.Count == 0)
+                {
+                    LogService.Instance.Error("Format is not correct", ModuleName);
+                    return GetS16F15FormatErrorItem();
+                }
+                var carrierItem = carriersItem[0];
+                if (carrierItem.Count != 2)
+                {
+                    LogService.Instance.Error("Format is not correct", ModuleName);
+                    return GetS16F15FormatErrorItem();
+                }
+                var carrierID = carrierItem.Items[0].GetString();
+                var slotItem = carrierItem.Items[1];
+                List<byte> slots = new List<byte>();
+                for (int j = 0; j < slotItem.Count; j++)
+                {
+                    slots.add(slotItem.Items[j].FirstValue<byte>());
+                }
+                ProcessJob pj = new ProcessJob();
+                pj.Creator = "EAP";
+                pj.CJGuid = eapCJ.CJGuid;
+                pj.CarrierID = carrierID;
+                pj.PJGuid = Guid.NewGuid();
+                pj.PJName = pjName;
+                var lotNames = GlobalData.EAPSlotMaps.Where(m => slots.Contains((byte)m.SlotNumber)).Select(m => m.Lot).Distinct().ToList();
+                if (lotNames.Count != 1)
+                {
+                    LogService.Instance.Error("Format is not correct", ModuleName);
+                    return GetS16F15FormatErrorItem();
+                }
+
+                pj.Lot = new LotInfo()
+                {
+                    LotGuid = Guid.NewGuid(),
+                    LotName = lotNames[0],
+                    Slots = string.Join(",", slots.ToArray()),
+                };
+                pj.LotGuid = pj.Lot.LotGuid;
+
+                //cycle信息理论上从Recipe来 //dxm
+                CycleInfo cycle = new CycleInfo()
+                {
+                    StartTime = DateTime.Now,
+                    CycleGuid = Guid.NewGuid(),
+                    CycleName = "CYCLE_" + DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss"),
+                    CycleTime = 1,
+                    State = eCommonState.Wait.ToString(),
+                };
 
 
+                cycle.LotGuid = pj.Lot.LotGuid;
+                pj.Lot.CycleList = new List<CycleInfo>();
+                pj.Lot.CycleList.Add(cycle);
 
+                var recipeItem = pjItem.Items[3];
+                if (recipeItem.Count != 3)
+                {
+                    return GetS16F15FormatErrorItem();
+                }
+                pj.RecipeName = recipeItem.Items[1].GetString();
+                pjList.add(pj);
 
+            }
+            eapCJ.PJList = pjList;
+            List<Item> secsItems = new List<Item>();
+            pjList.ForEach(pj =>
+            {
+                secsItems.add(Item.A(pj.PJName));
+            });
+
+            return Item.L(
+                Item.L(secsItems),
+                Item.L(
+                    Item.Boolean(true),
+                    Item.L()
+                    )
+
+                );
+        }
+
+        public Item GetS14F9FormatErrorItem()
+        {
+            return Item.L(
+                    //OBJSPEC
+                    Item.A(),
+                    //ATTR
+                    Item.L(),
+                    Item.L(
+                        Item.U1(1),
+                        Item.L()
+                        )
+                );
+        }
+        public Item S14F9_ControlJobCreate(PrimaryMessageWrapper wrapper)
+        {
+            var count = wrapper.PrimaryMessage.SecsItem!.Items.Count();
+            if (count != 3)
+            {
+                LogService.Instance.Error("Format is not correct", ModuleName);
+                return GetS14F9FormatErrorItem();
+            }
+            var cjType = wrapper.PrimaryMessage.SecsItem.Items[1].GetString();
+            if (cjType.ToUpper() != "ControlJob".ToUpper())
+            {
+                LogService.Instance.Error("Format is not correct", ModuleName);
+                return GetS14F9FormatErrorItem();
+            }
+            var cjItem = wrapper.PrimaryMessage.SecsItem.Items[2];
+            if (cjItem.Count != 7)
+            {
+                LogService.Instance.Error("Format is not correct", ModuleName);
+                return GetS14F9FormatErrorItem();
+            }
+            var cjName = "";
+            var carrierID = "";
+            var pjName = "";
+            for (int i = 0; i < cjItem.Count; i++)
+            {
+                var attrItem = cjItem.Items[i];
+                if (attrItem.Count != 2)
+                {
+                    LogService.Instance.Error("Format is not correct", ModuleName);
+                    return GetS14F9FormatErrorItem();
+                }
+                //找OBJID
+                var str = attrItem.Items[0].GetString();
+                if (str.ToUpper() == "ObjID".ToUpper())
+                {
+                    cjName = attrItem.Items[1].GetString();
+                }
+                if (str.ToUpper() == "CarrierInputSpec".ToUpper())
+                {
+                    var carrierIDItem = attrItem.Items[1];
+                    if (carrierIDItem.Count == 0)
+                    {
+                        LogService.Instance.Error("Format is not correct", ModuleName);
+                        return GetS14F9FormatErrorItem();
+                    }
+                    carrierID = carrierIDItem.Items[0].GetString();
+                }
+                if (str.ToUpper() == "ProcessingCtrlSpec".ToUpper())
+                {
+                    var pjItem = attrItem.Items[1];
+                    if (pjItem.Count != 1)
+                    {
+                        LogService.Instance.Error("Format is not correct", ModuleName);
+                        return GetS14F9FormatErrorItem();
+                    }
+                    pjItem = pjItem.Items[0];
+                    if (pjItem.Count != 3)
+                    {
+                        LogService.Instance.Error("Format is not correct", ModuleName);
+                        return GetS14F9FormatErrorItem();
+                    }
+                    pjName = pjItem.Items[0].GetString();
+                }
+
+            }
+            if(eapCJ== null)
+            {
+                LogService.Instance.Error("EAP Control Job is null", ModuleName);
+                return GetS14F9FormatErrorItem();
+            }
+            eapCJ.CJName = cjName;
+            eapCJ.CarrierID = carrierID;
+            if (!eapCJ.PJList!.Select(m => m.PJName).ToList().Contains(pjName))
+            {
+                LogService.Instance.Error($"PJ Name mismatch:{pjName}", ModuleName);
+                return GetS14F9FormatErrorItem();
+            }
+
+            if (eapCJ!.PJList![0].CarrierID != carrierID || !GlobalData.EAPCarrierIDDict.Values.Contains(carrierID))
+            {
+                LogService.Instance.Error($"CarrierID mismatch:{carrierID}", ModuleName);
+                return GetS14F9FormatErrorItem();
+            }
+            var cj = Utils.DeepCopy(eapCJ);
+            WeakReferenceMessenger.Default.Send<ControlJob, string>(cj, Commons.TOKEN_ADD_JOB_S14F9);
+            eapCJ = null;
+            return Item.L(
+                Item.A(cj.CJName),
+                cjItem,
+                Item.L(
+                    Item.U1(0),
+                    Item.L()
+                    )
+                );
+        }
     }
 }

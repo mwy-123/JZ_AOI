@@ -137,7 +137,7 @@ namespace JZNB.AOI.Auto.ViewModel
 
         EAPService eap;
         public AutoMainViewModel(BaseEFEMService efem, ISequenceService seq, IMeasureService measure, IDialogService dialog,
-            WaferPresenceViewModel wpvm,EAPService eap)
+            WaferPresenceViewModel wpvm, EAPService eap)
         {
             //RecipeVM = NavService.Services?.GetRequiredService<RecipeViewModel>()!;
             RecipeVM = NavService.Services?.GetRequiredService<SelectRecipeTreeViewModel>()!;
@@ -154,6 +154,22 @@ namespace JZNB.AOI.Auto.ViewModel
             {
                 PrepareJobByS2F41();
                 RunJob();
+            });
+            WeakReferenceMessenger.Default.Register<ControlJob, string>(this, Commons.TOKEN_ADD_JOB_S14F9, (sender, cj) =>
+            {
+                var str = "";
+                if (!InsertControlJobToDb(cj))
+                {
+                    eap.ReportAlarm(AlarmType.JobAlarm);
+                    str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                    LogService.Instance.Error($"{str}:ControlJob", ModuleName);
+                    return;
+                }
+                str = Utils.TryFindResource("AddJobToMonitorStr", "Add Job To Monitor UI");
+                LogService.Instance.Info($"{str}", ModuleName);
+                WeakReferenceMessenger.Default.Send<ControlJob, string>(cj, Commons.TOKEN_ADD_MONITOR_JOB);
+                GlobalData.CJList.Add(cj);
+                GlobalData.JobEvent.Set();
             });
             InitEAPFunc();
 
@@ -184,6 +200,10 @@ namespace JZNB.AOI.Auto.ViewModel
             EAPEntry.Instance.S3F17_CarrierAction = eap.S3F17_CarrierAction;
             EAPEntry.Instance.S3F27_ChangeAccessFunc = eap.S3F27_ChangeAccess;
 
+            EAPEntry.Instance.S14F9_ControlJobCreateFunc = eap.S14F9_ControlJobCreate;
+
+            EAPEntry.Instance.S16F15_PRJobMultiCreateFunc = eap.S16F15_PRJobMultiCreate;
+            
 
 
 
@@ -227,7 +247,7 @@ namespace JZNB.AOI.Auto.ViewModel
             });
         }
 
-     
+
 
         /// <summary>
         /// 运行Control JOB
@@ -255,11 +275,11 @@ namespace JZNB.AOI.Auto.ViewModel
                 var result = true;
                 foreach (var pj in cj.PJList!)
                 {
-                    if(!result)
+                    if (!result)
                     {
                         //当前面的Process Job失败，后续的Process Job全部更新为ABORTED
                         pj.State = eProcessJobState.ABORTED.ToString();
-                        LogService.Instance.Error($"{pj.PJName}:{pj.State}",ModuleName);
+                        LogService.Instance.Error($"{pj.PJName}:{pj.State}", ModuleName);
                         eap.ReportProcessJobAbort(pj);
                     }
                     else
@@ -268,7 +288,7 @@ namespace JZNB.AOI.Auto.ViewModel
                         if (!result)
                         {
                             pj.State = eProcessJobState.ABORTED.ToString();
-                            LogService.Instance.Info($"{pj.PJName}:{pj.State}",ModuleName);
+                            LogService.Instance.Info($"{pj.PJName}:{pj.State}", ModuleName);
                             eap.ReportProcessJobAbort(pj);
                         }
                         else
@@ -278,12 +298,12 @@ namespace JZNB.AOI.Auto.ViewModel
                             eap.ReportProcessJobComplete(pj);
                         }
                     }
-                    
+
                 }
                 if (result)
                 {
                     cj.State = eControlJobState.COMPLETED.ToString();
-                    LogService.Instance.Info($"{cj.CJName}:{cj.State}",ModuleName);
+                    LogService.Instance.Info($"{cj.CJName}:{cj.State}", ModuleName);
                     eap.ReportControlJobCompleted(cj);
                 }
                 else
@@ -300,7 +320,7 @@ namespace JZNB.AOI.Auto.ViewModel
                     return false;
                 }
 
-                if(cj.State== eControlJobState.COMPLETED.ToString())
+                if (cj.State == eControlJobState.COMPLETED.ToString())
                 {
                     eLoadPort loadPort = (eLoadPort)cj.LoadPortNum;
                     if (!efem.CloseLoadPort(loadPort))
@@ -321,16 +341,6 @@ namespace JZNB.AOI.Auto.ViewModel
 
                     eap.ReportReadyToLoad(cj.LoadPortNum);//天车可以取走了
                 }
-
-
-
-                str = Utils.TryFindResource("RemoveCarrierIDByKeyStr", "Remove CarrierID By Key");
-                LogService.Instance.Info($"{str}:{cj.LoadPortNum}", ModuleName);
-                if (GlobalData.EAPCarrierIDDict.ContainsKey(cj.LoadPortNum))
-                {
-                    GlobalData.EAPCarrierIDDict.Remove(cj.LoadPortNum);
-                }
-
 
                 str = Utils.TryFindResource("EndStr", "End");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
@@ -353,7 +363,7 @@ namespace JZNB.AOI.Auto.ViewModel
                     if (cj.State == eControlJobState.COMPLETED.ToString())
                     {
                         GlobalData.TowerState.Alarm = false;
-                       eap.ReportControlJobCompleted(cj);
+                        eap.ReportControlJobCompleted(cj);
                     }
                     else
                     {
@@ -385,7 +395,7 @@ namespace JZNB.AOI.Auto.ViewModel
 
 
                 pj.State = eProcessJobState.SETTINGUP.ToString();
-                LogService.Instance.Info($"{pj.PJName}:{pj.State}",ModuleName);
+                LogService.Instance.Info($"{pj.PJName}:{pj.State}", ModuleName);
                 if (!UpdateProcessJobState(pj))
                 {
                     eap.ReportAlarm(AlarmType.ComToDBAlarm);
@@ -466,11 +476,11 @@ namespace JZNB.AOI.Auto.ViewModel
 
 
                 var users = BaseDBService<UserInfo>.Instance!.AsQueryable().Includes(m => m.RoleInfo).ToList();
-                if(!seq!.RunSequence(rules))
+                if (!seq!.RunSequence(rules))
                 {
                     str = Utils.TryFindResource("RunSequenceFailedStr", "Run Sequence Failed");
                     LogService.Instance.Info($"{str}", ModuleName);
-                    
+
                     pj.State = eProcessJobState.ABORTED.ToString();
                     LogService.Instance.Info($"{pj.PJName}:{pj.State}", ModuleName);
                     if (!UpdateProcessJobState(pj))
@@ -496,7 +506,7 @@ namespace JZNB.AOI.Auto.ViewModel
 
                 str = Utils.TryFindResource("EndStr", "End");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-               
+
                 return true;
             }
             catch (Exception ex)
@@ -698,6 +708,7 @@ namespace JZNB.AOI.Auto.ViewModel
 
         }
 
+       
         /// <summary>
         /// 将输入信息存到ControlJOb中
         /// </summary>

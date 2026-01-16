@@ -50,72 +50,104 @@ namespace JZNB.AOI.EFEMSimulator.Views
 
         private void chkDoorOpen_Checked(object sender, RoutedEventArgs e)
         {
-            EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF01");
+            Task.Run(() =>
+            {
+                EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF01");
+            });
+            
         }
 
         private void chkPressureAbnormal_Checked(object sender, RoutedEventArgs e)
         {
-            EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF02");
+            Task.Run(() =>
+            {
+                EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF02");
+            });
+          
         }
 
         private void chkVaccumAbnormal_Checked(object sender, RoutedEventArgs e)
         {
-            EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF04");
+            Task.Run(() =>
+            {
+                EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF04");
+            });
+          
         }
 
         private void chkLP1FoupOn_Checked(object sender, RoutedEventArgs e)
         {
-            if (GlobalData.EFEM.Brand == eEFEMBrand.FCD.ToString())
+            Task.Run(() =>
             {
-                EFEMMessageCenter.Instance.Write("EVT:POD/LP1/PRESENT");
-            }
-            else
-            {
-                EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF08");
-            }
+                if (GlobalData.EFEM.Brand == eEFEMBrand.FCD.ToString())
+                {
+                    EFEMMessageCenter.Instance.Write("EVT:POD/LP1/PRESENT");
+                }
+                else
+                {
+                    EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF08");
+                }
+            });
+           
                
         }
 
         private void chk_Unchecked(object sender, RoutedEventArgs e)
         {
-            EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF00");
+            Task.Run(() =>
+            {
+                EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF00");
+            });
+           
         }
 
         private void chkLP2FoupOn_Checked(object sender, RoutedEventArgs e)
         {
-            if (GlobalData.EFEM.Brand == eEFEMBrand.FCD.ToString())
+            Task.Run(() =>
             {
-                EFEMMessageCenter.Instance.Write("EVT:POD/LP2/PRESENT");
-            }
-            else
-            {
-                EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF10");
-            }
-           
+                if (GlobalData.EFEM.Brand == eEFEMBrand.FCD.ToString())
+                {
+                    EFEMMessageCenter.Instance.Write("EVT:POD/LP2/PRESENT");
+                }
+                else
+                {
+                    EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF10");
+                }
+
+            });
+            
         }
 
         private void chkLP1FoupOn_Unchecked(object sender, RoutedEventArgs e)
         {
-            if (GlobalData.EFEM.Brand == eEFEMBrand.FCD.ToString())
+            Task.Run(() =>
             {
-                EFEMMessageCenter.Instance.Write("EVT:POD/LP1/EMPTY");
-            }
-            else
-            {
-                EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF00");
-            }
+                if (GlobalData.EFEM.Brand == eEFEMBrand.FCD.ToString())
+                {
+                    EFEMMessageCenter.Instance.Write("EVT:POD/LP1/EMPTY");
+                }
+                else
+                {
+                    EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF00");
+                }
+            });
+               
         }
 
         private void chkLP2FoupOn_Unchecked(object sender, RoutedEventArgs e)
         {
-            if (GlobalData.EFEM.Brand == eEFEMBrand.FCD.ToString())
+            Task.Run(() =>
             {
-                EFEMMessageCenter.Instance.Write("EVT:POD/LP2/EMPTY");
-            }
-            else
-            {
-                EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF00");
-            }
+                if (GlobalData.EFEM.Brand == eEFEMBrand.FCD.ToString())
+                {
+                    EFEMMessageCenter.Instance.Write("EVT:POD/LP2/EMPTY");
+                }
+                else
+                {
+                    EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF00");
+                }
+            });
+               
         }
     }
 }

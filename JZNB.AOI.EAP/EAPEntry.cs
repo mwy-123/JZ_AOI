@@ -49,6 +49,10 @@ namespace JZNB.AOI.EAP
 
         public Func<PrimaryMessageWrapper, Item>? S1F13_GetSelectedSVItemFunc;
 
+        public Func<PrimaryMessageWrapper, Item>? S16F15_PRJobMultiCreateFunc;
+
+        public Func<PrimaryMessageWrapper, Item>? S14F9_ControlJobCreateFunc;
+
 
         public Func<Item>? S1F11_GetSVNameListFunc;
 
@@ -66,9 +70,9 @@ namespace JZNB.AOI.EAP
 
         public Func<PrimaryMessageWrapper, eDRACK>? S2F33_DefineReportFunc;
 
-        public Action<PrimaryMessageWrapper>? S3F17_CarrierAction;
+        public Func<PrimaryMessageWrapper, Item>? S3F17_CarrierAction;
 
-       
+
 
         public Func<PrimaryMessageWrapper, bool>? S2F31_SetDateTimeFunc;
 
@@ -110,7 +114,7 @@ namespace JZNB.AOI.EAP
 
         public ManualResetEvent ManualEvent = new ManualResetEvent(true);
 
-        private uint DATAID { get; set; } = 0;    
+        private uint DATAID { get; set; } = 0;
 
 
         /// <summary>
@@ -275,9 +279,73 @@ namespace JZNB.AOI.EAP
                     case 3:
                         await HandleStream3MessageAsync(wrapper);
                         break;
+                    case 14:
+                        await HandleStream14MessageAsync(wrapper);
+                        break;
+                    case 16:
+                        await HandleStream16MessageAsync(wrapper);
+                        break;
                     default:
                         break;
                 }
+
+
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+            }
+        }
+
+        private async Task HandleStream14MessageAsync(PrimaryMessageWrapper wrapper)
+        {
+            try
+            {
+                byte S = wrapper.PrimaryMessage.S;
+                byte F = wrapper.PrimaryMessage.F;
+
+                var response = new SecsMessage(S, (byte)(F + 1), false);
+                switch (F)
+                {
+
+                    case 9:
+                        //PRJobMultiCreate                      
+                        response.SecsItem = S14F9_ControlJobCreateFunc?.Invoke(wrapper);
+                        break;
+
+                    default:
+                        break;
+                }
+                await wrapper.TryReplyAsync(response, CTS.Token);
+
+
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+            }
+        }
+
+        private async Task HandleStream16MessageAsync(PrimaryMessageWrapper wrapper)
+        {
+            try
+            {
+                byte S = wrapper.PrimaryMessage.S;
+                byte F = wrapper.PrimaryMessage.F;
+
+                var response = new SecsMessage(S, (byte)(F + 1), false);
+                switch (F)
+                {
+                  
+                    case 15:
+                        //PRJobMultiCreate                      
+                        response.SecsItem = S16F15_PRJobMultiCreateFunc?.Invoke(wrapper);
+                        break;
+                   
+                    default:
+                        break;
+                }
+                await wrapper.TryReplyAsync(response, CTS.Token);
 
 
             }
@@ -437,12 +505,7 @@ namespace JZNB.AOI.EAP
                 switch (F)
                 {
                     case 17:
-                        response.SecsItem = Item.L
-                            (
-                            Item.U1(0),
-                            Item.L()
-                            );
-                        S3F17_CarrierAction?.Invoke(wrapper);
+                        response.SecsItem = S3F17_CarrierAction?.Invoke(wrapper);
                         break;
                     case 27:
                         //Change Access                        
@@ -479,7 +542,7 @@ namespace JZNB.AOI.EAP
             };
             var response = secsGem!.SendAsync(message);
         }
-     
+
 
 
         /// <summary>
