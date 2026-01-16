@@ -301,9 +301,25 @@ namespace JZNB.AOI.Service.EFEM
         /// </summary>
         /// <param name="mapping"></param>
         /// <returns></returns>
-        public override string ConvertToNormalMapping(string mapping)
+        public override string ConvertToSEMIMapping(string mapping)
         {
-            return mapping.Replace("E", "0").Replace("P", "1");
+            string semimapping = "";
+            for (int i = 0; i < mapping.Length; i++)
+            {
+                if (mapping[i] == 'P')
+                {
+                    semimapping += '3';
+                }
+                else if (mapping[i] == 'E')
+                {
+                    semimapping += '0';
+                }
+                else
+                {
+                    semimapping += '2';
+                }
+            }
+            return semimapping;
         }
 
         protected override void HandleMessage(string message)

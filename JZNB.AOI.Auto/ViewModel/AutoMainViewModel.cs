@@ -216,7 +216,7 @@ namespace JZNB.AOI.Auto.ViewModel
                             LogService.Instance.Info($"{cj.CJName}:{cj.State}");
                             if (!UpdateControlJobState(cj))
                             {
-                                EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                                eap.ReportAlarm(AlarmType.ComToDBAlarm);
                                 return;
                             }
                             eap.ReportControlJobSelected(cj);
@@ -245,7 +245,7 @@ namespace JZNB.AOI.Auto.ViewModel
                 LogService.Instance.Info($"{cj.CJName}:{cj.State}");
                 if (!UpdateControlJobState(cj))
                 {
-                    EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                    eap.ReportAlarm(AlarmType.ComToDBAlarm);
                     return false;
                 }
                 eap.ReportControlJobStart(cj);
@@ -259,7 +259,7 @@ namespace JZNB.AOI.Auto.ViewModel
                     {
                         //当前面的Process Job失败，后续的Process Job全部更新为ABORTED
                         pj.State = eProcessJobState.ABORTED.ToString();
-                        LogService.Instance.Info($"{pj.PJName}:{pj.State}");
+                        LogService.Instance.Error($"{pj.PJName}:{pj.State}",ModuleName);
                         eap.ReportProcessJobAbort(pj);
                     }
                     else
@@ -268,13 +268,13 @@ namespace JZNB.AOI.Auto.ViewModel
                         if (!result)
                         {
                             pj.State = eProcessJobState.ABORTED.ToString();
-                            LogService.Instance.Info($"{pj.PJName}:{pj.State}");
+                            LogService.Instance.Info($"{pj.PJName}:{pj.State}",ModuleName);
                             eap.ReportProcessJobAbort(pj);
                         }
                         else
                         {
                             pj.State = eProcessJobState.COMPLETED.ToString();
-                            LogService.Instance.Info($"{pj.PJName}:{pj.State}");
+                            LogService.Instance.Info($"{pj.PJName}:{pj.State}", ModuleName);
                             eap.ReportProcessJobComplete(pj);
                         }
                     }
@@ -283,21 +283,43 @@ namespace JZNB.AOI.Auto.ViewModel
                 if (result)
                 {
                     cj.State = eControlJobState.COMPLETED.ToString();
-                    LogService.Instance.Info($"{cj.CJName}:{cj.State}");
+                    LogService.Instance.Info($"{cj.CJName}:{cj.State}",ModuleName);
                     eap.ReportControlJobCompleted(cj);
                 }
                 else
                 {
                     cj.State = eControlJobState.ABORTED.ToString();
-                    LogService.Instance.Info($"{cj.CJName}:{cj.State}");
+                    LogService.Instance.Info($"{cj.CJName}:{cj.State}", ModuleName);
                     eap.ReportControlJobAborted(cj);
                 }
 
 
                 if (!UpdateControlJobState(cj))
                 {
-                    EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                    eap.ReportAlarm(AlarmType.ComToDBAlarm);
                     return false;
+                }
+
+                if(cj.State== eControlJobState.COMPLETED.ToString())
+                {
+                    eLoadPort loadPort = (eLoadPort)cj.LoadPortNum;
+                    if (!efem.CloseLoadPort(loadPort))
+                    {
+                        eap.ReportAlarm(AlarmType.OpenCloseDoorAlarm);
+                        return false;
+                    }
+                    if (!efem.Undock(loadPort))
+                    {
+                        eap.ReportAlarm(AlarmType.DockUndockAlarm);
+                        return false;
+                    }
+                    if (!efem.Unlock(loadPort))
+                    {
+                        eap.ReportAlarm(AlarmType.LockUnlockAlarm);
+                        return false;
+                    }
+
+                    eap.ReportReadyToLoad(cj.LoadPortNum);//天车可以取走了
                 }
 
 
@@ -317,7 +339,7 @@ namespace JZNB.AOI.Auto.ViewModel
             }
             catch (Exception ex)
             {
-                EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
+                eap.ReportAlarm(AlarmType.JobAlarm);
                 LogService.Instance.Error($"Exception:{ex}", ModuleName);
                 return false;
             }
@@ -363,10 +385,10 @@ namespace JZNB.AOI.Auto.ViewModel
 
 
                 pj.State = eProcessJobState.SETTINGUP.ToString();
-                LogService.Instance.Info($"{pj.PJName}:{pj.State}");
+                LogService.Instance.Info($"{pj.PJName}:{pj.State}",ModuleName);
                 if (!UpdateProcessJobState(pj))
                 {
-                    EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                    eap.ReportAlarm(AlarmType.ComToDBAlarm);
                     return false;
                 }
                 eap.ReportProcessJobSettingUp(pj);
@@ -378,14 +400,14 @@ namespace JZNB.AOI.Auto.ViewModel
                     .Includes(m => m.Lot).First();
                 if (dbPj == null)
                 {
-                    EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
+                    eap.ReportAlarm(AlarmType.JobAlarm);
                     str = Utils.TryFindResource("CannotFindPJInDBStr", "Can not find process job in DB");
                     LogService.Instance.Error($"{str}:{pj.PJGuid},{pj.PJName}", ModuleName);
                     return false;
                 }
                 if (dbPj!.Lot == null)
                 {
-                    EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
+                    eap.ReportAlarm(AlarmType.JobAlarm);
                     str = Utils.TryFindResource("CannotFindLotInDBStr", "Can not find lot information in DB");
                     LogService.Instance.Error($"{str}", ModuleName);
                     return false;
@@ -393,14 +415,14 @@ namespace JZNB.AOI.Auto.ViewModel
                 var slots = dbPj.Lot!.Slots.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList();
                 if (slots.Count == 0)
                 {
-                    EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
+                    eap.ReportAlarm(AlarmType.JobAlarm);
                     str = Utils.TryFindResource("CannotFindSlotInDBStr", "Can not find slot information in DB");
                     LogService.Instance.Error($"{str}", ModuleName);
                     return false;
                 }
                 if (!Enum.TryParse<eLoadPort>(dbPj!.CJ!.LoadPort, out eLoadPort loadPort))
                 {
-                    EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
+                    eap.ReportAlarm(AlarmType.JobAlarm);
                     str = Utils.TryFindResource("ConvertLoadPortFailedStr", "Convert LoadPort Failed");
                     LogService.Instance.Error($"{str}", ModuleName);
                     return false;
@@ -427,14 +449,14 @@ namespace JZNB.AOI.Auto.ViewModel
                 });
                 if (!InsertWaferPresence(waferPresences))
                 {
-                    EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                    eap.ReportAlarm(AlarmType.ComToDBAlarm);
                     return false;
                 }
                 pj.State = eProcessJobState.PROCESSING.ToString();
-                LogService.Instance.Info($"{pj.PJName}:{pj.State}");
+                LogService.Instance.Info($"{pj.PJName}:{pj.State}", ModuleName);
                 if (!UpdateProcessJobState(pj))
                 {
-                    EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                    eap.ReportAlarm(AlarmType.ComToDBAlarm);
                     return false;
                 }
                 eap.ReportProcessJobProcessing(pj);
@@ -450,10 +472,10 @@ namespace JZNB.AOI.Auto.ViewModel
                     LogService.Instance.Info($"{str}", ModuleName);
                     
                     pj.State = eProcessJobState.ABORTED.ToString();
-                    LogService.Instance.Info($"{pj.PJName}:{pj.State}");
+                    LogService.Instance.Info($"{pj.PJName}:{pj.State}", ModuleName);
                     if (!UpdateProcessJobState(pj))
                     {
-                        EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                        eap.ReportAlarm(AlarmType.ComToDBAlarm);
                         return false;
                     }
                     eap.ReportProcessJobAbort(pj);
@@ -464,10 +486,10 @@ namespace JZNB.AOI.Auto.ViewModel
                 LogService.Instance.Info($"{str}", ModuleName);
 
                 pj.State = eProcessJobState.COMPLETED.ToString();
-                LogService.Instance.Info($"{pj.PJName}:{pj.State}");
+                LogService.Instance.Info($"{pj.PJName}:{pj.State}", ModuleName);
                 if (!UpdateProcessJobState(pj))
                 {
-                    EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                    eap.ReportAlarm(AlarmType.ComToDBAlarm);
                     return false;
                 }
                 eap.ReportProcessJobComplete(pj);
@@ -479,7 +501,7 @@ namespace JZNB.AOI.Auto.ViewModel
             }
             catch (Exception ex)
             {
-                EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
+                eap.ReportAlarm(AlarmType.JobAlarm);
                 LogService.Instance.Error($"Exception:{ex}", ModuleName);
                 return false;
             }
@@ -660,7 +682,7 @@ namespace JZNB.AOI.Auto.ViewModel
             LogService.Instance.Info($"{str}", ModuleName);
             if (!InsertControlJobToDb(cj))
             {
-                EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
+                eap.ReportAlarm(AlarmType.JobAlarm);
                 str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                 LogService.Instance.Error($"{str}:ControlJob", ModuleName);
                 return false;
@@ -738,7 +760,7 @@ namespace JZNB.AOI.Auto.ViewModel
             LogService.Instance.Info($"{str}", ModuleName);
             if (!InsertControlJobToDb(cj))
             {
-                EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
+                eap.ReportAlarm(AlarmType.JobAlarm);
                 str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                 LogService.Instance.Error($"{str}:ControlJob", ModuleName);
                 return false;
@@ -768,7 +790,7 @@ namespace JZNB.AOI.Auto.ViewModel
                 JobDBService<ControlJob>.Instance!.Context.Ado.BeginTran();
                 if (JobDBService<ControlJob>.Instance!.AsInsertable(cj).ExecuteCommand() == 0)
                 {
-                    EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
+                    eap.ReportAlarm(AlarmType.JobAlarm);
                     str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                     LogService.Instance.Error($"{str}:ControlJob", ModuleName);
                     return false;
@@ -777,7 +799,7 @@ namespace JZNB.AOI.Auto.ViewModel
                 {
                     if (JobDBService<ProcessJob>.Instance!.AsInsertable(pj).ExecuteCommand() == 0)
                     {
-                        EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
+                        eap.ReportAlarm(AlarmType.JobAlarm);
                         str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                         LogService.Instance.Error($"{str}:ProcessJob", ModuleName);
                         return false;
@@ -785,7 +807,7 @@ namespace JZNB.AOI.Auto.ViewModel
 
                     if (JobDBService<LotInfo>.Instance!.AsInsertable(pj.Lot!).ExecuteCommand() == 0)
                     {
-                        EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
+                        eap.ReportAlarm(AlarmType.JobAlarm);
                         str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                         LogService.Instance.Error($"{str}:LotInfo", ModuleName);
                         return false;
@@ -795,7 +817,7 @@ namespace JZNB.AOI.Auto.ViewModel
                     {
                         if (JobDBService<CycleInfo>.Instance!.AsInsertable(cycle!).ExecuteCommand() == 0)
                         {
-                            EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
+                            eap.ReportAlarm(AlarmType.JobAlarm);
                             str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
                             LogService.Instance.Error($"{str}:Cycle", ModuleName);
                             return false;

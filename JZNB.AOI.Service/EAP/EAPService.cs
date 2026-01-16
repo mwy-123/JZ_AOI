@@ -1,8 +1,10 @@
 ﻿using CommunityToolkit.Mvvm.Messaging;
+using Dm;
 using Dm.util;
 using JZNB.AOI.Common;
 using JZNB.AOI.EAP;
 using JZNB.AOI.Globals;
+using JZNB.AOI.Globals.EFEM;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Base;
@@ -507,21 +509,45 @@ namespace JZNB.AOI.Service.EAP
                     return;
                 }
                 var cmd = wrapper.PrimaryMessage.SecsItem!.Items[1].GetString();
-                var carrierID = wrapper.PrimaryMessage.SecsItem!.Items[2].GetString();
-                var loadPortNum = wrapper.PrimaryMessage.SecsItem!.Items[3].FirstValue<byte>();
-                var tuple = new Tuple<string, string, byte>(cmd, carrierID, loadPortNum);
+                var loadPortNum = wrapper.PrimaryMessage.SecsItem!.Items[2].FirstValue<byte>();
+                GlobalData.EAPOpenedLoadPortNum = loadPortNum;
+                var tuple = new Tuple<string, byte>(cmd, loadPortNum);
                 count = wrapper.PrimaryMessage.SecsItem!.Items[4].Count;
 
                 if (count == 0)
                 {
                     //未带有SlotMap
-                    WeakReferenceMessenger.Default.Send<Tuple<string, string, byte>, string>(tuple, Commons.TOKEN_OPEN_CARRIER);
+                    WeakReferenceMessenger.Default.Send<Tuple<string, byte>, string>(tuple, Commons.TOKEN_CARRIER_ACTION);
                     return;
                 }
                 else
                 {
                     //带有SlotMap
                     GetSlotMaps(wrapper);
+                    var eapMapping = "";
+                    foreach (var item in GlobalData.EAPSlotMaps)
+                    {
+                        if (item.Presence)
+                        {
+                            eapMapping += "3";
+                        }
+                        else
+                        {
+                            eapMapping += "1";
+                        }
+                    }
+                    LoadPortDevice loadPortDevice = loadPortNum == 1 ? EFEMDevice.LP1 : EFEMDevice.LP2;
+
+                    if (eapMapping != loadPortDevice.Mapping)
+                    {
+                        ReportAlarm(AlarmType.SlotMapVerifyAlarm);
+                        ReportSlotmapVerifyFailed(loadPortNum);
+                    }
+                    else
+                    {
+                        ReportSlotmapVerifySuccess(loadPortNum);
+                    }
+
                 }
 
 
@@ -697,7 +723,96 @@ namespace JZNB.AOI.Service.EAP
                 EAPEntry.Instance.ManualEvent.Set();
             }
         }
-
+        public void ReportSlotmapVerifySuccess(int loadportNum)
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{loadportNum}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentLoadPortNum, loadportNum.toString());
+            EAPEntry.Instance.ReportEvent(eEventName.SlotmapVerifySuccess);
+        }
+        public void ReportSlotmapVerifyFailed(int loadportNum)
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{loadportNum}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentLoadPortNum, loadportNum.toString());
+            EAPEntry.Instance.ReportEvent(eEventName.SlotmapVerifyFailed);
+        }
+        public void ReportAccessModeChanged(int loadportNum, string carrierID, int mode)
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{loadportNum} {carrierID} {mode}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentLoadPortNum, loadportNum.toString());
+            UpdateVariableByName(eVariableName.CurrentCarrierID, carrierID);
+            UpdateVariableByName(eVariableName.AccessMode, mode.toString());
+            EAPEntry.Instance.ReportEvent(eEventName.AccessModeChanged);
+        }
+        public void ReportCarrierMapFailed(int loadportNum, string carrierID)
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{loadportNum} {carrierID}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentLoadPortNum, loadportNum.toString());
+            UpdateVariableByName(eVariableName.CurrentCarrierID, carrierID);
+            EAPEntry.Instance.ReportEvent(eEventName.CarrierMapFailed);
+        }
+        public void ReportCarrierMapAvailable(int loadportNum, string carrierID, string mapping)
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{loadportNum} {carrierID} {mapping}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentLoadPortNum, loadportNum.toString());
+            UpdateVariableByName(eVariableName.CurrentCarrierID, carrierID);
+            UpdateVariableByName(eVariableName.SlotMap, mapping);
+            EAPEntry.Instance.ReportEvent(eEventName.CarrierMapAvailable);
+        }
+        public void ReportCarrierDoorOpened(int loadportNum, string carrierID)
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{loadportNum} {carrierID}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentLoadPortNum, loadportNum.toString());
+            UpdateVariableByName(eVariableName.CurrentCarrierID, carrierID);
+            EAPEntry.Instance.ReportEvent(eEventName.CarrierDoorOpened);
+        }
+        public void ReportCarrierDoorClosed(int loadportNum, string carrierID)
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{loadportNum} {carrierID}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentLoadPortNum, loadportNum.toString());
+            UpdateVariableByName(eVariableName.CurrentCarrierID, carrierID);
+            EAPEntry.Instance.ReportEvent(eEventName.CarrierDoorClosed);
+        }
+        public void ReportCarrierDocked(int loadportNum, string carrierID)
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{loadportNum} {carrierID}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentLoadPortNum, loadportNum.toString());
+            UpdateVariableByName(eVariableName.CurrentCarrierID, carrierID);
+            EAPEntry.Instance.ReportEvent(eEventName.CarrierDocked);
+        }
+        public void ReportCarrierUndocked(int loadportNum, string carrierID)
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{loadportNum} {carrierID}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentLoadPortNum, loadportNum.toString());
+            UpdateVariableByName(eVariableName.CurrentCarrierID, carrierID);
+            EAPEntry.Instance.ReportEvent(eEventName.CarrierUndocked);
+        }
+        public void ReportCarrierClamped(int loadportNum, string carrierID)
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{loadportNum} {carrierID}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentLoadPortNum, loadportNum.toString());
+            UpdateVariableByName(eVariableName.CurrentCarrierID, carrierID);
+            EAPEntry.Instance.ReportEvent(eEventName.CarrierClamped);
+        }
+        public void ReportCarrierUnclamped(int loadportNum, string carrierID)
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{loadportNum} {carrierID}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentLoadPortNum, loadportNum.toString());
+            UpdateVariableByName(eVariableName.CurrentCarrierID, carrierID);
+            EAPEntry.Instance.ReportEvent(eEventName.CarrierUnclamped);
+        }
+        public void ReportCarrierIDAvailable(int loadportNum, string carrierID)
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{loadportNum} {carrierID}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentLoadPortNum, loadportNum.toString());
+            UpdateVariableByName(eVariableName.CurrentCarrierID, carrierID);
+            EAPEntry.Instance.ReportEvent(eEventName.CarrierIDAvailable);
+        }
+        public void ReportCarrierIDReadFailed(int loadportNum)
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{loadportNum}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentLoadPortNum, loadportNum.toString());
+            EAPEntry.Instance.ReportEvent(eEventName.CarrierIDReadFailed);
+        }
         public void ReportMaterialArrived(int loadportNum, string carrierID)
         {
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{loadportNum} {carrierID}", ModuleName);
@@ -713,11 +828,17 @@ namespace JZNB.AOI.Service.EAP
             UpdateVariableByName(eVariableName.CurrentCarrierID, carrierID);
             EAPEntry.Instance.ReportEvent(eEventName.MaterialRemoved);
         }
+        public void ReportReadyToLoad(int loadportNum)
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{loadportNum}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentLoadPortNum, loadportNum.toString());
+            EAPEntry.Instance.ReportEvent(eEventName.ReadyToLoad);
+        }
         public void ReportReadyToUnload(int loadportNum)
         {
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{loadportNum}", ModuleName);
             UpdateVariableByName(eVariableName.CurrentLoadPortNum, loadportNum.toString());
-            EAPEntry.Instance.ReportEvent(eEventName.MaterialRemoved);
+            EAPEntry.Instance.ReportEvent(eEventName.ReadyToUnload);
         }
         public void ReportOccupiedEvent(WaferInfo wafer, eEFEMDevice location)
         {
@@ -727,14 +848,25 @@ namespace JZNB.AOI.Service.EAP
             EAPEntry.Instance.ReportEvent(eEventName.Occupied);
         }
 
-        public void ReportUnOccupiedEvent(WaferInfo wafer, eEFEMDevice location)
+        public void ReportUnoccupiedEvent(WaferInfo wafer, eEFEMDevice location)
         {
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{wafer.WaferID} {location}", ModuleName);
             UpdateVariableByName(eVariableName.CurrentSubstrateID, wafer.WaferID);
             UpdateVariableByName(eVariableName.CurrentSubstrateLocation, location.ToString());
             EAPEntry.Instance.ReportEvent(eEventName.Unoccupied);
         }
-
+        public void ReportWaferProcessStartEvent(WaferInfo wafer)
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{wafer.WaferID}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentSubstrateID, wafer.WaferID);
+            EAPEntry.Instance.ReportEvent(eEventName.WaferProcessStart);
+        }
+        public void ReportWaferProcessEndEvent(WaferInfo wafer)
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{wafer.WaferID}", ModuleName);
+            UpdateVariableByName(eVariableName.CurrentSubstrateID, wafer.WaferID);
+            EAPEntry.Instance.ReportEvent(eEventName.WaferProcessEnd);
+        }
 
 
         public void ReportControlJobSelected(ControlJob cj)
@@ -847,6 +979,11 @@ namespace JZNB.AOI.Service.EAP
         {
             UpdateVariableByName(eVariableName.ControlState, ((int)state).ToString());
             EAPEntry.Instance.ReportEvent(eEventName.ControlStateChanged);
+        }
+
+        public void ReportAlarm(AlarmType alarm)
+        {
+            EAPEntry.Instance.ReportAlarm(alarm);
         }
 
 

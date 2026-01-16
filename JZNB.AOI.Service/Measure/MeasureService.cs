@@ -6,6 +6,7 @@ using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Base;
 using JZNB.AOI.Service.Camera;
+using JZNB.AOI.Service.EAP;
 using JZNB.AOI.Service.Motion;
 using OpenCvSharp;
 using SqlSugar;
@@ -25,11 +26,10 @@ using System.Windows.Media.Media3D;
 using static OpenCvSharp.FileStorage;
 
 namespace JZNB.AOI.Service.Measure
-{
+{   
     public class MeasureService : IMeasureService
     {
         public string ModuleName { get; set; } = "Measure";
-
         /// <summary>
         /// Notch坐标，作为寻找Mark点的位置，正常应该由recipe导入
         /// </summary>
@@ -129,7 +129,7 @@ namespace JZNB.AOI.Service.Measure
                 //var cam = camera!.GetCamera(CameraType.WhiteLightCamera);
                 //if (cam == null)
                 //{
-                //    EAPEntry.Instance.ReportAlarm(AlarmType.CameraAlarm);
+                //    eap.ReportAlarm(AlarmType.CameraAlarm);
                 //    str = Utils.TryFindResource("CannotFindCameraStr", "Cannot Find Camera");
                 //    LogService.Instance.Error(str, ModuleName);
                 //    return false;
@@ -218,7 +218,7 @@ namespace JZNB.AOI.Service.Measure
                 var cam = camera!.GetCamera(CameraType.WhiteLightCamera);
                 if (cam == null)
                 {
-                    EAPEntry.Instance.ReportAlarm(AlarmType.CameraAlarm);
+                    eap.ReportAlarm(AlarmType.CameraAlarm);
                     str = Utils.TryFindResource("CannotFindCameraStr", "Cannot Find Camera");
                     LogService.Instance.Error(str, ModuleName);
                     return false;
@@ -272,7 +272,7 @@ namespace JZNB.AOI.Service.Measure
             }
             catch (Exception ex)
             {
-                EAPEntry.Instance.ReportAlarm(AlarmType.SoftwareAlarm);
+                eap.ReportAlarm(AlarmType.SoftwareAlarm);
                 LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}:{ex}", ModuleName);
                 return false;
             }
@@ -325,7 +325,7 @@ namespace JZNB.AOI.Service.Measure
             }
             catch (Exception ex)
             {
-                EAPEntry.Instance.ReportAlarm(AlarmType.SoftwareAlarm);
+                eap.ReportAlarm(AlarmType.SoftwareAlarm);
                 LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}:{ex}", ModuleName);
                 return false;
             }
@@ -534,7 +534,7 @@ namespace JZNB.AOI.Service.Measure
             }
             catch (Exception ex)
             {
-                EAPEntry.Instance.ReportAlarm(AlarmType.SoftwareAlarm);
+                eap.ReportAlarm(AlarmType.SoftwareAlarm);
                 LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}:{ex}", ModuleName);
                 return false;
             }
@@ -564,7 +564,7 @@ namespace JZNB.AOI.Service.Measure
                 var cam = camera!.GetCamera(CameraType.WhiteLightCamera);
                 if (cam == null)
                 {
-                    EAPEntry.Instance.ReportAlarm(AlarmType.CameraAlarm);
+                    eap.ReportAlarm(AlarmType.CameraAlarm);
                     str = Utils.TryFindResource("CannotFindCameraStr", "Cannot Find Camera");
                     LogService.Instance.Error(str, ModuleName);
                     return false;
@@ -614,7 +614,7 @@ namespace JZNB.AOI.Service.Measure
             }
             catch (Exception ex)
             {
-                EAPEntry.Instance.ReportAlarm(AlarmType.SoftwareAlarm);
+                eap.ReportAlarm(AlarmType.SoftwareAlarm);
                 LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}:{ex}", ModuleName);
                 return false;
             }
@@ -624,10 +624,12 @@ namespace JZNB.AOI.Service.Measure
 
         IMotionService? motion;
         ICameraService? camera;
-        public MeasureService(IMotionService motion, ICameraService camera)
+        EAPService eap;
+        public MeasureService(IMotionService motion, ICameraService camera,EAPService eap)
         {
             this.motion = motion;
             this.camera = camera;
+            this.eap = eap;
         }
     }
 }

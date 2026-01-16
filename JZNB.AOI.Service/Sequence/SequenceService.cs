@@ -341,7 +341,7 @@ namespace JZNB.AOI.Service.Sequence
             ruleQueue.Clear();
             if (this.Rules!.Count == 0)
             {
-                EAPEntry.Instance.ReportAlarm(AlarmType.JobAlarm);
+                eap.ReportAlarm(AlarmType.JobAlarm);
                 str = Utils.TryFindResource("RulesAreEmptyStr", "Input Rules are empty");
                 LogService.Instance.Error(str, ModuleName);
                 return false;
@@ -396,7 +396,7 @@ namespace JZNB.AOI.Service.Sequence
                 }
                 if (arm1Present || arm2Present || alignerPresent)
                 {
-                    EAPEntry.Instance.ReportAlarm(AlarmType.WaferPresenceAlarm);
+                    eap.ReportAlarm(AlarmType.WaferPresenceAlarm);
                     return false;
                 }
             }
@@ -451,14 +451,14 @@ namespace JZNB.AOI.Service.Sequence
             var wafer = lpDevice.Wafers.FirstOrDefault(m => m.InSlot == tmp.InSlot);
             if (wafer == null)
             {
-                EAPEntry.Instance.ReportAlarm(AlarmType.WaferPresenceAlarm);
+                eap.ReportAlarm(AlarmType.WaferPresenceAlarm);
                 str = Utils.TryFindResource("CannotFindStr", "Can not find");
                 LogService.Instance.Error($"{str}: {tmp.InLoadPort}.{tmp.InSlot}");
                 return false;
             }
             if (armDevice.Wafer != null)
             {
-                EAPEntry.Instance.ReportAlarm(AlarmType.WaferPresenceAlarm);
+                eap.ReportAlarm(AlarmType.WaferPresenceAlarm);
                 str = Utils.TryFindResource("WaferPresentOnStr", "Wafer present on");
                 LogService.Instance.Error($"{str} {arm}");
                 return false;
@@ -473,11 +473,12 @@ namespace JZNB.AOI.Service.Sequence
                 WeakReferenceMessenger.Default.Send<WaferInfo, string>(wafer, Commons.TOKEN_UPDATE_SLOT);
                 if (!UpdateWaferPresence(wafer, occupyPos))
                 {
-                    EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                    eap.ReportAlarm(AlarmType.ComToDBAlarm);
                     return false;
                 }
                 eap.ReportOccupiedEvent(wafer, occupyPos);
-                eap.ReportUnOccupiedEvent(wafer, unoccupyPos);
+                eap.ReportUnoccupiedEvent(wafer, unoccupyPos);
+                eap.ReportWaferProcessStartEvent(wafer);
 
             }
             str = Utils.TryFindResource("EndStr", "End");
@@ -528,7 +529,7 @@ namespace JZNB.AOI.Service.Sequence
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
             if (armDevice.Wafer == null)
             {
-                EAPEntry.Instance.ReportAlarm(AlarmType.PickAndPlaceAlarm);
+                eap.ReportAlarm(AlarmType.PickAndPlaceAlarm);
                 var tmp = Utils.TryFindResource("WaferNotPresentOnStr", "Wafer not present on");
                 LogService.Instance.Error($"{tmp} {arm}");
                 return false;
@@ -540,7 +541,7 @@ namespace JZNB.AOI.Service.Sequence
             var wafer = lpDevice.Wafers.FirstOrDefault(m => m.InSlot == armDevice.Wafer.OutSlot);
             if (wafer != null)
             {
-                EAPEntry.Instance.ReportAlarm(AlarmType.WaferPresenceAlarm);
+                eap.ReportAlarm(AlarmType.WaferPresenceAlarm);
                 str = Utils.TryFindResource("WaferPresentOnStr", "Wafer present on");
                 LogService.Instance.Error($"{str} {armDevice.Wafer.OutLoadPort}.{armDevice.Wafer.OutSlot}");
                 return false;
@@ -551,13 +552,14 @@ namespace JZNB.AOI.Service.Sequence
                 armDevice.Wafer.IsUnloaded = true;
                 if (!UpdateWaferPresence(armDevice.Wafer, occupyPos))
                 {
-                    EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                    eap.ReportAlarm(AlarmType.ComToDBAlarm);
                     return false;
                 }
                 WeakReferenceMessenger.Default.Send<WaferInfo, string>(armDevice.Wafer, Commons.TOKEN_UPDATE_SLOT);
                 lpDevice.Wafers.Add(armDevice.Wafer!);
                 eap.ReportOccupiedEvent(armDevice.Wafer, occupyPos);
-                eap.ReportUnOccupiedEvent(armDevice.Wafer, unoccupyPos);
+                eap.ReportUnoccupiedEvent(armDevice.Wafer, unoccupyPos);
+                eap.ReportWaferProcessEndEvent(armDevice.Wafer);
                 armDevice.Wafer = null;
             }
 
@@ -583,13 +585,13 @@ namespace JZNB.AOI.Service.Sequence
                 {
                     if (!UpdateWaferPresence(armDevice.Wafer, eEFEMDevice.ALIGNER))
                     {
-                        EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                        eap.ReportAlarm(AlarmType.ComToDBAlarm);
                         return false;
                     }
                     EFEMDevice.Aligner.Wafer = armDevice.Wafer;
                     armDevice.Wafer = null;
                     eap.ReportOccupiedEvent(EFEMDevice.Aligner.Wafer, eEFEMDevice.ALIGNER);
-                    eap.ReportUnOccupiedEvent(EFEMDevice.Aligner.Wafer, unoccupyPos);
+                    eap.ReportUnoccupiedEvent(EFEMDevice.Aligner.Wafer, unoccupyPos);
                 }
                 var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
                 var str2 = Utils.TryFindResource("FailedStr", "Failed");
@@ -617,14 +619,14 @@ namespace JZNB.AOI.Service.Sequence
                 {
                     if (!UpdateWaferPresence(EFEMDevice.Aligner.Wafer, pos))
                     {
-                        EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                        eap.ReportAlarm(AlarmType.ComToDBAlarm);
                         return false;
                     }
                     armDevice.Wafer = EFEMDevice.Aligner.Wafer;
                     armDevice.Wafer.IsAligned = true;
                     EFEMDevice.Aligner.Wafer = null;
                     eap.ReportOccupiedEvent(armDevice.Wafer, pos);
-                    eap.ReportUnOccupiedEvent(armDevice.Wafer, eEFEMDevice.ALIGNER);
+                    eap.ReportUnoccupiedEvent(armDevice.Wafer, eEFEMDevice.ALIGNER);
                 }
                 var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
                 var str2 = Utils.TryFindResource("FailedStr", "Failed");
@@ -651,14 +653,14 @@ namespace JZNB.AOI.Service.Sequence
                 {
                     if (!UpdateWaferPresence(armDevice.Wafer, eEFEMDevice.FLIPPER))
                     {
-                        EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                        eap.ReportAlarm(AlarmType.ComToDBAlarm);
                         return false;
                     }
                     armDevice.Wafer.IsFliped = !armDevice.Wafer.IsFliped;
                     EFEMDevice.Flipper.Wafer = armDevice.Wafer;
                     armDevice.Wafer = null;
                     eap.ReportOccupiedEvent(EFEMDevice.Flipper.Wafer, eEFEMDevice.FLIPPER);
-                    eap.ReportUnOccupiedEvent(EFEMDevice.Flipper.Wafer, unoccupyPos);
+                    eap.ReportUnoccupiedEvent(EFEMDevice.Flipper.Wafer, unoccupyPos);
                 }
                 var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
                 var str2 = Utils.TryFindResource("FailedStr", "Failed");
@@ -684,13 +686,13 @@ namespace JZNB.AOI.Service.Sequence
                 {
                     if (!UpdateWaferPresence(EFEMDevice.Flipper.Wafer, pos))
                     {
-                        EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                        eap.ReportAlarm(AlarmType.ComToDBAlarm);
                         return false;
                     }
                     armDevice.Wafer = EFEMDevice.Flipper.Wafer;
                     EFEMDevice.Flipper.Wafer = null;
                     eap.ReportOccupiedEvent(armDevice.Wafer, pos);
-                    eap.ReportUnOccupiedEvent(armDevice.Wafer, eEFEMDevice.FLIPPER);
+                    eap.ReportUnoccupiedEvent(armDevice.Wafer, eEFEMDevice.FLIPPER);
                 }
                 var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
                 var str2 = Utils.TryFindResource("FailedStr", "Failed");
@@ -719,13 +721,13 @@ namespace JZNB.AOI.Service.Sequence
                 {
                     if (!UpdateWaferPresence(armDevice.Wafer, eEFEMDevice.STAGE))
                     {
-                        EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                        eap.ReportAlarm(AlarmType.ComToDBAlarm);
                         return false;
                     }
                     EFEMDevice.Stage.Wafer = armDevice.Wafer;
                     armDevice.Wafer = null;
                     eap.ReportOccupiedEvent(EFEMDevice.Stage.Wafer, eEFEMDevice.STAGE);
-                    eap.ReportUnOccupiedEvent(EFEMDevice.Stage.Wafer, unoccupyPos);
+                    eap.ReportUnoccupiedEvent(EFEMDevice.Stage.Wafer, unoccupyPos);
 
                 }
                 var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
@@ -755,14 +757,14 @@ namespace JZNB.AOI.Service.Sequence
                 {
                     if (!UpdateWaferPresence(EFEMDevice.Stage.Wafer, pos))
                     {
-                        EAPEntry.Instance.ReportAlarm(AlarmType.ComToDBAlarm);
+                        eap.ReportAlarm(AlarmType.ComToDBAlarm);
                         return false;
                     }
                     armDevice.Wafer = EFEMDevice.Stage.Wafer;
                     armDevice.Wafer.IsMeasured = true;
                     EFEMDevice.Stage.Wafer = null;
                     eap.ReportOccupiedEvent(armDevice.Wafer, pos);
-                    eap.ReportUnOccupiedEvent(armDevice.Wafer, eEFEMDevice.STAGE);
+                    eap.ReportUnoccupiedEvent(armDevice.Wafer, eEFEMDevice.STAGE);
                 }
                 var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
                 var str2 = Utils.TryFindResource("FailedStr", "Failed");

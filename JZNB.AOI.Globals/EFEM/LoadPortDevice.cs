@@ -40,7 +40,7 @@ namespace JZNB.AOI.Globals.EFEM
                 Wafers.Clear();
                 for (int i = 0; i < 25; i++)
                 {
-                    if (Mapping[i] == '1')
+                    if (Mapping[i] == '3')
                     {
                         Wafers.Add(new WaferInfo()
                         {

@@ -2,11 +2,13 @@
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using JZNB.AOI.Common;
+using JZNB.AOI.Controls.Views.EFEM;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.EFEM;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Base;
+using JZNB.AOI.Service.EAP;
 using JZNB.AOI.Service.EFEM;
 using Microsoft.IdentityModel.Logging;
 using OpenCvSharp;
@@ -46,6 +48,12 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         private eLoadPort loadPort;
 
         /// <summary>
+        /// LoadPort号
+        /// </summary>
+        [ObservableProperty]
+        private int loadPortNum;
+
+        /// <summary>
         /// 批次号
         /// </summary>
         [ObservableProperty]
@@ -65,7 +73,8 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
 
 
         BaseEFEMService efem;
-        public LoadPortViewModel(BaseEFEMService efem)
+        EAPService eap;
+        public LoadPortViewModel(BaseEFEMService efem, EAPService eap)
         {
             if (!GlobalData.CommonConfig.EFEMEnable)
             {
@@ -74,7 +83,8 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 CarrierID = "AAAAAA";
             }
             this.efem = efem;
-            LotNo = "Lot_" + DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss");          
+            this.eap = eap;
+            LotNo = "Lot_" + DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss");
 
             Slots = new ObservableCollection<SlotInfo>();
             for (int i = 1; i <= 25; i++)
@@ -109,37 +119,12 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             });
 
 
-            WeakReferenceMessenger.Default.Register<Tuple<string, string, byte>, string>(this, Commons.TOKEN_OPEN_CARRIER, (sender, data) =>
+            WeakReferenceMessenger.Default.Register<Tuple<string, byte>, string>(this, Commons.TOKEN_CARRIER_ACTION, (sender, data) =>
             {
                 var cmd = data.Item1;
-                var eapCarrierID = data.Item2;
-                var loadPortNum = data.Item3;
-                var lp = loadPortNum == 1 ? eLoadPort.LP1 : eLoadPort.LP2;
+                LoadPortNum = data.Item2;
+                var lp = LoadPortNum == 1 ? eLoadPort.LP1 : eLoadPort.LP2;
                 LoadPort = lp;
-                GlobalData.EAPOpenedLoadPortNum = loadPortNum;
-                if (!efem.GetCarrierID(LoadPort, out string carrierID))
-                {
-                    var str1 = Utils.TryFindResource("GetCarrierIDStr", "Get carrierID");
-                    var str2 = Utils.TryFindResource("FailedStr", "Failed");
-                    LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
-                    return;
-                }
-                if (eapCarrierID != carrierID)
-                {
-
-                    var str = Utils.TryFindResource("CarrierIDFromEAPErrorStr", "CarrierID From EAP Error");
-                    LogService.Instance.Error($"{str}", ModuleName);
-                    return;
-                }
-                if(GlobalData.EAPCarrierIDDict.ContainsKey(loadPortNum))
-                {
-                    GlobalData.EAPCarrierIDDict[loadPortNum] = carrierID;
-                }
-                else
-                {
-                    GlobalData.EAPCarrierIDDict.Add(loadPortNum, carrierID);
-                }
-
                 if (!Enum.TryParse<eCarrierAction>(cmd, out eCarrierAction action))
                 {
                     var str = Utils.TryFindResource("CommandFromEAPErrorStr", "Command From EAP Error");
@@ -265,12 +250,14 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 {
                     str = Utils.TryFindResource("CannotFindFoupOnLP1Str", "Can not Find Foup on LP1");
                     LogService.Instance.Warn($"{str}", ModuleName);
+                    eap.ReportAlarm(AlarmType.EFEMStateAlarm);
                     return;
                 }
                 else if (LoadPort == eLoadPort.LP2 && !EFEMDevice.EFEMIOState.LP2FoupOn)
                 {
                     str = Utils.TryFindResource("CannotFindFoupOnLP2Str", "Can not Find Foup on LP2");
                     LogService.Instance.Warn($"{str}", ModuleName);
+                    eap.ReportAlarm(AlarmType.EFEMStateAlarm);
                     return;
                 }
                 if (!efem.Lock(LoadPort))
@@ -278,37 +265,47 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                     var str1 = Utils.TryFindResource("LockStr", "Lock");
                     var str2 = Utils.TryFindResource("FailedStr", "Failed");
                     LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
+                    eap.ReportAlarm(AlarmType.LockUnlockAlarm);
                     return;
                 }
+                eap.ReportCarrierClamped(LoadPortNum, CarrierID!);
                 if (!efem.Dock(LoadPort))
                 {
                     var str1 = Utils.TryFindResource("DockStr", "Dock");
                     var str2 = Utils.TryFindResource("FailedStr", "Failed");
                     LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
+                    eap.ReportAlarm(AlarmType.DockUndockAlarm);
                     return;
                 }
+                eap.ReportCarrierDocked(LoadPortNum, CarrierID!);
                 if (!efem.OpenLoadPort(LoadPort))
                 {
                     var str1 = Utils.TryFindResource("OpenStr", "Open");
                     var str2 = Utils.TryFindResource("FailedStr", "Failed");
                     LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
+                    eap.ReportAlarm(AlarmType.OpenCloseDoorAlarm);
                     return;
                 }
+                eap.ReportCarrierDoorOpened(LoadPortNum, CarrierID!);
                 if (!efem.GetMapping(LoadPort, out string mapping))
                 {
                     var str1 = Utils.TryFindResource("GetMappingStr", "Get mapping");
                     var str2 = Utils.TryFindResource("FailedStr", "Failed");
                     LogService.Instance.Error($"{str1}: {LoadPort} {str2}", ModuleName);
+                    eap.ReportAlarm(AlarmType.ReadMappingAlarm);
                     return;
                 }
-                if(!efem.IsMappingCorrect(mapping))
+
+                if (!efem.IsMappingCorrect(mapping))
                 {
                     str = Utils.TryFindResource("MappingFormatErrorStr", "Mapping format is not correct");
                     LogService.Instance.Error($"{str}", ModuleName);
-                    return; 
+                    eap.ReportAlarm(AlarmType.SlotMapVerifyAlarm);
+                    eap.ReportCarrierMapFailed(LoadPortNum, CarrierID!);
+                    return;
                 }
-
-                Mapping = efem.ConvertToNormalMapping(mapping);
+                Mapping = efem.ConvertToSEMIMapping(mapping);
+                eap.ReportCarrierMapAvailable(LoadPortNum, CarrierID!, mapping);
                 UpdateLoadPortDeviceByMapping();
                 UpdateSlotInfoByMapping();
 
@@ -339,12 +336,14 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 {
                     str = Utils.TryFindResource("CannotFindFoupOnLP1Str", "Can not Find Foup on LP1");
                     LogService.Instance.Warn($"{str}", ModuleName);
+                    eap.ReportAlarm(AlarmType.EFEMStateAlarm);
                     return;
                 }
                 else if (LoadPort == eLoadPort.LP2 && !EFEMDevice.EFEMIOState.LP2FoupOn)
                 {
                     str = Utils.TryFindResource("CannotFindFoupOnLP2Str", "Can not Find Foup on LP2");
                     LogService.Instance.Warn($"{str}", ModuleName);
+                    eap.ReportAlarm(AlarmType.EFEMStateAlarm);
                     return;
                 }
 
@@ -353,6 +352,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                     var str1 = Utils.TryFindResource("CloseStr", "Close");
                     var str2 = Utils.TryFindResource("FailedStr", "Failed");
                     LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
+                    eap.ReportAlarm(AlarmType.OpenCloseDoorAlarm);
                     return;
                 }
                 if (!efem.Undock(LoadPort))
@@ -360,6 +360,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                     var str1 = Utils.TryFindResource("UndockStr", "Dock");
                     var str2 = Utils.TryFindResource("FailedStr", "Failed");
                     LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
+                    eap.ReportAlarm(AlarmType.DockUndockAlarm);
                     return;
                 }
                 if (!efem.Unlock(LoadPort))
@@ -367,14 +368,16 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                     var str1 = Utils.TryFindResource("UnlockStr", "Unlock");
                     var str2 = Utils.TryFindResource("FailedStr", "Failed");
                     LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
+                    eap.ReportAlarm(AlarmType.LockUnlockAlarm);
                     return;
                 }
                 CarrierID = "";
-                Mapping = "";
+                string mapping = "";
                 for (int i = 0; i < 25; i++)
                 {
-                    Mapping += "0";
+                    mapping += "0";
                 }
+                Mapping = efem.ConvertToSEMIMapping(mapping);
                 UpdateLoadPortDeviceByMapping();
                 UpdateSlotInfoByMapping();
             }).ContinueWith(t =>
@@ -409,11 +412,11 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 var slot = Slots[i];
                 slot.InLoadPort = LoadPort;
                 slot.OutLoadPort = LoadPort;
-                if (Mapping[i] == '0')
+                if (Mapping[i] == '1')
                 {
                     slot.SlotState = eSlotState.NoWafer;
                 }
-                else if (Mapping[i] == '1')
+                else if (Mapping[i] == '3')
                 {
                     slot.SlotState = eSlotState.InCarrier;
                 }

@@ -99,7 +99,7 @@ namespace JZNB.AOI.Main
             LogService.Instance.Init();
             var str = Utils.TryFindResource<string>("AppStartStr", "Application Started");
             LogService.Instance.Info(str, ModuleName);
-            InitDatabase();//默认屏蔽掉
+            //InitDatabase();//默认屏蔽掉
             InitGlobalData();
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
             DispatcherUnhandledException += App_DispatcherUnhandledException;
@@ -1934,6 +1934,20 @@ namespace JZNB.AOI.Main
                 Name = eVariableName.CurrentCarrierID.ToString(),
                 Type = "DV",
                 ValueFormat = SecsFormat.ASCII.ToString()
+            });
+            GlobalData.EAPVariables.Add(new VariableInfo()
+            {
+                VarID = (int)eVariableName.SlotMap,
+                Name = eVariableName.SlotMap.ToString(),
+                Type = "DV",
+                ValueFormat = SecsFormat.ASCII.ToString()
+            });
+            GlobalData.EAPVariables.Add(new VariableInfo()
+            {
+                VarID = (int)eVariableName.AccessMode,
+                Name = eVariableName.AccessMode.ToString(),
+                Type = "DV",
+                ValueFormat = SecsFormat.U1.ToString()
             });
             GlobalData.EAPVariables.Add(new VariableInfo()
             {

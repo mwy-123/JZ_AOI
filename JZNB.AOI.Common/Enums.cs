@@ -166,6 +166,16 @@ namespace JZNB.AOI.Common
         WaferPresenceAlarm,
 
         /// <summary>
+        /// EFEM状态报警
+        /// </summary>
+        EFEMStateAlarm,
+
+        /// <summary>
+        /// 载具 ID验证报警
+        /// </summary>
+        CarrierIDVerifyAlarm,
+
+        /// <summary>
         /// 卡槽映射验证报警
         /// </summary>
         SlotMapVerifyAlarm,
@@ -590,17 +600,19 @@ namespace JZNB.AOI.Common
     //}
     public enum eVariableName
     {
-        MachineState = 1001,       //SV I1 1:IDLE 2:RUN 3:ALARM 
+        MachineState = 1001,       //SV U1 1:IDLE 2:RUN 3:ALARM 
         EquipmentModel,         //EC ASCII
         ControlState,           //SV U1 1:OFFLINE 2:ONLINELOCAL 3:ONLINEREMOTE
         CurrentControlJob,      //DV ASCII
         CurrentProcessJob,      //DV ASCII
-        CurrentControlJobState, //DV I1
-        CurrentProcessJobState, //DV I1
+        CurrentControlJobState, //DV U1
+        CurrentProcessJobState, //DV U1
         CurrentRecipe,          //SV ASCII
         CurrentLot,          //DV ASCII
-        CurrentLoadPortNum,     //DV I1 1:LP1 2:LP2
+        CurrentLoadPortNum,     //DV U1 1:LP1 2:LP2
         CurrentCarrierID,     //DV ASCII
+        SlotMap,            //DV ASCII
+        AccessMode,         //DV U1 1:AUTO 2:MANUAL
         CurrentSubstrateID,     //DV ASCII
         CurrentSubstrateLocation, //DV ASCII
         Rows,                //DV U4
@@ -974,8 +986,8 @@ namespace JZNB.AOI.Common
 
     public enum eEFEMMode
     {
-        Manual,
-        Auto
+        AUTO = 1,
+        MANUAL,
     }
 
 

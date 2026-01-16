@@ -94,9 +94,9 @@ namespace JZNB.AOI.Common
         public static string TOKEN_UPDATE_HOST = "UPDATE_HOST";
 
         /// <summary>
-        /// 开盒
+        /// Carrier操作
         /// </summary>
-        public static string TOKEN_OPEN_CARRIER = "OPEN_CARRIER";
+        public static string TOKEN_CARRIER_ACTION = "CARRIER_ACTION";
 
         /// <summary>
         /// 更新料盒号

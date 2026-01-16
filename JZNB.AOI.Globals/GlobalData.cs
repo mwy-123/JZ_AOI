@@ -109,7 +109,7 @@ namespace JZNB.AOI.Globals
         public static string EAPSelectedLot = "";
 
         /// <summary>
-        /// S16F15用于存储CarrierID的字典
+        /// 用于存储CarrierID的字典
         /// </summary>
         public static Dictionary<int,string> EAPCarrierIDDict = new Dictionary<int, string>();
 
