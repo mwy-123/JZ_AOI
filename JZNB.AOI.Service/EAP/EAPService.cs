@@ -1187,7 +1187,7 @@ namespace JZNB.AOI.Service.EAP
                     return GetS14F9FormatErrorItem();
                 }
                 //找OBJID
-                var str = attrItem.Items[0].GetString();
+                str = attrItem.Items[0].GetString();
                 if (str.ToUpper() == "ObjID".ToUpper())
                 {
                     cjName = attrItem.Items[1].GetString();
