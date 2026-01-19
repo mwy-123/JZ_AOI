@@ -25,7 +25,7 @@ namespace JZNB.AOI.Controls.Views.Map
 
         public static readonly DependencyProperty WaferDiameterProperty =
             DependencyProperty.Register("WaferDiameter", typeof(double), typeof(DieShiftMapUC),
-                new PropertyMetadata(600.0, OnWaferParametersChanged));
+                new PropertyMetadata(300.0, OnWaferParametersChanged)); // 默认直径300
 
         public static readonly DependencyProperty RowsProperty =
             DependencyProperty.Register("Rows", typeof(int), typeof(DieShiftMapUC),
@@ -42,6 +42,21 @@ namespace JZNB.AOI.Controls.Views.Map
         public static readonly DependencyProperty DieHeightProperty =
             DependencyProperty.Register("DieHeight", typeof(double), typeof(DieShiftMapUC),
                 new PropertyMetadata(10.0, OnWaferParametersChanged));
+
+        // 放大倍数：默认放大一倍（1.8）
+        public static readonly DependencyProperty ZoomFactorProperty =
+            DependencyProperty.Register("ZoomFactor", typeof(double), typeof(DieShiftMapUC),
+                new PropertyMetadata(1.8, OnZoomFactorChanged));
+
+        // X轴方向：true=向右为正（默认），false=向左为正
+        public static readonly DependencyProperty XAxisRightPositiveProperty =
+            DependencyProperty.Register("XAxisRightPositive", typeof(bool), typeof(DieShiftMapUC),
+                new PropertyMetadata(true, OnAxisDirectionChanged));
+
+        // Y轴方向：true=向上为正（默认），false=向下为正
+        public static readonly DependencyProperty YAxisUpPositiveProperty =
+            DependencyProperty.Register("YAxisUpPositive", typeof(bool), typeof(DieShiftMapUC),
+                new PropertyMetadata(true, OnAxisDirectionChanged));
 
         #endregion
 
@@ -77,6 +92,33 @@ namespace JZNB.AOI.Controls.Views.Map
             set => SetValue(DieHeightProperty, value);
         }
 
+        /// <summary>
+        /// 放大倍数：默认放大一倍（1.8）
+        /// </summary>
+        public double ZoomFactor
+        {
+            get => (double)GetValue(ZoomFactorProperty);
+            set => SetValue(ZoomFactorProperty, value);
+        }
+
+        /// <summary>
+        /// X轴方向：true=向右为正（默认），false=向左为正
+        /// </summary>
+        public bool XAxisRightPositive
+        {
+            get => (bool)GetValue(XAxisRightPositiveProperty);
+            set => SetValue(XAxisRightPositiveProperty, value);
+        }
+
+        /// <summary>
+        /// Y轴方向：true=向上为正（默认），false=向下为正
+        /// </summary>
+        public bool YAxisUpPositive
+        {
+            get => (bool)GetValue(YAxisUpPositiveProperty);
+            set => SetValue(YAxisUpPositiveProperty, value);
+        }
+
         #endregion
 
         #region Private Fields
@@ -89,6 +131,11 @@ namespace JZNB.AOI.Controls.Views.Map
         private static readonly SolidColorBrush GrayBrush = Brushes.Gray;        // 零偏移
         private static readonly SolidColorBrush LightBlueBrush = new SolidColorBrush(Color.FromArgb(100, 173, 216, 230)); // 无数据
 
+        // 坐标轴颜色
+        private static readonly SolidColorBrush AxisBrush = Brushes.DarkGray;
+        private static readonly SolidColorBrush TickBrush = new SolidColorBrush(Color.FromArgb(180, 100, 100, 100));
+        private static readonly SolidColorBrush TickLabelBrush = new SolidColorBrush(Color.FromArgb(200, 50, 50, 50));
+
         // 箭头参数
         private const double ArrowScale = 25.0; // 箭头缩放系数
         private const double MinArrowLength = 0;
@@ -96,7 +143,8 @@ namespace JZNB.AOI.Controls.Views.Map
 
         // 布局参数
         private Point _center;
-        private double _radius;
+        private double _radius; // 实际晶圆半径（考虑放大倍数）
+        private double _displayRadius; // 显示半径（(晶圆直径+50)*放大系数）
         private double _spacingX;
         private double _spacingY;
         private double _dieDiagonalLength = 0; // Die对角线长度
@@ -134,6 +182,24 @@ namespace JZNB.AOI.Controls.Views.Map
             }
         }
 
+        private static void OnZoomFactorChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var control = (DieShiftMapUC)d;
+            if (control._isInitialized)
+            {
+                control.RedrawAll();
+            }
+        }
+
+        private static void OnAxisDirectionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var control = (DieShiftMapUC)d;
+            if (control._isInitialized)
+            {
+                control.RedrawAll();
+            }
+        }
+
         #endregion
 
         #region Initialization
@@ -146,8 +212,8 @@ namespace JZNB.AOI.Controls.Views.Map
             CalculateLayout();
             CalculateDieDiagonalLength();
             DrawWaferOutline();
-            // 不再自动绘制所有箭头，只绘制有数据的箭头
-            DrawAllDataArrows();
+            DrawCoordinateAxes();  // 绘制带刻度的坐标轴
+            DrawAllDataArrows();  // 绘制箭头（在上层）
             _isInitialized = true;
         }
 
@@ -156,19 +222,25 @@ namespace JZNB.AOI.Controls.Views.Map
             double canvasWidth = ActualWidth;
             double canvasHeight = ActualHeight;
 
-            double margin = 40;
+            double margin = 20;
             double availableWidth = canvasWidth - 2 * margin;
             double availableHeight = canvasHeight - 2 * margin;
 
             // 使用可用区域的最小值作为绘制尺寸
             double drawSize = Math.Min(availableWidth, availableHeight);
 
-            _radius = Math.Min(drawSize / 2, WaferDiameter / 2);
-            // 中心点应该是Canvas的中心，不是size/2
+            // 画的圆的直径应该是（晶圆直径+50）*放大系数
+            double displayDiameter = (WaferDiameter + 50) * ZoomFactor;
+            _displayRadius = Math.Min(drawSize / 2, displayDiameter / 2);
+            
+            // 实际晶圆半径（考虑放大倍数）
+            _radius = (WaferDiameter * ZoomFactor) / 2;
+            
+            // 中心点应该是Canvas的中心
             _center = new Point(canvasWidth / 2, canvasHeight / 2);
 
-            _spacingX = (2 * _radius) / Columns;
-            _spacingY = (2 * _radius) / Rows;
+            _spacingX = (2 * _displayRadius) / Columns;
+            _spacingY = (2 * _displayRadius) / Rows;
         }
 
         private void CalculateDieDiagonalLength()
@@ -184,38 +256,369 @@ namespace JZNB.AOI.Controls.Views.Map
             CalculateLayout();
             CalculateDieDiagonalLength();
             DrawWaferOutline();
-            // 重新绘制所有已添加的数据箭头
-            DrawAllDataArrows();
+            DrawCoordinateAxes();  // 绘制带刻度的坐标轴
+            DrawAllDataArrows();  // 绘制箭头（在上层）
         }
 
         #endregion
 
         #region Drawing Methods
 
+        /// <summary>
+        /// 绘制带刻度的坐标轴（超过晶圆边界）
+        /// </summary>
+        private void DrawCoordinateAxes()
+        {
+            // 计算坐标轴延伸长度：显示半径 + Die宽度
+            double axisExtension = Math.Max(DieWidth, DieHeight) + 10; // 额外增加25像素
+            double axisLength = _displayRadius + axisExtension;
+            
+            // 1. 绘制X轴
+            double xStart, xEnd;
+            PointCollection xArrowPoints;
+            
+            if (XAxisRightPositive)
+            {
+                // 向右为正：箭头在右侧
+                xStart = _center.X - axisLength;
+                xEnd = _center.X + axisLength;
+                xArrowPoints = new PointCollection
+                {
+                    new Point(_center.X + axisLength - 12, _center.Y - 6),
+                    new Point(_center.X + axisLength, _center.Y),
+                    new Point(_center.X + axisLength - 12, _center.Y + 6)
+                };
+            }
+            else
+            {
+                // 向左为正：箭头在左侧
+                xStart = _center.X + axisLength;
+                xEnd = _center.X - axisLength;
+                xArrowPoints = new PointCollection
+                {
+                    new Point(_center.X - axisLength + 12, _center.Y - 6),
+                    new Point(_center.X - axisLength, _center.Y),
+                    new Point(_center.X - axisLength + 12, _center.Y + 6)
+                };
+            }
+            
+            var xAxis = new Line
+            {
+                X1 = xStart,
+                Y1 = _center.Y,
+                X2 = xEnd,
+                Y2 = _center.Y,
+                Stroke = AxisBrush,
+                StrokeThickness = 1.5
+            };
+            
+            // X轴箭头
+            var xArrow = new Polygon
+            {
+                Points = xArrowPoints,
+                Fill = AxisBrush,
+                Stroke = AxisBrush
+            };
+            
+            // X轴标签位置
+            var xLabel = new TextBlock
+            {
+                Text = "X",
+                FontSize = 12,
+                FontWeight = FontWeights.Bold,
+                Foreground = AxisBrush,
+                Background = Brushes.White,
+                Padding = new Thickness(2)
+            };
+            
+            if (XAxisRightPositive)
+            {
+                // 标签在右侧
+                Canvas.SetLeft(xLabel, _center.X + axisLength + 5);
+            }
+            else
+            {
+                // 标签在左侧
+                Canvas.SetLeft(xLabel, _center.X - axisLength - 20);
+            }
+            Canvas.SetTop(xLabel, _center.Y - 15);
+            
+            // 2. 绘制Y轴
+            double yStart, yEnd;
+            PointCollection yArrowPoints;
+            
+            if (YAxisUpPositive)
+            {
+                // 向上为正：箭头在上方
+                yStart = _center.Y + axisLength;
+                yEnd = _center.Y - axisLength;
+                yArrowPoints = new PointCollection
+                {
+                    new Point(_center.X - 6, _center.Y - axisLength + 12),
+                    new Point(_center.X, _center.Y - axisLength),
+                    new Point(_center.X + 6, _center.Y - axisLength + 12)
+                };
+            }
+            else
+            {
+                // 向下为正：箭头在下方
+                yStart = _center.Y - axisLength;
+                yEnd = _center.Y + axisLength;
+                yArrowPoints = new PointCollection
+                {
+                    new Point(_center.X - 6, _center.Y + axisLength - 12),
+                    new Point(_center.X, _center.Y + axisLength),
+                    new Point(_center.X + 6, _center.Y + axisLength - 12)
+                };
+            }
+            
+            var yAxis = new Line
+            {
+                X1 = _center.X,
+                Y1 = yStart,
+                X2 = _center.X,
+                Y2 = yEnd,
+                Stroke = AxisBrush,
+                StrokeThickness = 1.5
+            };
+            
+            // Y轴箭头
+            var yArrow = new Polygon
+            {
+                Points = yArrowPoints,
+                Fill = AxisBrush,
+                Stroke = AxisBrush
+            };
+            
+            // Y轴标签位置
+            var yLabel = new TextBlock
+            {
+                Text = "Y",
+                FontSize = 12,
+                FontWeight = FontWeights.Bold,
+                Foreground = AxisBrush,
+                Background = Brushes.White,
+                Padding = new Thickness(2)
+            };
+            Canvas.SetLeft(yLabel, _center.X + 5);
+            
+            if (YAxisUpPositive)
+            {
+                // 标签在上方
+                Canvas.SetTop(yLabel, _center.Y - axisLength - 15);
+            }
+            else
+            {
+                // 标签在下方
+                Canvas.SetTop(yLabel, _center.Y + axisLength + 5);
+            }
+            
+            // 3. 绘制刻度线和标签（刻度以25为单位，不需要次刻度线）
+            DrawTickMarks(axisLength);
+            
+            // 4. 添加到画布
+            MainCanvas.Children.Add(xAxis);
+            MainCanvas.Children.Add(xArrow);
+            MainCanvas.Children.Add(xLabel);
+            
+            MainCanvas.Children.Add(yAxis);
+            MainCanvas.Children.Add(yArrow);
+            MainCanvas.Children.Add(yLabel);
+        }
+
+        /// <summary>
+        /// 绘制刻度线和刻度标签
+        /// X轴刻度线在上方，文字在下方
+        /// Y轴刻度线在左侧，文字在右侧
+        /// 正数不显示"+"号，只显示数字
+        /// 刻度以25为单位，不需要次刻度线
+        /// 多画一个刻度线（延伸到晶圆外25像素）
+        /// </summary>
+        private void DrawTickMarks(double axisLength)
+        {
+            // 刻度以25为单位，考虑放大倍数
+            double tickInterval = 25.0 * ZoomFactor;
+            
+            // 计算显示的刻度数量（显示到晶圆边缘，再额外多一个刻度）
+            int tickCount = (int)(_displayRadius / tickInterval); 
+            
+            // 绘制X轴刻度
+            for (int i = 1; i <= tickCount; i++)
+            {
+                double xPosRight = _center.X + (i * tickInterval);
+                double xPosLeft = _center.X - (i * tickInterval);
+                
+                // 根据X轴方向决定正负号
+                // 正数不显示"+"号，只显示数字（显示实际物理值，不是放大后的值）
+                double actualValue = i * 25; // 实际物理值
+                string rightLabel = XAxisRightPositive ? $"{actualValue:F0}" : $"-{actualValue:F0}";
+                string leftLabel = XAxisRightPositive ? $"-{actualValue:F0}" : $"{actualValue:F0}";
+                
+                // 右侧刻度线（显示在X轴上方）
+                var rightTick = new Line
+                {
+                    X1 = xPosRight,
+                    Y1 = _center.Y,        // 从X轴开始
+                    X2 = xPosRight,
+                    Y2 = _center.Y - 12,   // 向上延伸
+                    Stroke = TickBrush,
+                    StrokeThickness = 1.2
+                };
+                
+                // 右侧刻度标签（显示在X轴下方）
+                var rightTickLabel = new TextBlock
+                {
+                    Text = rightLabel,
+                    FontSize = 9,
+                    FontWeight = FontWeights.Bold,
+                    Foreground = TickLabelBrush,
+                    Background = Brushes.White,
+                    Padding = new Thickness(2),
+                    HorizontalAlignment = HorizontalAlignment.Center
+                };
+                Canvas.SetLeft(rightTickLabel, xPosRight - 10);
+                Canvas.SetTop(rightTickLabel, _center.Y + 5); // 在X轴下方
+                
+                // 左侧刻度线（显示在X轴上方）
+                var leftTick = new Line
+                {
+                    X1 = xPosLeft,
+                    Y1 = _center.Y,        // 从X轴开始
+                    X2 = xPosLeft,
+                    Y2 = _center.Y - 12,   // 向上延伸
+                    Stroke = TickBrush,
+                    StrokeThickness = 1.2
+                };
+                
+                // 左侧刻度标签（显示在X轴下方）
+                var leftTickLabel = new TextBlock
+                {
+                    Text = leftLabel,
+                    FontSize = 9,
+                    FontWeight = FontWeights.Bold,
+                    Foreground = TickLabelBrush,
+                    Background = Brushes.White,
+                    Padding = new Thickness(2),
+                    HorizontalAlignment = HorizontalAlignment.Center
+                };
+                Canvas.SetLeft(leftTickLabel, xPosLeft - 10);
+                Canvas.SetTop(leftTickLabel, _center.Y + 5); // 在X轴下方
+                
+                MainCanvas.Children.Add(rightTick);
+                MainCanvas.Children.Add(rightTickLabel);
+                MainCanvas.Children.Add(leftTick);
+                MainCanvas.Children.Add(leftTickLabel);
+            }
+            
+            // 绘制Y轴刻度
+            for (int i = 1; i <= tickCount; i++)
+            {
+                double yPosUp = _center.Y - (i * tickInterval);
+                double yPosDown = _center.Y + (i * tickInterval);
+                
+                // 根据Y轴方向决定正负号
+                // 正数不显示"+"号，只显示数字（显示实际物理值，不是放大后的值）
+                double actualValue = i * 25; // 实际物理值
+                string upLabel = YAxisUpPositive ? $"{actualValue:F0}" : $"-{actualValue:F0}";
+                string downLabel = YAxisUpPositive ? $"-{actualValue:F0}" : $"{actualValue:F0}";
+                
+                // 上方刻度线（显示在Y轴左侧）
+                var upTick = new Line
+                {
+                    X1 = _center.X,        // 从Y轴开始
+                    Y1 = yPosUp,
+                    X2 = _center.X - 12,   // 向左延伸
+                    Y2 = yPosUp,
+                    Stroke = TickBrush,
+                    StrokeThickness = 1.2
+                };
+                
+                // 上方刻度标签（显示在Y轴右侧）
+                var upTickLabel = new TextBlock
+                {
+                    Text = upLabel,
+                    FontSize = 9,
+                    FontWeight = FontWeights.Bold,
+                    Foreground = TickLabelBrush,
+                    Background = Brushes.White,
+                    Padding = new Thickness(2),
+                    HorizontalAlignment = HorizontalAlignment.Left
+                };
+                Canvas.SetLeft(upTickLabel, _center.X + 5); // 在Y轴右侧
+                Canvas.SetTop(upTickLabel, yPosUp - 8);
+                
+                // 下方刻度线（显示在Y轴左侧）
+                var downTick = new Line
+                {
+                    X1 = _center.X,        // 从Y轴开始
+                    Y1 = yPosDown,
+                    X2 = _center.X - 12,   // 向左延伸
+                    Y2 = yPosDown,
+                    Stroke = TickBrush,
+                    StrokeThickness = 1.2
+                };
+                
+                // 下方刻度标签（显示在Y轴右侧）
+                var downTickLabel = new TextBlock
+                {
+                    Text = downLabel,
+                    FontSize = 9,
+                    FontWeight = FontWeights.Bold,
+                    Foreground = TickLabelBrush,
+                    Background = Brushes.White,
+                    Padding = new Thickness(2),
+                    HorizontalAlignment = HorizontalAlignment.Left
+                };
+                Canvas.SetLeft(downTickLabel, _center.X + 5); // 在Y轴右侧
+                Canvas.SetTop(downTickLabel, yPosDown - 8);
+                
+                MainCanvas.Children.Add(upTick);
+                MainCanvas.Children.Add(upTickLabel);
+                MainCanvas.Children.Add(downTick);
+                MainCanvas.Children.Add(downTickLabel);
+            }
+            
+            // 绘制原点刻度标签（放在X轴下方、Y轴右侧的交点处）
+            var originLabel = new TextBlock
+            {
+                Text = "0",
+                FontSize = 10,
+                FontWeight = FontWeights.Bold,
+                Foreground = Brushes.DarkRed,
+                Background = Brushes.White,
+                Padding = new Thickness(2),
+                HorizontalAlignment = HorizontalAlignment.Left
+            };
+            Canvas.SetLeft(originLabel, _center.X + 5);  // Y轴右侧
+            Canvas.SetTop(originLabel, _center.Y + 5);   // X轴下方
+            MainCanvas.Children.Add(originLabel);
+        }
+
         private void DrawWaferOutline()
         {
+            // 绘制晶圆轮廓（直径=(晶圆直径+50)*放大系数）
             var circle = new Ellipse
             {
-                Width = _radius * 2,
-                Height = _radius * 2,
+                Width = _displayRadius * 2,
+                Height = _displayRadius * 2,
                 Stroke = Brushes.LightGray,
                 StrokeThickness = 1.5,
                 Fill = Brushes.Transparent
             };
 
-            Canvas.SetLeft(circle, _center.X - _radius);
-            Canvas.SetTop(circle, _center.Y - _radius);
+            Canvas.SetLeft(circle, _center.X - _displayRadius);
+            Canvas.SetTop(circle, _center.Y - _displayRadius);
             MainCanvas.Children.Add(circle);
         }
 
         private Point GetDieCenter(int row, int col)
         {
-            double startX = _center.X - _radius;
-            double startY = _center.Y - _radius;
+            double startX = _center.X - _displayRadius;  // 使用 _displayRadius
+            double startY = _center.Y - _displayRadius;  // 使用 _displayRadius
 
-            // 计算每个Die的间距
-            double cellWidth = (2 * _radius) / Columns;
-            double cellHeight = (2 * _radius) / Rows;
+            // 计算每个Die的间距（考虑放大倍数）
+            double cellWidth = (2 * _displayRadius) / Columns;
+            double cellHeight = (2 * _displayRadius) / Rows;
 
             // Die中心点 = 起始位置 + (列号 + 0.5) * 单元格宽度
             double x = startX + (col + 0.5) * cellWidth;
@@ -229,6 +632,7 @@ namespace JZNB.AOI.Controls.Views.Map
             double dx = point.X - _center.X;
             double dy = point.Y - _center.Y;
             double distance = Math.Sqrt(dx * dx + dy * dy);
+            // 判断是否在实际晶圆内部（使用实际直径，考虑放大倍数）
             return distance <= _radius;
         }
 
@@ -297,13 +701,24 @@ namespace JZNB.AOI.Controls.Views.Map
             }
             else
             {
-                // 计算箭头方向和长度
-                double magnitude = dieShift * ArrowScale;
+                // 计算箭头方向和长度（考虑放大倍数）
+                double magnitude = dieShift * ArrowScale * ZoomFactor;
                 magnitude = Math.Max(MinArrowLength, Math.Min(MaxArrowLength, magnitude));
 
-                // 数学坐标系：Y正方向向上，屏幕坐标系：Y正方向向下，所以Y取反
+                // 根据坐标轴方向调整箭头方向
                 double directionX = xOffset / dieShift;  // X方向单位向量
-                double directionY = -yOffset / dieShift; // Y方向单位向量（取反）
+                double directionY = yOffset / dieShift;  // Y方向单位向量
+                
+                // 根据坐标轴方向调整Y方向
+                if (YAxisUpPositive)
+                {
+                    directionY = -directionY; // 向上为正，屏幕Y向下，所以取反
+                }
+                // 如果X轴向左为正，需要取反X方向
+                if (!XAxisRightPositive)
+                {
+                    directionX = -directionX;
+                }
 
                 // 计算箭头终点
                 double endX = center.X + directionX * magnitude;
