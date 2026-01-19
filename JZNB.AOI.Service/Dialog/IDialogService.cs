@@ -36,7 +36,7 @@ namespace JZNB.AOI.Service.Dialog
         /// <typeparam name="T">IUserControl类型</typeparam>
         /// <param name="key">注册的Key</param>
         /// <returns></returns>
-        public bool? ShowKeyedDialog<T>(string key) where T : IUserControl;
+        public bool? ShowKeyedDialog<T>(string key, bool isShowBtn = true) where T : IUserControl;
 
         /// <summary>
         /// 显示自定义Dialog

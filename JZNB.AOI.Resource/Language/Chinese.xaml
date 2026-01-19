@@ -220,7 +220,9 @@
     <sys:String x:Key="ABSMessageReceivedStr">收到ABS消息</sys:String>
     <sys:String x:Key="PresentMessageErrorStr">是否有料信息错误</sys:String>
     <sys:String x:Key="RemoveCarrierIDByKeyStr">通过键删除料盒号</sys:String>
-    <sys:String x:Key="UseEFEMSimulatorStr">使用EFEM模拟器</sys:String>
+    <sys:String x:Key="AbortAllJobStr">结束所有任务</sys:String>
+    <sys:String x:Key="AbortCurrentJobStr">结束当前任务</sys:String>
+    <sys:String x:Key="AreYouSureContinueStr">确认继续吗?</sys:String>
 
 
 

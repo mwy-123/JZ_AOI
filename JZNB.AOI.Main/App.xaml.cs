@@ -486,6 +486,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<ICaliperService, CaliperService>();
 
             NavService.Container.AddSingleton<TowerConfigViewModel>();
+            NavService.Container.AddKeyedTransient<IUserControl, AbortUC>("Abort");
             NavService.Container.AddKeyedTransient<IUserControl, WaferPresenceUC>("WaferPresence");
             NavService.Container.AddSingleton<WaferPresenceViewModel>();
 

@@ -214,10 +214,12 @@
     <sys:String x:Key="ABSMessageReceivedStr">ABS Message Received</sys:String>
     <sys:String x:Key="PresentMessageErrorStr">Present Message Error</sys:String>
     <sys:String x:Key="RemoveCarrierIDByKeyStr">Remove CarrierID By Key</sys:String>
-    <sys:String x:Key="UseEFEMSimulatorStr">Use EFEM Simulator</sys:String>
+    <sys:String x:Key="AbortAllJobStr">Abort All Jobs</sys:String>
+    <sys:String x:Key="AbortCurrentJobStr">Abort Current Job</sys:String>
+    <sys:String x:Key="AreYouSureContinueStr">Are You Sure Continue?</sys:String>
 
-    
-   
+
+
 
 
 

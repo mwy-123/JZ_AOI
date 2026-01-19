@@ -1,0 +1,15 @@
+﻿<UserControl x:Class="JZNB.AOI.Controls.Views.Job.AbortUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Job"
+             mc:Ignorable="d" 
+             d:DesignHeight="300" d:DesignWidth="400">
+    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center">
+        <Button x:Name="btnAbortCurrentJob" Content="{DynamicResource AbortCurrentJobStr}" Style="{StaticResource ButtonPrimary}" Margin="10" Width="150" Height="60" 
+            Click="btnAbortCurrentJob_Click"/>
+        <Button x:Name="btnAbortAllJob" Content="{DynamicResource AbortAllJobStr}" Style="{StaticResource ButtonPrimary}" Margin="10"  Width="150" Height="60"
+            Click="btnAbortAllJob_Click"/>
+    </StackPanel>
+</UserControl>

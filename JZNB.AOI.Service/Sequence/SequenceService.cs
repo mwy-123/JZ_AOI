@@ -22,35 +22,7 @@ using System.Windows.Documents;
 
 namespace JZNB.AOI.Service.Sequence
 {
-    public enum eStateFlow
-    {
-        Init,
-        CheckFlowState,
-        PickFromLoadPort_ARM1,
-        PickFromLoadPort_ARM2,
-        PlaceToAligner_ARM1,
-        PlaceToAligner_ARM2,
-        Align,
-        PickFromAligner_ARM1,
-        PickFromAligner_ARM2,
-        PickFromFlipper_ARM1,
-        PickFromFlipper_ARM2,
-        PlaceToFlipper_ARM1,
-        PlaceToFlipper_ARM2,
-        PlaceToStage_ARM1,
-        PlaceToStage_ARM2,
-        PickFromStage_ARM1,
-        PickFromStage_ARM2,
-        PlaceToLoadPort_ARM1,
-        PlaceToLoadPort_ARM2,
-        Quit,
-    }
 
-    public enum eSequenceStep
-    {
-        StepOne,
-        StepTwo
-    }
     public class SequenceService : ISequenceService
     {
         /// <summary>
@@ -73,9 +45,12 @@ namespace JZNB.AOI.Service.Sequence
 
         Queue<eStateFlow> stateQueue = new Queue<eStateFlow>();
 
+
+        protected Task<bool> AlignerTask { get; set; }
+
         private void FillStateQueue(eSequenceStep step)
         {
-            if (step == eSequenceStep.StepOne)
+            if (step == eSequenceStep.Prepare)
             {
                 stateQueue.Enqueue(eStateFlow.CheckFlowState);
                 stateQueue.Enqueue(eStateFlow.PickFromLoadPort_ARM1);       //1#
@@ -131,13 +106,13 @@ namespace JZNB.AOI.Service.Sequence
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            if(rules.Count ==0)
+            if (rules.Count == 0)
             {
                 LogService.Instance.Warn($"Rules count is 0, no wafer to process", ModuleName);
                 return false;
             }
             this.Rules = rules;
-           
+
 
             stateQueue.Enqueue(eStateFlow.Init);
             //第一步
@@ -152,7 +127,7 @@ namespace JZNB.AOI.Service.Sequence
                 {
                     case eStateFlow.Init:
                         InitDeviceState();
-                        FillStateQueue(eSequenceStep.StepOne);
+                        FillStateQueue(eSequenceStep.Prepare);
                         if (!FillRuleQueue())
                         {
                             return false;
@@ -163,7 +138,7 @@ namespace JZNB.AOI.Service.Sequence
                         }
                         break;
                     case eStateFlow.CheckFlowState:
-                        if (GlobalData.EmergencyStop)
+                        if (GlobalData.EmergencyStop || GlobalData.AbortCurrentJob || GlobalData.AbortCurrentJob)
                         {
                             return false;
                         }
@@ -182,10 +157,20 @@ namespace JZNB.AOI.Service.Sequence
                         }
                         break;
                     case eStateFlow.Align:
-                        if (!AlignSequence(AlignAngle))
+
+                        AlignerTask = Task<bool>.Run(() =>
                         {
-                            return false;
-                        }
+                            return AlignSequence(AlignAngle);
+                        }).ContinueWith(t =>
+                        {
+                            if (!t.Result)
+                            {
+                                GlobalData.EmergencyStop = true;
+                                LogService.Instance.Debug($" GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
+                            }
+                            return true;
+                        });
+
 
                         break;
                     case eStateFlow.PickFromAligner_ARM2:
@@ -231,10 +216,10 @@ namespace JZNB.AOI.Service.Sequence
                 switch (state)
                 {
                     case eStateFlow.Init:
-                        FillStateQueue(eSequenceStep.StepTwo);
+                        FillStateQueue(eSequenceStep.Cycle);
                         break;
                     case eStateFlow.CheckFlowState:
-                        if (GlobalData.EmergencyStop)
+                        if (GlobalData.EmergencyStop || GlobalData.AbortCurrentJob || GlobalData.AbortCurrentJob)
                         {
                             return false;
                         }
@@ -264,10 +249,18 @@ namespace JZNB.AOI.Service.Sequence
                         }
                         break;
                     case eStateFlow.Align:
-                        if (!AlignSequence(AlignAngle))
+                        AlignerTask = Task<bool>.Run(() =>
                         {
-                            return false;
-                        }
+                            return AlignSequence(AlignAngle);
+                        }).ContinueWith(t =>
+                        {
+                            if (!t.Result)
+                            {
+                                GlobalData.EmergencyStop = true;
+                                LogService.Instance.Debug($" GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
+                            }
+                            return true;
+                        });
                         break;
 
                     case eStateFlow.PlaceToFlipper_ARM2:
@@ -614,6 +607,11 @@ namespace JZNB.AOI.Service.Sequence
             eEFEMDevice pos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
             if (armDevice.Wafer == null && EFEMDevice.Aligner.Wafer != null)
             {
+                if (!AlignerTask.Result)
+                {
+                    LogService.Instance.Debug($"AlignerTask.Result is {AlignerTask.Result}");
+                    return false;
+                }
                 var result = efem!.PickFromAligner(arm, EFEMDevice.Aligner.Wafer.InSlot);
                 if (result)
                 {

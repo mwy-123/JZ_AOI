@@ -26,6 +26,7 @@ using JZNB.AOI.Service.Sequence;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Xaml.Behaviors.Media;
 using System;
+using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -227,6 +228,11 @@ namespace JZNB.AOI.Auto.ViewModel
                 {
                     if (GlobalData.CJList.TryTake(out ControlJob? cj))
                     {
+                        if (cj.State != eControlJobState.QUEUED.ToString())
+                        {
+                            LogService.Instance.Info($"{cj.CJName}:{cj.State}", ModuleName);
+                            continue;
+                        }
                         var str = Utils.TryFindResource("WaitJobEventStr", "Wait Job Event");
                         LogService.Instance.Info($"{str}", ModuleName);
                         GlobalData.JobEvent.WaitOne();
@@ -370,6 +376,15 @@ namespace JZNB.AOI.Auto.ViewModel
                         GlobalData.TowerState.Alarm = true;
                         eap.ReportControlJobAborted(cj);
                     }
+                    if (GlobalData.AbortAllJob)
+                    {
+                        LogService.Instance.Debug($"GlobalData.AbortAllJob is {GlobalData.AbortAllJob}");
+                        foreach (var job in GlobalData.CJList)
+                        {
+                            job.State = eControlJobState.ABORTED.ToString();
+                        }
+                    }
+
                     GlobalData.JobEvent.Reset();
                     str = Utils.TryFindResource("ResetJobEventStr", "Set job event");
                     LogService.Instance.Info($"{str}", ModuleName);
@@ -922,8 +937,7 @@ namespace JZNB.AOI.Auto.ViewModel
         [RelayCommand(CanExecute = nameof(CanExecute))]
         private void AbortJob()
         {
-            GlobalData.AbortCurrentJob = true;
-            GlobalData.AbortAllJob = true;
+            dialog!.ShowKeyedDialog<IUserControl>("Abort",false);
         }
 
         /// <summary>
@@ -934,7 +948,7 @@ namespace JZNB.AOI.Auto.ViewModel
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            var result = dialog!.ShowKeyedDialog<IUserControl>("WaferPresence");
+            var result = dialog!.ShowKeyedDialog<IUserControl>("WaferPresence",true);
             if (result.HasValue && result.Value == true)
             {
                 var wafers = wpVM!.Wafers;

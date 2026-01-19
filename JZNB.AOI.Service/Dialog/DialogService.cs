@@ -19,11 +19,10 @@ namespace JZNB.AOI.Service.Dialog
     {
         public delegate void DialogClosedDelegate(ButtonResult buttonResult, object parameter = null);
 
-        public bool? ShowKeyedDialog<T>(string key) where T : IUserControl
+        public bool? ShowKeyedDialog<T>(string key, bool isShowBtn = true) where T : IUserControl
         {
             var owner = GetActiveWindow();
-            DialogBase dialogBase = new DialogBase();
-
+            DialogBase dialogBase = new DialogBase(isShowBtn);
             if (owner != null)
             {
                 dialogBase.Owner = owner;
@@ -41,7 +40,7 @@ namespace JZNB.AOI.Service.Dialog
             return dialogBase.ShowDialog();
         }
 
-
+      
 
         public bool? ShowDialog(string title, string message)
         {

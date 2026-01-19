@@ -1298,4 +1298,40 @@ namespace JZNB.AOI.Common
         SOH
     }
 
+    /// <summary>
+    /// 取放料流程状态机
+    /// </summary>
+    public enum eStateFlow
+    {
+        Init,
+        CheckFlowState,
+        PickFromLoadPort_ARM1,
+        PickFromLoadPort_ARM2,
+        PlaceToAligner_ARM1,
+        PlaceToAligner_ARM2,
+        Align,
+        PickFromAligner_ARM1,
+        PickFromAligner_ARM2,
+        PickFromFlipper_ARM1,
+        PickFromFlipper_ARM2,
+        PlaceToFlipper_ARM1,
+        PlaceToFlipper_ARM2,
+        PlaceToStage_ARM1,
+        PlaceToStage_ARM2,
+        PickFromStage_ARM1,
+        PickFromStage_ARM2,
+        PlaceToLoadPort_ARM1,
+        PlaceToLoadPort_ARM2,
+        Quit,
+    }
+
+    /// <summary>
+    /// 
+    /// </summary>
+    public enum eSequenceStep
+    {
+        Prepare,
+        Cycle
+    }
+
 }
