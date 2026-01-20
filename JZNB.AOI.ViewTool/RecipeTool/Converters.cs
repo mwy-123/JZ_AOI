@@ -13,7 +13,8 @@ namespace JZNB.AOI.ViewTool.RecipeTool
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
             bool flag = value is bool b && b;
-            return flag ? TrueBrush : FalseBrush;
+            return flag ? TrueBrush : FalseBrush; 
+
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
