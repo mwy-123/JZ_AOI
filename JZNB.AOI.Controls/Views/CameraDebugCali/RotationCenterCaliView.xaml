@@ -366,9 +366,7 @@
 
                         <!-- ROI绘制模块 -->
                         <camera:RoiDrawingView
-                        RoiList="{Binding RoiList, Mode=TwoWay}"
-                        IsDrawingRoi="{Binding IsDrawingRoi, Mode=TwoWay}"
-                        SelectedRoi="{Binding SelectedRoi, Mode=TwoWay}"
+                        ROILayers="{Binding ROILayers.ListROIs, Mode=TwoWay}"
                         ShowSelectedRoiCommand="{Binding ShowSelectedRoiCommand}"
                         HideSelectedRoiCommand="{Binding HideSelectedRoiCommand}"
                         ShowAllRoiCommand="{Binding ShowAllRoiCommand}"
@@ -761,16 +759,10 @@
 
                     <camera:ImageOperationView  
                                                   Grid.Column="0"
-                                                   ShowSaveButton="True"
-                                                   ShowLoadButton="True"
-                                                    ShowCrosshairButton="True"
-                                                    ShowGridButton="True"
                                                     DrawRectangleCommand="{Binding DrawRectangleCommand}"
                                                     DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
                                                     DrawCircleCommand="{Binding DrawCircleCommand}"
                                                     DrawEllipseCommand="{Binding DrawEllipseCommand}"
-                                                    DrawPolygonCommand="{Binding DrawPolygonCommand}"
-                                                    DrawFreeRegionCommand="{Binding DrawFreeRegionCommand}"
 
                                                     SaveImageCommand="{Binding SaveImageCommand}"
                                                     LoadImageCommand="{Binding LoadImageCommand}"/>
@@ -780,13 +772,10 @@
                             Grid.Column="1"
                             IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
                             IsBusy ="{Binding IsBusy}"
+                            Layers="{Binding Layers, Mode=TwoWay}"
                             IsGrabbing="{Binding SelectedCamera.IsGrabbing}"
                             FrameCount="{Binding FrameCount}"
-                            SelectCamera="{Binding SelectedCamera}"
-                            IsCalibrating="{Binding IsCalibrating, Mode=TwoWay}"
                             StatusText="{Binding StatusText}"
-                            RoiList="{Binding RoiList}"
-                            IsDrawingRoi="{Binding IsDrawingRoi, Mode=TwoWay}"
                             FrameData="{Binding CurrentFrameData}"/>
 
                 </Grid>

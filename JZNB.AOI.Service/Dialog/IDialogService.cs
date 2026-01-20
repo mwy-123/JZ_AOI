@@ -55,6 +55,8 @@ namespace JZNB.AOI.Service.Dialog
         /// <returns></returns>
         bool? ShowCustomDialog<T, T2>(object parameter);
 
+        bool? ShowCustomDialog<T, T2>(object parameter, bool isShowBtn = true, DialogClosedDelegate callback = null);
+
         /// <summary>
         /// 显示自定义Dialog(有参传递) 且 不显示 窗口按钮
         /// </summary>

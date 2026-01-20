@@ -163,7 +163,7 @@ namespace JZNB.AOI.Controls.Views.Map
                                 Crack = random.Next(1, 10),
                                 IsGood = random.Next(0, 2) > 0 ? true : false,
                                 ToolTip = $"Position: ({row}, {col})\n" +
-                                          $"Row/Column: ({row}, {col})"
+                                          $"Row/Col: ({row}, {col})"
                             };
 
                             // 设置一些特殊状态的晶粒作为示例

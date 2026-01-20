@@ -109,16 +109,10 @@
                         </Grid.ColumnDefinitions>
                         <cameraControls:ImageOperationView  
                             Grid.Column="0"
-                             ShowSaveButton="True"
-                             ShowLoadButton="True"
-                              ShowCrosshairButton="True"
-                              ShowGridButton="True"
                               DrawRectangleCommand="{Binding DrawRectangleCommand}"
                               DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
                               DrawCircleCommand="{Binding DrawCircleCommand}"
                               DrawEllipseCommand="{Binding DrawEllipseCommand}"
-                              DrawPolygonCommand="{Binding DrawPolygonCommand}"
-                              DrawFreeRegionCommand="{Binding DrawFreeRegionCommand}"
 
                               SaveImageCommand="{Binding SaveImageCommand}"
                               LoadImageCommand="{Binding LoadImageCommand}"/>

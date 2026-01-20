@@ -1,4 +1,5 @@
 ﻿using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Camera.ROI;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Configuration;
@@ -16,66 +17,21 @@ namespace JZNB.AOI.Controls.Views.Camera
         #region 依赖属性 - 数据
 
         /// <summary>
-        /// ROI列表
+        /// ROI管理图层
         /// </summary>
-        public static readonly DependencyProperty RoiListProperty =
-            DependencyProperty.Register(
-                nameof(RoiList),
-                typeof(ObservableCollection<RoiItem>),
-                typeof(RoiDrawingView),
-                new FrameworkPropertyMetadata(
-                    null,                                              // 默认值为 null
-                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault)); // 默认双向绑定
-
-
-        /// <summary>
-        /// ROI列表
-        /// </summary>
-        public ObservableCollection<RoiItem>? RoiList
+        public ROILayer ROILayers
         {
-            get => (ObservableCollection<RoiItem>?)GetValue(RoiListProperty);
-            set => SetValue(RoiListProperty, value);
+            get { return (ROILayer)GetValue(ROILayersProperty); }
+            set { SetValue(ROILayersProperty, value); }
         }
 
-
-        /// <summary>
-        /// 选中的ROI
-        /// </summary>
-        public static readonly DependencyProperty SelectedRoiProperty =
+        public static readonly DependencyProperty ROILayersProperty =
             DependencyProperty.Register(
-                nameof(SelectedRoi),
-                typeof(RoiItem),
+                nameof(ROILayers),
+                typeof(ROILayer),
                 typeof(RoiDrawingView),
-                new FrameworkPropertyMetadata(
-                    null,
-                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,  // 双向绑定
-                    OnSelectedRoiChanged));               // 值变更回调方法
+                new FrameworkPropertyMetadata(new ROILayer(), FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
-        /// <summary>
-        /// 选中的ROI
-        /// </summary>
-        public RoiItem? SelectedRoi
-        {
-            get => (RoiItem?)GetValue(SelectedRoiProperty);
-            set => SetValue(SelectedRoiProperty, value);
-        }
-
-
-        /// <summary>
-        /// 是否正在绘制ROI
-        /// </summary>
-        public static readonly DependencyProperty IsDrawingRoiProperty =
-            DependencyProperty.Register(
-                nameof(IsDrawingRoi), 
-                typeof(bool), 
-                typeof(RoiDrawingView),
-                new PropertyMetadata(false));
-
-        public bool IsDrawingRoi
-        {
-            get { return (bool)GetValue(IsDrawingRoiProperty); }
-            set { SetValue(IsDrawingRoiProperty, value); }
-        }
         #endregion
 
         #region 依赖属性 - 显示/隐藏命令
@@ -324,81 +280,11 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         #endregion
 
-        #region 路由事件
-        /// <summary>
-        /// 注册选中ROI变更路由事件
-        /// </summary>
-        public static readonly RoutedEvent SelectedRoiChangedEvent =
-            EventManager.RegisterRoutedEvent(
-                nameof(SelectedRoiChanged),
-                RoutingStrategy.Bubble,
-                typeof(RoutedPropertyChangedEventHandler<RoiItem>),
-                typeof(RoiDrawingView));
-
-        /// <summary>
-        /// 选中ROI变更路由事件包装器
-        /// </summary>
-        public event RoutedPropertyChangedEventHandler<RoiItem> SelectedRoiChanged
-        {
-            add => AddHandler(SelectedRoiChangedEvent, value);
-            remove => RemoveHandler(SelectedRoiChangedEvent, value);
-        }
-
-        #endregion
-
         #region 构造函数
 
         public RoiDrawingView()
         {
             InitializeComponent();
-            this.Unloaded += RoiDrawingView_Unloaded;
-        }
-
-        #endregion
-
-        #region 依赖属性变更回调
-
-        private static void OnSelectedRoiChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        {
-            if (d is RoiDrawingView control)  // 模式匹配：确认类型并转换
-            {
-                // 创建路由事件参数
-                var args = new RoutedPropertyChangedEventArgs<RoiItem>(
-                    e.OldValue as RoiItem,
-                    e.NewValue as RoiItem,
-                    SelectedRoiChangedEvent);  // 关联的路由事件
-                control.RaiseEvent(args);    // 触发路由事件
-            }
-        }
-
-        #endregion
-
-
-        #region 公共方法
-
-        /// <summary>
-        /// 获取ROI数量
-        /// </summary>
-        public int GetRoiCount() => RoiList?.Count ?? 0;
-
-        /// <summary>
-        /// 获取可见ROI数量
-        /// </summary>
-        public int GetVisibleRoiCount()
-        {
-            if (RoiList == null) return 0;
-            int count = 0;
-            foreach (var roi in RoiList)
-            {
-                if (roi.IsVisible) count++;
-            }
-            return count;
-        }
-
-        private void RoiDrawingView_Unloaded(object sender, RoutedEventArgs e)
-        {
-            // 取消Unloaded事件自身的订阅（可选，加速GC）
-            this.Unloaded -= RoiDrawingView_Unloaded;
         }
         #endregion
     }

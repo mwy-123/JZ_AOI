@@ -1,29 +1,21 @@
-﻿using CommunityToolkit.Mvvm.Messaging;
+﻿using CommunityToolkit.Mvvm.Input;
 using HalconDotNet;
-using HandyControl.Controls;
 using JZNB.AOI.Common;
-using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Camera;
-using OpenCvSharp;
-using System;
-using System.Collections.ObjectModel;
-using System.Threading.Tasks;
+using JZNB.AOI.Model.Camera.ROI;
+using JZNB.AOI.Model.UIInteraction;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media.Effects;
 using System.Windows.Threading;
-using Point = System.Windows.Point;
-using Size = System.Windows.Size;
 
 namespace JZNB.AOI.Controls.Views.Camera
 {
-    public delegate void ToCreateEventHandler(RoiDrawRequest request);
     /// <summary>
-    /// 图像显示模块
+    /// 图像显示模块 - 第一部分：基础结构与ROI绘制
     /// </summary>
-    public partial class ImageDisplayView : UserControl
+    public partial class ImageDisplayView : UserControl, IImageDisplayInterface
     {
         #region 私有字段
 
@@ -45,76 +37,14 @@ namespace JZNB.AOI.Controls.Views.Camera
         /// <summary>
         /// 图像宽度（像素）
         /// </summary>
-        private double _internalImageWidth;
+        private double _imageWidth;
 
         /// <summary>
         /// 图像高度（像素）
         /// </summary>
-        private double _internalImageHeight;
+        private double _imageHeight;
 
-
-        /// <summary>
-        /// 是否正在绘制ROI（内部状态）
-        /// </summary>
-        private bool _isDrawingRoiInternal;
-
-        /// <summary>
-        /// 当前绘制的ROI类型
-        /// </summary>
-        private RoiType _currentRoiType;
-
-        /// <summary>
-        /// 当前绘制颜色
-        /// </summary>
-        private string _currentDrawColor = "green";
-
-        /// <summary>
-        /// 当前绘制请求ID
-        /// </summary>
-        private Guid _currentRequestId;
-
-        private string currentRequestSource;
-
-        /// <summary>
-        /// 是否是第一张图像
-        /// </summary>
-        private bool _isFirstImage = true;
-
-        /// <summary>
-        /// 是否已注册消息
-        /// </summary>
-        private bool _isMessagesRegistered;
-
-        //*******************************十字线与网格线//*******************************
-        /// <summary>
-        /// 是否显示十字线
-        /// </summary>
-        private bool showCrosshair;
-
-        /// <summary>
-        /// 是否显示网格线
-        /// </summary>
-        private bool showGrid;
-
-        /// <summary>
-        /// 十字线颜色
-        /// </summary>
-        private string crosshairColor = "red";
-
-        /// <summary>
-        /// 网格线颜色
-        /// </summary>
-        private string gridColor = "red";
-
-        /// <summary>
-        /// 网格行数
-        /// </summary>
-        private int gridRows = 8;
-
-        /// <summary>
-        /// 网格列数
-        /// </summary>
-        private int gridCols = 8;
+        private CancellationTokenSource? _renderCts;
         #endregion
 
         #region 日志标识
@@ -125,14 +55,6 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         #region 公共属性
 
-        public event ToCreateEventHandler ToCreateEventHandler;
-
-        public void OnToCreateEvent(RoiDrawRequest request)
-        {
-            ToCreateEventHandler?.Invoke(request);
-        }
-
-        public RoiItem LastRoiTtem { get; set; }
         /// <summary>
         /// 当前缩放比例
         /// </summary>
@@ -140,13 +62,13 @@ namespace JZNB.AOI.Controls.Views.Camera
         {
             get
             {
-                if (HWindow == null || _internalImageWidth <= 0) return 1.0;
+                if (CurrentHWinow == null || _imageWidth <= 0) return 1.0;
                 try
                 {
-                    HWindow.GetPart(out HTuple row1, out HTuple col1, out HTuple row2, out HTuple col2);
+                    CurrentHWinow.GetPart(out HTuple row1, out HTuple col1, out HTuple row2, out HTuple col2);
                     double visibleWidth = col2.D - col1.D;
                     if (visibleWidth <= 0) return 1.0;
-                    return _internalImageWidth / visibleWidth;
+                    return _imageWidth / visibleWidth;
                 }
                 catch
                 {
@@ -154,17 +76,6 @@ namespace JZNB.AOI.Controls.Views.Camera
                 }
             }
         }
-
-
-        /// <summary>
-        /// 获取HWindow对象
-        /// </summary>
-        public HWindow? HWindow => HalconWindow?.HalconWindow;
-
-        /// <summary>
-        /// 获取Halcon控件
-        /// </summary>
-        public HSmartWindowControlWPF HalconWindowControl => HalconWindow;
 
         /// <summary>
         /// 窗口是否已初始化
@@ -187,176 +98,136 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         #endregion
 
-        #region 依赖属性 - 十字线和网格线
-
-        /// <summary>
-        /// 是否显示十字线
-        /// </summary>
-        public static readonly DependencyProperty ShowCrosshairProperty =
-            DependencyProperty.Register(
-                nameof(ShowCrosshair),
-                typeof(bool),
-                typeof(ImageDisplayView),
-                new FrameworkPropertyMetadata(false,
-                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
-                    OnShowCrosshairChanged));
-
-        public bool ShowCrosshair
-        {
-            get => (bool)GetValue(ShowCrosshairProperty);
-            set => SetValue(ShowCrosshairProperty, value);
-        }
-
-        private static void OnShowCrosshairChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        {
-            if (d is ImageDisplayView view)
-            {
-                view.showCrosshair = (bool)e.NewValue;
-                view.RenderFrame(useFlush: true);
-                LogService.Instance.Debug($"十字线显示状态: {view.showCrosshair}", view.LogSource);
-            }
-        }
-
-        /// <summary>
-        /// 是否显示网格线
-        /// </summary>
-        public static readonly DependencyProperty ShowGridProperty =
-            DependencyProperty.Register(
-                nameof(ShowGrid),
-                typeof(bool),
-                typeof(ImageDisplayView),
-                new FrameworkPropertyMetadata(false,
-                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
-                    OnShowGridChanged));
-
-        public bool ShowGrid
-        {
-            get => (bool)GetValue(ShowGridProperty);
-            set => SetValue(ShowGridProperty, value);
-        }
-
-        private static void OnShowGridChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        {
-            if (d is ImageDisplayView view)
-            {
-                view.showGrid = (bool)e.NewValue;
-                view.RenderFrame(useFlush: true);
-                LogService.Instance.Debug($"网格线显示状态: {view.ShowGrid}", view.LogSource);
-            }
-        }
-
-        /// <summary>
-        /// 十字线颜色
-        /// </summary>
-        public static readonly DependencyProperty CrosshairColorProperty =
-            DependencyProperty.Register(
-                nameof(CrosshairColor),
-                typeof(string),
-                typeof(ImageDisplayView),
-                new PropertyMetadata("red", OnCrosshairColorChanged));
-
-        public string CrosshairColor
-        {
-            get => (string)GetValue(CrosshairColorProperty);
-            set => SetValue(CrosshairColorProperty, value);
-        }
-
-        private static void OnCrosshairColorChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        {
-            if (d is ImageDisplayView view)
-            {
-                view.crosshairColor = e.NewValue as string ?? "red";
-                if (view.showCrosshair)
-                    view.RenderFrame(useFlush: true);
-            }
-        }
-
-        /// <summary>
-        /// 网格线颜色
-        /// </summary>
-        public static readonly DependencyProperty GridColorProperty =
-            DependencyProperty.Register(
-                nameof(GridColor),
-                typeof(string),
-                typeof(ImageDisplayView),
-                new PropertyMetadata("red", OnGridColorChanged));
-
-        public string GridColor
-        {
-            get => (string)GetValue(GridColorProperty);
-            set => SetValue(GridColorProperty, value);
-        }
-
-        private static void OnGridColorChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        {
-            if (d is ImageDisplayView view)
-            {
-                view.gridColor = e.NewValue as string ?? "red";
-                if (view.showGrid)
-                    view.RenderFrame(useFlush: true);
-            }
-        }
-
-        /// <summary>
-        /// 网格行数
-        /// </summary>
-        public static readonly DependencyProperty GridRowsProperty =
-            DependencyProperty.Register(
-                nameof(GridRows),
-                typeof(int),
-                typeof(ImageDisplayView),
-                new PropertyMetadata(3, OnGridConfigChanged));
-
-        public int GridRows
-        {
-            get => (int)GetValue(GridRowsProperty);
-            set => SetValue(GridRowsProperty, value);
-        }
-
-        /// <summary>
-        /// 网格列数
-        /// </summary>
-        public static readonly DependencyProperty GridColsProperty =
-            DependencyProperty.Register(
-                nameof(GridCols),
-                typeof(int),
-                typeof(ImageDisplayView),
-                new PropertyMetadata(3, OnGridConfigChanged));
-
-        public int GridCols
-        {
-            get => (int)GetValue(GridColsProperty);
-            set => SetValue(GridColsProperty, value);
-        }
-
-        private static void OnGridConfigChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        {
-            if (d is ImageDisplayView view)
-            {
-                view.gridRows = view.GridRows;
-                view.gridCols = view.GridCols;
-                if (view.showGrid)
-                    view.RenderFrame(useFlush: true);
-            }
-        }
-
-        #endregion
-
         #region 依赖属性 - 状态
 
         public static readonly DependencyProperty IsConnectedProperty =
-            DependencyProperty.Register(
-                nameof(IsConnected),
-                typeof(bool),
-                typeof(ImageDisplayView),
+            DependencyProperty.Register(nameof(IsConnected), typeof(bool), typeof(ImageDisplayView),
                 new PropertyMetadata(false));
 
         public bool IsConnected
         {
-            get { return (bool)GetValue(IsConnectedProperty); }
-            set { SetValue(IsConnectedProperty, value); }
+            get => (bool)GetValue(IsConnectedProperty);
+            set => SetValue(IsConnectedProperty, value);
         }
 
+        public static readonly DependencyProperty IsGrabbingProperty =
+            DependencyProperty.Register(nameof(IsGrabbing), typeof(bool), typeof(ImageDisplayView),
+                new PropertyMetadata(false));
+
+        public bool IsGrabbing
+        {
+            get => (bool)GetValue(IsGrabbingProperty);
+            set => SetValue(IsGrabbingProperty, value);
+        }
+
+        public static readonly DependencyProperty IsBusyProperty =
+            DependencyProperty.Register(nameof(IsBusy), typeof(bool), typeof(ImageDisplayView),
+                new PropertyMetadata(false));
+
+        public bool IsBusy
+        {
+            get => (bool)GetValue(IsBusyProperty);
+            set => SetValue(IsBusyProperty, value);
+        }
+
+        public static readonly DependencyProperty StatusTextProperty =
+            DependencyProperty.Register(nameof(StatusText), typeof(string), typeof(ImageDisplayView),
+                new PropertyMetadata("未连接"));
+
+        /// <summary>
+        /// 状态文本信息
+        /// </summary>
+        public string StatusText
+        {
+            get => (string)GetValue(StatusTextProperty);
+            set => SetValue(StatusTextProperty, value);
+        }
+
+        public static readonly DependencyProperty IsCalibratingProperty =
+            DependencyProperty.Register(nameof(IsCalibrating), typeof(bool), typeof(ImageDisplayView),
+                new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+
+        /// <summary>
+        /// 是否正在标定
+        /// </summary>
+        public bool IsCalibrating
+        {
+            get => (bool)GetValue(IsCalibratingProperty);
+            set => SetValue(IsCalibratingProperty, value);
+        }
+
+        #endregion
+
+
+        #region IImageDisplayService 图层访问
+
+        /// <summary>
+        /// 图像图层
+        /// </summary>
+        public ImageLayer ImageLayer => GetLayer<ImageLayer>();
+
+        /// <summary>
+        /// 轮廓图层
+        /// </summary>
+        public ContourLayer ContourLayer => GetLayer<ContourLayer>();
+
+        /// <summary>
+        /// ROI图层
+        /// </summary>
+        public ROILayer ROILayer => GetLayer<ROILayer>();
+
+        /// <summary>
+        /// 辅助线图层
+        /// </summary>
+        public GuideLayer GuideLayer => GetLayer<GuideLayer>();
+
+        /// <summary>
+        /// 标注图层
+        /// </summary>
+        public AnnotationLayer AnnotationLayer => GetLayer<AnnotationLayer>();
+
+        /// <summary>
+        /// 获取图层（泛型）
+        /// </summary>
+        public T? GetLayer<T>() where T : DisplayLayer
+        {
+            var layerType = typeof(T) switch
+            {
+                Type t when t == typeof(ImageLayer) => DisplayLayerType.Image,
+                Type t when t == typeof(ContourLayer) => DisplayLayerType.Contours,
+                Type t when t == typeof(ROILayer) => DisplayLayerType.Rois,
+                Type t when t == typeof(GuideLayer) => DisplayLayerType.Guides,
+                Type t when t == typeof(AnnotationLayer) => DisplayLayerType.Annotations,
+                _ => DisplayLayerType.Image
+            };
+
+            return GetLayer(layerType) as T;
+        }
+
+
+        /// <summary>
+        /// 显示服务接口 - 用于 ViewModel 访问控件方法
+        /// </summary>
+        public static readonly DependencyProperty DisplayServiceProperty =
+            DependencyProperty.Register(
+                nameof(DisplayService),
+                typeof(IImageDisplayInterface),
+                typeof(ImageDisplayView),
+                new FrameworkPropertyMetadata(
+                    null,
+                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+
+        /// <summary>
+        /// 显示服务接口
+        /// </summary>
+        public IImageDisplayInterface? DisplayService
+        {
+            get => (IImageDisplayInterface?)GetValue(DisplayServiceProperty);
+            set => SetValue(DisplayServiceProperty, value);
+        }
+        #endregion
+
+        #region 依赖属性 - 图像信息
 
         /// <summary>
         /// 图片数据
@@ -380,94 +251,94 @@ namespace JZNB.AOI.Controls.Views.Camera
             set { SetValue(FrameDataProperty, value); }
         }
 
-        public static readonly DependencyProperty IsGrabbingProperty =
-            DependencyProperty.Register(
-                nameof(IsGrabbing),
-                typeof(bool),
-                typeof(ImageDisplayView),
-                new PropertyMetadata(false));
-
-        public bool IsGrabbing
+        /// <summary>
+        /// FrameData 属性变化回调
+        /// </summary>
+        private static void OnFrameDataChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            get { return (bool)GetValue(IsGrabbingProperty); }
-            set { SetValue(IsGrabbingProperty, value); }
-        }
-
-        public static readonly DependencyProperty IsBusyProperty =
-            DependencyProperty.Register(nameof(IsBusy), typeof(bool), typeof(ImageDisplayView),
-                new PropertyMetadata(false));
-
-        public bool IsBusy
-        {
-            get => (bool)GetValue(IsBusyProperty);
-            set => SetValue(IsBusyProperty, value);
-        }
-
-        public static readonly DependencyProperty IsDrawingRoiProperty =
-            DependencyProperty.Register(nameof(IsDrawingRoi), typeof(bool), typeof(ImageDisplayView),
-                new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnIsDrawingRoiChanged));
-
-        private static void OnIsDrawingRoiChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        {
-            // 当外部设置IsDrawingRoi为false时，可能需要取消内部绘制状态
-            if (d is ImageDisplayView view && e.NewValue is bool newValue && !newValue)
+            if (d is ImageDisplayView view)
             {
-                view._isDrawingRoiInternal = false;
+                view.HandleFrameDataChangedAsync(e.OldValue as FrameData, e.NewValue as FrameData);
             }
         }
 
-        public bool IsDrawingRoi
-        {
-            get => (bool)GetValue(IsDrawingRoiProperty);
-            set => SetValue(IsDrawingRoiProperty, value);
-        }
-
-        public static readonly DependencyProperty StatusTextProperty =
-            DependencyProperty.Register(nameof(StatusText), typeof(string), typeof(ImageDisplayView),
-                new PropertyMetadata("未连接"));
-
-        public string StatusText
-        {
-            get => (string)GetValue(StatusTextProperty);
-            set => SetValue(StatusTextProperty, value);
-        }
 
         /// <summary>
-        /// 当前选择的相机
+        /// 处理 FrameData 变化
         /// </summary>
-        public static readonly DependencyProperty SelectCameraProperty =
-            DependencyProperty.Register(
-            nameof(SelectCamera),
-            typeof(ICamera),
-            typeof(ImageDisplayView),
-            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
-
-        public ICamera SelectCamera
+        private async void HandleFrameDataChangedAsync(FrameData? oldFrame, FrameData? newFrame)
         {
-            get { return (ICamera)GetValue(SelectCameraProperty); }
-            set { SetValue(SelectCameraProperty, value); }
+            if (newFrame == null || !newFrame.IsValid || !_isHwindowInit)
+                return;
+
+            // 取消之前的转换任务
+            _renderCts?.Cancel();
+            _renderCts = new CancellationTokenSource();
+            var token = _renderCts.Token;
+
+            HObject? hImage = null;
+            HTuple width = new HTuple(), height = new HTuple();
+            try
+            {
+                hImage = await Task.Run(() =>
+                {
+                    token.ThrowIfCancellationRequested();
+
+                    try
+                    {
+                        var image = newFrame.ToHObject();
+                        token.ThrowIfCancellationRequested();
+                        if (image != null)
+                        {
+                            HOperatorSet.GetImageSize(image, out width, out height);
+                            _imageWidth = width.D;
+                            _imageHeight = height.D;
+                        }
+                        return image;
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        throw;
+                    }
+                    catch (Exception ex)
+                    {
+                        LogService.Instance.Error($"转换图像失败: {ex.Message}", LogSource);
+                        return null;
+                    }
+                }, token);
+
+                if (token.IsCancellationRequested || hImage == null)
+                    return;
+
+                if (_currentDisplayImage == null)
+                {
+                    ImageToWindow();
+                }
+
+                var layer = GetLayer(DisplayLayerType.Image);
+                if (layer is ImageLayer imageLayer)
+                {
+                    imageLayer.SetImage(hImage);
+                    FrameCount = newFrame.FrameId;
+                    RequestRender();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // 正常取消，忽略
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"异步显示图像失败: {ex.Message}", LogSource);
+            }
+            finally
+            {
+                hImage?.Dispose();
+                width?.Dispose();
+                height?.Dispose();
+            }
         }
 
-        #endregion
-
-        #region 依赖属性 - 图像信息
-
-
-
-
-        public static readonly DependencyProperty CrossCenterDataProperty =
-            DependencyProperty.Register(
-                nameof(CrossCenterData),
-                typeof(RowColumn),
-                typeof(ImageDisplayView),
-                new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnCrossCenterDataChanged));
-
-
-        public RowColumn CrossCenterData
-        {
-            get { return (RowColumn)GetValue(CrossCenterDataProperty); }
-            set { SetValue(CrossCenterDataProperty, value); }
-        }
 
 
         public static readonly DependencyProperty FrameCountProperty =
@@ -480,6 +351,56 @@ namespace JZNB.AOI.Controls.Views.Camera
             set => SetValue(FrameCountProperty, value);
         }
 
+
+
+        /// <summary>
+        /// 图层管理
+        /// </summary>
+        public Dictionary<DisplayLayerType, DisplayLayer> Layers
+        {
+            get { return (Dictionary<DisplayLayerType, DisplayLayer>)GetValue(LayersProperty); }
+            set { SetValue(LayersProperty, value); }
+        }
+
+        public static readonly DependencyProperty LayersProperty =
+            DependencyProperty.Register(
+                nameof(Layers),
+                typeof(Dictionary<DisplayLayerType, DisplayLayer>),
+                typeof(ImageDisplayView),
+                new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+
+
+
+        /// <summary>
+        /// ROI管理图层
+        /// </summary>
+        public ROILayer ROILayers
+        {
+            get { return (ROILayer)GetValue(ROILayersProperty); }
+            set { SetValue(ROILayersProperty, value); }
+        }
+
+        public static readonly DependencyProperty ROILayersProperty =
+            DependencyProperty.Register(
+                nameof(ROILayers),
+                typeof(ROILayer),
+                typeof(ImageDisplayView),
+                new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+
+
+
+
+        /// <summary>
+        /// 窗口句柄
+        /// </summary>
+        public HWindow CurrentHWinow
+        {
+            get { return (HWindow)GetValue(CurrentHWinowProperty); }
+            set { SetValue(CurrentHWinowProperty, value); }
+        }
+
+        public static readonly DependencyProperty CurrentHWinowProperty =
+            DependencyProperty.Register(nameof(CurrentHWinow), typeof(HWindow), typeof(ImageDisplayView), new FrameworkPropertyMetadata(null,FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
         #endregion
 
         #region 依赖属性 - 显示文本
@@ -512,16 +433,6 @@ namespace JZNB.AOI.Controls.Views.Camera
         {
             get => (string)GetValue(DrawingHintTextProperty);
             set => SetValue(DrawingHintTextProperty, value);
-        }
-
-        public static readonly DependencyProperty NoImageHintTextProperty =
-            DependencyProperty.Register(nameof(NoImageHintText), typeof(string), typeof(ImageDisplayView),
-                new PropertyMetadata("暂无图像"));
-
-        public string NoImageHintText
-        {
-            get => (string)GetValue(NoImageHintTextProperty);
-            set => SetValue(NoImageHintTextProperty, value);
         }
 
         #endregion
@@ -558,16 +469,6 @@ namespace JZNB.AOI.Controls.Views.Camera
             set => SetValue(ShowMouseInfoProperty, value);
         }
 
-        public static readonly DependencyProperty ShowNoImageHintProperty =
-            DependencyProperty.Register(nameof(ShowNoImageHint), typeof(bool), typeof(ImageDisplayView),
-                new PropertyMetadata(false));
-
-        public bool ShowNoImageHint
-        {
-            get => (bool)GetValue(ShowNoImageHintProperty);
-            set => SetValue(ShowNoImageHintProperty, value);
-        }
-
         public static readonly DependencyProperty ShowImageSizeProperty =
             DependencyProperty.Register(nameof(ShowImageSize), typeof(bool), typeof(ImageDisplayView),
                 new PropertyMetadata(true));
@@ -598,118 +499,6 @@ namespace JZNB.AOI.Controls.Views.Camera
             set => SetValue(ShowFrameRateProperty, value);
         }
 
-
-
-        public static readonly DependencyProperty IsCalibratingProperty =
-            DependencyProperty.Register(
-                nameof(IsCalibrating),
-                typeof(bool),
-                typeof(ImageDisplayView),
-                new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
-
-        /// <summary>
-        /// 是否正在标定
-        /// </summary>
-        public bool IsCalibrating
-        {
-            get { return (bool)GetValue(IsCalibratingProperty); }
-            set { SetValue(IsCalibratingProperty, value); }
-        }
-
-        #endregion
-
-        #region 依赖属性 - 外观
-
-        public static readonly DependencyProperty CardMarginProperty =
-            DependencyProperty.Register(nameof(CardMargin), typeof(Thickness), typeof(ImageDisplayView),
-                new PropertyMetadata(new Thickness(0)));
-
-        public Thickness CardMargin
-        {
-            get => (Thickness)GetValue(CardMarginProperty);
-            set => SetValue(CardMarginProperty, value);
-        }
-
-        public static readonly DependencyProperty StatusBarMarginProperty =
-            DependencyProperty.Register(nameof(StatusBarMargin), typeof(Thickness), typeof(ImageDisplayView),
-                new PropertyMetadata(new Thickness(0, 4, 0, 0)));
-
-        public Thickness StatusBarMargin
-        {
-            get => (Thickness)GetValue(StatusBarMarginProperty);
-            set => SetValue(StatusBarMarginProperty, value);
-        }
-
-        public static readonly DependencyProperty CardEffectProperty =
-            DependencyProperty.Register(nameof(CardEffect), typeof(Effect), typeof(ImageDisplayView),
-                new PropertyMetadata(null));
-
-        public Effect? CardEffect
-        {
-            get => (Effect?)GetValue(CardEffectProperty);
-            set => SetValue(CardEffectProperty, value);
-        }
-
-        #endregion
-
-        #region 依赖属性 - ROI相关
-
-        public static readonly DependencyProperty RoiListProperty =
-            DependencyProperty.Register(
-                nameof(RoiList),
-                typeof(ObservableCollection<RoiItem>),
-                typeof(ImageDisplayView),
-                new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnRoiListChanged));
-
-        private static void OnRoiListChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        {
-            if (d is ImageDisplayView view)
-            {
-                // ROI列表变更时刷新显示
-                view.RenderFrame(useFlush: true);
-            }
-        }
-
-        public ObservableCollection<RoiItem>? RoiList
-        {
-            get => (ObservableCollection<RoiItem>?)GetValue(RoiListProperty);
-            set => SetValue(RoiListProperty, value);
-        }
-
-        #endregion
-
-        #region 路由事件
-
-        public static readonly RoutedEvent WindowInitializedEvent =
-            EventManager.RegisterRoutedEvent(nameof(WindowInitialized), RoutingStrategy.Bubble,
-                typeof(RoutedEventHandler), typeof(ImageDisplayView));
-
-        public event RoutedEventHandler WindowInitialized
-        {
-            add => AddHandler(WindowInitializedEvent, value);
-            remove => RemoveHandler(WindowInitializedEvent, value);
-        }
-
-        public static readonly RoutedEvent RoiDrawCompletedEvent =
-            EventManager.RegisterRoutedEvent(nameof(RoiDrawCompleted), RoutingStrategy.Bubble,
-                typeof(RoutedEventHandler), typeof(ImageDisplayView));
-
-        public event RoutedEventHandler RoiDrawCompleted
-        {
-            add => AddHandler(RoiDrawCompletedEvent, value);
-            remove => RemoveHandler(RoiDrawCompletedEvent, value);
-        }
-
-        public static readonly RoutedEvent RoiDrawCancelledEvent =
-            EventManager.RegisterRoutedEvent(nameof(RoiDrawCancelled), RoutingStrategy.Bubble,
-                typeof(RoutedEventHandler), typeof(ImageDisplayView));
-
-        public event RoutedEventHandler RoiDrawCancelled
-        {
-            add => AddHandler(RoiDrawCancelledEvent, value);
-            remove => RemoveHandler(RoiDrawCancelledEvent, value);
-        }
-
         #endregion
 
         #region 构造函数
@@ -717,428 +506,9 @@ namespace JZNB.AOI.Controls.Views.Camera
         public ImageDisplayView()
         {
             InitializeComponent();
-
             Loaded += OnLoaded;
             Unloaded += OnUnloaded;
             SizeChanged += OnSizeChanged;
-        }
-
-        #endregion
-
-        #region 消息注册
-
-        /// <summary>
-        /// 注册所有消息处理器
-        /// </summary>
-        private void RegisterMessages()
-        {
-            if (_isMessagesRegistered) return;
-
-            // 自适应窗口消息
-            WeakReferenceMessenger.Default.Register<string, string>(
-                this,                                                                   // 谁在听：我(ImageDisplayView)
-                Commons.TOKEN_IMAGE_FIT_WINDOW,        // 听哪个频道
-                (recipient, message) =>                                    // 收到消息后做什么
-                {
-                    Dispatcher.Invoke(() => FitToWindow());
-                });
-
-            // 1:1缩放消息
-            WeakReferenceMessenger.Default.Register<object, string>(
-                this,
-                Commons.TOKEN_IMAGE_ZOOM_1TO1,
-                (recipient, message) =>
-                {
-                    Dispatcher.Invoke(() => Zoom1To1());
-                });
-
-            // ==================== 新增：十字线消息 ====================
-            WeakReferenceMessenger.Default.Register<object, string>(
-                this,
-                Commons.TOKEN_IMAGE_CROSSHAIR,
-                (recipient, isEnabled) =>
-                {
-                    Dispatcher.Invoke(() =>
-                    {
-                        ShowCrosshair = (bool)isEnabled;
-                        LogService.Instance.Info($"收到十字线消息: {isEnabled}", LogSource);
-                    });
-                });
-
-            // ==================== 新增：网格线消息 ====================
-            WeakReferenceMessenger.Default.Register<object, string>(
-                this,
-                Commons.TOKEN_IMAGE_GRID,
-                (recipient, isEnabled) =>
-                {
-                    Dispatcher.Invoke(() =>
-                    {
-                        ShowGrid = (bool)isEnabled;
-                        LogService.Instance.Info($"收到网格线消息: {isEnabled}", LogSource);
-                    });
-                });
-
-            ToCreateEventHandler += ToHandleDrawRoiRequest;
-            // ROI绘制请求消息
-            WeakReferenceMessenger.Default.Register<DrawRoiRequestMessage, string>(
-                this,
-                Commons.TOKEN_DRAW_ROI_REQUEST,
-                (recipient, message) =>
-                {
-                    Dispatcher.Invoke(() => HandleDrawRoiRequest(message.Value));
-                });
-
-            // 取消ROI绘制消息
-            WeakReferenceMessenger.Default.Register<object, string>(
-                this,
-                Commons.TOKEN_CANCEL_ROI_DRAWING,
-                (recipient, message) =>
-                {
-                    Dispatcher.Invoke(() => CancelDrawRoiInternal());
-                });
-
-            // 刷新ROI显示消息
-            WeakReferenceMessenger.Default.Register<RefreshRoiDisplayMessage, string>(
-                this,
-                Commons.TOKEN_REFRESH_ROI_DISPLAY,
-                (recipient, message) =>
-                {
-                    Dispatcher.Invoke(() => RenderFrame(useFlush: true));
-                });
-
-            WeakReferenceMessenger.Default.Register<ShowCaliRoiMessage, string>(
-                this,
-                Commons.TOKEN_CALI_ROI,
-                (data, message) =>
-                {
-                    Dispatcher.Invoke(() => ShowCaliRoi(message.Value));
-                });
-
-            _isMessagesRegistered = true;
-            LogService.Instance.Debug("ImageDisplayView 消息已注册", LogSource);
-        }
-
-        private void ShowCaliRoi(CaliData caliData)
-        {
-
-            // 添加窗口句柄检查
-            if (HWindow == null || HWindow.Handle == IntPtr.Zero)
-            {
-                LogService.Instance.Error("Halcon窗口句柄无效或未初始化", LogSource);
-                return;
-            }
-
-            //if (caliData.Image == null || caliData.ContoursAffineTrans == null)
-            //{
-            //    LogService.Instance.Warn("图像或轮廓数据为空", LogSource);
-            //    return;
-            //}
-
-
-            HTuple hv_Width, hv_Height;
-
-            try
-            {
-
-                if (caliData.Image != null && caliData.Image.IsInitialized())
-                {
-                    HWindow.DispObj(caliData.Image);
-                }
-
-                // 设置轮廓颜色和线宽
-                HOperatorSet.SetColor(HWindow, caliData.Color);
-                HOperatorSet.SetLineWidth(HWindow, 2);
-                HObject hObject = caliData.ContoursAffineTrans;
-
-                if (caliData.ContoursAffineTrans != null && caliData.ContoursAffineTrans.IsInitialized())
-                {
-                    // 显示轮廓
-                    HWindow.DispObj(caliData.ContoursAffineTrans);
-                }
-
-
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance.Error($"报错{ex}", LogSource);
-                return;
-            }
-            finally
-            {
-            }
-        }
-
-        /// <summary>
-        /// 取消消息注册
-        /// </summary>
-        private void UnregisterMessages()
-        {
-            if (!_isMessagesRegistered) return;
-
-            WeakReferenceMessenger.Default.UnregisterAll(this);
-            _isMessagesRegistered = false;
-            LogService.Instance.Debug("ImageDisplayView 消息已取消注册", LogSource);
-        }
-
-        #endregion
-
-        #region 属性变化回调
-        /// <summary>
-        /// FrameData 属性变化回调
-        /// </summary>
-        private static void OnFrameDataChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        {
-            if (d is ImageDisplayView view)
-            {
-                view.HandleFrameDataChangedAsync(e.OldValue as FrameData, e.NewValue as FrameData);
-            }
-        }
-
-        /// <summary>
-        /// 十字中心显示
-        /// </summary>
-        /// <param name="d"></param>
-        /// <param name="e"></param>
-        /// <exception cref="NotImplementedException"></exception>
-        private static void OnCrossCenterDataChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        {
-            HObject crossCenter = null;
-            try
-            {
-                if (d is ImageDisplayView view && e.NewValue != null && e.NewValue is RowColumn centerData)
-                {
-                    if (centerData.Row == 0 || centerData.Column == 0) return;
-
-                    HOperatorSet.GenCrossContourXld(out crossCenter, centerData.Row, centerData.Column, 6, 0.785398);
-
-                    string text = $"({centerData.Row}, {centerData.Column})";
-                    // 参数必须是 HTuple 类型
-                    HTuple genParamName = new HTuple("box");
-                    HTuple genParamValue = new HTuple("false");
-
-                    view.HWindow?.DispText(
-                        text,                           // string 或 HTuple
-                        "image",                        // 坐标系
-                        centerData.Row,            // Row
-                        centerData.Column + 25,         // Column  
-                        "green",                        // 颜色
-                        genParamName,                   // HTuple
-                        genParamValue                   // HTuple
-                    );
-
-                    view.HWindow?.DispObj(crossCenter);
-                    genParamName.Dispose();
-                    genParamValue.Dispose();
-                }
-            }
-            catch (Exception)
-            {
-                crossCenter?.Dispose();
-            }
-            finally
-            {
-
-                crossCenter?.Dispose();
-            }
-
-        }
-        #endregion
-
-        #region ROI绘制请求处理
-
-        private void ToHandleDrawRoiRequest(RoiDrawRequest request)
-        {
-            Dispatcher.Invoke(() => HandleDrawRoiRequest(request));
-        }
-        /// <summary>
-        /// 处理ROI绘制请求
-        /// </summary>
-        private void HandleDrawRoiRequest(RoiDrawRequest request)
-        {
-            if (request == null)
-            {
-                LogService.Instance.Warn("收到空的ROI绘制请求", LogSource);
-                return;
-            }
-
-            LogService.Instance.Info($"收到ROI绘制请求: {request.RoiType}, RequestId: {request.RequestId}", LogSource);
-
-            // 检查前置条件
-            if (!_isHwindowInit)
-            {
-                LogService.Instance.Warn("Halcon窗口未初始化，无法绘制ROI", LogSource);
-                SendDrawCompletedMessage(request.RequestId, request.SourceId, false, null, "Halcon窗口未初始化");
-                return;
-            }
-
-            if (_currentDisplayImage == null)
-            {
-                LogService.Instance.Warn("没有图像，无法绘制ROI", LogSource);
-                SendDrawCompletedMessage(request.RequestId, request.SourceId, false, null, "没有可用的图像");
-                return;
-            }
-
-            if (_isDrawingRoiInternal)
-            {
-                LogService.Instance.Warn("已在绘制中，忽略新的绘制请求", LogSource);
-                SendDrawCompletedMessage(request.RequestId, request.SourceId, false, null, "正在绘制中");
-                return;
-            }
-
-            // 开始绘制
-            StartDrawRoiInternal(request);
-        }
-
-        /// <summary>
-        /// 内部开始绘制ROI
-        /// </summary>
-        private void StartDrawRoiInternal(RoiDrawRequest request)
-        {
-            // 标记正在绘制
-            _isDrawingRoiInternal = true;
-            _currentRoiType = request.RoiType;
-            _currentDrawColor = request.Color ?? "green";
-            _currentRequestId = request.RequestId;
-            currentRequestSource = request.SourceId;
-            IsDrawingRoi = true;
-
-            // 更新绘制提示文本
-            UpdateDrawingHintText(request.RoiType);
-
-            // 鼠标变成十字准星
-            Mouse.OverrideCursor = Cursors.Cross;
-
-            // 在后台线程执行绘制（Halcon的Draw方法是阻塞的）
-            Task.Run(() =>
-            {
-                RoiItem? roiItem = null;  // 绘制结果
-                string? errorMessage = null;  // 错误信息
-
-                try
-                {
-                    roiItem = ExecuteDrawRoi(request.RoiType);
-                }
-                catch (HOperatorException hex)
-                {
-                    // 用户取消绘制（按ESC或右键）
-                    LogService.Instance.Debug($"ROI绘制被用户取消: {hex.Message}", LogSource);
-                    errorMessage = "用户取消绘制";
-                }
-                catch (Exception ex)
-                {
-                    LogService.Instance.Error($"绘制ROI异常: {ex.Message}", LogSource);
-                    errorMessage = ex.Message;
-                }
-
-                // 回到UI线程处理结果
-                Dispatcher.Invoke(() =>
-                {
-                    FinishDrawing(roiItem, errorMessage);
-                });
-            });
-        }
-
-        /// <summary>
-        /// 完成绘制处理
-        /// </summary>
-        private void FinishDrawing(RoiItem? roiItem, string? errorMessage)
-        {
-            // 重置状态
-            _isDrawingRoiInternal = false;
-            _currentRoiType = RoiType.None;
-            IsDrawingRoi = false;
-            Mouse.OverrideCursor = null;  // 鼠标恢复正常
-
-            // 恢复flush模式
-            if (HWindow != null)
-            {
-                try { HWindow.SetWindowParam("flush", "true"); } catch { }
-            }
-
-            // 发送完成消息
-            bool success = roiItem != null && string.IsNullOrEmpty(errorMessage);
-
-            //发送完成消息给 ViewModel
-            SendDrawCompletedMessage(_currentRequestId, currentRequestSource, success, roiItem, errorMessage);
-
-            // 触发路由事件
-            if (success)
-            {
-                LastRoiTtem = roiItem;
-                RaiseEvent(new RoutedEventArgs(RoiDrawCompletedEvent, this));
-            }
-            else
-            {
-                LastRoiTtem = null;
-                RaiseEvent(new RoutedEventArgs(RoiDrawCancelledEvent, this));
-            }
-
-            // 刷新显示
-            RenderFrame(useFlush: true);
-        }
-
-        /// <summary>
-        /// 发送绘制完成信息
-        /// </summary>
-        /// <param name="requestId">绘制ID</param>
-        /// <param name="requesSoures">发起绘制来源</param>
-        /// <param name="success">是否成功</param>
-        /// <param name="roiItem">ROI数据</param>
-        /// <param name="errorMessage">失败信息</param>
-        private void SendDrawCompletedMessage(Guid requestId, string requesSoures, bool success, RoiItem? roiItem, string? errorMessage)
-        {
-            var result = new RoiDrawResult
-            {
-                RequestId = requestId,
-                Success = success,
-                SourceId = requesSoures,
-                RoiItem = roiItem,
-                ErrorMessage = errorMessage
-            };
-
-            WeakReferenceMessenger.Default.Send(
-                new RoiDrawCompletedMessage(result),
-                Commons.TOKEN_DRAW_ROI_COMPLETED);
-
-            LogService.Instance.Debug($"已发送ROI绘制完成消息: Success={success}, RequestId={requestId}", LogSource);
-        }
-
-        /// <summary>
-        /// 更新绘制提示文本
-        /// </summary>
-        private void UpdateDrawingHintText(RoiType roiType)
-        {
-            DrawingHintText = roiType switch
-            {
-                RoiType.Rectangle => "绘制矩形：按住左键拖拽，释放完成",
-                RoiType.RotatedRectangle => "绘制旋转矩形：点击设置中心，拖拽设置大小和角度",
-                RoiType.Circle => "绘制圆形：点击设置圆心，拖拽设置半径",
-                RoiType.Ellipse => "绘制椭圆：点击设置中心，拖拽设置大小和角度",
-                RoiType.Polygon => "绘制多边形：点击添加顶点，右键完成",
-                RoiType.FreeRegion => "绘制自由区域：按住左键绘制，右键完成",
-                _ => "正在绘制ROI，右键完成/ESC取消"
-            };
-        }
-
-        /// <summary>
-        /// 内部取消绘制
-        /// </summary>
-        private void CancelDrawRoiInternal()
-        {
-            if (!_isDrawingRoiInternal) return;
-
-            _isDrawingRoiInternal = false;
-            _currentRoiType = RoiType.None;
-            IsDrawingRoi = false;
-            Mouse.OverrideCursor = null;
-
-            if (HWindow != null)
-            {
-                try { HWindow.SetWindowParam("flush", "true"); } catch { }
-            }
-
-            RenderFrame(useFlush: true);
-            LogService.Instance.Debug("ROI绘制已内部取消", LogSource);
         }
 
         #endregion
@@ -1147,30 +517,38 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
-            InitializeHalconWindow();
+            if (HalconWindow?.HalconWindow == null)
+            {
+                LogService.Instance.Debug("HalconWindow 控件为空", LogSource);
+                return;
+            }
 
-            // 注册原有消息
-            RegisterMessages();
+            InitializeLayers();
+            InitializeHalconWindow();
+            var roilayer = GetLayer(DisplayLayerType.Rois);
+            if (roilayer is ROILayer rOILayer)
+            {
+                rOILayer._hWindow = CurrentHWinow;
+            }
+
+            DisplayService = this;
             LogService.Instance.Debug("ImageDisplayView 已加载", LogSource);
         }
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
-            UnregisterMessages();
-            Cleanup();
-            LogService.Instance.Debug("ImageDisplayView 已卸载", LogSource);
-        }
-
-        private void OnSizeChanged(object sender, SizeChangedEventArgs e)
-        {
-            // 绘制期间不处理
-            if (_isDrawingRoiInternal) return;
-
-            // 更新缩放比例显示（内置功能会自动处理视图）
-            if (_internalImageWidth > 0)
+            // 取消订阅
+            if (Layers != null)
             {
-                ZoomInfoText = $"{CurrentZoom * 100:F0}%";
+                foreach (var layer in Layers.Values)
+                {
+                    layer.LayerContentChanged -= OnLayerContentChanged;
+                }
             }
+            Cleanup();
+            // 清除服务引用
+            DisplayService = null;
+            LogService.Instance.Debug("ImageDisplayView 已卸载", LogSource);
         }
 
         #endregion
@@ -1183,29 +561,19 @@ namespace JZNB.AOI.Controls.Views.Camera
 
             try
             {
-                if (HalconWindow?.HalconWindow == null)
-                {
-                    LogService.Instance.Debug("HalconWindow 控件为空", LogSource);
-                    return;
-                }
-                // ✅ 启用内置的移动缩放
-                HalconWindow.HMoveContent = true;
-                HalconWindow.HZoomContent = HSmartWindowControlWPF.ZoomContent.WheelForwardZoomsIn;
 
-                // ✅ 只挂接需要的事件（用于状态显示）
+                // 挂接鼠标事件
                 HalconWindow.HMouseMove += OnHMouseMove;
                 HalconWindow.HMouseWheel += OnHMouseWheel;
 
-                var hWindow = HalconWindow.HalconWindow;
-                hWindow.SetWindowParam("background_color", "gray");
-                hWindow.SetColored(12);
-                hWindow.SetLineWidth(1);
-                hWindow.SetDraw("margin");
-                hWindow.ClearWindow();
+                CurrentHWinow = HalconWindow.HalconWindow;
+
+                CurrentHWinow.SetLineWidth(1);
+                CurrentHWinow.SetDraw("margin");
+                CurrentHWinow.ClearWindow();
 
                 _isHwindowInit = true;
 
-                RaiseEvent(new RoutedEventArgs(WindowInitializedEvent, this));
                 LogService.Instance.Debug("Halcon窗口初始化成功", LogSource);
             }
             catch (Exception ex)
@@ -1220,6 +588,11 @@ namespace JZNB.AOI.Controls.Views.Camera
             {
                 _currentDisplayImage?.Dispose();
                 _currentDisplayImage = null;
+            }
+
+            if (GetLayer(DisplayLayerType.Rois) is ROILayer rOILayer)
+            {
+                rOILayer.ClearROIs();
             }
 
             if (HalconWindow != null && _isHwindowInit)
@@ -1240,31 +613,27 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         private void OnHMouseMove(object sender, HSmartWindowControlWPF.HMouseEventArgsWPF e)
         {
-            // 绘制期间不处理
-            if (_isDrawingRoiInternal) return;
-
             UpdateMousePositionDisplay(e.Column, e.Row);
         }
 
         private void OnHMouseWheel(object sender, HSmartWindowControlWPF.HMouseEventArgsWPF e)
         {
-            // 绘制期间不处理
-            if (_isDrawingRoiInternal) return;
-
-            // 延迟更新，等内置缩放完成
             Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
             {
                 ZoomInfoText = $"{CurrentZoom * 100:F0}%";
             });
         }
 
-        private void UpdateMousePositionDisplay(double col, double row)
+        /// <summary>
+        /// 更新鼠标位置显示
+        /// </summary>
+        public void UpdateMousePositionDisplay(double col, double row)
         {
-            bool inRange = col >= 0 && row >= 0 && col < _internalImageWidth && row < _internalImageHeight;
+            bool inRange = col >= 0 && row >= 0 && col < _imageWidth && row < _imageHeight;
 
             if (inRange && _currentDisplayImage != null)
             {
-                if (System.Threading.Monitor.TryEnter(_displayLock, 0))
+                if (Monitor.TryEnter(_displayLock, 0))
                 {
                     try
                     {
@@ -1277,7 +646,7 @@ namespace JZNB.AOI.Controls.Views.Camera
                     }
                     finally
                     {
-                        System.Threading.Monitor.Exit(_displayLock);
+                        Monitor.Exit(_displayLock);
                     }
                 }
             }
@@ -1289,418 +658,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         #endregion
 
-        #region 渲染逻辑
-
-        /// <summary>
-        /// 渲染一帧
-        /// </summary>
-        /// <param name="useFlush">true=立即显示，false=手动控制flush时机</param>
-        private void RenderFrame(bool useFlush = true)
-        {
-            if (HWindow == null) return;
-
-            lock (_displayLock)
-            {
-                try
-                {
-                    // 设置flush模式
-                    HWindow.SetWindowParam("flush", useFlush ? "true" : "false");
-
-                    HWindow.ClearWindow();
-
-                    if (_currentDisplayImage != null)
-                    {
-                        HWindow.DispObj(_currentDisplayImage);
-                    }
-
-                    if (!IsCalibrating)
-                    {
-                        RenderVisibleRois();
-                    }
-
-                    // ==================== 新增：渲染十字线和网格线 ====================
-                    // 3. 渲染网格线（在十字线下面）
-                    if (showGrid)
-                    {
-                        RenderGridLines();
-                    }
-
-                    // 4. 渲染十字线（在最上面）
-                    if (showCrosshair)
-                    {
-                        RenderCrosshair();
-                    }
-
-                    if (!useFlush)
-                    {
-                        HWindow.FlushBuffer();
-                    }
-
-                    ZoomInfoText = $"{CurrentZoom * 100:F0}%";
-                }
-                catch (Exception ex)
-                {
-                    LogService.Instance.Debug($"渲染失败: {ex.Message}", LogSource);
-                }
-            }
-        }
-
-        /// <summary>
-        /// 渲染所有可见的ROI
-        /// </summary>
-        private void RenderVisibleRois()
-        {
-            if (RoiList == null || HWindow == null) return;
-
-            foreach (var roi in RoiList)
-            {
-                if (!roi.IsVisible || roi.Region == null) continue;
-
-                try
-                {
-                    string color = roi.Color ?? "green";
-                    int lineWidth = roi.IsSelected ? 3 : roi.LineWidth;
-
-                    HWindow.SetColor(color);
-                    HWindow.SetLineWidth(lineWidth);
-                    HWindow.SetDraw("margin");
-                    HWindow.DispObj(roi.Region);
-
-                    if (roi.IsSelected)
-                    {
-                        DisplayRoiLabel(roi);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    LogService.Instance.Debug($"渲染ROI {roi.Name} 失败: {ex.Message}", LogSource);
-                }
-            }
-        }
-
-        private void DisplayRoiLabel(RoiItem roi)
-        {
-            if (HWindow == null) return;
-            try
-            {
-                HWindow.SetColor("red");
-                double labelRow = roi.CenterRow - 20;
-                if (labelRow <= 0) labelRow = roi.CenterRow + 20;
-                HWindow.SetTposition((int)labelRow, (int)roi.CenterCol);
-                HWindow.WriteString(roi.Name);
-            }
-            catch { }
-        }
-
-        /// <summary>
-        /// 渲染十字线
-        /// </summary>
-        private void RenderCrosshair()
-        {
-            if (HWindow == null || _internalImageWidth <= 0 || _internalImageHeight <= 0) return;
-
-            try
-            {
-                // 计算图像中心点
-                double centerRow = _internalImageHeight / 2;
-                double centerCol = _internalImageWidth / 2;
-
-                // 设置十字线样式
-                HWindow.SetColor(crosshairColor);
-                HWindow.SetLineWidth(1);
-                HWindow.SetLineStyle(new HTuple()); // 实线
-
-                // 绘制水平线（横跨整个图像）
-                HWindow.DispLine(centerRow, 0, centerRow, _internalImageWidth - 1);
-
-                // 绘制垂直线（横跨整个图像）
-                HWindow.DispLine(0, centerCol, _internalImageHeight - 1, centerCol);
-
-                // 可选：在中心点绘制小十字标记（更清晰）
-                double crossSize = Math.Min(_internalImageWidth, _internalImageHeight) * 0.02; // 2%的图像尺寸
-                HWindow.SetLineWidth(2);
-                HWindow.DispLine(centerRow - crossSize, centerCol, centerRow + crossSize, centerCol);
-                HWindow.DispLine(centerRow, centerCol - crossSize, centerRow, centerCol + crossSize);
-
-                // 恢复默认线宽
-                HWindow.SetLineWidth(1);
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance.Debug($"渲染十字线失败: {ex.Message}", LogSource);
-            }
-        }
-
-        /// <summary>
-        /// 渲染网格线
-        /// </summary>
-        private void RenderGridLines()
-        {
-            if (HWindow == null || _internalImageWidth <= 0 || _internalImageHeight <= 0) return;
-
-            try
-            {
-                // 设置网格线样式
-                HWindow.SetColor(gridColor);
-                HWindow.SetLineWidth(1);
-                // 设置虚线样式 [线段长度, 间隔长度]
-                HWindow.SetLineStyle(new HTuple(new int[] { 5, 5 }));
-
-                int rows = Math.Max(1, gridRows);
-                int cols = Math.Max(1, gridCols);
-
-                double rowStep = _internalImageHeight / (rows + 1);
-                double colStep = _internalImageWidth / (cols + 1);
-
-                // 绘制水平网格线
-                for (int i = 1; i <= rows; i++)
-                {
-                    double row = i * rowStep;
-                    HWindow.DispLine(row, 0, row, _internalImageWidth - 1);
-                }
-
-                // 绘制垂直网格线
-                for (int j = 1; j <= cols; j++)
-                {
-                    double col = j * colStep;
-                    HWindow.DispLine(0, col, _internalImageHeight - 1, col);
-                }
-
-                // 恢复实线样式
-                HWindow.SetLineStyle(new HTuple());
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance.Debug($"渲染网格线失败: {ex.Message}", LogSource);
-            }
-        }
-        #endregion
-
-        #region 公共方法 - 十字线和网格线控制
-
-        /// <summary>
-        /// 切换十字线显示
-        /// </summary>
-        public void ToggleCrosshair()
-        {
-            ShowCrosshair = !ShowCrosshair;
-        }
-
-        /// <summary>
-        /// 切换网格线显示
-        /// </summary>
-        public void ToggleGrid()
-        {
-            ShowGrid = !ShowGrid;
-        }
-
-        /// <summary>
-        /// 设置十字线颜色
-        /// </summary>
-        public void SetCrosshairColor(string color)
-        {
-            CrosshairColor = color;
-        }
-
-        /// <summary>
-        /// 设置网格线颜色
-        /// </summary>
-        public void SetGridColor(string color)
-        {
-            GridColor = color;
-        }
-
-        /// <summary>
-        /// 设置网格配置
-        /// </summary>
-        public void SetGridConfig(int rows, int cols)
-        {
-            GridRows = rows;
-            GridCols = cols;
-        }
-
-        #endregion
-
-        #region 公共方法 - 图像显示
-
-        /// <summary>
-        /// 显示图像（相机实时预览时调用）
-        /// </summary>
-        public void DisplayImage(HObject image)
-        {
-            if (image == null || !_isHwindowInit) return;
-            if (_isDrawingRoiInternal) return;
-
-            lock (_displayLock)
-            {
-                // 复制图像到内部引用
-                _currentDisplayImage?.Dispose();
-                _currentDisplayImage = image.CopyObj(1, -1);
-
-                try
-                {
-                    HOperatorSet.GetImageSize(image, out HTuple w, out HTuple h);
-                    _internalImageWidth = w.D;
-                    _internalImageHeight = h.D;
-
-                    if (_isFirstImage)
-                    {
-                        _isFirstImage = false;
-                        FitToWindowInternal();
-                        return;
-                    }
-
-                    //HWindow?.DispObj(image);
-                }
-                catch { }
-                // 实时预览模式：立即显示
-                RenderFrame();
-            }
-
-        }
-
-        /// <summary>
-        /// 设置图像（兼容接口）
-        /// </summary>
-        public void SetImage(HObject? image)
-        {
-            if (image != null)
-                DisplayImage(image);
-        }
-
-        /// <summary>
-        /// 自适应窗口
-        /// </summary>
-        public void FitToWindow()
-        {
-            FitToWindowInternal();
-            RenderFrame(useFlush: true);
-        }
-
-        private void FitToWindowInternal()
-        {
-            if (_isDrawingRoiInternal) return;
-            if (HWindow == null || _internalImageWidth <= 0 || _internalImageHeight <= 0) return;
-
-            try
-            {
-                // 直接设置显示整个图像
-                HWindow.SetPart(0, 0, _internalImageHeight - 1, _internalImageWidth - 1);
-
-                // 刷新ROI显示
-                RenderFrame();
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance.Debug($"适应窗口失败: {ex.Message}", LogSource);
-            }
-        }
-
-        /// <summary>
-        /// 1:1显示
-        /// </summary>
-        public void Zoom1To1()
-        {
-            if (_isDrawingRoiInternal) return;
-            if (HWindow == null || _internalImageWidth <= 0 || _internalImageHeight <= 0) return;
-
-            try
-            {
-                double windowWidth = HalconWindow.ActualWidth > 0 ? HalconWindow.ActualWidth : 640;
-                double windowHeight = HalconWindow.ActualHeight > 0 ? HalconWindow.ActualHeight : 480;
-
-                // 以图像中心为基准，按1:1比例显示
-                double centerRow = _internalImageHeight / 2;
-                double centerCol = _internalImageWidth / 2;
-
-                double row1 = centerRow - windowHeight / 2;
-                double col1 = centerCol - windowWidth / 2;
-                double row2 = centerRow + windowHeight / 2;
-                double col2 = centerCol + windowWidth / 2;
-
-                HWindow.SetPart(row1, col1, row2, col2);
-
-                RenderFrame();
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance.Debug($"1:1显示失败: {ex.Message}", LogSource);
-            }
-        }
-
-        /// <summary>
-        /// 刷新显示
-        /// </summary>
-        public void RefreshDisplay()
-        {
-            RenderFrame(useFlush: true);
-        }
-
-        /// <summary>
-        /// 清除窗口
-        /// </summary>
-        public void ClearWindow()
-        {
-            if (HWindow == null) return;
-            try
-            {
-                HWindow.SetWindowParam("flush", "true");
-                HWindow.ClearWindow();
-                HWindow.SetPart(0, 0, -1, -1);
-            }
-            catch { }
-        }
-
-        /// <summary>
-        /// 处理 FrameData 变化
-        /// </summary>
-        private async void HandleFrameDataChangedAsync(FrameData? oldFrame, FrameData? newFrame)
-        {
-            if (newFrame == null || !newFrame.IsValid || !_isHwindowInit)
-                return;
-
-            try
-            {
-                // 在后台线程转换图像
-                HObject? hImage = await Task.Run(() =>
-                {
-                    try
-                    {
-                        return newFrame.ToHObject();
-                    }
-                    catch (Exception ex)
-                    {
-                        LogService.Instance.Error($"转换图像失败: {ex.Message}", LogSource);
-                        return null;
-                    }
-                });
-
-                if (hImage == null) return;
-
-                // 回到UI线程显示
-                await Dispatcher.InvokeAsync(() =>
-                {
-                    try
-                    {
-                        DisplayImage(hImage);
-                        FrameCount = newFrame.FrameId;
-                        ShowNoImageHint = false;
-                    }
-                    finally
-                    {
-                        hImage.Dispose();
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                LogService.Instance.Error($"异步显示图像失败: {ex.Message}", LogSource);
-            }
-        }
-
-        #endregion
-
-        #region 公共方法 - 图像保存
+        #region 图像保存
 
         /// <summary>
         /// 保存当前图像
@@ -1733,212 +691,1378 @@ namespace JZNB.AOI.Controls.Views.Camera
                 }
             }
         }
+        #endregion
+
+        #region 图层渲染 - 核心方法
+
+        /// <summary>
+        /// 请求渲染
+        /// </summary>
+        /// <param name="fullRefresh"></param>
+        public void RequestRender(bool fullRefresh = false)
+        {
+            RenderContext context = GetRenderContext(fullRefresh);
+            RenderAllLayers(context);
+        }
+
+        /// <summary>
+        /// 渲染所有图层
+        /// </summary>
+        private async Task RenderAllLayers(RenderContext context)
+        {
+            if (CurrentHWinow == null || !_isHwindowInit) return;
+
+            // 回到UI线程显示
+            await Dispatcher.InvokeAsync(() =>
+            {
+                try
+                {
+                    // 清空窗口
+                    //CurrentHWinow.ClearWindow();
+
+                    // 按ZOrder顺序渲染各图层
+                    foreach (var layer in context.Layers.OrderBy(l => l.ZOrder))
+                    {
+                        if (!layer.IsVisible) continue;
+
+                        switch (layer.LayerType)
+                        {
+                            case DisplayLayerType.Image:
+                                RenderImageLayer(layer as ImageLayer);
+                                break;
+
+                            case DisplayLayerType.Contours:
+                                RenderContourLayer(layer as ContourLayer);
+                                break;
+
+                            case DisplayLayerType.Rois:
+                                RenderRoiLayer(layer as ROILayer);
+                                break;
+
+                            case DisplayLayerType.Guides:
+                                RenderGuideLayer(layer as GuideLayer);
+                                break;
+
+                            case DisplayLayerType.Annotations:
+                                RenderAnnotationLayer(layer as AnnotationLayer);
+                                break;
+                        }
+                    }
+
+                    // 刷新窗口
+                    //CurrentHWinow.FlushBuffer();
+                }
+                catch (Exception ex)
+                {
+                    LogService.Instance.Error($"渲染图层失败: {ex.Message}", LogSource);
+                }
+            });
+        }
 
         #endregion
 
-        #region ROI绘制执行
+        #region 图层渲染 - 图像图层
 
         /// <summary>
-        /// 执行绘制ROI
+        /// 渲染图像图层
         /// </summary>
-        private RoiItem? ExecuteDrawRoi(RoiType roiType)
+        private void RenderImageLayer(ImageLayer? layer)
         {
-            if (HWindow == null) return null;
+            if (layer?.Image == null || CurrentHWinow == null) return;
 
-            // 绘制前先渲染当前状态
-            Dispatcher.Invoke(() =>
+            lock (_displayLock)
             {
-                lock (_displayLock)
+                try
                 {
-                    try
-                    {
-                        HWindow.SetWindowParam("flush", "false");
-                        HWindow.ClearWindow();
-                        if (_currentDisplayImage != null)
-                            HWindow.DispObj(_currentDisplayImage);
-                        RenderVisibleRois();
-                        HWindow.FlushBuffer();
-                    }
-                    catch { }
-                }
-            });
+                    _currentDisplayImage?.Dispose();
+                    _currentDisplayImage = layer?.Image.CopyObj(1, -1);
 
-            // 绘制时使用true模式以便看到交互效果
-            HWindow.SetWindowParam("flush", "true");
-            HWindow.SetColored(12);
-            HWindow.SetLineWidth(2);
-            HWindow.SetDraw("margin");
+                    HOperatorSet.GetImageSize(_currentDisplayImage, out HTuple w, out HTuple h);
+                    _imageWidth = w.D;
+                    _imageHeight = h.D;
+
+                    CurrentHWinow.DispObj(_currentDisplayImage);
+                }
+                catch (Exception ex)
+                {
+                    LogService.Instance.Error($"设置图像失败: {ex.Message}", LogSource);
+                }
+            }
+        }
+
+        #endregion
+
+        #region 图层渲染 - 轮廓图层
+
+        /// <summary>
+        /// 渲染轮廓图层
+        /// </summary>
+        private void RenderContourLayer(ContourLayer? layer)
+        {
+            if (layer == null || CurrentHWinow == null) return;
 
             try
             {
-                return roiType switch
+                foreach (var contourItem in layer.Contours)
                 {
-                    RoiType.Rectangle => DrawRectangleRoi(),
-                    RoiType.RotatedRectangle => DrawRotatedRectangleRoi(),
-                    RoiType.Circle => DrawCircleRoi(),
-                    RoiType.Ellipse => DrawEllipseRoi(),
-                    RoiType.Polygon => DrawPolygonRoi(),
-                    RoiType.FreeRegion => DrawFreeRegionRoi(),
-                    _ => null
+                    if (!contourItem.IsVisible || contourItem.Contour == null) continue;
+
+                    // 设置颜色和线宽
+                    CurrentHWinow.SetColor(contourItem.Color);
+                    CurrentHWinow.SetLineWidth(contourItem.LineWidth);
+
+                    // 显示轮廓
+                    CurrentHWinow.DispObj(contourItem.Contour);
+                }
+
+                // 恢复默认设置
+                CurrentHWinow.SetLineWidth(1);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Debug($"渲染轮廓图层失败: {ex.Message}", LogSource);
+            }
+        }
+
+        #endregion
+
+        #region 图层渲染 - ROI图层
+
+        /// <summary>
+        /// 渲染ROI图层
+        /// </summary>
+        private void RenderRoiLayer(ROILayer? layer)
+        {
+            if (layer == null || CurrentHWinow == null) return;
+
+            try
+            {
+                foreach (var roi in layer.ListROIs)
+                {
+                    if (roi.IsVisible)
+                    {
+                        AttachROI(roi);
+                        RenderRoiArrow(roi);
+                    }
+                    else
+                    {
+                        DetachROI(roi);
+                        continue;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Debug($"渲染ROI箭头失败: {ex.Message}", LogSource);
+            }
+        }
+
+        /// <summary>
+        /// 渲染ROI的箭头
+        /// </summary>
+        private void RenderRoiArrow(RoiItem roi)
+        {
+            if (CurrentHWinow == null) return;
+
+            if (roi.ArrowContour != null && roi.ArrowContour.IsInitialized())
+            {
+                // 箭头使用红色显示
+                CurrentHWinow.SetColor(roi.DrawColor);
+                CurrentHWinow.SetLineWidth(2);
+                CurrentHWinow.DispObj(roi.ArrowContour);
+            }
+        }
+
+        /// <summary>
+        /// 绘制矩形 ROI
+        /// </summary>
+        public RoiItem DrawRectangle(string roiName = "")
+        {
+            if (ROILayer == null) return null;
+
+            try
+            {
+                double centerRow = _imageHeight / 2;
+                double centerCol = _imageWidth / 2;
+                double halfWidth = Math.Min(_imageWidth, _imageHeight) * 0.15;
+                double halfHeight = halfWidth * 0.6;
+
+                double row1 = centerRow - halfHeight;
+                double col1 = centerCol - halfWidth;
+                double row2 = centerRow + halfHeight;
+                double col2 = centerCol + halfWidth;
+
+                // 创建矩形 ROI（使用默认位置或图像中心）
+                RoiItem rectangle = new RoiItem
+                {
+                    IsVisible = true,
+                    RoiType = RoiType.Rectangle,
+                    X = (int)col1,                    // X = Col1
+                    Y = (int)row1,                    // Y = Row1
+                    Width = (int)(col2 - col1),       // Width = Col2 - Col1
+                    Height = (int)(row2 - row1)       // Height = Row2 - Row1
                 };
+
+                if (string.IsNullOrEmpty(roiName))
+                {
+                    // 分配名称
+                    AssignRoiName(rectangle);
+                }
+
+                // 添加到图层（内部会创建 DrawingObject 并附加到窗口）
+                ROILayer.AddROI(rectangle);
+                return rectangle;
             }
-            finally
+            catch (Exception ex)
             {
-                try { HWindow.SetWindowParam("flush", "true"); } catch { }
+                LogService.Instance.Error($"绘制矩形ROI失败: {ex.Message}", LogSource);
+                return null;
             }
         }
 
-        private RoiItem DrawRectangleRoi()
+        public RoiItem DrawRectangle2(string roiName = "")
         {
-            // 1. 绘制矩形，获取对角点（row1=行起始, col1=列起始, row2=行结束, col2=列结束）
-            HWindow!.DrawRectangle1(out double row1, out double col1, out double row2, out double col2);
+            if (ROILayer == null) return null;
 
-            // 2. 生成Halcon矩形区域（参数顺序不变）
-            HOperatorSet.GenRectangle1(out HObject region, row1, col1, row2, col2);
-
-            // 3. 转换为X/Y/Width/Height并赋值给RoiItem
-            return new RoiItem
+            try
             {
-                Roitype = RoiType.Rectangle,
-                X = (int)col1,          // 列起始 → X坐标
-                Y = (int)row1,          // 行起始 → Y坐标
-                Width = (int)(col2 - col1),  // 宽度 = 列结束 - 列起始
-                Height = (int)(row2 - row1), // 高度 = 行结束 - 行起始
-                Region = region,
-                Color = _currentDrawColor,
-                IsVisible = true
-            };
+                double centerRow = _imageHeight / 2;
+                double centerCol = _imageWidth / 2;
+                double halfWidth = Math.Min(_imageWidth, _imageHeight) * 0.15;
+                double halfHeight = halfWidth * 0.6;
+
+                // 创建矩形 ROI（使用默认位置或图像中心）
+                RoiItem rectangle = new RoiItem
+                {
+                    IsVisible = true,
+                    RoiType = RoiType.RotatedRectangle,
+                    Row = centerRow,
+                    Col = centerCol,
+                    Length1 = halfWidth,
+                    Length2 = halfHeight
+                };
+
+                if (string.IsNullOrEmpty(roiName))
+                {
+                    // 分配名称
+                    AssignRoiName(rectangle);
+                }
+
+                // 添加到图层（内部会创建 DrawingObject 并附加到窗口）
+                ROILayer.AddROI(rectangle);
+                ROILayer.MarkDirty();
+                RequestRender();
+                return rectangle;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"绘制矩形ROI失败: {ex.Message}", LogSource);
+                return null;
+            }
         }
 
-        private RoiItem DrawRotatedRectangleRoi()
+        public RoiItem DrawCircle(string roiName ="")
         {
-            HWindow!.DrawRectangle2(out double row, out double col, out double phi, out double length1, out double length2);
-            HOperatorSet.GenRectangle2(out HObject region, row, col, phi, length1, length2);
-            return new RoiItem
+            if (ROILayer == null) return null;
+
+            try
             {
-                Roitype = RoiType.RotatedRectangle,
-                Row = row,
-                Col = col,
-                Phi = phi,
-                Length1 = length1,
-                Length2 = length2,
-                Region = region,
-                Color = _currentDrawColor,
-                IsVisible = true
-            };
+                double centerRow = _imageHeight / 2;
+                double centerCol = _imageWidth / 2;
+                double halfWidth = Math.Min(_imageWidth, _imageHeight) * 0.15;
+
+                // 创建矩形 ROI（使用默认位置或图像中心）
+                RoiItem circle = new RoiItem
+                {
+                    IsVisible = true,
+                    RoiType = RoiType.Circle,
+                    Row = centerRow,
+                    Col = centerCol,
+                    Radius = halfWidth
+                };
+                if (string.IsNullOrEmpty(roiName))
+                {
+                    // 分配名称
+                    AssignRoiName(circle);
+                }
+
+                // 添加到图层（内部会创建 DrawingObject 并附加到窗口）
+                ROILayer.AddROI(circle);
+                return circle;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"绘制矩形ROI失败: {ex.Message}", LogSource);
+                return null;
+            }
         }
 
-        private RoiItem DrawCircleRoi()
+        public RoiItem DrawEllipse(string roiName  ="")
         {
-            HWindow!.DrawCircle(out double row, out double col, out double radius);
-            HOperatorSet.GenCircle(out HObject region, row, col, radius);
-            return new RoiItem
+            if (ROILayer == null) return null;
+
+            try
             {
-                Roitype = RoiType.Circle,
-                Row = row,
-                Col = col,
-                Radius = radius,
-                Region = region,
-                Color = _currentDrawColor,
-                IsVisible = true
-            };
+                double centerRow = _imageHeight / 2;
+                double centerCol = _imageWidth / 2;
+                double halfWidth = Math.Min(_imageWidth, _imageHeight) * 0.15;
+                double halfHeight = halfWidth * 0.6;
+                // 创建矩形 ROI（使用默认位置或图像中心）
+                RoiItem ellipse = new RoiItem
+                {
+                    IsVisible = true,
+                    RoiType = RoiType.Ellipse,
+                    Row = centerRow,
+                    Col = centerCol,
+                    Radius1 = halfWidth,
+                    Radius2 = halfHeight
+                };
+
+                if (string.IsNullOrEmpty(roiName))
+                {
+                    // 分配名称
+                    AssignRoiName(ellipse);
+                }
+
+                // 添加到图层（内部会创建 DrawingObject 并附加到窗口）
+                ROILayer.AddROI(ellipse);
+                return ellipse;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"绘制矩形ROI失败: {ex.Message}", LogSource);
+                return null;
+            }
         }
 
-        private RoiItem DrawEllipseRoi()
+        public void ClearROIs()
         {
-            HWindow!.DrawEllipse(out double row, out double col, out double phi, out double radius1, out double radius2);
-            HOperatorSet.GenEllipse(out HObject region, row, col, phi, radius1, radius2);
-            return new RoiItem
-            {
-                Roitype = RoiType.Ellipse,
-                Row = row,
-                Col = col,
-                Phi = phi,
-                Radius1 = radius1,
-                Radius2 = radius2,
-                Region = region,
-                Color = _currentDrawColor,
-                IsVisible = true
-            };
+            ROILayer?.ClearROIs();
         }
 
-        private RoiItem DrawPolygonRoi()
+        /// <summary>
+        /// roi命名
+        /// </summary>
+        /// <param name="roi"></param>
+        public void AssignRoiName(RoiItem roi)
         {
-            HXLDCont xldContour = HWindow!.DrawXld("true", "true", "true", "true");
-            HOperatorSet.GetContourXld(xldContour, out HTuple rows, out HTuple cols);
-            HOperatorSet.GenRegionContourXld(xldContour, out HObject region, "filled");
-            xldContour.Dispose();
-            return new RoiItem
+
+            if (string.IsNullOrEmpty(roi.RoiName))
             {
-                Roitype = RoiType.Polygon,
-                Rows = rows.ToDArr(),
-                Cols = cols.ToDArr(),
-                Region = region,
-                Color = _currentDrawColor,
-                IsVisible = true
-            };
+                string baseName = roi.RoiType switch
+                {
+                    RoiType.Rectangle => "矩形",
+                    RoiType.RotatedRectangle => "旋转矩形",
+                    RoiType.Circle => "圆形",
+                    RoiType.Ellipse => "椭圆",
+                    _ => "ROI"
+                };
+                if (GetLayer(DisplayLayerType.Rois) is ROILayer roiLayer)
+                {
+                    int roiindex = roiLayer.ListROIs.Count;
+                    roi.RoiName = $"{baseName}_{roiindex}";
+                    string originalName = roi.RoiName;
+                    int suffix = 1;
+                    while (roiLayer.ListROIs.Any(r => r.RoiName == roi.RoiName))
+                    {
+                        roi.RoiName = $"{originalName}_{suffix++}";
+                    }
+                }
+            }
         }
 
-        private RoiItem DrawFreeRegionRoi()
+        /// <summary>
+        /// 指定ROI附加显示出来
+        /// </summary>
+        /// <param name="roi"></param>
+        public void AttachROI(RoiItem roi)
         {
-            HRegion freeRegion = HWindow!.DrawRegion();
-            return new RoiItem
+            ROILayer.AttachROI(roi);
+        }
+
+        /// <summary>
+        /// 指定ROI隐藏
+        /// </summary>
+        /// <param name="roi"></param>
+        public void DetachROI(RoiItem roi)
+        {
+            ROILayer.DetachROI(roi);
+        }
+
+        public void ManualMoveRoi()
+        {
+            ROILayer.SelectedROI.ManualMoveRoi();
+            ROILayer.MarkDirty();
+            RequestRender();
+        }
+        #endregion
+
+        #region 图层渲染 - 辅助线图层
+
+        /// <summary>
+        /// 渲染辅助线图层
+        /// </summary>
+        private void RenderGuideLayer(GuideLayer? layer)
+        {
+            if (layer == null || CurrentHWinow == null) return;
+
+            try
             {
-                Roitype = RoiType.FreeRegion,
-                Region = freeRegion,
-                Color = _currentDrawColor,
-                IsVisible = true
-            };
+                // 渲染十字线
+                if (layer.ShowCrosshair)
+                {
+                    RenderCrosshair(layer);
+                }
+
+                // 渲染网格线
+                if (layer.ShowGrid)
+                {
+                    RenderGrid(layer);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Debug($"渲染辅助线图层失败: {ex.Message}", LogSource);
+            }
+        }
+
+        /// <summary>
+        /// 渲染十字线
+        /// </summary>
+        private void RenderCrosshair(GuideLayer layer)
+        {
+            if (CurrentHWinow == null || _imageWidth <= 0 || _imageHeight <= 0) return;
+
+            try
+            {
+                CurrentHWinow.SetColor(layer.CrosshairColor);
+                CurrentHWinow.SetLineWidth(1);
+                CurrentHWinow.SetLineStyle(new HTuple());  // 实线
+
+                double centerRow, centerCol;
+
+                // 如果设置了中心位置则使用，否则使用图像中心
+                if (layer.RowColumn != null && layer.RowColumn.Row > 0 && layer.RowColumn.Column > 0)
+                {
+                    centerRow = layer.RowColumn.Row;
+                    centerCol = layer.RowColumn.Column;
+                }
+                else
+                {
+                    centerRow = _imageHeight / 2;
+                    centerCol = _imageWidth / 2;
+                }
+
+                // 水平线
+                CurrentHWinow.DispLine(centerRow, 0, centerRow, _imageWidth - 1);
+
+                // 垂直线
+                CurrentHWinow.DispLine(0, centerCol, _imageHeight - 1, centerCol);
+
+                // 恢复线宽
+                CurrentHWinow.SetLineWidth(1);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Debug($"渲染十字线失败: {ex.Message}", LogSource);
+            }
+        }
+
+        /// <summary>
+        /// 渲染网格线
+        /// </summary>
+        private void RenderGrid(GuideLayer layer)
+        {
+            if (CurrentHWinow == null || _imageWidth <= 0 || _imageHeight <= 0) return;
+
+            try
+            {
+                CurrentHWinow.SetColor(layer.GridColor);
+                CurrentHWinow.SetLineWidth(1);
+                CurrentHWinow.SetLineStyle(new HTuple());  // 实线
+
+                int rows = Math.Max(1, layer.GridRows);
+                int cols = Math.Max(1, layer.GridCols);
+
+                double rowStep = _imageHeight / (rows + 1);
+                double colStep = _imageWidth / (cols + 1);
+
+                // 绘制水平网格线
+                for (int i = 1; i <= rows; i++)
+                {
+                    double y = i * rowStep;
+                    CurrentHWinow.DispLine(y, 0, y, _imageWidth - 1);
+                }
+
+                // 绘制垂直网格线
+                for (int j = 1; j <= cols; j++)
+                {
+                    double x = j * colStep;
+                    CurrentHWinow.DispLine(0, x, _imageHeight - 1, x);
+                }
+
+                // 恢复实线
+                CurrentHWinow.SetLineStyle(new HTuple());
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Debug($"渲染网格线失败: {ex.Message}", LogSource);
+            }
         }
 
         #endregion
 
-        #region 公共方法 - ROI绘制（保留用于外部直接调用）
+        #region 图层渲染 - 标注图层
 
         /// <summary>
-        /// 开始绘制ROI（外部调用接口，保留兼容性）
+        /// 渲染标注图层
         /// </summary>
-        public void StartDrawRoi(RoiType roiType, string color = "green")
+        private void RenderAnnotationLayer(AnnotationLayer? layer)
         {
-            var request = new RoiDrawRequest
+            if (layer == null || CurrentHWinow == null) return;
+
+            try
             {
-                RoiType = roiType,
+                foreach (var annotation in layer.Annotations)
+                {
+                    if (!annotation.IsVisible) continue;
+
+                    RenderSingleAnnotation(annotation);
+                }
+
+                // 恢复默认设置
+                CurrentHWinow.SetLineWidth(1);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Debug($"渲染标注图层失败: {ex.Message}", LogSource);
+            }
+        }
+
+        /// <summary>
+        /// 渲染单个标注
+        /// </summary>
+        private void RenderSingleAnnotation(AnnotationItem annotation)
+        {
+            if (CurrentHWinow == null) return;
+
+            try
+            {
+                CurrentHWinow.SetColor(annotation.Color);
+                CurrentHWinow.SetLineWidth(annotation.LineWidth);
+
+                switch (annotation.Type)
+                {
+                    case AnnotationType.Text:
+                        RenderTextAnnotation(annotation);
+                        break;
+
+                    case AnnotationType.Cross:
+                        RenderCrossAnnotation(annotation);
+                        break;
+
+                    case AnnotationType.Arrow:
+                        RenderArrowAnnotation(annotation);
+                        break;
+
+                    case AnnotationType.Circle:
+                        RenderCircleAnnotation(annotation);
+                        break;
+
+                    case AnnotationType.Line:
+                        RenderLineAnnotation(annotation);
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Debug($"渲染标注失败: {annotation.Type}, {ex.Message}", LogSource);
+            }
+        }
+
+        /// <summary>
+        /// 渲染文本标注
+        /// </summary>
+        private void RenderTextAnnotation(AnnotationItem annotation)
+        {
+            if (CurrentHWinow == null || string.IsNullOrEmpty(annotation.Text)) return;
+
+            try
+            {
+                // 设置字体
+                try
+                {
+                    CurrentHWinow.SetFont($"-Consolas-{annotation.FontSize}-*-*-*-*-*");
+                }
+                catch
+                {
+                    // 如果字体设置失败，使用默认字体
+                }
+
+                if (annotation.ShowBox)
+                {
+                    // 带背景框的文本
+                    RenderTextWithBox(annotation);
+                }
+                else
+                {
+                    // 普通文本
+                    CurrentHWinow.SetTposition((int)annotation.Row, (int)annotation.Column);
+                    CurrentHWinow.WriteString(annotation.Text);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Debug($"渲染文本标注失败: {ex.Message}", LogSource);
+            }
+        }
+
+        /// <summary>
+        /// 渲染带背景框的文本
+        /// </summary>
+        private void RenderTextWithBox(AnnotationItem annotation)
+        {
+            if (CurrentHWinow == null) return;
+
+            try
+            {
+                // 使用disp_message替代方案
+                // 估算文本框大小
+                int textLength = annotation.Text.Length;
+                int boxWidth = textLength * annotation.FontSize / 2 + 10;
+                int boxHeight = annotation.FontSize + 8;
+
+                // 绘制背景框
+                string originalColor = annotation.Color;
+                CurrentHWinow.SetColor("black");
+                CurrentHWinow.SetDraw("fill");
+                CurrentHWinow.DispRectangle1(
+                    annotation.Row - 2,
+                    annotation.Column - 2,
+                    annotation.Row + boxHeight,
+                    annotation.Column + boxWidth);
+
+                // 恢复颜色绘制文本
+                CurrentHWinow.SetColor(originalColor);
+                CurrentHWinow.SetDraw("margin");
+                CurrentHWinow.SetTposition((int)annotation.Row + 2, (int)annotation.Column + 2);
+                CurrentHWinow.WriteString(annotation.Text);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Debug($"渲染带框文本失败: {ex.Message}", LogSource);
+            }
+        }
+
+        /// <summary>
+        /// 渲染十字标注
+        /// </summary>
+        private void RenderCrossAnnotation(AnnotationItem annotation)
+        {
+            if (CurrentHWinow == null) return;
+
+            try
+            {
+                double size = annotation.Radius > 0 ? annotation.Radius : 20;
+                double row = annotation.Row;
+                double col = annotation.Column;
+
+                // 绘制十字
+                CurrentHWinow.DispLine(row - size, col, row + size, col);
+                CurrentHWinow.DispLine(row, col - size, row, col + size);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Debug($"渲染十字标注失败: {ex.Message}", LogSource);
+            }
+        }
+
+        /// <summary>
+        /// 渲染箭头标注
+        /// </summary>
+        private void RenderArrowAnnotation(AnnotationItem annotation)
+        {
+            if (CurrentHWinow == null) return;
+
+            try
+            {
+                double row1 = annotation.Row;
+                double col1 = annotation.Column;
+                double row2 = annotation.Row2;
+                double col2 = annotation.Column2;
+                double headLength = annotation.HeadLength;
+                double headWidth = annotation.HeadWidth;
+
+                // 绘制箭头主体线
+                CurrentHWinow.DispLine(row1, col1, row2, col2);
+
+                // 计算箭头头部
+                double angle = Math.Atan2(col2 - col1, row2 - row1);
+                double arrowAngle1 = angle + Math.PI - Math.PI / 6;
+                double arrowAngle2 = angle + Math.PI + Math.PI / 6;
+
+                double arrow1Row = row2 + headLength * Math.Cos(arrowAngle1);
+                double arrow1Col = col2 + headLength * Math.Sin(arrowAngle1);
+                double arrow2Row = row2 + headLength * Math.Cos(arrowAngle2);
+                double arrow2Col = col2 + headLength * Math.Sin(arrowAngle2);
+
+                // 绘制箭头头部
+                CurrentHWinow.DispLine(row2, col2, arrow1Row, arrow1Col);
+                CurrentHWinow.DispLine(row2, col2, arrow2Row, arrow2Col);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Debug($"渲染箭头标注失败: {ex.Message}", LogSource);
+            }
+        }
+
+        /// <summary>
+        /// 渲染圆形标注
+        /// </summary>
+        private void RenderCircleAnnotation(AnnotationItem annotation)
+        {
+            if (CurrentHWinow == null) return;
+
+            try
+            {
+                CurrentHWinow.SetDraw("margin");
+                CurrentHWinow.DispCircle(annotation.Row, annotation.Column, annotation.Radius);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Debug($"渲染圆形标注失败: {ex.Message}", LogSource);
+            }
+        }
+
+        /// <summary>
+        /// 渲染线段标注
+        /// </summary>
+        private void RenderLineAnnotation(AnnotationItem annotation)
+        {
+            if (CurrentHWinow == null) return;
+
+            try
+            {
+                CurrentHWinow.DispLine(annotation.Row, annotation.Column, annotation.Row2, annotation.Column2);
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Debug($"渲染线段标注失败: {ex.Message}", LogSource);
+            }
+        }
+
+        #endregion
+
+        #region 公共方法 - 辅助线控制
+
+        /// <summary>
+        /// 设置十字线显示
+        /// </summary>
+        public void SetCrosshair(bool show)
+        {
+            DisplayLayer layer = GetLayer(DisplayLayerType.Guides);
+            if (layer is GuideLayer guideLayer)
+            {
+                guideLayer.SetCrosshair(show);
+                RequestRender();
+                LogService.Instance.Debug($"十字线显示: {show}", LogSource);
+            }
+        }
+
+        /// <summary>
+        /// 切换十字线显示
+        /// </summary>
+        public void ToggleCrosshair()
+        {
+            DisplayLayer layer = GetLayer(DisplayLayerType.Guides);
+            if (layer is GuideLayer guideLayer)
+            {
+                guideLayer.SetCrosshair(!guideLayer.ShowCrosshair);
+                LogService.Instance.Debug($"切换十字线显示: {guideLayer.ShowCrosshair}", LogSource);
+                RequestRender();
+            }
+
+        }
+
+        /// <summary>
+        /// 设置十字线中心位置
+        /// </summary>
+        public void SetCrosshairCenter(double row, double column)
+        {
+            DisplayLayer layer = GetLayer(DisplayLayerType.Guides);
+            if (layer is GuideLayer guideLayer)
+            {
+                guideLayer.SetCrosshairCenterPos(row, column);
+                LogService.Instance.Debug($"设置十字中心位置: {guideLayer.ShowCrosshair}", LogSource);
+                RequestRender();
+            }
+
+        }
+
+        /// <summary>
+        /// 设置网格线显示
+        /// </summary>
+        public void SetGrid(bool show, string? color = null, int? rows = null, int? cols = null)
+        {
+            DisplayLayer layer = GetLayer(DisplayLayerType.Guides);
+            if (layer is GuideLayer guideLayer)
+            {
+                guideLayer.SetGrid(show, color, rows, cols);
+                LogService.Instance.Debug($"网格线显示: {show}, 颜色: {color ?? guideLayer.GridColor}, 行: {rows ?? guideLayer.GridRows}, 列: {cols ?? guideLayer.GridCols}", LogSource);
+                RequestRender();
+            }
+
+        }
+
+        /// <summary>
+        /// 切换网格线显示
+        /// </summary>
+        public void ToggleGrid()
+        {
+            DisplayLayer layer = GetLayer(DisplayLayerType.Guides);
+            if (layer is GuideLayer guideLayer)
+            {
+                guideLayer.SetGrid(!guideLayer.ShowGrid);
+                LogService.Instance.Debug($"切换网格线显示: {guideLayer.ShowGrid}", LogSource);
+                RequestRender();
+            }
+
+        }
+
+        #endregion
+
+        #region 公共方法 - 标注控制
+
+        /// <summary>
+        /// 添加文本标注
+        /// </summary>
+        public void AddTextAnnotation(string text, double row, double column, string color = "green", bool showBox = false)
+        {
+            AddAnnotation(new AnnotationItem
+            {
+                Type = AnnotationType.Text,
+                Text = text,
+                Row = row,
+                Column = column,
                 Color = color,
-                RequestId = Guid.NewGuid()
-            };
-            HandleDrawRoiRequest(request);
+                ShowBox = showBox
+            });
+        }
+
+        public void AddAnnotation(AnnotationItem annotation)
+        {
+            if (annotation == null) return;
+
+            var ann = GetLayer(DisplayLayerType.Annotations);
+            if (ann is AnnotationLayer annotationLayer)
+            {
+                annotationLayer.AddAnnotation(annotation);
+                RequestRender();
+            }
         }
 
         /// <summary>
-        /// 取消绘制ROI（外部调用接口）
+        /// 添加十字标注
         /// </summary>
-        public void CancelDrawRoi()
+        public void AddCrossAnnotation(double row, double column, double size = 20, string color = "red")
         {
-            CancelDrawRoiInternal();
+            AddAnnotation(new AnnotationItem
+            {
+                Type = AnnotationType.Cross,
+                Row = row,
+                Column = column,
+                Radius = size,
+                Color = color
+            });
+        }
+
+        /// <summary>
+        /// 添加箭头标注
+        /// </summary>
+        public void AddArrowAnnotation(double row1, double col1, double row2, double col2, double headLength = 10, double headWidth = 5, string color = "green")
+        {
+            AddAnnotation(new AnnotationItem
+            {
+                Type = AnnotationType.Arrow,
+                Row = row1,
+                Column = col1,
+                Row2 = row2,
+                Column2 = col2,
+                Color = color
+            });
+        }
+
+        /// <summary>
+        /// 添加圆形标注
+        /// </summary>
+        public void AddCircleAnnotation(double row, double column, double radius, string color = "green")
+        {
+            AddAnnotation(new AnnotationItem
+            {
+                Type = AnnotationType.Circle,
+                Row = row,
+                Column = column,
+                Radius = radius,
+                Color = color
+            });
+        }
+
+        /// <summary>
+        /// 添加线段标注
+        /// </summary>
+        public void AddLineAnnotation(double row1, double col1, double row2, double col2, string color = "green", int lineWidth = 1)
+        {
+            AddAnnotation(new AnnotationItem
+            {
+                Type = AnnotationType.Line,
+                Row = row1,
+                Column = col1,
+                Row2 = row2,
+                Column2 = col2,
+                Color = color,
+                LineWidth = lineWidth
+            });
+        }
+
+        /// <summary>
+        /// 清除所有标注
+        /// </summary>
+        public void ClearAnnotations()
+        {
+            var layer = GetLayer(DisplayLayerType.Annotations);
+            if (layer is AnnotationLayer annotationLayer)
+            {
+                annotationLayer.ClearAnnotations();
+                RequestRender();
+            }
+
+        }
+
+        /// <summary>
+        /// 清除指定分组的标注
+        /// </summary>
+        public void ClearAnnotations(string group)
+        {
+            if (string.IsNullOrEmpty(group)) return;
+
+
+            var layer = GetLayer(DisplayLayerType.Annotations);
+            if (layer is AnnotationLayer annotationLayer)
+            {
+                var toRemove = annotationLayer.Annotations.Where(a => a.Group == group).ToList();
+
+                foreach (var a in toRemove)
+                {
+                    annotationLayer.Annotations.Remove(a);
+                }
+
+                if (toRemove.Count > 0)
+                {
+                    layer.MarkDirty();
+                    RequestRender();
+                    LogService.Instance.Debug($"清除分组 '{group}' 的标注，共 {toRemove.Count} 个", LogSource);
+                }
+            }
+
         }
 
         #endregion
 
-        #region 公共方法 - 辅助
+        #region 公共方法 - 轮廓控制
 
-        public Point GetMousePosition() => Mouse.GetPosition(HalconWindow);
-
-        public Size GetHalconWindowSize() => new Size(
-            HalconWindow?.ActualWidth ?? 0,
-            HalconWindow?.ActualHeight ?? 0);
-
-        public void UpdateMouseInfo(double x, double y, int grayValue)
+        /// <summary>
+        /// 添加轮廓
+        /// </summary>
+        public void AddContour(HObject contour, string color = "green", int lineWidth = 1, string? group = null)
         {
-            MouseInfoText = $"X: {x:F0}  Y: {y:F0}  Gray: {grayValue}";
+            if (contour == null) return;
+
+            var item = new ContourItem
+            {
+                Contour = contour.CopyObj(1, -1),
+                Color = color,
+                LineWidth = lineWidth,
+                Group = group ?? "default"
+            };
+            AddContour(item);
         }
 
-        public void UpdateMouseInfo(string info) => MouseInfoText = info;
-
-        public void UpdateZoomInfo(double zoomPercent)
+        /// <summary>
+        /// 添加轮廓到显示
+        /// </summary>
+        /// <param name="contourItem">轮廓参数类</param>
+        public void AddContour(ContourItem contourItem)
         {
-            ZoomInfoText = $"{zoomPercent:F0}%";
+            if (contourItem == null) return;
+            var layer = GetLayer(DisplayLayerType.Contours);
+            if (layer is ContourLayer contourLayer)
+            {
+                contourLayer.AddContour(contourItem);
+                RequestRender();
+            }
         }
 
+
+        /// <summary>
+        /// 清除所有轮廓
+        /// </summary>
+        public void ClearContours()
+        {
+            var layer = GetLayer(DisplayLayerType.Contours);
+            if (layer is ContourLayer contourLayer)
+            {
+                contourLayer.ClearContours();
+                RequestRender();
+                LogService.Instance.Debug("清除所有轮廓", LogSource);
+            }
+        }
+
+        /// <summary>
+        /// 清除指定分组的轮廓
+        /// </summary>
+        public void ClearContours(string group)
+        {
+            if (string.IsNullOrEmpty(group)) return;
+
+            var layer = GetLayer(DisplayLayerType.Contours);
+            if (layer is ContourLayer contourLayer)
+            {
+                var toRemove = contourLayer.Contours.Where(c => c.Group == group).ToList();
+                foreach (var c in toRemove)
+                {
+                    c.Dispose();
+                    contourLayer.Contours.Remove(c);
+                }
+                if (toRemove.Count > 0)
+                {
+                    layer.MarkDirty();
+                    RequestRender();
+                }
+            }
+
+        }
+
+        /// <summary>
+        /// 设置轮廓可见性
+        /// </summary>
+        public void SetContoursVisible(string group, bool visible)
+        {
+            if (string.IsNullOrEmpty(group)) return;
+
+            var layer = GetLayer(DisplayLayerType.Contours);
+            if (layer is ContourLayer contourLayer)
+            {
+                var toRemove = contourLayer.Contours.Where(c => c.Group == group).ToList();
+
+                foreach (var c in toRemove)
+                {
+                    c.Dispose();
+                    contourLayer.Contours.Remove(c);
+                }
+
+                if (toRemove.Count > 0)
+                {
+                    layer.MarkDirty();
+                    RequestRender();
+                    LogService.Instance.Debug($"清除分组 '{group}' 的轮廓，共 {toRemove.Count} 个", LogSource);
+                }
+            }
+        }
+
+        #endregion
+
+        #region 公共方法 - 图层控制
+
+        /// <summary>
+        /// 获取需要渲染的参数对象
+        /// </summary>
+        /// <param name="fullRefresh"></param>
+        /// <returns></returns>
+        public RenderContext GetRenderContext(bool fullRefresh = false)
+        {
+            var layer = GetLayer(DisplayLayerType.Image);
+
+            ImageLayer imageLayer = new ImageLayer();
+            if (layer is ImageLayer imageL)
+            {
+                imageLayer = imageL;
+            }
+            imageLayer.MarkDirty();
+
+            var context = new RenderContext
+            {
+                FullRefresh = fullRefresh,
+                ImageWidth = (int)_imageWidth,
+                ImageHeight = (int)_imageHeight,
+                Layers = Layers.Values
+                    .Where(l => l.IsVisible && (fullRefresh || l.IsDirty))
+                    .OrderBy(l => l.ZOrder)
+                    .ToList()
+            };
+
+            // 清除脏标记 -> 标记为已重绘
+            if (!fullRefresh)
+            {
+                foreach (var layers in context.Layers)
+                {
+                    layers.MarkClean();
+                }
+            }
+
+            return context;
+        }
+
+        private void OnSizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (_imageWidth > 0)
+            {
+                ZoomInfoText = $"{CurrentZoom * 100:F0}%";
+            }
+        }
+        #endregion
+
+        #region 公共方法 - 综合控制
+
+        /// <summary>
+        /// 清除所有显示内容
+        /// </summary>
+        public void ClearAll()
+        {
+            foreach (var layer in Layers.Values)
+            {
+                layer.Clear();
+            }
+
+            lock (_displayLock)
+            {
+                _currentDisplayImage?.Dispose();
+                _currentDisplayImage = null;
+            }
+
+            _imageWidth = 0;
+            _imageHeight = 0;
+
+            ClearWindow();
+        }
+
+
+        /// <summary>
+        /// 初始化图层字典
+        /// </summary>
+        private void InitializeLayers()
+        {
+            if (Layers == null)
+            {
+                ROILayers = new ROILayer();
+                Layers = new Dictionary<DisplayLayerType, DisplayLayer>
+                {
+                    { DisplayLayerType.Image, new ImageLayer() },
+                    { DisplayLayerType.Contours, new ContourLayer() },
+                    { DisplayLayerType.Rois, ROILayers},
+                    { DisplayLayerType.Guides, new GuideLayer() },
+                    { DisplayLayerType.Annotations, new AnnotationLayer() }
+                };
+
+                // 统一订阅所有图层的变化事件
+                foreach (var layer in Layers.Values)
+                {
+                    layer.LayerContentChanged += OnLayerContentChanged;
+                }
+            }
+        }
+
+        private void OnLayerContentChanged(object? sender, EventArgs e)
+        {
+            RequestRender();
+        }
+
+
+        /// <summary>
+        /// 自适应窗口
+        /// </summary>
+        public void FitToWindow()
+        {
+            if (CurrentHWinow == null || _imageWidth <= 0 || _imageHeight <= 0) return;
+            Dispatcher.InvokeAsync(() =>
+            {
+                try
+                {
+                    CurrentHWinow.SetPart(0, 0, _imageHeight - 1, _imageWidth - 1);
+                    ZoomInfoText = $"{CurrentZoom * 100:F0}%";
+                    RequestRender();
+                }
+                catch (Exception ex)
+                {
+                    LogService.Instance.Debug($"自适应窗口失败: {ex.Message}", LogSource);
+                }
+            });
+        }
+
+        /// <summary>
+        /// 1:1显示
+        /// </summary>
+        public void Zoom1To1()
+        {
+            if (CurrentHWinow == null || _imageWidth <= 0 || _imageHeight <= 0) return;
+
+            Dispatcher.InvokeAsync(() =>
+            {
+                try
+                {
+                    double windowWidth = HalconWindow.ActualWidth > 0 ? HalconWindow.ActualWidth : 640;
+                    double windowHeight = HalconWindow.ActualHeight > 0 ? HalconWindow.ActualHeight : 480;
+
+                    double centerRow = _imageHeight / 2;
+                    double centerCol = _imageWidth / 2;
+
+                    double row1 = centerRow - windowHeight / 2;
+                    double col1 = centerCol - windowWidth / 2;
+                    double row2 = centerRow + windowHeight / 2;
+                    double col2 = centerCol + windowWidth / 2;
+
+                    CurrentHWinow.SetPart(row1, col1, row2, col2);
+                    ZoomInfoText = "100%";
+
+                    RequestRender();
+                }
+                catch (Exception ex)
+                {
+                    LogService.Instance.Debug($"1:1显示失败: {ex.Message}", LogSource);
+                }
+            });
+
+        }
+
+        /// <summary>
+        /// 清除窗口
+        /// </summary>
+        public void ClearWindow()
+        {
+            if (CurrentHWinow == null) return;
+            try
+            {
+                CurrentHWinow.ClearWindow();
+                CurrentHWinow.SetPart(0, 0, -1, -1);
+            }
+            catch { }
+        }
+        #endregion
+
+        #region 图层管理
+        /// <summary>
+        /// 获取字典里面的图层类型
+        /// </summary>
+        /// <param name="layerType">显示图层类型</param>
+        /// <returns></returns>
+        public DisplayLayer? GetLayer(DisplayLayerType layerType)
+        {
+            if (Layers == null || !Layers.ContainsKey(layerType))
+            {
+                return null;
+            }
+            return Layers[layerType];
+        }
+
+
+        /// <summary>
+        /// 设置指定的图层类型是否显示
+        /// </summary>
+        /// <param name="layerType"></param>
+        /// <param name="visible"></param>
+        public void SetLayerVisible(DisplayLayerType layerType, bool visible)
+        {
+            var layer = Layers[layerType];
+            if (layer.IsVisible != visible)
+            {
+                layer.IsVisible = visible;
+                layer.MarkDirty();
+                RequestRender();
+            }
+        }
+
+
+        /// <summary>
+        /// 获取指定图层类型的可见性
+        /// </summary>
+        /// <param name="layerType"></param>
+        /// <returns></returns>
+        public bool GetLayerVisible(DisplayLayerType layerType)
+        {
+            return Layers[layerType].IsVisible;
+        }
+
+
+        /// <summary>
+        /// 指定类型设置为需要重绘
+        /// </summary>
+        /// <param name="layerType"></param>
+        public void MarkLayerDirty(DisplayLayerType layerType)
+        {
+            Layers[layerType].MarkDirty();
+        }
+
+
+        /// <summary>
+        /// 设置所有图层为需要重绘
+        /// </summary>
+        public void MarkAllLayersDirty()
+        {
+
+            foreach (var layer in Layers.Values)
+            {
+                layer.MarkDirty();
+            }
+        }
+
+
+        /// <summary>
+        /// 自适应显示图像（保持宽高比，不拉伸）
+        /// </summary>
+        public void ImageToWindow()
+        {
+
+            double windowWidth = HalconWindow.ActualWidth;
+            double windowHeight = HalconWindow.ActualHeight;
+
+            double imageHeight = _imageHeight;
+            double imageWidth = _imageWidth;
+
+            if (imageWidth <= 0 || imageHeight <= 0 ||
+                windowWidth <= 0 || windowHeight <= 0)
+                return;
+
+            // 计算宽高比
+            double imageRatio = (double)imageWidth / imageHeight;
+            double windowRatio = windowWidth / windowHeight;
+
+            double row1, col1, row2, col2;
+
+            if (imageRatio >= windowRatio)
+            {
+                // 图像更"宽"，以宽度为基准适配，上下会有空白
+                // 计算在图像坐标系中，窗口实际需要显示的高度
+                double extendedHeight = imageWidth / windowRatio;
+                double deltaHeight = (extendedHeight - imageHeight) / 2.0;
+
+                row1 = -deltaHeight;                    // 负值表示图像上方的空白区域
+                row2 = imageHeight - 1 + deltaHeight;   // 超出图像高度表示下方空白
+                col1 = 0;
+                col2 = imageWidth - 1;
+            }
+            else
+            {
+                // 图像更"高"，以高度为基准适配，左右会有空白
+                double extendedWidth = imageHeight * windowRatio;
+                double deltaWidth = (extendedWidth - imageWidth) / 2.0;
+
+                row1 = 0;
+                row2 = imageHeight - 1;
+                col1 = -deltaWidth;                     // 负值表示图像左边的空白区域
+                col2 = imageWidth - 1 + deltaWidth;     // 超出图像宽度表示右边空白
+            }
+
+            CurrentHWinow.SetPart(row1, col1, row2, col2);
+        }
         #endregion
     }
 }

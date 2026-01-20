@@ -2,6 +2,7 @@
 using JZNB.AOI.Globals.Light;
 using JZNB.AOI.Globals.Turret;
 using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Camera.ROI;
 using System;
 using System.Collections.Generic;
 using System.Linq;

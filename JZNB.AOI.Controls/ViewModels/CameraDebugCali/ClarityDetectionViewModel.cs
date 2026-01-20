@@ -25,7 +25,6 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 
         public ClarityDetectionViewModel()
         {
-            RegisterMessages();
         }
 
         /// <summary>
@@ -56,17 +55,16 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             try
             {
                 HObject currimage = CurrentFrameData?.ToHObject();
-                if (currimage == null || RoiList == null || RoiList.Count == 0)
+                if (currimage == null || ROILayers.ListROIs == null || ROILayers.ListROIs.Count == 0)
                 {
                     LogService.Warn("Current image or ROI is null!", LogSource);
                     return;
                 }
                 //FindAllCircles(ho_Image);
-                List<CircleInfo> circles = FindCirclesInROI_Direct(currimage, RoiList[0].Region);
+                List<CircleInfo> circles = FindCirclesInROI_Direct(currimage, ROILayers.ListROIs[0].Region);
                 if (circles.Count == 0 || circles == null)
                 {
-                    RoiList.Remove(RoiList[0]);
-                    SendRefreshRoiDisplayMessage();
+                    ROILayers.ListROIs.Remove(ROILayers.ListROIs[0]);
                     LogService.Warn("No circles found in the specified ROI!", LogSource);
                     return;
                 }
@@ -86,13 +84,11 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 MinClarityValue = Math.Round(evaluatedCircles.Min(c => c.OffsetDifference), 5);
                 MaxClarityValue = Math.Round(evaluatedCircles.Max(c => c.OffsetDifference), 5);
                 currimage.Dispose();
-                RoiList.Remove(RoiList[0]);
-                SendRefreshRoiDisplayMessage();
+                ROILayers.ListROIs.Remove(ROILayers.ListROIs[0]);
             }
             catch (Exception ex)
             {
-                RoiList.Remove(RoiList[0]);
-                SendRefreshRoiDisplayMessage();
+                ROILayers.ListROIs.Remove(ROILayers.ListROIs[0]);
                 LogService.Warn("获取清晰度异常" + ex.Message, LogSource);
 
             }

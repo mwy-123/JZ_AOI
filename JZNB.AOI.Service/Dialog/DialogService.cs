@@ -190,6 +190,7 @@ namespace JZNB.AOI.Service.Dialog
                     DialogViewModelBase dialogVMAsBase = dialogVMObj as DialogViewModelBase;
                     IDialogAware dialogVMAware = dialogVMObj as IDialogAware;
 
+                    dialogVMAware?.SetDialogWindow(dialogBase);
                     // 将参数赋值到 DialogViewModelBase.DialogParameter（如果可用）
                     if (dialogVMAsBase != null)
                     {
@@ -277,6 +278,116 @@ namespace JZNB.AOI.Service.Dialog
                             try
                             {
                                 callback?.Invoke(dialogBase.ButtonResult, vmResult);
+                            }
+                            catch (Exception cbEx)
+                            {
+                                ILog log = LogManager.GetLogger(typeof(DialogService));
+                                log.Error("Dialog closed callback error: " + cbEx.Message);
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            ILog log = LogManager.GetLogger(typeof(DialogService));
+                            log.Error("Dialog Closed handler error: " + ex.Message);
+                        }
+                    };
+
+                    dialogBase.DialogContent = dialog;
+                }
+                catch (Exception ex)
+                {
+                    ILog log = LogManager.GetLogger(typeof(DialogService));
+                    log.Error("ShowCustomDialog Error: " + ex.Message);
+                    return false;
+                }
+
+
+            }
+
+            return dialogBase.ShowDialog();
+        }
+
+        public bool? ShowCustomDialog<T, T2>(object parameter, bool isShowBtn = true, DialogClosedDelegate callback = null)
+        {
+            var owner = GetActiveWindow();
+            DialogBase dialogBase = new DialogBase(isShowBtn);
+            if (owner != null)
+            {
+                dialogBase.Owner = owner;
+                try
+                {
+                    var dialog = NavService.Services!.GetRequiredService<T>() as UserControl;
+                    // 尝试按两种接口获取 VM：DialogViewModelBase 或 IDialogAware
+                    var dialogVMObj = NavService.Services!.GetRequiredService<T2>();
+                    DialogViewModelBase dialogVMAsBase = dialogVMObj as DialogViewModelBase;
+                    IDialogAware dialogVMAware = dialogVMObj as IDialogAware;
+
+                    dialogVMAware?.SetDialogWindow(dialogBase);
+                    // 将参数赋值到 DialogViewModelBase.DialogParameter（如果可用）
+                    if (dialogVMAsBase != null)
+                    {
+                        dialogVMAsBase.DialogParameter = parameter;
+                    }
+
+                    // 绑定 DataContext
+                    dialog.DataContext = dialogVMObj;
+
+                    // 设置 DialogBase 标题（如果 ViewModel 有 Title 属性）
+                    var titleProp = dialogVMObj?.GetType().GetProperty("Title");
+                    if (titleProp != null)
+                    {
+                        try
+                        {
+                            var titleVal = titleProp.GetValue(dialogVMObj) as string;
+                            if (!string.IsNullOrEmpty(titleVal))
+                                dialogBase.Title = titleVal;
+                        }
+                        catch { }
+                    }
+
+                    // Loaded -> 通知 ViewModel 打开（带参数优先）
+                    dialogBase.Loaded += (s, e) =>
+                    {
+                        try
+                        {
+                            if (dialogVMAware != null)
+                            {
+                                dialogVMAsBase.OnDialogOpened(parameter);
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            ILog log = LogManager.GetLogger(typeof(DialogService));
+                            log.Error("OnDialogOpened error: " + ex.Message);
+                        }
+                    };
+
+                    // Closing -> 通知 ViewModel 即将关闭
+                    dialogBase.Closing += (s, e) =>
+                    {
+                        try
+                        {
+                            dialogVMAsBase?.OnDialogClosing(dialogBase.ButtonResult);
+                        }
+                        catch (Exception ex)
+                        {
+                            ILog log = LogManager.GetLogger(typeof(DialogService));
+                            log.Error("OnDialogClosing error: " + ex.Message);
+                        }
+                    };
+
+                    // Closed -> 通知 ViewModel 已关闭，并执行回调（传入 ButtonResult 与 ViewModel 返回值）
+                    dialogBase.Closed += (s, e) =>
+                    {
+                        try
+                        {
+                            dialogVMAsBase?.OnDialogClosed(dialogBase.ButtonResult);
+                            object vmResult = null;
+                            var vm = dialog.DataContext;
+
+                            try
+                            {
+                                callback?.Invoke(dialogBase.ButtonResult, dialogBase.Paramer);
                             }
                             catch (Exception cbEx)
                             {

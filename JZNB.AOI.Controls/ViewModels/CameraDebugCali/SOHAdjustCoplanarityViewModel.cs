@@ -244,7 +244,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         {
            
             ho_Image = CurrentFrameData!.ToHObject();
-            HObject ho_ROI = RoiList[0].Region!;
+            HObject ho_ROI = ROILayers.ListROIs[0].Region!;
             HObject ho_ImageReduced;
             hv_ModelID = new HTuple();
 
@@ -255,8 +255,8 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             //创建边缘模板(精度高，易漏)
             HOperatorSet.CreateShapeModel(ho_ImageReduced, "auto", -3.14, 6.28, "auto", "auto", "use_polarity", "auto", "auto", out hv_ModelID);
 
-            RoiList.Clear();
-            SendRefreshRoiDisplayMessage();
+            ROILayers.ListROIs.Clear();
+
 
         }
         

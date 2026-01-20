@@ -72,77 +72,14 @@
         </Grid.RowDefinitions>
 
         <!-- 图像显示区域 -->
-        <hc:Card Grid.Row="0" Margin="{Binding CardMargin, ElementName=Root, FallbackValue=0}"
-                 Effect="{Binding CardEffect, ElementName=Root}">
-            <Grid>
-                <Grid >
-                    <Border>
-                        <halcon:HSmartWindowControlWPF x:Name="HalconWindow"/>
-                    </Border>
+            <halcon:HSmartWindowControlWPF  Grid.Row="0"  x:Name="HalconWindow"/>
 
-                    <!-- 加载指示器 -->
-                    <hc:LoadingCircle Visibility="{Binding IsBusy, ElementName=Root, Converter={StaticResource BoolToVis}}"
-                                  Width="50" Height="50"
-                                  HorizontalAlignment="Center" 
-                                  VerticalAlignment="Center"/>
-
-                    <!-- 正在绘制ROI提示 -->
-                    <Border Style="{StaticResource OverlayBorderStyle}"
-                        HorizontalAlignment="Center" 
-                        VerticalAlignment="Top" 
-                        Margin="10"
-                        Visibility="{Binding IsDrawingRoi, ElementName=Root, Converter={StaticResource BoolToVis}}">
-                        <StackPanel Orientation="Horizontal">
-                            <iconPacks:PackIconMaterial Kind="Draw" 
-                                                    Foreground="White" 
-                                                    Width="16" Height="16" 
-                                                    Margin="0,0,8,0"/>
-                            <TextBlock Foreground="White" 
-                                   FontSize="12" 
-                                   Text="{Binding DrawingHintText, ElementName=Root, FallbackValue=正在绘制ROI，右键完成/ESC取消}"/>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- 缩放信息（右上角） -->
-                    <Border Style="{StaticResource OverlayBorderStyle}"
-                        HorizontalAlignment="Right" 
-                        VerticalAlignment="Top" 
-                        Margin="10"
-                        Visibility="{Binding ShowZoomInfo, ElementName=Root, Converter={StaticResource BoolToVis}}">
-                        <TextBlock x:Name="TxtZoomInfo" 
-                               Foreground="White" 
-                               FontSize="11" 
-                               Text="{Binding ZoomInfoText, ElementName=Root, FallbackValue=100%}"/>
-                    </Border>
-
-                    <!-- 无图像提示 -->
-                    <Border Style="{StaticResource OverlayBorderStyle}"
-                        HorizontalAlignment="Center" 
-                        VerticalAlignment="Center"
-                        Visibility="{Binding ShowNoImageHint, ElementName=Root, Converter={StaticResource BoolToVis}}">
-                        <StackPanel HorizontalAlignment="Center">
-                            <iconPacks:PackIconMaterial Kind="ImageOff" 
-                                                    Foreground="White" 
-                                                    Width="48" Height="48" 
-                                                    HorizontalAlignment="Center"
-                                                    Margin="0,0,0,8"/>
-                            <TextBlock Foreground="White" 
-                                   FontSize="12" 
-                                   Text="{Binding NoImageHintText, ElementName=Root, FallbackValue=暂无图像}"
-                                   HorizontalAlignment="Center"/>
-                        </StackPanel>
-                    </Border>
-
-                </Grid>
-            </Grid>
-        </hc:Card>
 
         <!-- 状态栏 -->
         <hc:Card Grid.Row="1" 
-                Margin="{Binding StatusBarMargin, ElementName=Root, FallbackValue={StaticResource DefaultStatusBarMargin}}"
+                Margin="{ StaticResource DefaultStatusBarMargin}"
                  Padding="10,6"
-                 Visibility="{Binding ShowStatusBar, ElementName=Root, Converter={StaticResource BoolToVis}}"
-                 Effect="{Binding CardEffect, ElementName=Root}">
+                 Visibility="{Binding ShowStatusBar, ElementName=Root, Converter={StaticResource BoolToVis}}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="20*"/>
@@ -223,7 +160,7 @@
                                                 Width="14" Height="14" 
                                                 Margin="0,0,4,0" 
                                                 VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding SelectCamera.Config.FrameRate, ElementName=Root, StringFormat={}{0:F1} FPS, FallbackValue=0.0 FPS}" 
+                    <TextBlock Text="{Binding FrameCount, ElementName=Root, StringFormat={}{0:F1} FPS, FallbackValue=0.0 FPS}" 
                                FontSize="12" 
                                VerticalAlignment="Center"/>
                 </StackPanel>

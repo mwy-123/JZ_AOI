@@ -1,24 +1,16 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using CommunityToolkit.Mvvm.Messaging;
-using Dm;
 using HalconDotNet;
-using HandyControl.Controls;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.Camera;
 using JZNB.AOI.Globals;
-using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Globals.Camera.Bopixels;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.Camera.RotationCenterCali;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
-using JZNB.AOI.NavContainer;
 using JZNB.AOI.Resource.Converters;
-using JZNB.AOI.Service.CaliperService;
-using JZNB.AOI.Service.Camera;
-using JZNB.AOI.Service.Camera.CaliService;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
@@ -198,7 +190,6 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             HObject cross = new HObject();
             HObject image = new HObject();
             HObject region = new HObject();
-            ICaliperService caliperService = NavService.Services?.GetService<ICaliperService>();
 
             Position2D scale = new Position2D(SelectedCamera.MFTurret.TurretConfig.CurrentLens.PixelSizeCaliResult.PixelSizeX, SelectedCamera.MFTurret.TurretConfig.CurrentLens.PixelSizeCaliResult.PixelSizeY);
 
@@ -218,13 +209,13 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 rakeCaliperInfo.Elements = 30;
                 rakeCaliperInfo.Select = EdgeSelect.First;
                 rakeCaliperInfo.Transition = EdgeTransition.Positive;
-                rakeCaliperInfo.SetRakeParam(RoiList[i]);
+                rakeCaliperInfo.SetRakeParam(ROILayers.ListROIs[i]);
                 region.Dispose();
                 row.Dispose(); Col.Dispose();
 
 
 
-                caliperService.rake(image,out region, rakeCaliperInfo, out row, out Col);
+                HalconService.rake(image,out region, rakeCaliperInfo, out row, out Col);
 
                 cross.Dispose();
                 HOperatorSet.GenCrossContourXld(out cross, row, Col, 15, 0.37);
@@ -341,7 +332,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                     return;
                 }
 
-                if (SelectedRoi == null || SelectedRoi.Region == null)
+                if (ROILayers.SelectedROI == null || ROILayers.SelectedROI.Region == null)
                 {
                     MessageBox.Show("请先绘制ROI区域作为模板区域", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
@@ -360,7 +351,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 using HObject image = CurrentFrameData.ToHObject();
 
                 // 使用选中的ROI作为模板区域
-                HObject region = SelectedRoi.Region.Clone();
+                HObject region = ROILayers.SelectedROI.Region.Clone();
 
                 // 创建旋转中心标定模板
                 bool success = CaliService.CreateRotationCenterPattern(image, region, RotationCenterCaliMode);

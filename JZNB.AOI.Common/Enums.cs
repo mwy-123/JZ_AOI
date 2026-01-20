@@ -866,7 +866,6 @@ namespace JZNB.AOI.Common
         /// 无
         /// </summary>
         None,
-
         /// <summary>
         /// 矩形
         /// </summary>
@@ -878,34 +877,14 @@ namespace JZNB.AOI.Common
         RotatedRectangle,
 
         /// <summary>
-        /// 卡尺矩形   -> 会有一个箭头指向，告诉卡尺方向
-        /// </summary>
-        CaliperRectangle,
-
-        /// <summary>
         /// 圆形
         /// </summary>
         Circle,
 
         /// <summary>
-        /// 卡尺圆  -> 会有一个箭头指向，告诉卡尺方向
-        /// </summary>
-        CaliperCircle,
-
-        /// <summary>
         /// 椭圆
         /// </summary>
         Ellipse,
-
-        /// <summary>
-        /// 多边形
-        /// </summary>
-        Polygon,
-
-        /// <summary>
-        /// 自由区域
-        /// </summary>
-        FreeRegion
     }
 
     /// <summary>
@@ -1298,6 +1277,91 @@ namespace JZNB.AOI.Common
         SOH
     }
 
+
+    /// <summary>
+    /// 显示图层类型（按渲染顺序从底到顶排列）
+    /// </summary>
+    public enum DisplayLayerType
+    {
+        /// <summary>
+        /// 图像层 - 最底层
+        /// </summary>
+        Image = 0,
+
+        /// <summary>
+        /// 轮廓层 - 算法结果轮廓
+        /// </summary>
+        Contours = 1,
+
+        /// <summary>
+        /// ROI层 - 感兴趣区域
+        /// </summary>
+        Rois = 2,
+
+        /// <summary>
+        /// 辅助线层 - 十字线、网格线
+        /// </summary>
+        Guides = 3,
+
+        /// <summary>
+        /// 标注层 - 文字、箭头等标注
+        /// </summary>
+        Annotations = 4
+    }
+
+    /// <summary>
+    /// 标注类型枚举
+    /// </summary>
+    public enum AnnotationType
+    {
+        /// <summary>
+        /// 文本标注
+        /// </summary>
+        Text,
+
+        /// <summary>
+        /// 十字标注
+        /// </summary>
+        Cross,
+
+        /// <summary>
+        /// 箭头标注
+        /// </summary>
+        Arrow,
+
+        /// <summary>
+        /// 圆形标注
+        /// </summary>
+        Circle,
+
+        /// <summary>
+        /// 线段标注
+        /// </summary>
+        Line,
+
+        /// <summary>
+        /// 矩形标注
+        /// </summary>
+        Rectangle,
+
+        /// <summary>
+        /// 多边形标注
+        /// </summary>
+        Polygon
+    }
+
+    public enum EraserToolType
+    {
+        None,
+        /// <summary>
+        /// 擦除
+        /// </summary>
+        Subtract,
+        /// <summary>
+        /// 添加
+        /// </summary>
+        Union
+    }
     /// <summary>
     /// 取放料流程状态机
     /// </summary>

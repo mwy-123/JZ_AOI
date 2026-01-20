@@ -16,6 +16,7 @@ using JZNB.AOI.Controls.ViewModels.Sensor;
 using JZNB.AOI.Controls.ViewModels.Tower;
 using JZNB.AOI.Controls.ViewModels.Turret;
 using JZNB.AOI.Controls.ViewModels.User;
+using JZNB.AOI.Controls.Views.Camera;
 using JZNB.AOI.Controls.Views.CameraDebugCali;
 using JZNB.AOI.Controls.Views.Common;
 using JZNB.AOI.Controls.Views.EFEM;
@@ -52,7 +53,6 @@ using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
 using JZNB.AOI.Recipe.DieShiftModule;
 using JZNB.AOI.Service.Alarm;
-using JZNB.AOI.Service.CaliperService;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Camera.CaliService;
 using JZNB.AOI.Service.DbService;
@@ -67,20 +67,11 @@ using JZNB.AOI.Service.Sequence;
 using JZNB.AOI.Service.Turret;
 using JZNB.AOI.Service.User;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.IdentityModel.Logging;
-using OpenCvSharp;
 using Secs4Net;
 using SqlSugar;
-using System.Configuration;
-using System.Configuration.Internal;
-using System.Data;
 using System.IO.Ports;
 using System.Reflection;
-using System.Runtime.Serialization;
 using System.Windows;
-using System.Windows.Ink;
-using System.Windows.Media;
-using System.Windows.Media.Media3D;
 using System.Windows.Threading;
 using EventInfo = JZNB.AOI.Model.DbModel.Job.EAP.EventInfo;
 
@@ -452,11 +443,15 @@ namespace JZNB.AOI.Main
 
             NavService.Container.AddSingleton<CommonConfigViewModel>();
             NavService.Container.AddSingleton<ILightService, LightService>();
+
             NavService.Container.AddTransient<AddUserView>();
             NavService.Container.AddTransient<AddUserViewModel>();
 
             NavService.Container.AddTransient<EditUserView>();
             NavService.Container.AddTransient<EditUserViewModel>();
+
+            NavService.Container.AddTransient<EraserToolWindow>();
+            NavService.Container.AddTransient<EraserToolWindowViewModel>();
 
             NavService.Container.AddSingleton<InOutViewModel>();
 
@@ -474,6 +469,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<SensorViewModel>();
             NavService.Container.AddSingleton<IHeightMeasureSensorService, STILSensorService>();
 
+
             NavService.Container.AddSingleton<IMeasureService, MeasureService>();
             NavService.Container.AddSingleton<ICaliService, CaliService>();
             NavService.Container.AddSingleton<PxielSizeCaliViewModel>();
@@ -483,7 +479,6 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<MovePointListViewModel>();
             NavService.Container.AddSingleton<WaferMapTestView>();
             NavService.Container.AddSingleton<WaferMapTestViewModel>();
-            NavService.Container.AddSingleton<ICaliperService, CaliperService>();
 
             NavService.Container.AddSingleton<TowerConfigViewModel>();
             NavService.Container.AddKeyedTransient<IUserControl, AbortUC>("Abort");

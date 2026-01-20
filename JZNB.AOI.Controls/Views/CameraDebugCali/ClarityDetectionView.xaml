@@ -454,31 +454,21 @@
                     </Grid.ColumnDefinitions>
                     <!-- 图像操作模块 -->
                     <camera:ImageOperationView Grid.Column="0"
-                                               ShowSaveButton="True"
-                                               ShowLoadButton="True"
-                                               ShowCrosshairButton="True"
-                                               ShowGridButton="True"
                                                DrawRectangleCommand="{Binding DrawRectangleCommand}"
                                                DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
                                                DrawCircleCommand="{Binding DrawCircleCommand}"
                                                DrawEllipseCommand="{Binding DrawEllipseCommand}"
-                                               DrawPolygonCommand="{Binding DrawPolygonCommand}"
-                                               DrawFreeRegionCommand="{Binding DrawFreeRegionCommand}"
                                                SaveImageCommand="{Binding SaveImageCommand}"
                                                LoadImageCommand="{Binding LoadImageCommand}" />
 
                     <!-- 图像显示视图 -->
                     <camera:ImageDisplayView Grid.Column="1"
-                                             SelectCamera="{Binding SelectedCamera}"
-                                             CrossCenterData="{Binding CrossCenterData, Mode=TwoWay}"
                                              IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
                                              IsBusy="{Binding IsBusy}"
                                              IsGrabbing="{Binding SelectedCamera.IsGrabbing}"
                                              FrameCount="{Binding FrameCount}"
                                              IsCalibrating="{Binding IsCalibrating, Mode=TwoWay}"
                                              StatusText="{Binding StatusText}"
-                                             RoiList="{Binding RoiList}"
-                                             IsDrawingRoi="{Binding IsDrawingRoi, Mode=TwoWay}"
                                              FrameData="{Binding CurrentFrameData}" />
 
                 </Grid>

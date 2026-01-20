@@ -6,22 +6,11 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Globals.Camera;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Globals.Camera.Bopixels;
-using JZNB.AOI.Globals.Light;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Camera;
-using JZNB.AOI.NavContainer;
-using JZNB.AOI.Service.CaliperService;
-using JZNB.AOI.Service.Camera;
-using JZNB.AOI.Service.Camera.CaliService;
-using JZNB.AOI.Service.Light;
-using JZNB.AOI.Service.Motion;
-using JZNB.AOI.Service.Turret;
-using Microsoft.Extensions.DependencyInjection;
+using JZNB.AOI.Model.Camera.ROI;
 using System.Collections.ObjectModel;
-using System.IO;
 using System.Windows;
-using System.Windows.Threading;
-using Application = System.Windows.Application;
 using MessageBox = System.Windows.MessageBox;
 
 namespace JZNB.AOI.Controls.ViewModels.Camera
@@ -86,7 +75,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
                 return;
             }
 
-            if (RoiList.Count == 0)
+            if (ROILayers.ListROIs.Count == 0)
             {
                 MessageBox.Show("请先绘制ROI区域", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
@@ -95,16 +84,15 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
             {
                 Filter = "Shape Model|*.shm|所有文件|*.*",
                 DefaultExt = ".shm",
-                FileName = $"Template_{RoiList.Count}RoiList_{DateTime.Now:yyyyMMdd_HHmmss}"
+                FileName = $"Template_{ROILayers.ListROIs.Count}RoiList_{DateTime.Now:yyyyMMdd_HHmmss}"
             };
 
             if (dialog.ShowDialog() == true)
             {
                 try
                 {
-                    List<RoiItem> roiItems = RoiList.ToList();
+                    List<RoiItem> roiItems = ROILayers.ListROIs.ToList();
                     SaveTemplateToFile(dialog.FileName, roiItems);
-                    TemplateSavePath = dialog.FileName;
                     MessageBox.Show("模板保存成功", "成功", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 catch (Exception ex)
@@ -320,9 +308,9 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
                     CameraService.GlobalErrorOccurred -= OnGlobalErrorOccurred;
                 }
 
-                foreach (var roi in RoiList)
+                foreach (var roi in ROILayers.ListROIs)
                     roi.Dispose();
-                RoiList.Clear();
+                ROILayers.ListROIs.Clear();
             }
 
             disposed = true;

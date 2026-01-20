@@ -993,34 +993,21 @@
                         <ColumnDefinition Width="95*" />
                     </Grid.ColumnDefinitions>
                     <!-- 图像操作模块 -->
-                    <camera:ImageOperationView Grid.Column="0"
-                                               ShowSaveButton="True"
-                                               ShowLoadButton="True"
-                                               ShowCrosshairButton="True"
-                                               ShowGridButton="True"
-                                               IsRectangleVisible="True"
-                                               IsRotatedRectangleVisible="False"
-                                               IsDrawCircleVisible="False"
-                                               IsDrawEllipseVisible="False"
-                                               IsDrawPolygonVisible="False"
-                                               IsDrawFreeRegionVisible="False"
-                                               DrawRectangleCommand="{Binding DrawRectangleCommand}"
-                                               SaveImageCommand="{Binding SaveImageCommand}"
-                                               LoadImageCommand="{Binding LoadImageCommand}" />
+                    <camera:ImageOperationView 
+                                Grid.Column="0"
+                                 SaveImageCommand="{Binding SaveImageCommand}"
+                                 LoadImageCommand="{Binding LoadImageCommand}"/>
 
                     <!-- 图像显示视图 -->
-                    <camera:ImageDisplayView Grid.Column="1"
-                                             SelectCamera="{Binding SelectedCamera}"
-                                             StatusText="{Binding StatusText}"
-                                             IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
-                                             IsBusy="{Binding IsBusy}"
-                                             IsGrabbing="{Binding SelectedCamera.IsGrabbing}"
-                                             FrameCount="{Binding FrameCount}"
-                                             CrossCenterData="{Binding CrossCenterData, Mode=TwoWay}"
-                                             IsCalibrating="{Binding IsCalibrating, Mode=TwoWay}"
-                                             RoiList="{Binding RoiList}"
-                                             IsDrawingRoi="{Binding IsDrawingRoi, Mode=TwoWay}"
-                                             FrameData="{Binding CurrentFrameData}" />
+                    <camera:ImageDisplayView
+                            Grid.Column="1"
+                            StatusText="{Binding StatusText}"
+                            IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
+                            IsBusy ="{Binding IsBusy}"
+                            IsGrabbing="{Binding SelectedCamera.IsGrabbing}"
+                            FrameCount="{Binding FrameCount}"
+                            Layers="{Binding Layers, Mode=TwoWay}"
+                            FrameData="{Binding CurrentFrameData}"/>
 
                 </Grid>
             </hc:Card>

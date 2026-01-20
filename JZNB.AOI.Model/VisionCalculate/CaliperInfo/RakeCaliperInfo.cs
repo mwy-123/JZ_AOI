@@ -1,7 +1,7 @@
 ﻿using HalconDotNet;
 using JZNB.AOI.Common;
 using JZNB.AOI.Logging;
-using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Camera.ROI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -137,7 +137,7 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
         /// <returns></returns>
         public bool SetRakeParam(RoiItem roi)
         {
-            if (roi.Roitype != RoiType.RotatedRectangle) return false;
+            if (roi.RoiType != RoiType.RotatedRectangle) return false;
 
             HTuple hv_Cos = new HTuple();
             HTuple hv_Sin = new HTuple();

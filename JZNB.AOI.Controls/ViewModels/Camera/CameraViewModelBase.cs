@@ -1,44 +1,35 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using CommunityToolkit.Mvvm.Messaging;
-using Emgu.CV.Aruco;
 using HalconDotNet;
-using HandyControl.Controls;
 using JZNB.AOI.Common;
-using JZNB.AOI.Controls.ViewModels.Motion;
+using JZNB.AOI.Controls.ViewModels.User;
+using JZNB.AOI.Controls.Views.Camera;
+using JZNB.AOI.Controls.Views.User;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Globals.Camera.Bopixels;
 using JZNB.AOI.Globals.Light;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Camera;
-using JZNB.AOI.Model.Camera.NinePointCali;
-using JZNB.AOI.Model.Camera.RotationCenterCali;
+using JZNB.AOI.Model.Camera.ROI;
+using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.Turret;
+using JZNB.AOI.Model.UIInteraction;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Resource.Converters;
-using JZNB.AOI.Service.CaliperService;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Camera.CaliService;
-using JZNB.AOI.Service.DbService;
+using JZNB.AOI.Service.Dialog;
 using JZNB.AOI.Service.Light;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.Service.Turret;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Windows.Themes;
 using SqlSugar;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Drawing;
-using System.Drawing.Imaging;
 using System.IO;
-using System.Linq;
-using System.Security.Claims;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Media.Media3D;
+using System.Windows.Input;
 using System.Windows.Threading;
 using MessageBox = HandyControl.Controls.MessageBox;
 
@@ -47,8 +38,57 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
     public abstract partial class CameraViewModelBase : ViewModelBase
     {
         #region 字段
-        public  Dispatcher dispatcher;
+        public Dispatcher dispatcher;
         public int roiNameCounter = 0;
+        #endregion
+
+        #region 图层管理
+        /// <summary>
+        /// 图层字典
+        /// </summary>
+        private Dictionary<DisplayLayerType, DisplayLayer> layers;
+
+        /// <summary>
+        /// 图层字典
+        /// </summary>
+        public Dictionary<DisplayLayerType, DisplayLayer> Layers
+        {
+            get { return layers; }
+            set { layers = value; OnPropertyChanged(); }
+        }
+
+
+        private IImageDisplayInterface imageDisplayService;
+
+        /// <summary>
+        /// 图像显示接口
+        /// </summary>
+        public IImageDisplayInterface ImageDisplayService
+        {
+            get { return imageDisplayService; }
+            set { imageDisplayService = value;  OnPropertyChanged(); }
+        }
+
+
+
+        private ROILayer rOILayers;
+        /// <summary>
+        /// ROI图层管理
+        /// </summary>
+        public ROILayer ROILayers
+        {
+            get { return rOILayers; }
+            set { rOILayers = value; OnPropertyChanged(); }
+        }
+
+        private HWindow hWindowHandle;
+
+        public HWindow HWindowHandle
+        {
+            get { return hWindowHandle; }
+            set { hWindowHandle = value; OnPropertyChanged(); }
+        }
+
         #endregion
 
         #region 属性
@@ -60,12 +100,11 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
         #region 服务
 
-        public  ICameraService? CameraService;
-        public  IMotionService? MotionService;
+        public ICameraService? CameraService;
+        public IMotionService? MotionService;
         public IHeightMeasureSensorService? SensorService;
-        public  ICaliService? CaliService;
-        public  ICaliperService? CaliperService;
-        public  ITurretService? TurretService;
+        public ICaliService? CaliService;
+        public ITurretService? TurretService;
         public ILightService? LightService;
         #endregion
 
@@ -231,25 +270,6 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
         #endregion
 
-        #region ROI相关属性
-
-        [ObservableProperty]
-        public RoiType currentRoiType = RoiType.None;
-
-        [ObservableProperty]
-        public ObservableCollection<RoiItem> roiList = new();
-
-        [ObservableProperty]
-        public RoiItem? selectedRoi;
-
-        [ObservableProperty]
-        public bool isDrawingRoi;
-
-        [ObservableProperty]
-        public string templateSavePath = "";
-
-        #endregion
-
         #region 光源相关属性
         /// <summary>
         /// 是否开启
@@ -279,7 +299,6 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
             CameraService = NavService.Services?.GetRequiredService<ICameraService>();
             MotionService = NavService.Services?.GetRequiredService<IMotionService>();
             CaliService = NavService.Services?.GetRequiredService<ICaliService>();
-            CaliperService = NavService.Services?.GetRequiredService<ICaliperService>();
             TurretService = NavService.Services?.GetRequiredService<ITurretService>();
             SensorService = NavService.Services?.GetRequiredService<IHeightMeasureSensorService>();
             LightService = NavService.Services?.GetRequiredService<ILightService>();
@@ -338,74 +357,29 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         }
         #endregion
 
-        #region 消息处理
-
-        public void RegisterMessages()
-        {
-            WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(
-                this,
-                Commons.TOKEN_DRAW_ROI_COMPLETED,
-                (recipient, message) =>
-                {
-                    dispatcher.Invoke(() => HandleRoiDrawCompleted(message.Value));
-                });
-        }
-
-        public void HandleRoiDrawCompleted(RoiDrawResult result)
-        {
-            try
-            {
-                if (result.SourceId != LogSource) return;
-
-                if (result.Success && result.RoiItem != null)
-                {
-                    AssignRoiName(result.RoiItem);
-                    RoiList.Add(result.RoiItem);
-                    SelectedRoi = result.RoiItem;
-                    SendRefreshRoiDisplayMessage();
-                }
-            }
-            finally
-            {
-                IsDrawingRoi = false;
-                CurrentRoiType = RoiType.None;
-            }
-        }
+        #region ROI名称命名
 
         public void AssignRoiName(RoiItem roi)
         {
-            if (string.IsNullOrEmpty(roi.Name))
+            if (string.IsNullOrEmpty(roi.RoiName))
             {
-                string baseName = roi.Roitype switch
+                string baseName = roi.RoiType switch
                 {
                     RoiType.Rectangle => "矩形",
                     RoiType.RotatedRectangle => "旋转矩形",
                     RoiType.Circle => "圆形",
                     RoiType.Ellipse => "椭圆",
-                    RoiType.Polygon => "多边形",
-                    RoiType.FreeRegion => "自由区域",
                     _ => "ROI"
                 };
-                roi.Name = $"{baseName}_{++roiNameCounter}";
+                roi.RoiName = $"{baseName}_{++roiNameCounter}";
             }
 
-            string originalName = roi.Name;
+            string originalName = roi.RoiName;
             int suffix = 1;
-            while (RoiList.Any(r => r.Name == roi.Name))
+            while (ROILayers.ListROIs.Any(r => r.RoiName == roi.RoiName))
             {
-                roi.Name = $"{originalName}_{suffix++}";
+                roi.RoiName = $"{originalName}_{suffix++}";
             }
-        }
-
-
-        /// <summary>
-        /// 发送刷新ROI显示消息
-        /// </summary>
-        public void SendRefreshRoiDisplayMessage()
-        {
-            WeakReferenceMessenger.Default.Send(
-                RefreshRoiDisplayMessage.Instance,
-                Commons.TOKEN_REFRESH_ROI_DISPLAY);
         }
 
         #endregion
@@ -505,74 +479,6 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
                 {
                     MessageBox.Show("设置增益失败", "错误", MessageBoxButton.OK, MessageBoxImage.Warning);
                     LogService.Instance.Error($"设置增益失败: {SelectedCamera.Config.Gain}", LogSource);
-                }
-            }
-        }
-
-        [RelayCommand]
-        public void SaveImage()
-        {
-            if (CurrentFrameData == null) return;
-
-            var dialog = new Microsoft.Win32.SaveFileDialog
-            {
-                Filter = "BMP图像|*.bmp|PNG图像|*.png|JPEG图像|*.jpg|TIFF图像|*.tiff|所有文件|*.*",
-                DefaultExt = ".bmp",
-                FileName = $"Image_{DateTime.Now:yyyyMMdd_HHmmss}"
-            };
-
-            if (dialog.ShowDialog() == true)
-            {
-                try
-                {
-                    string ext = Path.GetExtension(dialog.FileName).ToLower();
-                    string format = ext switch
-                    {
-                        ".png" => "png",
-                        ".jpg" or ".jpeg" => "jpeg",
-                        ".tiff" or ".tif" => "tiff",
-                        _ => "bmp"
-                    };
-
-                    using HObject currimage = CurrentFrameData.ToHObject();
-                    HOperatorSet.WriteImage(currimage, format, 0, dialog.FileName);
-                    LogService.Instance.Info($"图像已保存到: {dialog.FileName}", LogSource);
-                }
-                catch (Exception ex)
-                {
-                    LogService.Instance.Error($"保存图像失败: {ex.Message}", LogSource);
-                    MessageBox.Show($"保存图像失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
-            }
-        }
-
-        [RelayCommand]
-        public void LoadImage()
-        {
-            var dialog = new Microsoft.Win32.OpenFileDialog
-            {
-                Filter = "图像文件|*.bmp;*.png;*.jpg;*.jpeg;*.tiff;*.tif|所有文件|*.*"
-            };
-
-            if (dialog.ShowDialog() == true)
-            {
-                try
-                {
-                    HOperatorSet.ReadImage(out HObject image, dialog.FileName);
-                    CurrentFrameData = FrameData.FromHObject(image);
-
-                    HOperatorSet.GetImageSize(image, out HTuple width, out HTuple height);
-                    if (SelectedCamera != null)
-                    {
-                        SelectedCamera.Config.Width = width.I;
-                        SelectedCamera.Config.Height = height.I;
-                    }
-
-                    image.Dispose();
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"加载图像失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }
@@ -866,68 +772,180 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
             }
         }
 
+
+
         #endregion
 
-        #region ROI 绘制命令
-
+        #region 图像交互工具栏命令
+        /// <summary>
+        /// 保存图片
+        /// </summary>
         [RelayCommand]
-        public void DrawRectangle() => SendDrawRoiRequest(RoiType.Rectangle);
-
-        [RelayCommand]
-        public void DrawRotatedRectangle() => SendDrawRoiRequest(RoiType.RotatedRectangle);
-
-        [RelayCommand]
-        public void DrawCircle() => SendDrawRoiRequest(RoiType.Circle);
-
-        [RelayCommand]
-        public void DrawEllipse() => SendDrawRoiRequest(RoiType.Ellipse);
-
-        [RelayCommand]
-        public void DrawPolygon() => SendDrawRoiRequest(RoiType.Polygon);
-
-        [RelayCommand]
-        public void DrawFreeRegion() => SendDrawRoiRequest(RoiType.FreeRegion);
-
-        public void SendDrawRoiRequest(RoiType roiType, string color = "green")
+        public void SaveImage()
         {
-            if (CurrentFrameData == null)
-            {
-                MessageBox.Show("请先获取或加载图像", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
-                return;
-            }
+            if (CurrentFrameData == null) return;
 
-            if (IsDrawingRoi)
+            var dialog = new Microsoft.Win32.SaveFileDialog
             {
-                MessageBox.Show("正在绘制ROI，请完成或取消当前绘制", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
-                return;
-            }
-
-            CurrentRoiType = roiType;
-            IsDrawingRoi = true;
-
-            var request = new RoiDrawRequest
-            {
-                RoiType = roiType,
-                Color = color,
-                SourceId = LogSource,
-                RequestId = Guid.NewGuid()
+                Filter = "BMP图像|*.bmp|PNG图像|*.png|JPEG图像|*.jpg|TIFF图像|*.tiff|所有文件|*.*",
+                DefaultExt = ".bmp",
+                FileName = $"Image_{DateTime.Now:yyyyMMdd_HHmmss}"
             };
 
-            WeakReferenceMessenger.Default.Send(
-                new DrawRoiRequestMessage(request),
-                Commons.TOKEN_DRAW_ROI_REQUEST);
+            if (dialog.ShowDialog() == true)
+            {
+                try
+                {
+                    string ext = Path.GetExtension(dialog.FileName).ToLower();
+                    string format = ext switch
+                    {
+                        ".png" => "png",
+                        ".jpg" or ".jpeg" => "jpeg",
+                        ".tiff" or ".tif" => "tiff",
+                        _ => "bmp"
+                    };
+
+                    using HObject currimage = CurrentFrameData.ToHObject();
+                    HOperatorSet.WriteImage(currimage, format, 0, dialog.FileName);
+                    LogService.Instance.Info($"图像已保存到: {dialog.FileName}", LogSource);
+                }
+                catch (Exception ex)
+                {
+                    LogService.Instance.Error($"保存图像失败: {ex.Message}", LogSource);
+                    MessageBox.Show($"保存图像失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
         }
 
+        /// <summary>
+        /// 加载图片
+        /// </summary>
         [RelayCommand]
-        public void CancelDrawRoi()
+        public void LoadImage()
         {
-            if (!IsDrawingRoi) return;
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Filter = "图像文件|*.bmp;*.png;*.jpg;*.jpeg;*.tiff;*.tif|所有文件|*.*"
+            };
 
-            WeakReferenceMessenger.Default.Send<object, string>(true, Commons.TOKEN_CANCEL_ROI_DRAWING);
-            IsDrawingRoi = false;
-            CurrentRoiType = RoiType.None;
+            if (dialog.ShowDialog() == true)
+            {
+                try
+                {
+                    HOperatorSet.ReadImage(out HObject image, dialog.FileName);
+
+                    CurrentFrameData = FrameData.FromHObject(image);
+                    //CurrentFrameData = FrameData.FromHObject(image);
+                    HOperatorSet.GetImageSize(image, out HTuple width, out HTuple height);
+                    if (SelectedCamera != null)
+                    {
+                        SelectedCamera.Config.Width = width.I;
+                        SelectedCamera.Config.Height = height.I;
+                    }
+
+                    image.Dispose();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"加载图像失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
         }
 
+
+        /// <summary>
+        /// 绘制矩形
+        /// </summary>
+        [RelayCommand]
+        public void DrawRectangle()
+        {
+            ImageDisplayService.DrawRectangle();
+        }
+
+
+        /// <summary>
+        /// 绘制旋转矩形
+        /// </summary>
+        [RelayCommand]
+        public void DrawRotatedRectangle()
+        {
+            ImageDisplayService?.DrawRectangle2();
+        }
+
+
+        /// <summary>
+        /// 绘制圆形
+        /// </summary>
+        [RelayCommand]
+        public void DrawCircle()
+        {
+            ImageDisplayService.DrawCircle();
+        }
+
+
+        /// <summary>
+        /// 绘制椭圆
+        /// </summary>
+        [RelayCommand]
+        public void DrawEllipse()
+        {
+            ImageDisplayService.DrawEllipse();
+        }
+
+        /// <summary>
+        /// 橡皮擦工具
+        /// </summary>
+        [RelayCommand]
+        public void EraserTool()
+        {
+            if (CurrentFrameData == null) return;
+            if (ROILayers.SelectedROI == null) return;
+
+
+            var dlg = NavService.Services!.GetRequiredService<IDialogService>();
+            EraserToolInfo eraserToolInfo = new EraserToolInfo(CurrentFrameData.ToHObject(),ROILayers.SelectedROI);
+
+            dlg.ShowCustomDialog<EraserToolWindow, EraserToolWindowViewModel>(eraserToolInfo, false,(buttonResult, parameter) =>
+            {
+                ManualMoveRoi(buttonResult, parameter);
+            });
+        }
+
+        /// <summary>
+        /// 十字标记
+        /// </summary>
+        [RelayCommand]
+        public void Crosshair()
+        {
+            ImageDisplayService.ToggleCrosshair();
+        }
+
+        /// <summary>
+        /// 网格线标记
+        /// </summary>
+        [RelayCommand]
+        public void GridLines()
+        {
+            ImageDisplayService.ToggleGrid();
+        }
+
+        /// <summary>
+        /// 自适应窗口
+        /// </summary>
+        [RelayCommand]
+        public void FitToWindow()
+        {
+            ImageDisplayService.FitToWindow();
+        }
+
+        /// <summary>
+        /// 1：1显示
+        /// </summary>
+        [RelayCommand]
+        public void Zoom1To1()
+        {
+            ImageDisplayService.Zoom1To1();
+        }
         #endregion
 
         #region ROI 操作命令
@@ -935,46 +953,60 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         [RelayCommand]
         public void ShowSelectedRoi()
         {
-            if (SelectedRoi != null) { SelectedRoi.IsVisible = true; SendRefreshRoiDisplayMessage(); }
+            if (ROILayers.SelectedROI != null)
+            {
+                ROILayers.SelectedROI.IsVisible = true;
+                ROILayers.MarkDirty();
+                ImageDisplayService.RequestRender(false);
+            }
         }
 
         [RelayCommand]
         public void ShowAllRoi()
         {
-            foreach (var roi in RoiList) roi.IsVisible = true;
-            SendRefreshRoiDisplayMessage();
+            foreach (var roi in ROILayers.ListROIs) roi.IsVisible = true;
+            ROILayers.MarkDirty();
+            ImageDisplayService.RequestRender(false);
         }
 
         [RelayCommand]
         public void HideSelectedRoi()
         {
-            if (SelectedRoi != null) { SelectedRoi.IsVisible = false; SendRefreshRoiDisplayMessage(); }
+            if (ROILayers.SelectedROI != null)
+            {
+                ROILayers.SelectedROI.IsVisible = false;
+                ROILayers.MarkDirty();
+                ImageDisplayService.RequestRender(false);
+            }
+
         }
 
         [RelayCommand]
         public void HideAllRoi()
         {
-            foreach (var roi in RoiList) roi.IsVisible = false;
-            SendRefreshRoiDisplayMessage();
+            foreach (var roi in ROILayers.ListROIs) roi.IsVisible = false;
+            ROILayers.MarkDirty();
+            ImageDisplayService.RequestRender(false);
         }
 
         [RelayCommand]
         public void ToggleSelectedRoiVisibility()
         {
-            if (SelectedRoi != null) { SelectedRoi.IsVisible = !SelectedRoi.IsVisible; SendRefreshRoiDisplayMessage(); }
+            if (ROILayers.SelectedROI != null) { ROILayers.SelectedROI.IsVisible = !ROILayers.SelectedROI.IsVisible; }
+            ImageDisplayService.RequestRender(false);
         }
 
         [RelayCommand]
         public void DeleteSelectedRoi()
         {
-            if (SelectedRoi == null) return;
-            if (MessageBox.Show($"确定要删除 '{SelectedRoi.Name}' 吗？", "确认删除", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+            if (ROILayers.SelectedROI == null) return;
+            if (MessageBox.Show($"确定要删除 '{ROILayers.SelectedROI.RoiName}' 吗？", "确认删除", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
             {
-                var roiToDelete = SelectedRoi;
-                RoiList.Remove(roiToDelete);
+                var roiToDelete = ROILayers.SelectedROI;
+                ROILayers.ListROIs.Remove(roiToDelete);
                 roiToDelete.Dispose();
-                SelectedRoi = RoiList.FirstOrDefault();
-                SendRefreshRoiDisplayMessage();
+                ROILayers.SelectedROI = ROILayers.ListROIs.FirstOrDefault();
+                ImageDisplayService.RequestRender(false);
             }
         }
 
@@ -983,50 +1015,58 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         [RelayCommand]
         public void ClearAllRoi()
         {
-            if (RoiList.Count == 0) return;
-            if (MessageBox.Show($"确定要删除所有 {RoiList.Count} 个ROI吗？", "确认删除", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+            if (ROILayers.ListROIs.Count == 0) return;
+            if (MessageBox.Show($"确定要删除所有 {ROILayers.ListROIs.Count} 个ROI吗？", "确认删除", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
             {
-                foreach (var roi in RoiList) roi.Dispose();
-                RoiList.Clear();
-                SelectedRoi = null;
+                foreach (var roi in ROILayers.ListROIs) roi.Dispose();
+                ROILayers.ListROIs.Clear();
+                ROILayers.SelectedROI = null;
                 roiNameCounter = 0;
-                SendRefreshRoiDisplayMessage();
+                ImageDisplayService.RequestRender(false);
             }
         }
 
         [RelayCommand]
         public void DuplicateSelectedRoi()
         {
-            if (SelectedRoi == null) return;
-            var clonedRoi = SelectedRoi.Clone();
+            if (ROILayers.SelectedROI == null) return;
+            var clonedRoi = ROILayers.SelectedROI.Clone();
             AssignRoiName(clonedRoi);
-            RoiList.Add(clonedRoi);
-            SelectedRoi = clonedRoi;
-            SendRefreshRoiDisplayMessage();
+            ROILayers.ListROIs.Add(clonedRoi);
+            ROILayers.SelectedROI = clonedRoi;
+            ImageDisplayService.RequestRender(false);
         }
 
         [RelayCommand]
         public void MoveRoiToTop()
         {
-            if (SelectedRoi == null || RoiList.Count <= 1) return;
-            var roi = SelectedRoi;
-            RoiList.Remove(roi);
-            RoiList.Add(roi);
-            SelectedRoi = roi;
-            SendRefreshRoiDisplayMessage();
+            if (ROILayers.SelectedROI == null || ROILayers.ListROIs.Count <= 1) return;
+            var roi = ROILayers.SelectedROI;
+            ROILayers.ListROIs.Remove(roi);
+            ROILayers.ListROIs.Add(roi);
+            ROILayers.SelectedROI = roi;
         }
 
         [RelayCommand]
         public void MoveRoiToBottom()
         {
-            if (SelectedRoi == null || RoiList.Count <= 1) return;
-            var roi = SelectedRoi;
-            RoiList.Remove(roi);
-            RoiList.Insert(0, roi);
-            SelectedRoi = roi;
-            SendRefreshRoiDisplayMessage();
+            if (ROILayers.SelectedROI == null || ROILayers.ListROIs.Count <= 1) return;
+            var roi = ROILayers.SelectedROI;
+            ROILayers.ListROIs.Remove(roi);
+            ROILayers.ListROIs.Insert(0, roi);
+            ROILayers.SelectedROI = roi;
         }
 
+
+        public void ManualMoveRoi(ButtonResult dialogResult, object param)
+        {
+            if (param is EraserToolInfo eraserToolInfo)
+            {
+                RoiItem roiItem =  ROILayers?.ListROIs?.Where(s => s.RoiName == eraserToolInfo.Roiitem.RoiName).FirstOrDefault();
+                roiItem?.UpdateRoi( eraserToolInfo.Roiitem);
+                ImageDisplayService.ManualMoveRoi();
+            }
+        }
         #endregion
 
         #region ROI 文件操作命令
@@ -1037,7 +1077,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         [RelayCommand]
         public void SaveRoi()
         {
-            if (RoiList.Count == 0)
+            if (ROILayers.ListROIs.Count == 0)
             {
                 MessageBox.Show("没有可保存的ROI", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
@@ -1055,7 +1095,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
                 try
                 {
                     SaveRoiToFile(dialog.FileName);
-                    MessageBox.Show($"成功保存 {RoiList.Count} 个ROI", "保存成功", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show($"成功保存 {ROILayers.ListROIs.Count} 个ROI", "保存成功", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 catch (Exception ex)
                 {
@@ -1082,7 +1122,6 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
                 {
                     int loadedCount = LoadRoiFromFile(dialog.FileName);
                     MessageBox.Show($"成功加载 {loadedCount} 个ROI", "加载成功", MessageBoxButton.OK, MessageBoxImage.Information);
-                    SendRefreshRoiDisplayMessage();
                 }
                 catch (Exception ex)
                 {
@@ -1101,66 +1140,46 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
             using var writer = new StreamWriter(filePath);
             writer.WriteLine($"# ROI File - Created: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
-            writer.WriteLine($"ROI_COUNT:{RoiList.Count}");
+            writer.WriteLine($"ROI_COUNT:{ROILayers.ListROIs.Count}");
             writer.WriteLine();
 
-            foreach (var roi in RoiList)
+            foreach (var roi in ROILayers.ListROIs)
             {
                 writer.WriteLine($"[ROI]");
-                writer.WriteLine($"TYPE:{roi.Roitype}");
-                writer.WriteLine($"NAME:{roi.Name}");
-                writer.WriteLine($"COLOR:{roi.Color}");
+                writer.WriteLine($"TYPE:{roi.RoiType}");
+                writer.WriteLine($"NAME:{roi.RoiName}");
+                writer.WriteLine($"COLOR:{roi.DrawColor}");
                 writer.WriteLine($"VISIBLE:{roi.IsVisible}");
-                writer.WriteLine($"LINEWIDTH:{roi.LineWidth}");
-                writer.WriteLine($"DESCRIPTION:{roi.Description}");
 
-                switch (roi.Roitype)
+                switch (roi.RoiType)
                 {
                     case RoiType.Rectangle:
-                        writer.WriteLine($"X:{roi.X:F6}");
-                        writer.WriteLine($"Y:{roi.Y:F6}");
-                        writer.WriteLine($"Width:{roi.Width:F6}");
-                        writer.WriteLine($"Height:{roi.Height:F6}");
+                        //writer.WriteLine($"X:{roi.X:F6}");
+                        //writer.WriteLine($"Y:{roi.Y:F6}");
+                        //writer.WriteLine($"Width:{roi.Width:F6}");
+                        //writer.WriteLine($"Height:{roi.Height:F6}");
                         break;
 
                     case RoiType.RotatedRectangle:
-                        writer.WriteLine($"ROW:{roi.Row:F6}");
-                        writer.WriteLine($"COL:{roi.Col:F6}");
-                        writer.WriteLine($"PHI:{roi.Phi:F6}");
-                        writer.WriteLine($"LENGTH1:{roi.Length1:F6}");
-                        writer.WriteLine($"LENGTH2:{roi.Length2:F6}");
+                        //writer.WriteLine($"ROW:{roi.Row:F6}");
+                        //writer.WriteLine($"COL:{roi.Col:F6}");
+                        //writer.WriteLine($"PHI:{roi.Phi:F6}");
+                        //writer.WriteLine($"LENGTH1:{roi.Length1:F6}");
+                        //writer.WriteLine($"LENGTH2:{roi.Length2:F6}");
                         break;
 
                     case RoiType.Circle:
-                        writer.WriteLine($"ROW:{roi.Row:F6}");
-                        writer.WriteLine($"COL:{roi.Col:F6}");
-                        writer.WriteLine($"RADIUS:{roi.Radius:F6}");
+                        //writer.WriteLine($"ROW:{roi.Row:F6}");
+                        //writer.WriteLine($"COL:{roi.Col:F6}");
+                        //writer.WriteLine($"RADIUS:{roi.Radius:F6}");
                         break;
 
                     case RoiType.Ellipse:
-                        writer.WriteLine($"ROW:{roi.Row:F6}");
-                        writer.WriteLine($"COL:{roi.Col:F6}");
-                        writer.WriteLine($"PHI:{roi.Phi:F6}");
-                        writer.WriteLine($"RADIUS1:{roi.Radius1:F6}");
-                        writer.WriteLine($"RADIUS2:{roi.Radius2:F6}");
-                        break;
-
-                    case RoiType.Polygon:
-                        if (roi.Rows != null && roi.Cols != null)
-                        {
-                            writer.WriteLine($"ROWS:{string.Join(",", roi.Rows.Select(r => r.ToString("F6")))}");
-                            writer.WriteLine($"COLS:{string.Join(",", roi.Cols.Select(c => c.ToString("F6")))}");
-                        }
-                        break;
-
-                    case RoiType.FreeRegion:
-                        if (roi.Region != null && !string.IsNullOrEmpty(baseDir))
-                        {
-                            string regionFileName = $"{Path.GetFileNameWithoutExtension(filePath)}_region_{roi.Name}.hobj";
-                            string regionFilePath = Path.Combine(baseDir, regionFileName);
-                            HOperatorSet.WriteRegion(roi.Region, regionFilePath);
-                            writer.WriteLine($"REGION_FILE:{regionFileName}");
-                        }
+                        //writer.WriteLine($"ROW:{roi.Row:F6}");
+                        //writer.WriteLine($"COL:{roi.Col:F6}");
+                        //writer.WriteLine($"PHI:{roi.Phi:F6}");
+                        //writer.WriteLine($"RADIUS1:{roi.Radius1:F6}");
+                        //writer.WriteLine($"RADIUS2:{roi.Radius2:F6}");
                         break;
                 }
 
@@ -1174,174 +1193,167 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         /// </summary>
         public int LoadRoiFromFile(string filePath)
         {
-            // 询问是否清除现有ROI
-            if (RoiList.Count > 0)
-            {
-                var result = MessageBox.Show("是否清除现有的ROI后再加载？\n\n是 - 清除后加载\n否 - 追加到现有列表",
-                    "加载选项", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+            //// 询问是否清除现有ROI
+            //if (ROILayers.ListROIs.Count > 0)
+            //{
+            //    var result = MessageBox.Show("是否清除现有的ROI后再加载？\n\n是 - 清除后加载\n否 - 追加到现有列表",
+            //        "加载选项", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
 
-                if (result == MessageBoxResult.Cancel) return 0;
+            //    if (result == MessageBoxResult.Cancel) return 0;
 
-                if (result == MessageBoxResult.Yes)
-                {
-                    foreach (var roi in RoiList)
-                    {
-                        roi.Dispose();
-                    }
-                    RoiList.Clear();
-                    roiNameCounter = 0;
-                }
-            }
+            //    if (result == MessageBoxResult.Yes)
+            //    {
+            //        foreach (var roi in ROILayers.ListROIs)
+            //        {
+            //            roi.Dispose();
+            //        }
+            //        ROILayers.ListROIs.Clear();
+            //        roiNameCounter = 0;
+            //    }
+            //}
 
-            int loadedCount = 0;
-            string? baseDir = Path.GetDirectoryName(filePath);
+            //int loadedCount = 0;
+            //string? baseDir = Path.GetDirectoryName(filePath);
 
-            using var reader = new StreamReader(filePath);
-            string? line;
-            RoiItem? currentRoi = null;
-            bool inRoiBlock = false;
+            //using var reader = new StreamReader(filePath);
+            //string? line;
+            //ROICircle? currentRoi = null;
+            //bool inRoiBlock = false;
 
-            while ((line = reader.ReadLine()) != null)
-            {
-                line = line.Trim();
-                if (string.IsNullOrEmpty(line) || line.StartsWith("#")) continue;
+            //while ((line = reader.ReadLine()) != null)
+            //{
+            //    line = line.Trim();
+            //    if (string.IsNullOrEmpty(line) || line.StartsWith("#")) continue;
 
-                if (line == "[ROI]")
-                {
-                    currentRoi = new RoiItem();
-                    inRoiBlock = true;
-                    continue;
-                }
+            //    if (line == "[ROI]")
+            //    {
+            //        currentRoi = new ROICircle();
+            //        inRoiBlock = true;
+            //        continue;
+            //    }
 
-                if (line == "[/ROI]" && currentRoi != null)
-                {
-                    bool success = false;
+            //    if (line == "[/ROI]" && currentRoi != null)
+            //    {
+            //        bool success = false;
 
-                    if (currentRoi.Roitype == RoiType.FreeRegion)
-                    {
-                        success = currentRoi.Region != null;
-                    }
-                    else
-                    {
-                        success = currentRoi.RebuildRegion();
-                    }
+            //        success = currentRoi.RebuildRegion();
 
-                    if (success)
-                    {
-                        // 确保名称唯一
-                        string baseName = currentRoi.Name;
-                        int suffix = 1;
-                        while (RoiList.Any(r => r.Name == currentRoi.Name))
-                        {
-                            currentRoi.Name = $"{baseName}_{suffix++}";
-                        }
+            //        if (success)
+            //        {
+            //            // 确保名称唯一
+            //            string baseName = currentRoi.Name;
+            //            int suffix = 1;
+            //            while (ROILayers.ListROIs.Any(r => r.RoiName == currentRoi.Name))
+            //            {
+            //                currentRoi.Name = $"{baseName}_{suffix++}";
+            //            }
 
-                        RoiList.Add(currentRoi);
-                        loadedCount++;
-                    }
-                    else
-                    {
-                        currentRoi.Dispose();
-                    }
+            //            ROILayers.ListROIs.Add(currentRoi);
+            //            loadedCount++;
+            //        }
+            //        else
+            //        {
+            //            currentRoi.Dispose();
+            //        }
 
-                    currentRoi = null;
-                    inRoiBlock = false;
-                    continue;
-                }
+            //        currentRoi = null;
+            //        inRoiBlock = false;
+            //        continue;
+            //    }
 
-                if (!inRoiBlock || currentRoi == null) continue;
+            //    if (!inRoiBlock || currentRoi == null) continue;
 
-                // 解析属性
-                int colonIndex = line.IndexOf(':');
-                if (colonIndex <= 0) continue;
+            //    // 解析属性
+            //    int colonIndex = line.IndexOf(':');
+            //    if (colonIndex <= 0) continue;
 
-                string key = line.Substring(0, colonIndex).Trim();
-                string value = line.Substring(colonIndex + 1).Trim();
+            //    string key = line.Substring(0, colonIndex).Trim();
+            //    string value = line.Substring(colonIndex + 1).Trim();
 
-                try
-                {
-                    switch (key)
-                    {
-                        case "TYPE":
-                            currentRoi.Roitype = Enum.Parse<RoiType>(value);
-                            break;
-                        case "NAME":
-                            currentRoi.Name = value;
-                            break;
-                        case "COLOR":
-                            currentRoi.Color = value;
-                            break;
-                        case "VISIBLE":
-                            currentRoi.IsVisible = bool.Parse(value);
-                            break;
-                        case "LINEWIDTH":
-                            currentRoi.LineWidth = int.Parse(value);
-                            break;
-                        case "DESCRIPTION":
-                            currentRoi.Description = value;
-                            break;
-                        case "ROW1":
-                            currentRoi.X = int.Parse(value);
-                            break;
-                        case "COL1":
-                            currentRoi.Y = int.Parse(value);
-                            break;
-                        case "ROW2":
-                            currentRoi.Width = int.Parse(value);
-                            break;
-                        case "COL2":
-                            currentRoi.Height = int.Parse(value);
-                            break;
-                        case "ROW":
-                            currentRoi.Row = double.Parse(value);
-                            break;
-                        case "COL":
-                            currentRoi.Col = double.Parse(value);
-                            break;
-                        case "PHI":
-                            currentRoi.Phi = double.Parse(value);
-                            break;
-                        case "LENGTH1":
-                            currentRoi.Length1 = double.Parse(value);
-                            break;
-                        case "LENGTH2":
-                            currentRoi.Length2 = double.Parse(value);
-                            break;
-                        case "RADIUS":
-                            currentRoi.Radius = double.Parse(value);
-                            break;
-                        case "RADIUS1":
-                            currentRoi.Radius1 = double.Parse(value);
-                            break;
-                        case "RADIUS2":
-                            currentRoi.Radius2 = double.Parse(value);
-                            break;
-                        case "ROWS":
-                            currentRoi.Rows = value.Split(',').Select(double.Parse).ToArray();
-                            break;
-                        case "COLS":
-                            currentRoi.Cols = value.Split(',').Select(double.Parse).ToArray();
-                            break;
-                        case "REGION_FILE":
-                            if (!string.IsNullOrEmpty(baseDir))
-                            {
-                                string regionPath = Path.Combine(baseDir, value);
-                                if (File.Exists(regionPath))
-                                {
-                                    HOperatorSet.ReadRegion(out HObject region, regionPath);
-                                    currentRoi.Region = region;
-                                }
-                            }
-                            break;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    LogService.Instance.Warn($"解析ROI属性失败: {key}={value}, 错误: {ex.Message}", LogSource);
-                }
-            }
+            //    try
+            //    {
+            //        switch (key)
+            //        {
+            //            case "TYPE":
+            //                currentRoi.Roitype = Enum.Parse<RoiType>(value);
+            //                break;
+            //            case "NAME":
+            //                currentRoi.Name = value;
+            //                break;
+            //            case "COLOR":
+            //                currentRoi.Color = value;
+            //                break;
+            //            case "VISIBLE":
+            //                currentRoi.IsVisible = bool.Parse(value);
+            //                break;
+            //            case "LINEWIDTH":
+            //                currentRoi.LineWidth = int.Parse(value);
+            //                break;
+            //            case "DESCRIPTION":
+            //                currentRoi.Description = value;
+            //                break;
+            //            case "ROW1":
+            //                currentRoi.X = int.Parse(value);
+            //                break;
+            //            case "COL1":
+            //                currentRoi.Y = int.Parse(value);
+            //                break;
+            //            case "ROW2":
+            //                currentRoi.Width = int.Parse(value);
+            //                break;
+            //            case "COL2":
+            //                currentRoi.Height = int.Parse(value);
+            //                break;
+            //            case "ROW":
+            //                currentRoi.Row = double.Parse(value);
+            //                break;
+            //            case "COL":
+            //                currentRoi.Col = double.Parse(value);
+            //                break;
+            //            case "PHI":
+            //                currentRoi.Phi = double.Parse(value);
+            //                break;
+            //            case "LENGTH1":
+            //                currentRoi.Length1 = double.Parse(value);
+            //                break;
+            //            case "LENGTH2":
+            //                currentRoi.Length2 = double.Parse(value);
+            //                break;
+            //            case "RADIUS":
+            //                currentRoi.Radius = double.Parse(value);
+            //                break;
+            //            case "RADIUS1":
+            //                currentRoi.Radius1 = double.Parse(value);
+            //                break;
+            //            case "RADIUS2":
+            //                currentRoi.Radius2 = double.Parse(value);
+            //                break;
+            //            case "ROWS":
+            //                currentRoi.Rows = value.Split(',').Select(double.Parse).ToArray();
+            //                break;
+            //            case "COLS":
+            //                currentRoi.Cols = value.Split(',').Select(double.Parse).ToArray();
+            //                break;
+            //            case "REGION_FILE":
+            //                if (!string.IsNullOrEmpty(baseDir))
+            //                {
+            //                    string regionPath = Path.Combine(baseDir, value);
+            //                    if (File.Exists(regionPath))
+            //                    {
+            //                        HOperatorSet.ReadRegion(out HObject region, regionPath);
+            //                        currentRoi.Region = region;
+            //                    }
+            //                }
+            //                break;
+            //        }
+            //    }
+            //    catch (Exception ex)
+            //    {
+            //        LogService.Instance.Warn($"解析ROI属性失败: {key}={value}, 错误: {ex.Message}", LogSource);
+            //    }
+            //}
 
-            return loadedCount;
+            return 1;
         }
 
         #endregion

@@ -1,6 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using CommunityToolkit.Mvvm.Messaging;
 using Dm.util;
 using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
@@ -9,6 +8,7 @@ using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Camera.ROI;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.ViewTool.RecipeTool;
@@ -16,6 +16,7 @@ using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
 using Microsoft.Extensions.DependencyInjection;
+using System.Collections.ObjectModel;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Windows;
@@ -109,7 +110,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             AxisY = motionService.AxisY;
             AxisZ = motionService.AxisZ;
             AxisR = motionService.AxisR;
-            WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(this, Commons.TOKEN_DRAW_ROI_COMPLETED, ResloveRoi);
+            //WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(this, Commons.TOKEN_DRAW_ROI_COMPLETED, ResloveRoi);
            
         }
 
@@ -186,8 +187,8 @@ namespace JZNB.AOI.Recipe.ViewModel
                 Color = "Red",
                
             };
-            // 发送消息给ImageDisplayView
-            WeakReferenceMessenger.Default.Send( new DrawRoiRequestMessage(request),Commons.TOKEN_DRAW_ROI_REQUEST);  // 消息频道
+
+            //uIMutualService?.RequestDrawRoi(request);
         }
 
         //opencv 视觉工具指针

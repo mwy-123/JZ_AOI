@@ -6,9 +6,9 @@ using HalconDotNet;
 using JZNB.AOI.Common;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Camera.ROI;
 using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
 using JZNB.AOI.ViewTool.RecipeTool;
-using JZNB.AOI.Service.CaliperService;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
@@ -873,7 +873,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 h_img = img.ToHObject();
             }
 
-            var bottom = caliperService.GetMarkeLocal(h_img, bottomCaliper);
+            var bottom = HalconService.GetMarkeLocal(h_img, bottomCaliper);
             var bottomIamgePos = new Position2D(bottom.x, bottom.y);
             var stagePos = new Position2D();
             stagePos.X = _axisX.GetPosition();
@@ -955,8 +955,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 Color = "Red",
             };
 
-            // 发送消息给ImageDisplayView
-            WeakReferenceMessenger.Default.Send(new DrawRoiRequestMessage(request), Commons.TOKEN_DRAW_ROI_REQUEST);  // 消息频道
+            //uIMutualService.RequestDrawRoi(request);
         }
        
         private void ResloveRoi(object recipient, RoiDrawCompletedMessage message)
@@ -1152,7 +1151,6 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 LogService.Error("DieShiftViewModel LoadRecipeData Error: wafer info dose not match recipe");
                 return;
             }
-            caliperService = NavContainer.NavService.Services?.GetService<ICaliperService>();
             CameraService = NavContainer.NavService.Services?.GetService<ICameraService>();
             MotionService = NavContainer.NavService.Services?.GetService<IMotionService>();
             _axisX = MotionService?.AxisX;
@@ -1222,7 +1220,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 }
             }
 
-            WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(this, Commons.TOKEN_DRAW_ROI_COMPLETED, ResloveRoi);
+            //WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(this, Commons.TOKEN_DRAW_ROI_COMPLETED, ResloveRoi);
         }
         public bool SaveRecipeData()
         {
@@ -1270,7 +1268,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             TestCycleTimes = 1;
             return true;
         }
-        ICaliperService caliperService;
+
         [RelayCommand]
         private void TestRuler()
         {
@@ -1323,7 +1321,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             {
                 return;
             }
-            var top = caliperService.GetMarkeLocal(ho_Image, topCaliper);
+            var top = HalconService.GetMarkeLocal(ho_Image, topCaliper);
             //HOperatorSet.GenCrossContourXld(out HObject cross, top.y, top.x, 10, 0.5);
             if(top == (double.NaN, double.NaN))
             {
@@ -1347,7 +1345,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             h_bottom.Dispose();
             HOperatorSet.ReadImage(out h_bottom, imagePath);
             var bottomCaliper = buttomPos.CaliperInfo.GetCaliperInfo();
-            var bottom = caliperService.GetMarkeLocal(h_bottom, bottomCaliper);
+            var bottom = HalconService.GetMarkeLocal(h_bottom, bottomCaliper);
             //HOperatorSet.GenCrossContourXld(out  cross, bottom.y, bottom.x, 10, 0.5);
             var bottomIamgePos = new Position2D(bottom.x, bottom.y);
 

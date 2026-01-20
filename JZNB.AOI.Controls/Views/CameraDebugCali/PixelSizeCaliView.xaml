@@ -46,7 +46,6 @@
 
                 <!-- 提示信息卡片 -->
                 <hc:Card Margin="0,0,0,10" 
-                         Effect="{StaticResource EffectShadow2}"
                          BorderThickness="0">
                     <StackPanel>
                         <DockPanel Margin="5,5,0,5">
@@ -127,7 +126,6 @@
 
                 <!-- 轴控制卡片 -->
                 <hc:Card Margin="0,0,0,10"
-                         Effect="{StaticResource EffectShadow2}"
                          BorderThickness="0">
                     <StackPanel>
                         <DockPanel Margin="5,5,0,5">
@@ -198,9 +196,7 @@
 
                         <!-- ROI绘制模块 -->
                         <camera:RoiDrawingView
-                        RoiList="{Binding RoiList, Mode=TwoWay}"
-                        IsDrawingRoi="{Binding IsDrawingRoi, Mode=TwoWay}"
-                        SelectedRoi="{Binding SelectedRoi, Mode=TwoWay}"
+                        ROILayers="{Binding ROILayers, Mode=TwoWay}"
                         ShowSelectedRoiCommand="{Binding ShowSelectedRoiCommand}"
                         HideSelectedRoiCommand="{Binding HideSelectedRoiCommand}"
                         ShowAllRoiCommand="{Binding ShowAllRoiCommand}"
@@ -256,7 +252,6 @@
 
                 <!-- 校准操作 -->
                 <hc:Card Margin="0,2,2,10"
-                         Effect="{StaticResource EffectShadow2}"
                          BorderThickness="0">
                     <StackPanel>
                         <DockPanel Margin="0,5,0,5">
@@ -325,8 +320,7 @@
 
 
                 <!-- 像元尺寸数据表格卡片 -->
-                <hc:Card Effect="{StaticResource EffectShadow2}"
-         BorderThickness="0">
+                <hc:Card BorderThickness="0">
                     <StackPanel>
                         <DockPanel Margin="0,5,0,5">
                             <icon:PackIconMaterial Kind="Table" 
@@ -424,7 +418,6 @@
             <hc:Card Grid.Row="0" 
                      Margin="0,0,0,10"
                      Padding="10,8"
-                     Effect="{StaticResource EffectShadow2}"
                      BorderThickness="0">
                 <DockPanel>
                     <!-- 右侧控制模块 -->
@@ -483,7 +476,6 @@
             <!-- 图像显示区域 -->
             <hc:Card Grid.Row="1" 
                      Padding="5"
-                     Effect="{StaticResource EffectShadow2}"
                      BorderThickness="0">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -493,33 +485,31 @@
                     <!-- 图像操作模块 -->
                     <camera:ImageOperationView 
                                                     Grid.Column="0"
-                                                   ShowSaveButton="True"
-                                                   ShowLoadButton="True"
-                                                    ShowCrosshairButton="True"
-                                                    ShowGridButton="True"
                                                     DrawRectangleCommand="{Binding DrawRectangleCommand}"
                                                     DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
                                                     DrawCircleCommand="{Binding DrawCircleCommand}"
                                                     DrawEllipseCommand="{Binding DrawEllipseCommand}"
-                                                    DrawPolygonCommand="{Binding DrawPolygonCommand}"
-                                                    DrawFreeRegionCommand="{Binding DrawFreeRegionCommand}"
-
+                                                    EraserToolCommand="{Binding EraserToolCommand}"                            
+                        
+                                                    FitWindowCommand="{Binding FitToWindowCommand}"
+                                                    Zoom1To1Command="{Binding Zoom1To1Command}"
+                                                    CrosshairCommand="{Binding CrosshairCommand}"
+                                                    GridCommand="{Binding GridLinesCommand}"
                                                     SaveImageCommand="{Binding SaveImageCommand}"
                                                     LoadImageCommand="{Binding LoadImageCommand}"/>
 
                     <!-- 图像显示视图 -->
-                    <camera:ImageDisplayView
-                            Grid.Column="1"
-                            SelectCamera="{Binding SelectedCamera}"
-                            CrossCenterData="{Binding CrossCenterData, Mode=TwoWay}"
+                    <camera:ImageDisplayView Grid.Column="1"
                             IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
+                            DisplayService="{Binding ImageDisplayService,  Mode=TwoWay}"
+                            CurrentHWinow="{Binding HWindowHandle, Mode=TwoWay}"
+                            ROILayers="{Binding ROILayers}"
                             IsBusy ="{Binding IsBusy}"
                             IsGrabbing="{Binding SelectedCamera.IsGrabbing}"
                             FrameCount="{Binding FrameCount}"
-                             IsCalibrating="{Binding IsCalibrating, Mode=TwoWay}"
+                            IsCalibrating="{Binding IsCalibrating, Mode=TwoWay}"
                             StatusText="{Binding StatusText}"
-                            RoiList="{Binding RoiList}"
-                            IsDrawingRoi="{Binding IsDrawingRoi, Mode=TwoWay}"
+                            Layers="{Binding Layers, Mode=TwoWay}"
                             FrameData="{Binding CurrentFrameData}"/>
 
                 </Grid>

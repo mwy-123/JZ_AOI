@@ -62,8 +62,9 @@
                         BorderThickness="1" CornerRadius="4" 
                         MinHeight="120" MaxHeight="200">
                     <ListBox x:Name="RoiListBox"
-                             ItemsSource="{Binding RoiList, ElementName=Root}"
-                             SelectedItem="{Binding SelectedRoi, ElementName=Root, Mode=TwoWay}"
+                             ItemsSource="{Binding ROILayers.ListROIs, ElementName=Root}"
+                             SelectedItem="{Binding ROILayers.SelectedROI, ElementName=Root, Mode=TwoWay}"
+                             SelectedIndex="{Binding ROILayers.SelectedIndex, ElementName=Root, Mode=TwoWay}"
                              BorderThickness="0"
                              Padding="4"
                              Style="{StaticResource ListBoxBaseStyle}">
@@ -215,7 +216,6 @@
                                              Width="10" Height="10" 
                                              Margin="0,0,6,0"
                                              VerticalAlignment="Center"
-                                             Fill="{Binding ColorBrush}"
                                              Stroke="#888888"
                                              StrokeThickness="0.5"/>
 
@@ -241,7 +241,7 @@
 
                                     <!-- ROI名称 -->
                                     <TextBlock Grid.Column="2" 
-                                               Text="{Binding Name}" 
+                                               Text="{Binding RoiName}" 
                                                VerticalAlignment="Center"
                                                FontSize="12">
                                         <TextBlock.Style>
@@ -259,7 +259,7 @@
 
                                     <!-- ROI类型 -->
                                     <TextBlock Grid.Column="3" 
-                                               Text="{Binding TypeDisplayName}" 
+                                               Text="{Binding RoiType}" 
                                                VerticalAlignment="Center"
                                                Foreground="{DynamicResource SecondaryTextBrush}"
                                                FontSize="10"

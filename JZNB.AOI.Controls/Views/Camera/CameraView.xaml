@@ -140,36 +140,18 @@
                         DrawRectangleCommand="{Binding DrawRectangleCommand}"
                         DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
                         DrawCircleCommand="{Binding DrawCircleCommand}"
-                        DrawEllipseCommand="{Binding DrawEllipseCommand}"
-                        DrawPolygonCommand="{Binding DrawPolygonCommand}"
-                        DrawFreeRegionCommand="{Binding DrawFreeRegionCommand}"
-
-                        ShowCrosshairButton="True"
-                        ShowGridButton="True"
-                        ShowSaveButton="True"
-                        ShowLoadButton="True"/>
+                        DrawEllipseCommand="{Binding DrawEllipseCommand}"/>
 
                 <!-- 图像显示模块 -->
                 <local:ImageDisplayView
                 Grid.Column="1"
-                x:Name="ImageDisplay"
                 FrameData="{Binding CurrentFrameData, Mode=TwoWay}"
                 IsBusy="{Binding IsBusy}"
                 IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
                 IsGrabbing="{Binding SelectedCamera.IsGrabbing}"
-                SelectCamera ="{Binding SelectedCamera}"
-                IsDrawingRoi="{Binding IsDrawingRoi}"
                 StatusText="{Binding StatusText}"
                 FrameCount="{Binding FrameCount}"
-                RoiList="{Binding RoiList}"
-                ShowStatusBar="True"
-                ShowZoomInfo="True"
-                ShowMouseInfo="True"
-                ShowImageSize="True"
-                ShowFrameCount="True"
-                ShowFrameRate="True"
-                ShowNoImageHint="False"
-                CardEffect="{StaticResource EffectShadow1}"/>
+                    Layers="{Binding Layers, Mode=TwoWay}"/>
             </Grid>
 
         </Grid>
@@ -227,9 +209,7 @@
 
                     <!-- ROI绘制模块 -->
                     <local:RoiDrawingView
-                        RoiList="{Binding RoiList, Mode=TwoWay}"
-                        IsDrawingRoi="{Binding IsDrawingRoi, Mode=TwoWay}"
-                        SelectedRoi="{Binding SelectedRoi, Mode=TwoWay}"
+                        ROILayers="{Binding ROILayers, Mode=TwoWay}"
                         ShowSelectedRoiCommand="{Binding ShowSelectedRoiCommand}"
                         HideSelectedRoiCommand="{Binding HideSelectedRoiCommand}"
                         ShowAllRoiCommand="{Binding ShowAllRoiCommand}"

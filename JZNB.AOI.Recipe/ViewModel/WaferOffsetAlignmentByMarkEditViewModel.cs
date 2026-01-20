@@ -1,17 +1,11 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using CommunityToolkit.Mvvm.Messaging;
-using Emgu.CV.Dai;
-using Emgu.CV.Dnn;
-using JZ.AOI.Common;
-using JZNB.AOI.Algo.Structs;
+
 using JZNB.AOI.Common;
-using JZNB.AOI.Controls.Views.Motion;
-using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Model;
-using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.ViewTool.RecipeTool;
+using JZNB.AOI.Model.Camera.ROI;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
@@ -65,7 +59,6 @@ namespace JZNB.AOI.Recipe.ViewModel
         public WaferOffsetAlignmentByMarkEditViewModel()
         {
             Title = "Wafer Offset Alignment By Mark";
-            
         }
 
 
@@ -215,8 +208,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 Color = "Red",
             };
 
-            // 发送消息给ImageDisplayView
-            WeakReferenceMessenger.Default.Send(new DrawRoiRequestMessage(request), Commons.TOKEN_DRAW_ROI_REQUEST);  // 消息频道
+            //uIMutualService.RequestDrawRoi(request);
         }
 
         private bool IsCreateCheckROI = false;
@@ -333,7 +325,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             _axisR = MotionService?.AxisR;
 
  
-             WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(this, Commons.TOKEN_DRAW_ROI_COMPLETED, ResloveRoi);
+             //WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(this, Commons.TOKEN_DRAW_ROI_COMPLETED, ResloveRoi);
         }
 
         public bool RunTeach()

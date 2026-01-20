@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using HalconDotNet;
+using JZNB.AOI.Model.Camera.ROI;
 
 namespace JZNB.AOI.Model.Camera
 {
@@ -23,6 +24,8 @@ namespace JZNB.AOI.Model.Camera
     /// </summary>
     public class RoiDrawRequest
     {
+        public string Name { get; set; }
+
         /// <summary>
         /// ROI类型
         /// </summary>
@@ -58,6 +61,8 @@ namespace JZNB.AOI.Model.Camera
     /// </summary>
     public class RoiDrawResult
     {
+        public string Name { get; set; }
+
         /// <summary>
         /// 是否成功
         /// </summary>

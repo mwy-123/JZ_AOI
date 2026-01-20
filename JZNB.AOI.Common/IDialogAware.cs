@@ -107,6 +107,16 @@ namespace JZNB.AOI.Common
             }
         }
 
+        public virtual void CloseDialog(ButtonResult buttonResult = ButtonResult.Cancel,object parameter = null)
+        {
+            if (_dialogWindow != null)
+            {
+                _dialogWindow.ButtonResult = buttonResult;
+                _dialogWindow.Paramer = parameter;
+                _dialogWindow.Close();
+            }
+        }
+
         #region INotifyPropertyChanged实现
         public event PropertyChangedEventHandler PropertyChanged;
 

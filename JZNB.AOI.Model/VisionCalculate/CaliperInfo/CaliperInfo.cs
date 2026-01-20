@@ -1,6 +1,6 @@
 ﻿using HalconDotNet;
 using JZNB.AOI.Common;
-using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Camera.ROI;
 using System;
 using System.Collections.Generic;
 using System.IO;

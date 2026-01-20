@@ -7,10 +7,14 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Camera.ROI;
+using JZNB.AOI.Model.UIInteraction;
+using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
 using Microsoft.Extensions.DependencyInjection;
+using OpenCvSharp;
 using System.Collections.ObjectModel;
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -19,8 +23,8 @@ using System.Text;
 using JZNB.AOI.Model.RecipeModel;
 using System.Windows;
 using MessageBox = System.Windows.MessageBox;
-using Point = System.Windows.Point;
 using Path = System.IO.Path;
+using Point = System.Windows.Point;
 using Rect = System.Windows.Rect;
 using JZNB.AOI.ViewTool.RecipeTool;
 
@@ -443,7 +447,6 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         private void Init()
         {
-
         }
 
         private const string CreateUnitROIMessage = "CreateUnitROI";
@@ -462,8 +465,8 @@ namespace JZNB.AOI.Recipe.ViewModel
                 Color = "Red",
             };
             var id = Guid.NewGuid();
-            // 发送消息给ImageDisplayView
-            WeakReferenceMessenger.Default.Send(new DrawRoiRequestMessage(request), Commons.TOKEN_DRAW_ROI_REQUEST);  // 消息频道
+
+            //uIMutualService.RequestDrawRoi(request);
         }
         private void ResloveRoi(object recipient, RoiDrawCompletedMessage message)
         {
@@ -1052,16 +1055,9 @@ namespace JZNB.AOI.Recipe.ViewModel
             // 创建请求
             var caliData = new CaliData
             {
-                Image = ho_ImageCopy,
-                ContoursAffineTrans = ho_ContoursAffineTrans,
-                SourceId = LogSource,
-                Guid = Guid.NewGuid()
+                ContoursAffineTrans = ho_ContoursAffineTrans.Clone(),
             };
-
-            // 发送消息给ImageDisplayView
-            WeakReferenceMessenger.Default.Send(
-                new ShowCaliRoiMessage(caliData),  // 消息内容
-                Commons.TOKEN_CALI_ROI);  // 消息频道
+            //uIMutualService.AddContour(calidata);
         }
 
 
@@ -1252,7 +1248,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             _axisZ = _motionService?.AxisZ;
             _axisR = _motionService?.AxisR;
 
-            WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(this, Commons.TOKEN_DRAW_ROI_COMPLETED, ResloveRoi);
+            //WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(this, Commons.TOKEN_DRAW_ROI_COMPLETED, ResloveRoi);
 
 
         }

@@ -133,10 +133,10 @@ namespace JZNB.AOI.Service.Camera.CaliService
                         Guid = Guid.NewGuid()
                     };
 
-                    // 发送消息给ImageDisplayView
-                    WeakReferenceMessenger.Default.Send(
-                        new ShowCaliRoiMessage(caliData),  // 消息内容
-                        Commons.TOKEN_CALI_ROI);  // 消息频道
+                    //// 发送消息给ImageDisplayView
+                    //WeakReferenceMessenger.Default.Send(
+                    //    new ShowCaliRoiMessage(caliData),  // 消息内容
+                    //    Commons.TOKEN_CALI_ROI);  // 消息频道
 
                     LogService.Instance.Debug($"模板匹配成功: Row={row:F4}, Col={col:F4}, Score={score:F4}", LogSource);
                     return true;
@@ -523,10 +523,10 @@ namespace JZNB.AOI.Service.Camera.CaliService
                         Guid = Guid.NewGuid()
                     };
 
-                    // 发送消息给ImageDisplayView
-                    WeakReferenceMessenger.Default.Send(
-                        new ShowCaliRoiMessage(caliData),  // 消息内容
-                        Commons.TOKEN_CALI_ROI);  // 消息频道
+                    //// 发送消息给ImageDisplayView
+                    //WeakReferenceMessenger.Default.Send(
+                    //    new ShowCaliRoiMessage(caliData),  // 消息内容
+                    //    Commons.TOKEN_CALI_ROI);  // 消息频道
 
                     return true;
                 }
@@ -603,7 +603,7 @@ namespace JZNB.AOI.Service.Camera.CaliService
                 // 遍历每个像素坐标点，转换为机械坐标
                 foreach (var point in caliMode.FineCaliPos)
                 {
-                    // point.X = Column (像素列坐标)
+                    // point.X = Col (像素列坐标)
                     // point.Y = Row (像素行坐标)
                     double pixelCol = point.X;
                     double pixelRow = point.Y;

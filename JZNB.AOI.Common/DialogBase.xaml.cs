@@ -33,6 +33,17 @@ namespace JZNB.AOI.Common
             set { isShowBtn = value; OnPropertyChanged(); OnPropertyChanged(nameof(isShowBtn)); }
         }
 
+        /// <summary>
+        /// 传出参数
+        /// </summary>
+        private object paramer;
+
+        public object Paramer
+        {
+            get { return paramer; }
+            set { paramer = value; OnPropertyChanged(); OnPropertyChanged(nameof(paramer)); }
+        }
+
         public Visibility BtnPanelVisibility => IsShowBtn ? Visibility.Visible : Visibility.Collapsed;
 
         public DialogBase(bool isShowBtn = true)

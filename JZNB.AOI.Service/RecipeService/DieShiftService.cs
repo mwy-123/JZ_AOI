@@ -8,7 +8,6 @@ using JZNB.AOI.Model.Recipe;
 using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
 using JZNB.AOI.NavContainer;
-using JZNB.AOI.Service.CaliperService;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.Sensor;
@@ -25,13 +24,11 @@ namespace JZNB.AOI.Service.RecipeService
         IHeightMeasureSensorService _heightMeasureSensorService;
         ICameraService _cameraService;
         IMotionService _motionService;
-        ICaliperService _caliperService;
         public DieShiftService(MeasureRecipe recipe)
         {
             _heightMeasureSensorService = NavService.Services.GetService<IHeightMeasureSensorService>();
             _cameraService = NavService.Services?.GetService<ICameraService>();
             _motionService = NavService.Services?.GetService<IMotionService>();
-            _caliperService = NavService.Services?.GetService<ICaliperService>();
             _recipe = recipe;
             _nowDieShift = recipe.DieShift;
         }
@@ -69,7 +66,7 @@ namespace JZNB.AOI.Service.RecipeService
             var references = new List<DieResult>();
             List<Position2D> remarks;
       
-            references = SetUnitPos(referenceUnit, offset, recipe.RecipeName, _caliperService, _heightMeasureSensorService, _motionService, _cameraService, out remarks);
+            references = SetUnitPos(referenceUnit, offset, recipe.RecipeName, _heightMeasureSensorService, _motionService, _cameraService, out remarks);
 
             if (references == null)
             {
@@ -189,7 +186,7 @@ namespace JZNB.AOI.Service.RecipeService
             return newUnits;
         }
 
-        private List<DieResult> SetUnitPos(List<UnitInfo> units, Position2D offset, string recipeName, ICaliperService caliperService, IHeightMeasureSensorService heightMeasure, IMotionService motionService, ICameraService cameraService, out List<Position2D> marks)
+        private List<DieResult> SetUnitPos(List<UnitInfo> units, Position2D offset, string recipeName , IHeightMeasureSensorService heightMeasure, IMotionService motionService, ICameraService cameraService, out List<Position2D> marks)
         {
             marks = new List<Position2D>();
             var dieResults = new List<DieResult>();
@@ -267,9 +264,9 @@ namespace JZNB.AOI.Service.RecipeService
                 {
                     var leftTop = new Position2D();
                     var rightBottom = new Position2D();
-                    MoveAndGrab(unit.LeftTopPosition, savePath, caliperService, motionService, cameraService, out leftTop);
+                    MoveAndGrab(unit.LeftTopPosition, savePath, motionService, cameraService, out leftTop);
                
-                    MoveAndGrab(unit.RightBottomPosition, savePath, caliperService, motionService, cameraService, out rightBottom);
+                    MoveAndGrab(unit.RightBottomPosition, savePath, motionService, cameraService, out rightBottom);
            
                     marks.Add(leftTop);
                     marks.Add(rightBottom);
@@ -280,9 +277,9 @@ namespace JZNB.AOI.Service.RecipeService
                 {
                     var rightTop = new Position2D();
                     var leftBottom = new Position2D();
-                    MoveAndGrab(unit.RightTopPosition, savePath, caliperService, motionService, cameraService, out rightTop);
+                    MoveAndGrab(unit.RightTopPosition, savePath, motionService, cameraService, out rightTop);
                 
-                    MoveAndGrab(unit.LeftBottomPosition, savePath, caliperService, motionService, cameraService, out leftBottom);
+                    MoveAndGrab(unit.LeftBottomPosition, savePath, motionService, cameraService, out leftBottom);
                
                     marks.Add(rightTop);
                     marks.Add(leftBottom);
@@ -364,7 +361,7 @@ namespace JZNB.AOI.Service.RecipeService
         /// <param name="cameraService"></param>
         /// <param name="stagePos"></param>
         /// <returns></returns>
-        public bool MoveAndGrab(MarkPosition mark, string savePath, ICaliperService caliperService, IMotionService motionService, ICameraService cameraService, out Position2D stagePos)
+        public bool MoveAndGrab(MarkPosition mark, string savePath, IMotionService motionService, ICameraService cameraService, out Position2D stagePos)
         {
             stagePos = new Position2D();
             if (!mark.IsActive)
@@ -391,7 +388,7 @@ namespace JZNB.AOI.Service.RecipeService
             CaliperInfo caliper = mark.CaliperInfo.GetCaliperInfo();
             HObject h_image = new HObject();
             HOperatorSet.ReadImage(out h_image, savePath);
-            var caliperPos = caliperService.GetMarkeLocal(h_image, caliper);
+            var caliperPos = HalconService.GetMarkeLocal(h_image, caliper);
             h_image.Dispose();
             LogService.Instance.Info($"caliper result:{caliperPos.x},{caliperPos.y}", "DieShift");
             if (caliperPos.x.Equals(double.NaN) || caliperPos.Equals(double.NaN))
@@ -556,7 +553,7 @@ namespace JZNB.AOI.Service.RecipeService
         /// <param name="caliperService"></param>
         /// <param name="res">量测结果</param>
         /// <returns></returns>
-        private bool GrabAndGetRes(List<Position2D> referenceDies, List<UnitInfo> measureDies, string recipeName, bool yAxisReflection, ICameraService cameraService, IMotionService motionService, ICaliperService caliperService, out List<MeasureUnitResult> res, out List<Position2D> marks)
+        private bool GrabAndGetRes(List<Position2D> referenceDies, List<UnitInfo> measureDies, string recipeName, bool yAxisReflection, ICameraService cameraService, IMotionService motionService, out List<MeasureUnitResult> res, out List<Position2D> marks)
         {
             res = new List<MeasureUnitResult>();
             marks = new List<Position2D>();
@@ -593,16 +590,16 @@ namespace JZNB.AOI.Service.RecipeService
                     string imageSavePath = Path.Combine(imageSaveDir, unitSaveName);
                     ;
                     var leftTopStgaePos = new Position2D();
-                    bool leftTopRes = MoveAndGrab(die.LeftTopPosition, imageSavePath, caliperService, motionService, cameraService, out leftTopStgaePos);
+                    bool leftTopRes = MoveAndGrab(die.LeftTopPosition, imageSavePath, motionService, cameraService, out leftTopStgaePos);
 
                     var leftBottomStgaePos = new Position2D();
-                    bool leftBottomRes = MoveAndGrab(die.LeftBottomPosition, imageSavePath, caliperService, motionService, cameraService, out leftBottomStgaePos);
+                    bool leftBottomRes = MoveAndGrab(die.LeftBottomPosition, imageSavePath, motionService, cameraService, out leftBottomStgaePos);
 
                     var rightTopStgaePos = new Position2D();
-                    bool rightTopRes = MoveAndGrab(die.RightTopPosition, imageSavePath, caliperService, motionService, cameraService, out rightTopStgaePos);
+                    bool rightTopRes = MoveAndGrab(die.RightTopPosition, imageSavePath, motionService, cameraService, out rightTopStgaePos);
 
                     var rightBottomStgaePos = new Position2D();
-                    bool rightBottomRes = MoveAndGrab(die.RightBottomPosition, imageSavePath, caliperService, motionService, cameraService, out rightBottomStgaePos);
+                    bool rightBottomRes = MoveAndGrab(die.RightBottomPosition, imageSavePath, motionService, cameraService, out rightBottomStgaePos);
 
                     List<Point> measurePoints = new List<Point>();
                     TransformResult dieShiftResult = new TransformResult();
@@ -1025,7 +1022,7 @@ namespace JZNB.AOI.Service.RecipeService
             HObject h_image = new HObject();
             h_image.Dispose();
             h_image = image.ToHImage();
-            var caliperPos = _caliperService.GetMarkeLocal(h_image, caliper);
+            var caliperPos = HalconService.GetMarkeLocal(h_image, caliper);
 
             h_image.Dispose();
             LogService.Instance.Info($"caliper result:{caliperPos.x},{caliperPos.y}", "DieShift");

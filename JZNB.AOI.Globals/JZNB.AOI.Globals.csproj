@@ -15,4 +15,10 @@
     <ProjectReference Include="..\JZNB.AOI.Model\JZNB.AOI.Model.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Reference Include="halcondotnet">
+      <HintPath>..\JZNB.AOI.Main\DLL\halcondotnet.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
 </Project>

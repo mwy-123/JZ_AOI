@@ -1,7 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using JZNB.AOI.Common;
-using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.Camera.NinePointCali;
+using JZNB.AOI.Model.Camera.ROI;
 using JZNB.AOI.Model.Camera.RotationCenterCali;
 using SqlSugar;
 using System;
