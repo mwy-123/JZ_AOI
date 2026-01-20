@@ -14,6 +14,7 @@ using JZNB.AOI.ViewTool.RecipeTool;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Drawing;
 using System.IO;
@@ -28,7 +29,6 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
     public partial class DieGapOpreationEditViewModel : RecipeEditViewModelBase, IRecipeEditViewModel
     {
         private const int MaxPoints = 6;
-
         private readonly ICameraService _cameraService;
         private readonly IMotionService _motionService;
 
@@ -42,6 +42,8 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
             _motionService = NavContainer.NavService.Services?.GetRequiredService<IMotionService>();
 
             StatusText = "就绪";
+            CurrentImageSourceHint = "当前图像：未选择";
+            LastMeasureSummary = "ROI=0";
         }
 
         public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe) => _currentRecipe = recipe;
@@ -58,12 +60,8 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
         public void UnLoadedView(object sender, System.Windows.RoutedEventArgs e) => SaveRecipeData();
 
-        #region ImageDisplay(新) - 直接绑定控件服务接口
+        #region ImageDisplay - 直接绑定控件服务接口
 
-        /// <summary>
-        /// 由 `ImageDisplayView.DisplayService` 通过 XAML TwoWay 绑定回写。
-        /// VM 通过它直接调用绘制ROI/清除ROI/叠加显示等。
-        /// </summary>
         [ObservableProperty]
         private IImageDisplayInterface? imageDisplayService;
 
@@ -104,7 +102,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
             waferMapInfo.UnitImagePath = imagePath;
 
             UnitMapLoadHint = $"已加载：{waferMapInfo.UnitMapSaveName}";
-            StatusText = "UnitMap加载成功（请选点）";
+            StatusText = "UnitMap加载成功（请选点/添加点位）";
         }
 
         #endregion
@@ -121,7 +119,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
         #endregion
 
-        #region 选点列表（测高点/拍照点）
+        #region 点位列表（测高点/拍照点）
 
         public ObservableCollection<DieGapSiteItem> Sites { get; set; } = new();
 
@@ -173,20 +171,61 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
         #endregion
 
-        #region 6张缩略图 + 选择
+        #region 图像上下文（每张图一组ROI+测试状态）
+
+        public ObservableCollection<DieGapImageContext> CapturedImages { get; } = new();
+
+        [ObservableProperty]
+        private DieGapImageContext? selectedImageContext;
+
+        partial void OnSelectedImageContextChanged(DieGapImageContext? value)
+        {
+            CurImageSource = value?.FrameData;
+            CurrentImageSourceHint = value == null ? "当前图像：未选择" : $"当前图像：{value.ImageName}";
+            LastMeasureSummary = value == null ? "ROI=0" : $"ROI={value.Rois.Count}";
+
+            // 切图先清显示ROI（控件暂无导入历史ROI能力，避免显示残留）
+            ImageDisplayService?.ClearROIs();
+        }
+
+        private DieGapImageContext AddImageContext(FrameData frame, string imageName, string sourceType, string? sourcePath = null)
+        {
+            var ctx = new DieGapImageContext
+            {
+                ImageName = imageName,
+                FrameData = frame,
+                SourceType = sourceType,
+                SourcePath = sourcePath
+            };
+
+            CapturedImages.Add(ctx);
+            SelectedImageContext = ctx;
+            return ctx;
+        }
+
+        #endregion
+
+        #region 缩略图 + 选择
 
         public ObservableCollection<ThumbnailImageItem> ThumbnailImages { get; set; } = new();
 
         [RelayCommand]
         private void SelectThumbnail(ThumbnailImageItem? item)
         {
+            if (item?.Context != null)
+            {
+                SelectedImageContext = item.Context;
+                StatusText = $"当前大图: {item.FileName}";
+                return;
+            }
+
             if (item?.FrameData == null) return;
             CurImageSource = item.FrameData;
             CurrentImageSourceHint = $"当前图像：缩略图 - {item.FileName}";
             StatusText = $"当前大图: {item.FileName}";
         }
 
-        private void PushThumbnail(FrameData frame, string fileName, int pointIndex)
+        private void PushThumbnail(FrameData frame, string fileName, int pointIndex, DieGapImageContext? ctx)
         {
             var thumb = ToBitmapSource(frame);
             var item = new ThumbnailImageItem
@@ -194,7 +233,8 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 FileName = fileName,
                 ThumbnailSource = thumb,
                 FrameData = frame,
-                PointIndex = pointIndex
+                PointIndex = pointIndex,
+                Context = ctx
             };
 
             if (ThumbnailImages.Count >= MaxPoints)
@@ -242,6 +282,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 return;
             }
 
+            // 1) 测高：取第一个成功测高点
             double? heightZ = null;
             foreach (var hs in heightSites)
             {
@@ -262,6 +303,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 hs.Status = "HeightFail";
             }
 
+            // 2) Z补偿
             if (heightZ.HasValue)
             {
                 foreach (var cs in captureSites)
@@ -270,6 +312,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 }
             }
 
+            // 3) 拍照
             int idx = 1;
             foreach (var cs in captureSites)
             {
@@ -289,15 +332,15 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 cs.Image = frame;
                 cs.Status = "Captured";
 
-                var fileName = $"P{idx}_{cs.SiteType}_X{cs.X:F3}_Y{cs.Y:F3}";
-                PushThumbnail(frame, fileName, idx);
+                var imageName = $"P{idx}_{cs.SiteType}_X{cs.X:F3}_Y{cs.Y:F3}";
+                var ctx = AddImageContext(frame, imageName, sourceType: "Camera");
+                PushThumbnail(frame, imageName, idx, ctx);
 
-                CurImageSource = frame;
-                CurrentImageSourceHint = $"当前图像：相机拍照 - {fileName}";
+                CurrentImageSourceHint = $"当前图像：相机拍照 - {imageName}";
                 idx++;
             }
 
-            StatusText = "测高+拍照完成（点击缩略图切换大图，绘制ROI）";
+            StatusText = "测高+拍照完成（选缩略图->用左侧工具栏绘制ROI->TEST/RunTest）";
         }
 
         [RelayCommand]
@@ -325,32 +368,37 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
             site.Image = frame;
             site.Status = "Captured";
-            CurImageSource = frame;
 
-            PushThumbnail(frame, $"One_{site.SiteType}_X{site.X:F3}_Y{site.Y:F3}", ThumbnailImages.Count + 1);
+            var imageName = $"One_{site.SiteType}_X{site.X:F3}_Y{site.Y:F3}";
+            var ctx = AddImageContext(frame, imageName, sourceType: "Camera");
+            PushThumbnail(frame, imageName, ThumbnailImages.Count + 1, ctx);
+
             StatusText = "单点拍照完成";
         }
 
         #endregion
 
-        #region ROI绘制/结果（新：直接调用 ImageDisplayService）
+        #region ROI绘制（由 ImageOperationView 调用本VM命令）
 
         [ObservableProperty] private FrameData? curImageSource;
 
-        public ObservableCollection<RoiItem> RoiList { get; set; } = new();
-        public ObservableCollection<DieGapMeasureRow> DieGapResults { get; set; } = new();
+        [ObservableProperty]
+        private string currentImageSourceHint = "当前图像：未选择";
 
-        private bool EnsureDisplayReady()
+        [ObservableProperty] private FrameData? localImageForRoi;
+        [ObservableProperty] private string? localImageForRoiPath;
+
+        private bool EnsureDisplayReady(string when)
         {
-            if (CurImageSource == null)
+            if (SelectedImageContext?.FrameData == null)
             {
-                StatusText = "请先选择点位图像/点击缩略图";
+                StatusText = $"[{when}] 请先选择一张图片（缩略图/外部图/本地图）";
                 return false;
             }
 
             if (ImageDisplayService == null)
             {
-                StatusText = "图像显示控件未就绪（DisplayService为空）";
+                StatusText = $"[{when}] 图像显示控件未就绪（DisplayService为空）";
                 return false;
             }
 
@@ -359,29 +407,12 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         [RelayCommand]
         private void ClearRoi()
         {
-            RoiList.Clear();
+            if (SelectedImageContext == null) return;
+
+            SelectedImageContext.Rois.Clear();
             ImageDisplayService?.ClearROIs();
             LastMeasureSummary = "ROI=0";
         }
-
-        [RelayCommand]
-        private void ClearResults()
-        {
-            DieGapResults.Clear();
-            RefreshReportSummary();
-        }
-
-        // 当前大图来源提示（ROI页显示）
-        [ObservableProperty]
-        private string currentImageSourceHint = "当前图像：未选择";
-
-        // ROI页从本地加载的图（便于清除/回退）
-        [ObservableProperty]
-        private FrameData? localImageForRoi;
-
-        // 记录本地图路径（用于提示/报表/追溯）
-        [ObservableProperty]
-        private string? localImageForRoiPath;
 
         [RelayCommand]
         private void LoadLocalImageForRoi()
@@ -396,11 +427,9 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
             LocalImageForRoi = FrameData.FromBitmap((Bitmap)bmp.Clone());
             LocalImageForRoiPath = dlg.FileName;
 
-            // 设为当前大图（后续绘制ROI直接基于 CurImageSource）
-            CurImageSource = LocalImageForRoi;
-
-            // 可选：加载本地图也进入缩略图列表，便于切换回看
-            PushThumbnail(LocalImageForRoi, $"Local_{Path.GetFileName(dlg.FileName)}", ThumbnailImages.Count + 1);
+            var imageName = $"Local_{Path.GetFileName(dlg.FileName)}";
+            var ctx = AddImageContext(LocalImageForRoi, imageName, sourceType: "Local", sourcePath: dlg.FileName);
+            PushThumbnail(LocalImageForRoi, imageName, ThumbnailImages.Count + 1, ctx);
 
             CurrentImageSourceHint = $"当前图像：本地 - {Path.GetFileName(dlg.FileName)}";
             StatusText = $"已加载本地图用于ROI：{dlg.FileName}";
@@ -412,42 +441,164 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
             LocalImageForRoi = null;
             LocalImageForRoiPath = null;
 
-            // 不强制清 CurImageSource（避免误清掉用户正在看拍照图）
-            // 如果当前正好显示的是本地图，则清掉当前大图
-            if (CurImageSource != null && ReferenceEquals(CurImageSource, LocalImageForRoi))
-            {
-                CurImageSource = null;
-            }
-
             CurrentImageSourceHint = "当前图像：未选择";
-            StatusText = "已清除本地图（不影响点位拍照图）";
+            StatusText = "已清除本地缓存（不删除缩略图/上下文）";
         }
 
         #endregion
 
-        #region 检测/流程/外部图（补齐XAML引用的命令）
+        #region TEST / RunTest（按 die pair 多行输出）
+
+        public ObservableCollection<DieGapMeasureRow> DieGapResults { get; set; } = new();
+
+        [RelayCommand]
+        private void TestCurrent()
+        {
+            if (!EnsureDisplayReady("TEST")) return;
+
+            var ctx = SelectedImageContext!;
+            if (ctx.Rois.Count < 2)
+            {
+                StatusText = "当前图片ROI少于2个，无法形成die pair";
+                return;
+            }
+
+            RemoveResultsByImage(ctx.ImageName);
+
+            var rows = ComputeDieEdgesAndPairs(ctx, runType: "TEST");
+            foreach (var r in rows) DieGapResults.Add(r);
+
+            RefreshReportSummary();
+            StatusText = $"TEST完成：{ctx.ImageName}，输出{rows.Count}条pair结果";
+        }
+
+        [RelayCommand]
+        private void RunTest()
+        {
+            if (CapturedImages.Count == 0)
+            {
+                StatusText = "没有可测试图片";
+                return;
+            }
+
+            DieGapResults.Clear();
+
+            foreach (var ctx in CapturedImages)
+            {
+                if (ctx.FrameData == null)
+                    continue;
+
+                if (ctx.Rois.Count < 2)
+                {
+                    DieGapResults.Add(new DieGapMeasureRow
+                    {
+                        Time = DateTime.Now,
+                        SiteType = "RunTest",
+                        PairName = string.Empty,
+                        ImageName = ctx.ImageName,
+                        RoiCount = ctx.Rois.Count,
+                        Result = "NA",
+                        Remark = "ROI少于2个"
+                    });
+                    continue;
+                }
+
+                var rows = ComputeDieEdgesAndPairs(ctx, runType: "RunTest");
+                foreach (var r in rows) DieGapResults.Add(r);
+            }
+
+            RefreshReportSummary();
+            StatusText = $"RunTest完成：图片={CapturedImages.Count}，结果行={DieGapResults.Count}";
+        }
+
+        private void RemoveResultsByImage(string imageName)
+        {
+            for (int i = DieGapResults.Count - 1; i >= 0; i--)
+            {
+                if (string.Equals(DieGapResults[i].ImageName, imageName, StringComparison.OrdinalIgnoreCase))
+                {
+                    DieGapResults.RemoveAt(i);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 占位算法（仅用于打通流程）：
+        /// 1) ROI按中心列排序 => die0, die1...
+        /// 2) 相邻ROI输出 pair：die0-die1, die1-die2...
+        /// 3) gap=|dx|，dx/dy=中心差 * PixelSize
+        /// </summary>
+        private List<DieGapMeasureRow> ComputeDieEdgesAndPairs(DieGapImageContext ctx, string runType)
+        {
+            var rois = ctx.Rois
+                .Where(r => r != null)
+                .OrderBy(r => r.CenterCol)
+                .ToList();
+
+            var results = new List<DieGapMeasureRow>();
+            for (int i = 0; i < rois.Count - 1; i++)
+            {
+                var left = rois[i];
+                var right = rois[i + 1];
+
+                double dCol = right.CenterCol - left.CenterCol;
+                double dRow = right.CenterRow - left.CenterRow;
+
+                double dxMm = dCol * PixelSize;
+                double dyMm = dRow * PixelSize;
+                double gapMm = Math.Abs(dxMm);
+
+                results.Add(new DieGapMeasureRow
+                {
+                    Time = DateTime.Now,
+                    SiteType = runType,
+                    PairName = $"die{i}-die{i + 1}",
+                    ImageName = ctx.ImageName,
+                    RoiCount = ctx.Rois.Count,
+                    GapMm = gapMm,
+                    DxMm = dxMm,
+                    DyMm = dyMm,
+                    Result = "OK",
+                    Remark = "占位：ROI中心差计算"
+                });
+            }
+
+            return results;
+        }
+
+        #endregion
+
+        #region 清空结果（ROI页按钮）
+
+        [RelayCommand]
+        private void ClearResults()
+        {
+            DieGapResults.Clear();
+            RefreshReportSummary();
+            StatusText = "已清空结果";
+        }
+
+        #endregion
+
+        #region 检测/流程/外部图（左侧表格按钮）
 
         [RelayCommand]
         private void ExecuteDetect()
         {
-            // TODO: 接入真实DieGap算法
-            StatusText = "检测：待接入算法";
+            StatusText = "检测：请在ROI页使用 TEST/RunTest（当前按钮占位）";
         }
 
         [RelayCommand]
         private void ExecuteDetectOne(DieGapSiteItem? site)
         {
-            if (site == null) return;
-            // TODO: 同上
-            StatusText = "单点检测：待接入算法";
+            StatusText = "单点检测：请在ROI页使用 TEST（当前按钮占位）";
         }
 
         [RelayCommand]
         private void ExecuteFlow()
         {
             ExecuteCapture();
-            ExecuteDetect();
-            StatusText = "执行流程完成（当前：测高+拍照；检测待接入）";
+            StatusText = "执行流程完成（测高+拍照）。下一步：选缩略图绘制ROI并TEST/RunTest。";
         }
 
         [RelayCommand]
@@ -464,19 +615,18 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
             using var bmp = new Bitmap(dlg.FileName);
             site.Image = FrameData.FromBitmap((Bitmap)bmp.Clone());
             site.Status = "ExternalLoaded";
-            CurImageSource = site.Image;
 
-            PushThumbnail(site.Image, $"External_{Path.GetFileName(dlg.FileName)}", ThumbnailImages.Count + 1);
-            StatusText = $"已加载外部图: {dlg.FileName}";
+            var imageName = $"External_{Path.GetFileName(dlg.FileName)}";
+            var ctx = AddImageContext(site.Image, imageName, sourceType: "External", sourcePath: dlg.FileName);
+            PushThumbnail(site.Image, imageName, ThumbnailImages.Count + 1, ctx);
 
-
-            CurImageSource = site.Image;
             CurrentImageSourceHint = $"当前图像：外部图(点位) - {Path.GetFileName(dlg.FileName)}";
+            StatusText = $"已加载外部图: {dlg.FileName}";
         }
 
         #endregion
 
-        #region Motion/Height helpers
+        #region Motion/Height helpers（占位）
 
         private double GetCurrentX() => _motionService.AxisX?.GetPosition() ?? 0;
         private double GetCurrentY() => _motionService.AxisY?.GetPosition() ?? 0;
@@ -496,7 +646,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
         #endregion
 
-        #region WaferMapping（原逻辑保留）
+        #region WaferMapping（保留原逻辑）
 
         [ObservableProperty]
         private string waferMappingHint = "未加载";
@@ -582,7 +732,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
         #endregion
 
-        #region 结果输出/报表生成
+        #region 报表/导出
 
         [ObservableProperty]
         private string reportSummary = "报表：无数据";
@@ -600,6 +750,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         {
             DieGapResults.Clear();
             RefreshReportSummary();
+            StatusText = "报表已清空";
         }
 
         [RelayCommand]
@@ -619,11 +770,11 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
             if (dlg.ShowDialog() != true) return;
 
             var sb = new StringBuilder();
-            sb.AppendLine("Time,Type,R,C,X,Y,Z,Image,RoiCount,Gap(mm),Dx(mm),Dy(mm),Result,Remark");
+            sb.AppendLine("Time,Type,Pair,R,C,X,Y,Z,Image,RoiCount,Gap(mm),Dx(mm),Dy(mm),Result,Remark");
 
             foreach (var r in DieGapResults)
             {
-                sb.AppendLine($"{r.Time:HH:mm:ss},{r.SiteType},{r.UnitRow},{r.UnitCol},{r.X:F3},{r.Y:F3},{r.Z:F3}," +
+                sb.AppendLine($"{r.Time:HH:mm:ss},{r.SiteType},{EscapeCsv(r.PairName)},{r.UnitRow},{r.UnitCol},{r.X:F3},{r.Y:F3},{r.Z:F3}," +
                               $"{EscapeCsv(r.ImageName)},{r.RoiCount},{r.GapMm:F6},{r.DxMm:F6},{r.DyMm:F6},{r.Result},{EscapeCsv(r.Remark)}");
             }
 
@@ -655,7 +806,6 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         [ObservableProperty] private string status = "Idle";
         [ObservableProperty] private FrameData? image;
 
-        // 兼容你XAML里 DataGrid 的 R/C 列（之前VM里没提供会导致绑定报错）
         [ObservableProperty] private int unitRow;
         [ObservableProperty] private int unitCol;
 
@@ -667,12 +817,25 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         }
     }
 
+    public sealed partial class DieGapImageContext : ObservableObject
+    {
+        [ObservableProperty] private string imageName = string.Empty;
+        [ObservableProperty] private FrameData? frameData;
+
+        [ObservableProperty] private string sourceType = string.Empty; // Camera/Local/External
+        [ObservableProperty] private string? sourcePath;
+
+        public ObservableCollection<RoiItem> Rois { get; } = new();
+    }
+
     public sealed class ThumbnailImageItem
     {
         public string FileName { get; set; } = string.Empty;
         public ImageSource? ThumbnailSource { get; set; }
         public FrameData? FrameData { get; set; }
         public int PointIndex { get; set; }
+
+        public DieGapImageContext? Context { get; set; }
     }
 
     public sealed class DieGapMeasureRow
@@ -680,6 +843,9 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         public DateTime Time { get; set; } = DateTime.Now;
 
         public string SiteType { get; set; } = string.Empty;
+
+        public string PairName { get; set; } = string.Empty;
+
         public int UnitRow { get; set; }
         public int UnitCol { get; set; }
 

@@ -10,7 +10,6 @@
 
     <Grid Margin="8">
         <Grid.ColumnDefinitions>
-            <!-- 左侧稍微调窄一点 -->
             <ColumnDefinition Width="420"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
@@ -55,7 +54,7 @@
 
                 <!-- 第二行：执行流程占满，绝不会被裁切 -->
                 <Button Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="6"
-                        Content="执行流程"
+                        Content="执行流程(测高->补偿->拍照)"
                         Command="{Binding ExecuteFlowCommand}"
                         Height="28"
                         Margin="0,6,0,0"
@@ -71,7 +70,7 @@
                         Command="{Binding ExecuteDetectCommand}"
                         Width="110"
                         Margin="0,0,6,0"/>
-                <Button Content="导出XLS"
+                <Button Content="导出CSV"
                         Command="{Binding ExportXlsCommand}"
                         Width="90"/>
             </StackPanel>
@@ -88,7 +87,7 @@
                     <DataGridTextColumn Header="X" Binding="{Binding X, StringFormat={}{0:F3}}" Width="80"/>
                     <DataGridTextColumn Header="Y" Binding="{Binding Y, StringFormat={}{0:F3}}" Width="80"/>
                     <DataGridTextColumn Header="Z" Binding="{Binding Z, StringFormat={}{0:F3}}" Width="80"/>
-                    <DataGridTextColumn Header="状态" Binding="{Binding Status}" Width="80"/>
+                    <DataGridTextColumn Header="状态" Binding="{Binding Status}" Width="90"/>
 
                     <DataGridTemplateColumn Header="拍图" Width="70">
                         <DataGridTemplateColumn.CellTemplate>
@@ -127,10 +126,9 @@
             </DataGrid>
         </DockPanel>
 
-        <!-- 右侧：只保留 TabControl，铺满整个右边 -->
+        <!-- 右侧：TabControl -->
         <TabControl Grid.Column="1" Margin="8,0,0,0">
 
-            <!-- 新增：UnitMap tab（原来上方的UnitMap搬到这里，显示更大） -->
             <TabItem Header="0. UnitMap">
                 <Grid Margin="8">
                     <Grid.RowDefinitions>
@@ -158,7 +156,6 @@
                 </Grid>
             </TabItem>
 
-            <!-- Tab1：相机与采集（原内容不变） -->
             <TabItem Header="1. 相机/采集">
                 <Grid Margin="8">
                     <Grid.RowDefinitions>
@@ -187,15 +184,11 @@
                 </Grid>
             </TabItem>
 
-            <!-- Tab2：ROI/测量（原内容不变，仅把AncestorType改成UserControl） -->
             <TabItem Header="2. ROI/测量">
                 <Grid Margin="8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="52"/>
-                        <ColumnDefinition Width="47*"/>
-                        <ColumnDefinition Width="20*"/>
-                        <ColumnDefinition Width="172*"/>
-                        <ColumnDefinition Width="463*"/>
+                        <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="180"/>
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
@@ -203,14 +196,16 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <Border Grid.Row="0" Grid.Column="0" BorderBrush="Gray" BorderThickness="1" Background="#FFF8F8F8" Margin="0,0,6,27" Grid.RowSpan="2">
+                    <!-- 左侧工具条：只传绘制命令即可 -->
+                    <Border Grid.Row="0" Grid.Column="0" BorderBrush="Gray" BorderThickness="1" Background="#FFF8F8F8" Margin="0,0,6,0">
                         <cameraControls:ImageOperationView DrawRectangleCommand="{Binding DrawRectangleCommand}"
                                                            DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
                                                            DrawCircleCommand="{Binding DrawCircleCommand}"
                                                            DrawEllipseCommand="{Binding DrawEllipseCommand}" />
                     </Border>
 
-                    <Border Grid.Row="0" Grid.Column="1" BorderBrush="Gray" BorderThickness="1" Background="Black" Grid.ColumnSpan="4" Margin="0,0,0,27" Grid.RowSpan="2">
+                    <!-- 大图 -->
+                    <Border Grid.Row="0" Grid.Column="1" BorderBrush="Gray" BorderThickness="1" Background="Black">
                         <cameraControls:ImageDisplayView x:Name="ImageView"
                                                          FrameData="{Binding CurImageSource}"
                                                          DisplayService="{Binding ImageDisplayService, Mode=TwoWay}"
@@ -218,7 +213,8 @@
                                                          VerticalAlignment="Stretch"/>
                     </Border>
 
-                    <Border Grid.Row="0" Grid.Column="5" BorderBrush="Gray" BorderThickness="1" Background="#FF111111" Margin="6,0,0,27" Grid.RowSpan="2">
+                    <!-- 缩略图 -->
+                    <Border Grid.Row="0" Grid.Column="2" BorderBrush="Gray" BorderThickness="1" Background="#FF111111" Margin="6,0,0,0">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <ItemsControl ItemsSource="{Binding ThumbnailImages}">
                                 <ItemsControl.ItemsPanel>
@@ -250,11 +246,11 @@
                         </ScrollViewer>
                     </Border>
 
-                    <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="6" Orientation="Horizontal" Margin="0,8,0,0">
+                    <!-- 底部操作 -->
+                    <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" Margin="0,8,0,0">
                         <TextBlock Text="像素尺寸(mm/pix):" VerticalAlignment="Center" Margin="0,0,6,0"/>
                         <TextBox Text="{Binding PixelSize}" Width="90" Margin="0,0,12,0"/>
 
-                        <!-- 新增：ROI页面直接加载本地图片 -->
                         <Button Content="加载本地图"
                                 Command="{Binding LoadLocalImageForRoiCommand}"
                                 Width="90"
@@ -265,10 +261,19 @@
                                 Width="90"
                                 Margin="0,0,12,0"/>
 
-                        <!-- 可视化提示当前图像来源 -->
                         <TextBlock Text="{Binding CurrentImageSourceHint}"
                                    VerticalAlignment="Center"
                                    Margin="0,0,12,0"/>
+
+                        <Button Content="TEST"
+                                Command="{Binding TestCurrentCommand}"
+                                Width="90"
+                                Margin="0,0,6,0"/>
+
+                        <Button Content="RunTest"
+                                Command="{Binding RunTestCommand}"
+                                Width="90"
+                                Margin="0,0,12,0"/>
 
                         <Button Content="清空ROI" Command="{Binding ClearRoiCommand}" Width="90" Margin="0,0,6,0"/>
                         <Button Content="清空结果" Command="{Binding ClearResultsCommand}" Width="90" Margin="0,0,6,0"/>
@@ -277,7 +282,6 @@
                 </Grid>
             </TabItem>
 
-            <!-- Tab3：WaferMapping（原内容不变） -->
             <TabItem Header="3. WaferMapping">
                 <Grid Margin="8">
                     <Grid.RowDefinitions>
@@ -321,7 +325,6 @@
                 </Grid>
             </TabItem>
 
-            <!-- Tab4：结果报表（原内容不变） -->
             <TabItem Header="4. 结果报表">
                 <Grid Margin="8">
                     <Grid.RowDefinitions>
@@ -355,6 +358,10 @@
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Time" Binding="{Binding Time, StringFormat={}{0:HH:mm:ss}}" Width="90"/>
                             <DataGridTextColumn Header="Type" Binding="{Binding SiteType}" Width="70"/>
+
+                            <!-- pair 信息 -->
+                            <DataGridTextColumn Header="Pair" Binding="{Binding PairName}" Width="90"/>
+
                             <DataGridTextColumn Header="R" Binding="{Binding UnitRow}" Width="40"/>
                             <DataGridTextColumn Header="C" Binding="{Binding UnitCol}" Width="40"/>
 
@@ -362,12 +369,12 @@
                             <DataGridTextColumn Header="Y" Binding="{Binding Y, StringFormat={}{0:F3}}" Width="80"/>
                             <DataGridTextColumn Header="Z" Binding="{Binding Z, StringFormat={}{0:F3}}" Width="80"/>
 
-                            <DataGridTextColumn Header="Image" Binding="{Binding ImageName}" Width="140"/>
+                            <DataGridTextColumn Header="Image" Binding="{Binding ImageName}" Width="180"/>
                             <DataGridTextColumn Header="ROI Count" Binding="{Binding RoiCount}" Width="80"/>
 
-                            <DataGridTextColumn Header="Gap(mm)" Binding="{Binding GapMm, StringFormat={}{0:F4}}" Width="90"/>
-                            <DataGridTextColumn Header="ΔX(mm)" Binding="{Binding DxMm, StringFormat={}{0:F4}}" Width="90"/>
-                            <DataGridTextColumn Header="ΔY(mm)" Binding="{Binding DyMm, StringFormat={}{0:F4}}" Width="90"/>
+                            <DataGridTextColumn Header="Gap(mm)" Binding="{Binding GapMm, StringFormat={}{0:F6}}" Width="100"/>
+                            <DataGridTextColumn Header="ΔX(mm)" Binding="{Binding DxMm, StringFormat={}{0:F6}}" Width="100"/>
+                            <DataGridTextColumn Header="ΔY(mm)" Binding="{Binding DyMm, StringFormat={}{0:F6}}" Width="100"/>
 
                             <DataGridTextColumn Header="Result" Binding="{Binding Result}" Width="70"/>
                             <DataGridTextColumn Header="Remark" Binding="{Binding Remark}" Width="*"/>
@@ -375,6 +382,7 @@
                     </DataGrid>
                 </Grid>
             </TabItem>
+
         </TabControl>
     </Grid>
 </UserControl>
