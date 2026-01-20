@@ -613,7 +613,14 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         private void OnHMouseMove(object sender, HSmartWindowControlWPF.HMouseEventArgsWPF e)
         {
-            UpdateMousePositionDisplay(e.Column, e.Row);
+            try
+            {
+                if (e == null) return;  // 添加这个检查
+                UpdateMousePositionDisplay(e.Column, e.Row);
+            }
+            catch (Exception)
+            {
+            }
         }
 
         private void OnHMouseWheel(object sender, HSmartWindowControlWPF.HMouseEventArgsWPF e)

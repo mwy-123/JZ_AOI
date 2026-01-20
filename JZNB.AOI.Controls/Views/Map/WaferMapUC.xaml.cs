@@ -40,7 +40,9 @@ namespace JZNB.AOI.Controls.Views.Map
 
         public double Scale { get; set; } = 1;
 
-
+        /// <summary>
+        /// 是否可以缩放
+        /// </summary>
         public bool CanZoom
         {
             get { return (bool)GetValue(CanZoomProperty); }
@@ -52,39 +54,42 @@ namespace JZNB.AOI.Controls.Views.Map
             DependencyProperty.Register("CanZoom", typeof(bool), typeof(WaferMapUC), new PropertyMetadata(false));
 
 
-
+        /// <summary>
+        /// 晶圆直径
+        /// </summary>
         public int Diameter
         {
             get { return (int)GetValue(DiameterProperty); }
             set { SetValue(DiameterProperty, value); }
         }
 
-        // Using a DependencyProperty as the backing store for Diameter.  This enables animation, styling, binding, etc...
         public static readonly DependencyProperty DiameterProperty =
             DependencyProperty.Register("Diameter", typeof(int), typeof(WaferMapUC), new PropertyMetadata(300, OnPropertyChangedCallBack));
 
 
 
-
+        /// <summary>
+        /// 晶粒行数
+        /// </summary>
         public int Rows
         {
             get { return (int)GetValue(RowsProperty); }
             set { SetValue(RowsProperty, value); }
         }
 
-        // Using a DependencyProperty as the backing store for Rows.  This enables animation, styling, binding, etc...
         public static readonly DependencyProperty RowsProperty =
             DependencyProperty.Register("Rows", typeof(int), typeof(WaferMapUC), new PropertyMetadata(5, OnPropertyChangedCallBack));
 
 
-
+        /// <summary>
+        /// 晶粒列数  
+        /// </summary>
         public int Columns
         {
             get { return (int)GetValue(ColumnsProperty); }
             set { SetValue(ColumnsProperty, value); }
         }
 
-        // Using a DependencyProperty as the backing store for Columns.  This enables animation, styling, binding, etc...
         public static readonly DependencyProperty ColumnsProperty =
             DependencyProperty.Register("Columns", typeof(int), typeof(WaferMapUC), new PropertyMetadata(5, OnPropertyChangedCallBack));
 
@@ -93,6 +98,7 @@ namespace JZNB.AOI.Controls.Views.Map
         {
             if (d is WaferMapUC wafer)
             {
+                // 任何关键属性改变 → 重新生成晶粒
                 wafer.InitializeDies();
             }
         }

@@ -38,6 +38,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Recipe\Crack\" />
     <Folder Include="Turret\" />
   </ItemGroup>
 

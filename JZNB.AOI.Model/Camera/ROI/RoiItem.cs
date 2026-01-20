@@ -348,17 +348,17 @@ namespace JZNB.AOI.Model.Camera.ROI
                 switch (RoiType)
                 {
                     case RoiType.Rectangle:
-                        int Row1 = DrawingObject.GetDrawingObjectParams("row1");
-                        int Col1 = DrawingObject.GetDrawingObjectParams("column1");
-                        int Row2 = DrawingObject.GetDrawingObjectParams("row2");
-                        int Col2 = DrawingObject.GetDrawingObjectParams("column2");
+                        HTuple Row1 = DrawingObject.GetDrawingObjectParams("row1");
+                        HTuple Col1 = DrawingObject.GetDrawingObjectParams("column1");
+                        HTuple Row2 = DrawingObject.GetDrawingObjectParams("row2");
+                        HTuple Col2 = DrawingObject.GetDrawingObjectParams("column2");
                         if (isGenRegion) HOperatorSet.GenRectangle1(out Region, Row1, Col1, Row2, Col2);
 
                         // 转换为 X, Y, Width, Height
-                        X = Col1;              // X = 列坐标
-                        Y = Row1;              // Y = 行坐标
-                        Width = Col2 - Col1;   // 宽度 = 右列 - 左列
-                        Height = Row2 - Row1;  // 高度 = 下行 - 上行
+                        X = (int)Col1.D;                    // X = 列坐标
+                        Y = (int)Row1.D;                    // Y = 行坐标
+                        Width = (int)(Col2.D - Col1.D);     // 宽度 = 右列 - 左列
+                        Height = (int)(Row2.D - Row1.D);    // 高度 = 下行 - 上行
                         break;
                     case RoiType.RotatedRectangle:
                         Row = DrawingObject.GetDrawingObjectParams("row");
