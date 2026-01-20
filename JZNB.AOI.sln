@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 18
-VisualStudioVersion = 18.1.11312.151 d18.0
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36429.23 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Common", "Common", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
 EndProject
@@ -76,6 +76,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JZNB.AOI.ViewTool", "JZNB.AOI.ViewTool\JZNB.AOI.ViewTool.csproj", "{5B5CCD0E-9D3B-402A-BA06-6E800D3B32A5}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JZNB.AOI.Recipe.Crack", "JZNB.AOI.Recipe.Crack\JZNB.AOI.Recipe.Crack.csproj", "{E848E2D0-4955-4F02-9961-11220837F68D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JZNB.AOI.Recipe.DieGapOpreation", "JZNB.AOI.Recipe.DieGapOpreation\JZNB.AOI.Recipe.DieGapOpreation.csproj", "{98D31E00-6E42-7891-251E-9610561C3B2C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -179,6 +181,10 @@ Global
 		{E848E2D0-4955-4F02-9961-11220837F68D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E848E2D0-4955-4F02-9961-11220837F68D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E848E2D0-4955-4F02-9961-11220837F68D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{98D31E00-6E42-7891-251E-9610561C3B2C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{98D31E00-6E42-7891-251E-9610561C3B2C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{98D31E00-6E42-7891-251E-9610561C3B2C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{98D31E00-6E42-7891-251E-9610561C3B2C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -208,6 +214,7 @@ Global
 		{E565A342-882D-4C69-B402-C85A9AEFBE1A} = {2EB81F4D-4D5F-437E-BAA6-56F6D90E29BD}
 		{5B5CCD0E-9D3B-402A-BA06-6E800D3B32A5} = {2EB81F4D-4D5F-437E-BAA6-56F6D90E29BD}
 		{E848E2D0-4955-4F02-9961-11220837F68D} = {2EB81F4D-4D5F-437E-BAA6-56F6D90E29BD}
+		{98D31E00-6E42-7891-251E-9610561C3B2C} = {2EB81F4D-4D5F-437E-BAA6-56F6D90E29BD}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {29DFFC98-25A4-4622-9226-F284F11C1BC6}

@@ -73,6 +73,13 @@ namespace JZNB.AOI.Model.RecipeModel
             set { _dieShift = value; }
         }
 
+        private DieGapOpreation _diegapopreation = new DieGapOpreation();
+        public DieGapOpreation DieGapOpreation
+        {
+            get { return _diegapopreation; }
+            set { _diegapopreation = value; }
+        }
+
         public static MeasureRecipe RunningLoad(string filePath)
         {
             return LoadReicipe(filePath);

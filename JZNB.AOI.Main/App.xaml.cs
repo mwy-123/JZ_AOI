@@ -48,9 +48,11 @@ using JZNB.AOI.Model.Light;
 using JZNB.AOI.Model.Map;
 using JZNB.AOI.Model.Motion;
 using JZNB.AOI.Model.Recipe;
+using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
+using JZNB.AOI.Recipe.DieGapOpreation;
 using JZNB.AOI.Recipe.DieShiftModule;
 using JZNB.AOI.Service.Alarm;
 using JZNB.AOI.Service.Camera;
@@ -522,7 +524,7 @@ namespace JZNB.AOI.Main
         {
             RecipeModule.RegisterModule();
             DieShiftModule.RegisterModule();
-
+            DieGapOpreationModule.RegisterModule();
         }
         /// <summary>
         /// 数据库初始化
