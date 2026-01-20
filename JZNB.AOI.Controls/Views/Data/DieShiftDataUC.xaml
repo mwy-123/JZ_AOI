@@ -9,35 +9,35 @@
              d:DataContext="{d:DesignInstance vm:DieShiftDataViewModel}"
              d:DesignHeight="450" d:DesignWidth="1600">
     <Grid Margin="5">
-        <DataGrid ItemsSource="{Binding Results}" Style="{StaticResource CommonDataGridStyle}">
+        <DataGrid ItemsSource="{Binding Results}" Style="{StaticResource CommonDataGridStyle}" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="ID" Binding="{Binding ID}" Width="Auto"/>
-                <DataGridTextColumn Header="Row" Binding="{Binding Row}" Width="Auto"/>
-                <DataGridTextColumn Header="Col" Binding="{Binding Col}" Width="Auto"/>
-                <DataGridTextColumn Header="DieNo" Binding="{Binding DieNo}" Width="Auto"/>
-                <DataGridTextColumn Header="Methods" Binding="{Binding Methods}" Width="Auto"/>
-                <!--<DataGridTextColumn Header="ReferencePoint1" Binding="{Binding ReferencePoint1}" Width="Auto"/>
-                <DataGridTextColumn Header="ReferencePoint2" Binding="{Binding ReferencePoint2}" Width="Auto"/>
-                <DataGridTextColumn Header="MeasurePoint1" Binding="{Binding MeasurePoint1}" Width="Auto"/>
-                <DataGridTextColumn Header="MeasurePoint2" Binding="{Binding MeasurePoint2}" Width="Auto"/>-->
-                <DataGridTextColumn Header="Result" Binding="{Binding Result}" Width="Auto"/>
-                <DataGridTextColumn Header="DeltaXBase" Binding="{Binding DeltaXBase}" Width="Auto"/>
-                <DataGridTextColumn Header="DeltaYBase" Binding="{Binding DeltaYBase}" Width="Auto"/>
-                <DataGridTextColumn Header="DeltaRBase" Binding="{Binding DeltaRBase}" Width="Auto"/>
-                <DataGridTextColumn Header="DeltaDistanceBase" Binding="{Binding DeltaDistanceBase}" Width="Auto"/>
-                <DataGridTextColumn Header="DeltaXRange" Binding="{Binding DeltaXRange}" Width="Auto"/>
-                <DataGridTextColumn Header="DeltaYRange" Binding="{Binding DeltaYRange}" Width="Auto"/>
-                <DataGridTextColumn Header="DeltaRRange" Binding="{Binding DeltaRRange}" Width="Auto"/>
-                <DataGridTextColumn Header="DeltaDistanceRange" Binding="{Binding DeltaDistanceRange}" Width="Auto"/>
-                <DataGridTextColumn Header="DeltaX" Binding="{Binding DeltaX}" Width="*"/>
-                <DataGridTextColumn Header="DeltaY" Binding="{Binding DeltaY}" Width="*"/>
-                <DataGridTextColumn Header="DeltaR" Binding="{Binding DeltaR}" Width="*"/>
-                <DataGridTextColumn Header="DeltaDistance" Binding="{Binding DeltaDistance}" Width="*"/>
-                <DataGridTextColumn Header="XOffset" Binding="{Binding XOffset}" Width="*"/>
-                <DataGridTextColumn Header="YOffset" Binding="{Binding YOffset}" Width="*"/>
-                <DataGridTextColumn Header="ROffset" Binding="{Binding ROffset}" Width="*"/>
-                <DataGridTextColumn Header="DistanceOffset" Binding="{Binding DistanceOffset}" Width="*"/>
+                <DataGridTextColumn Header="ID" Binding="{Binding ID}" />
+                <DataGridTextColumn Header="Row" Binding="{Binding Row}" />
+                <DataGridTextColumn Header="Col" Binding="{Binding Col}" />
+                <DataGridTextColumn Header="DieNo" Binding="{Binding DieNo}" />
+                <DataGridTextColumn Header="Methods" Binding="{Binding Methods}" />
+                <DataGridTextColumn Header="ReferencePoint1" Binding="{Binding ReferencePoint1}" />
+                <DataGridTextColumn Header="ReferencePoint2" Binding="{Binding ReferencePoint2}" />
+                <DataGridTextColumn Header="MeasurePoint1" Binding="{Binding MeasurePoint1}" />
+                <DataGridTextColumn Header="MeasurePoint2" Binding="{Binding MeasurePoint2}" />
+                <DataGridTextColumn Header="Result" Binding="{Binding Result}" />
+                <DataGridTextColumn Header="DeltaXBase" Binding="{Binding DeltaXBase}" />
+                <DataGridTextColumn Header="DeltaYBase" Binding="{Binding DeltaYBase}" />
+                <DataGridTextColumn Header="DeltaRBase" Binding="{Binding DeltaRBase}" />
+                <DataGridTextColumn Header="DeltaDistanceBase" Binding="{Binding DeltaDistanceBase}" />
+                <DataGridTextColumn Header="DeltaXRange" Binding="{Binding DeltaXRange}" />
+                <DataGridTextColumn Header="DeltaYRange" Binding="{Binding DeltaYRange}" />
+                <DataGridTextColumn Header="DeltaRRange" Binding="{Binding DeltaRRange}" />
+                <DataGridTextColumn Header="DeltaDistanceRange" Binding="{Binding DeltaDistanceRange}" />
+                <DataGridTextColumn Header="DeltaX" Binding="{Binding DeltaX}" />
+                <DataGridTextColumn Header="DeltaY" Binding="{Binding DeltaY}" />
+                <DataGridTextColumn Header="DeltaR" Binding="{Binding DeltaR}" />
+                <DataGridTextColumn Header="DeltaDistance" Binding="{Binding DeltaDistance}" />
+                <DataGridTextColumn Header="XOffset" Binding="{Binding XOffset}" />
+                <DataGridTextColumn Header="YOffset" Binding="{Binding YOffset}" />
+                <DataGridTextColumn Header="ROffset" Binding="{Binding ROffset}" />
+                <DataGridTextColumn Header="DistanceOffset" Binding="{Binding DistanceOffset}" />
             </DataGrid.Columns>
-        </DataGrid>    
+        </DataGrid>
     </Grid>
 </UserControl>

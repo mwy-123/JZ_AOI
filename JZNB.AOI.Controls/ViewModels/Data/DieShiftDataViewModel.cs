@@ -23,6 +23,11 @@ namespace JZNB.AOI.Controls.ViewModels.Data
                         ID = i + 1,
                         XOffset = Math.Round(new Random().NextDouble() * 10, 2),
                         YOffset = Math.Round(new Random().NextDouble() * 10, 2),
+                        Methods = "CenterOffsetAndAngle",
+                        ReferencePoint1 = "ReferencePoint1",
+                        ReferencePoint2 = "ReferencePoint2",
+                        MeasurePoint1= "MeasurePoint1",
+                        MeasurePoint2= "MeasurePoint2",
                         DistanceOffset = Math.Round(new Random().NextDouble() * 10, 2),
 
                     });
