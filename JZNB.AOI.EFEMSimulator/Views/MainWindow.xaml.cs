@@ -52,7 +52,18 @@ namespace JZNB.AOI.EFEMSimulator.Views
         {
             Task.Run(() =>
             {
-                EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF01");
+                if (GlobalData.EFEM.Brand == eEFEMBrand.FCD.ToString())
+                {
+                    //1(IRON 1)0(TEACH 0)0(DOOR 0)1(EMO 1)   10(FFU 0)1(CDA 1) 0(TEMP 0)     111(VAC 1) 1(CDA 1)
+                    //正常 1001 1010 1111 9AF
+                    //DOOROPEN 1011 1000 1100
+                    EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/IO1/FFFFFBAF");
+                }
+                else
+                {
+                    EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF01");
+                }
+                   
             });
             
         }
@@ -61,16 +72,58 @@ namespace JZNB.AOI.EFEMSimulator.Views
         {
             Task.Run(() =>
             {
-                EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF02");
+
+                if (GlobalData.EFEM.Brand == eEFEMBrand.FCD.ToString())
+                {
+                    //1(IRON 1)0(TEACH 0)0(DOOR 0)1(EMO 1)   10(FFU 0)1(CDA 1) 0(TEMP 0)     111(VAC 1) 1(CDA 1)
+                    //正常 1001 1010 1111 9AF
+                    //VAC ABNORMAL 1001 1000 1110
+                    EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/IO1/FFFFF98E");//1110
+                }
+                else
+                {
+                    EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF02");
+                }
+               
             });
           
         }
+        private void chkEMO_Checked(object sender, RoutedEventArgs e)
+        {
+            Task.Run(() =>
+            {
+                if (GlobalData.EFEM.Brand == eEFEMBrand.FCD.ToString())
+                {
+                    //1(IRON 1)0(TEACH 0)0(DOOR 0)1(EMO 1)   10(FFU 0)1(CDA 1) 0(TEMP 0)     111(VAC 1) 1(CDA 1)
+                    //正常 1001 1010 1111 9AF
+                    //EMO 1000 1010 1101
+                    EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/IO1/FFFFF8AF");
 
+                }
+                else
+                {
+                   
+                }
+
+            });
+        }
         private void chkVaccumAbnormal_Checked(object sender, RoutedEventArgs e)
         {
             Task.Run(() =>
             {
-                EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF04");
+                if (GlobalData.EFEM.Brand == eEFEMBrand.FCD.ToString())
+                {
+                    //1(IRON 1)0(TEACH 0)0(DOOR 0)1(EMO 1)   10(FFU 0)1(CDA 1) 0(TEMP 0)     111(VAC 1) 1(CDA 1)
+                    //正常 1001 1010 1111 
+                    //VAC ABNORMAL 1001 1010 1101
+                    EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/IO1/FFFFF9AD");
+                                                                                                                                           
+                }
+                else
+                {
+                    EFEMMessageCenter.Instance.Write("EVT:SIGSTAT/SYSTEM/FFFFFF04");
+                }
+                
             });
           
         }
@@ -149,5 +202,7 @@ namespace JZNB.AOI.EFEMSimulator.Views
             });
                
         }
+
+       
     }
 }

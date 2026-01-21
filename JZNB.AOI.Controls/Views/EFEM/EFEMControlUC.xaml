@@ -18,6 +18,12 @@
             <UniformGrid Rows="1">
                 <StackPanel Margin="5">
                     <Ellipse Width="30" Height="30" StrokeThickness="1" Stroke="Gray" 
+                        Fill="{Binding IOState.EMOOccur,Converter={StaticResource BoolToEFEMIOStateConverter}}" 
+                        HorizontalAlignment="Center"/>
+                    <TextBlock Text="{DynamicResource EMOOccurStr}" HorizontalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Margin="5">
+                    <Ellipse Width="30" Height="30" StrokeThickness="1" Stroke="Gray" 
                              Fill="{Binding IOState.DoorOpen,Converter={StaticResource BoolToEFEMIOStateConverter}}" 
                              HorizontalAlignment="Center"/>
                     <TextBlock Text="{DynamicResource DoorOpenStr}" HorizontalAlignment="Center"/>

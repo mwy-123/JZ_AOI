@@ -242,7 +242,10 @@ namespace JZNB.AOI.Main.ViewModels
             {
                 LogService.Instance.Error($"Failed to initialize EAP: {ex.Message}", "Main");
             }
-
+            if (GlobalData.CommonConfig.CheckEFEMIOEnable)
+            {
+                LogService.Instance.Warn($"CheckEFEMIOEnable is {GlobalData.CommonConfig.CheckEFEMIOEnable}");
+            };
             // 订阅登录状态变化事件
             UserService.LoginStatusChanged += OnLoginStatusChanged;
             Application.Current.Exit += (_, __) => UserService.LoginStatusChanged -= OnLoginStatusChanged;

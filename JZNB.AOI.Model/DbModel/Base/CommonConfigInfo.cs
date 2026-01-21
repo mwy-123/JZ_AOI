@@ -109,6 +109,13 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref stilSensorEnable, value); OnPropertyChanged(); }
         }
 
+        private bool checkEFEMIOEnable = true;
+        public bool CheckEFEMIOEnable
+        {
+            get { return checkEFEMIOEnable; }
+            set { SetProperty(ref checkEFEMIOEnable, value); OnPropertyChanged(); }
+        }
+
 
         private bool english = true;
        

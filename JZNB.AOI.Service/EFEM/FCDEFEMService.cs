@@ -596,17 +596,42 @@ namespace JZNB.AOI.Service.EFEM
                 {
                     var state = message.Substring(message.LastIndexOf("/") + 1);
                     uint num = Convert.ToUInt32(state, 16);
+
+                    EFEMDevice.EFEMIOState.EMOOccur = (num >> 8 & 0x00000001) == 0;
+                    if (EFEMDevice.EFEMIOState.EMOOccur)
+                    {
+                        var tmp = Utils.TryFindResource("EMOOccurStr", "EMO Occur");
+                        LogService.Instance.Warn(tmp, ModuleName);
+                    }
                     EFEMDevice.EFEMIOState.DoorOpen = (num >> 9 & 0x00000001) == 1;
                     if (EFEMDevice.EFEMIOState.DoorOpen)
                     {
                         var tmp = Utils.TryFindResource("DoorOpenStr", "Door is open");
-                        LogService.Instance.Error(tmp, ModuleName);
+                        LogService.Instance.Warn(tmp, ModuleName);
                     }
-                    if (EFEMDevice.EFEMIOState.DoorOpen)
+                   
+                    EFEMDevice.EFEMIOState.PressureAbnormal = (num & 0x00000001) == 0 | (num >> 5 & 0x00000001) == 0;
+                    if (EFEMDevice.EFEMIOState.PressureAbnormal)
                     {
-                        GlobalData.EmergencyStop = true;
-                        LogService.Instance.Warn($"GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
+                        var tmp = Utils.TryFindResource("PressureAbnormalStr", "Pressure is abnormal");
+                        LogService.Instance.Warn(tmp, ModuleName);
                     }
+                    EFEMDevice.EFEMIOState.VaccumAbnormal = (num >> 1 & 0x00000001) == 0;
+                    if (EFEMDevice.EFEMIOState.VaccumAbnormal)
+                    {
+                        var tmp = Utils.TryFindResource("VaccumAbnormalStr", "Vaccum is abnormal");
+                        LogService.Instance.Warn(tmp, ModuleName);
+                    }
+                    if(GlobalData.CommonConfig.CheckEFEMIOEnable)
+                    {
+                        if (EFEMDevice.EFEMIOState.DoorOpen || EFEMDevice.EFEMIOState.PressureAbnormal
+                        || EFEMDevice.EFEMIOState.VaccumAbnormal || EFEMDevice.EFEMIOState.EMOOccur)
+                        {
+                            GlobalData.EmergencyStop = true;
+                            LogService.Instance.Error($"GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
+                        }
+                    }
+                    
                 }
                 else if (message.StartsWith("EVT:POD/LP1/"))
                 {

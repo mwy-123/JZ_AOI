@@ -227,6 +227,8 @@
     <sys:String x:Key="DeviceIDStr">设备号</sys:String>
     <sys:String x:Key="SaveEAPConfigSucceedStr">保存EAP配置成功</sys:String>
     <sys:String x:Key="SaveEAPConfigFailedStr">保存EAP配置失败</sys:String>
+    <sys:String x:Key="EMOOccurStr">EMO发生</sys:String>
+    <sys:String x:Key="CheckEFEMIOEnableStr">使能检查EFEM IO</sys:String>
 
 
 

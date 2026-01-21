@@ -16,6 +16,7 @@
         <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Margin="10">
             <!--<Button Content="Reset" Command="{Binding ResetCommand}" Style="{StaticResource ButtonPrimary}" Width="100"/>-->
             <CheckBox x:Name="chkDoorOpen" Content="DOOR OPEN" Checked="chkDoorOpen_Checked" Unchecked="chk_Unchecked" Margin="10"/>
+            <CheckBox x:Name="chkEMO" Content="EMO Occur" Checked="chkEMO_Checked"  Unchecked="chk_Unchecked" Margin="10"/>
             <CheckBox x:Name="chkPressureAbnormal" Content="Pressure Abnormal" Checked="chkPressureAbnormal_Checked" Unchecked="chk_Unchecked" Margin="10"/>
             <CheckBox x:Name="chkVaccumAbnormal" Content="Vaccum Abnormal" Checked="chkVaccumAbnormal_Checked" Unchecked="chk_Unchecked"  Margin="10"/>
             <CheckBox x:Name="chkLP1FoupOn" Content="LP1 Foup On" Checked="chkLP1FoupOn_Checked" Unchecked="chkLP1FoupOn_Unchecked"  Margin="10"/>

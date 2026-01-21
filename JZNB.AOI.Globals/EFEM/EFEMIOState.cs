@@ -20,6 +20,9 @@ namespace JZNB.AOI.Globals.EFEM
         [ObservableProperty]
         private bool vaccumAbnormal;
 
+        [ObservableProperty]
+        private bool eMOOccur;
+
 
 
         private bool _LP1FoupOn;
