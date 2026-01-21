@@ -6,6 +6,7 @@
         xmlns:local="clr-namespace:JZNB.AOI.Main"
         xmlns:vm="clr-namespace:JZNB.AOI.Main.ViewModels"
         xmlns:tower="clr-namespace:JZNB.AOI.Controls.Views.Tower;assembly=JZNB.AOI.Controls"
+        xmlns:hc="https://handyorg.github.io/handycontrol"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:MainWindowViewModel}"
          FontFamily="Microsoft YaHei" FontWeight="ExtraLight" WindowState="Maximized"
@@ -69,9 +70,13 @@
                             <Grid.RowDefinitions>
                                 <RowDefinition  Height="Auto"/>
                                 <RowDefinition />
+                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
                             <TextBlock Text="EAP" Style="{StaticResource TextBlockTitle}" Margin="5,3"/>
+                            
                             <TextBlock Grid.Row="1" Text="{Binding ControlState}" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="5"/>
+                            <Button Style="{StaticResource ButtonIconCircular}" Grid.Row="2" HorizontalAlignment="Center" ToolTip="{DynamicResource ChangeStr}"
+                                hc:IconElement.Geometry="{StaticResource DropperGeometry}" Command="{Binding ChangeControlStateCommand}" Margin="5"/>
                         </Grid>
 
                     </Border>

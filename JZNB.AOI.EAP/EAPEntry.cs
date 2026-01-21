@@ -14,6 +14,7 @@ using JZNB.AOI.Model.DbModel.Job.EAP;
 using log4net;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using OpenCvSharp;
 using PooledAwait;
 using Secs4Net;
 using Secs4Net.Json;
@@ -174,6 +175,8 @@ namespace JZNB.AOI.EAP
         /// <returns></returns>
         public async Task StartAsync()
         {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
             secsGem?.Dispose();
 
             if (connector is not null)
@@ -184,10 +187,10 @@ namespace JZNB.AOI.EAP
             var options = Options.Create(new SecsGemOptions
             {
                 IsActive = false,
-                IpAddress = "127.0.0.1",
-                Port = 5000,
+                IpAddress = GlobalData.EAPConfig.HostIP,
+                Port = GlobalData.EAPConfig.HostPort,
                 SocketReceiveBufferSize = 65535,
-                DeviceId = 1,
+                DeviceId = (ushort)GlobalData.EAPConfig.DeviceID,
                 LinkTestInterval = 5000,
 
             });
@@ -198,7 +201,26 @@ namespace JZNB.AOI.EAP
             secsGem = new SecsGem(options, connector, logger);
             connector.Start(CTS.Token);
             await StartHandleMessageAsync();
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+        }
 
+        public async void StopAsync()
+        {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
+            if (secsGem != null)
+            {
+                secsGem.Dispose();
+            }
+            secsGem = null;
+            if (connector is not null)
+            {
+                await connector.DisposeAsync();
+            }
+            connector = null;
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
         }
 
         /// <summary>
@@ -213,11 +235,11 @@ namespace JZNB.AOI.EAP
             switch (state)
             {
                 case ConnectionState.Selected:
-                    ControlState = eControlState.ONLINEREMOTE;
+                    ControlState = eControlState.REMOTE;
                     Commons.EAPRemote = true;
                     break;
                 case ConnectionState.Connected:
-                    ControlState = eControlState.ONLINELOCAL;
+                    ControlState = eControlState.LOCAL;
                     break;
                 default:
                     ControlState = eControlState.OFFLINE;
@@ -259,7 +281,8 @@ namespace JZNB.AOI.EAP
         {
             try
             {
-                LogService.Instance.Debug($"{MethodBase.GetCurrentMethod()?.Name} start", ModuleName);
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
                 byte stream = wrapper.PrimaryMessage.S;
                 if (ControlState == eControlState.OFFLINE)
                 {
@@ -288,7 +311,8 @@ namespace JZNB.AOI.EAP
                     default:
                         break;
                 }
-
+                str = Utils.TryFindResource("EndStr", "End");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
 
             }
             catch (Exception ex)
@@ -301,6 +325,8 @@ namespace JZNB.AOI.EAP
         {
             try
             {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
                 byte S = wrapper.PrimaryMessage.S;
                 byte F = wrapper.PrimaryMessage.F;
 
@@ -318,7 +344,8 @@ namespace JZNB.AOI.EAP
                 }
                 await wrapper.TryReplyAsync(response, CTS.Token);
 
-
+                str = Utils.TryFindResource("EndStr", "End");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
             }
             catch (Exception ex)
             {
@@ -330,24 +357,27 @@ namespace JZNB.AOI.EAP
         {
             try
             {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
                 byte S = wrapper.PrimaryMessage.S;
                 byte F = wrapper.PrimaryMessage.F;
 
                 var response = new SecsMessage(S, (byte)(F + 1), false);
                 switch (F)
                 {
-                  
+
                     case 15:
                         //PRJobMultiCreate                      
                         response.SecsItem = S16F15_PRJobMultiCreateFunc?.Invoke(wrapper);
                         break;
-                   
+
                     default:
                         break;
                 }
                 await wrapper.TryReplyAsync(response, CTS.Token);
 
-
+                str = Utils.TryFindResource("EndStr", "End");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
             }
             catch (Exception ex)
             {
@@ -364,6 +394,8 @@ namespace JZNB.AOI.EAP
         {
             try
             {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
                 byte S = wrapper.PrimaryMessage.S;
                 byte F = wrapper.PrimaryMessage.F;
 
@@ -394,7 +426,7 @@ namespace JZNB.AOI.EAP
                         break;
                     case 17:
                         //Request ON-LINE
-                        ControlState = eControlState.ONLINEREMOTE;
+                        ControlState = eControlState.REMOTE;
                         break;
                     case 21:
                         //Data Variable Namelist Request
@@ -409,7 +441,8 @@ namespace JZNB.AOI.EAP
                 }
                 await wrapper.TryReplyAsync(response, CTS.Token);
 
-
+                str = Utils.TryFindResource("EndStr", "End");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
             }
             catch (Exception ex)
             {
@@ -427,6 +460,8 @@ namespace JZNB.AOI.EAP
         {
             try
             {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
                 byte S = wrapper.PrimaryMessage.S;
                 byte F = wrapper.PrimaryMessage.F;
 
@@ -482,6 +517,8 @@ namespace JZNB.AOI.EAP
                 }
 
                 await wrapper.TryReplyAsync(response, CTS.Token);
+                str = Utils.TryFindResource("EndStr", "End");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
             }
             catch (Exception ex)
             {
@@ -498,6 +535,8 @@ namespace JZNB.AOI.EAP
         {
             try
             {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
                 byte S = wrapper.PrimaryMessage.S;
                 byte F = wrapper.PrimaryMessage.F;
 
@@ -515,6 +554,8 @@ namespace JZNB.AOI.EAP
                         break;
                 }
                 await wrapper.TryReplyAsync(response, CTS.Token);
+                str = Utils.TryFindResource("EndStr", "End");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
             }
             catch (Exception ex)
             {
@@ -528,6 +569,10 @@ namespace JZNB.AOI.EAP
 
         public void ReportAlarm(AlarmType alarm)
         {
+            if (secsGem == null)
+            {
+                return;
+            }
             var text = alarm.ToString();
             var alarmItem = Item.L(
                Item.B(1),
@@ -608,6 +653,10 @@ namespace JZNB.AOI.EAP
             {
                 ManualEvent.WaitOne();
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{eventName.toString()}", ModuleName);
+                if (secsGem == null)
+                {
+                    return;
+                }
                 var eventInfo = GlobalData.EAPEvents.FirstOrDefault(m => m.Name == eventName.toString());
                 if (eventInfo == null)
                 {

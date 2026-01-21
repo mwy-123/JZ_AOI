@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Dm.util;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.Common;
+using JZNB.AOI.Controls.ViewModels.EAP;
 using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Motion;
 using JZNB.AOI.Controls.ViewModels.Tower;
@@ -11,6 +12,7 @@ using JZNB.AOI.Controls.Views.EFEM;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.DbModel.Base;
+using JZNB.AOI.Model.DbModel.EAP;
 using JZNB.AOI.Model.DbModel.Tower;
 using JZNB.AOI.Service.DbService;
 using OpenCvSharp;
@@ -35,14 +37,17 @@ namespace JZNB.AOI.Config.ViewModels
         private readonly UserManageViewModel? _userManagerVM;
         private readonly MotionParamConfigViewModel? _motionParamConfigVM;
         private readonly TowerConfigViewModel? _towerConfigVM;
+        private readonly EAPConfigViewModel? _eapConfigVM;
 
         public ConfigMainViewModel(
+            EAPConfigViewModel eapConfigViewModel,
             EFEMConfigViewModel efemConfigViewModel,
             CommonConfigViewModel commonConfigViewModel,
             UserManageViewModel userManagerViewModel,
             MotionParamConfigViewModel motionParamConfigViewModel,
             TowerConfigViewModel towerConfigViewModel)
         {
+            _eapConfigVM = eapConfigViewModel;
             _efemConfigVM = efemConfigViewModel;
             _commonConfigVM = commonConfigViewModel;
             _userManagerVM = userManagerViewModel;
@@ -164,6 +169,30 @@ namespace JZNB.AOI.Config.ViewModels
                 return;
             }
 
+
+            #endregion
+
+            #region eap
+            var eapConfig = _eapConfigVM!.Config;
+            if (!BaseDBService<EAPConfigInfo>.Instance!.Context.DbMaintenance.TruncateTable(nameof(EAPConfigInfo)))
+            {
+                var str = Utils.TryFindResource("TruncateTableFailedStr", "Truncate Table Failed");
+                LogService.Error($"{str}:EAPConfigInfo", ModuleName);
+                return;
+            }
+            if (BaseDBService<EAPConfigInfo>.Instance!.AsInsertable(eapConfig!).ExecuteCommand() > 0)
+            {
+                var str = Utils.TryFindResource("SaveEAPConfigSucceedStr", "Save EAP Config Succeed");
+                LogService.Info(str, ModuleName);
+            }
+            else
+            {
+                var str = Utils.TryFindResource("SaveEAPConfigFailedStr", "Save EAP Config Failed");
+                LogService.Error(str, ModuleName);
+                return;
+            }
+            
+            GlobalData.EAPConfig = eapConfig!;
 
             #endregion
         }

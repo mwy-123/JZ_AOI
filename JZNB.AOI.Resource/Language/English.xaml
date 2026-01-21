@@ -217,6 +217,12 @@
     <sys:String x:Key="AbortAllJobStr">Abort All Jobs</sys:String>
     <sys:String x:Key="AbortCurrentJobStr">Abort Current Job</sys:String>
     <sys:String x:Key="AreYouSureContinueStr">Are You Sure Continue?</sys:String>
+    <sys:String x:Key="ChangeStr">Change</sys:String>
+    <sys:String x:Key="DeviceIDStr">DeviceID</sys:String>
+    <sys:String x:Key="SaveEAPConfigSucceedStr">Save EAP Config Succeed</sys:String>
+    <sys:String x:Key="SaveEAPConfigFailedStr">Save EAP Config Failed</sys:String>
+
+    
 
 
 

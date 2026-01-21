@@ -10,8 +10,9 @@ namespace JZNB.AOI.Common
     public enum eControlState
     {
         OFFLINE,
-        ONLINELOCAL,
-        ONLINEREMOTE
+        ONLINE,
+        LOCAL,
+        REMOTE
     }
 
     /// <summary>

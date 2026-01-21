@@ -17,6 +17,7 @@ using JZNB.AOI.Service.Dialog;
 using JZNB.AOI.Service.EAP;
 using JZNB.AOI.Service.User;
 using Microsoft.Extensions.DependencyInjection;
+using OpenCvSharp;
 using Secs4Net;
 using System;
 using System.Collections.Generic;
@@ -30,6 +31,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Xml;
+using Window = System.Windows.Window;
 
 namespace JZNB.AOI.Main.ViewModels
 {
@@ -38,6 +40,8 @@ namespace JZNB.AOI.Main.ViewModels
     /// </summary>
     public partial class MainWindowViewModel : ViewModelBase
     {
+        public string ModuleName { get; set; } = "Main";
+
         /// <summary>
         /// ControlState状态
         /// </summary>
@@ -305,6 +309,24 @@ namespace JZNB.AOI.Main.ViewModels
                 });
 
             };
+        }
+
+        [RelayCommand]
+        private void ChangeControlState()
+        {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
+            if (ControlState != eControlState.OFFLINE)
+            {
+                EAPEntry.Instance.StopAsync();               
+                ControlState = eControlState.OFFLINE;
+            }
+            else
+            {
+                EAPEntry.Instance.StartAsync();
+                ControlState = eControlState.ONLINE;
+            }
+            LogService.Instance.Info($"ControlState is {ControlState}", ModuleName);
         }
 
         [RelayCommand]

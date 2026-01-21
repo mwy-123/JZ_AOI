@@ -223,6 +223,10 @@
     <sys:String x:Key="AbortAllJobStr">结束所有任务</sys:String>
     <sys:String x:Key="AbortCurrentJobStr">结束当前任务</sys:String>
     <sys:String x:Key="AreYouSureContinueStr">确认继续吗?</sys:String>
+    <sys:String x:Key="ChangeStr">更改</sys:String>
+    <sys:String x:Key="DeviceIDStr">设备号</sys:String>
+    <sys:String x:Key="SaveEAPConfigSucceedStr">保存EAP配置成功</sys:String>
+    <sys:String x:Key="SaveEAPConfigFailedStr">保存EAP配置失败</sys:String>
 
 
 
