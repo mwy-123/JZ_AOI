@@ -83,12 +83,17 @@ namespace JZNB.AOI.Model.Camera.ROI
         /// <summary>
         /// 绘制的halcon对象
         /// </summary>
+        
+        [XmlIgnore]
         public HDrawingObject DrawingObject;
+
 
         /// <summary>
         /// 箭头轮廓对象 (用于显示)
         /// </summary>
+        [XmlIgnore]
         public HObject ArrowContour = new HObject();
+        
         #endregion
 
         #region 矩形参数 (Rectangle)
