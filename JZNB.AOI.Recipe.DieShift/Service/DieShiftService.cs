@@ -92,7 +92,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
             var measureUnit = GetOffsetUnits(recipe, _nowDieShift.MeasureUnits);
 
             //获取所有选测Die信息,并且赋值diemark点的stage坐标
-            var res = GetAllDiesAndSetXY(measureUnit, recipe.WaferMapInfo.CameraKey, recipe.WaferMapInfo.LensKey);
+            var res = GetAllDiesAndSetXY(measureUnit, recipe.WaferMapInfo.WaferMapCameraKey, recipe.WaferMapInfo.WaferMapLensKey);
 
             //测高并且补全选测Die的拍照高度
             SetDiesCameraHeight(measureUnit, _heightMeasureSensorService, _motionService);

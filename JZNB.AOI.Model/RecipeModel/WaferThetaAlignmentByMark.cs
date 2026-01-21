@@ -9,50 +9,54 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Documents;
+using System.Xml.Serialization;
 
 namespace JZNB.AOI.Model.RecipeModel
 {
     public class WaferThetaAlignmentByMark : RecipeModuleBase
     {
-        private MarkPosition _leftMark = new MarkPosition();
-        public MarkPosition LeftMark
+        private MarkPosition firstMark = new MarkPosition("FirstMark");
+        public MarkPosition FirstMark
         {
             get
             {
-                return _leftMark;
+                return firstMark;
             }
             set
             {
-                SetProperty(ref _leftMark, value);
+                SetProperty(ref firstMark, value);
             }
         }
-        private MarkPosition _rightMark = new MarkPosition();
-        public MarkPosition RightMark
+        private MarkPosition secondMark = new MarkPosition("SecondMark");
+        public MarkPosition SecondMark
         {
             get
             {
-                return _rightMark;
+                return secondMark;
             }
             set
             {
-                SetProperty(ref _rightMark, value);
+                SetProperty(ref secondMark, value);
               
+            }
+        }
+
+        private bool isCheckAngle = true;
+        public bool IsCheckAngle
+        {
+            get => isCheckAngle;
+            set
+            {
+                SetProperty(ref isCheckAngle, value);
             }
         }
         public WaferThetaAlignmentByMark()
         {
             Name = "WaferThetaAlignmentByMark";
             DisplayName = "Wafer theta alignment by mark";
-            InitMarks();
+ 
         }
 
-        public  void InitMarks()
-        {
-            LeftMark = new MarkPosition() { Name = "LeftMark" };
-            RightMark = new MarkPosition() { Name = "RightMark" };
-        }
-
-   
         public override bool Run(MeasureRecipe recipe)
         {
             return true;

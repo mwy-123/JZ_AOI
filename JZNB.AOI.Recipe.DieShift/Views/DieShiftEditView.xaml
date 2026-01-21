@@ -38,7 +38,7 @@
                                     </StackPanel>
                                     <ListBox ItemsSource="{Binding ReferenceUnits}" SelectedItem="{Binding SelectedReferenceUnit}"/>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                        <Button Content=" Move unit" Command="{Binding MoveUnitCommand}" CommandParameter="{Binding}" Margin="2" Padding="10,3" Background="#4CAF50" Foreground="White"/>
+                                        <Button Content=" Move unit" ToolTip="ASFSAFASFAF" Command="{Binding MoveUnitCommand}" CommandParameter="{Binding}" Margin="2" Padding="10,3" Background="#4CAF50" Foreground="White"/>
                                         <Button Content="{DynamicResource Move}" Command="{Binding MoveReferenceDieCommand}" CommandParameter="{Binding}" Margin="2" Padding="10,3" Background="#4CAF50" Foreground="White"/>
                                         <Button Content="{DynamicResource Delete}" Command="{Binding DeleteRefenceDieCommand}" CommandParameter="{Binding}" Margin="2" Padding="10,3" Background="#F44336" Foreground="White"/>
                                         <Button Content="{DynamicResource AddUnit}" Command="{Binding AddRefenceDieCommand}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />

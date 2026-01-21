@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net8.0-windows</TargetFramework>
@@ -17,6 +17,10 @@
     <ProjectReference Include="..\JZNB.AOI.NavContainer\JZNB.AOI.NavContainer.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Resource\JZNB.AOI.Resource.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Service\JZNB.AOI.Service.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Dialog\" />
   </ItemGroup>
 
 </Project>

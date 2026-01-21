@@ -4,148 +4,156 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.Views"
+             xmlns:controls="clr-namespace:JZNB.AOI.Controls;assembly=JZNB.AOI.Controls"
              xmlns:cameraControls="clr-namespace:JZNB.AOI.Controls.Views.Camera;assembly=JZNB.AOI.Controls"
              xmlns:motionControls="clr-namespace:JZNB.AOI.Controls.Views.Motion;assembly=JZNB.AOI.Controls"
-             xmlns:controls="clr-namespace:JZNB.AOI.Controls;assembly=JZNB.AOI.Controls"
+             xmlns:recipeControls="clr-namespace:JZNB.AOI.Controls.Views.Recipe;assembly=JZNB.AOI.Controls"
              mc:Ignorable="d" 
              d:DesignHeight="800" d:DesignWidth="1200">
     <Border Background="{DynamicResource BackgroundBrush}">
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="auto"/>
+                <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0">
-                <StackPanel Orientation="Horizontal" Margin="0,3">
-                    
+                <StackPanel Orientation="Horizontal" >
+                    <CheckBox Margin="5" Content="{DynamicResource IsCheckOffset}" IsChecked="{Binding IsCheckOffset}"/>
+                    <StackPanel Orientation="Horizontal" Margin="5">
+                        <TextBlock Text="{DynamicResource OffsetRange}" VerticalAlignment="Center"/>
+                        <TextBlock Text="(mm)" VerticalAlignment="Center"/>
+                        <TextBlock Text=":" Margin="3" VerticalAlignment="Center"/>
+                        <TextBox Width="50" Text="{Binding OffsetRange.X}" Margin="3" VerticalAlignment="Center"/>
+                        <TextBlock Text="-" Margin="3" VerticalAlignment="Center"/>
+                        <TextBox Width="50" Text="{Binding OffsetRange.X}" Margin="3" VerticalAlignment="Center"/>
+                        <TextBlock Text="(X/Y)" Margin="3" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </StackPanel>
-                <StackPanel Orientation="Horizontal"  Margin="10">
-                    <CheckBox IsChecked="{Binding IsEnable}" Content="{DynamicResource Enable}"/>
-                    <TextBlock Margin="30,0,0,0" Text="{DynamicResource OffsetRange}" VerticalAlignment="Center"/>
-                    <TextBlock Margin="5,0" Text=":" VerticalAlignment="Center"/>
-                    <TextBox Margin="{Binding OffsetRange}" Width="60"/>
-                    <TextBlock Margin="10,0" Text="{DynamicResource Unit_um}" VerticalAlignment="Center"/>
+                <GroupBox Style="{DynamicResource BaseStyle}" Margin="5" Header="{DynamicResource SetOffsetMark}">
+                    <StackPanel>
+                        <Grid Margin="5">
+                            <DataGrid ItemsSource="{Binding OffsetAlignmentMarks}" SelectedItem="{Binding SelectedMark}" AutoGenerateColumns="False">
+                                <DataGrid.Columns>
+                                    <!-- 其他列 -->
+                                    <DataGridTextColumn Header="{DynamicResource NameStr}" Binding="{Binding Name}" />
+                                    <DataGridTextColumn Header="{DynamicResource X_mm}" Binding="{Binding X}" />
+                                    <DataGridTextColumn Header="{DynamicResource Y_mm}" Binding="{Binding Y}" />
+                                    <DataGridTextColumn Header="{DynamicResource Z_mm}" Binding="{Binding Z}" />
+                                    <DataGridTextColumn Header="{DynamicResource Theta_°}" Binding="{Binding Theta}" />
+                                    <DataGridCheckBoxColumn Header="{DynamicResource IsUseShapeModel}" Binding="{Binding IsUseShapeModel}"/>
+                                    <DataGridTextColumn Header="{DynamicResource IsCheckMark}" Binding="{Binding IsCheckMark}" IsReadOnly="True"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Margin="5" ToolTip="set selected mark roi" Background="SkyBlue" Content="{DynamicResource SetStagePos}" Command="{Binding SetStagePosCommand}"/>
+                            <Button Margin="5" ToolTip="set selected mark roi" Background="SkyBlue" Content="{DynamicResource SetLightArg}" Command="{Binding SetLightArgCommand}"/>
+                            <Button Margin="5" ToolTip="set selected mark model and current pos" Background="SkyBlue" Content="{DynamicResource SetModel}" Command="{Binding SetMarkModelCommand}"/>
+                            <Button Margin="5" ToolTip="set selected mark model and current pos" Background="SkyBlue" Content="{DynamicResource CreateROI}" Command="{Binding CreateROICommand}"/>
+                            <Button Margin="5" ToolTip="set selected mark model and current pos" Background="SkyBlue" Content="{DynamicResource DeleteROI}" Command="{Binding DeleteROICommand}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <StackPanel Orientation="Horizontal" Margin="5,0">
+                                <TextBlock Margin="0" Text="{DynamicResource ScoreStr}" VerticalAlignment="Center"/>
+                                <TextBlock Text=":" Margin="1,0" VerticalAlignment="Center"/>
+                                <TextBlock Width="40" Text="{Binding PatternScore,StringFormat={}{0:0000}}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <Button Margin="3" ToolTip="Find selected mark model by currImage" Background="SkyBlue" Content="{DynamicResource TestFindModel}" Command="{Binding TestFindModelCommand}" />
+                            <Button Margin="3" ToolTip="Move to mark pos and find selected mark" Background="SkyBlue" Content="{DynamicResource TestFindMark}" Command="{Binding TestFindMarkCommand}" />
+                            <Button Margin="3" ToolTip="set selected mark roi" Background="LightGreen" Content="{DynamicResource AddCheckMark}" Command="{Binding AddChckMarkCommand}"/>
+                            <Button Margin="3" ToolTip="set selected mark model and current pos" Background="Red" Content="{DynamicResource DeleteCheckMark}" Command="{Binding DeleteCheckMarkCommand}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </GroupBox>
+                <StackPanel Orientation="Horizontal" Margin="5">
+                    <!--<Button Content="{DynamicResource SetModelFindArg}" Command="{Binding SetModelFindArgCommand}"/>-->
+                    <CheckBox Content="{DynamicResource ShowModelFindArg}" IsChecked="{Binding IsShowModelFindArg}"/>
                 </StackPanel>
-           
-                <Grid  Margin="5">
+                <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition/>
-                        <ColumnDefinition/>
-                        <ColumnDefinition/>
-                        <ColumnDefinition/>
+                        <ColumnDefinition Width="13*"/>
+                        <ColumnDefinition Width="47*"/>
                     </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                    </Grid.RowDefinitions>
-                    <TextBlock Grid.Column="0" Margin="3" Text="{DynamicResource OffsetMark}" HorizontalAlignment="Center" />
-                    <TextBlock Grid.Column="1" Margin="3" Text="{DynamicResource X_mm}" HorizontalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Margin="3" Text="{DynamicResource Y_mm}" HorizontalAlignment="Center" />
-                    <TextBlock Grid.Column="3" Margin="3" Text="{DynamicResource Z_mm}" HorizontalAlignment="Center" />
-                    <TextBlock Grid.Row="1" Grid.Column="1" Margin="3" Text="{Binding OffsetMark.X,StringFormat={}{0:F5}}" HorizontalAlignment="Center" />
-                    <TextBlock Grid.Row="1" Grid.Column="2" Margin="3" Text="{Binding OffsetMark.Y,StringFormat={}{0:F5}}" HorizontalAlignment="Center" />
-                    <TextBlock Grid.Row="1" Grid.Column="3" Margin="3" Text="{Binding OffsetMark.Z,StringFormat={}{0:F5}}" HorizontalAlignment="Center" />
+                    <recipeControls:SetModelFindArgView FindArg="{Binding SelectedMarkFindArg}" Visibility="{Binding ModelFindArgVisibility}" Grid.ColumnSpan="2" />
                 </Grid>
                 <StackPanel Orientation="Horizontal" Margin="5" HorizontalAlignment="Right">
-                    <Button Content="{DynamicResource SetOffsetMark}" Command="{Binding SetOffsetMarkCommand}" Margin="5,0"/>
+                    <Button Content="{DynamicResource SetOffsetBasePos}" Background="OrangeRed" Command="{Binding SetOffsetPosCommand}"  Margin="5,0"/>
                     <Button Content="{DynamicResource TestFindMark}" Command="{Binding TestFindOffsetMarkCommand}"  Margin="5,0"/>
                     <TextBlock Margin="3,0" Text="{DynamicResource ScoreStr}" VerticalAlignment="Center"/>
                     <TextBlock Text=":" VerticalAlignment="Center" Margin="3,0"/>
-                    <TextBlock Text="{Binding OffsetMarkScore,StringFormat={}{0:F1}}"  Width="30" VerticalAlignment="Center" Margin="3,0"/>
-                    <TextBlock Text="{Binding OffsetMarkImgPos.X}" Width="30" VerticalAlignment="Center" Margin="3,0"/>
+                    <TextBlock Text="{Binding OffsetMarkScore,StringFormat={}{0:F3}}"  Width="30" VerticalAlignment="Center" Margin="3,0"/>
+                    <TextBlock Text="{Binding OffsetMarkImgPos.X,StringFormat={}{0:F8}}" Width="30" VerticalAlignment="Center" Margin="3,0"/>
                     <TextBlock Text="-" VerticalAlignment="Center" Margin="3,0"/>
-                    <TextBlock Text="{Binding OffsetMarkImgPos.Y}" Width="30" VerticalAlignment="Center" Margin="3,0"/>
+                    <TextBlock Text="{Binding OffsetMarkImgPos.Y,StringFormat={}{0:F8}}" Width="30" VerticalAlignment="Center" Margin="3,0"/>
                 </StackPanel>
-                
-                <DataGrid ItemsSource="{Binding CheckMarks}" SelectedItem="{Binding SelectedCheckMark}" Margin="5" AutoGenerateColumns="False" IsReadOnly="True" >
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="{DynamicResource X_mm}" Binding="{Binding X, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
-                            <DataGridTextColumn.ElementStyle>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="TextAlignment" Value="Center"/>
-                                    <Setter Property="Padding" Value="5,0"/>
-                                </Style>
-                            </DataGridTextColumn.ElementStyle>
-                        </DataGridTextColumn>
-                        <DataGridTextColumn Header="{DynamicResource Y_mm}" Binding="{Binding Y, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
-                            <DataGridTextColumn.ElementStyle>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="TextAlignment" Value="Center"/>
-                                    <Setter Property="Padding" Value="5,0"/>
-                                </Style>
-                            </DataGridTextColumn.ElementStyle>
-                        </DataGridTextColumn>
-                        <DataGridTextColumn Header="{DynamicResource Z_mm}" Binding="{Binding Z, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
-                            <DataGridTextColumn.ElementStyle>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="TextAlignment" Value="Center"/>
-                                    <Setter Property="Padding" Value="5,0"/>
-                                </Style>
-                            </DataGridTextColumn.ElementStyle>
-                        </DataGridTextColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="5"  >
-                    <Button Margin="5,0" Content="{DynamicResource AddStr}" Command="{Binding AddCheckMarkCommand}"/>
-                    <Button Margin="10,0" Content="{DynamicResource ResetStr}" Command="{Binding ResetCheckMarkCommand}"/>
-                    <Button Margin="5,0" Content="{DynamicResource Delete}" Command="{Binding DeleteCheckMarkCommand}"/>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,20"  >
-                    <Button Margin="5,0" Content="{DynamicResource TestOffsetAlignment}" Command="{Binding TestOffsetAlignmentCommand}"/>
-                    <TextBlock Margin="10,0,0,0" Text="{DynamicResource OffsetStr}" VerticalAlignment="Center" />
-                    <TextBlock Margin="3,0" Text="(mm) :" VerticalAlignment="Center" />
-                    <TextBlock Margin="5,0" Text="{Binding OffsetValue.X,StringFormat={}{0:F4}}" Width="50" VerticalAlignment="Center" />
-                    <TextBlock Margin="5,0" Text="-" VerticalAlignment="Center" />
-                    <TextBlock Margin="5,0" Text="{Binding OffsetValue.Y,StringFormat={}{0:F4}}" Width="50" VerticalAlignment="Center" />
-                </StackPanel>
-                <Grid> 
-                    <motionControls:SingleAxisUC />
-                </Grid> 
-            </StackPanel>
-            <Grid Grid.Column="1">
-                <Grid >
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    <StackPanel Orientation="Horizontal" Grid.Row="0">
-                        <cameraControls:SelectCameraView AutoLoadCameras="True" SelectedCamera="{Binding SelectedCamera}"/>
-                        <cameraControls:SwitchScopesView SelectLens="{Binding SelectLens}"  Lens="{Binding Lens}" LensSelectChangedCommand="{Binding LensSelectChangedCommand}"/>
-                        <cameraControls:GrabView  
-              IsSingleGrabEnabled="{Binding IsSingleGrabEnabled}"
-              IsContinuousGrabEnabled="{Binding IsContinuousGrabEnabled}"
-              IsContinuousStartVisible="{Binding IsContinuousStartVisible}"
-              IsContinuousStopVisible="{Binding IsContinuousStopVisible}"
-              IsIOGrabEnabled="{Binding IsIOGrabEnabled}"
-              IsIOStartVisible="{Binding IsIOStartVisible}"
-              IsIOStopVisible="{Binding IsIOStopVisible}"
-  
-              SingleGrabCommand="{Binding SingleGrabCommand}"
-              ContinuousGrabCommand="{Binding ContinuousGrabCommand}"
-              StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}"
-              StopIOGrabCommand="{Binding StopContinuousGrabCommand}"
-              IOGrabCommand="{Binding IOGrabCommand}"
-              SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
-
+                <Grid>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <motionControls:SingleAxisUC />
                     </StackPanel>
-                    <Grid Grid.Row="1">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="5*"/>
-                            <ColumnDefinition Width="95*"/>
-                        </Grid.ColumnDefinitions>
-                        <cameraControls:ImageOperationView  
-                            Grid.Column="0"
-                              DrawRectangleCommand="{Binding DrawRectangleCommand}"
-                              DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
-                              DrawCircleCommand="{Binding DrawCircleCommand}"
-                              DrawEllipseCommand="{Binding DrawEllipseCommand}"
-
-                              SaveImageCommand="{Binding SaveImageCommand}"
-                              LoadImageCommand="{Binding LoadImageCommand}"/>
-                        <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurrentFrameData}"  Grid.Column="1"/>
+                </Grid>
+            </StackPanel>
+            <Border Grid.Column="1" Margin="0,0,10,0" BorderThickness="1" BorderBrush="Gray">
+                <Grid >
+                    <Grid >
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="6*"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel  Grid.Row="0">
+                            <StackPanel Orientation="Horizontal">
+                                <cameraControls:SelectCameraView  AutoLoadCameras="True" ComboBoxWidth="100" SelectedCamera="{Binding SelectedCamera}"/>
+                                <cameraControls:SwitchScopesView SelectLens="{Binding SelectLens}"  ComboBoxWidth="100"  Lens="{Binding Lens}" LensSelectChangedCommand="{Binding LensSelectChangedCommand}"/>
+                                <cameraControls:GrabView IsSingleGrabEnabled="{Binding IsSingleGrabEnabled}"
+                                    IsContinuousGrabEnabled="{Binding IsContinuousGrabEnabled}"
+                                    IsContinuousStartVisible="{Binding IsContinuousStartVisible}"
+                                    IsContinuousStopVisible="{Binding IsContinuousStopVisible}"
+                                    IsIOGrabEnabled="{Binding IsIOGrabEnabled}"
+                                    IsIOStartVisible="{Binding IsIOStartVisible}"
+                                    IsIOStopVisible="{Binding IsIOStopVisible}"
+                                    SingleGrabCommand="{Binding SingleGrabCommand}"
+                                    ContinuousGrabCommand="{Binding ContinuousGrabCommand}"
+                                    StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}"
+                                    StopIOGrabCommand="{Binding StopContinuousGrabCommand}"
+                                    IOGrabCommand="{Binding IOGrabCommand}"
+                                    SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="5,0">
+                                <cameraControls:LightIntensityView VerticalAlignment="Center" ShowMinMaxIcons="True" Width="300" Foreground="Black"
+                                    CurrentIntensity="{Binding SelectedCamera.LightControl.CurrentIntensity, Mode=TwoWay}"
+                                    MinIntensity="{Binding SelectedCamera.LightControl.LightInfo.MinIntensity}"
+                                    MaxIntensity="{Binding SelectedCamera.LightControl.LightInfo.MaxIntensity}"
+                                    IsConnected="{Binding SelectedCamera.LightControl.IsConnected}"
+                                    NumericBoxWidth="50"
+                                    NumericBoxHeight="26"
+                                    Margin="0,0,0,5"/>
+                                <cameraControls:ExposureGainView Margin="5,0,0,0" ExposureTime="{Binding SelectedCamera.Config.ExposureTime, Mode=TwoWay}"
+                                    Gain="{Binding SelectedCamera.Config.Gain, Mode=TwoWay}"
+                                    ApplyExposureCommand="{Binding ApplyExposureCommand}"
+                                    ApplyGainCommand="{Binding ApplyGainCommand}" Orientation="Horizontal"
+                                    TextBoxWidth="50" ItemSpacing="5" LabelWidth="50"
+                                    ShowTitle="False"
+                                    Title=""/>
+                            </StackPanel>
+                        </StackPanel>
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1*"/>
+                                <ColumnDefinition Width="12*"/>
+                            </Grid.ColumnDefinitions>
+                            <cameraControls:ImageOperationView VerticalAlignment="Top" HorizontalAlignment="Left" Grid.Column="0" 
+ 
+                                DrawRectangleCommand="{Binding DrawRectangleCommand}"
+                                DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
+                                DrawCircleCommand="{Binding DrawCircleCommand}"
+                                DrawEllipseCommand="{Binding DrawEllipseCommand}"
+               
+                                SaveImageCommand="{Binding SaveImageCommand}"
+                                LoadImageCommand="{Binding LoadImageCommand}"/>
+                            <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurrentFrameData}" Grid.ColumnSpan="2" Margin="46,-10,0,10"/>
+                        </Grid>
                     </Grid>
                 </Grid>
-            </Grid>
+            </Border>
         </Grid>
     </Border>
 

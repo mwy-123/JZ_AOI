@@ -430,8 +430,8 @@ namespace JZNB.AOI.Recipe.ViewModel
                     _selectedRecipeTreeNode.Children.Add(treeItem);
                     //序列化
                     string filePath = Path.Combine(_selectedRecipeTreeNode.Path, _selectedRecipeTreeNode.Name, createName+".rcp");
-                    XmlSerializationHelper.SerializeToXml((MeasureRecipe)treeItem.RecipeModel, filePath);
                     treeItem.RecipeModel.RecipeFullPath = filePath;
+                    XmlSerializationHelper.SerializeToXml((MeasureRecipe)treeItem.RecipeModel, filePath);
                     LogService.Info($"{createName}.rcp file has been created.", "RecipeMoudel");
                 }
                 else

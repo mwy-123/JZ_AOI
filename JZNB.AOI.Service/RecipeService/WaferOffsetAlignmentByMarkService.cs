@@ -1,0 +1,84 @@
+﻿using JZNB.AOI.Common;
+using JZNB.AOI.Logging;
+using JZNB.AOI.Model.RecipeModel;
+using JZNB.AOI.NavContainer;
+using JZNB.AOI.Service.Camera;
+using JZNB.AOI.Service.Motion;
+using JZNB.AOI.Service.VisionService;
+using Microsoft.Extensions.DependencyInjection;
+
+
+namespace JZNB.AOI.Service.RecipeService
+{
+    public class WaferOffsetAlignmentByMarkService
+    {
+        ICameraService _cameraService;
+        IMotionService _motionService;
+
+        MeasureRecipe _recipe;
+        WaferOffsetAlignmentByMark _alignmentArgs;
+        public WaferOffsetAlignmentByMarkService(MeasureRecipe recipe)
+        {
+            _cameraService = NavService.Services?.GetService<ICameraService>();
+            _motionService = NavService.Services?.GetService<IMotionService>();
+            _recipe = recipe;
+            _alignmentArgs = _recipe.WaferOffsetAlignmentByMark;
+        }
+
+        public bool Run()
+        {
+            var offset = new Position2D();
+            var offsetMark = _alignmentArgs.OffsetMarks.Where(x => x.IsCheckMark == false).FirstOrDefault();
+            if (offsetMark == null)
+            { 
+                LogService.Instance.Error("未找偏移量校正的Mark点", "WaferOffsetAlignmentByMark");
+                return false;
+            }
+            var offsetPos = SynthesisService.GetMarkStagePosition(offsetMark);
+            if(offsetPos == null)
+            {
+                LogService.Instance.Error("未找到偏移量校正的Mark点位置", "WaferOffsetAlignmentByMark");
+                return false;
+            }
+            else
+            {
+                offset.X = offsetPos.X - offsetMark.StagePosition.X;
+                offset.Y = offsetPos.Y - offsetMark.StagePosition.Y;
+                if(Math.Abs(offset.X) > _alignmentArgs.OffsetRange.X || Math.Abs(offset.Y) > _alignmentArgs.OffsetRange.Y)
+                {
+                    LogService.Instance.Error("偏移量过大超出范围！", "WaferOffsetAlignmentByMark");
+                    return false;
+                }
+            }
+
+            if(_alignmentArgs.IsCheckOffset)
+            {
+                foreach(var mark in _alignmentArgs.OffsetMarks)
+                {
+                    var pos = SynthesisService.GetMarkStagePosition(mark);
+                    if(pos == null)
+                    {
+                        LogService.Instance.Error("未找到校准的Mark点位置", "WaferOffsetAlignmentByMark");
+                        return false;
+                    }
+                    else
+                    {
+                        var markOffset = new Position2D();
+                        markOffset.X = pos.X - mark.StagePosition.X;
+                        markOffset.Y = pos.Y - mark.StagePosition.Y;
+                        if (Math.Abs(markOffset.X) > _alignmentArgs.OffsetRange.X || Math.Abs(markOffset.Y) > _alignmentArgs.OffsetRange.Y)
+                        {
+                            LogService.Instance.Error("偏移量检查点偏移过大超出范围！", "WaferOffsetAlignmentByMark");
+                            return false;
+                        }
+                    }
+                }
+            }
+
+            _alignmentArgs.NowWaferOffset.X = offset.X;
+            _alignmentArgs.NowWaferOffset.Y = offset.Y;
+            return true;
+
+        }
+    }
+}

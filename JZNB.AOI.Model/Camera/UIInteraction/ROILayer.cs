@@ -83,6 +83,16 @@ namespace JZNB.AOI.Model.Camera.ROI
 
         #region ROI 管理
 
+        public RoiItem GetROIByName(string roiName)
+        {
+            var roi = ListROIs.FirstOrDefault(r => r.RoiName == roiName);
+            if(roi == null)
+            {
+                return null;
+            }
+            return roi;
+        }
+
         /// <summary>
         /// 附加ROI到窗口显示
         /// </summary>

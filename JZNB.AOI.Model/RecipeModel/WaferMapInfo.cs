@@ -4,8 +4,10 @@ using JZ.AOI.Common;
 using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
 using JZNB.AOI.Model;
+using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
 using System.IO;
 using System.Windows;
+using System.Xml.Serialization;
 
 
 namespace JZNB.AOI.Model.RecipeModel
@@ -58,10 +60,31 @@ namespace JZNB.AOI.Model.RecipeModel
 
         private List<UnitInfo> unitInfos = new List<UnitInfo>();
         public List<UnitInfo> UnitInfos
+
         {
             get => unitInfos;
             set => SetProperty(ref unitInfos, value);
         }
+        private bool isUseShapeModel;
+        public bool IsUseShapeModel
+        {
+            get => isUseShapeModel;
+            set => SetProperty(ref isUseShapeModel, value);
+        }
+        private ShapeModelFindArg shapeModelFindArg;
+        public ShapeModelFindArg ShapeModelFindArg
+        {
+            get => shapeModelFindArg;
+            set => SetProperty(ref shapeModelFindArg, value);
+        }
+
+        private NCCModelFindArg nccModelFindArg;
+        public NCCModelFindArg NccModelFindArg
+        {
+            get => nccModelFindArg;
+            set => SetProperty(ref nccModelFindArg, value);
+        }
+
 
         public string RecipeMoudelDirectory { get; set; } = "WaferMapInfo";
         public string UnitTemplateSaveName { get; set; } = "UnitTemplate";
@@ -72,6 +95,7 @@ namespace JZNB.AOI.Model.RecipeModel
         public string WaferMatSaveName { get; set; } = "WaferMat.tup";
         public string WaferMatFullPath { get; set; }
         public string WaferImageFullPath { get; set; }
+
         private string _unitImagePath;
         public string UnitImagePath
         {
@@ -79,27 +103,14 @@ namespace JZNB.AOI.Model.RecipeModel
             set => SetProperty(ref _unitImagePath, value);
         }
 
-        public string CameraKey { get; set; }
+        public string WaferMapCameraKey { get; set; }
         
-        public string LensKey { get; set; }
-        public static Position2D GetUnitSize()
-        {
-            var unitSize = new Position2D();
-            //rb： 185.936  240.915
-            //lt：180.311 235.482
-            unitSize.X = 185.936 - 180.311;
-            unitSize.Y = 240.915 - 235.482;
-            return unitSize;
-        }
-        public static Position2D GetUnitStep()
-        {
-            var unitStep = new Position2D();
-            //rb： 186.213  241.182
-            //lt：180.311 235.482
-            unitStep.X = 186.213 - 180.311;
-            unitStep.Y = 241.182 - 235.482;
-            return unitStep;
-        }
+        public string WaferMapLensKey { get; set; }
+
+        public string UnitMapCameraKey { get; set; } 
+
+        public string UnitMapLensKey { get; set; }
+
         public WaferMapInfo()
         {
             Name = "WaferMapInfo";

@@ -10,18 +10,23 @@
              xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.Views" 
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="1000">
+             d:DesignHeight="450" d:DesignWidth="600">
 
     <Grid Background="{DynamicResource UserControlDefaultBackground}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="3*"/>
+            <ColumnDefinition Width="6*"/>
         </Grid.ColumnDefinitions>
-        <Grid Grid.Column="0">
+        <Grid Grid.Column="0" Margin="5" >
             <TabControl >
                 <TabItem Header="Select recipe">
-                    <StackPanel Margin="5">
-                        <Grid>
+                    <Grid Margin="5">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="12*"/>
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0">
                             <StackPanel Orientation="Horizontal">
                                 <controls:DescriptionButton Style="{DynamicResource ButtonBaseStyle}" Description="{DynamicResource AddStr}" Width="35" Height="35" Padding="2" Margin="5" Command="{Binding AddRecipeCommand}">
                                     <sv:SvgIcon Fill="Black" UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/add.svg" />
@@ -37,22 +42,27 @@
                                 </controls:DescriptionButton>
                             </StackPanel>
                         </Grid>
-                        <Grid Margin="5">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="45*"/>
-                                <ColumnDefinition Width="74*"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Orientation="Horizontal" Grid.ColumnSpan="2">
-                                <TextBox Width="180" Text="{Binding QueryKey}" Height="32"></TextBox>
-                                <controls:DescriptionButton Style="{DynamicResource ButtonBaseStyle}" Description="{DynamicResource Query}" Width="auto"  Height="35" Padding="2" Margin="5" Command="{Binding QueryRecipeCommand}">
-                                    <sv:SvgIcon IsHitTestVisible="False"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/query.svg" />
-                                </controls:DescriptionButton>
-                            </StackPanel>
+                   
+                        <Grid Margin="5" Grid.Row="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="45*"/>
+                                    <ColumnDefinition Width="74*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" Grid.ColumnSpan="2">
+                                    <TextBox Width="180" Text="{Binding QueryKey}" Height="32"></TextBox>
+                                    <controls:DescriptionButton Style="{DynamicResource ButtonBaseStyle}" Description="{DynamicResource Query}" Width="auto"  Height="35" Padding="2" Margin="5" Command="{Binding QueryRecipeCommand}">
+                                        <sv:SvgIcon IsHitTestVisible="False"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/query.svg" />
+                                    </controls:DescriptionButton>
+                                </StackPanel>
+                  
+                        </Grid> 
+                        <Grid Margin="5" Grid.Row="2" >
+                            <ScrollViewer VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Visible">
+                                <ContentControl Content="{Binding SelectRecipeTreeView}"/>
+                            </ScrollViewer>
                         </Grid>
-                        <Grid Margin="5" >
-                            <ContentControl Content="{Binding SelectRecipeTreeView}"/>
-                        </Grid>
-                    </StackPanel>
+
+                    </Grid>
                 </TabItem>
                 <TabItem Header="Edit recipe">
                     <Grid Margin="5">
@@ -64,10 +74,10 @@
                             </i:Interaction.Triggers>
 
                             <TreeView.ItemTemplate>
-                                <HierarchicalDataTemplate ItemsSource="{Binding Children}">
-                                    <StackPanel Orientation="Horizontal" Background="Transparent" Margin="0,5">
-                                        <sv:SvgIcon Width="18" Margin="0,5,5,5" Name="RecipeEditIcon" IsHitTestVisible="False"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/cross.svg" />
-                                        <TextBlock Text="{Binding DisplayName}" Foreground="Black" FontSize="20" Height="30" ToolTip="{Binding ToolTip}" VerticalAlignment="Center"/>
+                                <HierarchicalDataTemplate  ItemsSource="{Binding Children}">
+                                    <StackPanel VerticalAlignment="Center" Orientation="Horizontal" Background="Transparent" Margin="0,5">
+                                        <sv:SvgIcon Width="14" VerticalAlignment="Center" Margin="0,0,5,5" Name="RecipeEditIcon" IsHitTestVisible="False"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/cross.svg" />
+                                        <TextBlock Text="{Binding DisplayName}" Foreground="Black" FontSize="16" Height="30" ToolTip="{Binding ToolTip}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                     <HierarchicalDataTemplate.Triggers>
                                         <DataTrigger Binding="{Binding RecipeModule.IsCompleted}" Value="True">
@@ -129,7 +139,7 @@
                         <controls:DescriptionButton  Description="{DynamicResource RunStr}" Width="60" Height="35" Padding="2" Margin="10,0" IsEnabled="{Binding RunEnable}" Command="{Binding RunRecipeCommand}">
                             <sv:SvgIcon Fill="Black" IsHitTestVisible="False" UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/run.svg" />
                         </controls:DescriptionButton>
-                        <Button Content="Puase" Width="60" Height="35" Padding="2" Margin="10,0" Command="{Binding PuaseRecipeCommand}"/>
+                        <Button Content="Cancel" Background="Gray" Width="60" Height="35" Padding="2" Margin="10,0" Command="{Binding PuaseRecipeCommand}"/>
                     </StackPanel>
                 </Grid>
             </Border>

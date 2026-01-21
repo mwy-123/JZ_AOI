@@ -14,11 +14,8 @@ using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
-using Newtonsoft.Json.Linq;
-using OpenCvSharp;
 using System.Collections.ObjectModel;
 using System.Drawing.Imaging;
-using JZNB.AOI.ViewTool.RecipeTool;
 using System.IO;
 using System.Windows;
 using JZNB.AOI.Model.RecipeModel;
@@ -387,10 +384,10 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             pos.Y = pos.Y - waferOffset.Y;
             var offset = new Position3D();
 
-            offset = SynthesisService.GetOffsetByKey(SelectedCamera.GetKey(), SelectLens.Name,_currentRecipe.WaferMapInfo.CameraKey, _currentRecipe.WaferMapInfo.LensKey);
+            offset = SynthesisService.GetOffsetByKey(SelectedCamera.GetKey(), SelectLens.Name,_currentRecipe.WaferMapInfo.WaferMapCameraKey, _currentRecipe.WaferMapInfo.WaferMapLensKey);
             pos.X = pos.X - offset.X;
             pos.Y = pos.Y - offset.Y;
-            pos.Z = _axisZ.GetPosition();
+            pos.Z = AxisZ.GetPosition();
            
 
             var pos3D = new Position3D();
@@ -457,7 +454,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             pos.X = pos.X - waferOffset.X;
             pos.Y = pos.Y - waferOffset.Y;
             var offset = new Position3D();
-            offset = SynthesisService.GetOffsetByKey(SelectedCamera.GetKey(), SelectLens.Name, _currentRecipe.WaferMapInfo.CameraKey, _currentRecipe.WaferMapInfo.LensKey);
+            offset = SynthesisService.GetOffsetByKey(SelectedCamera.GetKey(), SelectLens.Name, _currentRecipe.WaferMapInfo.WaferMapCameraKey, _currentRecipe.WaferMapInfo.WaferMapLensKey);
          
             pos.X = pos.X - offset.X;
             pos.Y = pos.Y - offset.Y;
@@ -465,7 +462,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             var pos3D = new Position3D();
             pos3D.X = pos.X;
             pos3D.Y = pos.Y;
-            pos3D.Z = _axisZ.GetPosition();;
+            pos3D.Z = AxisZ.GetPosition();;
             MotionService.AxesAbsMove3D(pos3D);
         }
         [RelayCommand]
@@ -506,11 +503,11 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 return;
             }
             var pos = new Position();
-            var offset = SynthesisService.GetOffsetByKey(SelectedCamera.GetKey(), SelectLens.Name, _currentRecipe.WaferMapInfo.CameraKey, _currentRecipe.WaferMapInfo.LensKey);
+            var offset = SynthesisService.GetOffsetByKey(SelectedCamera.GetKey(), SelectLens.Name, _currentRecipe.WaferMapInfo.WaferMapCameraKey, _currentRecipe.WaferMapInfo.WaferMapLensKey);
             offset = new Position3D();
             pos.X = SelectedUnit.StagePosition.X - offset.X;
             pos.Y = SelectedUnit.StagePosition.Y - offset.Y;
-            pos.Z = _axisZ.GetPosition();
+            pos.Z = AxisZ.GetPosition();
             MotionService.AxesAbsMove3D(pos);
         }
 
@@ -542,7 +539,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             }
             SelectedReferenceUnitMarks.CameraKey = SelectedCamera.GetKey();
             SelectedReferenceUnitMarks.LensKey = SelectLens.Name;
-            SelectedReferenceUnitMarks.VisionThreshold = ReferenceThreshold;
+            //SelectedReferenceUnitMarks.VisionArg.Threshold = ReferenceThreshold;
             //SelectedReferenceUnitMarks.LightValue = ;
 
             SelectedReferenceUnitMarks.X = MotionService.AxisX.GetPosition();
@@ -732,7 +729,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             }
             SelectedMeasureDieMarks.CameraKey = SelectedCamera.GetKey();
             SelectedMeasureDieMarks.LensKey = SelectLens.Name;
-            SelectedMeasureDieMarks.VisionThreshold = MeasureThreshold;
+            SelectedMeasureDieMarks.VisionArg.Threshold = MeasureThreshold;
             //SelectedReferenceUnitMarks.LightValue = ;
 
             //获取选择unit的坐标
@@ -743,7 +740,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             uY = uY - waferOffset.Y;
             //获取相机镜头偏移量
             var lensOffset = new Position3D();
-            lensOffset = SynthesisService.GetOffsetByKey(SelectedCamera.GetKey(), SelectLens.Name,_currentRecipe.WaferMapInfo.CameraKey, _currentRecipe.WaferMapInfo.LensKey);
+            lensOffset = SynthesisService.GetOffsetByKey(SelectedCamera.GetKey(), SelectLens.Name,_currentRecipe.WaferMapInfo.WaferMapCameraKey, _currentRecipe.WaferMapInfo.WaferMapLensKey);
             uX = uX - lensOffset.X;
             uY = uY - lensOffset.Y;
             SelectedMeasureDieMarks.X = uX - MotionService.AxisX.GetPosition();
@@ -853,6 +850,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
 
             }
         }
+
         [RelayCommand]
         private void GrabFind()
         {
@@ -876,8 +874,8 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             var bottom = HalconService.GetMarkeLocal(h_img, bottomCaliper);
             var bottomIamgePos = new Position2D(bottom.x, bottom.y);
             var stagePos = new Position2D();
-            stagePos.X = _axisX.GetPosition();
-            stagePos.Y = _axisY.GetPosition();
+            stagePos.X = AxisX.GetPosition();
+            stagePos.Y = AxisY.GetPosition();
 
             var bottomStagePos = OpenCVAlgService.GetTemplatePosOfStage(bottomIamgePos, stagePos, (int)SelectedCamera.Config.Width, (int)SelectedCamera.Config.Height, new Position2D(SelectedCamera.MFTurret.TurretConfig.CurrentPixelSizeX, SelectedCamera.MFTurret.TurretConfig.CurrentPixelSizeY));
             ;
@@ -901,9 +899,15 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         private void InvertMeasureUnit()
         {
             _dieShift.MeasureUnits.Clear();
+            MeasureUnits.Clear();
             var units = GetInvertMeasureInits();
+            foreach (var unit in units)
+            {
+                MeasureUnits.Add(unit);
+            }
             // 批量添加
-            _dieShift.MeasureUnits.AddRange(units); 
+            _dieShift.MeasureUnits = MeasureUnits.ToList();
+            //_dieShift.MeasureUnits.AddRange(MeasureUnits); 
         }
 
         private List<UnitInfo> GetInvertMeasureInits()
@@ -1153,10 +1157,10 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             }
             CameraService = NavContainer.NavService.Services?.GetService<ICameraService>();
             MotionService = NavContainer.NavService.Services?.GetService<IMotionService>();
-            _axisX = MotionService?.AxisX;
-            _axisY = MotionService?.AxisY;
-            _axisZ = MotionService?.AxisZ;
-            _axisR = MotionService?.AxisR;
+            AxisX = MotionService?.AxisX;
+            AxisY = MotionService?.AxisY;
+            AxisZ = MotionService?.AxisZ;
+            AxisR = MotionService?.AxisR;
             IsEnable = _dieShift.IsEnable;
             ReferenceMarkType = _dieShift.ReferenceMarkType;
             MeasureMarkType = _dieShift.MeasureMarkType;
