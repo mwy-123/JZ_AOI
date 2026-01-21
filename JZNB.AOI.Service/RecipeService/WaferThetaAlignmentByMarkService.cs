@@ -12,21 +12,23 @@ namespace JZNB.AOI.Service.RecipeService
 {
     public class WaferThetaAlignmentByMarkService
     {
-        ICameraService _cameraService;
-        IMotionService _motionService;
+        ICameraService? _cameraService;
+        IMotionService? _motionService;
 
-        MeasureRecipe _recipe;
-        WaferThetaAlignmentByMark _alignmentArgs;
-        public WaferThetaAlignmentByMarkService(MeasureRecipe recipe)
+        MeasureRecipe? _recipe;
+        WaferThetaAlignmentByMark? _alignmentArgs;
+        public WaferThetaAlignmentByMarkService()
         {
             _cameraService = NavService.Services?.GetService<ICameraService>();
             _motionService = NavService.Services?.GetService<IMotionService>();
-            _recipe = recipe;
-            _alignmentArgs = _recipe.WaferThetaAlignmentByMark;
         }
 
-        public bool Run()
+        public bool Run(MeasureRecipe recipe)
         {
+            _recipe = recipe;
+            _alignmentArgs = _recipe.WaferThetaAlignmentByMark;
+
+
             var firstPos = SynthesisService.GetMarkStagePosition(_alignmentArgs.FirstMark);
             if(firstPos == null)
             {

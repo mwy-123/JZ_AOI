@@ -15,7 +15,9 @@ namespace JZNB.AOI.Globals
 {
     public static class GlobalData
     { 
-
+        /// <summary>
+        /// 通用配置信息
+        /// </summary>
         public static CommonConfigInfo CommonConfig { get; set; } = new CommonConfigInfo();
         /// <summary>
         /// 异常停止标志

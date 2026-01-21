@@ -16,6 +16,7 @@ using JZNB.AOI.Model.Alarm;
 using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Model.DbModel.Job;
+using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.Dialog;
@@ -131,20 +132,18 @@ namespace JZNB.AOI.Auto.ViewModel
         }
 
         ISequenceService? seq;
-        IMeasureService? measure;
         IDialogService? dialog;
         BaseEFEMService efem;
         WaferPresenceViewModel? wpVM;
 
         EAPService eap;
-        public AutoMainViewModel(BaseEFEMService efem, ISequenceService seq, IMeasureService measure, IDialogService dialog,
+        public AutoMainViewModel(BaseEFEMService efem, ISequenceService seq, IDialogService dialog,
             WaferPresenceViewModel wpvm, EAPService eap)
         {
             //RecipeVM = NavService.Services?.GetRequiredService<RecipeViewModel>()!;
             RecipeVM = NavService.Services?.GetRequiredService<SelectRecipeTreeViewModel>()!;
             this.efem = efem;
             this.seq = seq;
-            this.measure = measure;
             this.dialog = dialog;
             this.wpVM = wpvm;
             this.eap = eap;
@@ -462,6 +461,7 @@ namespace JZNB.AOI.Auto.ViewModel
                         InLoadPort = loadPort,
                         OutLoadPort = loadPort,
                         //recipe待定
+                        Recipe =  new MeasureRecipe()
                     });
                     waferPresences.Add(new WaferPresence()
                     {
@@ -875,7 +875,7 @@ namespace JZNB.AOI.Auto.ViewModel
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-
+                
                 if (RecipeVM!.SelectedRecipe == null || !RecipeVM!.SelectedRecipe!.RecipeFullPath!.EndsWith("rcp"))
                 {
                     str = Utils.TryFindResource("SelectRecipeStr", "Please select recipe");

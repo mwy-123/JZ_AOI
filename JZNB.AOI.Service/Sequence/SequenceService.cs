@@ -10,6 +10,7 @@ using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.EAP;
 using JZNB.AOI.Service.EFEM;
+using JZNB.AOI.Service.Measure;
 using Microsoft.IdentityModel.Logging;
 using System;
 using System.Collections.Generic;
@@ -32,10 +33,13 @@ namespace JZNB.AOI.Service.Sequence
 
         BaseEFEMService? efem;
         EAPService eap;
-        public SequenceService(BaseEFEMService efem, EAPService eap)
+
+        IMeasureService measure;
+        public SequenceService(BaseEFEMService efem, EAPService eap, IMeasureService measure)
         {
             this.efem = efem;
             this.eap = eap;
+            this.measure = measure;
         }
 
         public List<RuleInfo>? Rules { get; set; }
@@ -46,7 +50,8 @@ namespace JZNB.AOI.Service.Sequence
         Queue<eStateFlow> stateQueue = new Queue<eStateFlow>();
 
 
-        protected Task<bool> AlignerTask { get; set; }
+        protected Task<bool>? AlignerTask { get; set; }
+        protected Task<bool>? MeasureTask { get; set; }
 
         private void FillStateQueue(eSequenceStep step)
         {
@@ -72,6 +77,9 @@ namespace JZNB.AOI.Service.Sequence
                 //stateQueue.Enqueue(eStateFlow.PickFromFlipper_ARM2);        //1#
                 //stateQueue.Enqueue(eStateFlow.CheckFlowState);
                 stateQueue.Enqueue(eStateFlow.PlaceToStage_ARM2);           //1#
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                stateQueue.Enqueue(eStateFlow.Measure);           //1#
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
                 stateQueue.Enqueue(eStateFlow.Quit);
             }
             else
@@ -92,6 +100,8 @@ namespace JZNB.AOI.Service.Sequence
                 stateQueue.Enqueue(eStateFlow.PickFromStage_ARM1);          //1#
                 stateQueue.Enqueue(eStateFlow.CheckFlowState);
                 stateQueue.Enqueue(eStateFlow.PlaceToStage_ARM2);           //2#
+                stateQueue.Enqueue(eStateFlow.CheckFlowState);
+                stateQueue.Enqueue(eStateFlow.Measure);           //2#
                 stateQueue.Enqueue(eStateFlow.CheckFlowState);
                 //stateQueue.Enqueue(eStateFlow.PlaceToFlipper_ARM1);         //1#                
                 //stateQueue.Enqueue(eStateFlow.CheckFlowState);
@@ -157,21 +167,7 @@ namespace JZNB.AOI.Service.Sequence
                         }
                         break;
                     case eStateFlow.Align:
-
-                        AlignerTask = Task<bool>.Run(() =>
-                        {
-                            return AlignSequence(AlignAngle);
-                        }).ContinueWith(t =>
-                        {
-                            if (!t.Result)
-                            {
-                                GlobalData.EmergencyStop = true;
-                                LogService.Instance.Debug($" GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
-                            }
-                            return true;
-                        });
-
-
+                        RunAlignerTask();
                         break;
                     case eStateFlow.PickFromAligner_ARM2:
                         if (!PickFromAlignerSequence(eARM.ARM2))
@@ -199,6 +195,9 @@ namespace JZNB.AOI.Service.Sequence
                         {
                             return false;
                         }
+                        break;
+                    case eStateFlow.Measure:
+                        RunMeasureTask();
                         break;
                 }
 
@@ -249,18 +248,7 @@ namespace JZNB.AOI.Service.Sequence
                         }
                         break;
                     case eStateFlow.Align:
-                        AlignerTask = Task<bool>.Run(() =>
-                        {
-                            return AlignSequence(AlignAngle);
-                        }).ContinueWith(t =>
-                        {
-                            if (!t.Result)
-                            {
-                                GlobalData.EmergencyStop = true;
-                                LogService.Instance.Debug($" GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
-                            }
-                            return true;
-                        });
+                        RunAlignerTask();
                         break;
 
                     case eStateFlow.PlaceToFlipper_ARM2:
@@ -271,7 +259,6 @@ namespace JZNB.AOI.Service.Sequence
                         break;
 
                     case eStateFlow.PickFromFlipper_ARM2:
-
                         if (!PickFromFlipperSequence(eARM.ARM2))
                         {
                             return false;
@@ -288,6 +275,9 @@ namespace JZNB.AOI.Service.Sequence
                         {
                             return false;
                         }
+                        break;
+                    case eStateFlow.Measure:
+                        RunMeasureTask();
                         break;
                     case eStateFlow.PlaceToFlipper_ARM1:
                         if (!PlaceToFlipperSequence(eARM.ARM1))
@@ -317,6 +307,51 @@ namespace JZNB.AOI.Service.Sequence
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             return true;
         }
+        private void RunAlignerTask()
+        {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            AlignerTask = Task<bool>.Run(() =>
+            {
+                return AlignSequence(AlignAngle);
+            }).ContinueWith(t =>
+            {
+                str = Utils.TryFindResource("EndStr", "End");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+                if (!t.Result)
+                {
+                    GlobalData.EmergencyStop = true;
+                    LogService.Instance.Error($" GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
+                }
+                return true;
+            });
+        }
+        private void RunMeasureTask()
+        {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            if (EFEMDevice.Stage.Wafer != null)
+            {
+                MeasureTask = Task<bool>.Run(() =>
+                {
+                    return measure.RunMeasure(EFEMDevice.Stage.Wafer.Recipe);
+
+
+                }).ContinueWith(t =>
+                {
+                    str = Utils.TryFindResource("EndStr", "End");
+                    LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+                    if (!t.Result)
+                    {
+                        GlobalData.EmergencyStop = true;
+                        LogService.Instance.Error($" GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
+                    }
+                    return true;
+                });
+            }
+            
+        }
+
         private bool HasWaferInFlow()
         {
             return ruleQueue.Count > 0 ||
@@ -347,6 +382,7 @@ namespace JZNB.AOI.Service.Sequence
                     OutSlot = item.OutSlot,
                     InLoadPort = item.InLoadPort,
                     OutLoadPort = item.OutLoadPort,
+                    Recipe = item.Recipe,
                 });
             }
             str = Utils.TryFindResource("EndStr", "End");
@@ -459,6 +495,7 @@ namespace JZNB.AOI.Service.Sequence
             var result = efem!.PickFromLoadPort(arm, wafer.InLoadPort, wafer.InSlot);
             if (result)
             {
+                wafer.Recipe = tmp.Recipe;
                 wafer.IsLoaded = true;
                 wafer.IsUnloaded = false;
                 armDevice.Wafer = wafer;
@@ -607,7 +644,7 @@ namespace JZNB.AOI.Service.Sequence
             eEFEMDevice pos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
             if (armDevice.Wafer == null && EFEMDevice.Aligner.Wafer != null)
             {
-                if (!AlignerTask.Result)
+                if (AlignerTask != null && !AlignerTask.Result)
                 {
                     LogService.Instance.Debug($"AlignerTask.Result is {AlignerTask.Result}");
                     return false;
@@ -745,7 +782,11 @@ namespace JZNB.AOI.Service.Sequence
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-
+            if (MeasureTask != null && !MeasureTask.Result)
+            {
+                LogService.Instance.Debug($"MeasureTask.Result is {MeasureTask.Result}");
+                return false;
+            }
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
             eEFEMDevice pos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
             if (armDevice.Wafer == null && EFEMDevice.Stage.Wafer != null)

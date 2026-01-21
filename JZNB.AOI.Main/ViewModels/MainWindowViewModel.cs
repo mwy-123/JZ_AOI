@@ -242,7 +242,7 @@ namespace JZNB.AOI.Main.ViewModels
             {
                 LogService.Instance.Error($"Failed to initialize EAP: {ex.Message}", "Main");
             }
-            if (GlobalData.CommonConfig.CheckEFEMIOEnable)
+            if (!GlobalData.CommonConfig.CheckEFEMIOEnable)
             {
                 LogService.Instance.Warn($"CheckEFEMIOEnable is {GlobalData.CommonConfig.CheckEFEMIOEnable}");
             };

@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using JZNB.AOI.Common;
+using JZNB.AOI.Model.RecipeModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -42,7 +43,7 @@ namespace JZNB.AOI.Model.Base
         /// 配方
         /// </summary>
         [ObservableProperty]
-        private RecipeInfo? recipe;
+        private MeasureRecipe? recipe;
 
 
     }

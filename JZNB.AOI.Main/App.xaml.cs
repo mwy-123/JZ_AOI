@@ -67,6 +67,7 @@ using JZNB.AOI.Service.EFEM;
 using JZNB.AOI.Service.Light;
 using JZNB.AOI.Service.Measure;
 using JZNB.AOI.Service.Motion;
+using JZNB.AOI.Service.RecipeService;
 using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.Service.Sequence;
 using JZNB.AOI.Service.Turret;
@@ -96,7 +97,7 @@ namespace JZNB.AOI.Main
             LogService.Instance.Init();
             var str = Utils.TryFindResource<string>("AppStartStr", "Application Started");
             LogService.Instance.Info(str, ModuleName);
-            InitDatabase();//默认屏蔽掉
+            //InitDatabase();//默认屏蔽掉
             InitGlobalData();
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
             DispatcherUnhandledException += App_DispatcherUnhandledException;
@@ -509,6 +510,8 @@ namespace JZNB.AOI.Main
 
             NavService.Container.AddSingleton<DieShiftDataViewModel>();
             NavService.Container.AddSingleton<EAPConfigViewModel>();
+
+            NavService.Container.AddSingleton<WaferThetaAlignmentByMarkService>();
         }
         void RegisterEFEMService()
         {

@@ -1383,6 +1383,7 @@ namespace JZNB.AOI.Common
         PlaceToFlipper_ARM2,
         PlaceToStage_ARM1,
         PlaceToStage_ARM2,
+        Measure,
         PickFromStage_ARM1,
         PickFromStage_ARM2,
         PlaceToLoadPort_ARM1,
