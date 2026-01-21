@@ -52,6 +52,19 @@ namespace JZNB.AOI.Model
         public VisionArg VisionArg { get; set; } = new VisionArg();
         public ShapeModelFindArg FindShapeModelArg { get; set;} = new ShapeModelFindArg();
         public NCCModelFindArg FindNCCModelArg { get; set;} = new NCCModelFindArg();
+        /// <summary>
+        /// Die所在的Die行列坐标
+        /// </summary>
+        public RowColumn DieRowColumn { get; set; }
+
+        /// <summary>
+        /// 卡尺检测阈值
+        /// </summary>
+        public double VisionThreshold { get; set;}
+
+        /// <summary>
+        /// 卡尺保存参数
+        /// </summary>
         public CaliperSave CaliperInfo { get; set;} = new CaliperSave();
 
         /// <summary>

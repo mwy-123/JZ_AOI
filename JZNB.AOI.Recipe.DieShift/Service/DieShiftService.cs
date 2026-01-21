@@ -12,9 +12,7 @@ using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.Service.VisionService;
-using log4net;
 using Microsoft.Extensions.DependencyInjection;
-using Secs4Net;
 using System.Collections.Concurrent;
 using System.Drawing.Imaging;
 using System.IO;
@@ -42,7 +40,6 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
         private CancellationTokenSource _processCTS;
         public bool RunDieShift()
         {
-            
             return true;
         }
         private DateTime newJobTime;

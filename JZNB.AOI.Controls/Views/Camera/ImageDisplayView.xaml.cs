@@ -27,7 +27,7 @@ namespace JZNB.AOI.Controls.Views.Camera
         /// <summary>
         /// 当前显示的图像引用
         /// </summary>
-        private HObject? _currentDisplayImage;
+        private HImage? _currentDisplayImage;
 
         /// <summary>
         /// 显示锁对象
@@ -276,7 +276,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             _renderCts = new CancellationTokenSource();
             var token = _renderCts.Token;
 
-            HObject? hImage = null;
+            HImage? hImage = null;
             HTuple width = new HTuple(), height = new HTuple();
             try
             {
@@ -286,7 +286,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
                     try
                     {
-                        var image = newFrame.ToHObject();
+                        HImage image = newFrame.ToHImage();
                         token.ThrowIfCancellationRequested();
                         if (image != null)
                         {
@@ -788,7 +788,7 @@ namespace JZNB.AOI.Controls.Views.Camera
                     _imageWidth = w.D;
                     _imageHeight = h.D;
 
-                    CurrentHWinow.DispObj(_currentDisplayImage);
+                    CurrentHWinow.AttachBackgroundToWindow(_currentDisplayImage);
                 }
                 catch (Exception ex)
                 {

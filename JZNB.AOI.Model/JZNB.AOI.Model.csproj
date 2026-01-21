@@ -32,6 +32,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Reference Include="Cognex.VisionPro">
+      <HintPath>..\JZNB.AOI.Main\DLL\Cognex.VisionPro.dll</HintPath>
+    </Reference>
+    <Reference Include="Cognex.VisionPro.Core">
+      <HintPath>..\JZNB.AOI.Main\DLL\Cognex.VisionPro.Core.dll</HintPath>
+    </Reference>
     <Reference Include="halcondotnet">
       <HintPath>..\JZNB.AOI.Main\DLL\halcondotnet.dll</HintPath>
     </Reference>

@@ -10,7 +10,7 @@ namespace JZNB.AOI.Model.UIInteraction
 {
     public class ImageLayer : DisplayLayer
     {
-        private HObject? image;
+        private HImage? image;
 
         private readonly object _lock = new();
 
@@ -19,7 +19,7 @@ namespace JZNB.AOI.Model.UIInteraction
         /// <summary>
         /// 当前图像
         /// </summary>
-        public HObject? Image
+        public HImage? Image
         {
             get
             {
@@ -47,9 +47,10 @@ namespace JZNB.AOI.Model.UIInteraction
         /// </summary>
         public int Height { get; set; }
 
-        public void SetImage(HObject img)
+        public void SetImage(HImage img)
         {
-            HOperatorSet.CopyImage(img, out image);
+            image?.Dispose();
+            image = img.CopyImage();
             MarkDirty();
         }
 
