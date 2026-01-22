@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JZNB.AOI.Service.RecipeService
+namespace JZNB.AOI.Service.Recipe
 {
     public interface IRecipeService
     {

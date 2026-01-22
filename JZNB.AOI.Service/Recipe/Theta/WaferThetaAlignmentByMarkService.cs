@@ -5,16 +5,17 @@ using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
+using JZNB.AOI.Service.Recipe;
 using JZNB.AOI.Service.VisionService;
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 
 
-namespace JZNB.AOI.Service.RecipeService
+namespace JZNB.AOI.Service.Recipe.Theta
 {
     public class WaferThetaAlignmentByMarkService : IRecipeService
     {
-        public string ModuleName { get; set; } = "WaferThetaAlignmentByMarkService";
+        public string ModuleName { get; set; } = "ThetaService";
 
 
         ICameraService? _cameraService;

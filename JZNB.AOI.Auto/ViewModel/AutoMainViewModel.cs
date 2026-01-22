@@ -203,7 +203,7 @@ namespace JZNB.AOI.Auto.ViewModel
             EAPEntry.Instance.S14F9_ControlJobCreateFunc = eap.S14F9_ControlJobCreate;
 
             EAPEntry.Instance.S16F15_PRJobMultiCreateFunc = eap.S16F15_PRJobMultiCreate;
-            
+
 
 
 
@@ -225,6 +225,9 @@ namespace JZNB.AOI.Auto.ViewModel
             {
                 while (!GlobalData.StopJob)
                 {
+                    var str = Utils.TryFindResource("WaitJobEventStr", "Wait Job Event");
+                    LogService.Instance.Info($"{str}", ModuleName);
+                    GlobalData.JobEvent.WaitOne();
                     if (GlobalData.CJList.TryTake(out ControlJob? cj))
                     {
                         if (cj.State != eControlJobState.QUEUED.ToString())
@@ -232,9 +235,7 @@ namespace JZNB.AOI.Auto.ViewModel
                             LogService.Instance.Info($"{cj.CJName}:{cj.State}", ModuleName);
                             continue;
                         }
-                        var str = Utils.TryFindResource("WaitJobEventStr", "Wait Job Event");
-                        LogService.Instance.Info($"{str}", ModuleName);
-                        GlobalData.JobEvent.WaitOne();
+
                         if (cj != null)
                         {
                             cj.State = eControlJobState.SELECTED.ToString();
@@ -461,7 +462,7 @@ namespace JZNB.AOI.Auto.ViewModel
                         InLoadPort = loadPort,
                         OutLoadPort = loadPort,
                         //recipe待定
-                        Recipe =  new MeasureRecipe()
+                        Recipe = new MeasureRecipe()
                     });
                     waferPresences.Add(new WaferPresence()
                     {
@@ -619,10 +620,6 @@ namespace JZNB.AOI.Auto.ViewModel
         [RelayCommand(CanExecute = nameof(CanExecute))]
         private void RunJob()
         {
-
-            //测试ACS,采集图像和算法   
-            //measure.RunMeasure();
-
             GlobalData.TowerState.Run = true;
             Commons.IsBusy = true;
 
@@ -723,7 +720,7 @@ namespace JZNB.AOI.Auto.ViewModel
 
         }
 
-       
+
         /// <summary>
         /// 将输入信息存到ControlJOb中
         /// </summary>
@@ -873,9 +870,10 @@ namespace JZNB.AOI.Auto.ViewModel
         {
             try
             {
+                Commons.IsBusy = true;
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-                
+
                 if (RecipeVM!.SelectedRecipe == null || !RecipeVM!.SelectedRecipe!.RecipeFullPath!.EndsWith("rcp"))
                 {
                     str = Utils.TryFindResource("SelectRecipeStr", "Please select recipe");
@@ -897,6 +895,10 @@ namespace JZNB.AOI.Auto.ViewModel
             catch (Exception ex)
             {
                 LogService.Instance.Error($"Exception:{ex}", ModuleName);
+            }
+            finally
+            {
+                Commons.IsBusy = false;
             }
 
         }
@@ -937,7 +939,7 @@ namespace JZNB.AOI.Auto.ViewModel
         [RelayCommand(CanExecute = nameof(CanExecute))]
         private void AbortJob()
         {
-            dialog!.ShowKeyedDialog<IUserControl>("Abort",false);
+            dialog!.ShowKeyedDialog<IUserControl>("Abort", false);
         }
 
         /// <summary>
@@ -948,7 +950,7 @@ namespace JZNB.AOI.Auto.ViewModel
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            var result = dialog!.ShowKeyedDialog<IUserControl>("WaferPresence",true);
+            var result = dialog!.ShowKeyedDialog<IUserControl>("WaferPresence", true);
             if (result.HasValue && result.Value == true)
             {
                 var wafers = wpVM!.Wafers;

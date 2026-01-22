@@ -10,7 +10,7 @@ using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.EAP;
 using JZNB.AOI.Service.Motion;
-using JZNB.AOI.Service.RecipeService;
+using JZNB.AOI.Service.Recipe;
 using Microsoft.Extensions.DependencyInjection;
 using OpenCvSharp;
 using SqlSugar;
@@ -38,6 +38,8 @@ namespace JZNB.AOI.Service.Measure
         CheckFlowState,
         ThetaAlignment,
         OffsetAlignment,
+        DieShift,
+        Crack,
         Quit
 
     }
@@ -47,11 +49,13 @@ namespace JZNB.AOI.Service.Measure
 
         IRecipeService? thetaService;
         IRecipeService? offsetService;
+        IRecipeService? crackService;
         IRecipeService? dieShiftService;
         public MeasureService()
         {
             thetaService = NavService.Services!.GetKeyedService<IRecipeService>("Theta");
             offsetService = NavService.Services!.GetKeyedService<IRecipeService>("Offset");
+            crackService = NavService.Services!.GetKeyedService<IRecipeService>("Crack");
             dieShiftService = NavService.Services!.GetKeyedService<IRecipeService>("DieShift");
         }
         private Queue<eMeasureFlow> measureQueue = new Queue<eMeasureFlow>();
@@ -62,6 +66,10 @@ namespace JZNB.AOI.Service.Measure
             measureQueue.Enqueue(eMeasureFlow.ThetaAlignment);
             measureQueue.Enqueue(eMeasureFlow.CheckFlowState);
             measureQueue.Enqueue(eMeasureFlow.OffsetAlignment);
+            measureQueue.Enqueue(eMeasureFlow.CheckFlowState);
+            measureQueue.Enqueue(eMeasureFlow.DieShift);
+            measureQueue.Enqueue(eMeasureFlow.CheckFlowState);
+            measureQueue.Enqueue(eMeasureFlow.Crack);
 
             measureQueue.Enqueue(eMeasureFlow.Quit);
 
@@ -106,7 +114,18 @@ namespace JZNB.AOI.Service.Measure
                             return false;
                         }
                         break;
-
+                    case eMeasureFlow.DieShift:
+                        if (!dieShiftService!.Run(recipe))
+                        {
+                            return false;
+                        }
+                        break;
+                    case eMeasureFlow.Crack:
+                        if (!crackService!.Run(recipe))
+                        {
+                            return false;
+                        }
+                        break;
                     default:
                         break;
                 }

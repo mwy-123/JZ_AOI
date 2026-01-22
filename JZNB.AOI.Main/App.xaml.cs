@@ -67,7 +67,6 @@ using JZNB.AOI.Service.EFEM;
 using JZNB.AOI.Service.Light;
 using JZNB.AOI.Service.Measure;
 using JZNB.AOI.Service.Motion;
-using JZNB.AOI.Service.RecipeService;
 using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.Service.Sequence;
 using JZNB.AOI.Service.Turret;
@@ -81,6 +80,10 @@ using System.Windows;
 using System.Windows.Threading;
 using EventInfo = JZNB.AOI.Model.DbModel.Job.EAP.EventInfo;
 using JZNB.AOI.Service.Recipe.Crack;
+using JZNB.AOI.Service.Recipe;
+using JZNB.AOI.Service.Recipe.Theta;
+using JZNB.AOI.Service.Recipe.Offset;
+using JZNB.AOI.Service.Recipe.DieShiftRecipe;
 
 namespace JZNB.AOI.Main
 {
@@ -515,7 +518,9 @@ namespace JZNB.AOI.Main
 
             NavService.Container.AddKeyedSingleton<IRecipeService,WaferThetaAlignmentByMarkService>("Theta");
             NavService.Container.AddKeyedSingleton<IRecipeService,WaferOffsetAlignmentByMarkService>("Offset");
-         
+            NavService.Container.AddKeyedSingleton<IRecipeService,CrackService>("Crack");
+            NavService.Container.AddKeyedSingleton<IRecipeService,DieShiftService>("DieShift");
+
         }
         void RegisterEFEMService()
         {

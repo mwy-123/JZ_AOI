@@ -5,16 +5,17 @@ using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
+using JZNB.AOI.Service.Recipe;
 using JZNB.AOI.Service.VisionService;
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 
 
-namespace JZNB.AOI.Service.RecipeService
+namespace JZNB.AOI.Service.Recipe.Offset
 {
     public class WaferOffsetAlignmentByMarkService:IRecipeService
     {
-        public string ModuleName { get; set; } = "WaferOffsetAlignmentByMarkService";
+        public string ModuleName { get; set; } = "OffseService";
 
         ICameraService _cameraService;
         IMotionService _motionService;
