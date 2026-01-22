@@ -231,7 +231,7 @@ namespace JZNB.AOI.Main
 
 
             str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
         }
 

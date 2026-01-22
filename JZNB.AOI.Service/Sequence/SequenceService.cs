@@ -317,7 +317,7 @@ namespace JZNB.AOI.Service.Sequence
             }).ContinueWith(t =>
             {
                 str = Utils.TryFindResource("EndStr", "End");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 if (!t.Result)
                 {
                     GlobalData.EmergencyStop = true;
@@ -340,7 +340,7 @@ namespace JZNB.AOI.Service.Sequence
                 }).ContinueWith(t =>
                 {
                     str = Utils.TryFindResource("EndStr", "End");
-                    LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+                    LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                     if (!t.Result)
                     {
                         GlobalData.EmergencyStop = true;
@@ -451,7 +451,7 @@ namespace JZNB.AOI.Service.Sequence
                 }
             }
             str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             return true;
 
         }
@@ -512,7 +512,7 @@ namespace JZNB.AOI.Service.Sequence
 
             }
             str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
 
             return result;
 

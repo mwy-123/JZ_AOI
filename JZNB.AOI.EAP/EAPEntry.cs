@@ -202,7 +202,7 @@ namespace JZNB.AOI.EAP
             connector.Start(CTS.Token);
             await StartHandleMessageAsync();
             str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
         }
 
         public async void StopAsync()
@@ -220,7 +220,7 @@ namespace JZNB.AOI.EAP
             }
             connector = null;
             str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
         }
 
         /// <summary>
@@ -312,7 +312,7 @@ namespace JZNB.AOI.EAP
                         break;
                 }
                 str = Utils.TryFindResource("EndStr", "End");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
             }
             catch (Exception ex)
@@ -345,7 +345,7 @@ namespace JZNB.AOI.EAP
                 await wrapper.TryReplyAsync(response, CTS.Token);
 
                 str = Utils.TryFindResource("EndStr", "End");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             }
             catch (Exception ex)
             {
@@ -377,7 +377,7 @@ namespace JZNB.AOI.EAP
                 await wrapper.TryReplyAsync(response, CTS.Token);
 
                 str = Utils.TryFindResource("EndStr", "End");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             }
             catch (Exception ex)
             {
@@ -442,7 +442,7 @@ namespace JZNB.AOI.EAP
                 await wrapper.TryReplyAsync(response, CTS.Token);
 
                 str = Utils.TryFindResource("EndStr", "End");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             }
             catch (Exception ex)
             {
@@ -518,7 +518,7 @@ namespace JZNB.AOI.EAP
 
                 await wrapper.TryReplyAsync(response, CTS.Token);
                 str = Utils.TryFindResource("EndStr", "End");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             }
             catch (Exception ex)
             {
@@ -555,7 +555,7 @@ namespace JZNB.AOI.EAP
                 }
                 await wrapper.TryReplyAsync(response, CTS.Token);
                 str = Utils.TryFindResource("EndStr", "End");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             }
             catch (Exception ex)
             {

@@ -239,7 +239,7 @@ namespace JZNB.AOI.Auto.ViewModel
                         if (cj != null)
                         {
                             cj.State = eControlJobState.SELECTED.ToString();
-                            LogService.Instance.Info($"{cj.CJName}:{cj.State}");
+                            LogService.Instance.Info($"{cj.CJName}:{cj.State}",ModuleName);
                             if (!UpdateControlJobState(cj))
                             {
                                 eap.ReportAlarm(AlarmType.ComToDBAlarm);
@@ -268,7 +268,7 @@ namespace JZNB.AOI.Auto.ViewModel
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
                 cj.State = eControlJobState.EXECUTING.ToString();
-                LogService.Instance.Info($"{cj.CJName}:{cj.State}");
+                LogService.Instance.Info($"{cj.CJName}:{cj.State}", ModuleName);
                 if (!UpdateControlJobState(cj))
                 {
                     eap.ReportAlarm(AlarmType.ComToDBAlarm);
