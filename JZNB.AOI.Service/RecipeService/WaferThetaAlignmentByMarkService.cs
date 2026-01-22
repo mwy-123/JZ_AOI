@@ -1,4 +1,5 @@
 ﻿using JZNB.AOI.Common;
+using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.NavContainer;
@@ -6,12 +7,16 @@ using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
 using Microsoft.Extensions.DependencyInjection;
+using System.Reflection;
 
 
 namespace JZNB.AOI.Service.RecipeService
 {
-    public class WaferThetaAlignmentByMarkService
+    public class WaferThetaAlignmentByMarkService : IRecipeService
     {
+        public string ModuleName { get; set; } = "WaferThetaAlignmentByMarkService";
+
+
         ICameraService? _cameraService;
         IMotionService? _motionService;
 
@@ -25,8 +30,19 @@ namespace JZNB.AOI.Service.RecipeService
 
         public bool Run(MeasureRecipe recipe)
         {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
+            //脱机时候调试用
+            if (GlobalData.Simulation)
+            {
+                return true;
+            }
+
+
             _recipe = recipe;
             _alignmentArgs = _recipe.WaferThetaAlignmentByMark;
+
+
 
 
             var firstPos = SynthesisService.GetMarkStagePosition(_alignmentArgs.FirstMark);
@@ -49,6 +65,8 @@ namespace JZNB.AOI.Service.RecipeService
             {
 
             }
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
             return true;
         }
     }

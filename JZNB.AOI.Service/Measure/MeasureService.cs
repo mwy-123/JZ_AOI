@@ -6,10 +6,12 @@ using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.RecipeModel;
+using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.EAP;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.RecipeService;
+using Microsoft.Extensions.DependencyInjection;
 using OpenCvSharp;
 using SqlSugar;
 using System;
@@ -28,15 +30,41 @@ using System.Windows.Media.Media3D;
 using static OpenCvSharp.FileStorage;
 
 namespace JZNB.AOI.Service.Measure
-{   
+{
+    public enum eMeasureFlow
+    {
+
+        Init,
+        CheckFlowState,
+        ThetaAlignment,
+        OffsetAlignment,
+        Quit
+
+    }
     public class MeasureService : IMeasureService
     {
         public string ModuleName { get; set; } = "Measure";
 
-        WaferThetaAlignmentByMarkService? thetaService;
-        public MeasureService(WaferThetaAlignmentByMarkService service)
+        IRecipeService? thetaService;
+        IRecipeService? offsetService;
+        IRecipeService? dieShiftService;
+        public MeasureService()
         {
-            this.thetaService = service;
+            thetaService = NavService.Services!.GetKeyedService<IRecipeService>("Theta");
+            offsetService = NavService.Services!.GetKeyedService<IRecipeService>("Offset");
+            dieShiftService = NavService.Services!.GetKeyedService<IRecipeService>("DieShift");
+        }
+        private Queue<eMeasureFlow> measureQueue = new Queue<eMeasureFlow>();
+
+        private void FillMeausreQueue()
+        {
+            measureQueue.Enqueue(eMeasureFlow.CheckFlowState);
+            measureQueue.Enqueue(eMeasureFlow.ThetaAlignment);
+            measureQueue.Enqueue(eMeasureFlow.CheckFlowState);
+            measureQueue.Enqueue(eMeasureFlow.OffsetAlignment);
+
+            measureQueue.Enqueue(eMeasureFlow.Quit);
+
         }
 
         public bool RunMeasure(MeasureRecipe recipe)
@@ -44,11 +72,49 @@ namespace JZNB.AOI.Service.Measure
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
 
-            var result = thetaService!.Run(recipe);
+
+            measureQueue.Enqueue(eMeasureFlow.Init);
+            while (true)
+            {
+                var state = measureQueue.Dequeue();
+                if (state == eMeasureFlow.Quit)
+                {
+                    break;
+                }
+                switch (state)
+                {
+                    case eMeasureFlow.Init:
+                        FillMeausreQueue();
+                        break;
+
+                    case eMeasureFlow.CheckFlowState:
+                        if (GlobalData.EmergencyStop || GlobalData.AbortCurrentJob || GlobalData.AbortCurrentJob)
+                        {
+                            return false;
+                        }
+                        GlobalData.JobEvent.WaitOne();                       
+                        break;
+                    case eMeasureFlow.ThetaAlignment:
+                        if (!thetaService!.Run(recipe))
+                        {
+                            return false;
+                        }
+                        break;
+                    case eMeasureFlow.OffsetAlignment:
+                        if (!offsetService!.Run(recipe))
+                        {
+                            return false;
+                        }
+                        break;
+
+                    default:
+                        break;
+                }
+            }
 
             str = Utils.TryFindResource("EndStr", "End");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
-            return result;
+            return true;
         }
     }
 }

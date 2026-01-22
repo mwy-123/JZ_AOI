@@ -1,4 +1,5 @@
 ﻿using JZNB.AOI.Common;
+using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.NavContainer;
@@ -6,27 +7,39 @@ using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
 using Microsoft.Extensions.DependencyInjection;
+using System.Reflection;
 
 
 namespace JZNB.AOI.Service.RecipeService
 {
-    public class WaferOffsetAlignmentByMarkService
+    public class WaferOffsetAlignmentByMarkService:IRecipeService
     {
+        public string ModuleName { get; set; } = "WaferOffsetAlignmentByMarkService";
+
         ICameraService _cameraService;
         IMotionService _motionService;
 
         MeasureRecipe _recipe;
         WaferOffsetAlignmentByMark _alignmentArgs;
-        public WaferOffsetAlignmentByMarkService(MeasureRecipe recipe)
+        public WaferOffsetAlignmentByMarkService()
         {
             _cameraService = NavService.Services?.GetService<ICameraService>();
             _motionService = NavService.Services?.GetService<IMotionService>();
-            _recipe = recipe;
-            _alignmentArgs = _recipe.WaferOffsetAlignmentByMark;
+            
         }
 
-        public bool Run()
+        public bool Run(MeasureRecipe recipe)
         {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
+            //脱机时候调试用
+            if (GlobalData.Simulation)
+            {
+                return true;
+            }
+            _recipe = recipe;
+            _alignmentArgs = _recipe.WaferOffsetAlignmentByMark;
+
             var offset = new Position2D();
             var offsetMark = _alignmentArgs.OffsetMarks.Where(x => x.IsCheckMark == false).FirstOrDefault();
             if (offsetMark == null)
@@ -77,6 +90,9 @@ namespace JZNB.AOI.Service.RecipeService
 
             _alignmentArgs.NowWaferOffset.X = offset.X;
             _alignmentArgs.NowWaferOffset.Y = offset.Y;
+
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
             return true;
 
         }

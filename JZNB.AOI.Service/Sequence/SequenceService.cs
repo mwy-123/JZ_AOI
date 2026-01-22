@@ -334,7 +334,7 @@ namespace JZNB.AOI.Service.Sequence
             {
                 MeasureTask = Task<bool>.Run(() =>
                 {
-                    return measure.RunMeasure(EFEMDevice.Stage.Wafer.Recipe);
+                    return measure.RunMeasure(EFEMDevice.Stage.Wafer.Recipe!);
 
 
                 }).ContinueWith(t =>

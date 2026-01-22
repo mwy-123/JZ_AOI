@@ -35,6 +35,10 @@ namespace JZNB.AOI.Globals
         public static bool AbortAllJob = false;
 
         /// <summary>
+        /// 脱机调试流程用，仅限内部使用
+        /// </summary>
+        public static bool Simulation = true;
+        /// <summary>
         /// 控制Job运行
         /// </summary>
         public static ManualResetEvent JobEvent = new ManualResetEvent(false);

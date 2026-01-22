@@ -512,6 +512,10 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<EAPConfigViewModel>();
 
             NavService.Container.AddSingleton<WaferThetaAlignmentByMarkService>();
+
+            NavService.Container.AddKeyedSingleton<IRecipeService,WaferThetaAlignmentByMarkService>("Theta");
+            NavService.Container.AddKeyedSingleton<IRecipeService,WaferOffsetAlignmentByMarkService>("Offset");
+         
         }
         void RegisterEFEMService()
         {
