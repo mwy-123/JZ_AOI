@@ -762,11 +762,21 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 return;
             }
 
-            foreach (var u in units.Where(u => u.IsActive))
+            /*foreach (var u in units.Where(u => u.IsActive))
             {
                 WaferUnits.Add(u);
-            }
+            }*/
+            foreach (var rowUnits in units)
+            {
+                foreach (var u in rowUnits)
+                {
+                    if(u.IsActive)
+                    {
+                        WaferUnits.Add(u);
 
+                    }
+                }
+            }
             WaferMappingHint = $"已加载Unit: {WaferUnits.Count}";
         }
 

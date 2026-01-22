@@ -124,5 +124,6 @@
     <sys:String x:Key="CreateROI">Create ROI</sys:String>
     <sys:String x:Key="DeleteROI">Delete ROI</sys:String>
     <sys:String x:Key="SetStagePos">Set stage pos</sys:String>
+    <sys:String x:Key="FindUnit">Find Unit</sys:String>
 
 </ResourceDictionary>

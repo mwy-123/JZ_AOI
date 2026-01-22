@@ -1212,7 +1212,10 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             ObservableCollection<UnitInfo> units = new ObservableCollection<UnitInfo>();
             foreach(var unit in _currentRecipe.WaferMapInfo.UnitInfos)
             {
-                units.Add(unit);
+                foreach(var u in unit)
+                {
+                    units.Add(u);
+                }
             }
             UnitInfos = units;
 

@@ -4,6 +4,7 @@ using JZ.AOI.Common;
 using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
 using JZNB.AOI.Model;
+using JZNB.AOI.Model.Recipe;
 using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
 using System.IO;
 using System.Windows;
@@ -15,13 +16,6 @@ namespace JZNB.AOI.Model.RecipeModel
     [Serializable]
     public partial class WaferMapInfo : RecipeModuleBase
     {
-        private RowColumn _waferMapRowColumnInfo;
-        public RowColumn WaferMapRowColumnInfo
-        {
-            get => _waferMapRowColumnInfo;
-            set => SetProperty(ref _waferMapRowColumnInfo, value);
-        }
-
         private int _mapRow;
         public int MapRow
         {
@@ -58,13 +52,13 @@ namespace JZNB.AOI.Model.RecipeModel
             set => SetProperty(ref _unitStep, value);
         }
 
-        private List<UnitInfo> unitInfos = new List<UnitInfo>();
-        public List<UnitInfo> UnitInfos
-
+        private List<List<UnitInfo>> unitInfos = new List<List<UnitInfo>>();
+        public List<List<UnitInfo>> UnitInfos
         {
             get => unitInfos;
             set => SetProperty(ref unitInfos, value);
         }
+
         private bool isUseShapeModel;
         public bool IsUseShapeModel
         {
@@ -85,6 +79,28 @@ namespace JZNB.AOI.Model.RecipeModel
             set => SetProperty(ref nccModelFindArg, value);
         }
 
+        //获取waferMap绘制信息 radius = wafer半径 mm
+        public DrawWaferMapInfo GetDrawWaferInfo(double radius = 150)
+        {
+            DrawWaferMapInfo info = new DrawWaferMapInfo();
+            if (UnitInfos.Count == 0)
+            {
+                info.WaferRadius = radius;
+                info.RowCount = 0;
+                info.ColumnCount = 0;
+                info.UnitStep = new Position2D();
+                info.DrawNotchInfo = new DrawNotchInfo();
+                return info;
+            }
+            info.RowCount = MapRow;
+            info.ColumnCount = MapColumn;
+            info.WaferRadius = radius;
+            info.UnitStep.X = UnitStep.X;
+            info.UnitStep.Y = UnitStep.Y;
+            info.AllUnits = UnitInfos;
+            info.DrawNotchInfo = new DrawNotchInfo();
+            return info;
+        }
 
         public string RecipeMoudelDirectory { get; set; } = "WaferMapInfo";
         public string UnitTemplateSaveName { get; set; } = "UnitTemplate";
