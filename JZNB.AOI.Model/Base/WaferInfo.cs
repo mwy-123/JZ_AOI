@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using JZNB.AOI.Common;
+using JZNB.AOI.Model.RecipeModel;
 
 namespace JZNB.AOI.Model
 {
@@ -51,5 +52,9 @@ namespace JZNB.AOI.Model
 
         [ObservableProperty]
         private int cycleNumber;
+
+
+        [ObservableProperty]
+        private MeasureRecipe? recipe;
     }
 }

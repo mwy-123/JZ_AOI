@@ -1,4 +1,5 @@
-﻿using System;
+﻿using JZNB.AOI.Model.RecipeModel;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,6 +9,6 @@ namespace JZNB.AOI.Service.Measure
 {
     public interface IMeasureService
     {
-        bool RunMeasure();
+        bool RunMeasure(MeasureRecipe recipe);
     }
 }

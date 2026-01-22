@@ -12,9 +12,7 @@ using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.Service.VisionService;
-using log4net;
 using Microsoft.Extensions.DependencyInjection;
-using Secs4Net;
 using System.Collections.Concurrent;
 using System.Drawing.Imaging;
 using System.IO;
@@ -42,7 +40,6 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
         private CancellationTokenSource _processCTS;
         public bool RunDieShift()
         {
-            
             return true;
         }
         private DateTime newJobTime;
@@ -92,7 +89,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
             var measureUnit = GetOffsetUnits(recipe, _nowDieShift.MeasureUnits);
 
             //获取所有选测Die信息,并且赋值diemark点的stage坐标
-            var res = GetAllDiesAndSetXY(measureUnit, recipe.WaferMapInfo.CameraKey, recipe.WaferMapInfo.LensKey);
+            var res = GetAllDiesAndSetXY(measureUnit, recipe.WaferMapInfo.WaferMapCameraKey, recipe.WaferMapInfo.WaferMapLensKey);
 
             //测高并且补全选测Die的拍照高度
             SetDiesCameraHeight(measureUnit, _heightMeasureSensorService, _motionService);

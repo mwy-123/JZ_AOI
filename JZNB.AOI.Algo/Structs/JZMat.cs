@@ -1,4 +1,5 @@
-﻿using System;
+﻿using HalconDotNet;
+using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Reflection;
@@ -62,6 +63,162 @@ namespace JZNB.AOI.Algo.Structs
             return bmp;
         }
 
-     
+
+        /// <summary>
+        /// JZMat 转 HImage
+        /// </summary>
+        public static HImage JZMatToHImage(JZMat mat)
+        {
+            if (mat.RawData == IntPtr.Zero || mat.Width <= 0 || mat.Height <= 0)
+                throw new ArgumentException("无效的JZMat数据");
+
+            HImage hImage = new HImage();
+            int width = mat.Width;
+            int height = mat.Height;
+
+            if (mat.Depth == 1) // 8bit灰度
+            {
+                byte[] pixels = new byte[width * height];
+                CopyFromJZMat(mat, pixels, 1);
+
+                // 使用GCHandle固定数组获取指针
+                GCHandle handle = GCHandle.Alloc(pixels, GCHandleType.Pinned);
+                try
+                {
+                    hImage.GenImage1("byte", width, height, handle.AddrOfPinnedObject());
+                }
+                finally
+                {
+                    handle.Free();
+                }
+            }
+            else if (mat.Depth == 2) // 16bit灰度
+            {
+                ushort[] pixels = new ushort[width * height];
+                CopyFromJZMat16(mat, pixels);
+
+                GCHandle handle = GCHandle.Alloc(pixels, GCHandleType.Pinned);
+                try
+                {
+                    hImage.GenImage1("uint2", width, height, handle.AddrOfPinnedObject());
+                }
+                finally
+                {
+                    handle.Free();
+                }
+            }
+            else if (mat.Depth == 3) // RGB (BGR顺序)
+            {
+                byte[] allPixels = new byte[mat.Stride * height];
+                Marshal.Copy(mat.RawData, allPixels, 0, allPixels.Length);
+
+                byte[] r = new byte[width * height];
+                byte[] g = new byte[width * height];
+                byte[] b = new byte[width * height];
+
+                int idx = 0;
+                for (int y = 0; y < height; y++)
+                {
+                    int rowStart = y * mat.Stride;
+                    for (int x = 0; x < width; x++)
+                    {
+                        int pixelStart = rowStart + x * 3;
+                        // JZMat是BGR顺序
+                        b[idx] = allPixels[pixelStart];
+                        g[idx] = allPixels[pixelStart + 1];
+                        r[idx] = allPixels[pixelStart + 2];
+                        idx++;
+                    }
+                }
+
+                // 使用GCHandle固定数组获取指针
+                GCHandle handleR = GCHandle.Alloc(r, GCHandleType.Pinned);
+                GCHandle handleG = GCHandle.Alloc(g, GCHandleType.Pinned);
+                GCHandle handleB = GCHandle.Alloc(b, GCHandleType.Pinned);
+                try
+                {
+                    hImage.GenImage3("byte", width, height,
+                        handleR.AddrOfPinnedObject(),
+                        handleG.AddrOfPinnedObject(),
+                        handleB.AddrOfPinnedObject());
+                }
+                finally
+                {
+                    handleR.Free();
+                    handleG.Free();
+                    handleB.Free();
+                }
+            }
+            else
+            {
+                throw new ArgumentException($"不支持的图像深度: {mat.Depth}");
+            }
+
+            return hImage;
+        }
+
+        /// <summary>
+        /// 从JZMat复制数据到byte数组
+        /// </summary>
+        private static void CopyFromJZMat(JZMat mat, byte[] pixels, int bytesPerPixel)
+        {
+            int width = mat.Width;
+            int height = mat.Height;
+            int srcStride = mat.Stride;
+            int dstStride = width * bytesPerPixel;
+
+            if (srcStride == dstStride)
+            {
+                Marshal.Copy(mat.RawData, pixels, 0, pixels.Length);
+            }
+            else
+            {
+                for (int y = 0; y < height; y++)
+                {
+                    Marshal.Copy(
+                        IntPtr.Add(mat.RawData, y * srcStride),
+                        pixels, y * dstStride, dstStride);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 从JZMat复制16位数据
+        /// </summary>
+        private static void CopyFromJZMat16(JZMat mat, ushort[] pixels)
+        {
+            int width = mat.Width;
+            int height = mat.Height;
+            int srcStride = mat.Stride;
+            int dstStride = width * 2;
+
+            if (srcStride == dstStride)
+            {
+                unsafe
+                {
+                    fixed (ushort* dst = pixels)
+                    {
+                        Buffer.MemoryCopy((void*)mat.RawData, dst, pixels.Length * 2, pixels.Length * 2);
+                    }
+                }
+            }
+            else
+            {
+                for (int y = 0; y < height; y++)
+                {
+                    unsafe
+                    {
+                        fixed (ushort* dst = pixels)
+                        {
+                            Buffer.MemoryCopy(
+                                (void*)IntPtr.Add(mat.RawData, y * srcStride),
+                                dst + y * width,
+                                width * 2, width * 2);
+                        }
+                    }
+                }
+            }
+        }
+
     }
 }

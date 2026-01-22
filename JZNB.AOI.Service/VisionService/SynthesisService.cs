@@ -42,15 +42,140 @@ namespace JZNB.AOI.Service.VisionService
             camera.StopGrabbing();
         }
 
-
-        public static bool ChangeLens(string cameraKey, string lensKey, ICameraService cameraService)
+        public static bool GetCameraSize(string cameraKey, out Position2D size)
         {
-            /*var  camera = cameraService.GetCamera(cameraKey);
-            LensConfig lensConfig = new LensConfig();
-            camera?.MFTurret?.MoveDesignateLens(lensConfig!.Magnification);*/
+            size = new Position2D();
+            ICameraService cameraService = NavService.Services?.GetService<ICameraService>();
+            var camera = cameraService.GetCamera(cameraKey);
+            if (camera == null)
+            {
+                return false;
+            }
+            size.X = camera.Config.Width;
+            size.Y = camera.Config.Height;
             return true;
         }
+        public static Position2D GetCameraScale(string cameraKey,string lensKey)
+        {
+            var res = new Position2D();
+            ICameraService cameraService = NavService.Services?.GetService<ICameraService>();
+            var scale = cameraService.GetPixelEquivalentByCameraAndLens(cameraKey, lensKey);
+            res.X = scale.X;
+            res.Y = scale.Y;
+            return res;
+        }
+        public static bool ChangeLens(string cameraKey, string lensKey)
+        {
+            var cameraService = NavService.Services?.GetService<ICameraService>();
+            try
+            {
+                var cameara = cameraService.GetCamera(cameraKey);
+                if (cameara.MFTurret.TurretConfig.CurrentLens.Name == lensKey)
+                {
+                    return true;
+                }
+                return cameraService.SwitchToLens(cameraKey, lensKey);
+            }
+            catch (Exception e)
+            {
+                LogService.Instance.Error(e.ToString(), "ChangeLens");
+                return false;
+            }
+        }
+        public static FrameData Move3DAnGrabOne(Position3D pos,string cameraKey )
+        {
+            if(pos == null)
+            {
+                return null;
+            }
+            ICameraService cameraService = NavService.Services?.GetService<ICameraService>();
+            IMotionService motionService = NavService.Services?.GetService<IMotionService>();
+            if(!cameraService.GetCamera(cameraKey).IsConnected)
+            {
+                LogService.Instance.Error("相机未连接！", "SynthesisService");
+                return null;
+            }
+            if (motionService.AxesAbsMove3D(pos))
+            {
+                LogService.Instance.Error("运动失败！", "SynthesisService");
+                return null;
+            }
+            return cameraService.GetImageByCameraKey(cameraKey);
 
+        }
+        /// <summary>
+        /// 运动到mark点位置并且切换对应镜头，抓取一张图片并且返回
+        /// </summary>
+        /// <param name="mark"></param>
+        /// <returns></returns>
+        public static FrameData MoveMarkAnGrabOne(MarkPosition mark)
+        {
+            if (mark == null)
+            {
+                return null;
+            }
+            ICameraService cameraService = NavService.Services?.GetService<ICameraService>();
+            IMotionService motionService = NavService.Services?.GetService<IMotionService>();
+            if (!cameraService.GetCamera(mark.CameraKey).IsConnected)
+            {
+                LogService.Instance.Error("相机未连接！", "SynthesisService");
+                return null;
+            }
+            if(ChangeLens(mark.CameraKey,mark.LensKey) == false)
+            {
+                LogService.Instance.Error("镜头切换失败！", "SynthesisService");
+                return null;
+            }
+            if (motionService.AxesAbsMove3D(mark))
+            {
+                LogService.Instance.Error("运动失败！", "SynthesisService");
+                return null;
+            }
+            return cameraService.GetImageByCameraKey(mark.CameraKey);
+
+        }
+
+        public static Position2D GetMarkStagePosition(MarkPosition mark,double minScore = 0.4)
+        {
+            Position2D res = new Position2D();
+            var img = MoveMarkAnGrabOne(mark);
+            if(img == null)
+            {
+                return null;
+            }
+            double score = 0;
+            ShapeMatchResult result = null;
+            if (mark.IsUseShapeModel)
+            {
+                if (mark.FindShapeModelArg == null)
+                    return null;
+                HalconService.FindOneShapeModel(img, mark.FindShapeModelArg, out result, out score);
+            }
+            else
+            {
+                if (mark.FindShapeModelArg == null)
+                    return null;
+                HalconService.FindOneNCCModel(img, mark.FindNCCModelArg, out result, out score);
+            }
+
+            if (score < minScore)
+            {
+                LogService.Instance.Error("匹配失败！", "SynthesisService");
+                return null;
+            }
+            var imgPos = new Position2D(result.Column, result.Row);
+            var grabPos = new Position2D();
+
+            Position2D cameraSize = new Position2D();
+            var scale = SynthesisService.GetCameraScale(mark.CameraKey, mark.LensKey);
+            if(SynthesisService.GetCameraSize(mark.CameraKey, out cameraSize)==false)
+            {
+                return null; 
+            }
+            var stagePos = HalconService.GetTemplatePosOfStage(imgPos, grabPos, (int)cameraSize.X, (int)cameraSize.Y, scale);
+
+            return res;
+        }
         private void GetImagesByI0(string cameraKey)
         {
             var camera = _cameraService.GetCamera(cameraKey);
@@ -128,24 +253,7 @@ namespace JZNB.AOI.Service.VisionService
              return GlobalData.SystemCaliData.Soh.BaseValue;
         }
 
-        public static bool ChangeLens(string cameraKey, string lensKey)
-        {
-            var _cameraService = NavService.Services?.GetService<ICameraService>();
-            try
-            {
-                var cameara = _cameraService.GetCamera(cameraKey);
-                if(cameara.MFTurret.TurretConfig.CurrentLens.Name == lensKey)
-                {
-                    return true;
-                }
-                return _cameraService.SwitchToLens(cameraKey, lensKey);
-            }
-            catch (Exception e)
-            {
-                LogService.Instance.Error(e.ToString(), "ChangeLens");
-                return false;
-            }
-        }
+
     }
 
     public static class CsvHelper

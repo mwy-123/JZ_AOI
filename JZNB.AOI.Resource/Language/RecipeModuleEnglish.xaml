@@ -86,6 +86,43 @@
     <sys:String x:Key="LoadStr">Load</sys:String>
     <sys:String x:Key="Overlap">Overlap</sys:String>
     <sys:String x:Key="LoadWaferAngle">Load Wafer Angle</sys:String>
-
+    <sys:String x:Key="IsCheckAngle">Is Check Angle</sys:String>
+    <sys:String x:Key="SetPos">Set Pos</sys:String>
+    <sys:String x:Key="SetThetaAlignmentMarks">Set theta alignment marks</sys:String>
+    <sys:String x:Key="IsUseShapeModel">Is use shape model</sys:String>
+    <sys:String x:Key="IsUseShapeModelTips">Select use shape model or ncc model</sys:String>
+    <sys:String x:Key="SetModelFindArg">Set model find arg</sys:String>
+    <sys:String x:Key="ShowModelFindArg">Show model find arg</sys:String>
+    <sys:String x:Key="ShowModelCreateArg">Show model create arg</sys:String>
+    <sys:String x:Key="AngleStart">Angle start</sys:String>
+    <sys:String x:Key="AngleExtent">Angle extent</sys:String>
+    <sys:String x:Key="MinScore">Min score</sys:String>
+    <sys:String x:Key="NumMatcher">Num matcher</sys:String>
+    <sys:String x:Key="MaxOverlop">Max overlop</sys:String>
+    <sys:String x:Key="SubPixel">Sub pixel</sys:String>
+    <sys:String x:Key="NumLevels">Num levels</sys:String>
+    <sys:String x:Key="Greediness">Greediness</sys:String>
+    <sys:String x:Key="SetLightArg">Set light arg</sys:String>
+    <sys:String x:Key="SetModel">Set model</sys:String>
+    <sys:String x:Key="TestFindModel">Test find model</sys:String>
+    <sys:String x:Key="IsCheckOffset">Is check offset</sys:String>
+    <sys:String x:Key="SetCheckMarks">Set check marks</sys:String>
+    <sys:String x:Key="IsCheckMark">Is check mark</sys:String>
+    <sys:String x:Key="AddCheckMark">Add check mark</sys:String>
+    <sys:String x:Key="DeleteCheckMark">Delete check mark</sys:String>
+    <sys:String x:Key="SetOffsetBasePos">Set offset base pos</sys:String>
+    <sys:String x:Key="WaferImageArg">Wafer image arg</sys:String>
+    <sys:String x:Key="TilImageScale">Tilimage scale</sys:String>
+    <sys:String x:Key="MoveToSelectedUnit">Move to selected unit</sys:String>
+    <sys:String x:Key="SetUnitIamgeArg">Set unit iamge arg</sys:String>
+    <sys:String x:Key="Width_mm">Width(mm)</sys:String>
+    <sys:String x:Key="Height_mm">Height(mm)</sys:String>
+    <sys:String x:Key="SetUnitSize">Set unit size</sys:String>
+    <sys:String x:Key="SetUnitLeftTop">Set unit Left top</sys:String>
+    <sys:String x:Key="SetUnitRightBottom">Set unit right bottom</sys:String>
+    <sys:String x:Key="NoCurFrameDataTips">Please collect or load an image at first!</sys:String>
+    <sys:String x:Key="CreateROI">Create ROI</sys:String>
+    <sys:String x:Key="DeleteROI">Delete ROI</sys:String>
+    <sys:String x:Key="SetStagePos">Set stage pos</sys:String>
 
 </ResourceDictionary>

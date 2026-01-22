@@ -1,30 +1,34 @@
 ﻿using JZNB.AOI.Common;
+using JZNB.AOI.Model.Recipe;
+using System.Xml.Serialization;
 
 namespace JZNB.AOI.Model.RecipeModel
 {
     public class WaferOffsetAlignmentByMark: RecipeModuleBase
     {
         // 识别到mark点的偏移范围 um
-        private double _offsetRange;
-        public double OffsetRange
+        private Position2D _offsetRange;
+        public Position2D OffsetRange
         {
             get { return _offsetRange; }
             set { SetProperty(ref _offsetRange, value); }
         }
-        public Position2D LastOffset { get; set;} = new Position2D();
-        public MarkPosition _offsetMark =new MarkPosition();
-        public MarkPosition OffsetMark
+
+        // 是否检查偏移
+        private bool isCheckOffset;
+        public bool IsCheckOffset
         {
-            get { return _offsetMark; }
-            set { SetProperty(ref _offsetMark, value); }
+            get { return isCheckOffset; }
+            set { SetProperty(ref isCheckOffset, value); }
         }
-        public string OffsetMarkSaveName { get; set;} = "OffsetMark.shm";
-        public Position2D NowWaferOffset = new Position2D();
-        public List<MarkPosition> _check = new List<MarkPosition>();
-        public List<MarkPosition> CheckMarks
+
+        public Position2D NowWaferOffset { get; set; } = new Position2D();
+
+        private List<OffsetMarkPosition> offsetMarks = new List<OffsetMarkPosition>();
+        public List<OffsetMarkPosition> OffsetMarks
         {
-            get { return _check; }
-            set { SetProperty(ref _check, value); }
+            get { return offsetMarks; }
+            set { SetProperty(ref offsetMarks, value); }
         }
 
         public WaferOffsetAlignmentByMark()
@@ -32,11 +36,19 @@ namespace JZNB.AOI.Model.RecipeModel
             Name = "WaferOffsetAlignmentByMark";
             DisplayName = "Wafer Offset Alignment By Mark";
         }
-        public Position2D MarkStagePos {  get; set;} = new Position2D();
+
+        //标记的识别位置，重置将导致原标记丢失
+        public Position2D MarkStagePos {  get; set;} = null;
 
         public override bool Run(MeasureRecipe recipe)
         {
             return true;
+        }
+
+        public void MarkInit()
+        {
+            OffsetMarkPosition offsetMark = new OffsetMarkPosition("OffsetMark", false);
+            offsetMarks.Add(offsetMark);
         }
 
         public override bool Cancel()

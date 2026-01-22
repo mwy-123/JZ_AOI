@@ -1,6 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-
+using CommunityToolkit.Mvvm.Messaging;
 using JZNB.AOI.Common;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
@@ -9,293 +9,345 @@ using JZNB.AOI.Model.Camera.ROI;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
-using LiveCharts.Wpf;
 using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Windows;
-using System.Windows.Media;
-using System.Windows.Media.Media3D;
 using JZNB.AOI.Model.RecipeModel;
+using JZNB.AOI.Model.Recipe;
+using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
 
 namespace JZNB.AOI.Recipe.ViewModel
 {
     public partial class WaferOffsetAlignmentByMarkEditViewModel : RecipeEditViewModelBase, IRecipeEditViewModel
     {
-        private WaferOffsetAlignmentByMark _waferOffsetAlignmentByMark;
-        private MeasureRecipe _currentRecipe;
-
+        private WaferOffsetAlignmentByMark waferOffsetAlignmentByMark;
         public event Action<MeasureRecipe> SaveRecipeDataEvent;
+
+        [ObservableProperty]
+        private bool isCheckOffset;
+
+        [ObservableProperty]
+        private double patternScore;
 
         //单位：um 偏移量容差范围
         [ObservableProperty]
-        private double _offsetRange;
+        private Position2D _offsetRange;
 
         [ObservableProperty]
-        private MarkPosition _offsetMark = new MarkPosition();
+        private ObservableCollection<OffsetMarkPosition> offsetAlignmentMarks = new ObservableCollection<OffsetMarkPosition>();
 
+        private OffsetMarkPosition selectedMark;
+
+        public OffsetMarkPosition SelectedMark
+        {
+            get => selectedMark;
+            set
+            {
+                if (value == null)
+                {
+                    SelectedMarkFindArg = null;
+                    return;
+                }
+                SetProperty(ref selectedMark, value);
+                if (SelectedMark.IsUseShapeModel)
+                {
+                    SelectedMarkFindArg = SelectedMark.FindShapeModelArg;
+                }
+                else
+                {
+                    SelectedMarkFindArg = SelectedMark.FindNCCModelArg;
+                }
+            }
+        }
         [ObservableProperty]
-        private ObservableCollection<MarkPosition> _checkMarks = new ObservableCollection<MarkPosition>();
-
-        [ObservableProperty]
-        private MarkPosition _selectedCheckMark = new MarkPosition();
-
+        private FindArgBase selectedMarkFindArg;
         [ObservableProperty]
         private double _offsetMarkScore = 0;
 
         [ObservableProperty]
-        private Position2D _offsetMarkImgPos = new Position2D();
-
-        [ObservableProperty]
         private Position2D _offsetValue = new Position2D();
-
-        [ObservableProperty]
-        private double _visionThreshold;
-
-        [ObservableProperty]
-        private int _brightFieldValue;
 
         public WaferOffsetAlignmentByMarkEditViewModel()
         {
             Title = "Wafer Offset Alignment By Mark";
         }
-
-
-
-        //将stage当前位置设置为waferThetaAlignmentByMark的leftPosition
+        //设置Mark基础信息和模板
         [RelayCommand]
-        private void SetOffsetMark()
+        private void CreateROI()
         {
-            var messageResult = MessageBox.Show("确认偏移量校正mark点前请先创建mark点模板", "Tips:", MessageBoxButton.OKCancel);
-            if (messageResult != MessageBoxResult.OK)
+            if (SelectedMark == null)
+            {
+                MessageBox.Show("请先选择一个的mark点", "Tips:");
+                return;
+            }
+            if (CurrentFrameData == null)
+            {
+                MessageBox.Show("请先采集一张图片", "Tips:");
+            }
+            string roiName = $"{SelectedMark.Name}_ROI";
+            foreach (var item in ROILayers.ListROIs)
+            {
+                if (item.RoiName == roiName)
+                {
+                    MessageBox.Show("该ROI已存在", "Tips:");
+                    return;
+                }
+            }
+            var roi = CreateRectangleROI(roiName);
+        }
+        [RelayCommand]
+        private void DeleteROI()
+        {
+            if (SelectedMark == null)
+            {
+                MessageBox.Show("请先选择一个的mark点", "Tips:");
+                return;
+            }
+            string roiName = $"{SelectedMark.Name}_ROI";
+            ROILayers.RemoveROI(roiName);
+        }
+
+        //设置Mark基础信息和模板
+        [RelayCommand]
+        private void SetMarkModel()
+        {
+            if (SelectedMark == null)
+            {
+                MessageBox.Show("请先选择一个的mark点", "Tips:");
+                return;
+            }
+            if (CurrentFrameData == null)
+            {
+                MessageBox.Show("请先采集一张图片", "Tips:");
+            }
+            SelectedMark.X = AxisX.GetPosition();
+            SelectedMark.Y = AxisY.GetPosition();
+            SelectedMark.Z = AxisZ.GetPosition();
+            SelectedMark.Theta = AxisR.GetPosition();
+
+            SelectedMark.CameraKey = SelectedCamera.GetKey();
+            SelectedMark.LensKey = SelectLens.Name;
+            SelectedMark.LightArg.LightValue = SelectedCamera.LightControl.CurrentIntensity;
+            SelectedMark.LightArg.Exposure = SelectedCamera.Config.ExposureTime;
+            string roiName = $"{SelectedMark.Name}_ROI";
+            var roi = ROILayers.GetROIByName(roiName);
+            if (roi == null)
+            {
+                MessageBox.Show("请先创建ROI", "Tips:");
+                return;
+            }
+
+            var rect = roi.GetRectROI().ToRect();
+
+            string modelExt = ".shm";
+            if (SelectedMark.IsUseShapeModel)
+            {
+                modelExt = ".shm";
+            }
+            else
+            {
+                modelExt = ".ncm";
+            }
+            string tempelateSavePath = Path.Combine(_currentRecipe.RecipeAttachmentPath, waferOffsetAlignmentByMark.Name, SelectedMark.Name + modelExt);
+            string imgPath = Path.Combine(_currentRecipe.RecipeRunningDirPath, waferOffsetAlignmentByMark.Name, SelectedMark.Name + ".bmp"); ;
+
+            var dir = Directory.GetDirectories(tempelateSavePath);
+            if (!Directory.Exists(Path.Combine(_currentRecipe.RecipeAttachmentPath, waferOffsetAlignmentByMark.Name)))
+            {
+                Directory.CreateDirectory(Path.Combine(_currentRecipe.RecipeAttachmentPath, waferOffsetAlignmentByMark.Name));
+            }
+            if (!Directory.Exists(Path.Combine(_currentRecipe.RecipeRunningDirPath, waferOffsetAlignmentByMark.Name)))
+            {
+                Directory.CreateDirectory(Path.Combine(_currentRecipe.RecipeRunningDirPath, waferOffsetAlignmentByMark.Name));
+            }
+            CurrentFrameData.ToBitmap().Save(imgPath, ImageFormat.Bmp);
+
+            if (SelectedMark.IsUseShapeModel)
+            {
+                HalconService.CreateShapeModel(imgPath, tempelateSavePath, rect);
+                SelectedMark.FindShapeModelArg.TemplatePath = tempelateSavePath;
+            }
+            else
+            {
+                HalconService.CreateNccModel(imgPath, tempelateSavePath, rect);
+                SelectedMark.FindShapeModelArg.TemplatePath = tempelateSavePath;
+            }
+
+            SelectedMark.TemplatePath = tempelateSavePath;
+            SelectedMark.TemplatePos.X = rect.X + rect.Width / 2f;
+            SelectedMark.TemplatePos.Y = rect.Y + rect.Height / 2f;
+        }
+
+        [RelayCommand]
+        private void SetStagePos()
+        {
+     
+            if (SelectedMark == null)
+            {
+                MessageBox.Show("请先选择一个的mark点", "Tips:");
+                return;
+            }
+            if(SelectedMark.StagePosition != null)
+            {
+                if(MessageBox.Show("这个mark已经设置过机械坐标了，重设会覆盖原来的信息！", "Tips:",MessageBoxButton.OKCancel) == MessageBoxResult.Cancel)
+                {
+                    return;
+                }
+            }
+            if (!SynthesisService.ChangeLens(SelectedMark.CameraKey, SelectedMark.LensKey))
+            {
+                LogService.Error("切换镜头失败!", "RecipeModule");
+                return;
+            }
+            MotionService.AxesAbsMove3D(SelectedMark);
+            var img = CameraService.GetImageByCameraKey(SelectedMark.CameraKey);
+            double score = 0;
+            ShapeMatchResult result = null;
+            if (SelectedMark.IsUseShapeModel)
+            {
+                if (SelectedMark.FindShapeModelArg == null)
+                    return;
+                HalconService.FindOneShapeModel(img, SelectedMark.FindShapeModelArg, out result, out score);
+            }
+            else
+            {
+                if (SelectedMark.FindShapeModelArg == null)
+                    return;
+                HalconService.FindOneNCCModel(img, SelectedMark.FindNCCModelArg, out result, out score);
+            }
+            PatternScore = score;
+            if(score == 0)
             {
                 return;
             }
-            _setOffsetMark = Guid.NewGuid();
-            SendCreateROIMessage(_setOffsetMark);
-        }
-        [RelayCommand]
-        private void TestFindOffsetMark()
-        {
-         
-            var markPosition = _waferOffsetAlignmentByMark.OffsetMark;
-            if (markPosition == null)
-            {
-                MessageBox.Show("请先配置Mark点！", "Tips:", MessageBoxButton.OK);
-                return;
-            }
- 
-            var img = CameraService.GetImageByCameraKey(markPosition.CameraKey);
-            var dir = Path.Combine(_currentRecipe.RecipeRunningDirPath,_waferOffsetAlignmentByMark.Name);
-            var imgName = $"{markPosition.Name}_{DateTime.Now.ToString("yyyyMMddHHmmss")}.bmp";
-           
-            img.ToBitmap().Save(Path.Combine(dir, imgName),ImageFormat.Bmp);
-            var posRes = new ShapeMatchResult();
-            HalconService.TestFindOne(Path.Combine(dir, imgName), markPosition.TemplatePath,out posRes,out double s);
+            var imgPos = new Position2D(result.Column, result.Row);
+            var grabPos = new Position2D();
+            grabPos.X = AxisX.GetPosition();
+            grabPos.Y = AxisY.GetPosition();
+            Position2D cameraSize = new Position2D();
+            var scale = SynthesisService.GetCameraScale(SelectedMark.CameraKey, SelectedMark.LensKey);
 
-            var camera = CameraService.GetCamera(markPosition.CameraKey);
-            var cameraSize = new Position2D(camera.Config.Width,camera.Config.Height);
-            var scale = CameraService.GetPixelEquivalentByCameraAndLens(markPosition.CameraKey, markPosition.LensKey);
-            var pos1 = _waferOffsetAlignmentByMark.MarkStagePos;
-            var stagePos = new Position2D();
-            stagePos.X = _axisX.GetPosition();
-            stagePos.Y = _axisY.GetPosition();
-            var pos = OpenCVAlgService.GetTemplatePosOfStage(new Position2D(posRes.Column,posRes.Row), stagePos, (int)cameraSize.X, (int)cameraSize.Y,new Position2D(scale.Y,scale.X));
-            var offset = new Position2D(Math.Round((pos1.X  - pos.X ),5) , Math.Round((pos1.Y-pos.Y), 5));
-            _waferOffsetAlignmentByMark.NowWaferOffset  = offset;
-            OffsetMarkScore = s;
-            OffsetMarkImgPos.X = offset.X;
-            OffsetMarkImgPos.Y = offset.Y;
+            var res = SynthesisService.GetCameraSize(SelectedMark.CameraKey,out cameraSize);
+            var stagePos = HalconService.GetTemplatePosOfStage(imgPos, grabPos,(int) cameraSize.X, (int)cameraSize.Y, scale);
 
+            SelectedMark.StagePosition = stagePos;
         }
+        
 
         [RelayCommand]
-        private void TestOffsetAlignment()
+        private void SetLightArg()
         {
-            var markPosition = _waferOffsetAlignmentByMark.OffsetMark;
-            if (markPosition == null)
+            if (SelectedMark == null)
             {
-                MessageBox.Show("请先配置Mark点！", "Tips:", MessageBoxButton.OK);
+                MessageBox.Show("请先选择一个的mark点", "Tips:");
                 return;
             }
-            var re = MotionService.AxesAbsMove3D(markPosition);
 
-            if (re == false)
+            SelectedMark.LightArg.LightValue = SelectedCamera.LightControl.CurrentIntensity;
+            SelectedMark.LightArg.Exposure = SelectedCamera.Config.ExposureTime;
+
+        }
+        [RelayCommand]
+        private void TestFindModel()
+        {
+            if (SelectedMark == null)
             {
+                MessageBox.Show("请先选择一个的mark点", "Tips:");
                 return;
             }
-            var img = CameraService.GetImageByCameraKey(markPosition.CameraKey);
-            var dir = Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferOffsetAlignmentByMark.Name);
-            var imgName = $"{markPosition.Name}_{DateTime.Now.ToString("yyyyMMddHHmmss")}.bmp";
-
-            img.ToBitmap().Save(Path.Combine(dir, imgName), ImageFormat.Bmp);
-            var posRes = new ShapeMatchResult();
-            HalconService.TestFindOne(Path.Combine(dir, imgName), markPosition.TemplatePath, out posRes, out double s);
-
-            var camera = CameraService.GetCamera(markPosition.CameraKey);
-            var cameraSize = new Position2D(camera.Config.Width, camera.Config.Height);
-            var scale = CameraService.GetPixelEquivalentByCameraAndLens(markPosition.CameraKey, markPosition.LensKey);
-            var pos1 = _waferOffsetAlignmentByMark.MarkStagePos;
-            var stagePos = new Position2D();
-            stagePos.X = _axisX.GetPosition();
-            stagePos.Y = _axisY.GetPosition();
-            var pos = OpenCVAlgService.GetTemplatePosOfStage(new Position2D(posRes.Column, posRes.Row), stagePos, (int)cameraSize.X, (int)cameraSize.Y, new Position2D(scale.Y, scale.X));
-            var offset = new Position2D(Math.Round((pos1.X - pos.X), 5), Math.Round((pos1.Y - pos.Y), 5));
-            _waferOffsetAlignmentByMark.NowWaferOffset = offset;
-            OffsetMarkScore = s;
-            OffsetMarkImgPos.X = offset.X;
-            OffsetMarkImgPos.Y = offset.Y;
-
-
+            if (CurrentFrameData == null)
+            {
+                MessageBox.Show("请先采集一张图片", "Tips:");
+                return;
+            }
+            double score = 0;
+            ShapeMatchResult result = null;
+            if (SelectedMark.IsUseShapeModel)
+            {
+                if (SelectedMark.FindShapeModelArg == null)
+                    return;
+                HalconService.FindOneShapeModel(CurrentFrameData, SelectedMark.FindShapeModelArg, out result, out score);
+            }
+            else
+            {
+                if (SelectedMark.FindShapeModelArg == null)
+                    return;
+                HalconService.FindOneNCCModel(CurrentFrameData, SelectedMark.FindNCCModelArg, out result, out score);
+            }
+            PatternScore = score;
+        }
+        [RelayCommand]
+        private void TestFindMark()
+        {
+            if (SelectedMark == null)
+            {
+                MessageBox.Show("请先选择一个的mark点", "Tips:");
+                return;
+            }
+            if (!SynthesisService.ChangeLens(SelectedMark.CameraKey, SelectedMark.LensKey))
+            {
+                LogService.Error("切换镜头失败!", "RecipeModule");
+                return;
+            }
+            MotionService.AxesAbsMove3D(SelectedMark);
+            var img = CameraService.GetImageByCameraKey(SelectedMark.CameraKey);
+            double score = 0;
+            ShapeMatchResult result = null;
+            if (SelectedMark.IsUseShapeModel)
+            {
+                if (SelectedMark.FindShapeModelArg == null)
+                    return;
+                HalconService.FindOneShapeModel(img, SelectedMark.FindShapeModelArg, out result, out score);
+            }
+            else
+            {
+                if (SelectedMark.FindShapeModelArg == null)
+                    return;
+                HalconService.FindOneNCCModel(img, SelectedMark.FindNCCModelArg, out result, out score);
+            }
+            PatternScore = score;
         }
 
         [RelayCommand]
-        private void AddCheckMark()
+        private void AddChckMark()
         {
-            var messageResult = MessageBox.Show("设置偏移量检查mark点前请先创建mark点模板", "Tips:", MessageBoxButton.OKCancel);
-            if (messageResult != MessageBoxResult.OK)
-            {
-                return;
-            }
-            var checkMark = new MarkPosition();
-            CheckMarks.Add(checkMark);
-            SelectedCheckMark = checkMark;
-           // SendCreateROIMessage();
+            string checkName = "CheckMark"+OffsetAlignmentMarks.Count.ToString();
+            var checkMark = new OffsetMarkPosition(checkName,true);
         }
-        [RelayCommand]
-        private void ResetCheckMark()
-        {
 
-
-        }
         [RelayCommand]
         private void DeleteCheckMark()
         {
-            var str = Utils.TryFindResource("CannotFindStr", "Cannot Find");
-            var res = MessageBox.Show(str,"Tips:",MessageBoxButton.OKCancel);
-            if(res == MessageBoxResult.Cancel)
+            if (SelectedMark == null)
             {
+                MessageBox.Show("请选择要删除的mark点！", "Tips:", MessageBoxButton.OK);
                 return;
-            }
-            if(CheckMarks.Contains(SelectedCheckMark))
-            {
-                CheckMarks.Remove(SelectedCheckMark);
-            }
-
-        }
-        private Guid _setOffsetMark;
-        private void SendCreateROIMessage(Guid guid)
-        {
-            // Stop grabbing
-            
-
-            if(SelectedCamera.GetKey() != string.Empty)
-            {
-                CameraService.StopGrabbingAll();
-                currentFrameData = CameraService.GetImageByCameraKey(SelectedCamera.GetKey());
-            }
-
-            if (currentFrameData.Data == null)
-            {
-                return;
-            }
-            // 创建请求
-            var request = new RoiDrawRequest
-            {
-                RequestId = guid,
-                RoiType = RoiType.Rectangle,
-                Color = "Red",
-            };
-
-            //uIMutualService.RequestDrawRoi(request);
-        }
-
-        private bool IsCreateCheckROI = false;
-        private void ResloveRoi(object recipient, RoiDrawCompletedMessage message)
-        {
-            if (!message.Value.Success)
-            {
-                return;
-            }
-            if (message.Value.RequestId == _setOffsetMark)
-            {
-                IsCreateCheckROI = false;
-            }
-            else if (message.Value.RequestId.ToString() == _setOffsetMark.ToString())
-            {
-                IsCreateCheckROI = true;
             }
             else
             {
-                //无关的消息
-                return;
+                if(SelectedMark.IsCheckMark)
+                {
+                    OffsetAlignmentMarks.Remove(SelectedMark);
+                }
+                else
+                {
+                    MessageBox.Show("你不能删除偏移量校正点！", "Tips:", MessageBoxButton.OK);
+                    return;
+                }
             }
-            RoiItem roi = message.Value.RoiItem;
-            var rect = roi.GetRectROI().ToRect();
-
-
-            MarkPosition markPosition ;
-            string tempelateSavePath = "";
-            string imgPath = "";
-            if (IsCreateCheckROI)
-            {
-                markPosition = _waferOffsetAlignmentByMark.OffsetMark;
-                /* markPosition = _waferThetaAlignmentByMark.LeftMark;
-                 tempelateSavePath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferThetaAlignmentByMark.Name, "LeftMarkModel.shm");
-                 imgPath = Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferThetaAlignmentByMark.Name, "LeftMarkImg.bmp");*/
-            }
-            else
-            {
-                markPosition = _waferOffsetAlignmentByMark.OffsetMark;
-                tempelateSavePath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferOffsetAlignmentByMark.Name, _waferOffsetAlignmentByMark.OffsetMarkSaveName);
-                imgPath = Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferOffsetAlignmentByMark.Name, "OffsetMarkImg.bmp");
-            }
-            if (!Directory.Exists(Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferOffsetAlignmentByMark.Name)))
-            {
-                Directory.CreateDirectory(Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferOffsetAlignmentByMark.Name));
-            }
-            if (!Directory.Exists(Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferOffsetAlignmentByMark.Name)))
-            {
-                Directory.CreateDirectory(Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferOffsetAlignmentByMark.Name));
-            }
-            currentFrameData.ToBitmap().Save(imgPath, ImageFormat.Bmp);
-            HalconService.CreateShapeModel(imgPath, tempelateSavePath, rect);
-
-            markPosition.CameraKey = SelectedCamera.GetKey();
-            markPosition.LensKey = SelectLens.Name;
-            markPosition.VisionThreshold = VisionThreshold;
-            markPosition.LightValue = BrightFieldValue;
-
-            markPosition.X = _axisX.GetPosition();
-            markPosition.Y = _axisY.GetPosition();
-            markPosition.Z = _axisZ.GetPosition();
-            markPosition.Theta = _axisR.GetPosition();
-
-            markPosition.TemplatePath = tempelateSavePath;
-            var camera = CameraService.GetCamera(markPosition.CameraKey);
-            var cameraSize = new Position2D(camera.Config.Width, camera.Config.Height);
-            var scale = CameraService.GetPixelEquivalentByCameraAndLens(markPosition.CameraKey, markPosition.LensKey);
-
-            var posRes = new ShapeMatchResult();
-            HalconService.TestFindOne(imgPath, markPosition.TemplatePath, out posRes, out double s);
-            var posImg = new Position2D();
-            posImg.X = posRes.Column;
-            posImg.Y = posRes.Row;
-            var pos1 = OpenCVAlgService.GetTemplatePosOfStage(posImg, new Position2D(markPosition.X, markPosition.Y), (int)cameraSize.X, (int)cameraSize.Y, new Position2D(scale.Y, scale.X));
-            _waferOffsetAlignmentByMark.MarkStagePos = pos1;
-            markPosition.TemplatePos.X = posRes.Column;
-            markPosition.TemplatePos.Y = posRes.Row;
         }
+
         public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe)
         {
-            _waferOffsetAlignmentByMark = recipeModule as WaferOffsetAlignmentByMark;
-            if (_waferOffsetAlignmentByMark == null || recipe == null)
+            waferOffsetAlignmentByMark = recipeModule as WaferOffsetAlignmentByMark;
+            if (waferOffsetAlignmentByMark == null || recipe == null)
             {
                 LogService.Error("WaferOffsetAlignmentByMarkEditViewModel LoadRecipeData Error: wafer info dose not match recipe", "RecipeModule");
                 return;
             }
-            if (recipe.WaferOffsetAlignmentByMark == _waferOffsetAlignmentByMark)
+            if (recipe.WaferOffsetAlignmentByMark == waferOffsetAlignmentByMark)
             {
                 _currentRecipe = recipe;
             }
@@ -305,35 +357,28 @@ namespace JZNB.AOI.Recipe.ViewModel
                 return;
             }
       
-            if(_waferOffsetAlignmentByMark.OffsetMark == null)
+            if(waferOffsetAlignmentByMark.OffsetMarks == null)
             {
-                _waferOffsetAlignmentByMark.OffsetMark = new MarkPosition();
+                waferOffsetAlignmentByMark.OffsetMarks = new List<OffsetMarkPosition>();
+                waferOffsetAlignmentByMark.OffsetMarks.Add(new OffsetMarkPosition("OffsetMark",false));
             }
-      
-            OffsetMark = _waferOffsetAlignmentByMark.OffsetMark;
-            foreach(var item in _waferOffsetAlignmentByMark.CheckMarks)
+            OffsetAlignmentMarks.Clear();
+            foreach (var mark in waferOffsetAlignmentByMark.OffsetMarks)
             {
-                CheckMarks.Add(item);
+                OffsetAlignmentMarks.Add(mark);
             }
-            OffsetRange = _waferOffsetAlignmentByMark.OffsetRange;
+            
+            OffsetRange = waferOffsetAlignmentByMark.OffsetRange;
+            IsCheckOffset = waferOffsetAlignmentByMark.IsCheckOffset;
 
             CameraService = NavContainer.NavService.Services?.GetService<ICameraService>();
             MotionService = NavContainer.NavService.Services?.GetService<IMotionService>();
-            _axisX = MotionService?.AxisX;
-            _axisY = MotionService?.AxisY;
-            _axisZ = MotionService?.AxisZ;
-            _axisR = MotionService?.AxisR;
-
+            AxisX = MotionService?.AxisX;
+            AxisY = MotionService?.AxisY;
+            AxisZ = MotionService?.AxisZ;
+            AxisR = MotionService?.AxisR;
  
-             //WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(this, Commons.TOKEN_DRAW_ROI_COMPLETED, ResloveRoi);
         }
-
-        public bool RunTeach()
-        {
-            return true;
-        }
-        public bool CancelTeach() { return true; }
-
         public bool SaveRecipeData()
         {
             if (_currentRecipe == null)
@@ -341,12 +386,32 @@ namespace JZNB.AOI.Recipe.ViewModel
                 LogService.Error("WaferInfoEditViewModel SaveRecipeData Error: current recipe is null");
                 return false;
             }
-            _waferOffsetAlignmentByMark.OffsetRange = OffsetRange;
-            _waferOffsetAlignmentByMark.CheckMarks = CheckMarks.ToList();
+            waferOffsetAlignmentByMark.OffsetRange = OffsetRange;
+            waferOffsetAlignmentByMark.IsCheckOffset = IsCheckOffset;
+
+            waferOffsetAlignmentByMark.OffsetMarks = OffsetAlignmentMarks.ToList();
             SaveRecipeDataEvent?.Invoke(_currentRecipe);
             return true;
         }
-
+        public bool RunTeach()
+        {
+            if(waferOffsetAlignmentByMark.MarkStagePos == null)
+            {
+                LogService.Error("WaferOffsetAlignmentByMarkEditViewModel RunTeach Error: MarkStagePos is null","RecipeModule");
+                return false;
+            }
+            foreach (var mark in waferOffsetAlignmentByMark.OffsetMarks)
+            { 
+                if(mark.StagePosition == null)
+                {
+                    LogService.Error($"WaferOffsetAlignment: {mark.Name} has not been set stage pos!", "RecipeModule");
+                    return false;
+                }
+            }
+            
+            return true;
+        }
+        public bool CancelTeach() { return true; }
         public void UnLoadedView(object sender, RoutedEventArgs e)
         {
             //当页面被卸载时保存recipe数据
@@ -354,8 +419,4 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         }
     }
-
-  
-
-
 }

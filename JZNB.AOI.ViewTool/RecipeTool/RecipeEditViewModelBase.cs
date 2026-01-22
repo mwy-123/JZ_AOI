@@ -18,20 +18,23 @@ using System.Threading.Tasks;
 using System.Windows;
 using JZNB.AOI.Model.RecipeModel;
 using System.Windows.Media;
+using JZNB.AOI.Service.Dialog;
 
 namespace JZNB.AOI.ViewTool.RecipeTool
 {
     public class RecipeEditViewModelBase : CameraViewModelBase
     {
         public MeasureRecipe _currentRecipe;
+      
 
         public OpenCVAlgService _openCVAlgService;
 
-        public MotionAxis _axisX;
-        public MotionAxis _axisY;
-        public MotionAxis _axisZ;
-        public MotionAxis _axisR;
+        public MotionAxis AxisX;
+        public MotionAxis AxisY;
+        public MotionAxis AxisZ;
+        public MotionAxis AxisR;
 
+        public IDialogService DialogService;
         #region lens
 
         /// <summary>

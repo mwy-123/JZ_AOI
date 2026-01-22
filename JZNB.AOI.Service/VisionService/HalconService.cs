@@ -9,6 +9,7 @@ using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
 using SqlSugar;
 using System.IO;
 using System.Windows;
+using static System.Formats.Asn1.AsnWriter;
 
 
 namespace JZNB.AOI.Service.VisionService
@@ -177,32 +178,24 @@ namespace JZNB.AOI.Service.VisionService
             return result;
         }
 
-        public static List<ShapeMatchResult> TestFindAllNCC(string imagePath,string modelPath, double sorce = 0.5)
+        public static List<ShapeMatchResult> FindAllShape(string imagePath,  string modelPath, ShapeModelFindArg shapeModelFindArg)
         {
-            if(File.Exists(modelPath) == false)
-            {
-                return new List<ShapeMatchResult>();
-            }
             //查找
             HObject ho_Image;
             HOperatorSet.GenEmptyObj(out ho_Image);
             ho_Image.Dispose();
             HOperatorSet.ReadImage(out ho_Image, imagePath);
-            HOperatorSet.Rgb1ToGray(ho_Image, out ho_Image);
 
             HTuple hv_Row = new HTuple(), hv_Column = new HTuple();
             HTuple hv_Angle = new HTuple(), hv_Score = new HTuple();
 
 
             HTuple hv_ModelID = new HTuple();
-            
-            HOperatorSet.ReadNccModel(modelPath, out hv_ModelID);
+            HOperatorSet.ReadShapeModel(modelPath, out hv_ModelID);
 
             hv_Row.Dispose(); hv_Column.Dispose(); hv_Angle.Dispose(); hv_Score.Dispose();
-            //HOperatorSet.FindNccModel(ho_Image, hv_ModelID, -0.39, 0.79, sorce, 0, 0.5,"true", 0, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
-            HOperatorSet.FindNccModel(ho_Image, hv_ModelID, new HTuple(-Math.PI),
-                   new HTuple(2 * Math.PI), sorce, 0, 0.5,"true", 0, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
-     
+            HOperatorSet.FindShapeModel(ho_Image, hv_ModelID, shapeModelFindArg.AngleStart, shapeModelFindArg.AngleExtent, shapeModelFindArg.MinScore, 0, shapeModelFindArg.MaxOverlop, shapeModelFindArg.SubPixel, shapeModelFindArg.NumLevels, shapeModelFindArg.Greediness, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
+
             List<ShapeMatchResult> UnitsResult = new List<ShapeMatchResult>();
             if (hv_Row.Length > 0)
             {
@@ -227,10 +220,8 @@ namespace JZNB.AOI.Service.VisionService
             hv_ModelID.Dispose();
             ho_Image.Dispose();
             return UnitsResult;
-            ;
-
         }
-        public static List<ShapeMatchResult> TestFindAllShape(string imagePath,string modelPath,double score = 0.5)
+        public static List<ShapeMatchResult> FindAllShape(string imagePath,string modelPath,double score = 0.5)
         {
             //查找
             HObject ho_Image;
@@ -273,11 +264,11 @@ namespace JZNB.AOI.Service.VisionService
             ho_Image.Dispose();
             return UnitsResult;
         }
-        public static bool TestFindOne(string imagePath, string modelPath,out ShapeMatchResult unitsResult,out double score)
+        public static bool FindOneShapeModel(string imagePath, string modelPath,out ShapeMatchResult result,out double score)
         {
             score = 0;
             //查找
-            unitsResult = new ShapeMatchResult();
+            result = new ShapeMatchResult();
             if (!File.Exists(modelPath) || !File.Exists(imagePath))
             {
                 return false;
@@ -314,15 +305,15 @@ namespace JZNB.AOI.Service.VisionService
             hv_ModelID.Dispose();
             ho_Image.Dispose();
 
-            unitsResult = new ShapeMatchResult();
+            result = new ShapeMatchResult();
             if(hv_Row.Length > 0)
             {
-                unitsResult.Row = hv_Row[0];
-                unitsResult.Column = hv_Column[0];
-                unitsResult.Angle = hv_Angle[0];
-                unitsResult.Score = hv_Score[0];
-                unitsResult.Scale = 1;
-                unitsResult.ModelIndex = 0;
+                result.Row = hv_Row[0];
+                result.Column = hv_Column[0];
+                result.Angle = hv_Angle[0];
+                result.Score = hv_Score[0];
+                result.Scale = 1;
+                result.ModelIndex = 0;
 
                 return true;
             }
@@ -335,6 +326,435 @@ namespace JZNB.AOI.Service.VisionService
    
         
         }
+        public static bool FindOneShapeModel(FrameData imageData,ShapeModelFindArg shapeModelFindArg, out ShapeMatchResult result, out double score)
+        {
+            score = 0;
+            //查找
+            result = new ShapeMatchResult();
+            if (shapeModelFindArg == null)
+            {
+                return false;
+            }
+            if (!File.Exists(shapeModelFindArg.TemplatePath))
+            {
+                return false;
+            }
+            HObject ho_Image;
+            HTuple hv_Row = new HTuple(), hv_Column = new HTuple();
+            HTuple hv_Angle = new HTuple(), hv_Score = new HTuple();
+            HTuple hv_ModelID = new HTuple();
+            HOperatorSet.GenEmptyObj(out ho_Image);
+            ho_Image.Dispose();
+            hv_ModelID.Dispose();
+            try
+            {
+                ho_Image = imageData.ToHImage();
+                HOperatorSet.ReadShapeModel(shapeModelFindArg.TemplatePath, out hv_ModelID);
+            }
+            catch
+            {
+                //todo 日志报错
+                return false;
+            }
+
+            hv_Row.Dispose(); hv_Column.Dispose(); hv_Angle.Dispose(); hv_Score.Dispose();
+            HOperatorSet.FindShapeModel(ho_Image, hv_ModelID, shapeModelFindArg.AngleStart, shapeModelFindArg.AngleExtent, shapeModelFindArg.MinScore, shapeModelFindArg.NumMatcher, shapeModelFindArg.MaxOverlop, shapeModelFindArg.SubPixel, shapeModelFindArg.NumLevels, shapeModelFindArg.Greediness, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
+            try
+            {
+                score = hv_Score.D;
+            }
+            catch
+            {
+                score = 0;
+                return false;
+            }
+       
+
+        
+            if (hv_Row.Length > 0)
+            {
+                result.Row = hv_Row[0];
+                result.Column = hv_Column[0];
+                result.Angle = hv_Angle[0];
+                result.Score = hv_Score[0];
+                result.Scale = 1;
+                result.ModelIndex = 0;
+
+                hv_Row.Dispose();
+                hv_Column.Dispose();
+                hv_Angle.Dispose();
+                hv_Score.Dispose();
+
+                hv_ModelID.Dispose();
+                ho_Image.Dispose();
+                return true;
+            }
+            else
+            {
+                hv_Row.Dispose();
+                hv_Column.Dispose();
+                hv_Angle.Dispose();
+                hv_Score.Dispose();
+
+                hv_ModelID.Dispose();
+                ho_Image.Dispose();
+                return false;
+            }
+
+            //DrawRes(imagePath, hv_ModelID, hv_Column, hv_Row, hv_Angle);
+
+
+        }
+        public static bool FindOneShapeModel(ShapeModelFindArg shapeModelFindArg, out ShapeMatchResult result, out double score)
+        {
+            score = 0;
+            //查找
+            result = new ShapeMatchResult();
+            if(shapeModelFindArg == null)
+            {
+                return false;
+            }
+            if (!File.Exists(shapeModelFindArg.TemplatePath) || !File.Exists(shapeModelFindArg.ImagePath))
+            {
+                return false;
+            }
+            HObject ho_Image;
+            HOperatorSet.GenEmptyObj(out ho_Image);
+            ho_Image.Dispose();
+            HOperatorSet.ReadImage(out ho_Image, shapeModelFindArg.ImagePath);
+
+            HTuple hv_Row = new HTuple(), hv_Column = new HTuple();
+            HTuple hv_Angle = new HTuple(), hv_Score = new HTuple();
+
+            HTuple hv_ModelID = new HTuple();
+
+            HOperatorSet.ReadShapeModel(shapeModelFindArg.TemplatePath, out hv_ModelID);
+
+            hv_Row.Dispose(); hv_Column.Dispose(); hv_Angle.Dispose(); hv_Score.Dispose();
+            HOperatorSet.FindShapeModel(ho_Image, hv_ModelID, shapeModelFindArg.AngleStart, shapeModelFindArg.AngleExtent, shapeModelFindArg.MinScore, shapeModelFindArg.NumMatcher, shapeModelFindArg.MaxOverlop, shapeModelFindArg.SubPixel, shapeModelFindArg.NumLevels, shapeModelFindArg.Greediness, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
+
+            hv_ModelID.Dispose();
+            ho_Image.Dispose();
+            try
+            {
+                score = hv_Score.D;
+            }
+            catch
+            {
+                score = 0;
+                return false;
+            }
+            if (hv_Row.Length > 0)
+            {
+                result.Row = hv_Row[0];
+                result.Column = hv_Column[0];
+                result.Angle = hv_Angle[0];
+                result.Score = hv_Score[0];
+                result.Scale = 1;
+                result.ModelIndex = 0;
+
+                hv_Row.Dispose();
+                hv_Column.Dispose();
+                hv_Angle.Dispose();
+                hv_Score.Dispose();
+                return true;
+            }
+            else
+            {
+                hv_Row.Dispose();
+                hv_Column.Dispose();
+                hv_Angle.Dispose();
+                hv_Score.Dispose();
+                return false;
+            }
+
+            //DrawRes(imagePath, hv_ModelID, hv_Column, hv_Row, hv_Angle);
+
+
+        }
+
+
+        public static List<ShapeMatchResult> FindAllNCC(string imagePath, string modelPath, double sorce = 0.5)
+        {
+            if (File.Exists(modelPath) == false)
+            {
+                return new List<ShapeMatchResult>();
+            }
+            //查找
+            HObject ho_Image;
+            HOperatorSet.GenEmptyObj(out ho_Image);
+            ho_Image.Dispose();
+            HOperatorSet.ReadImage(out ho_Image, imagePath);
+            HOperatorSet.Rgb1ToGray(ho_Image, out ho_Image);
+
+            HTuple hv_Row = new HTuple(), hv_Column = new HTuple();
+            HTuple hv_Angle = new HTuple(), hv_Score = new HTuple();
+
+
+            HTuple hv_ModelID = new HTuple();
+
+            HOperatorSet.ReadNccModel(modelPath, out hv_ModelID);
+
+            hv_Row.Dispose(); hv_Column.Dispose(); hv_Angle.Dispose(); hv_Score.Dispose();
+            //HOperatorSet.FindNccModel(ho_Image, hv_ModelID, -0.39, 0.79, sorce, 0, 0.5,"true", 0, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
+            HOperatorSet.FindNccModel(ho_Image, hv_ModelID, new HTuple(-Math.PI),
+                   new HTuple(2 * Math.PI), sorce, 0, 0.5, "true", 0, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
+
+            List<ShapeMatchResult> UnitsResult = new List<ShapeMatchResult>();
+            if (hv_Row.Length > 0)
+            {
+                for (int i = 0; i < hv_Row.Length; i++)
+                {
+                    ShapeMatchResult res = new ShapeMatchResult();
+                    res.Row = hv_Row[i];
+                    res.Column = hv_Column[i];
+                    res.Angle = hv_Angle[i];
+                    res.Score = hv_Score[i];
+                    res.Scale = 1;
+                    res.ModelIndex = 0;
+                    UnitsResult.Add(res);
+                }
+            }
+            //DrawRes(imagePath, hv_ModelID, hv_Column, hv_Row, hv_Angle);
+            hv_Row.Dispose();
+            hv_Column.Dispose();
+            hv_Angle.Dispose();
+            hv_Score.Dispose();
+
+            hv_ModelID.Dispose();
+            ho_Image.Dispose();
+            return UnitsResult;
+            ;
+
+        }
+
+        public static bool  FindOneNCCModel(string imagePath, string modelPath, out ShapeMatchResult result, out double sorce,double minSorce = 0.5)
+        {
+            result = new ShapeMatchResult();
+            sorce = 0;
+            if (File.Exists(modelPath) == false)
+            {
+                return false;
+            }
+            //查找
+            HObject ho_Image;
+            HOperatorSet.GenEmptyObj(out ho_Image);
+            ho_Image.Dispose();
+            HOperatorSet.ReadImage(out ho_Image, imagePath);
+            HOperatorSet.Rgb1ToGray(ho_Image, out ho_Image);
+
+            HTuple hv_Row = new HTuple(), hv_Column = new HTuple();
+            HTuple hv_Angle = new HTuple(), hv_Score = new HTuple();
+
+            HTuple hv_ModelID = new HTuple();
+
+            HOperatorSet.ReadNccModel(modelPath, out hv_ModelID);
+
+            hv_Row.Dispose(); hv_Column.Dispose(); hv_Angle.Dispose(); hv_Score.Dispose();
+            //HOperatorSet.FindNccModel(ho_Image, hv_ModelID, -0.39, 0.79, sorce, 0, 0.5,"true", 0, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
+            HOperatorSet.FindNccModel(ho_Image, hv_ModelID, new HTuple(-Math.PI), new HTuple(2 * Math.PI), minSorce, 1, 0.5, "true", 0, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
+
+            hv_Row.Dispose();
+            hv_Column.Dispose();
+            hv_Angle.Dispose();
+            hv_Score.Dispose();
+
+            hv_ModelID.Dispose();
+            ho_Image.Dispose();
+            try
+            {
+                sorce = hv_Score.D;
+            }
+            catch
+            {
+                sorce = 0;
+                return false;
+            }
+            if (hv_Row.Length > 0)
+            {
+                result.Row = hv_Row[0];
+                result.Column = hv_Column[0];
+                result.Angle = hv_Angle[0];
+                result.Score = hv_Score[0];
+                result.Scale = 1;
+                result.ModelIndex = 0;
+
+                hv_Row.Dispose();
+                hv_Column.Dispose();
+                hv_Angle.Dispose();
+                hv_Score.Dispose();
+                return true;
+            }
+            else
+            {
+                hv_Row.Dispose();
+                hv_Column.Dispose();
+                hv_Angle.Dispose();
+                hv_Score.Dispose();
+                return false;
+            }
+
+            //DrawRes(imagePath, hv_ModelID, hv_Column, hv_Row, hv_Angle);
+
+
+
+        }
+
+        public static bool FindOneNCCModel(string imagePath, string modelPath, NCCModelFindArg modelFindArg,out ShapeMatchResult result, out double sorce)
+        {
+            result = new ShapeMatchResult();
+            sorce = 0;
+            if (File.Exists(modelPath) == false)
+            {
+                return false;
+            }
+            //查找
+            HObject ho_Image;
+            HOperatorSet.GenEmptyObj(out ho_Image);
+            ho_Image.Dispose();
+            HOperatorSet.ReadImage(out ho_Image, imagePath);
+            HOperatorSet.Rgb1ToGray(ho_Image, out ho_Image);
+
+            HTuple hv_Row = new HTuple(), hv_Column = new HTuple();
+            HTuple hv_Angle = new HTuple(), hv_Score = new HTuple();
+            HTuple hv_ModelID = new HTuple();
+            try
+            {
+                HOperatorSet.ReadNccModel(modelPath, out hv_ModelID);
+                hv_Row.Dispose(); hv_Column.Dispose(); hv_Angle.Dispose(); hv_Score.Dispose();
+                //HOperatorSet.FindNccModel(ho_Image, hv_ModelID, -0.39, 0.79, sorce, 0, 0.5,"true", 0, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
+                HOperatorSet.FindNccModel(ho_Image, hv_ModelID, modelFindArg.AngleStart, modelFindArg.AngleExtent, modelFindArg.MinScore, 1, modelFindArg.MaxOverlop, modelFindArg.SubPixel, modelFindArg.NumLevels, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
+            }
+            catch(Exception ex)
+            {
+                sorce = 0;
+
+                hv_ModelID.Dispose();
+                ho_Image.Dispose();
+                hv_Row.Dispose();
+                hv_Column.Dispose();
+                hv_Angle.Dispose();
+                hv_Score.Dispose();
+                return false;
+            }
+
+
+            hv_ModelID.Dispose();
+            ho_Image.Dispose();
+            try
+            {
+                sorce = hv_Score.D;
+            }
+            catch
+            {
+                sorce = 0;
+                return false;
+            }
+            if (hv_Row.Length > 0)
+            {
+                result.Row = hv_Row[0];
+                result.Column = hv_Column[0];
+                result.Angle = hv_Angle[0];
+                result.Score = hv_Score[0];
+                result.Scale = 1;
+                result.ModelIndex = 0;
+
+                hv_Row.Dispose();
+                hv_Column.Dispose();
+                hv_Angle.Dispose();
+                hv_Score.Dispose();
+                return true;
+            }
+            else
+            {
+                hv_Row.Dispose();
+                hv_Column.Dispose();
+                hv_Angle.Dispose();
+                hv_Score.Dispose();
+                return false;
+            }
+
+            //DrawRes(imagePath, hv_ModelID, hv_Column, hv_Row, hv_Angle);
+        }
+
+        public static bool FindOneNCCModel(FrameData imageData, NCCModelFindArg modelFindArg, out ShapeMatchResult result, out double sorce)
+        {
+            result = new ShapeMatchResult();
+            sorce = 0;
+            if (File.Exists(modelFindArg.TemplatePath) == false)
+            {
+                return false;
+            }
+            //查找
+            HObject ho_Image;
+            HOperatorSet.GenEmptyObj(out ho_Image);
+            HTuple hv_Row = new HTuple(), hv_Column = new HTuple();
+            HTuple hv_Angle = new HTuple(), hv_Score = new HTuple();
+            HTuple hv_ModelID = new HTuple();
+            try
+            {
+                ho_Image.Dispose();
+                ho_Image = imageData.ToHImage();
+                HOperatorSet.Rgb1ToGray(ho_Image, out ho_Image);
+                HOperatorSet.ReadNccModel(modelFindArg.TemplatePath, out hv_ModelID);
+                hv_Row.Dispose(); hv_Column.Dispose(); hv_Angle.Dispose(); hv_Score.Dispose();
+                //HOperatorSet.FindNccModel(ho_Image, hv_ModelID, -0.39, 0.79, sorce, 0, 0.5,"true", 0, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
+                HOperatorSet.FindNccModel(ho_Image, hv_ModelID, modelFindArg.AngleStart, modelFindArg.AngleExtent, modelFindArg.MinScore, 1, modelFindArg.MaxOverlop, modelFindArg.SubPixel, modelFindArg.NumLevels, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
+            }
+            catch (Exception ex)
+            {
+                sorce = 0;
+
+                hv_ModelID.Dispose();
+                ho_Image.Dispose();
+                hv_Row.Dispose();
+                hv_Column.Dispose();
+                hv_Angle.Dispose();
+                hv_Score.Dispose();
+                return false;
+            }
+
+
+            hv_ModelID.Dispose();
+            ho_Image.Dispose();
+            try
+            {
+                sorce = hv_Score.D;
+            }
+            catch
+            {
+                sorce = 0;
+                return false;
+            }
+            if (hv_Row.Length > 0)
+            {
+                result.Row = hv_Row[0];
+                result.Column = hv_Column[0];
+                result.Angle = hv_Angle[0];
+                result.Score = hv_Score[0];
+                result.Scale = 1;
+                result.ModelIndex = 0;
+
+                hv_Row.Dispose();
+                hv_Column.Dispose();
+                hv_Angle.Dispose();
+                hv_Score.Dispose();
+                return true;
+            }
+            else
+            {
+                hv_Row.Dispose();
+                hv_Column.Dispose();
+                hv_Angle.Dispose();
+                hv_Score.Dispose();
+                return false;
+            }
+
+            //DrawRes(imagePath, hv_ModelID, hv_Column, hv_Row, hv_Angle);
+        }
+
+
+
 
         public static bool ReadTupele(string path,out HTuple hv_Tuples)
         {
@@ -376,6 +796,7 @@ namespace JZNB.AOI.Service.VisionService
             }
 
         }
+
         /// <summary>
         /// 拼图坐标转换接口
         /// </summary>
@@ -834,11 +1255,7 @@ namespace JZNB.AOI.Service.VisionService
         /// <param name="x">输出：交点X坐标（列坐标）</param>
         /// <param name="y">输出：交点Y坐标（行坐标）</param>
         /// <returns>是否成功计算交点</returns>
-        public static bool FitLinesAndCalculateIntersection(
-            List<HTuple> allResultRows,
-            List<HTuple> allResultCols,
-            out double x,
-            out double y)
+        public static bool FitLinesAndCalculateIntersection(List<HTuple> allResultRows,List<HTuple> allResultCols,out double x,out double y)
         {
             // 初始化输出参数
             x = double.NaN;
@@ -1049,7 +1466,7 @@ namespace JZNB.AOI.Service.VisionService
         /// <param name="hv_HeadLength">箭头（箭羽）的长度</param>
         /// <param name="hv_HeadWidth">箭头（箭羽）的宽度</param>
         public static void GenArrowContour_xld(out HObject ho_Arrow, HTuple hv_Row1, HTuple hv_Column1,
-    HTuple hv_Row2, HTuple hv_Column2, HTuple hv_HeadLength, HTuple hv_HeadWidth)
+            HTuple hv_Row2, HTuple hv_Column2, HTuple hv_HeadLength, HTuple hv_HeadWidth)
         {
             // Stack for temporary objects 
             HObject[] OTemp = new HObject[20];
@@ -1481,6 +1898,7 @@ namespace JZNB.AOI.Service.VisionService
 
                 HObject cross1 = new HObject();
                 HOperatorSet.GenCrossContourXld(out cross1, hv_RowEdge, hv_ColEdge, 3, 3.14);
+ 
 
                 //清除测量对象句柄
                 HOperatorSet.CloseMeasure(hv_MsrHandle_Measure);
@@ -1599,6 +2017,68 @@ namespace JZNB.AOI.Service.VisionService
         }
 
         #endregion
+        /// <summary>
+        /// 计算两点连线相对于X轴的角度（弧度，范围 -π 到 π）
+        /// </summary>
+        public static double CalculateAngleRadians(Position2D leftPos, Position2D righrPos)
+        {
+            double deltaX = righrPos.X - leftPos.X;
+            double deltaY = righrPos.Y - leftPos.Y;
+
+            return Math.Atan2(deltaY, deltaX);
+        }
+        /// <summary>
+        /// 计算两点连线相对于X轴的角度（弧度，范围 0 到 2π）
+        /// </summary>
+        public static double CalculateAngleRadians2PI(Position2D leftPos, Position2D righrPos)
+        {
+            double angle = CalculateAngleRadians(leftPos, righrPos) * (180.0 / Math.PI);
+
+            // 将负角度转换为 0 到 2π 范围
+            if (angle > 0 && angle < 90)
+            {
+                angle = 90 - angle;
+            }
+            else if (angle > 90 && angle < 180)
+            {
+                angle = (angle - 90) * -1;
+            }
+            return angle;
+        }
+
+        /// <summary>
+        /// 获取图片左上角在stage中的机械位置(无翻转)
+        /// </summary>
+        /// <param name="With">图像宽（像素）</param>
+        /// <param name="Height">图像高（像素）</param>
+        /// <param name="stagePos">拍照的机械位置</param>
+        /// <param name="scale">像素当量</param>
+        /// <returns></returns>
+        public static Position2D GetIamgeLeftTopPosOfStage(int With, int Height, Position2D stagePos, Position2D scale)
+        {
+            Position2D pos = new Position2D();
+            pos.X = stagePos.X - With * scale.X / 2;
+            pos.Y = stagePos.Y - Height * scale.Y / 2;
+            return pos;
+        }
+
+        /// <summary>
+        /// 获取模板在stage中的机械位置(无翻转)
+        /// </summary>
+        /// <param name="templatePos">模板匹配的中心位置（像素）</param>
+        /// <param name="stagePos">拍照的机械位置</param>
+        /// <param name="With">图像宽</param>
+        /// <param name="Height">图像高</param>
+        /// <param name="scale">像素当量</param>
+        /// <returns></returns>
+        public static Position2D GetTemplatePosOfStage(Position2D templatePos, Position2D stagePos, int With, int Height, Position2D scale)
+        {
+            Position2D pos = new Position2D();
+            var leftTopPos = GetIamgeLeftTopPosOfStage(With, Height, stagePos, scale);
+            pos.X = leftTopPos.X + templatePos.X * scale.X;
+            pos.Y = leftTopPos.Y + templatePos.Y * scale.Y;
+            return pos;
+        }
 
     }
 

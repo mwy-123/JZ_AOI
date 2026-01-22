@@ -1,27 +1,27 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dm.util;
-using JZNB.AOI.Algo.Structs;
+using HalconDotNet;
 using JZNB.AOI.Common;
-using JZNB.AOI.Controls.Views.Camera;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.Camera.ROI;
+using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
-using JZNB.AOI.ViewTool.RecipeTool;
 using JZNB.AOI.Service.Camera;
+using JZNB.AOI.Service.Dialog;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
+using JZNB.AOI.ViewTool.RecipeTool;
 using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Windows;
-using JZNB.AOI.Model.RecipeModel;
-
+using System.Windows.Media;
 using MessageBox = System.Windows.MessageBox;
 
 namespace JZNB.AOI.Recipe.ViewModel
@@ -29,214 +29,176 @@ namespace JZNB.AOI.Recipe.ViewModel
     public partial class WaferThetaAlignmentByMarkEditViewModel : RecipeEditViewModelBase, IRecipeEditViewModel
     {
         private WaferThetaAlignmentByMark _waferThetaAlignmentByMark;
-        private MeasureRecipe _currentRecipe;
-
         public event Action<MeasureRecipe> SaveRecipeDataEvent;
 
-
-
+        [ObservableProperty]
+        private bool isCheckAngle = false;
 
         [ObservableProperty]
-        private double _visionThreshold = 50;
+        private ObservableCollection<MarkPosition> thetaAlignmentMarks = new ObservableCollection<MarkPosition>();
 
-        //光源亮度
-        [ObservableProperty]
-        private int _brightFieldValue = 0;
+        private MarkPosition selectedMark;
 
-        //右mask点拍照位置
-        [ObservableProperty]
-        private Common.Position _rightPosition;
-
-        //左mask点拍照位置
-        [ObservableProperty]
-        private Common.Position _leftPosition;
-
-        //左mask点在图片的像素位置
-        [ObservableProperty]
-        private Common.Position _leftImgPosition;
-
-        //右mask点在图片的像素位置
-        [ObservableProperty]
-        private Common.Position _rightImgPosition;
+        public MarkPosition SelectedMark
+        {
+            get => selectedMark;
+            set
+            {
+                if (value == null)
+                {
+                    SelectedMarkFindArg = null;
+                    return;
+                }
+                SetProperty(ref selectedMark, value);
+                if(SelectedMark.IsUseShapeModel)
+                {
+                    SelectedMarkFindArg = SelectedMark.FindShapeModelArg;
+                }
+                else
+                {
+                    SelectedMarkFindArg = SelectedMark.FindNCCModelArg;
+                }
+            }
+        }
 
         //模板匹配的分数
         [ObservableProperty]
         private double _patternScore;
 
-    
 
         //校正的角度
         [ObservableProperty]
         private double _angle;
 
-        #region 视觉
-        [ObservableProperty]
-        private Visibility continuousGrabVisib = Visibility.Visible;
-        [ObservableProperty]
-        private Visibility stopContinuousVisib = Visibility.Hidden;
+        //[ObservableProperty]
+        //[NotifyPropertyChangedFor(nameof(ModelFindArgVisibility))]
+        private bool isShowModelFindArg = false;
+        public bool IsShowModelFindArg 
+        {
+            get => isShowModelFindArg;
+            set
+            {
+                SetProperty(ref isShowModelFindArg, value);
+                ModelFindArgVisibility = value ? Visibility.Visible : Visibility.Collapsed;
+            }
+        }
+
+        private Visibility modelFindArgVisibility = Visibility.Collapsed;
+        public Visibility ModelFindArgVisibility 
+        { 
+            get=> modelFindArgVisibility;
+            set
+            {
+                SetProperty(ref modelFindArgVisibility, value);
+            }
+        } 
+
+        private object selectedMarkFindArg;
+        public object SelectedMarkFindArg
+        {
+            get => selectedMarkFindArg;
+            set
+            {
+                SetProperty(ref selectedMarkFindArg, value);
+            }
+        }
 
 
-
-
-
-
-
-
-
-
-
-
-
-        #endregion
-
-
-
-     
-
-
-        private IMotionService motionService;
-        MotionAxis AxisX;
-        MotionAxis AxisY;
-        MotionAxis AxisZ;
-        MotionAxis AxisR;
         public WaferThetaAlignmentByMarkEditViewModel()
         {
             Title = "Theta Alignment By Mark";
             _openCVAlgService = NavService.Services?.GetService<OpenCVAlgService>();
             CameraService = NavService.Services?.GetService<ICameraService>();
-            motionService = NavService.Services?.GetService<IMotionService>();
+            MotionService = NavService.Services?.GetService<IMotionService>();
 
-            AxisX = motionService.AxisX;
-            AxisY = motionService.AxisY;
-            AxisZ = motionService.AxisZ;
-            AxisR = motionService.AxisR;
-            //WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(this, Commons.TOKEN_DRAW_ROI_COMPLETED, ResloveRoi);
-           
-        }
-
-        [ObservableProperty]
-        private FrameData _imageSource;
-
-        public JZMat LeftTempelate;
-        public JZMat RightTempelate;
-        ImageDisplayView _view;
-        bool IsSetLeft;
-
-        [RelayCommand]
-        private void SetLeftMark()
-        {
-            IsSetLeft = true;
-            if (SelectLens == null)
-            {
-                MessageBox.Show("请先选择正确的镜头", "Tips:", MessageBoxButton.OK);
-                return;
-            }
-            var messageResult = MessageBox.Show("确认左mark点前请先创建左mark点模板","Tips:", MessageBoxButton.OKCancel );
-            if (messageResult != MessageBoxResult.OK)
-            {
-                return;
-            }
-
-            LeftMarkROIName = Guid.NewGuid();
-            SendCreateROIMessage(LeftMarkROIName);
+            AxisX = MotionService.AxisX;
+            AxisY = MotionService.AxisY;
+            AxisZ = MotionService.AxisZ;
+            AxisR = MotionService.AxisR;
+           // WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(this, Commons.TOKEN_DRAW_ROI_COMPLETED, ResloveRoi);
         }
 
         [RelayCommand]
-        private void SetRightMark()
+        private void CreateROI()
         {
-            IsSetLeft = false;
-            if (SelectLens == null)
+            if (SelectedMark == null)
             {
-                MessageBox.Show("请先选择正确的镜头", "Tips:", MessageBoxButton.OK);
-                return;
-
-            }
-            var messageResult = MessageBox.Show("确认右mark点前请先创建右mark点模板", "Tips:", MessageBoxButton.OKCancel);
-            if (messageResult != MessageBoxResult.OK)
-            {
+                MessageBox.Show("请先选择一个的mark点", "Tips:");
                 return;
             }
-
-            ;
-            RightMarkROIName = Guid.NewGuid();
-            SendCreateROIMessage(RightMarkROIName);
+            if (CurrentFrameData == null)
+            {
+                MessageBox.Show("请先采集一张图片", "Tips:");
+            }
+            string roiName = $"{SelectedMark.Name}_ROI";
+            foreach(var item in ROILayers.ListROIs)
+            {
+                if (item.RoiName == roiName)
+                {
+                    MessageBox.Show("该ROI已存在", "Tips:");
+                    return;
+                }
+            }
+            var roi = CreateRectangleROI(roiName);
+        }
+        [RelayCommand]
+        private void DeleteROI()
+        {
+            if (SelectedMark == null)
+            {
+                MessageBox.Show("请先选择一个的mark点", "Tips:");
+                return;
+            }
+            string roiName = $"{SelectedMark.Name}_ROI";
+            ROILayers.RemoveROI(roiName);
         }
 
-        Guid LeftMarkROIName;
-        Guid RightMarkROIName;
-
-        private void SendCreateROIMessage(Guid guid)
+        //设置Mark基础信息和模板
+        [RelayCommand]
+        private void SetMarkModel()
         {
-            // Stop grabbing
-            CameraService.StopGrabbingAll();
-            if(SelectedCamera == null)
+            if(SelectedMark == null)
             {
+                MessageBox.Show("请先选择一个的mark点", "Tips:");
                 return;
             }
-            ImageSource =  CameraService.GetImageByCameraKey(SelectedCamera.GetKey());
-            if (ImageSource.Data == null)
+            if(CurrentFrameData == null)
             {
+                MessageBox.Show("请先采集一张图片", "Tips:");
+            }
+            SelectedMark.X = AxisX.GetPosition();
+            SelectedMark.Y = AxisY.GetPosition();
+            SelectedMark.Z = AxisZ.GetPosition();
+            SelectedMark.Theta = AxisR.GetPosition();
+
+            SelectedMark.CameraKey = SelectedCamera.GetKey();
+            SelectedMark.LensKey = SelectLens.Name;
+            SelectedMark.LightArg.LightValue = SelectedCamera.LightControl.CurrentIntensity;
+            SelectedMark.LightArg.Exposure = SelectedCamera.Config.ExposureTime;
+            string roiName = $"{SelectedMark.Name}_ROI";
+            var roi = ROILayers.GetROIByName(roiName);
+            if (roi == null)
+            {
+                MessageBox.Show("请先创建ROI", "Tips:");
                 return;
             }
 
-            // 创建请求
-            var request = new RoiDrawRequest
-            {
-                RequestId = guid,
-                RoiType = RoiType.Rectangle,
-                Color = "Red",
-               
-            };
+            var rect = roi.GetRectROI().ToRect();
 
-            //uIMutualService?.RequestDrawRoi(request);
-        }
-
-        //opencv 视觉工具指针
-        private IntPtr _algTool;
-        private void ResloveRoi(object recipient, RoiDrawCompletedMessage message)
-        {
-            if (!message.Value.Success)
+            string modelExt = ".shm";
+            if(SelectedMark.IsUseShapeModel)
             {
-                return;
-            }
-            if(message.Value.RequestId == LeftMarkROIName)
-            {
-                IsSetLeft = true; 
-            }
-            else if(message.Value.RequestId == RightMarkROIName)
-            {
-                IsSetLeft = false;
+                modelExt = ".shm";
             }
             else
             {
-                //无关的消息
-                return;
+                modelExt = ".ncm";
             }
-            if(SelectedCamera == null)
-            {
-                LogService.Error("SelectedCamera is null", "RecipeModule");
-                return;
-            }    
-            RoiItem roi = message.Value.RoiItem;
-            var rect = roi.GetRectROI().ToRect() ;
+            string tempelateSavePath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferThetaAlignmentByMark.Name, SelectedMark.Name+ modelExt);
+            string imgPath = Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferThetaAlignmentByMark.Name, SelectedMark.Name+".bmp"); ;
 
-           
-            MarkPosition markPosition;
-            string tempelateSavePath = "";
-            string imgPath = "";
-            if (IsSetLeft)
-            {
-                markPosition = _waferThetaAlignmentByMark.LeftMark;
-                tempelateSavePath = Path.Combine(_currentRecipe.RecipeAttachmentPath,_waferThetaAlignmentByMark.Name, "LeftMarkModel.shm");
-                imgPath = Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferThetaAlignmentByMark.Name, "LeftMarkImg.bmp");
-            }
-            else
-            {
-                markPosition = _waferThetaAlignmentByMark.RightMark;
-                tempelateSavePath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferThetaAlignmentByMark.Name, "RightMarkModel.shm");
-                imgPath = Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferThetaAlignmentByMark.Name, "RightMarkImg.bmp");
-            }
-            if(!Directory.Exists(Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferThetaAlignmentByMark.Name)))
+            var dir = Directory.GetDirectories(tempelateSavePath);
+            if (!Directory.Exists(Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferThetaAlignmentByMark.Name)))
             {
                 Directory.CreateDirectory(Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferThetaAlignmentByMark.Name));
             }
@@ -244,23 +206,101 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 Directory.CreateDirectory(Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferThetaAlignmentByMark.Name));
             }
-            ImageSource.ToBitmap().Save(imgPath,ImageFormat.Bmp);
-            HalconService.CreateShapeModel(imgPath, tempelateSavePath, rect);
+            CurrentFrameData.ToBitmap().Save(imgPath, ImageFormat.Bmp);
 
-            markPosition.CameraKey = SelectedCamera.GetKey();
-            markPosition.LensKey = SelectLens.Name;
-            markPosition.VisionThreshold = VisionThreshold;
-            markPosition.LightValue = BrightFieldValue;
+            if(SelectedMark.IsUseShapeModel)
+            {
+                HalconService.CreateShapeModel(imgPath, tempelateSavePath, rect);
+                SelectedMark.FindShapeModelArg.TemplatePath = tempelateSavePath;
+            }
+            else
+            {
+                HalconService.CreateNccModel(imgPath, tempelateSavePath, rect);
+                SelectedMark.FindShapeModelArg.TemplatePath = tempelateSavePath;
+            }
 
-            markPosition.X = AxisX.GetPosition();
-            markPosition.Y = AxisY.GetPosition();
-            markPosition.Z = AxisZ.GetPosition();
-            markPosition.Theta = AxisR.GetPosition();  
-          
-            markPosition.TemplatePath = tempelateSavePath;
-            markPosition.TemplatePos.X = rect.X + rect.Width / 2f;
-            markPosition.TemplatePos.Y = rect.Y + rect.Height / 2f;
+            SelectedMark.TemplatePath = tempelateSavePath;
+            SelectedMark.TemplatePos.X = rect.X + rect.Width / 2f;
+            SelectedMark.TemplatePos.Y = rect.Y + rect.Height / 2f;
+
+            
         }
+
+        [RelayCommand]
+        private void SetLightArg()
+        {
+            if (SelectedMark == null)
+            {
+                MessageBox.Show("请先选择一个的mark点", "Tips:");
+                return;
+            }
+
+            SelectedMark.LightArg.LightValue = SelectedCamera.LightControl.CurrentIntensity;
+            SelectedMark.LightArg.Exposure = SelectedCamera.Config.ExposureTime;
+
+        }
+
+        [RelayCommand]
+        private void TestFindModel()
+        {
+            if (SelectedMark == null)
+            {
+                MessageBox.Show("请先选择一个的mark点", "Tips:");
+                return;
+            }
+            if(CurrentFrameData == null )
+            {
+                MessageBox.Show("请先采集一张图片", "Tips:");
+                return;
+            }
+            double score = 0;
+            ShapeMatchResult result = null;
+            if(SelectedMark.IsUseShapeModel )
+            {
+                if (SelectedMark.FindShapeModelArg == null)
+                    return;
+                HalconService.FindOneShapeModel(CurrentFrameData, SelectedMark.FindShapeModelArg, out result, out score);
+            }
+            else
+            {
+                if (SelectedMark.FindShapeModelArg == null)
+                    return;
+                HalconService.FindOneNCCModel(CurrentFrameData, SelectedMark.FindNCCModelArg, out result, out score);
+            }
+            PatternScore = score;
+        }
+        [RelayCommand]
+        private void TestFindMark()
+        {
+            if (SelectedMark == null)
+            {
+                MessageBox.Show("请先选择一个的mark点", "Tips:");
+                return;
+            }
+            if(!SynthesisService.ChangeLens(SelectedMark.CameraKey, SelectedMark.LensKey))
+            {
+                LogService.Error("切换镜头失败!","RecipeModule");
+                return;
+            }
+            MotionService.AxesAbsMove3D(SelectedMark);
+            var img = CameraService.GetImageByCameraKey(SelectedMark.CameraKey);
+            double score = 0;
+            ShapeMatchResult result = null;
+            if (SelectedMark.IsUseShapeModel)
+            {
+                if (SelectedMark.FindShapeModelArg == null)
+                    return;
+                HalconService.FindOneShapeModel(img, SelectedMark.FindShapeModelArg, out result, out score);
+            }
+            else
+            {
+                if (SelectedMark.FindShapeModelArg == null)
+                    return;
+                HalconService.FindOneNCCModel(img, SelectedMark.FindNCCModelArg, out result, out score);
+            }
+            PatternScore = score;
+        }
+
         private double _moveAngle;
         [RelayCommand]
         public void ThetaAlignment()
@@ -270,58 +310,38 @@ namespace JZNB.AOI.Recipe.ViewModel
             AxisR.MoveAbsolute(_moveAngle);
         }
 
-        //当前图像测试匹配
-        [RelayCommand]
-        private void TestFindLeftMark()
-        {
-            if (ImageSource == null)
-            {
-                return;
-            }
-            if(ImageSource.Data == null)
-            {
-                return;
-            }
-       
-        }
-
-        [RelayCommand]
-        private void TestFindRightMark()
-        {
-    
-        }
-
         [RelayCommand]
         private void TestWaferThetaAlignment()
         {
             Position leftStagePos = new Position();
-            MarkPosition leftMark = _waferThetaAlignmentByMark.LeftMark;
-            MarkPosition rightMark = _waferThetaAlignmentByMark.RightMark;
+            MarkPosition leftMark = _waferThetaAlignmentByMark.FirstMark;
+            MarkPosition rightMark = _waferThetaAlignmentByMark.SecondMark;
             if(leftMark.TemplatePath == string.Empty || rightMark.TemplatePath == string.Empty)
             {
                 return;
             }
-            FrameData leftIamge = new FrameData();
-            FrameData rightIamge = new FrameData();
-            if(!MoveMarkPositionAndGetImage(leftMark, out leftIamge))
+            FrameData firstIamge = new FrameData();
+            FrameData secondIamge = new FrameData();
+
+            if(!MoveMarkPositionAndGetImage(leftMark, out firstIamge))
             {
                 return;
             }    
-
-            if(!MoveMarkPositionAndGetImage(rightMark, out rightIamge))
+            if(!MoveMarkPositionAndGetImage(rightMark, out secondIamge))
             {
                 return;
             }
-            string leftImage = Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferThetaAlignmentByMark.Name, "leftImage.bmp");
-            string rightImage = Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferThetaAlignmentByMark.Name, "rightImage.bmp");
-            leftIamge.ToBitmap().Save(leftImage, ImageFormat.Bmp);
-            rightIamge.ToBitmap().Save(rightImage, ImageFormat.Bmp);
+
+            string leftImage = Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferThetaAlignmentByMark.Name, "firstImage.bmp");
+            string rightImage = Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferThetaAlignmentByMark.Name, "secondImage.bmp");
+            firstIamge.ToBitmap().Save(leftImage, ImageFormat.Bmp);
+            secondIamge.ToBitmap().Save(rightImage, ImageFormat.Bmp);
             Position2D leftIamgePos = new Position2D();
             Position2D rightIamgePos = new Position2D();
             var leftRes = new ShapeMatchResult();
             var rightRes = new ShapeMatchResult();
-            var leftImagePos = HalconService.TestFindOne(leftImage, leftMark.TemplatePath, out leftRes, out double s);
-            var rightImagePos = HalconService.TestFindOne(rightImage, rightMark.TemplatePath, out rightRes, out double s1);
+            var leftImagePos = HalconService.FindOneShapeModel(leftImage, leftMark.TemplatePath, out leftRes, out double s);
+            var rightImagePos = HalconService.FindOneShapeModel(rightImage, rightMark.TemplatePath, out rightRes, out double s1);
 
             leftIamgePos.X = leftRes.Column;
             leftIamgePos.Y = leftRes.Row;
@@ -329,13 +349,19 @@ namespace JZNB.AOI.Recipe.ViewModel
             rightIamgePos.X = rightRes.Column;
             rightIamgePos.Y = rightRes.Row;
 
-            var ascale =CameraService.GetPixelEquivalentByCameraAndLens(leftMark.CameraKey, leftMark.LensKey);
-            ascale.X = 0.00173;
+            var ascale = CameraService.GetPixelEquivalentByCameraAndLens(leftMark.CameraKey, leftMark.LensKey);
+           
             Position2D scale = new Position2D(ascale.X, ascale.Y);
-            var leftMarkStage = OpenCVAlgService.GetTemplatePosOfStage(leftIamgePos, leftMark, leftIamge.Width, leftIamge.Height, scale);
-            var rightMarkStage = OpenCVAlgService.GetTemplatePosOfStage(rightIamgePos, rightMark, rightIamge.Width, rightIamge.Height, scale);
+            if(scale.X == 0 || scale.Y == 0)
+            {
+                LogService.Error("GetPixelEquivalentByCameraAndLens error", "WaferThetaAlignment");
+                return;
+            }
 
-            Angle = OpenCVAlgService.CalculateAngleRadians2PI(leftMarkStage, rightMarkStage);
+            var leftMarkStage = HalconService.GetTemplatePosOfStage(leftIamgePos, leftMark, firstIamge.Width, firstIamge.Height, scale);
+            var rightMarkStage = HalconService.GetTemplatePosOfStage(rightIamgePos, rightMark, secondIamge.Width, secondIamge.Height, scale);
+
+            Angle = HalconService.CalculateAngleRadians2PI(leftMarkStage, rightMarkStage);
             var curAngle = AxisR.GetPosition();
             _moveAngle = curAngle + Angle;
         }
@@ -354,10 +380,29 @@ namespace JZNB.AOI.Recipe.ViewModel
                 LogService.Error("WaferInfoEditViewModel LoadRecipeData Error: wafer info dose not match recipe");
                 return;
             }
-            LeftPosition = _waferThetaAlignmentByMark.LeftMark;
-            RightPosition = _waferThetaAlignmentByMark.RightMark;
+            DialogService = NavService.Services!.GetRequiredService<IDialogService>();
+            var firstMark = _waferThetaAlignmentByMark.FirstMark;
+            var secondMark = _waferThetaAlignmentByMark.SecondMark;
+            ThetaAlignmentMarks.Clear();
+            ThetaAlignmentMarks.Add(firstMark);
+            ThetaAlignmentMarks.Add(secondMark);
         }
-
+        public bool SaveRecipeData()
+        {
+            if (_currentRecipe == null)
+            {
+                LogService.Error("WaferInfoEditViewModel SaveRecipeData Error: current recipe is null");
+                return false;
+            }
+            if(ThetaAlignmentMarks.Count == 2)
+            {
+                _waferThetaAlignmentByMark.FirstMark = ThetaAlignmentMarks[0];
+                _waferThetaAlignmentByMark.SecondMark = ThetaAlignmentMarks[1];
+            }
+            _waferThetaAlignmentByMark.IsCheckAngle = IsCheckAngle;
+            SaveRecipeDataEvent?.Invoke(_currentRecipe);
+            return true;
+        }
         public bool RunTeach()
         {
             return true;
@@ -367,27 +412,11 @@ namespace JZNB.AOI.Recipe.ViewModel
             return true;
         }
 
-        public bool SaveRecipeData()
-        {
-            if (_currentRecipe == null)
-            {
-                LogService.Error("WaferInfoEditViewModel SaveRecipeData Error: current recipe is null");
-                return false;
-            }
-
-            SaveRecipeDataEvent?.Invoke(_currentRecipe);
-            return true;
-        }
-
         public void UnLoadedView(object sender, RoutedEventArgs e)
         {
             //当页面被卸载时保存recipe数据
             SaveRecipeData();
-            //销毁算法对象
-            if(_algTool != IntPtr.Zero)
-            {
-                OpenCVAlgService.DeleteMeasureAB1(_algTool);
-            }
+   
         }
 
         private bool MoveMarkPositionAndGetImage( MarkPosition markPosition, out FrameData image)
@@ -415,7 +444,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 stagePos.Y = markPosition.Y ;
                 stagePos.Z = markPosition.Z ;
                 stagePos.Theta = markPosition.Theta;
-                motionService.AxesAbsMoveAll(stagePos);
+                MotionService.AxesAbsMoveAll(stagePos);
             }
 
             catch (Exception ex)

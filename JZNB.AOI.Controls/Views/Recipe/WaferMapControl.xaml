@@ -14,23 +14,7 @@
                 <Canvas.RenderTransform>
                     <ScaleTransform x:Name="MapScaleTransform" />
                 </Canvas.RenderTransform>
-            <!--<Canvas.Clip>
-               --><!--<EllipseGeometry x:Name="WaferCircle"/>-->
-
-                <!--<Path x:Name="Notch" StrokeThickness="1" Fill="LightGray" Stroke="LightGray">
-                    <Path.Data>
-                        <PathGeometry>
-                            <PathFigure x:Name="NotchFigure" StartPoint="300,20"   >
-                                <LineSegment x:Name="NotchLine1" Point="290,2"/>
-                                <ArcSegment x:Name="NotchArc" Point="310,2" Size="280,600" SweepDirection="Clockwise" IsLargeArc="False" />
-                                <LineSegment x:Name="NotchLine2" Point="300,20"/>
-                            </PathFigure>
-                        </PathGeometry>
-                    </Path.Data>
-                </Path>--><!--
-            </Canvas.Clip>-->
-                   
-
+         
                     <!-- 圆形会在代码中动态添加 -->
                 </Canvas>
        

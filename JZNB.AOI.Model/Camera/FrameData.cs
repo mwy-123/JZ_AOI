@@ -1,6 +1,8 @@
-﻿using HalconDotNet;
+﻿using Cognex.VisionPro;
+using HalconDotNet;
 using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
+using JZNB.AOI.Logging;
 using OpenCvSharp;
 using System;
 using System.Drawing;
@@ -411,6 +413,9 @@ namespace JZNB.AOI.Model.Camera
             return new HImage(hobj);
         }
 
+        #endregion
+
+        #region 转换成 Cognex
         #endregion
 
         #region 静态方法  -> 从其他格式创建 FrameData
@@ -938,6 +943,97 @@ namespace JZNB.AOI.Model.Camera
             };
         }
 
+
+        /// <summary>
+        /// 提取像素数据
+        /// </summary>
+        private static byte[] ExtractPixels(byte[] data, int width, int height, int stride, int bytesPerPixel)
+        {
+            int dstWidth = width * bytesPerPixel;
+            if (stride == dstWidth)
+            {
+                return data;
+            }
+
+            byte[] pixels = new byte[dstWidth * height];
+            for (int y = 0; y < height; y++)
+            {
+                Array.Copy(data, y * stride, pixels, y * dstWidth, dstWidth);
+            }
+            return pixels;
+        }
+
+        /// <summary>
+        /// 提取RGB通道
+        /// </summary>
+        private static void ExtractRGBChannels(byte[] data, int width, int height, int stride,
+            byte[] r, byte[] g, byte[] b, string pixelFormatString)
+        {
+            bool isBGR = pixelFormatString.Contains("BGR", StringComparison.OrdinalIgnoreCase);
+
+            int idx = 0;
+            for (int y = 0; y < height; y++)
+            {
+                int rowStart = y * stride;
+                for (int x = 0; x < width; x++)
+                {
+                    int pixelStart = rowStart + x * 3;
+                    if (isBGR)
+                    {
+                        b[idx] = data[pixelStart];
+                        g[idx] = data[pixelStart + 1];
+                        r[idx] = data[pixelStart + 2];
+                    }
+                    else
+                    {
+                        r[idx] = data[pixelStart];
+                        g[idx] = data[pixelStart + 1];
+                        b[idx] = data[pixelStart + 2];
+                    }
+                    idx++;
+                }
+            }
+        }
+
+        /// <summary>
+        /// 提取RGBA通道
+        /// </summary>
+        private static void ExtractRGBAChannels(byte[] data, int width, int height, int stride,
+            byte[] r, byte[] g, byte[] b)
+        {
+            int idx = 0;
+            for (int y = 0; y < height; y++)
+            {
+                int rowStart = y * stride;
+                for (int x = 0; x < width; x++)
+                {
+                    int pixelStart = rowStart + x * 4;
+                    r[idx] = data[pixelStart];
+                    g[idx] = data[pixelStart + 1];
+                    b[idx] = data[pixelStart + 2];
+                    idx++;
+                }
+            }
+        }
+
+
+        /// <summary>
+        /// 复制byte数组到Cognex像素内存
+        /// </summary>
+        private static void CopyToCogPixelMemoryWithStride(byte[] pixels, ICogImage8PixelMemory pixelMemory, int width, int height)
+        {
+            if (pixelMemory.Stride == width)
+            {
+                Marshal.Copy(pixels, 0, pixelMemory.Scan0, pixels.Length);
+            }
+            else
+            {
+                for (int y = 0; y < height; y++)
+                {
+                    Marshal.Copy(pixels, y * width, IntPtr.Add(pixelMemory.Scan0, y * pixelMemory.Stride), width);
+                }
+            }
+        }
         #endregion
 
         #region IDisposable

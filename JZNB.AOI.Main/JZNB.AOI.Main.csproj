@@ -11,6 +11,16 @@
   <ItemGroup>
     <None Remove="DLL\ACS.SPiiPlusNET.dll" />
     <None Remove="DLL\CEasyCapS.dll" />
+    <None Remove="DLL\Cognex.VisionPro.CalibFix.dll" />
+    <None Remove="DLL\Cognex.VisionPro.Controls.dll" />
+    <None Remove="DLL\Cognex.VisionPro.Core.dll" />
+    <None Remove="DLL\Cognex.VisionPro.Display.Controls.dll" />
+    <None Remove="DLL\Cognex.VisionPro.dll" />
+    <None Remove="DLL\Cognex.VisionPro.ImageFile.dll" />
+    <None Remove="DLL\Cognex.VisionPro.ImageProcessing.dll" />
+    <None Remove="DLL\Cognex.VisionPro.PMAlign.Controls.dll" />
+    <None Remove="DLL\Cognex.VisionPro.PMAlign.dll" />
+    <None Remove="DLL\GoldenTemplate.dll" />
     <None Remove="DLL\halcon.dll" />
     <None Remove="DLL\halcondotnet.dll" />
     <None Remove="DLL\hcanvas.dll" />
@@ -29,6 +39,36 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="DLL\CEasyCapS.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="DLL\Cognex.VisionPro.CalibFix.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="DLL\Cognex.VisionPro.Controls.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="DLL\Cognex.VisionPro.Core.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="DLL\Cognex.VisionPro.Display.Controls.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="DLL\Cognex.VisionPro.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="DLL\Cognex.VisionPro.ImageFile.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="DLL\Cognex.VisionPro.ImageProcessing.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="DLL\Cognex.VisionPro.PMAlign.Controls.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="DLL\Cognex.VisionPro.PMAlign.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="DLL\GoldenTemplate.dll">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="DLL\halcon.dll">
@@ -88,10 +128,12 @@
     <ProjectReference Include="..\JZNB.AOI.Model\JZNB.AOI.Model.csproj" />
     <ProjectReference Include="..\JZNB.AOI.NavContainer\JZNB.AOI.NavContainer.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Recipe.DieGapOpreation\JZNB.AOI.Recipe.DieGapOpreation.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.Recipe.Crack\JZNB.AOI.Recipe.Crack.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Recipe.DieShift\JZNB.AOI.Recipe.DieShiftModule.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Recipe\JZNB.AOI.Recipe.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Resource\JZNB.AOI.Resource.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Service\JZNB.AOI.Service.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.ViewTool\JZNB.AOI.ViewTool.csproj" />
   </ItemGroup>
 
   <ItemGroup>

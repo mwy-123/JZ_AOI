@@ -4,6 +4,7 @@ using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.Camera.RotationCenterCali;
 using JZNB.AOI.Model.DbModel.Base;
+using JZNB.AOI.Model.DbModel.EAP;
 using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.Model.DbModel.Job.EAP;
 using JZNB.AOI.Model.DbModel.Tower;
@@ -14,7 +15,9 @@ namespace JZNB.AOI.Globals
 {
     public static class GlobalData
     { 
-
+        /// <summary>
+        /// 通用配置信息
+        /// </summary>
         public static CommonConfigInfo CommonConfig { get; set; } = new CommonConfigInfo();
         /// <summary>
         /// 异常停止标志
@@ -31,6 +34,10 @@ namespace JZNB.AOI.Globals
         /// </summary>
         public static bool AbortAllJob = false;
 
+        /// <summary>
+        /// 脱机调试流程用，仅限内部使用
+        /// </summary>
+        public static bool Simulation = true;
         /// <summary>
         /// 控制Job运行
         /// </summary>
@@ -90,6 +97,12 @@ namespace JZNB.AOI.Globals
         /// 存储所有的EventReport映射
         /// </summary>
         public static List<EventReportInfo> EAPEventReport { get; set; } = new List<EventReportInfo>();
+
+
+        /// <summary>
+        /// EAP配置信息
+        /// </summary>
+        public static EAPConfigInfo EAPConfig { get; set; } = new EAPConfigInfo();
 
         /// <summary>
         /// EAP最新打开的料盒序号，S2F41运行job用

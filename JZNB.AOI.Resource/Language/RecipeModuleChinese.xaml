@@ -85,6 +85,42 @@
     <sys:String x:Key="LoadStr">加载</sys:String>
     <sys:String x:Key="Overlap">重复</sys:String>
     <sys:String x:Key="LoadWaferAngle">晶圆上载角度</sys:String>
-
-
+    <sys:String x:Key="IsCheckAngle">是否检查角度</sys:String>
+    <sys:String x:Key="SetPos">设置位置</sys:String>
+    <sys:String x:Key="SetThetaAlignmentMarks">设置角度校准标记点</sys:String>
+    <sys:String x:Key="IsShapeModel">是否使用Shape模板</sys:String>
+    <sys:String x:Key="IsUseShapeModelTips">选择使用Shape模板或者NCC模板</sys:String>
+    <sys:String x:Key="SetModelFindArg">设置模板匹配参数</sys:String>
+    <sys:String x:Key="ShowModelFindArg">显示模板匹配参数</sys:String>
+    <sys:String x:Key="ShowModelCreateArg">显示模板创建参数</sys:String>
+    <sys:String x:Key="AngleStart">起始角度</sys:String>
+    <sys:String x:Key="AngleExtent">结束角度</sys:String>
+    <sys:String x:Key="MinScore">最低分数</sys:String>
+    <sys:String x:Key="NumMatcher">匹配个数</sys:String>
+    <sys:String x:Key="MaxOverlop">重合度</sys:String>
+    <sys:String x:Key="SubPixel">匹配精度</sys:String>
+    <sys:String x:Key="NumLevels">金字塔层数</sys:String>
+    <sys:String x:Key="Greediness">贪婪度</sys:String>
+    <sys:String x:Key="SetLightArg">设置光学参数</sys:String>
+    <sys:String x:Key="SetModel">设置模板</sys:String>
+    <sys:String x:Key="TestFindModel">测试匹配模板</sys:String>
+    <sys:String x:Key="IsCheckOffset">是否检查偏移量</sys:String>
+    <sys:String x:Key="SetCheckMarks">设置检验标记点</sys:String>
+    <sys:String x:Key="IsCheckMark">检查Mark</sys:String>
+    <sys:String x:Key="AddCheckMark">添加检查标记点</sys:String>
+    <sys:String x:Key="DeleteCheckMark">删除检查标记点</sys:String>
+    <sys:String x:Key="SetOffsetBasePos">设置偏移量基准坐标</sys:String>
+    <sys:String x:Key="WaferImageArg">晶圆大图参数</sys:String>
+    <sys:String x:Key="TilImageScale">拼图缩放系数</sys:String>
+    <sys:String x:Key="MoveToSelectedUnit">移动到选择的Unit</sys:String>
+    <sys:String x:Key="SetUnitIamgeArg">设置拍Unit图参数</sys:String>
+    <sys:String x:Key="Width_mm">宽(mm)</sys:String>
+    <sys:String x:Key="Height_mm">高(mm)</sys:String>
+    <sys:String x:Key="SetUnitSize">设置Unit尺寸</sys:String>
+    <sys:String x:Key="SetUnitLeftTop">设置Unit左上角的位置</sys:String>
+    <sys:String x:Key="SetUnitRightBottom">设置Unit右下角的位置</sys:String>
+    <sys:String x:Key="NoCurFrameDataTips">请先采集或加载一张图片！</sys:String>
+    <sys:String x:Key="CreateROI">创建ROI</sys:String>
+    <sys:String x:Key="DeleteROI">删除ROI</sys:String>
+    <sys:String x:Key="SetStagePos">设置机械坐标</sys:String>
 </ResourceDictionary>

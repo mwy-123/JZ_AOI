@@ -38,16 +38,6 @@ namespace JZNB.AOI.Model
         public string CameraKey { get; set; }
 
         /// <summary>
-        /// 光源值
-        /// </summary>
-        public int LightValue { get; set; }
-
-        /// <summary>
-        /// 光源键值
-        /// </summary>
-        public string LightKey { get; set; }
-
-        /// <summary>
         /// 镜头Key值
         /// </summary>
         public string LensKey { get; set; }
@@ -57,6 +47,11 @@ namespace JZNB.AOI.Model
         /// </summary>
         public RowColumn UnitRowColumn { get; set; }
 
+        public bool IsUseShapeModel {  get; set; } = true;
+        public LightArg LightArg { get; set; } = new LightArg();
+        public VisionArg VisionArg { get; set; } = new VisionArg();
+        public ShapeModelFindArg FindShapeModelArg { get; set;} = new ShapeModelFindArg();
+        public NCCModelFindArg FindNCCModelArg { get; set;} = new NCCModelFindArg();
         /// <summary>
         /// Die所在的Die行列坐标
         /// </summary>
@@ -67,7 +62,9 @@ namespace JZNB.AOI.Model
         /// </summary>
         public double VisionThreshold { get; set;}
 
-        
+        /// <summary>
+        /// 卡尺保存参数
+        /// </summary>
         public CaliperSave CaliperInfo { get; set;} = new CaliperSave();
 
         /// <summary>
@@ -81,10 +78,6 @@ namespace JZNB.AOI.Model
         public Position2D TemplatePos { get; set; } = new Position2D();
 
         public string TemplatePath { get; set; } = "";
-
-
-
-
 
         public override string ToString()
         {

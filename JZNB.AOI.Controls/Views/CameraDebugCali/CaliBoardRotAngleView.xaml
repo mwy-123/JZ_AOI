@@ -97,7 +97,7 @@
                                 MinIntensity="{Binding SelectedCamera.LightControl.LightInfo.MinIntensity}"
                                 MaxIntensity="{Binding SelectedCamera.LightControl.LightInfo.MaxIntensity}"
                                 IsConnected="{Binding SelectedCamera.LightControl.IsConnected}"
-                                NumericBoxWidth="90"
+                                NumericBoxWidth="100"
                                 NumericBoxHeight="26"
                             Margin="0,0,0,10"/>
                     </StackPanel>

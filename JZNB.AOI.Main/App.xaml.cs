@@ -8,6 +8,7 @@ using JZNB.AOI.Controls.ViewModels.Camera;
 using JZNB.AOI.Controls.ViewModels.CameraDebugCali;
 using JZNB.AOI.Controls.ViewModels.Common;
 using JZNB.AOI.Controls.ViewModels.Data;
+using JZNB.AOI.Controls.ViewModels.EAP;
 using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Job;
 using JZNB.AOI.Controls.ViewModels.Motion;
@@ -41,6 +42,7 @@ using JZNB.AOI.Model.Camera.NinePointCali;
 using JZNB.AOI.Model.Camera.RotationCenterCali;
 using JZNB.AOI.Model.DbModel;
 using JZNB.AOI.Model.DbModel.Base;
+using JZNB.AOI.Model.DbModel.EAP;
 using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.Model.DbModel.Job.EAP;
 using JZNB.AOI.Model.DbModel.Tower;
@@ -53,6 +55,7 @@ using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
 using JZNB.AOI.Recipe.DieGapOpreation;
+using JZNB.AOI.Recipe.Crack.ViewModels;
 using JZNB.AOI.Recipe.DieShiftModule;
 using JZNB.AOI.Service.Alarm;
 using JZNB.AOI.Service.Camera;
@@ -76,6 +79,11 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Threading;
 using EventInfo = JZNB.AOI.Model.DbModel.Job.EAP.EventInfo;
+using JZNB.AOI.Service.Recipe.Crack;
+using JZNB.AOI.Service.Recipe;
+using JZNB.AOI.Service.Recipe.Theta;
+using JZNB.AOI.Service.Recipe.Offset;
+using JZNB.AOI.Service.Recipe.DieShiftRecipe;
 
 namespace JZNB.AOI.Main
 {
@@ -92,7 +100,7 @@ namespace JZNB.AOI.Main
             LogService.Instance.Init();
             var str = Utils.TryFindResource<string>("AppStartStr", "Application Started");
             LogService.Instance.Info(str, ModuleName);
-            InitDatabase();//默认屏蔽掉
+            //InitDatabase();//默认屏蔽掉
             InitGlobalData();
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
             DispatcherUnhandledException += App_DispatcherUnhandledException;
@@ -170,6 +178,7 @@ namespace JZNB.AOI.Main
                 return;
             }
             GlobalData.CommonConfig = commonConfig;
+            LogService.Instance.Info($"CheckEFEMIOEnable is {GlobalData.CommonConfig.CheckEFEMIOEnable}");  
             #endregion
 
             #region EFEM
@@ -212,11 +221,17 @@ namespace JZNB.AOI.Main
             GlobalData.EAPVariables = JobDBService<VariableInfo>.Instance!.AsQueryable().ToList();
             GlobalData.EAPEventReport = JobDBService<EventReportInfo>.Instance!.AsQueryable().ToList();
             GlobalData.EAPReports = JobDBService<ReportInfo>.Instance!.AsQueryable().ToList();
+            GlobalData.EAPConfig = BaseDBService<EAPConfigInfo>.Instance!.AsQueryable().First();
+            if (GlobalData.EAPConfig != null)
+            {
+                LogService.Instance.Debug(GlobalData.EAPConfig.toString(), ModuleName);
+            }
+            
             #endregion
 
 
             str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
         }
 
@@ -427,7 +442,7 @@ namespace JZNB.AOI.Main
 
             NavService.Container.AddSingleton<IAlarmService, AlarmService>();
             NavService.Container.AddSingleton<IUserService, UserService>();
-
+            NavService.Container.AddSingleton<CrackViewModel>();
             NavService.Container.AddSingleton<ConfigMainViewModel>();
             NavService.Container.AddSingleton<LogViewModel>();
             NavService.Container.AddSingleton<AlarmViewModel>();
@@ -441,6 +456,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<ConfigMainViewModel>();
             NavService.Container.AddSingleton<EFEMControlViewModel>();
             NavService.Container.AddSingleton<MotionService>();
+            NavService.Container.AddSingleton<CrackService>();
             NavService.Container.AddSingleton<UserManageViewModel>();
 
             NavService.Container.AddSingleton<CommonConfigViewModel>();
@@ -496,6 +512,15 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<EAPService>();
 
             NavService.Container.AddSingleton<DieShiftDataViewModel>();
+            NavService.Container.AddSingleton<EAPConfigViewModel>();
+
+            NavService.Container.AddSingleton<WaferThetaAlignmentByMarkService>();
+
+            NavService.Container.AddKeyedSingleton<IRecipeService,WaferThetaAlignmentByMarkService>("Theta");
+            NavService.Container.AddKeyedSingleton<IRecipeService,WaferOffsetAlignmentByMarkService>("Offset");
+            NavService.Container.AddKeyedSingleton<IRecipeService,CrackService>("Crack");
+            NavService.Container.AddKeyedSingleton<IRecipeService,DieShiftService>("DieShift");
+
         }
         void RegisterEFEMService()
         {
@@ -1193,6 +1218,33 @@ namespace JZNB.AOI.Main
                 }
             });
 
+            #endregion
+
+            #region EAP
+            //IsAnyTable: 判断数据库中是否存在某张表
+            if (BaseDBService<EAPConfigInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(EAPConfigInfo), false))
+            {
+                if (!BaseDBService<TowerConfigInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(EAPConfigInfo)))
+                {
+                    var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
+                    LogService.Instance.Error($"{str}:EAPConfigInfo", ModuleName);
+                    return;
+                }
+            }
+            //根据 EAPConfigInfo 模型特性创建对应表结构
+            BaseDBService<EAPConfigInfo>.Instance!.Context.CodeFirst.InitTables<EAPConfigInfo>();
+            if (!BaseDBService<EAPConfigInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(EAPConfigInfo), false))
+            {
+                var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                LogService.Instance.Error($"{str}:EAPConfigInfo", ModuleName);
+                return;
+            }
+            if (BaseDBService<EAPConfigInfo>.Instance!.AsInsertable(new EAPConfigInfo()).ExecuteCommand() == 0)
+            {
+                var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
+                LogService.Instance.Error($"{str}:EAPConfigInfo", ModuleName);
+                return;
+            }
             #endregion
 
         }

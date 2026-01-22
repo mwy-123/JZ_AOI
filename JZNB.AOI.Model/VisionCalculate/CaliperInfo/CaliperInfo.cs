@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
+using System.Xml.Serialization;
 
 namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
 {
@@ -37,7 +38,6 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
     /// </summary>
     public class CaliperSave
     {
-
         public RoiItem ShapeModeRoi { get; set; } = new RoiItem();
         public string ShapeModeHandlePath { get; set; } = string.Empty;
   

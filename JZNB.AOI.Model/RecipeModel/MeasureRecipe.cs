@@ -105,24 +105,9 @@ namespace JZNB.AOI.Model.RecipeModel
             }
             
         }
-        public static double HeightBaseValue = 1862.5;
-        public static Position3D White10X = new Position3D(42.6015,237.9857,-33.184);
-        public static Position3D Red10X = new Position3D(42.1074,108.7807,-33.1157);
-        public static Position3D HeightMeasurePos = new Position3D(42.6015,173.2717, -33.184);
-        public static double HeightMeasureZPos = -33.184;
 
         public static Position2D WaferCenter = new Position2D(187.5106,254.2474);
 
-        public static Position3D GetOffsetBetweenWhite10XHeightMeasure()
-        {
-            var res = new Position3D();
-            //42.6015,237.9857,-33.1797 - 42.6015,173.2717,-33.1247 = 0 , 64.714, -0.055
-            //5x - 10x
-            res.X = White10X.X - HeightMeasurePos.X;
-            res.Y = White10X.Y - HeightMeasurePos.Y;
-            res.Z = White10X.Z - HeightMeasurePos.Z;
-            return res;
-        }
         public static Position3D GetLensOffset10X()
         {
             /* 184.82
@@ -144,7 +129,7 @@ namespace JZNB.AOI.Model.RecipeModel
         {
             return -33.1247;
         }
-        private static MeasureRecipe LoadReicipe(string filePath)
+        public static MeasureRecipe LoadReicipe(string filePath)
         {
             try
             {

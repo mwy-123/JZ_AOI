@@ -7,7 +7,8 @@ using OpenCvSharp;
 using System;
 using System.Drawing;
 using System.Linq;
-using System.Windows.Media;  // ★ 添加引用
+using System.Windows.Media;
+using System.Xml.Serialization;  // ★ 添加引用
 
 namespace JZNB.AOI.Model.Camera.ROI
 {
@@ -77,18 +78,22 @@ namespace JZNB.AOI.Model.Camera.ROI
         /// </summary>
         public HObject Region = new HObject();
 
-
         public DrawArrowInfo DrawArrowInfo { get; set; } = new DrawArrowInfo();
 
         /// <summary>
         /// 绘制的halcon对象
         /// </summary>
+        
+        [XmlIgnore]
         public HDrawingObject DrawingObject;
+
 
         /// <summary>
         /// 箭头轮廓对象 (用于显示)
         /// </summary>
+        [XmlIgnore]
         public HObject ArrowContour = new HObject();
+        
         #endregion
 
         #region 矩形参数 (Rectangle)
@@ -361,25 +366,25 @@ namespace JZNB.AOI.Model.Camera.ROI
                         Height = (int)(Row2.D - Row1.D);    // 高度 = 下行 - 上行
                         break;
                     case RoiType.RotatedRectangle:
-                        Row = DrawingObject.GetDrawingObjectParams("row");
-                        Col = DrawingObject.GetDrawingObjectParams("column");
-                        Phi = DrawingObject.GetDrawingObjectParams("phi");
-                        Length1 = DrawingObject.GetDrawingObjectParams("length1");
-                        Length2 = DrawingObject.GetDrawingObjectParams("length2");
+                        Row = DrawingObject.GetDrawingObjectParams("row").D;
+                        Col = DrawingObject.GetDrawingObjectParams("column").D;
+                        Phi = DrawingObject.GetDrawingObjectParams("phi").D;
+                        Length1 = DrawingObject.GetDrawingObjectParams("length1").D;
+                        Length2 = DrawingObject.GetDrawingObjectParams("length2").D;
                         if (isGenRegion) HOperatorSet.GenRectangle2(out Region, Row, Col, Phi, Length1, Length2);
                         break;
                     case RoiType.Circle:
-                        Row = DrawingObject.GetDrawingObjectParams("row");
-                        Col = DrawingObject.GetDrawingObjectParams("column");
-                        Radius = DrawingObject.GetDrawingObjectParams("radius");
+                        Row = DrawingObject.GetDrawingObjectParams("row").D;
+                        Col = DrawingObject.GetDrawingObjectParams("column").D;
+                        Radius = DrawingObject.GetDrawingObjectParams("radius").D;
                         if (isGenRegion) HOperatorSet.GenCircle(out Region, Row, Col, Radius);
                         break;
                     case RoiType.Ellipse:
-                        Row = DrawingObject.GetDrawingObjectParams("row");
-                        Col = DrawingObject.GetDrawingObjectParams("column");
-                        Phi = DrawingObject.GetDrawingObjectParams("phi");
-                        Radius1 = DrawingObject.GetDrawingObjectParams("radius1");
-                        Radius2 = DrawingObject.GetDrawingObjectParams("radius2");
+                        Row = DrawingObject.GetDrawingObjectParams("row").D;
+                        Col = DrawingObject.GetDrawingObjectParams("column").D;
+                        Phi = DrawingObject.GetDrawingObjectParams("phi").D;
+                        Radius1 = DrawingObject.GetDrawingObjectParams("radius1").D;
+                        Radius2 = DrawingObject.GetDrawingObjectParams("radius2").D;
                         if (isGenRegion) HOperatorSet.GenEllipse(out Region, Row, Col, Phi, Radius1, Radius2);
                         break;
                     default:

@@ -112,10 +112,6 @@ namespace JZNB.AOI.Controls.Views.Recipe
                 _cols = maxCol;
 
                 DrawGridInsideCircleToRect(maxRow, maxCol);
-
-
-
-
             }
 
             //根据获得的行列生成长方形
@@ -491,15 +487,17 @@ namespace JZNB.AOI.Controls.Views.Recipe
         int _cols;
         private Path _notch;
         private NotchDirection _notchType = NotchDirection.Top;
-       /* private void DiawSector(NotchDirection notchType)
+        private void DiawSector(NotchDirection notchType)
         {
             //Path path = new Path();
-            if(_notch != null)
+            if (_notch != null)
             {
                 WaferMapCanvas.Children.Remove(_notch);
             }
-            double radius = WaferCircle.RadiusX;
-            Point center = GetCircleCenter();
+            double canvasWidth = WaferMapCanvas.Width;
+            double canvasHeight = WaferMapCanvas.Height;
+            double radius = Math.Min(canvasWidth, canvasHeight) / 2;
+            Point center = _circleCenter;
             Path notch = new Path();
             _notch = notch;
             notch.StrokeThickness = 1;
@@ -510,12 +508,12 @@ namespace JZNB.AOI.Controls.Views.Recipe
             if (notchType == NotchDirection.Top)
             {
                 double startPosX = center.X;
-                
+
                 double startPosY = radius / 15;
-                if(startPosY > _girdSize.Y)
+                if (startPosY > _girdSize.Y)
                 {
-                    startPosY = _girdSize.Y/2 ;
-                
+                    startPosY = _girdSize.Y / 2;
+
                 }
                 if (startPosY > _circleRadius / 15)
                 {
@@ -525,10 +523,10 @@ namespace JZNB.AOI.Controls.Views.Recipe
                 double rightAngleRadians = 300 * Math.PI / 180.0;
                 double leftAngleRadians = 240 * Math.PI / 180.0;
                 // <LineSegment x:Name="NotchLine1" Point="290,2"/>
-            
+
                 double line1X = startPosX + startPosY * Math.Cos(leftAngleRadians);
                 double line1Y = startPosY + startPosY * Math.Sin(leftAngleRadians);
-                LineSegment NotchLine1 = new LineSegment() ;
+                LineSegment NotchLine1 = new LineSegment();
                 NotchLine1.Point = new Point(line1X, line1Y);
                 NotchFigure.Segments.Add(NotchLine1);
                 //<ArcSegment x:Name="NotchArc" Point="310,2" Size="280,600" SweepDirection="Clockwise" IsLargeArc="False" />
@@ -540,7 +538,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
                 NotchFigure.Segments.Add(arcSegment);
                 //<LineSegment x:Name="NotchLine2" Point="300,20"/>
-                LineSegment NotchLine2= new LineSegment();
+                LineSegment NotchLine2 = new LineSegment();
                 NotchLine2.Point = new Point(startPosX, startPosY);
                 NotchFigure.Segments.Add(NotchLine2);
 
@@ -548,25 +546,21 @@ namespace JZNB.AOI.Controls.Views.Recipe
             pthGeometry.Figures.Add(NotchFigure);
             notch.Data = pthGeometry;
             WaferMapCanvas.Children.Add(notch);
-        }*/
+        }
 
         private void DrawCircle()
         {
-            
             double canvasWidth = WaferMapCanvas.Width;
             double canvasHeight = WaferMapCanvas.Height;
 
             double radius = Math.Min(canvasWidth, canvasHeight) / 2;
-           /* WaferCircle.RadiusX = radius;
+
+            /* WaferCircle.RadiusX = radius;
             WaferCircle.RadiusY = radius;
             WaferCircle.Center = new Point(canvasWidth / 2, canvasHeight /2 );*/
 
-          
-            
             Point leftTop = new Point(0,0);
-
         
-
             _circleCenter.X = leftTop.X + radius;
             _circleCenter.Y = leftTop.Y + radius;
             _circleRadius = radius;
@@ -588,7 +582,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
             {
                 DrawGridInsideCircleToRect(_rows, _cols);
             }
-            //DiawSector(NotchDirection.Top);
+      
         }
 
         void DrawUnit(int row, int column,double width,double height)

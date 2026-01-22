@@ -3,8 +3,6 @@ using HalconDotNet;
 using JZNB.AOI.Common;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
-
-
 using System.Drawing.Imaging;
 using System.IO;
 using System.Runtime;

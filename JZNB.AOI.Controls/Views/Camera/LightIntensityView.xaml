@@ -80,8 +80,8 @@
                               DecimalPlaces="{Binding DecimalPlaces, ElementName=Root}"
                               IsEnabled="{Binding IsConnected, ElementName=Root}"
                               Width="{Binding NumericBoxWidth, ElementName=Root,FallbackValue=80}"
-                              MinWidth="80"
-                              MaxHeight=" 80"
+                              MinWidth="60"
+                              MaxHeight="60"
                               Height="{Binding NumericBoxHeight, ElementName=Root}"/>
 
             <!-- 单位 -->

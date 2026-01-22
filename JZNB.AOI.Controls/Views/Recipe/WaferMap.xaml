@@ -1,0 +1,20 @@
+﻿<UserControl x:Class="JZNB.AOI.Controls.Views.Recipe.WaferMap"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Recipe"
+             xmlns:i ="http://schemas.microsoft.com/xaml/behaviors"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="700">
+        <Grid>
+        <Canvas  PreviewMouseWheel="WaferMapCanvas_PreviewMouseWheel" PreviewMouseRightButtonDown="WaferMapCanvas_PreviewMouseRightButtonDown" x:Name="mainCanvas" Background="White" 
+                SizeChanged="MainCanvas_SizeChanged">
+            <i:Interaction.Behaviors>
+            </i:Interaction.Behaviors>
+            <Canvas.RenderTransform>
+                <ScaleTransform x:Name="MapScaleTransform" />
+            </Canvas.RenderTransform>
+        </Canvas>
+        </Grid>
+</UserControl>

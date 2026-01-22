@@ -15,8 +15,8 @@
     <Border Background="{DynamicResource UserControlDefaultBackground}">
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="auto"/>
-                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="20*"/>
+                <ColumnDefinition Width="21*"/>
             </Grid.ColumnDefinitions>
             <Grid Grid.Column="0">
                 <Grid.RowDefinitions >
@@ -33,7 +33,52 @@
                                     <Button Content="{DynamicResource ImportWaferMap}" Command="{Binding ImportWaferMapCommand}" Margin="5,0"/>
                                     <Button Content="{DynamicResource ExportWaferMap}" Command="{Binding ExportWaferMapCommand}" Margin="5,0"/>
                                 </StackPanel>
-                        
+                                <GroupBox Margin="10,5" Style="{DynamicResource BaseStyle}" Header="{DynamicResource WaferImageArg}">
+                                    <StackPanel >
+                                        <StackPanel Margin="5" Orientation="Horizontal">
+                                            <TextBlock Text="{DynamicResource JumpDistance}" VerticalAlignment="Center"/>
+                                            <TextBlock Margin="5,0" Text=":" VerticalAlignment="Center"/>
+                                            <TextBox Text="{Binding WaferJumpDistance}" Width="100"/>
+                                            <TextBlock Margin="5,0" Text="px" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="5" Orientation="Horizontal">
+                                            <TextBlock Text="{DynamicResource Overlap}" VerticalAlignment="Center"/>
+                                            <TextBlock Margin="5,0" Text=":" VerticalAlignment="Center"/>
+                                            <TextBox Text="{Binding WaferOverlap}" Width="100"/>
+                                            <TextBlock Margin="5,0" Text="%" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{DynamicResource TilImageScale}" VerticalAlignment="Center"/>
+                                            <TextBlock Text=":" Margin="3" VerticalAlignment="Center"/>
+                                            <TextBox ToolTip="0-1" Width="50" Text="{Binding TilWaferImageScale}" VerticalAlignment="Center"/>
+                                            <Button Margin="10,0" Content="TilIamge" Command="{Binding TilIamgeCommand}"/>
+                                            <Button Content="{DynamicResource LoadStr}" ToolTip="Load wafer image" Command="{Binding LoadWaferMapImageCommand}" Margin="5,0"/>
+                                        </StackPanel>
+                             
+                                    </StackPanel>
+
+                                </GroupBox>
+                                <GroupBox Margin="10,0" Style="{DynamicResource BaseStyle}" Header="{DynamicResource SetROI}">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="10,0" >
+                                            <TextBlock Margin="5,0,0,0" Text="Unit count" VerticalAlignment="Center"/>
+                                            <TextBlock Margin="3" Text=":" VerticalAlignment="Center"/>
+                                            <TextBox Margin="3" Width="50" Text="{Binding FindUnitCount}" VerticalAlignment="Center"/>
+                                            <CheckBox Content="{DynamicResource IsUseShapeModel}" Margin="10,0" IsChecked="{Binding IsUseShapeModel}"/>
+                                            <CheckBox Content="{DynamicResource ShowModelFindArg}" IsChecked="{Binding IsShowModelFindArg}"/>
+                                        </StackPanel>
+                         
+                                        <Grid Margin="5,0">
+                                            <recipeControls:SetModelFindArgView FindArg="{Binding ModelFindArg}" Visibility="{Binding ModelFindArgVisibility}" />
+                                        </Grid>
+                                        <StackPanel Margin="10,5" Orientation="Horizontal">
+                                            <Button Margin="5,0" Content="{DynamicResource SetROI}" Command="{Binding SetUnitRoiCommand}"/>
+                                            <Button Margin="5,0" Content="{DynamicResource TestFindMark}" Command="{Binding TestFindUnitCommand}"/>
+                                            <Button Margin="5,0" Content="setCL" Command="{Binding SetCameraLensCommand}"/>
+
+                                        </StackPanel>
+                                    </StackPanel>
+                                </GroupBox>
                                 <GroupBox Margin="10,5" Style="{DynamicResource BaseStyle}" Header="{DynamicResource WaferMapRowColumn}">
                                     <StackPanel >
                                         <StackPanel Orientation="Horizontal">
@@ -43,63 +88,15 @@
                                             <TextBlock Margin="3,0,0,0" Text="{DynamicResource ColumnStr}" VerticalAlignment="Center"/>
                                             <TextBlock Margin="5" Text=":" VerticalAlignment="Center"/>
                                             <TextBox Width="30" Margin="5" Text="{Binding MapColumn}"/>
-                                            <Button Content="{DynamicResource LoadStr}" Command="{Binding LoadWaferMapImageCommand}" Margin="5,0"/>
                                             <Button Content="CreateWaferMap" Command="{Binding CreateWaferMapCommand}" Margin="5,0"/>
 
                                         </StackPanel>
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Margin="10,0,0,0" Text="min sorce" VerticalAlignment="Center"/>
-                                            <TextBlock Margin="3" Text=":" VerticalAlignment="Center"/>
-                                            <TextBox Margin="3" Width="50" Text="{Binding FindUnitMinSorce}" VerticalAlignment="Center"/>
-
-                                            <TextBlock Margin="5,0,0,0" Text="Unit count" VerticalAlignment="Center"/>
-                                            <TextBlock Margin="3" Text=":" VerticalAlignment="Center"/>
-                                            <TextBox Margin="3" Width="50" Text="{Binding FindUnitCount}" VerticalAlignment="Center"/>
-
-
-                                            <CheckBox Content="IsShapeModel" IsChecked="{Binding IsShapeModel}"/>
-
-                                        </StackPanel>
+                            
                                     </StackPanel>
                                   
                                 </GroupBox>
-                                <Grid>
-                                    <GroupBox Margin="10,5" Style="{DynamicResource BaseStyle}" Header="{DynamicResource Set}">
-                                        <StackPanel>
-                                            <StackPanel Margin="5" Orientation="Horizontal">
-                                                <TextBlock Text="{DynamicResource JumpDistance}" VerticalAlignment="Center"/>
-                                                <TextBlock Margin="5,0" Text=":" VerticalAlignment="Center"/>
-                                                <TextBox Text="{Binding WaferJumpDistance}" Width="100"/>
-                                                <TextBlock Margin="5,0" Text="px" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                            <StackPanel Margin="5" Orientation="Horizontal">
-                                                <TextBlock Text="{DynamicResource Overlap}" VerticalAlignment="Center"/>
-                                                <TextBlock Margin="5,0" Text=":" VerticalAlignment="Center"/>
-                                                <TextBox Text="{Binding WaferOverlap}" Width="100"/>
-                                                <TextBlock Margin="5,0" Text="%" VerticalAlignment="Center"/>
-                                            </StackPanel>
-
-                                        </StackPanel>
-                                    </GroupBox>
-                                </Grid>
-
-                                <StackPanel Margin="10,5" Orientation="Horizontal">
-                                    <Button Margin="5,0" Content="TilIamge" Command="{Binding TilIamgeCommand}"/>
-                                    <Button Margin="5,0" Content="{DynamicResource SetROI}" Command="{Binding SetUnitRoiCommand}"/>
-                                    <Button Margin="5,0" Content="{DynamicResource GetUnitSize}" Command="{Binding GetUnitSizeCommand}"/>
-                                    <Button Margin="5,0" Content="{DynamicResource TestFindMark}" Command="{Binding TestFindUnitCommand}"/>
-                                    <Button Margin="5,0" Content="setCL" Command="{Binding SetCameraLensCommand}"/>
-
-                                </StackPanel>
-                                <GroupBox Margin="10,5" Style="{DynamicResource BaseStyle}" Header="{Binding TipsHeader}" Visibility="{Binding TipsVisibility}">
-                                    <StackPanel>
-                                        <TextBox IsReadOnly="True" TextWrapping="Wrap"  Text="{Binding TipsText}"/>
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                            <Button Margin="5" Content="{Binding TeachButtonContent}" Command="{Binding TeachNextCommand}"/>
-                                            <Button Margin="5" Content="{DynamicResource Cancel}" Command="{Binding TeachCancelCommand}"/>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </GroupBox>
+                
+                             
                             </StackPanel>
                         </ScrollViewer>
                     
@@ -107,59 +104,102 @@
                     <TabItem Header="Unit info">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
                             <StackPanel >
-                                <StackPanel Orientation="Horizontal" Margin="5">
-                                    <Button Margin="5" Content="{DynamicResource Move}" Command="{Binding MoveToSeletedUnitCommand}" />
-                                    <Button Margin="5" Content="{DynamicResource Save}" Command="{Binding SaveUnitImageCommand}" />
-                                    <Button Margin="5" Content="{DynamicResource LoadStr}" Command="{Binding LoadUnitImageCommand}" />
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="5">
-                                    <TextBlock Margin="5" Text="{DynamicResource Overlap}" VerticalAlignment="Center"/>
-                                    <TextBlock Text=":" VerticalAlignment="Center"/>
-                                    <TextBox Margin="5" Text="{Binding UnitOverlap}" VerticalAlignment="Center" Width="60" />
-                                    <TextBlock Text="%" VerticalAlignment="Center" />
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="5">
-                                    <TextBlock Margin="5" Text="{DynamicResource JumpDistance}" VerticalAlignment="Center"/>
-                                    <TextBlock  Text=":" VerticalAlignment="Center"/>
-                                    <TextBox  Margin="5" Width="60" Text="{Binding UnitJumpDistance}" VerticalAlignment="Center"/>
-                                    <TextBlock  Text="px" VerticalAlignment="Center"/>
-                                </StackPanel>
                                 <GroupBox Grid.Column="1" Margin="10,5" Style="{DynamicResource BaseStyle}" Header="{DynamicResource UnitSize}">
-                                    <StackPanel>
-                                        <StackPanel Margin="5" Orientation="Horizontal">
-                                            <TextBlock Text="{DynamicResource X_mm}" VerticalAlignment="Center"/>
-                                            <TextBlock Margin="5,0" Text=":" VerticalAlignment="Center"/>
-                                            <TextBox Text="{Binding UnitSize.X}" Width="100"/>
-                                            <Button Margin="5" Content="SetUnitLeftTop" Command="{Binding SetUnitSizeLeftTopCommand}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <StackPanel Margin="5" Orientation="Horizontal">
+                                                <TextBlock Text="{DynamicResource Width_mm}" VerticalAlignment="Center"/>
+                                                <TextBlock Margin="5,0" Text=":" VerticalAlignment="Center"/>
+                                                <TextBox Text="{Binding UnitSize.X,StringFormat={}{0:F5}}" Width="100"/>
+                                                
+                                            </StackPanel>
+                                            <StackPanel Margin="5" Orientation="Horizontal">
+                                                <TextBlock Text="{DynamicResource Height_mm}" VerticalAlignment="Center"/>
+                                                <TextBlock Margin="5,0" Text=":" VerticalAlignment="Center"/>
+                                                <TextBox Text="{Binding UnitSize.Y,StringFormat={}{0:F5}}" Width="100"/>
+                                            </StackPanel>
                                         </StackPanel>
-                                        <StackPanel Margin="5" Orientation="Horizontal">
-                                            <TextBlock Text="{DynamicResource Y_mm}" VerticalAlignment="Center"/>
-                                            <TextBlock Margin="5,0" Text=":" VerticalAlignment="Center"/>
-                                            <TextBox Text="{Binding UnitSize.Y}" Width="100"/>
-                                            <Button Margin="5" Content="SetUnitRightBottom" Command="{Binding SetUnitSizeRightBottomCommand}" />
+                                        <StackPanel Grid.Column="1">
+                                            <Border BorderBrush="LightGray" HorizontalAlignment="Left" BorderThickness="1" Width="auto">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{DynamicResource Tips}" VerticalAlignment="Center"/>
+                                                    <TextBlock Text=":" VerticalAlignment="Center"/>
+                                                    <TextBlock Margin="5" VerticalAlignment="Center" Text="{Binding SetUnitSizeTips}" HorizontalAlignment="Left" TextWrapping="Wrap" Width="300"/>
+                                                    
+                                                </StackPanel>
+                                            </Border>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                                                <Button Margin="5" HorizontalAlignment="Left" Content="{DynamicResource SetUnitLeftTop}" IsEnabled="{Binding SetUnitLeftTopEnable}" Command="{Binding SetUnitSizeLeftTopCommand}" />
+                                                <Button Margin="5" HorizontalAlignment="Left" Content="{DynamicResource SetUnitRightBottom}" IsEnabled="{Binding SetUnitRightBottomEnable}" Command="{Binding SetUnitSizeRightBottomCommand}" />
+                                            </StackPanel>
                                         </StackPanel>
-                                    </StackPanel>
+                                    </Grid>
+                            
                                 </GroupBox>
                                 <GroupBox Grid.Column="1" Margin="10,5" Style="{DynamicResource BaseStyle}" Header="UnitStep">
-                                    <StackPanel>
-                                        <StackPanel Margin="5" Orientation="Horizontal">
-                                            <TextBlock Text="{DynamicResource X_mm}" VerticalAlignment="Center"/>
-                                            <TextBlock Margin="5,0" Text=":" VerticalAlignment="Center"/>
-                                            <TextBox Text="{Binding UnitStep.X}" Width="100"/>
-                                            <Button Margin="5" Content="SetStepUnitFirst" Command="{Binding SetStepUnitFirstCommand}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <StackPanel Margin="5" Orientation="Horizontal">
+                                                <TextBlock Text="{DynamicResource X_mm}" VerticalAlignment="Center"/>
+                                                <TextBlock Margin="5,0" Text=":" VerticalAlignment="Center"/>
+                                                <TextBox Text="{Binding UnitStep.X,StringFormat={}{0:F5}}" Width="100"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="5" Orientation="Horizontal" >
+                                                <TextBlock Text="{DynamicResource Y_mm}" VerticalAlignment="Center"/>
+                                                <TextBlock Margin="5,0" Text=":" VerticalAlignment="Center"/>
+                                                <TextBox Text="{Binding UnitStep.Y,StringFormat={}{0:F5}}" Width="100"/>
+                                            </StackPanel>
+                                        
                                         </StackPanel>
-                                        <StackPanel Margin="5" Orientation="Horizontal">
-                                            <TextBlock Text="{DynamicResource Y_mm}" VerticalAlignment="Center"/>
-                                            <TextBlock Margin="5,0" Text=":" VerticalAlignment="Center"/>
-                                            <TextBox Text="{Binding UnitStep.Y}" Width="100"/>
-                                            <Button Margin="5" Content="SetStepUnitNext" Command="{Binding SetStepUnitNextCommand}" />
+                                        <StackPanel Grid.Column="1">
+                                            <Border Height="auto" BorderBrush="LightGray" HorizontalAlignment="Left" BorderThickness="1" Width="auto">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{DynamicResource Tips}"  VerticalAlignment="Center"/>
+                                                    <TextBlock Text=":" VerticalAlignment="Center"/>
+                                                    <TextBlock Margin="5" VerticalAlignment="Center" Text="{Binding SetUnitStepTips}" HorizontalAlignment="Left" TextWrapping="Wrap" Width="300"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                                                <Button Margin="5" Content="SetStepUnitFirst" IsEnabled="{Binding SetUnitStepFirstEnable}" Command="{Binding SetStepUnitFirstCommand}" />
+                                                <Button Margin="5" Content="SetStepUnitNext" IsEnabled="{Binding SetUnitStepNextEnable}" Command="{Binding SetStepUnitNextCommand}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Grid>
+                               
+                                </GroupBox>
+                                <GroupBox Margin="10,5" Style="{DynamicResource BaseStyle}" Header="Set unit iamge arg" >
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="5,0">
+                                            <TextBlock Margin="5" Text="{DynamicResource Overlap}" VerticalAlignment="Center"/>
+                                            <TextBlock Text=":" VerticalAlignment="Center"/>
+                                            <TextBox Margin="5" Text="{Binding UnitOverlap}" VerticalAlignment="Center" Width="60" />
+                                            <TextBlock Text="%" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="5">
+                                            <TextBlock Margin="5" Text="{DynamicResource JumpDistance}" VerticalAlignment="Center"/>
+                                            <TextBlock  Text=":" VerticalAlignment="Center"/>
+                                            <TextBox  Margin="5" Width="60" Text="{Binding UnitJumpDistance}" VerticalAlignment="Center"/>
+                                            <TextBlock  Text="px" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="10,0">
+                                            <TextBlock Text="{DynamicResource TilImageScale}" VerticalAlignment="Center"/>
+                                            <TextBlock Text=":" Margin="3" VerticalAlignment="Center"/>
+                                            <TextBox ToolTip="0-1" Width="50" Text="{Binding TilUnitImageScale}" VerticalAlignment="Center"/>
+                                            <Button Margin="10,0" Content="TilIamge" Command="{Binding TilUnitIamgeCommand}"/>
+                                            <Button Margin="5,0" Content="{DynamicResource LoadStr}" Command="{Binding LoadUnitImageCommand}" />
                                         </StackPanel>
                                     </StackPanel>
                                 </GroupBox>
-                                <StackPanel Orientation="Horizontal" Margin="5" HorizontalAlignment="Right">
-
-                                    <Button Margin="5" Content="{DynamicResource Move}" Command="{Binding MoveToStartPosCommand}" />
-
+                                <StackPanel Orientation="Horizontal" Margin="5">
+                                    <Button Margin="5" Content="{DynamicResource Move}" ToolTip="{DynamicResource MoveToSelectedUnit}" Command="{Binding MoveToSeletedUnitCommand}" />
                                     <Button Margin="5" Content="{DynamicResource GetUnitMap}" Command="{Binding GetUnitMapCommand}" />
                                 </StackPanel>
                             </StackPanel>
@@ -246,57 +286,77 @@
                     </TabItem>
                 </TabControl>
                 <Grid Grid.Row="1" Margin="5">
-                    <motionControls:SingleAxisUC HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <motionControls:SingleAxisUC HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+                    </StackPanel>
                 </Grid>
             </Grid>
             <Grid Margin="5" Grid.Column="1"> 
                 <TabControl SelectedItem="{Binding SelectedTabItem}">
                     <TabItem Header="{DynamicResource WaferMap}">
-                        <recipeControls:WaferMapControl ItemsSource="{Binding UnitInfos}" SelectedUnit="{Binding SelectedUnit}" />
+                        <!--<recipeControls:WaferMapControl ItemsSource="{Binding UnitInfos}" SelectedUnit="{Binding SelectedUnit}" />-->
                     </TabItem>
                     <TabItem Header="{DynamicResource VisionView}">
-                        <Grid >
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            <StackPanel Orientation="Horizontal" Grid.Row="0">
-                                <cameraControls:SelectCameraView AutoLoadCameras="True" SelectedCamera="{Binding SelectedCamera}"/>
-                                <cameraControls:SwitchScopesView SelectLens="{Binding SelectLens}"  Lens="{Binding Lens}" LensSelectChangedCommand="{Binding LensSelectChangedCommand}"/>
-                                <cameraControls:GrabView  
-              IsSingleGrabEnabled="{Binding IsSingleGrabEnabled}"
-              IsContinuousGrabEnabled="{Binding IsContinuousGrabEnabled}"
-              IsContinuousStartVisible="{Binding IsContinuousStartVisible}"
-              IsContinuousStopVisible="{Binding IsContinuousStopVisible}"
-              IsIOGrabEnabled="{Binding IsIOGrabEnabled}"
-              IsIOStartVisible="{Binding IsIOStartVisible}"
-              IsIOStopVisible="{Binding IsIOStopVisible}"
-  
-              SingleGrabCommand="{Binding SingleGrabCommand}"
-              ContinuousGrabCommand="{Binding ContinuousGrabCommand}"
-              StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}"
-              StopIOGrabCommand="{Binding StopContinuousGrabCommand}"
-              IOGrabCommand="{Binding IOGrabCommand}"
-              SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
-
-                            </StackPanel>
-                            <Grid Grid.Row="1">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="5*"/>
-                                    <ColumnDefinition Width="95*"/>
-                                </Grid.ColumnDefinitions>
-                                <cameraControls:ImageOperationView  
-                            Grid.Column="0"
-                              DrawRectangleCommand="{Binding DrawRectangleCommand}"
-                              DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
-                              DrawCircleCommand="{Binding DrawCircleCommand}"
-                              DrawEllipseCommand="{Binding DrawEllipseCommand}"
-
-                              SaveImageCommand="{Binding SaveImageCommand}"
-                              LoadImageCommand="{Binding LoadImageCommand}"/>
-                                <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurrentFrameData}"  Grid.Column="1"/>
+                        <Border Grid.Column="1" Margin="0,0,5,0" BorderThickness="1" BorderBrush="Gray">
+                            <Grid >
+                                <Grid >
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="auto"/>
+                                        <RowDefinition Height="6*"/>
+                                    </Grid.RowDefinitions>
+                                    <StackPanel  Grid.Row="0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <cameraControls:SelectCameraView  AutoLoadCameras="True" ComboBoxWidth="100" SelectedCamera="{Binding SelectedCamera}"/>
+                                            <cameraControls:SwitchScopesView SelectLens="{Binding SelectLens}"  ComboBoxWidth="100"  Lens="{Binding Lens}" LensSelectChangedCommand="{Binding LensSelectChangedCommand}"/>
+                                            <cameraControls:GrabView IsSingleGrabEnabled="{Binding IsSingleGrabEnabled}"
+                                                IsContinuousGrabEnabled="{Binding IsContinuousGrabEnabled}"
+                                                IsContinuousStartVisible="{Binding IsContinuousStartVisible}"
+                                                IsContinuousStopVisible="{Binding IsContinuousStopVisible}"
+                                                IsIOGrabEnabled="{Binding IsIOGrabEnabled}"
+                                                IsIOStartVisible="{Binding IsIOStartVisible}"
+                                                IsIOStopVisible="{Binding IsIOStopVisible}"
+                                                SingleGrabCommand="{Binding SingleGrabCommand}"
+                                                ContinuousGrabCommand="{Binding ContinuousGrabCommand}"
+                                                StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}"
+                                                StopIOGrabCommand="{Binding StopContinuousGrabCommand}"
+                                                IOGrabCommand="{Binding IOGrabCommand}"
+                                                SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
+                                        </StackPanel>
+                                        <StackPanel Height="auto" Orientation="Horizontal" Margin="3,0">
+                                            <cameraControls:LightIntensityView VerticalAlignment="Center" ShowMinMaxIcons="True" Width="200" Foreground="Black"
+                                                CurrentIntensity="{Binding SelectedCamera.LightControl.CurrentIntensity, Mode=TwoWay}"
+                                                MinIntensity="{Binding SelectedCamera.LightControl.LightInfo.MinIntensity}"
+                                                MaxIntensity="{Binding SelectedCamera.LightControl.LightInfo.MaxIntensity}"
+                                                IsConnected="{Binding SelectedCamera.LightControl.IsConnected}"
+                                                NumericBoxWidth="50"
+                                                NumericBoxHeight="25"
+                                                Margin="0,0,0,5"/>
+                                            <cameraControls:ExposureGainView Margin="5,0,0,0" ExposureTime="{Binding SelectedCamera.Config.ExposureTime, Mode=TwoWay}"
+                                                Gain="{Binding SelectedCamera.Config.Gain, Mode=TwoWay}"
+                                                ApplyExposureCommand="{Binding ApplyExposureCommand}"
+                                                ApplyGainCommand="{Binding ApplyGainCommand}" Orientation="Horizontal"
+                                                TextBoxWidth="50" ItemSpacing="5" LabelWidth="50"
+                                                ShowTitle="False"
+                                                Title=""/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <Grid Grid.Row="1">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1*"/>
+                                            <ColumnDefinition Width="12*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <cameraControls:ImageOperationView VerticalAlignment="Top" HorizontalAlignment="Left" Grid.Column="0"
+                                                DrawRectangleCommand="{Binding DrawRectangleCommand}"
+                                                DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
+                                                DrawCircleCommand="{Binding DrawCircleCommand}"
+                                                DrawEllipseCommand="{Binding DrawEllipseCommand}"
+                                                SaveImageCommand="{Binding SaveImageCommand}"
+                                                LoadImageCommand="{Binding LoadImageCommand}"/>
+                                        <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurrentFrameData}" Grid.ColumnSpan="2" Margin="46,-10,0,10"/>
+                                    </Grid>
+                                </Grid>
                             </Grid>
-                        </Grid>
+                        </Border>
                     </TabItem>
       
                 </TabControl>

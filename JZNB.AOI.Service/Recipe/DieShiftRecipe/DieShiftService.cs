@@ -1,6 +1,7 @@
 ﻿using Dm.util;
 using HalconDotNet;
 using JZNB.AOI.Common;
+using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
@@ -16,21 +17,23 @@ using Microsoft.Extensions.DependencyInjection;
 using System.Collections.Concurrent;
 using System.Drawing.Imaging;
 using System.IO;
+using System.Reflection;
 
-namespace JZNB.AOI.Service.RecipeService
+namespace JZNB.AOI.Service.Recipe.DieShiftRecipe
 {
-    public class DieShiftService
+    public class DieShiftService:IRecipeService
     {
+        public string ModuleName { get; set; } = "DieShiftService";
+
         IHeightMeasureSensorService _heightMeasureSensorService;
         ICameraService _cameraService;
         IMotionService _motionService;
-        public DieShiftService(MeasureRecipe recipe)
+        public DieShiftService()
         {
             _heightMeasureSensorService = NavService.Services.GetService<IHeightMeasureSensorService>();
             _cameraService = NavService.Services?.GetService<ICameraService>();
             _motionService = NavService.Services?.GetService<IMotionService>();
-            _recipe = recipe;
-            _nowDieShift = recipe.DieShift;
+            
         }
         private MeasureRecipe _recipe;
         private DieShift _nowDieShift;
@@ -38,20 +41,28 @@ namespace JZNB.AOI.Service.RecipeService
         //异步线程控制CTS区分运动线程和处理线程
         private CancellationTokenSource _grabCTS;
         private CancellationTokenSource _processCTS;
-        public bool RunDieShift()
-        {
-            
-            return true;
-        }
+      
         private DateTime newJobTime;
         string timeStr;
         public bool Run(MeasureRecipe recipe)
         {
+
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
+            //脱机时候调试用
+            if (GlobalData.Simulation)
+            {
+                return true;
+            }
+
             if (recipe == null || _nowDieShift == null)
             {
                 LogService.Instance.Error("DieShiftService:Run:recipe or DieShift is null","DieShiftService");
                 return false;
             }
+            _recipe = recipe;
+            _nowDieShift = recipe.DieShift;
+
             newJobTime = DateTime.Now;
             timeStr = newJobTime.ToString("yy_MM_dd_HH_mm_ss");
 
@@ -90,7 +101,7 @@ namespace JZNB.AOI.Service.RecipeService
             var measureUnit = GetOffsetUnits(recipe, _nowDieShift.MeasureUnits);
 
             //获取所有选测Die信息,并且赋值diemark点的stage坐标
-            var res = GetAllDiesAndSetXY(measureUnit, recipe.WaferMapInfo.CameraKey, recipe.WaferMapInfo.LensKey);
+            var res = GetAllDiesAndSetXY(measureUnit, recipe.WaferMapInfo.WaferMapCameraKey, recipe.WaferMapInfo.WaferMapLensKey);
 
             //测高并且补全选测Die的拍照高度
             SetDiesCameraHeight(measureUnit, _heightMeasureSensorService, _motionService);
@@ -132,10 +143,13 @@ namespace JZNB.AOI.Service.RecipeService
             string path = Path.Combine(imageSaveDir, csvName);
             string markpath = Path.Combine(imageSaveDir, markcsvName);
             //CsvHelper.ExportToCsv<DieShiftResultInfo>(resultsForCSV, path);
-            JsonSerializerHelper.SerializeToFile<Position2D>(allmarks, markpath);
+            JsonSerializerHelper.SerializeToFile(allmarks, markpath);
             _nowDieShift.SetRunningMarksPath(markpath);
            
             GC.Collect();
+
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
             return true;
         }
 
