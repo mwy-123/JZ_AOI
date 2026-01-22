@@ -49,6 +49,7 @@ namespace JZNB.AOI.Globals.Turret
 
         public bool Connect()
         {
+
             _comLink = new ComLinkHelper(TurretConfig!.SerialPort, TurretConfig.SerialPortBaudRate, TurretConfig.SerialPortDataBits, TurretConfig.SerialPortParity,
                 TurretConfig.SerialPortStopBits, TurretConfig.SerialPortHandshake);
             _modbusHelper = new ModbusHelper(_comLink);

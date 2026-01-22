@@ -1,5 +1,6 @@
 ﻿using JZNB.AOI.Globals.Map;
 using JZNB.AOI.Globals.Tower;
+using JZNB.AOI.Model;
 using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.Camera.RotationCenterCali;
@@ -166,5 +167,6 @@ namespace JZNB.AOI.Globals
         public static SystemCaliData SystemCaliData = new();
 
         public static BaseMapFileHelper? MapFileHelper { get; set; }
+
     }
 }

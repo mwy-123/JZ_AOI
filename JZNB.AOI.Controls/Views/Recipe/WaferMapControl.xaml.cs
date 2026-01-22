@@ -59,7 +59,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
         }
 
         private void OnSelectedUnitChanged(object oldValue, object newValue)
-        { 
+        {
 
         }
         public IEnumerable ItemsSource
@@ -98,11 +98,11 @@ namespace JZNB.AOI.Controls.Views.Recipe
                 // 获取数据源
                 foreach (var item in waferMapItems)
                 {
-                    if(item.Row > maxRow)
+                    if (item.Row > maxRow)
                     {
                         maxRow = item.Row;
                     }
-                    if(item.Column > maxCol)
+                    if (item.Column > maxCol)
                     {
                         maxCol = item.Column;
                     }
@@ -238,15 +238,15 @@ namespace JZNB.AOI.Controls.Views.Recipe
                 }
             }
         }
-        private Dictionary<string,Tuple<int,int>> cellDics = new Dictionary<string, Tuple<int, int>>();
+        private Dictionary<string, Tuple<int, int>> cellDics = new Dictionary<string, Tuple<int, int>>();
         private List<Rectangle> rects = new List<Rectangle>();
         private Brush gridBrush = new SolidColorBrush(Colors.Gray);
-        private void DrawGridInsideCircleToRect(int rows, int cols )
+        private void DrawGridInsideCircleToRect(int rows, int cols)
         {
             Application.Current.Dispatcher.Invoke(() =>
             {
-               // WaferMapCanvas.Children.re(this);
-               foreach (Rectangle rect in rects) 
+                // WaferMapCanvas.Children.re(this);
+                foreach (Rectangle rect in rects)
                 {
                     WaferMapCanvas.Children.Remove(rect);
                 }
@@ -262,12 +262,12 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
             if (unit != null)
             {
-               
+
             }
 
 
-            double cellWidth = canvasWidth / (cols+1);
-            double cellHeight = canvasHeight / (rows+1);
+            double cellWidth = canvasWidth / (cols + 1);
+            double cellHeight = canvasHeight / (rows + 1);
             _girdSize = new Point(cellWidth, cellHeight);
             Color gridColor = Colors.Gray;
             gridBrush = new SolidColorBrush(gridColor);
@@ -277,12 +277,13 @@ namespace JZNB.AOI.Controls.Views.Recipe
             {
                 for (int col = 1; col <= cols; col++)
                 {
-                    if(!GetUnitByRowCol(row, col).IsActive)
-                    {
-                        continue;
-                    }
-                    double cellLeft = (col -1) * cellWidth;
-                    
+                    //if(!GetUnitByRowCol(row, col).IsActive)
+                    //{
+                    //    continue;
+                    //}
+                    bool bbb = GetUnitByRowCol(row, col).IsActive;
+                    double cellLeft = (col - 1) * cellWidth;
+
                     double cellTop = (row - 1) * cellHeight;
                     double cellRight = cellLeft + cellWidth;
                     double cellBottom = cellTop + cellHeight;
@@ -295,7 +296,8 @@ namespace JZNB.AOI.Controls.Views.Recipe
                     double dx = cellCenterX - circleCenterX;
                     double dy = cellCenterY - circleCenterY;
                     double distanceSquared = dx * dx + dy * dy;
-
+                    if (distanceSquared.Equals(double.NaN))
+                        continue;
                     //if (distanceSquared <= radius * radius)
                     Rect rect = new Rect();
                     rect.X = cellLeft;
@@ -305,21 +307,21 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
                     //if (IsRectInCircle(rect , _circleCenter, radius) )
                     {
-                        Color color = Colors.LightGreen;
+                        Color color = bbb ? Colors.LightGreen : Colors.LightGray;
                         // 绘制单元格边框
                         Rectangle cellRect = new Rectangle
                         {
-                            
+
                             Width = cellWidth,
                             Height = cellHeight,
                             Stroke = gridBrush,
                             StrokeThickness = 0.5,
                             Fill = new SolidColorBrush(color)
                         };
-                        cellRect.Name = "cell"+i.ToString();
+                        cellRect.Name = "cell" + i.ToString();
                         cellDics.Add("cell" + i.ToString(), new Tuple<int, int>(row, col));
                         cellRect.MouseLeftButtonDown += CellRect_MouseLeftButtonDown; ;
-                  
+
                         Canvas.SetLeft(cellRect, cellLeft);
                         Canvas.SetTop(cellRect, cellTop);
                         WaferMapCanvas.Children.Add(cellRect);
@@ -340,24 +342,24 @@ namespace JZNB.AOI.Controls.Views.Recipe
                         Canvas.SetTop(coordText, cellTop + 2);
                         WaferMapCanvas.Children.Add(coordText);*/
                     }
-                  
+
                 }
             }
 
             // 可选：绘制完整的格子线（但只在圆形内可见）
             // 由于单元格已经绘制，这里可以跳过，或者添加更细的线
         }
-        private bool IsUnitActive( int row, int col)
+        private bool IsUnitActive(int row, int col)
         {
-     
-           if(ItemsSource is IEnumerable<UnitInfo>)
+
+            if (ItemsSource is IEnumerable<UnitInfo>)
             {
                 foreach (UnitInfo item in ItemsSource)
-                { 
+                {
                     if (item.Row == row && item.Column == col)
                     {
                         if (item.IsActive)
-                        { 
+                        {
                             return true;
 
                         }
@@ -378,11 +380,11 @@ namespace JZNB.AOI.Controls.Views.Recipe
             ;
         }
 
-        private static bool IsRectInCircle(Rect rect, Point center,double radius)
+        private static bool IsRectInCircle(Rect rect, Point center, double radius)
         {
             List<Point> rectPoint = new List<Point>();
             Point leftTop = new Point(rect.X, rect.Y);
-           
+
             Point rightTop = new Point(rect.X + rect.Width, rect.Y);
             Point leftBottom = new Point(rect.X, rect.Y + rect.Height);
             Point rightBottom = new Point(rect.X + rect.Width, rect.Y + rect.Height);
@@ -395,7 +397,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
             {
                 double dx = center.X - point.X;
                 double dy = center.Y - point.Y;
-                double d =  Math.Sqrt(dx * dx + dy * dy);
+                double d = Math.Sqrt(dx * dx + dy * dy);
                 if (d > radius)
                 {
                     isInRect = false;
@@ -448,10 +450,10 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
             return intersections;
         }
-       /* private Point GetCircleCenter()
-        {
-            return WaferCircle.Center;
-        }*/
+        /* private Point GetCircleCenter()
+         {
+             return WaferCircle.Center;
+         }*/
         private bool IsPointInCircle(Point point)
         {
             double dx = point.X - _circleCenter.X;
@@ -574,7 +576,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
             WaferMapCanvas.Height = canvasHeight;
             WaferMapCanvas.Background = Brushes.LightGray;
             DrawCircle();
-            if(_rows > 100|| _cols > 100)
+            if (_rows > 100 || _cols > 100)
             {
                 //DrawGridInsideCircleToGrid(_rows, _cols);
             }
@@ -585,7 +587,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
       
         }
 
-        void DrawUnit(int row, int column,double width,double height)
+        void DrawUnit(int row, int column, double width, double height)
         {
 
         }
@@ -622,7 +624,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
             var rect = e.Source as Rectangle;
             if (rect == null)
                 return;
-            if(_lastRectangle != null)
+            if (_lastRectangle != null)
             {
                 _lastRectangle.Stroke = gridBrush;
                 if (_lastRectangle == rect)
@@ -646,14 +648,14 @@ namespace JZNB.AOI.Controls.Views.Recipe
                 SelectedUnit = GetUnitByRowCol(re.Item1, re.Item2);
                 _lastRectangle = rect;
             }
-            
+
         }
         private UnitInfo GetUnitByRowCol(int row, int column)
         {
-            foreach(var item in ItemsSource)
+            foreach (var item in ItemsSource)
             {
-                var unit  = item as UnitInfo;
-                if(unit.Row == row && unit.Column == column)
+                var unit = item as UnitInfo;
+                if (unit.Row == row && unit.Column == column)
                 {
                     return unit;
                 }

@@ -396,6 +396,11 @@ namespace JZNB.AOI.Controls.Views.Recipe
             double centerX = canvasWidth / 2;
             double centerY = canvasHeight / 2;
 
+           
+            if(_rows % 2 == 0)
+            {
+
+            }
             List<Rectangle> rects = new List<Rectangle>();
 
             List<Point> poss = new List<Point>();
@@ -408,6 +413,8 @@ namespace JZNB.AOI.Controls.Views.Recipe
                     double y = row * cellHeight;
                     Point point = new Point(x, y);
                     poss.Add(point);
+
+
 
                     // 创建矩形
                     Rectangle rect = new Rectangle
@@ -437,7 +444,9 @@ namespace JZNB.AOI.Controls.Views.Recipe
                         Width = cellWidth,
                         Height = cellHeight
                     };
+
                     _dies.Add(die);
+
                 }
             }
 
@@ -475,6 +484,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
                 pos.X += offsetX;
                 pos.Y += offsetY;
 
+
                 // 计算矩形中心点
                 double rectCenterX = pos.X + cellWidth / 2;
                 double rectCenterY = pos.Y + cellHeight / 2;
@@ -486,6 +496,9 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
 
           
+                // 如果矩形在圆外，跳过不显示
+                /*if (distance > radius)
+                    continue;*/
                 Rect rectt = new Rect(pos.X, pos.Y, cellWidth, cellHeight);
                 if(!IsRectInCircle(rectt,new Point(centerX, centerY), radius))
                 {
@@ -688,6 +701,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
             return tooltipPanel;
         }
 
+
         private WaferDie lastSelectedDie;
         private void Rect_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
@@ -701,6 +715,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
         {
             // 查找对应的Die
             WaferDie selectedDie = _dies.Find(d => d.Rectangle == rect);
+              
             if (selectedDie != null)
             {
                 if(lastSelectedDie == selectedDie)
@@ -759,6 +774,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
     
             }
         }
+
         private void Rect_MouseLeave(object sender, MouseEventArgs e)
         {
             if (sender is Rectangle rect && rect.Fill != Brushes.LightBlue)

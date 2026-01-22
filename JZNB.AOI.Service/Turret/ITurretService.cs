@@ -43,7 +43,7 @@ namespace JZNB.AOI.Service.Turret
         /// <summary>
         /// 连接所有已启用的转塔
         /// </summary>
-        void ConnectAll();
+        bool ConnectAll();
 
         /// <summary>
         /// 断开所有转塔

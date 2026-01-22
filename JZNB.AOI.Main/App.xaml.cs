@@ -28,7 +28,6 @@ using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Globals.Camera.Bopixels;
 using JZNB.AOI.Globals.Light;
-using JZNB.AOI.Globals.Map;
 using JZNB.AOI.Globals.Result;
 using JZNB.AOI.Log.ViewModels;
 using JZNB.AOI.Logging;
@@ -80,6 +79,8 @@ using System.Windows;
 using System.Windows.Threading;
 using EventInfo = JZNB.AOI.Model.DbModel.Job.EAP.EventInfo;
 using JZNB.AOI.Service.Recipe.Crack;
+using JZNB.AOI.Recipe.Warpage;
+using JZNB.AOI.Recipe.Warpage.Views;
 using JZNB.AOI.Service.Recipe;
 using JZNB.AOI.Service.Recipe.Theta;
 using JZNB.AOI.Service.Recipe.Offset;
@@ -319,100 +320,6 @@ namespace JZNB.AOI.Main
             GlobalData.SystemCaliData = systemCali;
             #endregion
 
-
-          
-            #region motion
-            if (GlobalData.CommonConfig.ACSEnable)
-            {
-                GlobalData.MotionParams = BaseDBService<MotionParam>.Instance!.AsQueryable().ToList();
-                GlobalData.AxisInfos = BaseDBService<AxisInfo>.Instance!.AsQueryable().ToList();
-                var motion = NavService.Services?.GetRequiredService<IMotionService>();
-                if (!motion!.Connect("10.0.0.100"))
-                {
-                    LogService.Instance.Error("ACS Connected Failed", "ACS");
-                    return;
-                }
-
-                var tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.X.toString());
-                if (tmp == null)
-                {
-                    LogService.Instance.Error("Can not find axis X infomation");
-                    return;
-                }
-
-                var axisX = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
-
-
-                tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.Y.toString());
-                if (tmp == null)
-                {
-                    LogService.Instance.Error("Can not find axis Y infomation");
-                    return;
-                }
-
-                var axisY1 = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
-
-                tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.Y2.toString());
-                if (tmp == null)
-                {
-                    LogService.Instance.Error("Can not find axis Y infomation");
-                    return;
-                }
-                var axisY2 = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
-
-                tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.Z.toString());
-                if (tmp == null)
-                {
-                    LogService.Instance.Error("Can not find axis Z infomation");
-                    return;
-                }
-
-                var axisZ = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
-
-                tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.R.toString());
-                if (tmp == null)
-                {
-                    LogService.Instance.Error("Can not find axis R infomation");
-                    return;
-                }
-
-                var axisR = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
-                motion.SetAllAxises(axisX, axisY1, axisY2, axisZ, axisR);
-
-
-
-                var para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.X.toString() && m.Type == eType.HIGH.toString());
-                if (para == null)
-                {
-                    LogService.Instance.Error("Can not find axis X parameter");
-                    return;
-                }
-                motion!.AxisX!.SetParam(para);
-                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Y.toString() && m.Type == eType.HIGH.toString());
-                if (para == null)
-                {
-                    LogService.Instance.Error("Can not find axis Y parameter");
-                    return;
-                }
-                motion!.AxisY!.SetParam(para);
-                motion!.AxisY2!.SetParam(para);
-                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Z.toString() && m.Type == eType.HIGH.toString());
-                if (para == null)
-                {
-                    LogService.Instance.Error("Can not find axis Z parameter");
-                    return;
-                }
-                motion!.AxisZ!.SetParam(para);
-                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.R.toString() && m.Type == eType.HIGH.toString());
-                if (para == null)
-                {
-                    LogService.Instance.Error("Can not find axis R parameter");
-                    return;
-                }
-                motion!.AxisR!.SetParam(para);
-            }
-            #endregion
-
             #region Sensor
             var sensor = NavService.Services?.GetRequiredService<IHeightMeasureSensorService>();
 
@@ -549,6 +456,7 @@ namespace JZNB.AOI.Main
         {
             RecipeModule.RegisterModule();
             DieShiftModule.RegisterModule();
+            WarpageModule.RegisterModule();
             DieGapOpreationModule.RegisterModule();
         }
         /// <summary>

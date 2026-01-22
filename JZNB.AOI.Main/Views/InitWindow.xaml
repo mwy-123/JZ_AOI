@@ -4,29 +4,53 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:JZNB.AOI.Main.Views"
-        xmlns:vm="clr-namespace:JZNB.AOI.Main.ViewModels" FontSize="26"
+        xmlns:vm="clr-namespace:JZNB.AOI.Main.ViewModels"
+        FontSize="26"
         d:DataContext="{d:DesignInstance Type=vm:InitWindowViewModel}"
-        mc:Ignorable="d" WindowStyle="None" WindowStartupLocation="CenterScreen"
-        Background="{StaticResource LightInfoBrush}" MouseLeftButtonDown="Window_MouseLeftButtonDown"
-        Title="InitHardwareWindow" Height="450" Width="800">
+        mc:Ignorable="d"
+        WindowStyle="None"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource LightInfoBrush}"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown"
+        Title="InitHardwareWindow"
+        Height="450"
+        Width="800">
     <Grid  Margin="5">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition />
         </Grid.RowDefinitions>
-        <Button Content="&#xe71f;" Background="{StaticResource AccentBrush}" Margin="5"
-Template="{StaticResource IconFontButtonTemplate}" Tag="White"  HorizontalAlignment="Right"
-Command="{Binding CloseCommand}" WindowChrome.IsHitTestVisibleInChrome="True"
-CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}"/>
-        
-        <TextBlock Grid.Row="1" Text="{StaticResource ConfirmSafetyStr}" FontSize="20" FontWeight="Bold" 
-VerticalAlignment="Center" TextWrapping="Wrap" Margin="5" Style="{StaticResource TextBlockDefaultDanger}"/>
+        <Button Content="&#xe71f;"
+                Background="{StaticResource AccentBrush}"
+                Margin="5"
+                Template="{StaticResource IconFontButtonTemplate}"
+                Tag="White"
+                HorizontalAlignment="Right"
+                Command="{Binding CloseCommand}"
+                WindowChrome.IsHitTestVisibleInChrome="True"
+                CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}" />
 
-        <Border Grid.Row="2" BorderBrush="Gray" BorderThickness="1">
-            <Button Grid.Row="3" Content="{DynamicResource InitStr}" Style="{StaticResource ButtonDanger}" Width="200" Margin="10"
-        Command="{Binding InitCommand}" CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}"/>
+        <TextBlock Grid.Row="1"
+                   Text="{StaticResource ConfirmSafetyStr}"
+                   FontSize="20"
+                   FontWeight="Bold"
+                   VerticalAlignment="Center"
+                   TextWrapping="Wrap"
+                   Margin="5"
+                   Style="{StaticResource TextBlockDefaultDanger}" />
+
+        <Border Grid.Row="2"
+                BorderBrush="Gray"
+                BorderThickness="1">
+            <Button Grid.Row="3"
+                    Content="{DynamicResource InitStr}"
+                    Style="{StaticResource ButtonDanger}"
+                    Width="200"
+                    Margin="10"
+                    Command="{Binding InitCommand}"
+                    CommandParameter="{Binding .,RelativeSource={RelativeSource AncestorType=Window}}" />
         </Border>
 
         <Grid Grid.Row="4">
@@ -38,25 +62,115 @@ VerticalAlignment="Center" TextWrapping="Wrap" Margin="5" Style="{StaticResource
                 <RowDefinition />
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition/>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition />
             </Grid.ColumnDefinitions>
-            <Border Grid.Row="0" Grid.Column="0" BorderBrush="Gray" BorderThickness="1">
-                <TextBlock  Text="EFEM" Style="{StaticResource TextBlockDefaultPrimary}" Margin="5"/>
+            <Border Grid.Row="0"
+                    Grid.Column="0"
+                    BorderBrush="Gray"
+                    BorderThickness="1">
+                <TextBlock  Text="EFEM"
+                            Style="{StaticResource TextBlockDefaultPrimary}"
+                            Margin="5" />
             </Border>
-            <Border Grid.Row="0" Grid.Column="1" BorderBrush="Gray" BorderThickness="1"
+            <Border Grid.Row="0"
+                    Grid.Column="1"
+                    BorderBrush="Gray"
+                    BorderThickness="1"
                     Background="{Binding IsEFEMInitOK, Converter={StaticResource InitStateToBackgroundConverter}}">
-                <TextBlock  Text="{Binding EFEMInitMessage}" Style="{StaticResource TextBlockDefaultPrimary}" HorizontalAlignment="Left"
-                Margin="5"/>
+                <TextBlock  Text="{Binding EFEMInitMessage}"
+                            Style="{StaticResource TextBlockDefaultPrimary}"
+                            HorizontalAlignment="Left"
+                            Margin="5" />
             </Border>
 
-            <Border Grid.Row="1" Grid.Column="0" BorderBrush="Gray" BorderThickness="1">
-                <TextBlock  Text="Motion" Style="{StaticResource TextBlockDefaultPrimary}" Margin="5"/>
+            <Border Grid.Row="1"
+                    Grid.Column="0"
+                    BorderBrush="Gray"
+                    BorderThickness="1">
+                <TextBlock  Text="Motion"
+                            Style="{StaticResource TextBlockDefaultPrimary}"
+                            Margin="5" />
             </Border>
-            <Border Grid.Row="1" Grid.Column="1" BorderBrush="Gray" BorderThickness="1"
+            <Border Grid.Row="1"
+                    Grid.Column="1"
+                    BorderBrush="Gray"
+                    BorderThickness="1"
                     Background="{Binding IsMotionInitOK, Converter={StaticResource InitStateToBackgroundConverter}}">
-                <TextBlock  Text="{Binding MotionInitMessage}" Style="{StaticResource TextBlockDefaultPrimary}" HorizontalAlignment="Left"
-                    Margin="5"/>
+                <TextBlock  Text="{Binding MotionInitMessage}"
+                            Style="{StaticResource TextBlockDefaultPrimary}"
+                            HorizontalAlignment="Left"
+                            Margin="5" />
+            </Border>
+            <Border Grid.Row="2"
+                    Grid.Column="0"
+                    BorderBrush="Gray"
+                    BorderThickness="1">
+                <TextBlock  Text="Cammera"
+                            Style="{StaticResource TextBlockDefaultPrimary}"
+                            Margin="5" />
+            </Border>
+            <Border Grid.Row="2"
+                    Grid.Column="1"
+                    BorderBrush="Gray"
+                    BorderThickness="1"
+                    Background="{Binding IsCameraInitOK, Converter={StaticResource InitStateToBackgroundConverter}}">
+                <TextBlock  Text="{Binding CammeraInitMessage}"
+                            Style="{StaticResource TextBlockDefaultPrimary}"
+                            HorizontalAlignment="Left"
+                            Margin="5" />
+            </Border>
+            <Border Grid.Row="3"
+                    Grid.Column="0"
+                    BorderBrush="Gray"
+                    BorderThickness="1">
+                <TextBlock  Text="Turret"
+                            Style="{StaticResource TextBlockDefaultPrimary}"
+                            Margin="5" />
+            </Border>
+            <Grid Grid.Row="3"
+                  Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition />
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+                <Border BorderBrush="Gray"
+                        BorderThickness="1"
+                        Background="{Binding IsRedTurretInitOK, Converter={StaticResource InitStateToBackgroundConverter}}">
+                    <TextBlock  Text="{Binding RedTurretInitMessage}"
+                                Style="{StaticResource TextBlockDefaultPrimary}"
+                                HorizontalAlignment="Left"
+                                Margin="5" />
+                </Border>
+
+                <Border Grid.Row="1"
+                        BorderBrush="Gray"
+                        BorderThickness="1"
+                        Background="{Binding IsWhiteTurretInitOK, Converter={StaticResource InitStateToBackgroundConverter}}">
+                    <TextBlock  Text="{Binding WhiteTurretInitMessage}"
+                                Style="{StaticResource TextBlockDefaultPrimary}"
+                                HorizontalAlignment="Left"
+                                Margin="5" />
+                </Border>
+            </Grid>
+
+            <Border Grid.Row="4"
+                    Grid.Column="0"
+                    BorderBrush="Gray"
+                    BorderThickness="1">
+                <TextBlock  Text="Sensor"
+                            Style="{StaticResource TextBlockDefaultPrimary}"
+                            Margin="5" />
+            </Border>
+            <Border Grid.Row="4"
+                    Grid.Column="1"
+                    BorderBrush="Gray"
+                    BorderThickness="1"
+                    Background="{Binding IsSensorInitOK, Converter={StaticResource InitStateToBackgroundConverter}}">
+                <TextBlock  Text="{Binding SensorInitMessage}"
+                            Style="{StaticResource TextBlockDefaultPrimary}"
+                            HorizontalAlignment="Left"
+                            Margin="5" />
             </Border>
 
         </Grid>

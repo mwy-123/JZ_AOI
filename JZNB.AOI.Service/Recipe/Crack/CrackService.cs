@@ -28,7 +28,7 @@ namespace JZNB.AOI.Service.Recipe.Crack
 
             Recipe = recipe;
 
-
+            Recipe.WarpageMeasure.Run(recipe);
 
 
             str = Utils.TryFindResource("EndStr", "End");

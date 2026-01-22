@@ -72,6 +72,12 @@ namespace JZNB.AOI.Model.RecipeModel
             get { return _dieShift; }
             set { _dieShift = value; }
         }
+        private WarpageMeasure _WarpageMeasure = new WarpageMeasure();
+        public WarpageMeasure WarpageMeasure
+        {
+            get { return _WarpageMeasure; }
+            set { _WarpageMeasure = value; }
+        }
 
         private DieGapOpreation _diegapopreation = new DieGapOpreation();
         public DieGapOpreation DieGapOpreation

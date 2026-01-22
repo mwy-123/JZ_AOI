@@ -34,14 +34,6 @@ namespace JZNB.AOI.Service.Motion
         private int HomeBufferIndex { get; set; }
 
         /// <summary>
-        /// 到达最大速度加速度段所用时间
-        /// </summary>
-        private double accTime = 0;
-        /// <summary>
-        /// 到达最大速度运动的距离
-        /// </summary>
-        private double minPos = 0;
-        /// <summary>
         /// 单轴运动安全事件
         /// </summary>
         private event Func<double, bool>? SingleAxisMotionSafetyEvent;
@@ -128,14 +120,14 @@ namespace JZNB.AOI.Service.Motion
                     return false;
                 // 执行绝对运动
                 DateTime startTime = DateTime.Now;
+                double distance = Math.Abs(pos - GetPosition());
                 Channel!.ToPoint(MotionFlags.ACSC_NONE, Axis, pos);
 
-                double distance = Math.Abs(pos - GetPosition());
                 if (!WaitMotion(GetRuningTime(distance)))
                     return false;
 
                 Channel.EndSequence(Axis);
-              
+
                 LogService.Instance.Info($"Axis {AxisName} MoveAbsolute End,Motion Time {(DateTime.Now - startTime).TotalMilliseconds}ms", ModuleName);
                 return true;
             }
@@ -170,7 +162,7 @@ namespace JZNB.AOI.Service.Motion
 
                 if (!WaitMotion(GetRuningTime(pos)))
                     return false;
-                
+
                 LogService.Instance.Info($"Axis {AxisName} MoveRelative End,Motion Time {(DateTime.Now - startTime).TotalMilliseconds}ms", ModuleName);
                 return true;
             }
@@ -234,8 +226,6 @@ namespace JZNB.AOI.Service.Motion
 
                 LogService.Instance.Info($"Axis {AxisName} SetParam End", ModuleName);
 
-                accTime = Math.Pow(MotionInfo.Velocity / MotionInfo.Jerk, 1.0 / 2.0);
-                minPos = 2 * MotionInfo.Jerk * Math.Pow(accTime, 3);
                 return true;
             }
             catch (Exception ex)
@@ -386,7 +376,7 @@ namespace JZNB.AOI.Service.Motion
             }
         }
 
-      
+
         /// <summary>
         /// 清除错误
         /// </summary>
@@ -408,23 +398,13 @@ namespace JZNB.AOI.Service.Motion
             }
         }
 
-        private int GetRuningTime(double distance)
+        public int GetRuningTime(double distance)
         {
             int runTime = 60000;
-            double slope = 1 + 0.09;
             distance = Math.Abs(distance);
             try
             {
-                //if (distance <= minPos)
-                //{
-                //    runTime = Convert.ToInt32(4 * Math.Pow(distance / (2 * MotionInfo!.Jerk), 1.0 / 3.0) * 1000 * slope) + 10000;
-                //}
-                //else
-                //{
-                //    runTime = Convert.ToInt32((4 * accTime + (distance - minPos) / MotionInfo!.Velocity) * 1000 * slope) + 10000;
-                //}
-                
-                runTime = Convert.ToInt32((4 * (MotionInfo!.Velocity / MotionInfo.Acceleration) + distance / MotionInfo.Velocity) * 1000) + 10000;
+                runTime = Convert.ToInt32((2 * (MotionInfo!.Acceleration / MotionInfo.Jerk) + 2 * (MotionInfo!.Velocity / MotionInfo.Acceleration) + distance / MotionInfo.Velocity) * 1000) + 10000;
 
                 return runTime;
             }
