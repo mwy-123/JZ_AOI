@@ -223,7 +223,7 @@
     <sys:String x:Key="AbortAllJobStr">结束所有任务</sys:String>
     <sys:String x:Key="AbortCurrentJobStr">结束当前任务</sys:String>
     <sys:String x:Key="AreYouSureContinueStr">确认继续吗?</sys:String>
-
+    <sys:String x:Key="DieGapStr">芯片Gap数据</sys:String>
 
 
 

@@ -211,6 +211,7 @@ namespace JZNB.AOI.Auto.ViewModel
 
 
 
+
             str = Utils.TryFindResource("EndStr", "End");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
         }
@@ -1150,6 +1151,36 @@ namespace JZNB.AOI.Auto.ViewModel
 
         #endregion
 
+        #region DieGapData（报表展示用）
+
+        [ObservableProperty]
+        private string dieGapReportSummary = "报表：无数据";
+
+        public ObservableCollection<object> DieGapReportRows { get; } = new();
+
+        /// <summary>
+        /// 外部（DieGap流程）推送结果到 Auto 界面展示
+        /// </summary>
+        public void UpdateDieGapReport(IEnumerable<object>? rows, string? summary)
+        {
+            DieGapReportRows.Clear();
+            if (rows != null)
+            {
+                foreach (var r in rows)
+                    DieGapReportRows.Add(r);
+            }
+
+            DieGapReportSummary = string.IsNullOrWhiteSpace(summary) ? "报表：无数据" : summary;
+        }
+
+        [RelayCommand]
+        private void ClearDieGapReport()
+        {
+            DieGapReportRows.Clear();
+            DieGapReportSummary = "报表：无数据";
+        }
+
+        #endregion
     }
 
 

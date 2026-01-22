@@ -72,6 +72,7 @@
     <sys:String x:Key="ReconnectEFEMStr">Reconnect to EFEM</sys:String>
     <sys:String x:Key="SendStr">Send</sys:String>
     <sys:String x:Key="AnimationStr">Animation</sys:String>
+    <sys:String x:Key="DieGapStr">DieGap Data</sys:String>
     <sys:String x:Key="UpdateOccupyInfoStr">Update occupy info</sys:String>
     <sys:String x:Key="LockStr">Lock</sys:String>
     <sys:String x:Key="DockStr">Dock</sys:String>

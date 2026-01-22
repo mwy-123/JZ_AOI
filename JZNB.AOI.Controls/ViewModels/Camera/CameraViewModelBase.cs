@@ -851,8 +851,6 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
                 }
             }
         }
-
-
         /// <summary>
         /// 绘制矩形
         /// </summary>

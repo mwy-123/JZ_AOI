@@ -192,62 +192,20 @@
                         <ColumnDefinition Width="180"/>
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
                     <!-- 左侧工具条：只传绘制命令即可 -->
-                    <Border Grid.Row="0" Grid.Column="0" BorderBrush="Gray" BorderThickness="1" Background="#FFF8F8F8" Margin="0,0,6,0">
+                    <Border Grid.Row="0" Grid.Column="0" Grid.RowSpan="2" BorderBrush="Gray" BorderThickness="1" Background="#FFF8F8F8" Margin="0,0,6,0">
                         <cameraControls:ImageOperationView DrawRectangleCommand="{Binding DrawRectangleCommand}"
                                                            DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
                                                            DrawCircleCommand="{Binding DrawCircleCommand}"
                                                            DrawEllipseCommand="{Binding DrawEllipseCommand}" />
                     </Border>
 
-                    <!-- 大图 -->
-                    <Border Grid.Row="0" Grid.Column="1" BorderBrush="Gray" BorderThickness="1" Background="Black">
-                        <cameraControls:ImageDisplayView x:Name="ImageView"
-                                                         FrameData="{Binding CurImageSource}"
-                                                         DisplayService="{Binding ImageDisplayService, Mode=TwoWay}"
-                                                         HorizontalAlignment="Stretch"
-                                                         VerticalAlignment="Stretch"/>
-                    </Border>
-
-                    <!-- 缩略图 -->
-                    <Border Grid.Row="0" Grid.Column="2" BorderBrush="Gray" BorderThickness="1" Background="#FF111111" Margin="6,0,0,0">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                            <ItemsControl ItemsSource="{Binding ThumbnailImages}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <UniformGrid Columns="1"/>
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Button Command="{Binding DataContext.SelectThumbnailCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                CommandParameter="{Binding}"
-                                                Padding="0" Margin="6"
-                                                Background="Transparent"
-                                                BorderBrush="#FF444444"
-                                                BorderThickness="1">
-                                            <Grid Height="90">
-                                                <Image Source="{Binding ThumbnailSource}" Stretch="UniformToFill"/>
-                                                <Border VerticalAlignment="Bottom" Background="#99000000" Padding="4">
-                                                    <TextBlock Text="{Binding FileName}"
-                                                               Foreground="White"
-                                                               FontSize="11"
-                                                               TextTrimming="CharacterEllipsis"/>
-                                                </Border>
-                                            </Grid>
-                                        </Button>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
-                    </Border>
-
-                    <!-- 底部操作 -->
-                    <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" Margin="0,8,0,0">
+                    <!-- 顶部操作（原底部StackPanel上移到图像控件上方） -->
+                    <StackPanel Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,0,0,8">
                         <TextBlock Text="像素尺寸(mm/pix):" VerticalAlignment="Center" Margin="0,0,6,0"/>
                         <TextBox Text="{Binding PixelSize}" Width="90" Margin="0,0,12,0"/>
 
@@ -279,6 +237,48 @@
                         <Button Content="清空结果" Command="{Binding ClearResultsCommand}" Width="90" Margin="0,0,6,0"/>
                         <TextBlock Text="{Binding LastMeasureSummary}" VerticalAlignment="Center" Margin="12,0,0,0"/>
                     </StackPanel>
+
+                    <!-- 大图 -->
+                    <Border Grid.Row="1" Grid.Column="1" BorderBrush="Gray" BorderThickness="1" Background="Black">
+                        <cameraControls:ImageDisplayView x:Name="ImageView"
+                                                         FrameData="{Binding CurImageSource}"
+                                                         DisplayService="{Binding ImageDisplayService, Mode=TwoWay}"
+                                                         HorizontalAlignment="Stretch"
+                                                         VerticalAlignment="Stretch"/>
+                    </Border>
+
+                    <!-- 缩略图 -->
+                    <Border Grid.Row="1" Grid.Column="2" BorderBrush="Gray" BorderThickness="1" Background="#FF111111" Margin="6,0,0,0">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding ThumbnailImages}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="1"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Command="{Binding DataContext.SelectThumbnailCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                Padding="0" Margin="6"
+                                                Background="Transparent"
+                                                BorderBrush="#FF444444"
+                                                BorderThickness="1">
+                                            <Grid Height="90">
+                                                <Image Source="{Binding ThumbnailSource}" Stretch="UniformToFill"/>
+                                                <Border VerticalAlignment="Bottom" Background="#99000000" Padding="4">
+                                                    <TextBlock Text="{Binding FileName}"
+                                                               Foreground="White"
+                                                               FontSize="11"
+                                                               TextTrimming="CharacterEllipsis"/>
+                                                </Border>
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
                 </Grid>
             </TabItem>
 
@@ -359,7 +359,6 @@
                             <DataGridTextColumn Header="Time" Binding="{Binding Time, StringFormat={}{0:HH:mm:ss}}" Width="90"/>
                             <DataGridTextColumn Header="Type" Binding="{Binding SiteType}" Width="70"/>
 
-                            <!-- pair 信息 -->
                             <DataGridTextColumn Header="Pair" Binding="{Binding PairName}" Width="90"/>
 
                             <DataGridTextColumn Header="R" Binding="{Binding UnitRow}" Width="40"/>
@@ -373,8 +372,8 @@
                             <DataGridTextColumn Header="ROI Count" Binding="{Binding RoiCount}" Width="80"/>
 
                             <DataGridTextColumn Header="Gap(mm)" Binding="{Binding GapMm, StringFormat={}{0:F6}}" Width="100"/>
-                            <DataGridTextColumn Header="ΔX(mm)" Binding="{Binding DxMm, StringFormat={}{0:F6}}" Width="100"/>
-                            <DataGridTextColumn Header="ΔY(mm)" Binding="{Binding DyMm, StringFormat={}{0:F6}}" Width="100"/>
+                            <DataGridTextColumn Header="dX(mm)" Binding="{Binding DxMm, StringFormat={}{0:F6}}" Width="100"/>
+                            <DataGridTextColumn Header="dY(mm)" Binding="{Binding DyMm, StringFormat={}{0:F6}}" Width="100"/>
 
                             <DataGridTextColumn Header="Result" Binding="{Binding Result}" Width="70"/>
                             <DataGridTextColumn Header="Remark" Binding="{Binding Remark}" Width="*"/>

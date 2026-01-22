@@ -23,19 +23,17 @@
             <Border BorderBrush="Gray" BorderThickness="1" Grid.Column="0">
                 <TabControl>
                     <TabItem Header="{DynamicResource MapStr}">
-                        <!--<Image Source="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/wafer.png"  Stretch="Uniform" Margin="5"/>-->
                         <map:WaferMapUC Diameter="600" Rows="21" Columns="21" CanZoom="True" />
                     </TabItem>
+
                     <TabItem Header="{DynamicResource DieShiftMapStr}">
-                        <!--<Image Source="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/wafer.png"  Stretch="Uniform" Margin="5"/>-->
-
                         <map:DieShiftMapUC/>
-
-
                     </TabItem>
+
                     <TabItem Header="{DynamicResource MonitorStr}">
                         <job:JobMonitorUC />
                     </TabItem>
+
                     <TabItem Header="{DynamicResource AnimationStr}">
                         <Border Margin="5" MaxHeight="320" >
                             <Viewbox>
@@ -43,8 +41,60 @@
                             </Viewbox>
                         </Border>
                     </TabItem>
-                </TabControl>
 
+                    <!-- DieGapData -->
+                    <TabItem Header="{DynamicResource DieGapStr}" Height="28" VerticalAlignment="Top">
+                        <Grid Margin="8">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                                <TextBlock Text="{Binding DieGapReportSummary}"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center"
+                                           DockPanel.Dock="Left"/>
+
+                                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                                    <Button Content="Clear"
+                                            Command="{Binding ClearDieGapReportCommand}"
+                                            Width="90"/>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <DataGrid Grid.Row="1"
+                                      ItemsSource="{Binding DieGapReportRows}"
+                                      AutoGenerateColumns="False"
+                                      CanUserAddRows="False"
+                                      IsReadOnly="True">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Time" Binding="{Binding Time, StringFormat={}{0:HH:mm:ss}}" Width="90"/>
+                                    <DataGridTextColumn Header="Type" Binding="{Binding SiteType}" Width="70"/>
+                                    <DataGridTextColumn Header="Pair" Binding="{Binding PairName}" Width="90"/>
+
+                                    <DataGridTextColumn Header="R" Binding="{Binding UnitRow}" Width="40"/>
+                                    <DataGridTextColumn Header="C" Binding="{Binding UnitCol}" Width="40"/>
+
+                                    <DataGridTextColumn Header="X" Binding="{Binding X, StringFormat={}{0:F3}}" Width="80"/>
+                                    <DataGridTextColumn Header="Y" Binding="{Binding Y, StringFormat={}{0:F3}}" Width="80"/>
+                                    <DataGridTextColumn Header="Z" Binding="{Binding Z, StringFormat={}{0:F3}}" Width="80"/>
+
+                                    <DataGridTextColumn Header="Image" Binding="{Binding ImageName}" Width="180"/>
+                                    <DataGridTextColumn Header="ROI Count" Binding="{Binding RoiCount}" Width="80"/>
+
+                                    <DataGridTextColumn Header="Gap(mm)" Binding="{Binding GapMm, StringFormat={}{0:F6}}" Width="100"/>
+                                    <DataGridTextColumn Header="dX(mm)" Binding="{Binding DxMm, StringFormat={}{0:F6}}" Width="100"/>
+                                    <DataGridTextColumn Header="dY(mm)" Binding="{Binding DyMm, StringFormat={}{0:F6}}" Width="100"/>
+
+                                    <DataGridTextColumn Header="Result" Binding="{Binding Result}" Width="70"/>
+                                    <DataGridTextColumn Header="Remark" Binding="{Binding Remark}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
             </Border>
 
             <!--LoadPort And Recipe-->
@@ -85,12 +135,5 @@
                 </UniformGrid>
             </Border>
         </Grid>
-
-        <!--<Grid x:Name="loadingGrid" Background="Transparent" Panel.ZIndex="999" Visibility="{Binding LoadingVisibility}">
-            <hc:LoadingCircle IsRunning="True" Foreground="Yellow" Style="{StaticResource LoadingCircleLarge}" 
-                          VerticalAlignment="Stretch" HorizontalAlignment="Stretch"/>
-            <TextBlock Text="{DynamicResource PleaseWaitStr}" Foreground="White" VerticalAlignment="Center" HorizontalAlignment="Center"
-            FontSize="16"/>
-        </Grid>-->
     </Grid>
 </UserControl>

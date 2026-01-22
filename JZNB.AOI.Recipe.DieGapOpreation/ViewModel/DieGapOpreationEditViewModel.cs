@@ -10,6 +10,7 @@ using JZNB.AOI.Model.Turret;
 using JZNB.AOI.Model.UIInteraction;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
+using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.ViewTool.RecipeTool;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
@@ -20,6 +21,8 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Path = System.IO.Path;
@@ -31,6 +34,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         private const int MaxPoints = 6;
         private readonly ICameraService _cameraService;
         private readonly IMotionService _motionService;
+        private readonly IHeightMeasureSensorService? _heightMeasureSensorService;
 
         private MeasureRecipe? _currentRecipe;
 
@@ -40,6 +44,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         {
             _cameraService = NavContainer.NavService.Services?.GetRequiredService<ICameraService>();
             _motionService = NavContainer.NavService.Services?.GetRequiredService<IMotionService>();
+            _heightMeasureSensorService = NavContainer.NavService.Services?.GetService<IHeightMeasureSensorService>();
 
             StatusText = "就绪";
             CurrentImageSourceHint = "当前图像：未选择";
@@ -157,8 +162,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 StatusText = $"最多{MaxPoints}个点位";
                 return;
             }
-
-            Sites.Add(DieGapSiteItem.FromStage(DieGapSiteType.Capture, GetCurrentX(), GetCurrentY(), GetCurrentZ()));
+            Sites.Add(DieGapSiteItem.FromStage(DieGapSiteType.Capture, x: GetCurrentX(), y: GetCurrentY(), z: GetCurrentZ()));
         }
 
         [RelayCommand]
@@ -184,7 +188,6 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
             CurrentImageSourceHint = value == null ? "当前图像：未选择" : $"当前图像：{value.ImageName}";
             LastMeasureSummary = value == null ? "ROI=0" : $"ROI={value.Rois.Count}";
 
-            // 切图先清显示ROI（控件暂无导入历史ROI能力，避免显示残留）
             ImageDisplayService?.ClearROIs();
         }
 
@@ -404,6 +407,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
             return true;
         }
+
         [RelayCommand]
         private void ClearRoi()
         {
@@ -447,7 +451,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
         #endregion
 
-        #region TEST / RunTest（按 die pair 多行输出）
+        #region TEST / RunTest（按  die pair 多行输出）
 
         public ObservableCollection<DieGapMeasureRow> DieGapResults { get; set; } = new();
 
@@ -522,12 +526,6 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
             }
         }
 
-        /// <summary>
-        /// 占位算法（仅用于打通流程）：
-        /// 1) ROI按中心列排序 => die0, die1...
-        /// 2) 相邻ROI输出 pair：die0-die1, die1-die2...
-        /// 3) gap=|dx|，dx/dy=中心差 * PixelSize
-        /// </summary>
         private List<DieGapMeasureRow> ComputeDieEdgesAndPairs(DieGapImageContext ctx, string runType)
         {
             var rois = ctx.Rois
@@ -557,7 +555,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                     RoiCount = ctx.Rois.Count,
                     GapMm = gapMm,
                     DxMm = dxMm,
-                    DyMm = dyMm,
+                    DyMm = dRow * PixelSize,
                     Result = "OK",
                     Remark = "占位：ROI中心差计算"
                 });
@@ -601,6 +599,72 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
             StatusText = "执行流程完成（测高+拍照）。下一步：选缩略图绘制ROI并TEST/RunTest。";
         }
 
+        public async Task<DieGapRunResponse> RunDieGapFullFlowAsync(
+            DieGapRunRequest? request = null,
+            CancellationToken cancellationToken = default)
+        {
+            request ??= new DieGapRunRequest();
+
+            try
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (request.ClearOldResults)
+                {
+                    DieGapResults.Clear();
+                    RefreshReportSummary();
+                }
+
+                if (request.ClearOldImages)
+                {
+                    CapturedImages.Clear();
+                    ThumbnailImages.Clear();
+                    SelectedImageContext = null;
+                    CurImageSource = null;
+                    CurrentImageSourceHint = "当前图像：未选择";
+                }
+
+                if (request.RequireCameraCapture)
+                {
+                    if (SelectedCamera == null)
+                        return DieGapRunResponse.Fail("未选择相机，无法执行相机采图");
+
+                    if (Sites.All(s => s.SiteType != DieGapSiteType.Capture))
+                        return DieGapRunResponse.Fail("没有拍照点(Sites中无Capture点)，无法执行相机采图");
+
+                    await Task.Run(() =>
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        ExecuteCapture();
+                    }, cancellationToken).ConfigureAwait(false);
+                }
+
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (CapturedImages.Count == 0)
+                    return DieGapRunResponse.Fail("无可测试图片（CapturedImages=0）");
+
+                await Task.Run(() =>
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    RunTest();
+                }, cancellationToken).ConfigureAwait(false);
+
+                var rows = DieGapResults.ToList();
+                return DieGapRunResponse.Ok(rows, StatusText);
+            }
+            catch (OperationCanceledException)
+            {
+                StatusText = "DieGap流程已取消";
+                return DieGapRunResponse.Fail("已取消");
+            }
+            catch (Exception ex)
+            {
+                StatusText = $"DieGap流程异常：{ex.Message}";
+                return DieGapRunResponse.Fail(ex.Message, ex);
+            }
+        }
+
         [RelayCommand]
         private void LoadExternalImage(DieGapSiteItem? site)
         {
@@ -626,7 +690,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
         #endregion
 
-        #region Motion/Height helpers（占位）
+        #region Motion/Height helpers（改为调用 IHeightMeasureSensorService.StartOneAcquisition）
 
         private double GetCurrentX() => _motionService.AxisX?.GetPosition() ?? 0;
         private double GetCurrentY() => _motionService.AxisY?.GetPosition() ?? 0;
@@ -641,7 +705,37 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         private bool TryMeasureHeightZ(out double z)
         {
             z = GetCurrentZ();
-            return true;
+
+            if (_heightMeasureSensorService == null)
+            {
+                StatusText = "测高服务为空（未注册 IHeightMeasureSensorService）";
+                return false;
+            }
+
+            if (!_heightMeasureSensorService.IsConnected)
+            {
+                StatusText = "测高失败：传感器未连接";
+                return false;
+            }
+
+            try
+            {
+                var data = _heightMeasureSensorService.StartOneAcquisition();
+                if (data == null || data.Count == 0)
+                {
+                    StatusText = "测高失败：StartOneAcquisition 无数据";
+                    return false;
+                }
+
+                // 需求：使用返回list的第一个值作为高度值（其余数据暂不处理）
+                z = data[0];
+                return true;  
+            }
+            catch (Exception ex)
+            {
+                StatusText = $"测高异常：{ex.Message}";
+                return false;
+            }
         }
 
         #endregion
@@ -793,6 +887,32 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         }
 
         #endregion
+    }
+
+    public sealed class DieGapRunRequest
+    {
+        /// <summary>是否需要执行相机测高+拍照（否则仅对现有 CapturedImages 执行 RunTest）</summary>
+        public bool RequireCameraCapture { get; init; } = true;
+
+        /// <summary>执行前清空旧结果</summary>
+        public bool ClearOldResults { get; init; } = true;
+
+        /// <summary>执行前清空旧图片/缩略图/上下文</summary>
+        public bool ClearOldImages { get; init; } = false;
+    }
+
+    public sealed class DieGapRunResponse
+    {
+        public bool Success { get; init; }
+        public string Message { get; init; } = string.Empty;
+        public Exception? Exception { get; init; }
+        public IReadOnlyList<DieGapMeasureRow> Rows { get; init; } = Array.Empty<DieGapMeasureRow>();
+
+        public static DieGapRunResponse Ok(IReadOnlyList<DieGapMeasureRow> rows, string message = "OK")
+            => new() { Success = true, Message = message, Rows = rows };
+
+        public static DieGapRunResponse Fail(string message, Exception? ex = null)
+            => new() { Success = false, Message = message, Exception = ex, Rows = Array.Empty<DieGapMeasureRow>() };
     }
 
     public enum DieGapSiteType { Height, Capture }

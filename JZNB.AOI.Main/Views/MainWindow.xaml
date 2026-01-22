@@ -24,9 +24,9 @@
     <Border BorderBrush="LightGray" BorderThickness="1">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="1.56*"/>
-                <RowDefinition Height="7*"/>
-                <RowDefinition Height="*"/>
+                <RowDefinition Height="2*"/>
+                <RowDefinition Height="9*"/>
+                <RowDefinition Height="88.703"/>
             </Grid.RowDefinitions>
             <!--Header部分-->
             <Border Background="{StaticResource LightInfoBrush}">
