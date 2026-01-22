@@ -452,6 +452,11 @@ namespace JZNB.AOI.Auto.ViewModel
                     LogService.Instance.Error($"{str}", ModuleName);
                     return false;
                 }
+                str = Utils.TryFindResource("LoadRecipeStr", "Load Recipe");
+                LogService.Instance.Info($"{str}-{pj.RecipeName}", ModuleName);
+                var recipe = MeasureRecipe.LoadReicipe(pj.RecipeName);
+
+
                 List<WaferPresence> waferPresences = new List<WaferPresence>();
                 slots.ForEach(slot =>
                 {
@@ -461,8 +466,7 @@ namespace JZNB.AOI.Auto.ViewModel
                         OutSlot = slot.ToString(),
                         InLoadPort = loadPort,
                         OutLoadPort = loadPort,
-                        //recipe待定
-                        Recipe = new MeasureRecipe()
+                        Recipe = recipe
                     });
                     waferPresences.Add(new WaferPresence()
                     {

@@ -223,6 +223,7 @@
     <sys:String x:Key="SaveEAPConfigFailedStr">Save EAP Config Failed</sys:String>
     <sys:String x:Key="EMOOccurStr">EMO Occur</sys:String>
     <sys:String x:Key="CheckEFEMIOEnableStr">Check EFEM IO Enable</sys:String>
+    <sys:String x:Key="LoadRecipeStr">Load Recipe</sys:String>
 
     
 

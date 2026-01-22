@@ -129,7 +129,7 @@ namespace JZNB.AOI.Model.RecipeModel
         {
             return -33.1247;
         }
-        private static MeasureRecipe LoadReicipe(string filePath)
+        public static MeasureRecipe LoadReicipe(string filePath)
         {
             try
             {
