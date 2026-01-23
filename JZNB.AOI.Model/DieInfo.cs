@@ -369,4 +369,20 @@ namespace JZNB.AOI.Model
             }
         }
     }
+
+    public class DieGapValue : ObservableObject
+    {
+        private List<double> _gapX;
+        public List<double> GapX
+        {
+            get { return _gapX; }
+            set { SetProperty(ref _gapX, value); }
+        } 
+        private List<double> _gapY;
+        public List<double> GapY
+        {
+            get { return _gapY; }
+            set { SetProperty(ref _gapY, value); }
+        }
+    }
 }

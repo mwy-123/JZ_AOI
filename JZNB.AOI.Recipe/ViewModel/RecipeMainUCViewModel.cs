@@ -299,7 +299,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             editViewModel.SaveRecipeDataEvent += (recipe) =>
             {
                 //保存recipe数据事件
-                recipe.SaveRecipe() ;
+                recipe.SaveRecipe();
             };
             SaveEnable = true;
             RunEnable = true;
