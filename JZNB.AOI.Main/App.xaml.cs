@@ -504,7 +504,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<WaferPresenceViewModel>();
 
             NavService.Container.AddSingleton<ClarityDetectionViewModel>();
-
+                
             NavService.Container.AddSingleton<SelectRecipeTreeViewModel>();
             NavService.Container.AddSingleton<SelectRecipeTreeView>();
             RegisterEFEMService();
@@ -515,7 +515,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<EAPConfigViewModel>();
 
             NavService.Container.AddSingleton<WaferThetaAlignmentByMarkService>();
-
+              
             NavService.Container.AddKeyedSingleton<IRecipeService,WaferThetaAlignmentByMarkService>("Theta");
             NavService.Container.AddKeyedSingleton<IRecipeService,WaferOffsetAlignmentByMarkService>("Offset");
             NavService.Container.AddKeyedSingleton<IRecipeService,CrackService>("Crack");
