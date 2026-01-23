@@ -348,13 +348,13 @@
     <sys:String x:Key="iTopPinAttachVacuo">TopPinAttachVacuo</sys:String>
     <sys:String x:Key="i8InchReignSense">8InchReignSense</sys:String>
     <sys:String x:Key="i12InchReignSense">12InchReignSense</sys:String>
-    <sys:String x:Key="iTopPinCylUpArrive">TopPinCylUpArrive</sys:String>
-    <sys:String x:Key="iTopPinCylDownArrive">TopPinCylDownArrive</sys:String>
-    <sys:String x:Key="iBigFlowModuleCylOutArrive">BigFlowModuleCylOutArrive</sys:String>
-    <sys:String x:Key="iBigFlowModuleCylBackArrive">BigFlowModuleCylBackArrive</sys:String>
+    <sys:String x:Key="iTopPinCylUpArrive">TopPinCylinderUpArrive</sys:String>
+    <sys:String x:Key="iTopPinCylDownArrive">TopPinCylinderDownArrive</sys:String>
+    <sys:String x:Key="iBigFlowModuleCylOutArrive">BigFlowModuleCylinderOutArrive</sys:String>
+    <sys:String x:Key="iBigFlowModuleCylBackArrive">BigFlowModuleCylinderBackArrive</sys:String>
     <sys:String x:Key="iBigFlowModuleLockArrive">BigFlowModuleLockArrive</sys:String>
     <sys:String x:Key="iBigFlowModuleReleaseArrive">BigFlowModuleReleaseArrive</sys:String>
-    <sys:String x:Key="iBigFlowVacuoAttachArrive">iigFlowVacuoAttachArrive</sys:String>
+    <sys:String x:Key="iBigFlowVacuoAttachArrive">FlowVacuoAttachArrive</sys:String>
     <sys:String x:Key="iIonWindAbnormal">IonWindAbnormal</sys:String>
     <sys:String x:Key="iAirSourcePlus">AirSourcePlus</sys:String>
     <sys:String x:Key="iAirSourceMinus">AirSourceMinus</sys:String>
@@ -366,13 +366,13 @@
     <!--                                              IO输入部分                                                 -->
 
     <!--                                              IO输出部分                                                 -->
-    <sys:String x:Key="oTopPinCylUp">TopPinCylUp</sys:String>
-    <sys:String x:Key="oTopPinCylDown">TopPinCylDown</sys:String>
+    <sys:String x:Key="oTopPinCylUp">TopPinCylinderUp</sys:String>
+    <sys:String x:Key="oTopPinCylDown">TopPinCylinderDown</sys:String>
     <sys:String x:Key="o8InchVacuoAttach">8InchVacuoAttach</sys:String>
     <sys:String x:Key="o12InchVacuoAttach">12InchVacuoAttach</sys:String>
     <sys:String x:Key="oTopPinVacuoAttach">TopPinVacuoAttach</sys:String>
-    <sys:String x:Key="oBigFlowModuleCylOut">BigFlowModuleCylOut</sys:String>
-    <sys:String x:Key="oBigFlowModuleCylBack">BigFlowModuleCylBack</sys:String>
+    <sys:String x:Key="oBigFlowModuleCylOut">BigFlowModuleCylinderOut</sys:String>
+    <sys:String x:Key="oBigFlowModuleCylBack">BigFlowModuleCylinderBack</sys:String>
     <sys:String x:Key="oBigFlowModuleLock">BigFlowModuleLock</sys:String>
     <sys:String x:Key="oBigFlowModuleRelease">BigFlowModuleRelease</sys:String>
     <sys:String x:Key="oBigFlowVacuoAttach">BigFlowVacuoAttach</sys:String>
@@ -390,7 +390,7 @@
     <sys:String x:Key="oSTAGEBusy">STAGEBusy</sys:String>
     <sys:String x:Key="oWaferPresent">WaferPresent</sys:String>
     <sys:String x:Key="oLLDoorOpen">LL DoorOpen</sys:String>
-    <sys:String x:Key="oStageClipCylClip">StageClipCyl</sys:String>
+    <sys:String x:Key="oStageClipCylClip">StageClipCylinder</sys:String>
     <sys:String x:Key="oTTVAxisErrorClear">TTVAxisErrorClear</sys:String>
     <sys:String x:Key="oTTVVacuoAttach">TTVVacuoAdsorb</sys:String>
     <!--                                              IO输出部分                                                 -->
