@@ -1,5 +1,6 @@
 ﻿using HandyControl.Controls;
 using JZNB.AOI.Globals;
+using JZNB.AOI.Logging;
 using JZNB.AOI.Model;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe.Warpage.ViewModel;
@@ -31,6 +32,7 @@ namespace JZNB.AOI.Recipe.Warpage.Views
     /// </summary>
     public partial class WarpageMapUC : UserControl
     {
+        private string ModuleName { get; set; } = "WarpageMeasureEditViewModel";
         private readonly WarpageMapViewModel _viewModel;
         private Dictionary<string, Tuple<int, int>> _cellDics = new Dictionary<string, Tuple<int, int>>();
         private List<Rectangle> _rects = new List<Rectangle>();
@@ -449,6 +451,11 @@ namespace JZNB.AOI.Recipe.Warpage.Views
                 foreach (var unitInfo in _viewModel.unitInfos)
                 {
                     var unit = _viewModel.GetUnitByRowCol(unitInfo.Row, unitInfo.Column);
+                    if (unit==null)
+                    {
+                        LogService.Instance.Warn($"获取ROW:{unitInfo.Row} COL:{unitInfo.Column} Unit数据为空", ModuleName);
+                        continue;
+                    }
                     var rectName = $"cell_{unit.Row}_{unit.Column}";
                     var rect = _rects.FirstOrDefault(r => r.Name == rectName);
                     bool isActive = unit?.IsActive ?? false;

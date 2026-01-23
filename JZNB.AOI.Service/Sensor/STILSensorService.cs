@@ -1,4 +1,5 @@
 ﻿using JZNB.AOI.Logging;
+using JZNB.AOI.Model.Sensor;
 using STIL_NET;
 using System;
 using System.Collections.Generic;
@@ -64,7 +65,7 @@ namespace JZNB.AOI.Service.Sensor
             if (m_sensor != null)
                 m_sensor.Close();
         }
-        public List<double> StartOneAcquisition()
+        public STILSensorInfo StartOneAcquisition()
         {
             SetParameter(0, enTriggerType.NONE, enTriggerSource.TRIGGER_SOURCE_INTERNAL);
             if (!StartAcquisition())
@@ -72,7 +73,8 @@ namespace JZNB.AOI.Service.Sensor
             Execute();
             if (!IsEndedExecute())
                 return null;
-            return DataOutput;
+            STILSensorInfo sTILSensorInfo= new STILSensorInfo{ measureValue= DataOutput[0],effectivePercentage= DataOutput[1] };
+            return sTILSensorInfo;
         }
 
         public bool StopAcquisition()

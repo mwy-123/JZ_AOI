@@ -110,7 +110,8 @@
                     <Button Style="{StaticResource IoButtonStyle}"
                             Foreground="{Binding IOState.IDeviceSafeEMG,Converter={StaticResource BoolToACSIOStateConverter}}"
                             Tag="{Binding IOInfo.IDeviceSafeEMG}"
-                            Content="{DynamicResource iDeviceSafeEMG}" />
+                            Content="{DynamicResource iDeviceSafeEMG}"
+                            ToolTip="设备安全急停"/>
                     <Button Style="{StaticResource IoButtonStyle}"
                             Foreground="{Binding IOState.IDeviceSafeDoor,Converter={StaticResource BoolToACSIOStateConverter}}"
                             Tag="{Binding IOInfo.IDeviceSafeDoor}"

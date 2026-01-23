@@ -721,14 +721,14 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
             try
             {
                 var data = _heightMeasureSensorService.StartOneAcquisition();
-                if (data == null || data.Count == 0)
+                if (data == null)
                 {
                     StatusText = "测高失败：StartOneAcquisition 无数据";
                     return false;
                 }
 
                 // 需求：使用返回list的第一个值作为高度值（其余数据暂不处理）
-                z = data[0];
+                z = data.measureValue;
                 return true;  
             }
             catch (Exception ex)

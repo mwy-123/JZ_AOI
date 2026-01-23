@@ -321,11 +321,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
                 {
                     return false;
                 }
-                if (heightResult.Count < 2)
-                {
-                    return false;
-                }
-                if (heightResult[1] == 0)
+                if (heightResult.effectivePercentage == 0)
                 {
                     //Mark测高失败，设置默认值
                     LogService.Instance.Error($"heightMeasure:errer set default value:{mark.Z - heightMeasureOffset.Z + heightMeasureOffset.Z}", "DieShift");
@@ -333,7 +329,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
                 }
                 else
                 {
-                    double heightValue1 = heightResult.FirstOrDefault();
+                    double heightValue1 = heightResult.measureValue;
 
                     if (Math.Abs(heighBaseValue - heightValue1) > 100)
                     {
@@ -343,7 +339,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
                 }
 
 
-                double heightValue = heightResult.FirstOrDefault();
+                double heightValue = heightResult.measureValue;
                 LogService.Instance.Info($"heightMeasure:{mark.Name},{heightPos.X},{heightPos.Y},{heightPos.Z}：{heightValue}", "DieShift");
 
                 mark.Z = mark.Z + (heighBaseValue - heightValue) / 1000;

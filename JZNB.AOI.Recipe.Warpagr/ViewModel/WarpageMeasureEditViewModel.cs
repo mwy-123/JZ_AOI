@@ -39,6 +39,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
 {
     public partial class WarpageMeasureEditViewModel : RecipeEditViewModelBase, IRecipeEditViewModel
     {
+        public string ModuleName { get; set; } = "WarpageMeasureEditViewModel";
         /// <summary>
         /// 环数
         /// </summary>
@@ -324,7 +325,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         {
             if (_currentRecipe == null)
             {
-                LogService.Error("DieShiftEditViewModel SaveRecipeData Error: current recipe is null");
+                LogService.Error("DieShiftEditViewModel SaveRecipeData Error: current recipe is null", ModuleName);
                 return false;
             }
             try
@@ -390,28 +391,34 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         [RelayCommand]
         private async Task CreatePath()
         {
-
-            await ClearAll();
-
-            double radiusDistance = circleRadius / MeasureLoopNumber;
-            int angleIncrement = 360 / LoopPositionCount;
-            for (int i = 0; i < MeasureLoopNumber; i++)
+            try
             {
-                //生成MAP轨迹
-                double radius = 150 - (radiusDistance * i);
-                var pts = CalculateCirclePositions(new Position2D(150, 150), radius, angleIncrement);
-                int n = i * MeasureLoopNumber;
-                foreach (var item in pts)
+                await ClearAll();
+                double radiusDistance = circleRadius / MeasureLoopNumber;
+                int angleIncrement = 360 / LoopPositionCount;
+                for (int i = 0; i < MeasureLoopNumber; i++)
                 {
-                    warpageMapVM!.DrawPositionCircle((item.X) * 2, (item.Y) * 2, 5, n++);
-                }
-                //生成运动轨迹
-                pts = CalculateCirclePositions(new Position2D(187, 254), radius, angleIncrement);
-                foreach (var item in pts)
-                {
-                    defaultMeasurePosition.Add(new Position2D(item.X, item.Y));
+                    //生成MAP轨迹
+                    double radius = 150 - (radiusDistance * i);
+                    var pts = CalculateCirclePositions(new Position2D(150, 150), radius, angleIncrement);
+                    int n = i * MeasureLoopNumber;
+                    foreach (var item in pts)
+                    {
+                        warpageMapVM!.DrawPositionCircle((item.X) * 2, (item.Y) * 2, 5, n++);
+                    }
+                    //生成运动轨迹
+                    pts = CalculateCirclePositions(new Position2D(187, 254), radius, angleIncrement);
+                    foreach (var item in pts)
+                    {
+                        defaultMeasurePosition.Add(new Position2D(item.X, item.Y));
+                    }
                 }
             }
+            catch (Exception ex)
+            {
+                LogService.Warn("生成轨迹失败", ModuleName);
+            }
+            
         }
         [RelayCommand]
         private async Task ClearAll()

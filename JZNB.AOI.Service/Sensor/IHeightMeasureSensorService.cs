@@ -1,4 +1,5 @@
-﻿using System;
+﻿using JZNB.AOI.Model.Sensor;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -26,7 +27,7 @@ namespace JZNB.AOI.Service.Sensor
         /// 开始单次采集
         /// </summary>
         /// <returns></returns>
-        List<double> StartOneAcquisition();
+        STILSensorInfo StartOneAcquisition();
 
         /// <summary>
         /// 停止采集

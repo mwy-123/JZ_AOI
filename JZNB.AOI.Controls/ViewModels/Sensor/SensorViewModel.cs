@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using Dm;
 using JZNB.AOI.Common;
+using JZNB.AOI.Model.Sensor;
 using JZNB.AOI.Service.Sensor;
 using System;
 using System.Collections.Generic;
@@ -14,7 +15,7 @@ namespace JZNB.AOI.Controls.ViewModels.Sensor
     public partial class SensorViewModel : ViewModelBase
     {
         [ObservableProperty]
-        public List<double> _STILData;
+        public STILSensorInfo _STILData;
 
         [ObservableProperty]
         public string _TextSTILComm = "连接";

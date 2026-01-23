@@ -142,7 +142,7 @@
                                        Margin="8,0,0,0"
                                        VerticalAlignment="Center"/>
                         </DockPanel>
-                        <axis:SingleAxisUC Margin="0,0,0,5"/>
+                        <axis:SingleAxisUC Margin="0,0,0,5" HorizontalAlignment="Left"/>
                     </StackPanel>
                 </hc:Card>
 
