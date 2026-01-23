@@ -23,6 +23,7 @@ using JZNB.AOI.Service.Dialog;
 using JZNB.AOI.Service.EAP;
 using JZNB.AOI.Service.EFEM;
 using JZNB.AOI.Service.Measure;
+using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.Sequence;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Xaml.Behaviors.Media;
@@ -137,8 +138,9 @@ namespace JZNB.AOI.Auto.ViewModel
         WaferPresenceViewModel? wpVM;
 
         EAPService eap;
+        IMotionService motion;
         public AutoMainViewModel(BaseEFEMService efem, ISequenceService seq, IDialogService dialog,
-            WaferPresenceViewModel wpvm, EAPService eap)
+            WaferPresenceViewModel wpvm, EAPService eap,IMotionService motion)
         {
             //RecipeVM = NavService.Services?.GetRequiredService<RecipeViewModel>()!;
             RecipeVM = NavService.Services?.GetRequiredService<SelectRecipeTreeViewModel>()!;
@@ -147,6 +149,8 @@ namespace JZNB.AOI.Auto.ViewModel
             this.dialog = dialog;
             this.wpVM = wpvm;
             this.eap = eap;
+            this.motion = motion;
+            this.motion.IOSafetyEvent += Motion_IOSafetyEvent;
 
             StartRunJobQueueTask();
 
@@ -173,6 +177,19 @@ namespace JZNB.AOI.Auto.ViewModel
             });
             InitEAPFunc();
 
+        }
+
+        private void Motion_IOSafetyEvent(bool safety)
+        {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
+            if (!safety)
+            {
+                GlobalData.EmergencyStop = true;
+                LogService.Instance.Warn($"GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
+            }
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
         }
 
         private void InitEAPFunc()
@@ -1147,8 +1164,17 @@ namespace JZNB.AOI.Auto.ViewModel
         [RelayCommand(CanExecute = nameof(CanExecute))]
         private void Reset()
         {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            GlobalData.EmergencyStop = false;
             GlobalData.AbortCurrentJob = false;
             GlobalData.AbortAllJob = false;
+            LogService.Instance.Info($"GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
+            LogService.Instance.Info($"GlobalData.AbortCurrentJob is {GlobalData.AbortCurrentJob}");
+            LogService.Instance.Info($"GlobalData.AbortAllJob is {GlobalData.AbortAllJob}");
+
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
         }
 
 

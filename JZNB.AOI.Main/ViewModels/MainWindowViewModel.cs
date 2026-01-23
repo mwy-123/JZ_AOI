@@ -15,6 +15,7 @@ using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.DbService.Batch;
 using JZNB.AOI.Service.Dialog;
 using JZNB.AOI.Service.EAP;
+using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.User;
 using Microsoft.Extensions.DependencyInjection;
 using OpenCvSharp;
