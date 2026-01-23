@@ -44,12 +44,12 @@
                                
                                Orientation="Horizontal">
                         <TextBlock Text="Dst1:" />
-                        <TextBlock Text="{Binding STILData[0]}"
+                        <TextBlock Text="{Binding STILData.measureValue}"
                                    Width="150"
                                    Background="AliceBlue"
                                    Margin="10 0 30 10" />
                         <TextBlock Text="Int1:" />
-                        <TextBlock Text="{Binding STILData[1]}"
+                        <TextBlock Text="{Binding STILData.effectivePercentage}"
                                    Width="150"
                                    Background="AliceBlue"
                                    Margin="10 0 40 10" />

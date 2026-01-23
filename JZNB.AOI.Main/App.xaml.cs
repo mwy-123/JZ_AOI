@@ -85,6 +85,7 @@ using JZNB.AOI.Service.Recipe;
 using JZNB.AOI.Service.Recipe.Theta;
 using JZNB.AOI.Service.Recipe.Offset;
 using JZNB.AOI.Service.Recipe.DieShiftRecipe;
+using JZNB.AOI.Service.Recipe.Warpage;
 
 namespace JZNB.AOI.Main
 {
@@ -427,6 +428,8 @@ namespace JZNB.AOI.Main
             NavService.Container.AddKeyedSingleton<IRecipeService,WaferOffsetAlignmentByMarkService>("Offset");
             NavService.Container.AddKeyedSingleton<IRecipeService,CrackService>("Crack");
             NavService.Container.AddKeyedSingleton<IRecipeService,DieShiftService>("DieShift");
+            NavService.Container.AddKeyedSingleton<IRecipeService,WarpageService>("WarpageService");
+
         }
         void RegisterEFEMService()
         {

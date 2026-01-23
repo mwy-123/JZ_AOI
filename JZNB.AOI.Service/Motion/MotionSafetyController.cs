@@ -14,10 +14,10 @@ namespace JZNB.AOI.Service.Motion
 {
     public class MotionSafetyController
     {
-        private readonly IMotionService? motionService;
+
         public MotionSafetyController()
         {
-            motionService = NavService.Services!.GetService<IMotionService>();
+
         }
 
         #region 检查单轴运动安全
@@ -120,7 +120,6 @@ namespace JZNB.AOI.Service.Motion
             return true;
         }
         #endregion
-
 
     }
 }

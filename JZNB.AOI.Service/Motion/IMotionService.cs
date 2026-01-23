@@ -13,6 +13,7 @@ namespace JZNB.AOI.Service.Motion
 {
     public interface IMotionService
     {
+        event Action<bool>? IOSafetyEvent;
 
         MotionAxis? AxisX { get; set; }
         MotionAxis? AxisY { get; set; }

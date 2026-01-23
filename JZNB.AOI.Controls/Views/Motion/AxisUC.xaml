@@ -8,8 +8,7 @@
              xmlns:vm="clr-namespace:JZNB.AOI.Controls.ViewModels.Motion"
              d:DataContext="{d:DesignInstance vm:AxisViewModel}"
              mc:Ignorable="d"
-             d:DesignHeight="450"
-             d:DesignWidth="650">
+             d:DesignHeight="450">
     <UserControl.Resources>
         <Style TargetType="Button"
                x:Key="ButtonStyle">
@@ -114,7 +113,9 @@
                 <ColumnDefinition />
             </Grid.ColumnDefinitions>
             <Grid>
-                <GroupBox Header="Run Mode"
+                <GroupBox Header="Run Operate"
+                          Height="320"
+                          VerticalAlignment="Top"
                           FontSize="20">
                     <local:SingleAxisUC />
                 </GroupBox>

@@ -25,7 +25,7 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref efemEnable, value); OnPropertyChanged(); }
         }
 
-        private bool redCameraEnable = true;
+        private bool redCameraEnable = false;
         /// <summary>
         /// 是否启用红光相机
         /// </summary>
@@ -35,7 +35,7 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref redCameraEnable, value); OnPropertyChanged(); }
         }
 
-        private bool whiteCameraEnable = true;
+        private bool whiteCameraEnable = false;
         /// <summary>
         /// 是否启用白光相机
         /// </summary>
@@ -45,7 +45,7 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref whiteCameraEnable, value); OnPropertyChanged(); }
         }
 
-        private bool redLightEnable = true;
+        private bool redLightEnable = false;
         /// <summary>
         /// 是否启用红光光源
         /// </summary>
@@ -55,7 +55,7 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref redLightEnable, value); OnPropertyChanged(); }
         }
 
-        private bool whiteLightEnable = true;
+        private bool whiteLightEnable = false;
         /// <summary>
         /// 是否启用白光光源
         /// </summary>
@@ -65,7 +65,7 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref whiteLightEnable, value); OnPropertyChanged(); }
         }
 
-        private bool acsEnable = true;
+        private bool acsEnable = false;
         /// <summary>
         /// 是否启用ACS
         /// </summary>
@@ -75,7 +75,7 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref acsEnable, value); OnPropertyChanged(); }
         }
 
-        private bool redSwitcherEnable = true;
+        private bool redSwitcherEnable = false;
         /// <summary>
         /// 是否启用红光转塔
         /// </summary>
@@ -85,7 +85,7 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref redSwitcherEnable, value); OnPropertyChanged(); }
         }
 
-        private bool whiteSwitcherEnable = true;
+        private bool whiteSwitcherEnable = false;
         /// <summary>
         /// 是否启用白光转塔
         /// </summary>
@@ -109,7 +109,7 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref stilSensorEnable, value); OnPropertyChanged(); }
         }
 
-        private bool checkEFEMIOEnable = true;
+        private bool checkEFEMIOEnable = false;
         public bool CheckEFEMIOEnable
         {
             get { return checkEFEMIOEnable; }

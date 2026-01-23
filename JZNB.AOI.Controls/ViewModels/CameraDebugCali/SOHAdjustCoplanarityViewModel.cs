@@ -113,7 +113,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         {
             await Task.Run(() =>
             {
-                List<double> data = SensorService!.StartOneAcquisition();
+                double data = SensorService!.StartOneAcquisition().measureValue;
             });
         }
 
@@ -233,7 +233,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         [RelayCommand]
         private void StartSingleMeasure()
         {
-            CurMeasureValue = SensorService!.StartOneAcquisition()[0];
+            CurMeasureValue = SensorService!.StartOneAcquisition().measureValue;
         }
 
         /// <summary>
