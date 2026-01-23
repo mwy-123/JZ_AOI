@@ -78,8 +78,8 @@ namespace JZNB.AOI.Service.Motion
                 else
                     Protocol = (int)EthernetCommOption.ACSC_SOCKET_STREAM_PORT;
 
-                Channel.OpenCommEthernet(ip, Protocol);
-                //Channel.OpenCommSimulator(); //模拟通讯
+                //Channel.OpenCommEthernet(ip, Protocol);
+                Channel.OpenCommSimulator(); //模拟通讯
                 ClosePEGAndLocationMapping();
                 return Channel.IsConnected;
             }
@@ -88,7 +88,6 @@ namespace JZNB.AOI.Service.Motion
                 LogService.Instance.Warn("ACS通讯异常" + ex.Message);
                 return false;
             }
-
         }
 
         public void Disconnect()
@@ -101,26 +100,32 @@ namespace JZNB.AOI.Service.Motion
         }
         public bool GoToPosition(Position pos)
         {
-
-            if (!AxisZ!.MoveAbsolute(pos.Z))
+            try
             {
+                if (!AxisZ!.MoveAbsolute(pos.Z))
+                {
+                    return false;
+                }
+                if (!AxisX!.MoveAbsolute(pos.X))
+                {
+                    return false;
+                }
+                if (!AxisY!.MoveAbsolute(pos.Y))
+                {
+                    return false;
+                }
+                if (!AxisR!.MoveAbsolute(pos.Theta))
+                {
+                    return false;
+                }
+                return true;
+            }
+            catch (Exception)
+            {
+                StopAllAxises();
                 return false;
             }
-            if (!AxisX!.MoveAbsolute(pos.X))
-            {
-                return false;
-            }
-            if (!AxisY!.MoveAbsolute(pos.Y))
-            {
-                return false;
-            }
-            if (!AxisR!.MoveAbsolute(pos.Theta))
-            {
-                return false;
-            }
-            return true;
         }
-
 
 
         public bool HomeAllAxises()
@@ -147,6 +152,7 @@ namespace JZNB.AOI.Service.Motion
             }
             catch
             {
+                StopAllAxises();
                 return false;
             }
         }
@@ -166,19 +172,22 @@ namespace JZNB.AOI.Service.Motion
                 if (!CheckAxisSoftLimit(eAxisName.X.ToString(), pos.X)) return false;
                 if (!CheckAxisSoftLimit(eAxisName.Y.ToString(), pos.Y)) return false;
 
-                LogService.Instance.Info($"AxesAbsMove2D Start", logModule);
+                LogService.Instance.Info($"AxesAbsMove2D Start,Target Position X:{pos.X} Y:{pos.Y}", logModule);
+                double distanceX = Math.Abs(pos.X - AxisX!.GetPosition());
+                double distanceY = Math.Abs(pos.Y - AxisY!.GetPosition());
                 Axis[] arry = new Axis[] { AxisX!.Axis, AxisY!.Axis, Axis.ACSC_NONE };
                 double[] tarPos = new double[] { pos.X, pos.Y };
                 Channel.ToPointM(MotionFlags.ACSC_NONE, arry, tarPos);
                 Channel.EndSequenceM(arry);
-                AxisX.WaitMotion(20000);
-                AxisY.WaitMotion(20000);
+                AxisX.WaitMotion(AxisX.GetRuningTime(distanceX));
+                AxisY.WaitMotion(AxisY.GetRuningTime(distanceX));
                 LogService.Instance.Info($"AxesAbsMove2D End", logModule);
                 return true;
 
             }
             catch (Exception ex)
             {
+                StopAllAxises();
                 LogService.Instance.Warn("2D轴绝对运动失败" + ex.Message, logModule);
                 return false;
 
@@ -198,21 +207,25 @@ namespace JZNB.AOI.Service.Motion
                 if (!CheckAxisSoftLimit(eAxisName.Y.ToString(), pos.Y)) return false;
                 if (!CheckAxisSoftLimit(eAxisName.Z.ToString(), pos.Z)) return false;
 
-                LogService.Instance.Info($"AxesAbsMove3D Start", logModule);
+                LogService.Instance.Info($"AxesAbsMove3D Start,Target Position X:{pos.X} Y:{pos.Y} Z:{pos.Z}", logModule);
+                double distanceX = Math.Abs(pos.X - AxisX!.GetPosition());
+                double distanceY = Math.Abs(pos.Y - AxisY!.GetPosition());
+                double distanceZ = Math.Abs(pos.Z - AxisZ!.GetPosition());
                 Axis[] arry = new Axis[] { AxisX!.Axis, AxisY!.Axis, AxisZ!.Axis, Axis.ACSC_NONE };
                 double[] tarPos = new double[] { pos.X, pos.Y, pos.Z };
                 Channel.ToPointM(MotionFlags.ACSC_NONE, arry, tarPos);
                 Channel.EndSequenceM(arry);
 
-                AxisX.WaitMotion(20000);
-                AxisY.WaitMotion(20000);
-                AxisZ!.WaitMotion(20000);
+                AxisX.WaitMotion(AxisX.GetRuningTime(distanceX));
+                AxisY.WaitMotion(AxisY.GetRuningTime(distanceY));
+                AxisZ!.WaitMotion(AxisZ.GetRuningTime(distanceZ));
                 LogService.Instance.Info($"AxesAbsMove3D End", logModule);
                 return true;
 
             }
             catch (Exception ex)
             {
+                StopAllAxises();
                 LogService.Instance.Warn("3D轴绝对运动失败" + ex.Message, logModule);
                 return false;
 
@@ -233,16 +246,21 @@ namespace JZNB.AOI.Service.Motion
                 if (!CheckAxisSoftLimit(eAxisName.Z.ToString(), pos.Z)) return false;
                 if (!CheckAxisSoftLimit(eAxisName.R.ToString(), pos.Theta)) return false;
 
-                LogService.Instance.Info($"AxesAbsMoveAll Start", logModule);
+                LogService.Instance.Info($"AxesAbsMoveAll Start,Target Position X:{pos.X} Y:{pos.Y} Z:{pos.Z} R:{pos.Theta}", logModule);
+                double distanceX = Math.Abs(pos.X - AxisX!.GetPosition());
+                double distanceY = Math.Abs(pos.Y - AxisY!.GetPosition());
+                double distanceZ = Math.Abs(pos.Z - AxisZ!.GetPosition());
+                double distanceR = Math.Abs(pos.Theta - AxisR!.GetPosition());
+
                 Axis[] arry = new Axis[] { AxisX!.Axis, AxisY!.Axis, AxisZ!.Axis, AxisR!.Axis, Axis.ACSC_NONE };
                 double[] tarPos = new double[] { pos.X, pos.Y, pos.Z, pos.Theta };
 
                 Channel.ToPointM(MotionFlags.ACSC_NONE, arry, tarPos);
                 Channel.EndSequenceM(arry);
-                AxisX.WaitMotion();
-                AxisY.WaitMotion();
-                AxisZ!.WaitMotion();
-                AxisR!.WaitMotion();
+                AxisX.WaitMotion(AxisX.GetRuningTime(distanceX));
+                AxisY.WaitMotion(AxisY.GetRuningTime(distanceY));
+                AxisZ!.WaitMotion(AxisZ.GetRuningTime(distanceZ));
+                AxisR!.WaitMotion(AxisR.GetRuningTime(distanceR));
                 LogService.Instance.Info($"AxesAbsMoveAll End", logModule);
                 return true;
 
@@ -250,6 +268,7 @@ namespace JZNB.AOI.Service.Motion
             catch (Exception ex)
             {
                 LogService.Instance.Warn("全轴绝对运动失败" + ex.Message, logModule);
+                StopAllAxises();
                 return false;
 
             }
@@ -328,6 +347,7 @@ namespace JZNB.AOI.Service.Motion
             catch (Exception ex)
             {
                 ClosePEGAndLocationMapping();
+                StopAllAxises();
                 LogService.Instance.Info("插补运动XZ平面失败" + ex.Message, logModule);
                 return false;
             }
@@ -399,6 +419,7 @@ namespace JZNB.AOI.Service.Motion
             catch (Exception ex)
             {
                 ClosePEGAndLocationMapping();
+                StopAllAxises();
                 LogService.Instance.Info("插补运动YZ平面失败" + ex.Message, logModule);
                 return false;
             }
@@ -443,6 +464,13 @@ namespace JZNB.AOI.Service.Motion
             return true;
         }
 
+        private void StopAllAxises()
+        {
+            AxisX!.Stop();
+            AxisY!.Stop();
+            AxisZ!.Stop();
+            AxisR!.Stop();
+        }
 
 
         public bool ReadInputBit(int nCardID, int nBit)

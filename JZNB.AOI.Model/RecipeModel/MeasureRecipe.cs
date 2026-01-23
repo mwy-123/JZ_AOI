@@ -72,6 +72,12 @@ namespace JZNB.AOI.Model.RecipeModel
             get { return _dieShift; }
             set { _dieShift = value; }
         }
+        private WarpageMeasure _WarpageMeasure = new WarpageMeasure();
+        public WarpageMeasure WarpageMeasure
+        {
+            get { return _WarpageMeasure; }
+            set { _WarpageMeasure = value; }
+        }
 
         private DieGapOpreation _diegapopreation = new DieGapOpreation();
         public DieGapOpreation DieGapOpreation
@@ -105,30 +111,6 @@ namespace JZNB.AOI.Model.RecipeModel
             }
             
         }
-
-        public static Position2D WaferCenter = new Position2D(187.5106,254.2474);
-
-        public static Position3D GetLensOffset10X()
-        {
-            /* 184.82
-             * 242.346
-             * -33.08
-            
-              184.82
-              242.242
-              -33.156*/
-            var res = new Position3D();
-
-            //2x - 10x
-            res.X = 184.82 - 184.82; 
-            res.Y = 242.346 - 242.242;
-            res.Z = -33.180;
-            return res;
-        }
-        public double GetHeightMeasureZPos()
-        {
-            return -33.1247;
-        }
         public static MeasureRecipe LoadReicipe(string filePath)
         {
             try
@@ -144,14 +126,6 @@ namespace JZNB.AOI.Model.RecipeModel
             }
         }
 
-        private void SaveMarkTemplate()
-        {
-
-        }
-        private void LoadMarkTempelate()
-        {
-       
-        }
         public bool SaveRecipe()
         {
             if(RecipeFullPath == string.Empty)
@@ -160,10 +134,7 @@ namespace JZNB.AOI.Model.RecipeModel
             }
             try
             {
-            
                 XmlSerializationHelper.SerializeToXml<MeasureRecipe>(this, RecipeFullPath);
-                //保存各个mark点模板
-                SaveMarkTemplate();
                 return true;
             }
             catch (Exception ex)

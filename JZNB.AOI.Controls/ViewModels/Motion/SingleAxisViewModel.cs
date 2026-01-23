@@ -96,7 +96,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         public SingleAxisViewModel(IMotionService motion)
         {
             this.motion = motion;
-            Unit = new ObservableCollection<string>() { "um", "mm" };
+            Unit = new ObservableCollection<string>() { "um", "mm", "°" };
             Pos = new ObservableCollection<string>() { "0.01", "0.1", "0.5", "1", "3", "5", "10", "50", "100" };
         }
 
@@ -134,6 +134,14 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                 {
 
                     string nAxis = strAxis[0].ToString();
+                    if (nAxis == eAxisName.R.ToString())
+                    {
+                        SelectedUnit = "°";
+                    }
+                    else if (SelectedUnit == "°"&& nAxis != eAxisName.R.ToString())
+                    {
+                        SelectedUnit = "um";
+                    }
                     var axis = GetAxis(nAxis);
                     if (!axis.CheckServoEnable())
                     {
@@ -150,7 +158,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                     {
                         "um" => dbpos / 1000,
                         "mm" => dbpos,
-                        "cm" => dbpos * 10,
+                        "°" => dbpos,
                         _ => dbpos
                     };
                     if (IsRelativeMode)

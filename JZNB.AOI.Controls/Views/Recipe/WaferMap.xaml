@@ -6,15 +6,15 @@
              xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Recipe"
              xmlns:i ="http://schemas.microsoft.com/xaml/behaviors"
              mc:Ignorable="d" 
-             d:DesignHeight="600" d:DesignWidth="700">
-        <Grid>
-        <Canvas  PreviewMouseWheel="WaferMapCanvas_PreviewMouseWheel" PreviewMouseRightButtonDown="WaferMapCanvas_PreviewMouseRightButtonDown" x:Name="mainCanvas" Background="White" 
+             d:DesignHeight="600" d:DesignWidth="800">
+        <Grid ClipToBounds="True">
+            <Canvas  PreviewMouseWheel="WaferMapCanvas_PreviewMouseWheel" PreviewMouseRightButtonDown="WaferMapCanvas_PreviewMouseRightButtonDown" x:Name="mainCanvas" Background="White" 
                 SizeChanged="MainCanvas_SizeChanged">
-            <i:Interaction.Behaviors>
-            </i:Interaction.Behaviors>
-            <Canvas.RenderTransform>
-                <ScaleTransform x:Name="MapScaleTransform" />
-            </Canvas.RenderTransform>
-        </Canvas>
+                <i:Interaction.Behaviors>
+                </i:Interaction.Behaviors>
+                <Canvas.RenderTransform>
+                    <ScaleTransform x:Name="MapScaleTransform" />
+                </Canvas.RenderTransform>
+                </Canvas>
         </Grid>
 </UserControl>

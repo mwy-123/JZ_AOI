@@ -63,7 +63,7 @@
                                         <StackPanel Orientation="Horizontal" Margin="10,0" >
                                             <TextBlock Margin="5,0,0,0" Text="Unit count" VerticalAlignment="Center"/>
                                             <TextBlock Margin="3" Text=":" VerticalAlignment="Center"/>
-                                            <TextBox Margin="3" Width="50" Text="{Binding FindUnitCount}" VerticalAlignment="Center"/>
+                                            <TextBox Margin="3" Width="50" Text="{Binding FindUnitCount}" IsReadOnly="True" VerticalAlignment="Center"/>
                                             <CheckBox Content="{DynamicResource IsUseShapeModel}" Margin="10,0" IsChecked="{Binding IsUseShapeModel}"/>
                                             <CheckBox Content="{DynamicResource ShowModelFindArg}" IsChecked="{Binding IsShowModelFindArg}"/>
                                         </StackPanel>
@@ -73,7 +73,7 @@
                                         </Grid>
                                         <StackPanel Margin="10,5" Orientation="Horizontal">
                                             <Button Margin="5,0" Content="{DynamicResource SetROI}" Command="{Binding SetUnitRoiCommand}"/>
-                                            <Button Margin="5,0" Content="{DynamicResource TestFindMark}" Command="{Binding TestFindUnitCommand}"/>
+                                            <Button Margin="5,0" Content="{DynamicResource FindUnit}" Command="{Binding FindUnitCommand}"/>
                                             <Button Margin="5,0" Content="setCL" Command="{Binding SetCameraLensCommand}"/>
 
                                         </StackPanel>
@@ -294,6 +294,7 @@
             <Grid Margin="5" Grid.Column="1"> 
                 <TabControl SelectedItem="{Binding SelectedTabItem}">
                     <TabItem Header="{DynamicResource WaferMap}">
+                        <recipeControls:WaferMap ItemSource="{Binding DrawWaferMapInfo}" SelectedUnit="{Binding SelectedUnit}" />
                         <!--<recipeControls:WaferMapControl ItemsSource="{Binding UnitInfos}" SelectedUnit="{Binding SelectedUnit}" />-->
                     </TabItem>
                     <TabItem Header="{DynamicResource VisionView}">

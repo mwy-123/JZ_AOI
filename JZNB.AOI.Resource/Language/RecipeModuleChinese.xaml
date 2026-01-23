@@ -123,4 +123,5 @@
     <sys:String x:Key="CreateROI">创建ROI</sys:String>
     <sys:String x:Key="DeleteROI">删除ROI</sys:String>
     <sys:String x:Key="SetStagePos">设置机械坐标</sys:String>
-</ResourceDictionary>
+    <sys:String x:Key="FindUnit">查找Unit</sys:String>
+</ResourceDictionary> 
