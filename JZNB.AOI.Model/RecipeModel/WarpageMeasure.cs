@@ -1,6 +1,7 @@
 ﻿using JZNB.AOI.Common;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -44,37 +45,21 @@ namespace JZNB.AOI.Model.RecipeModel
             }
         }
 
-        private int _measureLoopNumber;
+
+
+        private ObservableCollection<WarpageMeasureLoop> _warpageMeasureLoop;
 
         /// <summary>
-        /// 测量环数
+        /// 默认测量方式
         /// </summary>
-        public int MeasureLoopNumber
+        public ObservableCollection<WarpageMeasureLoop> WarpageMeasureLoop
         {
-            get => _measureLoopNumber;
+            get => _warpageMeasureLoop;
             set
             {
-                if (value != _measureLoopNumber)
+                if (value != _warpageMeasureLoop)
                 {
-                    _measureLoopNumber = value;
-                    OnPropertyChanged();
-                }
-            }
-        }
-
-        private int _loopPositionCount;
-
-        /// <summary>
-        /// 每环测量点数
-        /// </summary>
-        public int LoopPositionCount
-        {
-            get => _loopPositionCount;
-            set
-            {
-                if (value != _loopPositionCount)
-                {
-                    _loopPositionCount = value;
+                    _warpageMeasureLoop = value;
                     OnPropertyChanged();
                 }
             }
@@ -143,4 +128,29 @@ namespace JZNB.AOI.Model.RecipeModel
             set { _warpageValue = value; OnPropertyChanged(); }
         }
     }
+
+    public partial class WarpageMeasureLoop : ViewModelBase
+    {
+        /// <summary>
+        /// 环号
+        /// </summary>
+        private int _index = 0;
+        public int Index
+        {
+            get { return _index; }
+            set { _index = value; OnPropertyChanged(); }
+        }
+
+        /// <summary>
+        /// 每环测量点数
+        /// </summary>
+        private int _positionCount = 0;
+        public int PositionCount
+        {
+            get { return _positionCount; }
+            set { _positionCount = value; OnPropertyChanged(); }
+
+        }
+    }
+
 }

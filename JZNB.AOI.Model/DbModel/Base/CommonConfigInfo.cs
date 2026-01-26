@@ -116,6 +116,13 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref checkEFEMIOEnable, value); OnPropertyChanged(); }
         }
 
+        private bool checkDeviceIOEnable = false;
+        public bool CheckDeviceIOEnable
+        {
+            get { return checkDeviceIOEnable; }
+            set { SetProperty(ref checkDeviceIOEnable, value); OnPropertyChanged(); }
+        }
+
 
         private bool english = true;
        
