@@ -791,7 +791,13 @@ namespace JZNB.AOI.Service.Sequence
             eEFEMDevice pos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
             if (armDevice.Wafer == null && EFEMDevice.Stage.Wafer != null)
             {
-                var result = efem!.PickFromStage(arm, EFEMDevice.Stage.Wafer.InSlot);
+                var result = efem!.GoToStage(arm);
+                if (result)
+                {
+                    eap.ReportAlarm(AlarmType.GoToAlarm);
+                    return false;
+                }
+                result = efem!.PickFromStage(arm, EFEMDevice.Stage.Wafer.InSlot);
                 if (result)
                 {
                     if (!UpdateWaferPresence(EFEMDevice.Stage.Wafer, pos))

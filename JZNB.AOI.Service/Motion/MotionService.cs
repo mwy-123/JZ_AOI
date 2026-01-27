@@ -10,6 +10,7 @@ using log4net.Core;
 using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json.Linq;
 using OpenCvSharp;
+using SharpVectors.Dom.Css;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -71,7 +72,6 @@ namespace JZNB.AOI.Service.Motion
 
         public bool Connect(string ip, int port)
         {
-
             try
             {
                 if (IsConnected) return true;
@@ -82,10 +82,9 @@ namespace JZNB.AOI.Service.Motion
                 else
                     Protocol = (int)EthernetCommOption.ACSC_SOCKET_STREAM_PORT;
 
-                Channel.OpenCommEthernet(ip, Protocol);
-                //Channel.OpenCommSimulator(); //模拟通讯
+                //Channel.OpenCommEthernet(ip, Protocol);
+                Channel.OpenCommSimulator(); //模拟通讯
                 ClosePEGAndLocationMapping();
-                var motionSafetyController = NavService.Services?.GetRequiredService<MotionSafetyController>();
                 IOSafetyCheck();
                 return Channel.IsConnected;
             }
@@ -490,9 +489,9 @@ namespace JZNB.AOI.Service.Motion
 
 
         #region IO操作
-        public bool ReadInputBit(int nCardID, int nBit)
+        public int ReadInputBit(int nCardID, int nBit)
         {
-            if (!IsConnected) return false;
+            if (!IsConnected) return 0;
             try
             {
                 string variableName = $"IP{nCardID}";
@@ -500,14 +499,14 @@ namespace JZNB.AOI.Service.Motion
 
                 if (result is int intValue)
                 {
-                    return (intValue >> nBit & 0x01) == 1;
+                    return (intValue >> nBit & 0x01);
                 }
-                return false;
+                return 0;
             }
             catch (Exception ex)
             {
-                LogService.Instance.Warn($"读IO输入{nBit}失败: {ex.Message}", logModule);
-                return false;
+                //LogService.Instance.Warn($"读IO输入IP{nCardID}.{nBit}失败: {ex.Message}", logModule);
+                return -1;
             }
         }
 
@@ -529,13 +528,13 @@ namespace JZNB.AOI.Service.Motion
             }
             catch (Exception ex)
             {
-                LogService.Instance.Warn($"读IO输出{nBit}失败: {ex.Message}", logModule);
+                LogService.Instance.Warn($"读IO输出OP{nCardID}.{nBit}失败: {ex.Message}", logModule);
                 return false;
             }
         }
         public int ReadAllInputBit(int nCardID)
         {
-            if (!IsConnected) return 0;
+            if (!IsConnected || !GlobalData.CommonConfig.CheckDeviceIOEnable) return 0;
             try
             {
                 string variableName = $"IP{nCardID}";
@@ -550,13 +549,13 @@ namespace JZNB.AOI.Service.Motion
             catch (Exception ex)
             {
                 LogService.Instance.Warn($"读IO输入卡{nCardID}失败: {ex.Message}", logModule);
-                return 0;
+                return -999;
             }
         }
 
         public int ReadAllOutputBit(int nCardID)
         {
-            if (!IsConnected) return 0;
+            if (!IsConnected || !GlobalData.CommonConfig.CheckDeviceIOEnable) return 0;
 
             try
             {
@@ -572,7 +571,7 @@ namespace JZNB.AOI.Service.Motion
             catch (Exception ex)
             {
                 LogService.Instance.Warn($"读IO输出卡{nCardID}失败: {ex.Message}", logModule);
-                return 0;
+                return -999;
             }
         }
 
@@ -643,15 +642,18 @@ namespace JZNB.AOI.Service.Motion
             {
                 if (!IsConnected)
                     return false;
+                int curValue;
                 if (!GetIoInfo(ioInfo, out int card, out int bit)) return false;
                 int tick = Environment.TickCount;
                 do
                 {
-                    bool isArrive = ReadInputBit(card, bit) == value;
+                    curValue = ReadInputBit(card, bit);
+                    bool isArrive = (curValue == 1) == value;
                     if (isArrive) return true;
                     Thread.Sleep(50);
                 }
                 while (Environment.TickCount < timeout);
+                LogService.Instance.Warn($"等待IO:{ioInfo}信号失败,当前值{curValue} 目标值{value}", logModule);
                 return false;
             }
             catch (Exception ex)
@@ -664,18 +666,32 @@ namespace JZNB.AOI.Service.Motion
 
         private void IOSafetyCheck()
         {
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             Task.Run(async () =>
             {
                 bool lodSafe = false;
                 IOSafetyEvent?.Invoke(lodSafe);
                 while (IsConnected)
                 {
-                    bool newSafe = GetDeviceSafeEMG() && GetDeviceSafeDoor();
-                    if (lodSafe != newSafe)
+                    if (GlobalData.CommonConfig.CheckDeviceIOEnable)
                     {
-                        lodSafe = newSafe;
-                        IOSafetyEvent?.Invoke(lodSafe);
-                        LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} 状态切换 Value:{lodSafe}", logModule);
+                        bool newSafe = GetDeviceSafeEMG() && GetDeviceSafeDoor();
+                        if (lodSafe != newSafe)
+                        {
+                            lodSafe = newSafe;
+                            IOSafetyEvent?.Invoke(lodSafe);
+                           
+                            LogService.Instance.Info($"{strName} 状态切换 Value:{lodSafe}", logModule);
+                        }
+                    }
+                    else
+                    {
+                        if (!lodSafe)
+                        {
+                            lodSafe = true;
+                            IOSafetyEvent?.Invoke(lodSafe);
+                            LogService.Instance.Info($"{strName}屏蔽IO安全检查 状态切换Value:{lodSafe}", logModule);
+                        }
                     }
                     await Task.Delay(500);
                 }
@@ -693,15 +709,16 @@ namespace JZNB.AOI.Service.Motion
         public bool SetPinCylinderUp(bool value)
         {
             if (!IsConnected) return false;
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.OTopPinCylUp, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!GetIoInfo(iOInfo.OTopPinCylDown, out card, out bit)) return false;
             if (!WriteOutputBit(card, bit, !value)) return false;
             if (!WaitIoArrive(iOInfo.ITopPinCylUpArrive, value)) return false;
             if (!WaitIoArrive(iOInfo.ITopPinCylDownArrive, !value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         /// <summary>
@@ -712,15 +729,16 @@ namespace JZNB.AOI.Service.Motion
         public bool SetExtendFlowCylinder(bool value)
         {
             if (!IsConnected) return false;
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.OBigFlowModuleCylOut, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!GetIoInfo(iOInfo.OBigFlowModuleCylBack, out card, out bit)) return false;
             if (!WriteOutputBit(card, bit, !value)) return false;
             if (!WaitIoArrive(iOInfo.IBigFlowModuleCylOutArrive, value)) return false;
             if (!WaitIoArrive(iOInfo.IBigFlowModuleCylBackArrive, !value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         /// <summary>
@@ -731,15 +749,16 @@ namespace JZNB.AOI.Service.Motion
         public bool SetLockFlowModule(bool value)
         {
             if (!IsConnected) return false;
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.OBigFlowModuleLock, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!GetIoInfo(iOInfo.OBigFlowModuleRelease, out card, out bit)) return false;
             if (!WriteOutputBit(card, bit, !value)) return false;
             if (!WaitIoArrive(iOInfo.IBigFlowModuleLockArrive, value)) return false;
             if (!WaitIoArrive(iOInfo.IBigFlowModuleReleaseArrive, !value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         /// <summary>
@@ -750,12 +769,13 @@ namespace JZNB.AOI.Service.Motion
         public bool SetAttachVacuoFor8Inch(bool value)
         {
             if (!IsConnected) return false;
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.O8InchVacuoAttach, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!WaitIoArrive(iOInfo.I8InchAttachVacuo, value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         /// <summary>
@@ -766,13 +786,13 @@ namespace JZNB.AOI.Service.Motion
         public bool SetAttachVacuoFor12Inch(bool value)
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.O12InchVacuoAttach, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!WaitIoArrive(iOInfo.I12InchAttachVacuo, value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         /// <summary>
@@ -783,13 +803,13 @@ namespace JZNB.AOI.Service.Motion
         public bool SetTopPinVacuoAttach(bool value)
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.OTopPinVacuoAttach, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!WaitIoArrive(iOInfo.I8InchAttachVacuo, value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         /// <summary>
@@ -800,13 +820,13 @@ namespace JZNB.AOI.Service.Motion
         public bool SetBigFlowVacuoAttach(bool value)
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.OBigFlowVacuoAttach, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!WaitIoArrive(iOInfo.I12InchAttachVacuo, value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         /// <summary>
@@ -817,13 +837,13 @@ namespace JZNB.AOI.Service.Motion
         public bool SetIRLightSource(bool value)
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.OIRLightSource, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!WaitIoArrive(iOInfo.I8InchAttachVacuo, value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         /// <summary>
@@ -834,13 +854,13 @@ namespace JZNB.AOI.Service.Motion
         public bool SetVisibleLightSource(bool value)
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.OVisibleLightSource, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!WaitIoArrive(iOInfo.I12InchAttachVacuo, value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         /// <summary>
@@ -851,13 +871,13 @@ namespace JZNB.AOI.Service.Motion
         public bool SetXYAxisFlyToggled(bool value)
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.OXYAxisFlyToggled, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!WaitIoArrive(iOInfo.I8InchAttachVacuo, value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         /// <summary>
@@ -868,13 +888,13 @@ namespace JZNB.AOI.Service.Motion
         public bool SetCameraFlyOrFixedToggled(bool value)
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.OCameraFlyOrFixedToggled, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!WaitIoArrive(iOInfo.I12InchAttachVacuo, value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         /// <summary>
@@ -885,13 +905,13 @@ namespace JZNB.AOI.Service.Motion
         public bool SetCameraFixedTigger(bool value)
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.OCameraFixedTigger, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!WaitIoArrive(iOInfo.I8InchAttachVacuo, value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         /// <summary>
@@ -902,13 +922,13 @@ namespace JZNB.AOI.Service.Motion
         public bool SetFourColorLightGreen(bool value)
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.OFourColorLightGreen, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!WaitIoArrive(iOInfo.I12InchAttachVacuo, value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         /// <summary>
@@ -919,13 +939,13 @@ namespace JZNB.AOI.Service.Motion
         public bool SetFourColorLightYellow(bool value)
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.OFourColorLightYellow, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!WaitIoArrive(iOInfo.I8InchAttachVacuo, value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         /// <summary>
@@ -936,13 +956,13 @@ namespace JZNB.AOI.Service.Motion
         public bool SetFourColorLightRed(bool value)
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.OFourColorLightRed, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!WaitIoArrive(iOInfo.I12InchAttachVacuo, value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         /// <summary>
@@ -953,13 +973,13 @@ namespace JZNB.AOI.Service.Motion
         public bool SetFourColorLightBlue(bool value)
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.OFourColorLightBlue, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!WaitIoArrive(iOInfo.I8InchAttachVacuo, value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         /// <summary>
@@ -970,13 +990,13 @@ namespace JZNB.AOI.Service.Motion
         public bool SetFourColorLightBuzzer(bool value)
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.OFourColorLightBuzzer, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!WaitIoArrive(iOInfo.I12InchAttachVacuo, value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         /// <summary>
@@ -987,13 +1007,13 @@ namespace JZNB.AOI.Service.Motion
         public bool SetSafeDoorUnblock(bool value)
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.OSafeDoorUnblock, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!WaitIoArrive(iOInfo.I8InchAttachVacuo, value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         /// <summary>
@@ -1004,13 +1024,13 @@ namespace JZNB.AOI.Service.Motion
         public bool SetSTAGEBusy(bool value)
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.OSTAGEBusy, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!WaitIoArrive(iOInfo.I12InchAttachVacuo, value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         /// <summary>
@@ -1021,13 +1041,13 @@ namespace JZNB.AOI.Service.Motion
         public bool SetWaferPresent(bool value)
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.OWaferPresent, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!WaitIoArrive(iOInfo.I8InchAttachVacuo, value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         /// <summary>
@@ -1038,13 +1058,13 @@ namespace JZNB.AOI.Service.Motion
         public bool SetLLDoorOpen(bool value)
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.OLLDoorOpen, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!WaitIoArrive(iOInfo.I12InchAttachVacuo, value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         /// <summary>
@@ -1055,13 +1075,13 @@ namespace JZNB.AOI.Service.Motion
         public bool SetStageClipCylClip(bool value)
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.OStageClipCylClip, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!WaitIoArrive(iOInfo.I8InchAttachVacuo, value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         /// <summary>
@@ -1072,13 +1092,13 @@ namespace JZNB.AOI.Service.Motion
         public bool SetTTVAxisErrorClear(bool value)
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.OTTVAxisErrorClear, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!WaitIoArrive(iOInfo.I12InchAttachVacuo, value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         /// <summary>
@@ -1089,13 +1109,13 @@ namespace JZNB.AOI.Service.Motion
         public bool SetTTVVacuoAttach(bool value)
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} Value:{value}", logModule);
+            LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
             if (!GetIoInfo(iOInfo.OTTVVacuoAttach, out int card, out int bit)) return false;
             if (!WriteOutputBit(card, bit, value)) return false;
             if (!WaitIoArrive(iOInfo.I12InchAttachVacuo, value)) return false;
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Succeed", logModule);
+            LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
         #endregion
@@ -1109,12 +1129,12 @@ namespace JZNB.AOI.Service.Motion
         public bool GetDeviceSafeEMG()
         {
             if (!IsConnected) return false;
-
-            var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
+            string strName = MethodBase.GetCurrentMethod()!.Name;
+            //var str = Utils.TryFindResource("StartStr", "Start");
+            //LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
             if (!GetIoInfo(iOInfo.IDeviceSafeEMG, out int card, out int bit)) return false;
-            bool value = ReadInputBit(card, bit);
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
+            bool value = ReadInputBit(card, bit) == 1;
+            //LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
             return value;
 
         }
@@ -1125,12 +1145,12 @@ namespace JZNB.AOI.Service.Motion
         public bool GetDeviceSafeDoor()
         {
             if (!IsConnected) return false;
-
-            var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
+            string strName = MethodBase.GetCurrentMethod()!.Name;
+            //var str = Utils.TryFindResource("StartStr", "Start");
+            //LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
             if (!GetIoInfo(iOInfo.IDeviceSafeDoor, out int card, out int bit)) return false;
-            bool value = ReadInputBit(card, bit);
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
+            bool value = ReadInputBit(card, bit) == 1;
+            //LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
             return value;
 
         }
@@ -1141,13 +1161,13 @@ namespace JZNB.AOI.Service.Motion
         public bool Get8InchAttachVacuo()
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
+            LogService.Instance.Info($"{strName} {str}", logModule);
             if (!GetIoInfo(iOInfo.I8InchAttachVacuo, out int card, out int bit)) return false;
-            bool value = ReadInputBit(card, bit);
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
-            return value;
+            int value = ReadInputBit(card, bit);
+            LogService.Instance.Info($"{strName} End Value:{value}", logModule);
+            return value == 1;
 
         }
         /// <summary>
@@ -1157,13 +1177,13 @@ namespace JZNB.AOI.Service.Motion
         public bool Get12InchAttachVacuo()
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
+            LogService.Instance.Info($"{strName} {str}", logModule);
             if (!GetIoInfo(iOInfo.I12InchAttachVacuo, out int card, out int bit)) return false;
-            bool value = ReadInputBit(card, bit);
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
-            return value;
+            int value = ReadInputBit(card, bit);
+            LogService.Instance.Info($"{strName} End Value:{value}", logModule);
+            return value == 1;
         }
         /// <summary>
         /// 获取顶ping吸附真空
@@ -1172,13 +1192,13 @@ namespace JZNB.AOI.Service.Motion
         public bool GetTopPinAttachVacuo()
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
+            LogService.Instance.Info($"{strName} {str}", logModule);
             if (!GetIoInfo(iOInfo.ITopPinAttachVacuo, out int card, out int bit)) return false;
-            bool value = ReadInputBit(card, bit);
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
-            return value;
+            int value = ReadInputBit(card, bit);
+            LogService.Instance.Info($"{strName} End Value:{value}", logModule);
+            return value == 1;
 
         }
         /// <summary>
@@ -1188,13 +1208,13 @@ namespace JZNB.AOI.Service.Motion
         public bool Get8InchReignSense()
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
+            LogService.Instance.Info($"{strName} {str}", logModule);
             if (!GetIoInfo(iOInfo.I8InchReignSense, out int card, out int bit)) return false;
-            bool value = ReadInputBit(card, bit);
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
-            return value;
+            int value = ReadInputBit(card, bit);
+            LogService.Instance.Info($"{strName} End Value:{value}", logModule);
+            return value == 1;
 
         }
         /// <summary>
@@ -1204,13 +1224,13 @@ namespace JZNB.AOI.Service.Motion
         public bool Get12InchReignSense()
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
+            LogService.Instance.Info($"{strName} {str}", logModule);
             if (!GetIoInfo(iOInfo.I12InchReignSense, out int card, out int bit)) return false;
-            bool value = ReadInputBit(card, bit);
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
-            return value;
+            int value = ReadInputBit(card, bit);
+            LogService.Instance.Info($"{strName} End Value:{value}", logModule);
+            return value == 1;
         }
         /// <summary>
         /// 获取顶ping气缸上到位
@@ -1219,13 +1239,13 @@ namespace JZNB.AOI.Service.Motion
         public bool GetTopPinCylUpArrive()
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
+            LogService.Instance.Info($"{strName} {str}", logModule);
             if (!GetIoInfo(iOInfo.ITopPinCylUpArrive, out int card, out int bit)) return false;
-            bool value = ReadInputBit(card, bit);
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
-            return value;
+            int value = ReadInputBit(card, bit);
+            LogService.Instance.Info($"{strName} End Value:{value}", logModule);
+            return value == 1;
 
         }
         /// <summary>
@@ -1235,13 +1255,13 @@ namespace JZNB.AOI.Service.Motion
         public bool GetTopPinCylDownArrive()
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
+            LogService.Instance.Info($"{strName} {str}", logModule);
             if (!GetIoInfo(iOInfo.ITopPinCylDownArrive, out int card, out int bit)) return false;
-            bool value = ReadInputBit(card, bit);
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
-            return value;
+            int value = ReadInputBit(card, bit);
+            LogService.Instance.Info($"{strName} End Value:{value}", logModule);
+            return value == 1;
 
         }
         /// <summary>
@@ -1251,13 +1271,13 @@ namespace JZNB.AOI.Service.Motion
         public bool GetBigFlowModuleCylOutArrive()
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
+            LogService.Instance.Info($"{strName} {str}", logModule);
             if (!GetIoInfo(iOInfo.IBigFlowModuleCylOutArrive, out int card, out int bit)) return false;
-            bool value = ReadInputBit(card, bit);
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
-            return value;
+            int value = ReadInputBit(card, bit);
+            LogService.Instance.Info($"{strName} End Value:{value}", logModule);
+            return value == 1;
         }
 
         /// <summary>
@@ -1267,13 +1287,13 @@ namespace JZNB.AOI.Service.Motion
         public bool GetBigFlowModuleCylBackArrive()
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
+            LogService.Instance.Info($"{strName} {str}", logModule);
             if (!GetIoInfo(iOInfo.IBigFlowModuleCylBackArrive, out int card, out int bit)) return false;
-            bool value = ReadInputBit(card, bit);
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
-            return value;
+            int value = ReadInputBit(card, bit);
+            LogService.Instance.Info($"{strName} End Value:{value}", logModule);
+            return value == 1;
 
         }
         /// <summary>
@@ -1283,13 +1303,13 @@ namespace JZNB.AOI.Service.Motion
         public bool GetBigFlowModuleLockArrive()
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
+            LogService.Instance.Info($"{strName} {str}", logModule);
             if (!GetIoInfo(iOInfo.IBigFlowModuleLockArrive, out int card, out int bit)) return false;
-            bool value = ReadInputBit(card, bit);
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
-            return value;
+            int value = ReadInputBit(card, bit);
+            LogService.Instance.Info($"{strName} End Value:{value}", logModule);
+            return value == 1;
         }
         /// <summary>
         /// 获取大流量模块松开到位
@@ -1298,13 +1318,13 @@ namespace JZNB.AOI.Service.Motion
         public bool GetBigFlowModuleReleaseArrive()
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
+            LogService.Instance.Info($"{strName} {str}", logModule);
             if (!GetIoInfo(iOInfo.IBigFlowModuleReleaseArrive, out int card, out int bit)) return false;
-            bool value = ReadInputBit(card, bit);
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
-            return value;
+            int value = ReadInputBit(card, bit);
+            LogService.Instance.Info($"{strName} End Value:{value}", logModule);
+            return value == 1;
 
         }
         /// <summary>
@@ -1314,13 +1334,13 @@ namespace JZNB.AOI.Service.Motion
         public bool GetBigFlowVacuoAttachArrive()
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
+            LogService.Instance.Info($"{strName} {str}", logModule);
             if (!GetIoInfo(iOInfo.IBigFlowVacuoAttachArrive, out int card, out int bit)) return false;
-            bool value = ReadInputBit(card, bit);
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
-            return value;
+            int value = ReadInputBit(card, bit);
+            LogService.Instance.Info($"{strName} End Value:{value}", logModule);
+            return value == 1;
 
         }
         /// <summary>
@@ -1330,13 +1350,13 @@ namespace JZNB.AOI.Service.Motion
         public bool GetIonWindAbnormal()
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
+            LogService.Instance.Info($"{strName} {str}", logModule);
             if (!GetIoInfo(iOInfo.IIonWindAbnormal, out int card, out int bit)) return false;
-            bool value = ReadInputBit(card, bit);
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
-            return value;
+            int value = ReadInputBit(card, bit);
+            LogService.Instance.Info($"{strName} End Value:{value}", logModule);
+            return value == 1;
         }
         /// <summary>
         /// 获取气源正压表
@@ -1345,13 +1365,13 @@ namespace JZNB.AOI.Service.Motion
         public bool GetAirSourcePlus()
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
+            LogService.Instance.Info($"{strName} {str}", logModule);
             if (!GetIoInfo(iOInfo.IAirSourcePlus, out int card, out int bit)) return false;
-            bool value = ReadInputBit(card, bit);
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
-            return value;
+            int value = ReadInputBit(card, bit);
+            LogService.Instance.Info($"{strName} End Value:{value}", logModule);
+            return value == 1;
 
         }
         /// <summary>
@@ -1361,13 +1381,13 @@ namespace JZNB.AOI.Service.Motion
         public bool GetAirSourceMinus()
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
+            LogService.Instance.Info($"{strName} {str}", logModule);
             if (!GetIoInfo(iOInfo.IAirSourceMinus, out int card, out int bit)) return false;
-            bool value = ReadInputBit(card, bit);
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
-            return value;
+            int value = ReadInputBit(card, bit);
+            LogService.Instance.Info($"{strName} End Value:{value}", logModule);
+            return value == 1;
         }
         /// <summary>
         /// 获取气浮台气压表
@@ -1376,13 +1396,13 @@ namespace JZNB.AOI.Service.Motion
         public bool GetAirStageAirPress()
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
+            LogService.Instance.Info($"{strName} {str}", logModule);
             if (!GetIoInfo(iOInfo.IAirStageAirPress, out int card, out int bit)) return false;
-            bool value = ReadInputBit(card, bit);
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
-            return value;
+            int value = ReadInputBit(card, bit);
+            LogService.Instance.Info($"{strName} End Value:{value}", logModule);
+            return value == 1;
 
         }
         /// <summary>
@@ -1392,13 +1412,13 @@ namespace JZNB.AOI.Service.Motion
         public bool GetRobotAMRetract()
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
+            LogService.Instance.Info($"{strName} {str}", logModule);
             if (!GetIoInfo(iOInfo.IRobotAMRetract, out int card, out int bit)) return false;
-            bool value = ReadInputBit(card, bit);
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
-            return value;
+            int value = ReadInputBit(card, bit);
+            LogService.Instance.Info($"{strName} End Value:{value}", logModule);
+            return value == 1;
 
         }
         /// <summary>
@@ -1408,13 +1428,13 @@ namespace JZNB.AOI.Service.Motion
         public bool GetTTVWaferReignSense()
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
+            LogService.Instance.Info($"{strName} {str}", logModule);
             if (!GetIoInfo(iOInfo.ITTVWaferReignSense, out int card, out int bit)) return false;
-            bool value = ReadInputBit(card, bit);
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
-            return value;
+            int value = ReadInputBit(card, bit);
+            LogService.Instance.Info($"{strName} End Value:{value}", logModule);
+            return value == 1;
         }
         /// <summary>
         /// 获取TTV真空吸附到位
@@ -1423,13 +1443,13 @@ namespace JZNB.AOI.Service.Motion
         public bool GetTTVVacuoAttachArrive()
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
+            LogService.Instance.Info($"{strName} {str}", logModule);
             if (!GetIoInfo(iOInfo.ITTVVacuoAttachArrive, out int card, out int bit)) return false;
-            bool value = ReadInputBit(card, bit);
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
-            return value;
+            int value = ReadInputBit(card, bit);
+            LogService.Instance.Info($"{strName} End Value:{value}", logModule);
+            return value == 1;
 
         }
         /// <summary>
@@ -1439,13 +1459,13 @@ namespace JZNB.AOI.Service.Motion
         public bool GetMicroLeftDoor1Open()
         {
             if (!IsConnected) return false;
-
+            string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", logModule);
+            LogService.Instance.Info($"{strName} {str}", logModule);
             if (!GetIoInfo(iOInfo.IMicroLeftDoor1Open, out int card, out int bit)) return false;
-            bool value = ReadInputBit(card, bit);
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} End Value:{value}", logModule);
-            return value;
+            int value = ReadInputBit(card, bit);
+            LogService.Instance.Info($"{strName} End Value:{value}", logModule);
+            return value == 1;
         }
 
         #endregion

@@ -180,7 +180,10 @@ namespace JZNB.AOI.Main
                 return;
             }
             GlobalData.CommonConfig = commonConfig;
-            LogService.Instance.Info($"CheckEFEMIOEnable is {GlobalData.CommonConfig.CheckEFEMIOEnable}");  
+            LogService.Instance.Info($"CheckEFEMIOEnable is {GlobalData.CommonConfig.CheckEFEMIOEnable}");
+
+            LogService.Instance.Info($"Customer is {GlobalData.CommonConfig.Customer}");
+
             #endregion
 
             #region EFEM

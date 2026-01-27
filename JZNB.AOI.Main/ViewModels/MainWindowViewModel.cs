@@ -15,6 +15,7 @@ using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.DbService.Batch;
 using JZNB.AOI.Service.Dialog;
 using JZNB.AOI.Service.EAP;
+using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.User;
 using Microsoft.Extensions.DependencyInjection;
 using OpenCvSharp;
@@ -30,6 +31,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Shell;
 using System.Xml;
 using Window = System.Windows.Window;
 
@@ -339,9 +341,30 @@ namespace JZNB.AOI.Main.ViewModels
         }
 
         [RelayCommand]
-        private void Maximize(Window win)
+        private void ChangeDisplay(Window win)
         {
-            win.WindowState = WindowState.Maximized;
+            if (win.WindowState == WindowState.Maximized)
+            {
+               
+                WindowChrome chome = new WindowChrome()
+                {
+                    CaptionHeight = 30,
+                    ResizeBorderThickness = new Thickness(6),
+                    CornerRadius = new CornerRadius(0),
+                    UseAeroCaptionButtons = false
+
+                };
+                WindowChrome.SetWindowChrome(win,chome);
+                win.WindowState = WindowState.Normal;
+                LogService.Instance.Info($"WindowState is {win.WindowState}");
+            }
+            else
+            {
+                win.WindowState = WindowState.Maximized;
+                LogService.Instance.Info($"WindowState is {win.WindowState}");
+            }
+               
+
         }
 
 

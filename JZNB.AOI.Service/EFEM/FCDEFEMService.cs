@@ -243,7 +243,7 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         protected override string GetGoToStageCommand(eARM arm)
         {
-            return $"MOV:GOTO/TOOL1/{(int)arm}/DOWN";
+            return $"MOV:GOTO/TOOL1/{(int)arm}/DOWN;\r";
         }
 
         /// <summary>

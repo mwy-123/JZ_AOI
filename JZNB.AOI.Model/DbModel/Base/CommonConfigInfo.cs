@@ -116,6 +116,13 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref checkEFEMIOEnable, value); OnPropertyChanged(); }
         }
 
+        private bool checkDeviceIOEnable = false;
+        public bool CheckDeviceIOEnable
+        {
+            get { return checkDeviceIOEnable; }
+            set { SetProperty(ref checkDeviceIOEnable, value); OnPropertyChanged(); }
+        }
+
 
         private bool english = true;
        
@@ -123,6 +130,16 @@ namespace JZNB.AOI.Model.DbModel.Base
         {
             get { return english; }
             set { SetProperty(ref english, value); OnPropertyChanged(); }
+        }
+
+
+
+        private string customer = "Default";
+
+        public string Customer
+        {
+            get { return customer; }
+            set { SetProperty(ref customer, value); OnPropertyChanged(); }
         }
 
         public CommonConfigInfo Clone()

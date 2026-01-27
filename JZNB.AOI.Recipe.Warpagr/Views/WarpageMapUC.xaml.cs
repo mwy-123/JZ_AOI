@@ -11,6 +11,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
@@ -405,12 +406,20 @@ namespace JZNB.AOI.Recipe.Warpage.Views
         {
             Application.Current.Dispatcher.Invoke(() =>
             {
-                Ellipse circle = _positionCircles.FirstOrDefault(c => c.Tag != null && c.Tag.ToString() == $"circle_{index}");
-                circle.Fill = new SolidColorBrush(Colors.Green);
-                Canvas.SetZIndex(circle, 15);
-                EnsureFloatingTextBlock();
-                circle.MouseEnter += (s, e) => ShowFloatingCircleInfo(circle, e);
-                circle.MouseLeave += (s, e) => HideFloatingInfo();
+                try
+                {
+                    Ellipse circle = _positionCircles.FirstOrDefault(c => c.Tag != null && c.Tag.ToString() == $"circle_{index}");
+                    circle.Fill = new SolidColorBrush(Colors.Green);
+                    Canvas.SetZIndex(circle, 15);
+                    EnsureFloatingTextBlock();
+                    circle.MouseEnter += (s, e) => ShowFloatingCircleInfo(circle, e);
+                    circle.MouseLeave += (s, e) => HideFloatingInfo();
+                }
+                catch (Exception)
+                {
+                    LogService.Instance.Info($"更新圆异常circle_{index}");
+                }
+                
 
             });
         }

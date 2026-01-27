@@ -26,7 +26,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
 
 
         #region 变量
-      
+        private string logModule = "AxisViewModel";
         private bool isTask = true;
 
         public ACSAxisState AxisStateX { get; set; }
@@ -115,10 +115,10 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                 _ => false
             })
             {
-                LogService.Info($"Aixs {axisName} servo success!");
+                LogService.Info($"Aixs {axisName} servo success!", logModule);
             }
             else
-                LogService.Warn($"Aixs {axisName} servo fail!");
+                LogService.Warn($"Aixs {axisName} servo fail!", logModule);
 
         }
         [RelayCommand]
@@ -137,10 +137,10 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                     _ => false
                 })
                 {
-                    LogService.Info($"Aixs {axisName} home success!");
+                    LogService.Info($"Aixs {axisName} home success!", logModule);
                 }
                 else
-                    LogService.Warn($"Aixs {axisName} home fail!");
+                    LogService.Warn($"Aixs {axisName} home fail!", logModule);
             });
 
         }
@@ -185,10 +185,10 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                     _ => false
                 })
                 {
-                    LogService.Info($"Aixs {axisName} FaultClear success!");
+                    LogService.Info($"Aixs {axisName} FaultClear success!", logModule);
                 }
                 else
-                    LogService.Warn($"Aixs {axisName} FaultClear fail!");
+                    LogService.Warn($"Aixs {axisName} FaultClear fail!", logModule);
             });
         }
         [RelayCommand]
@@ -215,6 +215,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             catch (Exception ex)
             {
                 isTask = false;
+                LogService.Info($"ReadAxisMonitorInfo  fail!", logModule);
             }
         }
 
