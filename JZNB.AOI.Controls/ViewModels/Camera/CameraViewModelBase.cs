@@ -857,7 +857,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         [RelayCommand]
         public void DrawRectangle()
         {
-            ImageDisplayService.DrawRectangle();
+            ImageDisplayService?.DrawRectangle();
         }
 
         public RoiItem CreateRectangleROI()

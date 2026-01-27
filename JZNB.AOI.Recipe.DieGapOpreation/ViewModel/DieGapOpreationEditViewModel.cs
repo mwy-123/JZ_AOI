@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using JZNB.AOI.Common;
+using JZNB.AOI.Controls.Views.Camera;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
@@ -14,6 +15,7 @@ using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.ViewTool.RecipeTool;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
+using ScottPlot;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -76,7 +78,8 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
         [ObservableProperty] private string unitMapLoadHint = string.Empty;
         [ObservableProperty] private FrameData? unitMapImageSource;
-
+        [ObservableProperty]
+        private IImageDisplayInterface? unitMapDisplayService;
         [RelayCommand]
         private void LoadUnitMapFromWaferInfo()
         {
@@ -108,6 +111,75 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
             UnitMapLoadHint = $"已加载：{waferMapInfo.UnitMapSaveName}";
             StatusText = "UnitMap加载成功（请选点/添加点位）";
+        }
+
+        private bool EnsureUnitMapDisplayReady(string when)
+        {
+            if (UnitMapImageSource?.Data == null)
+            {
+                StatusText = $"[{when}] UnitMap未加载";
+                return false;
+            }
+
+            if (UnitMapDisplayService == null)
+            {
+                StatusText = $"[{when}] UnitMap显示控件未就绪（UnitMapDisplayService为空）";
+                return false;
+            }
+
+            return true;
+        }
+
+        private void AddSiteFromUnitMapRoiCenter(DieGapSiteType type, string roiName)
+        {
+            if (Sites.Count >= MaxPoints)
+            {
+                StatusText = $"最多{MaxPoints}个点位";
+                return;
+            }
+
+            if (!EnsureUnitMapDisplayReady($"Pick{type}")) return;
+
+            try
+            {
+                // 可选：每次选点前清一下旧ROI，避免越画越多
+                UnitMapDisplayService!.ClearROIs();
+
+                // 1) 画矩形ROI（用户拖拽完成后返回 RoiItem）
+                var roi = UnitMapDisplayService.DrawRectangle(roiName);
+
+                // 2) 显示ROI + 十字中心
+                UnitMapDisplayService.AttachROI(roi);
+                UnitMapDisplayService.SetCrosshair(true);
+                UnitMapDisplayService.SetCrosshairCenter(roi.CenterRow, roi.CenterCol);
+
+                // 3) 以ROI中心作为点位（第1步先把 row/col 写进表格）
+                var site = DieGapSiteItem.FromStage(type, x: GetCurrentX(), y: GetCurrentY(), z: GetCurrentZ());
+                site.UnitRow = (int)Math.Round(roi.CenterRow);
+                site.UnitCol = (int)Math.Round(roi.CenterCol);
+                site.Status = "Picked(UnitMap)";
+
+                Sites.Add(site);
+                SelectedSite = site;
+
+                StatusText = $"已选点：{type} (row={site.UnitRow}, col={site.UnitCol})";
+            }
+            catch (Exception ex)
+            {
+                StatusText = $"UnitMap选点异常：{ex.Message}";
+            }
+        }
+
+        [RelayCommand]
+        private void PickHeightPointOnUnitMap()
+        {
+            AddSiteFromUnitMapRoiCenter(DieGapSiteType.Height, "PickHeight");
+        }
+
+        [RelayCommand]
+        private void PickCapturePointOnUnitMap()
+        {
+            AddSiteFromUnitMapRoiCenter(DieGapSiteType.Capture, "PickCapture");
         }
 
         #endregion
@@ -177,7 +249,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
         #region 图像上下文（每张图一组ROI+测试状态）
 
-        public ObservableCollection<DieGapImageContext> CapturedImages { get; } = new();
+        public ObservableCollection<DieGapImageContext> CapturedImages { get;} = new();
 
         [ObservableProperty]
         private DieGapImageContext? selectedImageContext;
@@ -313,7 +385,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 {
                     cs.Z = heightZ.Value;
                 }
-            }
+            } 
 
             // 3) 拍照
             int idx = 1;
@@ -330,7 +402,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 {
                     cs.Status = "GrabFail";
                     continue;
-                }
+                }  
 
                 cs.Image = frame;
                 cs.Status = "Captured";
@@ -577,7 +649,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         }
 
         #endregion
-
+                   
         #region 检测/流程/外部图（左侧表格按钮）
 
         [RelayCommand]
