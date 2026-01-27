@@ -142,61 +142,15 @@
                                                         <RowDefinition Height="Auto" />
                                                         <RowDefinition Height="Auto" />
                                                     </Grid.RowDefinitions>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="*" />
-                                                    </Grid.ColumnDefinitions>
-
-                                                    <TextBlock Grid.Row="0"
-                                                               Grid.Column="0"
-                                                               Text="环数:"
-                                                               VerticalAlignment="Center"
-                                                               Margin="0,0,10,10"
-                                                               FontWeight="SemiBold" />
                                                     <StackPanel Grid.Row="0"
-                                                                Grid.Column="1"
-                                                                Orientation="Horizontal"
-                                                                Margin="0,0,0,10">
-                                                        <TextBox Text="{Binding MeasureLoopNumber}"
-                                                                 Width="100"
-                                                                 HorizontalAlignment="Center" />
-                                                        <TextBlock Text="圈"
-                                                                   VerticalAlignment="Bottom"
-                                                                   Margin="5,0,0,0"
-                                                                   Foreground="{DynamicResource SecondaryTextBrush}" />
-                                                    </StackPanel>
-
-                                                    <TextBlock Grid.Row="1"
-                                                               Grid.Column="0"
-                                                               Text="每环点数:"
-                                                               VerticalAlignment="Center"
-                                                               Margin="0,0,10,10"
-                                                               FontWeight="SemiBold" />
-                                                    <StackPanel Grid.Row="1"
-                                                                Grid.Column="1"
-                                                                Orientation="Horizontal"
-                                                                Margin="0,0,0,10">
-                                                        <TextBox Text="{Binding LoopPositionCount}"
-                                                                 Width="100"
-                                                                 HorizontalAlignment="Center" />
-                                                        <TextBlock Text="pcs"
-                                                                   VerticalAlignment="Bottom"
-                                                                   Margin="5,0,0,0"
-                                                                   Foreground="{DynamicResource SecondaryTextBrush}" />
-                                                    </StackPanel>
-
-
-                                                    <TextBlock Grid.Row="2"
-                                                               Grid.Column="0"
-                                                               Text="容差范围:"
-                                                               VerticalAlignment="Center"
-                                                               Margin="0,0,10,0"
-                                                               FontWeight="SemiBold"
-                                                               ToolTip="当前测量值的范围" />
-                                                    <StackPanel Grid.Row="2"
-                                                                Grid.Column="1"
                                                                 Margin="0,0,0,10"
                                                                 Orientation="Horizontal">
+                                                        <TextBlock Grid.Row="0"
+                                                                   Text="容差范围:"
+                                                                   VerticalAlignment="Center"
+                                                                   Margin="0,0,10,0"
+                                                                   FontWeight="SemiBold"
+                                                                   ToolTip="当前测量值的范围" />
                                                         <TextBox Text="{Binding MeasureRangeMinValue}"
                                                                  Width="50" />
                                                         <TextBlock Grid.Row="2"
@@ -212,6 +166,74 @@
                                                                 Background="Green"
                                                                 Command="{Binding CreatePathCommand}" />
                                                     </StackPanel>
+                                                    <StackPanel Grid.Row="1"
+                                                                Grid.Column="1"
+                                                                Orientation="Horizontal"
+                                                                Margin="0,0,0,10">
+                                                        <Button Command="{Binding AddLoopCommand}"
+                                                                Style="{StaticResource ButtonSuccess}"
+                                                                Margin="2 0 20 0"
+                                                                Width="100"
+                                                                Height="36"
+                                                                hc:BorderElement.CornerRadius="4"
+                                                                ToolTip="添加需要测量的环">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <icon:PackIconMaterial Kind="PlusCircle"
+                                                                                       Width="16"
+                                                                                       Height="16"
+                                                                                       VerticalAlignment="Center" />
+                                                                <TextBlock Text="添加环"
+                                                                           Margin="5,0,0,0"
+                                                                           VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                        <Button Command="{Binding DeleteLoopCommand}"
+                                                                Style="{StaticResource ButtonPrimary}"
+                                                                Margin="2"
+                                                                Width="100"
+                                                                Height="36"
+                                                                hc:BorderElement.CornerRadius="4"
+                                                                ToolTip="从需要测量的环中删除">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <icon:PackIconMaterial Kind="Delete"
+                                                                                       Width="16"
+                                                                                       Height="16"
+                                                                                       VerticalAlignment="Center" />
+                                                                <TextBlock Text="删除环"
+                                                                           Margin="5,0,0,0"
+                                                                           VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                    </StackPanel>
+
+                                                    <DataGrid Grid.Row="2"
+                                                              Padding="0"
+                                                              IsEnabled="{Binding IsEnable}"
+                                                              RowHeight="NaN"
+                                                              MaxHeight="220"
+                                                              Width="200"
+                                                              FontSize="15"
+                                                              HorizontalAlignment="Left"
+                                                              ItemsSource="{Binding WarpageMeasure.WarpageMeasureLoop}"
+                                                              SelectedItem="{Binding SelectedRow}"
+                                                              VerticalScrollBarVisibility="Auto"
+                                                              AlternatingRowBackground="LightBlue"
+                                                              RowBackground="LightGray"
+                                                              GridLinesVisibility="Vertical"
+                                                              AutoGenerateColumns="False">
+                                                        <DataGrid.Columns>
+                                                            <DataGridTextColumn Header="环序号"
+                                                                                Width="*"
+                                                                                IsReadOnly="True"
+                                                                                Binding="{Binding Index}">
+                                                            </DataGridTextColumn>
+                                                            <DataGridTextColumn Header="环点数"
+                                                                                Width="*"
+                                                                                Binding="{Binding PositionCount}">
+                                                            </DataGridTextColumn>
+                                                        </DataGrid.Columns>
+                                                    </DataGrid>
+
                                                 </Grid>
                                             </Border>
                                         </UniformGrid>
@@ -425,8 +447,13 @@
                                 <DataGrid ItemsSource="{Binding MeasureData}"
                                           Margin="8 5 0 0"
                                           Padding="0"
+                                          FontSize="15"
+                                          MaxHeight="500"
+                                          HorizontalAlignment="Left"
                                           VerticalScrollBarVisibility="Auto"
-                                          CanUserSortColumns="False"
+                                          AlternatingRowBackground="LightBlue"
+                                          RowBackground="LightGray"
+                                          GridLinesVisibility="Vertical"
                                           AutoGenerateColumns="False">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="Index"
@@ -442,7 +469,7 @@
                                                             IsReadOnly="True"
                                                             Binding="{Binding PositionY}" />
                                         <DataGridTextColumn Header="Warpage"
-                                                            Width="100"
+                                                            Width="200"
                                                             IsReadOnly="True"
                                                             Binding="{Binding WarpageValue}" />
                                     </DataGrid.Columns>
