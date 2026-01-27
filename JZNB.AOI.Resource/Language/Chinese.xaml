@@ -229,6 +229,8 @@
     <sys:String x:Key="SaveEAPConfigFailedStr">保存EAP配置失败</sys:String>
     <sys:String x:Key="EMOOccurStr">EMO发生</sys:String>
     <sys:String x:Key="CheckEFEMIOEnableStr">使能检查EFEM IO</sys:String>
+    <sys:String x:Key="CheckDeviceIOEnableStr">使能检查设备 IO</sys:String>
+    
     <sys:String x:Key="LoadRecipeStr">加载配方</sys:String>
 
     <sys:String x:Key="DieGapStr">芯片Gap数据</sys:String>

@@ -1326,7 +1326,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             var topCaliper = topPos.CaliperInfo.GetCaliperInfo();
             if(topCaliper == null)
             {
-                return;
+                return;  
             }
             var top = HalconService.GetMarkeLocal(ho_Image, topCaliper);
             //HOperatorSet.GenCrossContourXld(out HObject cross, top.y, top.x, 10, 0.5);

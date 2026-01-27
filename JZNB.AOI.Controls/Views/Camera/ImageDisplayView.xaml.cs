@@ -5,6 +5,7 @@ using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.Camera.ROI;
 using JZNB.AOI.Model.UIInteraction;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -532,11 +533,14 @@ namespace JZNB.AOI.Controls.Views.Camera
             }
 
             DisplayService = this;
+
+           
             LogService.Instance.Debug("ImageDisplayView 已加载", LogSource);
         }
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
+           
             // 取消订阅
             if (Layers != null)
             {
@@ -550,7 +554,6 @@ namespace JZNB.AOI.Controls.Views.Camera
             DisplayService = null;
             LogService.Instance.Debug("ImageDisplayView 已卸载", LogSource);
         }
-
         #endregion
 
         #region Halcon窗口初始化
@@ -788,7 +791,7 @@ namespace JZNB.AOI.Controls.Views.Camera
                     _imageWidth = w.D;
                     _imageHeight = h.D;
 
-                    CurrentHWinow.AttachBackgroundToWindow(_currentDisplayImage);
+                    CurrentHWinow.DispObj(_currentDisplayImage);
                 }
                 catch (Exception ex)
                 {

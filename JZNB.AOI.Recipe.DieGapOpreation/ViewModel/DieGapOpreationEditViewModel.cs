@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using JZNB.AOI.Common;
+using JZNB.AOI.Controls.ViewModels.Camera;
 using JZNB.AOI.Controls.Views.Camera;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Model;
@@ -25,8 +26,10 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using Path = System.IO.Path;
 
 namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
@@ -67,14 +70,13 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
         public void UnLoadedView(object sender, System.Windows.RoutedEventArgs e) => SaveRecipeData();
 
-        #region ImageDisplay - 直接绑定控件服务接口
-
-        [ObservableProperty]
-        private IImageDisplayInterface? imageDisplayService;
-
-        #endregion
-
         #region UnitMap
+
+        // UnitMap上当前用于“选点”的ROI（只保留一个）
+        private RoiItem? _unitMapPickRoi;
+
+        // 当前待确认的点位类型
+        private DieGapSiteType? _pendingPickType;
 
         [ObservableProperty] private string unitMapLoadHint = string.Empty;
         [ObservableProperty] private FrameData? unitMapImageSource;
@@ -148,7 +150,9 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 // 1) 画矩形ROI（用户拖拽完成后返回 RoiItem）
                 var roi = UnitMapDisplayService.DrawRectangle(roiName);
 
-                // 2) 显示ROI + 十字中心
+                // 关键：把用户拖拽后的 drawing object 参数同步回 RoiItem 的 X/Y/Width/Height（或 Row/Col）
+                roi.GenerateParameter(isGenRegion: false);
+
                 UnitMapDisplayService.AttachROI(roi);
                 UnitMapDisplayService.SetCrosshair(true);
                 UnitMapDisplayService.SetCrosshairCenter(roi.CenterRow, roi.CenterCol);
@@ -160,8 +164,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 site.Status = "Picked(UnitMap)";
 
                 Sites.Add(site);
-                SelectedSite = site;
-
+                SelectedSite = site; 
                 StatusText = $"已选点：{type} (row={site.UnitRow}, col={site.UnitCol})";
             }
             catch (Exception ex)
@@ -170,26 +173,111 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
             }
         }
 
-        [RelayCommand]
-        private void PickHeightPointOnUnitMap()
+        [RelayCommand]  
+        private void BeginPickHeightOnUnitMap()
         {
-            AddSiteFromUnitMapRoiCenter(DieGapSiteType.Height, "PickHeight");
+            BeginPickOnUnitMap(DieGapSiteType.Height, "PickHeight");
         }
 
         [RelayCommand]
-        private void PickCapturePointOnUnitMap()
+        private void BeginPickCaptureOnUnitMap()
         {
-            AddSiteFromUnitMapRoiCenter(DieGapSiteType.Capture, "PickCapture");
+            BeginPickOnUnitMap(DieGapSiteType.Capture, "PickCapture");
         }
 
+        private void BeginPickOnUnitMap(DieGapSiteType type, string roiName)
+        {
+            if (!EnsureUnitMapDisplayReady($"BeginPick-{type}")) return;
+
+            try
+            {
+                _pendingPickType = type;
+
+                // 清掉旧ROI
+                UnitMapDisplayService!.ClearROIs();
+
+                // 创建一个默认矩形ROI（当前控件实现就是在图像中心生成）
+                var roi = UnitMapDisplayService.DrawRectangle(roiName);
+                if (roi == null)
+                {
+                    StatusText = $"BeginPick失败：DrawRectangle返回null";
+                    return;
+                }
+
+                // 生成drawing object参数（此时是默认位置）
+                roi.GenerateParameter(isGenRegion: false);
+
+                // 记录为当前选点ROI
+                _unitMapPickRoi = roi; 
+
+                // 显示ROI与十字中心（初始在ROI中心）
+                UnitMapDisplayService.AttachROI(roi);
+                UnitMapDisplayService.SetCrosshair(true);
+                UnitMapDisplayService.SetCrosshairCenter(roi.CenterRow, roi.CenterCol);
+
+                StatusText = $"已进入{type}选点：请拖动/调整ROI到目标位置，然后点击【确认添加】";
+            }
+            catch (Exception ex)
+            {
+                StatusText = $"BeginPick异常：{ex.Message}";
+            }
+        }
+        [RelayCommand]
+        private void ConfirmPickOnUnitMap()
+        {
+            if (!EnsureUnitMapDisplayReady("ConfirmPick")) return;
+
+            if (_pendingPickType == null)
+            {
+                StatusText = "请先点击【选测高点(画框)】或【选拍照点(画框)】";
+                return;
+            }
+
+            if (_unitMapPickRoi == null)
+            {
+                StatusText = "当前没有选点ROI，请先点击【选点(画框)】";
+                return;
+            }
+
+            if (Sites.Count >= MaxPoints)
+            {
+                StatusText = $"最多{MaxPoints}个点位";
+                return;
+            }
+
+            try
+            {
+                // 关键：同步用户拖动后的ROI参数
+                _unitMapPickRoi.GenerateParameter(isGenRegion: false);
+
+                var row = _unitMapPickRoi.CenterRow;
+                var col = _unitMapPickRoi.CenterCol;
+
+                // 更新十字中心到最终位置
+                UnitMapDisplayService!.SetCrosshair(true);
+                UnitMapDisplayService.SetCrosshairCenter(row, col);
+
+                var site = DieGapSiteItem.FromStage(_pendingPickType.Value, x: GetCurrentX(), y: GetCurrentY(), z: GetCurrentZ());
+                site.UnitRow = (int)Math.Round(row);
+                site.UnitCol = (int)Math.Round(col);
+                site.Status = "Picked(UnitMap)";
+                 
+                Sites.Add(site);
+                SelectedSite = site;
+                UnitMapDisplayService!.ClearROIs();  
+                StatusText = $"已添加点位：{_pendingPickType} (row={site.UnitRow}, col={site.UnitCol})";
+                 
+                // 可选：确认后清空pending，避免重复点“确认添加”
+                _pendingPickType = null;
+            }
+            catch (Exception ex)
+            {
+                StatusText = $"ConfirmPick异常：{ex.Message}";
+            }
+        }
         #endregion
 
         #region 相机/镜头
-
-        [ObservableProperty] private ICamera? selectedCamera;
-        [ObservableProperty] private LensConfig? selectedLens;
-        [ObservableProperty] private ObservableCollection<LensConfig> lens = new();
-
         [ObservableProperty] private double pixelSize = 0.001;
         [ObservableProperty] private string statusText = string.Empty;
         [ObservableProperty] private string lastMeasureSummary = string.Empty;
@@ -491,7 +579,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         }
 
         [RelayCommand]
-        private void LoadLocalImageForRoi()
+        private async Task LoadLocalImageForRoi()
         {
             var dlg = new OpenFileDialog
             {
@@ -509,6 +597,14 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
             CurrentImageSourceHint = $"当前图像：本地 - {Path.GetFileName(dlg.FileName)}";
             StatusText = $"已加载本地图用于ROI：{dlg.FileName}";
+
+            // ✅ 等待UI完成一次Loaded/布局，让 ImageDisplayView 有机会把 DisplayService TwoWay 回写到 ImageDisplayService
+            await Application.Current.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Loaded);
+            // ✅ 如果此时仍为空，说明VisionView的 ImageDisplayView 还没被创建（Tab未切换到 VisionView）
+            if (ImageDisplayService == null)
+            {
+                StatusText = "图像已加载，但ROI显示控件尚未初始化：请先切换到【VisionView】页再绘制ROI";
+            }
         }
 
         [RelayCommand]
@@ -969,6 +1065,35 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         }
 
         #endregion
+
+        //partial void OnSelectedCameraChanged(ICamera? value)
+        //{
+        //    Lens.Clear();
+        //    SelectedLens = null;
+
+        //    if (value == null) return;
+
+        //    // 1) 与 DieShift 同源：从 CameraService 根据 cameraKey 获取镜头列表
+        //    var list = _cameraService.GetLensListByCameraKey(value.GetKey()) ?? new List<LensConfig>();
+        //    foreach (var l in list.Where(x => x != null))
+        //        Lens.Add(l);
+
+        //    // 2) 默认选中：优先当前转塔镜头，否则选第一个启用镜头
+        //    SelectedLens =
+        //        value.MFTurret?.TurretConfig?.CurrentLens
+        //        ?? value.MFTurret?.TurretConfig?.EnabledLensList?.FirstOrDefault()
+        //        ?? Lens.FirstOrDefault();
+        //}
+
+        //// 你在XAML里绑定了 LensSelectChangedCommand，这里补上（不做也行，但不补会有Binding Error）
+        //[RelayCommand]
+        //private void LensSelectChanged(System.Windows.RoutedPropertyChangedEventArgs<LensConfig>? e)
+        //{
+        //    if (SelectedCamera == null || SelectedLens == null) return;
+
+        //    // 与项目接口一致：切换转塔镜头
+        //    _cameraService.SwitchToLens(SelectedCamera.GetKey(), SelectedLens.Name);
+        //}
     }
 
     public sealed class DieGapRunRequest
@@ -1065,6 +1190,8 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         public string Result { get; set; } = "NA";
         public string Remark { get; set; } = string.Empty;
     }
-}
+    }
+
+
 
 

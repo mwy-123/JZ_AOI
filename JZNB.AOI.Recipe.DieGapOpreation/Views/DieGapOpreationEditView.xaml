@@ -13,7 +13,7 @@
             <!-- TabControl 铺满整个界面 -->
             <TabControl Margin="5">
 
-                <!-- UnitMap：左侧UnitMap显示，右侧点位/流程+表格（B方案） -->
+                <!-- UnitMap：左侧UnitMap显示，右侧点位/流程+表格 -->
                 <TabItem Header="UnitMap">
                     <Grid Margin="8">
                         <Grid.ColumnDefinitions>
@@ -89,17 +89,17 @@
 
                                         <Button Grid.Row="0" Grid.Column="0"
                                                 Content="添加测高点(当前Unit)"
-                                                Command="{Binding PickHeightPointOnUnitMapCommand}"
+                                                Command="{Binding BeginPickHeightOnUnitMapCommand}"
                                                 Width="150"/>
 
                                         <Button Grid.Row="0" Grid.Column="2"
-                                                Content="添加拍照点(当前Unit)"
-                                                Command="{Binding PickCapturePointOnUnitMapCommand}"
+                                                Content="选拍照点(画框)"
+                                                Command="{Binding BeginPickCaptureOnUnitMapCommand}"
                                                 Width="150"/>
 
                                         <Button Grid.Row="0" Grid.Column="4"
-                                                Content="清空"
-                                                Command="{Binding ClearSitesCommand}"
+                                                Content="确认添加"
+                                                Command="{Binding ConfirmPickOnUnitMapCommand}"
                                                 Width="70"/>
 
                                         <Button Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="5"
@@ -121,60 +121,59 @@
                                             Width="110"
                                             Margin="0,0,6,0"/>
                                     <Button Content="导出CSV"
-                                            Command="{Binding ExportXlsCommand}"
+                                            Command="{Binding ExportXlsCommand}" 
                                             Width="90"/>
                                 </StackPanel>
                             </StackPanel>
 
                             <DataGrid Grid.Row="2"
-                                      ItemsSource="{Binding Sites}"
-                                      SelectedItem="{Binding SelectedSite}"
-                                      AutoGenerateColumns="False"
-                                      CanUserAddRows="False"
-                                      IsReadOnly="True"
-                                      MinHeight="220"
-                                      ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                      ScrollViewer.HorizontalScrollBarVisibility="Visible"
-                                      EnableColumnVirtualization="False">
+          ItemsSource="{Binding Sites}"
+          SelectedItem="{Binding SelectedSite}"
+          AutoGenerateColumns="False"
+          CanUserAddRows="False"
+          IsReadOnly="True"
+          MinHeight="220"
+          EnableColumnVirtualization="False"
+          ScrollViewer.VerticalScrollBarVisibility="Visible"
+          ScrollViewer.HorizontalScrollBarVisibility="Visible">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="类型" Binding="{Binding SiteType}" Width="60"/>
-                                    <DataGridTextColumn Header="R" Binding="{Binding UnitRow}" Width="35"/>
-                                    <DataGridTextColumn Header="C" Binding="{Binding UnitCol}" Width="35"/>
-                                    <DataGridTextColumn Header="X" Binding="{Binding X, StringFormat={}{0:F3}}" Width="70"/>
-                                    <DataGridTextColumn Header="Y" Binding="{Binding Y, StringFormat={}{0:F3}}" Width="70"/>
-                                    <DataGridTextColumn Header="Z" Binding="{Binding Z, StringFormat={}{0:F3}}" Width="70"/>
-                                    <DataGridTextColumn Header="状态" Binding="{Binding Status}" Width="70"/>
+                                    <DataGridTextColumn Header="类型" Binding="{Binding SiteType}" Width="SizeToCells"/>
+                                    <DataGridTextColumn Header="R" Binding="{Binding UnitRow}" Width="SizeToCells"/>
+                                    <DataGridTextColumn Header="C" Binding="{Binding UnitCol}" Width="SizeToCells"/>
+                                    <DataGridTextColumn Header="X" Binding="{Binding X, StringFormat={}{0:F3}}" Width="SizeToCells"/>
+                                    <DataGridTextColumn Header="Y" Binding="{Binding Y, StringFormat={}{0:F3}}" Width="SizeToCells"/>
+                                    <DataGridTextColumn Header="Z" Binding="{Binding Z, StringFormat={}{0:F3}}" Width="SizeToCells"/>
+                                    <DataGridTextColumn Header="状态" Binding="{Binding Status}" Width="SizeToCells"/>
 
-                                    <DataGridTemplateColumn Header="拍图" Width="60">
+                                    <DataGridTemplateColumn Header="拍图" Width="SizeToCells">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <Button Content="执行"
-                                                        Command="{Binding DataContext.ExecuteCaptureOneCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                        CommandParameter="{Binding}"
-                                                        Padding="4,2"/>
+                        Command="{Binding DataContext.ExecuteCaptureOneCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        CommandParameter="{Binding}"
+                        Padding="4,2"/>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
 
-                                    <DataGridTemplateColumn Header="检测" Width="60">
+                                    <DataGridTemplateColumn Header="检测" Width="SizeToCells">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <Button Content="执行"
-                                                        Command="{Binding DataContext.ExecuteDetectOneCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                        CommandParameter="{Binding}"
-                                                        Padding="4,2"/>
+                        Command="{Binding DataContext.ExecuteDetectOneCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        CommandParameter="{Binding}"
+                        Padding="4,2"/>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
 
-                                    <!-- 最后一列改为 *：让它吃剩余空间（不再固定 90 导致整体更宽） -->
-                                    <DataGridTemplateColumn Header="外部图" Width="*">
+                                    <DataGridTemplateColumn Header="外部图" Width="SizeToCells">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <Button Content="加载"
-                                                        Command="{Binding DataContext.LoadExternalImageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                        CommandParameter="{Binding}"
-                                                        Padding="4,2"/>
+                        Command="{Binding DataContext.LoadExternalImageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        CommandParameter="{Binding}"
+                        Padding="4,2"/>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
@@ -185,7 +184,7 @@
                 </TabItem>
 
                 <!-- 其余 Tab：保留原内容 -->
-                <TabItem Header="VisionView">
+                <TabItem Header="VisionView" Height="28" VerticalAlignment="Top">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -197,11 +196,24 @@
                             <cameraControls:SelectCameraView AutoLoadCameras="True"
                                                              SelectedCamera="{Binding SelectedCamera}"
                                                              Margin="0,0,10,0"/>
-                            <cameraControls:SwitchScopesView SelectLens="{Binding SelectedLens}"
+                            <cameraControls:SwitchScopesView SelectLens="{Binding SelectLens}"
                                                              Lens="{Binding Lens}"
                                                              LensSelectChangedCommand="{Binding LensSelectChangedCommand}"
                                                              Margin="0,0,10,0"/>
-                            <cameraControls:GrabView SelectedCamera="{Binding SelectedCamera}"/>
+                            <cameraControls:GrabView IsSingleGrabEnabled="{Binding IsSingleGrabEnabled}"
+IsContinuousGrabEnabled="{Binding IsContinuousGrabEnabled}"
+IsContinuousStartVisible="{Binding IsContinuousStartVisible}"
+IsContinuousStopVisible="{Binding IsContinuousStopVisible}"
+IsIOGrabEnabled="{Binding IsIOGrabEnabled}"
+IsIOStartVisible="{Binding IsIOStartVisible}"
+IsIOStopVisible="{Binding IsIOStopVisible}"
+                        
+SingleGrabCommand="{Binding SingleGrabCommand}"
+ContinuousGrabCommand="{Binding ContinuousGrabCommand}"
+StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}"
+StopIOGrabCommand="{Binding StopContinuousGrabCommand}"
+IOGrabCommand="{Binding IOGrabCommand}"
+SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
                             <cameraControls:ExposureGainView TextBoxWidth="60" Orientation="Horizontal" Margin="10,0,0,0"/>
                             <cameraControls:LightIntensityView Width="240" Margin="10,0,0,0"/>
                         </StackPanel>
@@ -219,13 +231,20 @@
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
-                            <cameraControls:ImageOperationView Grid.Row="0" Grid.RowSpan="2" Grid.Column="0"
+                            <cameraControls:ImageOperationView Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" 
                                                                DrawRectangleCommand="{Binding DrawRectangleCommand}"
-                                                               DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
-                                                               DrawCircleCommand="{Binding DrawCircleCommand}"
-                                                               DrawEllipseCommand="{Binding DrawEllipseCommand}" 
-                                                               SaveImageCommand="{Binding SaveImageCommand}"
-                                                               LoadImageCommand="{Binding LoadImageCommand}" Grid.ColumnSpan="2" Margin="0,0,217,0"/>
+DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
+DrawCircleCommand="{Binding DrawCircleCommand}"
+DrawEllipseCommand="{Binding DrawEllipseCommand}"
+EraserToolCommand="{Binding EraserToolCommand}"                            
+                        
+FitWindowCommand="{Binding FitToWindowCommand}"
+Zoom1To1Command="{Binding Zoom1To1Command}"
+CrosshairCommand="{Binding CrosshairCommand}"
+GridCommand="{Binding GridLinesCommand}"
+SaveImageCommand="{Binding SaveImageCommand}"
+LoadImageCommand="{Binding LoadImageCommand}"
+                                                               Grid.ColumnSpan="2" Margin="0,0,217,0"/>
 
                             <WrapPanel Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,0,0,8">
                                 <TextBlock Text="像素尺寸(mm/pix):" VerticalAlignment="Center" Margin="0,0,6,0"/>

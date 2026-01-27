@@ -43,7 +43,7 @@ namespace JZNB.AOI.Service.Motion
         /// <param name="nCardID">卡索引</param>
         /// <param name="nBit">IO位</param>
         /// <returns></returns>
-        bool ReadInputBit(int nCardID, int nBit);
+        int ReadInputBit(int nCardID, int nBit);
 
         /// <summary>
         /// 读取指定卡的输出位状态

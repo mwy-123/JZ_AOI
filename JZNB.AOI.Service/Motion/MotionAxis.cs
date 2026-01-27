@@ -116,8 +116,9 @@ namespace JZNB.AOI.Service.Motion
                     return false;
 
                 LogService.Instance.Info($"Axis {AxisName} MoveAbsolute Start", ModuleName);
-                if (!CheckServoEnable() || !EnableServo(true))
-                    return false;
+                if (!CheckServoEnable())
+                    if (!EnableServo(true))
+                        return false;
                 // 执行绝对运动
                 DateTime startTime = DateTime.Now;
                 double distance = Math.Abs(pos - GetPosition());
@@ -154,8 +155,9 @@ namespace JZNB.AOI.Service.Motion
                     return false;
                 LogService.Instance.Info($"Axis {AxisName} MoveRelative Start", ModuleName);
 
-                if (!CheckServoEnable() || !EnableServo(true))
-                    return false;
+                if (!CheckServoEnable())
+                    if (!EnableServo(true))
+                        return false;
 
                 DateTime startTime = DateTime.Now;
                 Channel!.ToPoint(MotionFlags.ACSC_AMF_RELATIVE, Axis, pos);
@@ -180,8 +182,9 @@ namespace JZNB.AOI.Service.Motion
             try
             {
                 LogService.Instance.Info($"Axis {AxisName} MoveJog Start", ModuleName);
-                if (!CheckServoEnable() || !EnableServo(true))
-                    return false;
+                if (!CheckServoEnable())
+                    if (!EnableServo(true))
+                        return false;
                 double speed = dir ? /*MotionInfo!.Velocity*/10 : -10/*MotionInfo!.Velocity*/;
                 Channel!.Jog(MotionFlags.ACSC_AMF_VELOCITY, Axis, speed);
                 return true;
