@@ -28,6 +28,7 @@ using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Globals.Camera.Bopixels;
 using JZNB.AOI.Globals.Light;
+using JZNB.AOI.Globals.Motion;
 using JZNB.AOI.Globals.Result;
 using JZNB.AOI.Log.ViewModels;
 using JZNB.AOI.Logging;
@@ -53,9 +54,11 @@ using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
-using JZNB.AOI.Recipe.DieGapOpreation;
 using JZNB.AOI.Recipe.Crack.ViewModels;
+using JZNB.AOI.Recipe.DieGapOpreation;
 using JZNB.AOI.Recipe.DieShiftModule;
+using JZNB.AOI.Recipe.Warpage;
+using JZNB.AOI.Recipe.Warpage.Views;
 using JZNB.AOI.Service.Alarm;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Camera.CaliService;
@@ -66,6 +69,12 @@ using JZNB.AOI.Service.EFEM;
 using JZNB.AOI.Service.Light;
 using JZNB.AOI.Service.Measure;
 using JZNB.AOI.Service.Motion;
+using JZNB.AOI.Service.Recipe;
+using JZNB.AOI.Service.Recipe.Crack;
+using JZNB.AOI.Service.Recipe.DieShiftRecipe;
+using JZNB.AOI.Service.Recipe.Offset;
+using JZNB.AOI.Service.Recipe.Theta;
+using JZNB.AOI.Service.Recipe.Warpage;
 using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.Service.Sequence;
 using JZNB.AOI.Service.Turret;
@@ -78,14 +87,6 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Threading;
 using EventInfo = JZNB.AOI.Model.DbModel.Job.EAP.EventInfo;
-using JZNB.AOI.Service.Recipe.Crack;
-using JZNB.AOI.Recipe.Warpage;
-using JZNB.AOI.Recipe.Warpage.Views;
-using JZNB.AOI.Service.Recipe;
-using JZNB.AOI.Service.Recipe.Theta;
-using JZNB.AOI.Service.Recipe.Offset;
-using JZNB.AOI.Service.Recipe.DieShiftRecipe;
-using JZNB.AOI.Service.Recipe.Warpage;
 
 namespace JZNB.AOI.Main
 {
@@ -231,7 +232,7 @@ namespace JZNB.AOI.Main
             {
                 LogService.Instance.Debug(GlobalData.EAPConfig.toString(), ModuleName);
             }
-            
+
             #endregion
 
 
@@ -247,14 +248,14 @@ namespace JZNB.AOI.Main
             if (loginWindow.ShowDialog() == true)
             {
                 var initWindow = NavService.Services!.GetRequiredService<InitWindow>();
-                if(initWindow.ShowDialog()==true)
+                if (initWindow.ShowDialog() == true)
                 {
                     // 初始化完成，创建并显示主窗口
                     var mainWindow = NavService.Services!.GetRequiredService<MainWindow>();
                     MainWindow = mainWindow; // 设置为应用程序主窗口
                     mainWindow.Show();
                 }
-               
+
             }
             else
             {
@@ -366,7 +367,6 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<EFEMConfigViewModel>();
             NavService.Container.AddSingleton<ConfigMainViewModel>();
             NavService.Container.AddSingleton<EFEMControlViewModel>();
-            NavService.Container.AddSingleton<MotionService>();
             NavService.Container.AddSingleton<CrackService>();
             NavService.Container.AddSingleton<UserManageViewModel>();
 
@@ -389,6 +389,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<SOHAdjustCoplanarityViewMode>();
 
 
+            NavService.Container.AddSingleton<ACSIOState>();
             NavService.Container.AddSingleton<SingleAxisViewModel>();
             NavService.Container.AddSingleton<IMotionService, MotionService>();
             NavService.Container.AddSingleton<MotionSafetyController>();
@@ -415,7 +416,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<WaferPresenceViewModel>();
 
             NavService.Container.AddSingleton<ClarityDetectionViewModel>();
-                
+
             NavService.Container.AddSingleton<SelectRecipeTreeViewModel>();
             NavService.Container.AddSingleton<SelectRecipeTreeView>();
             RegisterEFEMService();
@@ -426,12 +427,12 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<EAPConfigViewModel>();
 
             NavService.Container.AddSingleton<WaferThetaAlignmentByMarkService>();
-              
-            NavService.Container.AddKeyedSingleton<IRecipeService,WaferThetaAlignmentByMarkService>("Theta");
-            NavService.Container.AddKeyedSingleton<IRecipeService,WaferOffsetAlignmentByMarkService>("Offset");
-            NavService.Container.AddKeyedSingleton<IRecipeService,CrackService>("Crack");
-            NavService.Container.AddKeyedSingleton<IRecipeService,DieShiftService>("DieShift");
-            NavService.Container.AddKeyedSingleton<IRecipeService,WarpageService>("WarpageService");
+
+            NavService.Container.AddKeyedSingleton<IRecipeService, WaferThetaAlignmentByMarkService>("Theta");
+            NavService.Container.AddKeyedSingleton<IRecipeService, WaferOffsetAlignmentByMarkService>("Offset");
+            NavService.Container.AddKeyedSingleton<IRecipeService, CrackService>("Crack");
+            NavService.Container.AddKeyedSingleton<IRecipeService, DieShiftService>("DieShift");
+            NavService.Container.AddKeyedSingleton<IRecipeService, WarpageService>("WarpageService");
 
         }
         void RegisterEFEMService()
@@ -834,7 +835,7 @@ namespace JZNB.AOI.Main
 
             List<AxisInfo> info = new List<AxisInfo>();
             info.add(new AxisInfo() { AxisName = eAxisName.X.toString(), AxisNumber = 1, HomeBufferIndex = 0, PositiveSoftLimit = 466, NegativeSoftLimit = -50 });
-            info.add(new AxisInfo() { AxisName = eAxisName.Y.toString(), AxisNumber = 0, HomeBufferIndex = 1 ,PositiveSoftLimit = 463, NegativeSoftLimit = -55 });
+            info.add(new AxisInfo() { AxisName = eAxisName.Y.toString(), AxisNumber = 0, HomeBufferIndex = 1, PositiveSoftLimit = 463, NegativeSoftLimit = -55 });
             info.add(new AxisInfo() { AxisName = eAxisName.Y2.toString(), AxisNumber = 2, HomeBufferIndex = 1 });
             info.add(new AxisInfo() { AxisName = eAxisName.Z.toString(), AxisNumber = 4, HomeBufferIndex = 2, PositiveSoftLimit = 28, NegativeSoftLimit = -43 });
             info.add(new AxisInfo() { AxisName = eAxisName.R.toString(), AxisNumber = 6, HomeBufferIndex = 5/*, PositiveSoftLimit = 360, NegativeSoftLimit = -360*/ });
@@ -1764,7 +1765,7 @@ namespace JZNB.AOI.Main
                         return;
                     }
 
-                     num = BaseDBService<LensCalibration>.Instance!.AsInsertable(new LensCalibration()
+                    num = BaseDBService<LensCalibration>.Instance!.AsInsertable(new LensCalibration()
                     {
                         CameraCaliId = isExistwhitecamcali.CameraCaliId,
                         LensType = Magnification.Lens_10X,

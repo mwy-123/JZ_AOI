@@ -10,6 +10,7 @@
         <Grid.RenderTransform>
             <ScaleTransform x:Name="scaleTransform" />
         </Grid.RenderTransform>
+        
         <Canvas x:Name="WaferMapCanvas"
                 Background="LightGray"
                 RenderTransformOrigin="0.5,0.5">

@@ -464,11 +464,15 @@
                     <!-- 图像显示视图 -->
                     <camera:ImageDisplayView Grid.Column="1"
                                              IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
+                                             DisplayService="{Binding ImageDisplayService,  Mode=TwoWay}"
+                                             CurrentHWinow="{Binding HWindowHandle, Mode=TwoWay}"
+                                             ROILayers="{Binding ROILayers}"
                                              IsBusy="{Binding IsBusy}"
                                              IsGrabbing="{Binding SelectedCamera.IsGrabbing}"
                                              FrameCount="{Binding FrameCount}"
                                              IsCalibrating="{Binding IsCalibrating, Mode=TwoWay}"
                                              StatusText="{Binding StatusText}"
+                                             Layers="{Binding Layers, Mode=TwoWay}"
                                              FrameData="{Binding CurrentFrameData}" />
 
                 </Grid>

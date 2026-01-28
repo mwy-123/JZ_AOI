@@ -370,7 +370,7 @@
     <sys:String x:Key="oBigFlowVacuoAttach">大流量真空吸附</sys:String>
     <sys:String x:Key="oIRLightSource">IR光源点亮</sys:String>
     <sys:String x:Key="oVisibleLightSource">可见光源点亮</sys:String>
-    <sys:String x:Key="oXYAxisFlyToggled">Y轴飞拍切换</sys:String>
+    <sys:String x:Key="oXYAxisFlyToggled">XY轴飞拍切换</sys:String>
     <sys:String x:Key="oCameraFlyOrFixedToggled">相机飞拍/定拍切换</sys:String>
     <sys:String x:Key="oCameraFixedTigger">相机定拍触发</sys:String>
     <sys:String x:Key="oFourColorLightGreen">四色灯绿</sys:String>
