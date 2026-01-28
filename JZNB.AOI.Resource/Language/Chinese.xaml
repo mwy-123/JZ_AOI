@@ -379,6 +379,7 @@
     <sys:String x:Key="otFourColorLightBlue">四色灯蓝</sys:String>
     <sys:String x:Key="oFourColorLightBuzzer">四色灯蜂鸣器</sys:String>
     <sys:String x:Key="oSafeDoorUnblock">安全门解锁</sys:String>
+    <sys:String x:Key="oLightingFixtures">照明灯</sys:String>
     <sys:String x:Key="oSTAGEBusy">STAGEBusy</sys:String>
     <sys:String x:Key="oWaferPresent">WaferPresent</sys:String>
     <sys:String x:Key="oLLDoorOpen">LL DoorOpen</sys:String>

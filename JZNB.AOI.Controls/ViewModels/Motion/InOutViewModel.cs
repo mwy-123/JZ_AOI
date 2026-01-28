@@ -259,8 +259,9 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                         }
                         Task.Delay(100).Wait();
 
-                        LogService.Warn("刷新输入IO异常，退出输入IO刷新", logModule);
+                       
                     }
+                    LogService.Warn("刷新输入IO异常，退出输入IO刷新", logModule);
                     #endregion
                 });
                

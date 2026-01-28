@@ -382,6 +382,7 @@
     <sys:String x:Key="otFourColorLightBlue">FourColorLightBule</sys:String>
     <sys:String x:Key="oFourColorLightBuzzer">FourColorLightBuzzer</sys:String>
     <sys:String x:Key="oSafeDoorUnblock">SafeDoorUnblock</sys:String>
+    <sys:String x:Key="oLightingFixtures">LightingFixtures</sys:String>
     <sys:String x:Key="oSTAGEBusy">STAGEBusy</sys:String>
     <sys:String x:Key="oWaferPresent">WaferPresent</sys:String>
     <sys:String x:Key="oLLDoorOpen">LL DoorOpen</sys:String>

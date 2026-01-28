@@ -325,13 +325,6 @@ namespace JZNB.AOI.Main
             GlobalData.SystemCaliData = systemCali;
             #endregion
 
-            #region Sensor
-            var sensor = NavService.Services?.GetRequiredService<IHeightMeasureSensorService>();
-
-            sensor.Connect("192.168.81.150");
-            #endregion
-
-
         }
         void RegisterServices()
         {
@@ -903,11 +896,11 @@ namespace JZNB.AOI.Main
             {
                 Type = eType.HIGH.toString(),
                 AxisName = eAxisName.R.toString(),
-                Velocity = 2,
-                Acceleration = 20,
-                Deceleration = 20,
-                KillDeceleration = 40,
-                Jerk = 200
+                Velocity = 20,
+                Acceleration = 200,
+                Deceleration = 200,
+                KillDeceleration = 400,
+                Jerk = 2000
             });
             #endregion
             #region LOW
@@ -945,11 +938,11 @@ namespace JZNB.AOI.Main
             {
                 Type = eType.LOW.toString(),
                 AxisName = eAxisName.R.toString(),
-                Velocity = 1,
-                Acceleration = 10,
-                Deceleration = 10,
-                KillDeceleration = 20,
-                Jerk = 100
+                Velocity = 10,
+                Acceleration = 100,
+                Deceleration = 100,
+                KillDeceleration = 200,
+                Jerk = 1000
             });
             #endregion
             if (BaseDBService<MotionParam>.Instance!.AsInsertable(motion).ExecuteCommand() == 0)
