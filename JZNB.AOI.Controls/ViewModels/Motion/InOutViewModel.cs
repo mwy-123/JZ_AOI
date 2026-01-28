@@ -78,11 +78,11 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         /// <summary>
         /// 构造函数 初始化数据
         /// </summary>
-        public InOutViewModel(IMotionService motion , ACSIOState acsIOState)
+        public InOutViewModel(IMotionService motion, ACSIOState acsIOState)
         {
             this.motion = motion;
             IOState = acsIOState;
-            
+
             //UpdataIo();
         }
 
@@ -234,7 +234,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         {
             try
             {
-                if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion!.IsConnected) return;
+                if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion!.IsConnected || isTask) return;
 
                 isTask = true;
                 Task.Run(() =>
@@ -259,12 +259,12 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                         }
                         Task.Delay(100).Wait();
 
-                       
+
                     }
                     LogService.Warn("刷新输入IO异常，退出输入IO刷新", logModule);
                     #endregion
                 });
-               
+
                 Task.Run(() =>
                 {
                     #region 输出
