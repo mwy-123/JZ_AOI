@@ -159,6 +159,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
             heatMapViewModel = NavService.Services!.GetRequiredService<HeatMapViewModel>();
             warpageMapVM = NavService.Services!.GetRequiredService<WarpageMapViewModel>();
             motionService = NavService.Services!.GetRequiredService<IMotionService>();
+            
             heightMeasureSensorService = NavService.Services!.GetRequiredService<IHeightMeasureSensorService>();
         }
 
@@ -446,7 +447,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         private void AddLoop()
         {
            
-            WarpageMeasureLoop warpageMeasureLoop = new WarpageMeasureLoop { Index = WarpageMeasure.WarpageMeasureLoop.Count + 1, PositionCount = 1 };
+            WarpageMeasureLoop warpageMeasureLoop = new WarpageMeasureLoop { Index = WarpageMeasure!.WarpageMeasureLoop.Count + 1, PositionCount = 1 };
             WarpageMeasure.WarpageMeasureLoop.Add(warpageMeasureLoop);
         }
         [RelayCommand(CanExecute = nameof(CanExecute))]

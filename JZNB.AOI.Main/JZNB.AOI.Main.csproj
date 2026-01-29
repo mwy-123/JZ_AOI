@@ -20,6 +20,7 @@
     <None Remove="DLL\Cognex.VisionPro.ImageProcessing.dll" />
     <None Remove="DLL\Cognex.VisionPro.PMAlign.Controls.dll" />
     <None Remove="DLL\Cognex.VisionPro.PMAlign.dll" />
+    <None Remove="DLL\DLL_CHR.dll" />
     <None Remove="DLL\GoldenTemplate.dll" />
     <None Remove="DLL\halcon.dll" />
     <None Remove="DLL\halcondotnet.dll" />
@@ -141,6 +142,12 @@
     <Reference Include="halcondotnet">
       <HintPath>..\JZNB.AOI.Resource\DLL\halcondotnet.dll</HintPath>
     </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="DLL\DLL_CHR.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">

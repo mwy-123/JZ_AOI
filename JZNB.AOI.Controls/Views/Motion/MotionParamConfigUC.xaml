@@ -73,6 +73,10 @@
                                         Binding="{Binding AxisNumber}" />
                     <DataGridTextColumn Header="AxisBufferIndex"
                                         Binding="{Binding HomeBufferIndex}" />
+                    <DataGridTextColumn Header="PositiveSoftLimit"
+                                        Binding="{Binding PositiveSoftLimit}" />
+                    <DataGridTextColumn Header="NegativeSoftLimit"
+                                        Binding="{Binding NegativeSoftLimit}" />
                 </DataGrid.Columns>
             </DataGrid>
         </GroupBox>
