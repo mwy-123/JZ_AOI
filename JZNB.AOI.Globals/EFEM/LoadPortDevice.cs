@@ -15,7 +15,7 @@ namespace JZNB.AOI.Globals.EFEM
     {
 
         [ObservableProperty]
-        private ObservableCollection<WaferInfo> wafers = new ObservableCollection<WaferInfo>();
+        private ObservableCollection<AutoWaferInfo> wafers = new ObservableCollection<AutoWaferInfo>();
 
         [ObservableProperty]
         private string carrierID="";
@@ -42,7 +42,7 @@ namespace JZNB.AOI.Globals.EFEM
                 {
                     if (Mapping[i] == '3')
                     {
-                        Wafers.Add(new WaferInfo()
+                        Wafers.Add(new AutoWaferInfo()
                         {
                             InLoadPort = lp,
                             OutLoadPort = lp,

@@ -226,8 +226,12 @@
     <sys:String x:Key="CheckEFEMIOEnableStr">Check EFEM IO Enable</sys:String>
     <sys:String x:Key="CheckDeviceIOEnableStr">Check Device IO Enable</sys:String>
     <sys:String x:Key="LoadRecipeStr">Load Recipe</sys:String>
+    <sys:String x:Key="CycleTimeStr">Cycle Time</sys:String>
+    <sys:String x:Key="UpdateCycleStr">Update Cycle</sys:String>
 
-    
+    <!--dxm-->
+
+
 
     <sys:String x:Key="SwitchUserStr">SwitchUser</sys:String>
     <sys:String x:Key="LogoutStr">Logout</sys:String>
@@ -262,7 +266,6 @@
     <sys:String x:Key="CurrentPassWord">CurrentPassWord</sys:String>
     <sys:String x:Key="NewPassWord">NewPassWord</sys:String>
     <sys:String x:Key="ConfirmNewPassword">ConfirmNewPassword</sys:String>
-
 
     <!--                                              日志模块部分                                                 -->
     <sys:String x:Key="ALLLog">ALLLog</sys:String>
@@ -311,10 +314,11 @@
     <sys:String x:Key="StartStr">Start</sys:String>
     <sys:String x:Key="EndStr">End</sys:String>
     <sys:String x:Key="CarrierIDStr">Carrier ID</sys:String>
-  
+
 
     <sys:String x:Key="OK">OK</sys:String>
     <sys:String x:Key="Cancel">Cancel</sys:String>
+ 
 
     <!--                                              硬件模块部分                                                 -->
     <sys:String x:Key="MotionIo">MotionIo</sys:String>

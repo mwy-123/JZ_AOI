@@ -853,7 +853,7 @@ namespace JZNB.AOI.Service.EAP
             UpdateVariableByName(eVariableName.CurrentLoadPortNum, loadportNum.toString());
             EAPEntry.Instance.ReportEvent(eEventName.ReadyToUnload);
         }
-        public void ReportOccupiedEvent(WaferInfo wafer, eEFEMDevice location)
+        public void ReportOccupiedEvent(AutoWaferInfo wafer, eEFEMDevice location)
         {
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{wafer.WaferID} {location}", ModuleName);
             UpdateVariableByName(eVariableName.CurrentSubstrateID, wafer.WaferID);
@@ -861,20 +861,20 @@ namespace JZNB.AOI.Service.EAP
             EAPEntry.Instance.ReportEvent(eEventName.Occupied);
         }
 
-        public void ReportUnoccupiedEvent(WaferInfo wafer, eEFEMDevice location)
+        public void ReportUnoccupiedEvent(AutoWaferInfo wafer, eEFEMDevice location)
         {
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{wafer.WaferID} {location}", ModuleName);
             UpdateVariableByName(eVariableName.CurrentSubstrateID, wafer.WaferID);
             UpdateVariableByName(eVariableName.CurrentSubstrateLocation, location.ToString());
             EAPEntry.Instance.ReportEvent(eEventName.Unoccupied);
         }
-        public void ReportWaferProcessStartEvent(WaferInfo wafer)
+        public void ReportWaferProcessStartEvent(AutoWaferInfo wafer)
         {
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{wafer.WaferID}", ModuleName);
             UpdateVariableByName(eVariableName.CurrentSubstrateID, wafer.WaferID);
             EAPEntry.Instance.ReportEvent(eEventName.WaferProcessStart);
         }
-        public void ReportWaferProcessEndEvent(WaferInfo wafer)
+        public void ReportWaferProcessEndEvent(AutoWaferInfo wafer)
         {
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{wafer.WaferID}", ModuleName);
             UpdateVariableByName(eVariableName.CurrentSubstrateID, wafer.WaferID);

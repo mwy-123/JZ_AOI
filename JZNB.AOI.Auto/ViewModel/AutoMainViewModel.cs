@@ -140,7 +140,7 @@ namespace JZNB.AOI.Auto.ViewModel
         EAPService eap;
         IMotionService motion;
         public AutoMainViewModel(BaseEFEMService efem, ISequenceService seq, IDialogService dialog,
-            WaferPresenceViewModel wpvm, EAPService eap,IMotionService motion)
+            WaferPresenceViewModel wpvm, EAPService eap, IMotionService motion)
         {
             //RecipeVM = NavService.Services?.GetRequiredService<RecipeViewModel>()!;
             RecipeVM = NavService.Services?.GetRequiredService<SelectRecipeTreeViewModel>()!;
@@ -172,6 +172,10 @@ namespace JZNB.AOI.Auto.ViewModel
                 str = Utils.TryFindResource("AddJobToMonitorStr", "Add Job To Monitor UI");
                 LogService.Instance.Info($"{str}", ModuleName);
                 WeakReferenceMessenger.Default.Send<ControlJob, string>(cj, Commons.TOKEN_ADD_MONITOR_JOB);
+                foreach (var pj in cj.PJList)
+                {
+                    pj.CJ = cj;
+                }
                 GlobalData.CJList.Add(cj);
                 GlobalData.JobEvent.Set();
             });
@@ -257,7 +261,7 @@ namespace JZNB.AOI.Auto.ViewModel
                         if (cj != null)
                         {
                             cj.State = eControlJobState.SELECTED.ToString();
-                            LogService.Instance.Info($"{cj.CJName}:{cj.State}",ModuleName);
+                            LogService.Instance.Info($"{cj.CJName}:{cj.State}", ModuleName);
                             if (!UpdateControlJobState(cj))
                             {
                                 eap.ReportAlarm(AlarmType.ComToDBAlarm);
@@ -512,35 +516,47 @@ namespace JZNB.AOI.Auto.ViewModel
                 str = Utils.TryFindResource("StartRunSequenceStr", "Start to run sequence");
                 LogService.Instance.Info($"{str}", ModuleName);
 
-
-                var users = BaseDBService<UserInfo>.Instance!.AsQueryable().Includes(m => m.RoleInfo).ToList();
-                if (!seq!.RunSequence(rules))
+                for (int i = 1; i <= recipe.WaferInfo.CycleCount; i++)
                 {
-                    str = Utils.TryFindResource("RunSequenceFailedStr", "Run Sequence Failed");
+                    str = Utils.TryFindResource("CycleTimeStr", "Cycle Time");
+                    LogService.Instance.Info($"{str}:{i}", ModuleName);
+                    rules.ForEach(m => m.CycleNumber = i);
+
+
+                    str = Utils.TryFindResource("UpdateCycleStr", "Update Cycle");
+                    LogService.Instance.Info($"{str}", ModuleName);
+                    var tuple = new Tuple<int, int>(pj.CJ.LoadPortNum, i);
+                    WeakReferenceMessenger.Default.Send<Tuple<int, int>, string>(tuple, Commons.TOKEN_UPDATE_CYCLE);
+                    if (!seq!.RunSequence(rules))
+                    {
+                        str = Utils.TryFindResource("RunSequenceFailedStr", "Run Sequence Failed");
+                        LogService.Instance.Info($"{str}", ModuleName);
+
+                        pj.State = eProcessJobState.ABORTED.ToString();
+                        LogService.Instance.Info($"{pj.PJName}:{pj.State}", ModuleName);
+                        if (!UpdateProcessJobState(pj))
+                        {
+                            eap.ReportAlarm(AlarmType.ComToDBAlarm);
+                            return false;
+                        }
+                        eap.ReportProcessJobAbort(pj);
+                        return false;
+                    }
+
+                    str = Utils.TryFindResource("RunSequenceCompletedStr", "Run Sequence Completed");
                     LogService.Instance.Info($"{str}", ModuleName);
 
-                    pj.State = eProcessJobState.ABORTED.ToString();
+                    pj.State = eProcessJobState.COMPLETED.ToString();
                     LogService.Instance.Info($"{pj.PJName}:{pj.State}", ModuleName);
                     if (!UpdateProcessJobState(pj))
                     {
                         eap.ReportAlarm(AlarmType.ComToDBAlarm);
                         return false;
                     }
-                    eap.ReportProcessJobAbort(pj);
-                    return false;
+                    eap.ReportProcessJobComplete(pj);
                 }
 
-                str = Utils.TryFindResource("RunSequenceCompletedStr", "Run Sequence Completed");
-                LogService.Instance.Info($"{str}", ModuleName);
 
-                pj.State = eProcessJobState.COMPLETED.ToString();
-                LogService.Instance.Info($"{pj.PJName}:{pj.State}", ModuleName);
-                if (!UpdateProcessJobState(pj))
-                {
-                    eap.ReportAlarm(AlarmType.ComToDBAlarm);
-                    return false;
-                }
-                eap.ReportProcessJobComplete(pj);
 
                 str = Utils.TryFindResource("EndStr", "End");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
@@ -798,6 +814,7 @@ namespace JZNB.AOI.Auto.ViewModel
             cj.PJList = new List<ProcessJob>();
             cj.PJList.Add(pj);
             pj.CJGuid = cj.CJGuid;
+            pj.CJ = cj;
             str = Utils.TryFindResource("AddJobToCollectionStr", "Add Job To Collection");
             LogService.Instance.Info($"{str}", ModuleName);
             GlobalData.CJList.Add(cj);
