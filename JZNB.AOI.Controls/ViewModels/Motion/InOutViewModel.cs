@@ -33,7 +33,6 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
 
         private bool isTask = false;
 
-        private string OffColor = "Gray";
 
         private string logModule = "InOutViewModel";
 
