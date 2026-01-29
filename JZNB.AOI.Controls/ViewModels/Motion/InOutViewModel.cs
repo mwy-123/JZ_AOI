@@ -253,15 +253,14 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                             }
                             if (data == -999)
                             {
+                                LogService.Info($"刷新输入IO异常卡号:{card}", logModule);
                                 continue;
                             }
                             ioInfo.State = (data >> ioInfo.Bit & 0x01) == 1;
                         }
                         Task.Delay(100).Wait();
-
-
                     }
-                    LogService.Warn("刷新输入IO异常，退出输入IO刷新", logModule);
+                   
                     #endregion
                 });
 
@@ -281,6 +280,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                             }
                             if (data == -999)
                             {
+                                LogService.Info($"刷新输出IO异常卡号:{card}", logModule);
                                 continue;
                             }
                             ioInfo.State = (data >> ioInfo.Bit & 0x01) == 1;
@@ -288,7 +288,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                         Task.Delay(100).Wait();
 
                     }
-                    LogService.Warn("刷新输出IO异常，退出输出IO刷新", logModule);
+                    
                     #endregion
                 });
             }
