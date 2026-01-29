@@ -281,30 +281,40 @@ namespace JZNB.AOI.Recipe.ViewModel
             RecipeModuleBase recipeModule = selectedItem.RecipeModule;
             Type viewType = selectedItem.EditViewType; 
             var viewModelType = selectedItem.EditViewModelType;
-            var editView = NavService.Services!.GetRequiredService(viewType) as UserControl;
-            var editViewModel = NavService.Services!.GetRequiredService(viewModelType) as IRecipeEditViewModel;
-            _editViewModel = editViewModel;
-            if (editView == null || editViewModel == null)
+            try
             {
-                LogService.Error("Recipe edit view or viewmodel is null!", "RecipeMoudel");
+                var editView = NavService.Services!.GetRequiredService(viewType) as UserControl;
+                var editViewModel = NavService.Services!.GetRequiredService(viewModelType) as IRecipeEditViewModel;
+                _editViewModel = editViewModel;
+                if (editView == null || editViewModel == null)
+                {
+                    LogService.Error("Recipe edit view or viewmodel is null!", "RecipeMoudel");
+                    return;
+                }
+                if (editView.DataContext != editViewModel)
+                {
+                    editView.DataContext = editViewModel;
+                }
+                editView.Unloaded += editViewModel.UnLoadedView;
+                CurrentRecipeEditView = editView;
+                editViewModel.LoadRecipeData(recipeModule, _selectedRecipeTreeNode.RecipeModel);
+                editViewModel.SaveRecipeDataEvent += (recipe) =>
+                {
+                    //保存recipe数据事件
+                    recipe.SaveRecipe();
+                };
+                SaveEnable = true;
+                RunEnable = true;
+                _runRecipeFunc = editViewModel.RunTeach;
+                _pauseRecipeFunc = editViewModel.CancelTeach;
+            }
+            catch (Exception ex)
+            {
+                LogService.Error("编辑界面加载异常，检查编辑界面命名和是否注册容器！", "RecipeMoudel");
                 return;
             }
-            if(editView.DataContext!= editViewModel)
-            {
-                editView.DataContext = editViewModel;
-            }
-            editView.Unloaded += editViewModel.UnLoadedView;
-            CurrentRecipeEditView = editView;
-            editViewModel.LoadRecipeData(recipeModule, _selectedRecipeTreeNode.RecipeModel);
-            editViewModel.SaveRecipeDataEvent += (recipe) =>
-            {
-                //保存recipe数据事件
-                recipe.SaveRecipe();
-            };
-            SaveEnable = true;
-            RunEnable = true;
-            _runRecipeFunc = editViewModel.RunTeach;
-            _pauseRecipeFunc = editViewModel.CancelTeach;
+            
+           
 
         }
         Func<bool> _runRecipeFunc = null;
@@ -456,7 +466,6 @@ namespace JZNB.AOI.Recipe.ViewModel
                         RecipeDiretoryTreeItem recipeDiretoryTreeItem = new RecipeDiretoryTreeItem((uint)treeVM.RecipeDirectoryTreeItems.Count, createName, rootPath, false);
                         treeVM.RecipeDirectoryTreeItems.Add(recipeDiretoryTreeItem);
                         LogService.Info($"{createName} directory has be created.", "RecipeMoudel");
-
                     }
                     else
                     {
@@ -490,7 +499,6 @@ namespace JZNB.AOI.Recipe.ViewModel
                             recipeDiretoryTreeItem.SetParent(_selectedRecipeTreeNode);
                             _selectedRecipeTreeNode.Children.Add(recipeDiretoryTreeItem);
                             LogService.Info($"{createName} directory has be created.", "RecipeMoudel");
-
                         }
                     }
                 }

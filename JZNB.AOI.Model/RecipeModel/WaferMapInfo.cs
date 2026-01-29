@@ -30,6 +30,7 @@ namespace JZNB.AOI.Model.RecipeModel
             set => SetProperty(ref _mapColumn, value);
         }
 
+        public int DieNumber { get; set; } = 1;
         //重复像素
         private int _overlaPixel;
         public int OverlaPixel
@@ -65,14 +66,14 @@ namespace JZNB.AOI.Model.RecipeModel
             get => isUseShapeModel;
             set => SetProperty(ref isUseShapeModel, value);
         }
-        private ShapeModelFindArg shapeModelFindArg;
+        private ShapeModelFindArg shapeModelFindArg = new ShapeModelFindArg();
         public ShapeModelFindArg ShapeModelFindArg
         {
             get => shapeModelFindArg;
             set => SetProperty(ref shapeModelFindArg, value);
         }
 
-        private NCCModelFindArg nccModelFindArg;
+        private NCCModelFindArg nccModelFindArg = new NCCModelFindArg();
         public NCCModelFindArg NccModelFindArg
         {
             get => nccModelFindArg;

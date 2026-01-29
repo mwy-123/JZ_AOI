@@ -1,0 +1,163 @@
+﻿<UserControl x:Class="JZNB.AOI.Recipe.Views.HeightMeasureInfoEditView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:sv="http://sharpvectors.codeplex.com/svgc/"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:cameraControls="clr-namespace:JZNB.AOI.Controls.Views.Camera;assembly=JZNB.AOI.Controls"
+             xmlns:motionControls="clr-namespace:JZNB.AOI.Controls.Views.Motion;assembly=JZNB.AOI.Controls"
+             xmlns:controls="clr-namespace:JZNB.AOI.Controls;assembly=JZNB.AOI.Controls"
+             xmlns:recipeControls="clr-namespace:JZNB.AOI.Controls.Views.Recipe;assembly=JZNB.AOI.Controls"
+             xmlns:waferMap="clr-namespace:JZNB.AOI.Controls.Views.Map;assembly=JZNB.AOI.Controls"
+             xmlns:common="clr-namespace:JZNB.AOI.Common;assembly=JZNB.AOI.Common"
+             xmlns:local="clr-namespace:JZNB.AOI.Recipe.Views"
+             mc:Ignorable="d" 
+             d:DesignHeight="800" d:DesignWidth="1200">
+    <Border Background="{DynamicResource UserControlDefaultBackground}">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="20*"/>
+                <ColumnDefinition Width="21*"/>
+            </Grid.ColumnDefinitions>
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions >
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TabControl  Grid.Row="0" >
+                    <TabItem Header="Height measure">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                            <StackPanel >
+                          
+                                <GroupBox Margin="10,5" Style="{DynamicResource BaseStyle}" Header="{DynamicResource HeightMeasureCalibration}" >
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="5">
+                                            <TextBlock Text="{DynamicResource Tips}" VerticalAlignment="Top"/>
+                                            <TextBlock Text=":" VerticalAlignment="Top"/>
+                                            <TextBlock Text="{DynamicResource Tips}" MinWidth="400" VerticalAlignment="Top" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="5,0">
+                                            <TextBlock Margin="5" Text="{DynamicResource  Confidence}" VerticalAlignment="Center"/>
+                                            <TextBlock Text=":" VerticalAlignment="Center"/>
+                                            <TextBox Margin="5" Text="{Binding Confidence,StringFormat={}{F3}}" VerticalAlignment="Center" Width="50" />
+                                            <TextBlock Text="%" VerticalAlignment="Center" />
+
+                                            <TextBlock Margin="10,5" Text="{DynamicResource HeightValue}" VerticalAlignment="Center"/>
+                                            <TextBlock Text=":" VerticalAlignment="Center"/>
+                                            <TextBox Margin="5" Text="{Binding HeightValue,StringFormat={}{F1}}" VerticalAlignment="Center" Width="60" />
+                                            <TextBlock Text="um" VerticalAlignment="Center" />
+                                            <Button Margin="10,5" Background="DeepSkyBlue" Content="{DynamicResource HeightMeasure}" ToolTip="{DynamicResource MoveToSelectedUnit}" Command="{Binding MoveToSeletedUnitCommand}" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Margin="5" Background="LightGreen" IsEnabled="{Binding CalibrationEnable}" Content="{DynamicResource Calibration}" Command="{Binding StartCalibrationCommand}" />
+                                            <Button Margin="5" Background="OrangeRed" IsEnabled="{Binding CancelCalibrationEnable}" Content="{DynamicResource Cancel}" Command="{Binding CancelCalibrationCommand}" />
+                                        </StackPanel>
+                                        <ContentControl Content="{Binding HeightCalibrationView}"/>
+                                    </StackPanel>
+                                </GroupBox>
+
+                                <DataGrid Padding="3" ItemsSource="{Binding HeightMeasureInfos}" IsReadOnly="True" Style="{DynamicResource DataGrid.Small}" AutoGenerateColumns="False"  >
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="{DynamicResource Camera}" Binding="{Binding CameraKey}"/>
+                                        <DataGridTextColumn Header="{DynamicResource Lens}" Binding="{Binding LensKey}"/>
+                                        <DataGridTextColumn Header="{DynamicResource X_mm}" Binding="{Binding Offset.X}"/>
+                                        <DataGridTextColumn Header="{DynamicResource Y_mm}" Binding="{Binding Offset.Y}"/>
+                                        <DataGridTextColumn Header="{DynamicResource Z_mm}" Binding="{Binding Offset.Z}"/>
+                                        <DataGridTextColumn Header="{DynamicResource BaseValue}" Binding="{Binding BaseValue}"/>
+                                        <!-- 删除按钮列 -->
+                                        <DataGridTemplateColumn Header="{DynamicResource Operation}" Width="80" IsReadOnly="True">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Button Content="{DynamicResource Delete}"  Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}" Padding="8,2" Background="#FFE53935" Foreground="White"  BorderThickness="0" Cursor="Hand">
+                                                    </Button>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                </TabControl>
+                <Grid Grid.Row="1" Margin="5">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <motionControls:SingleAxisUC HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+            <Grid Margin="5" Grid.Column="1"> 
+                <TabControl SelectedItem="{Binding SelectedTabItem}">
+                    <TabItem Header="{DynamicResource WaferMap}">
+                        <recipeControls:WaferMap ItemSource="{Binding DrawWaferMapInfo}" SelectedUnit="{Binding SelectedUnit}" />
+                        <!--<recipeControls:WaferMapControl ItemsSource="{Binding UnitInfos}" SelectedUnit="{Binding SelectedUnit}" />-->
+                    </TabItem>
+                    <TabItem Header="{DynamicResource VisionView}">
+                        <Border Grid.Column="1" Margin="0,0,5,0" BorderThickness="1" BorderBrush="Gray">
+                            <Grid >
+                                <Grid >
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="auto"/>
+                                        <RowDefinition Height="6*"/>
+                                    </Grid.RowDefinitions>
+                                    <StackPanel  Grid.Row="0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <cameraControls:SelectCameraView  AutoLoadCameras="True" ComboBoxWidth="100" SelectedCamera="{Binding SelectedCamera}"/>
+                                            <cameraControls:SwitchScopesView SelectLens="{Binding SelectLens}"  ComboBoxWidth="100"  Lens="{Binding Lens}" LensSelectChangedCommand="{Binding LensSelectChangedCommand}"/>
+                                            <cameraControls:GrabView IsSingleGrabEnabled="{Binding IsSingleGrabEnabled}"
+                                                IsContinuousGrabEnabled="{Binding IsContinuousGrabEnabled}"
+                                                IsContinuousStartVisible="{Binding IsContinuousStartVisible}"
+                                                IsContinuousStopVisible="{Binding IsContinuousStopVisible}"
+                                                IsIOGrabEnabled="{Binding IsIOGrabEnabled}"
+                                                IsIOStartVisible="{Binding IsIOStartVisible}"
+                                                IsIOStopVisible="{Binding IsIOStopVisible}"
+                                                SingleGrabCommand="{Binding SingleGrabCommand}"
+                                                ContinuousGrabCommand="{Binding ContinuousGrabCommand}"
+                                                StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}"
+                                                StopIOGrabCommand="{Binding StopContinuousGrabCommand}"
+                                                IOGrabCommand="{Binding IOGrabCommand}"
+                                                SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
+                                        </StackPanel>
+                                        <StackPanel Height="auto" Orientation="Horizontal" Margin="3,0">
+                                            <cameraControls:LightIntensityView VerticalAlignment="Center" ShowMinMaxIcons="True" Width="200" Foreground="Black"
+                                                CurrentIntensity="{Binding SelectedCamera.LightControl.CurrentIntensity, Mode=TwoWay}"
+                                                MinIntensity="{Binding SelectedCamera.LightControl.LightInfo.MinIntensity}"
+                                                MaxIntensity="{Binding SelectedCamera.LightControl.LightInfo.MaxIntensity}"
+                                                IsConnected="{Binding SelectedCamera.LightControl.IsConnected}"
+                                                NumericBoxWidth="50"
+                                                NumericBoxHeight="25"
+                                                Margin="0,0,0,5"/>
+                                            <cameraControls:ExposureGainView Margin="5,0,0,0" ExposureTime="{Binding SelectedCamera.Config.ExposureTime, Mode=TwoWay}"
+                                                Gain="{Binding SelectedCamera.Config.Gain, Mode=TwoWay}"
+                                                ApplyExposureCommand="{Binding ApplyExposureCommand}"
+                                                ApplyGainCommand="{Binding ApplyGainCommand}" Orientation="Horizontal"
+                                                TextBoxWidth="50" ItemSpacing="5" LabelWidth="50"
+                                                ShowTitle="False"
+                                                Title=""/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <Grid Grid.Row="1">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1*"/>
+                                            <ColumnDefinition Width="12*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <cameraControls:ImageOperationView VerticalAlignment="Top" HorizontalAlignment="Left" Grid.Column="0"
+                                                DrawRectangleCommand="{Binding DrawRectangleCommand}"
+                                                DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
+                                                DrawCircleCommand="{Binding DrawCircleCommand}"
+                                                DrawEllipseCommand="{Binding DrawEllipseCommand}"
+                                                SaveImageCommand="{Binding SaveImageCommand}"
+                                                LoadImageCommand="{Binding LoadImageCommand}"/>
+                                        <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurrentFrameData}" Grid.ColumnSpan="2" Margin="46,-10,0,10"/>
+                                    </Grid>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </TabItem>
+      
+                </TabControl>
+            </Grid>
+        </Grid>
+           
+    </Border>
+</UserControl>

@@ -4,30 +4,274 @@ using CommunityToolkit.Mvvm.Messaging;
 using Dm.util;
 using HalconDotNet;
 using JZNB.AOI.Common;
+using JZNB.AOI.Controls.Views.Recipe;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.Camera.ROI;
+using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
-using JZNB.AOI.ViewTool.RecipeTool;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
+using JZNB.AOI.ViewTool.RecipeTool;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
 using System.Collections.ObjectModel;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Windows;
-using JZNB.AOI.Model.RecipeModel;
+using System.Windows.Media;
 
 
 namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
 {
     public partial class DieShiftEditViewModel : RecipeEditViewModelBase, IRecipeEditViewModel
     {
-        #region 公共参数
         private DieShift _dieShift;
         public event Action<MeasureRecipe> SaveRecipeDataEvent;
+
+        #region Select mark
+        [ObservableProperty]
+        private ImageSource _unitImageSource;
+
+        private ReferencePointType _referencePointType;
+
+        public ReferencePointType ReferencePointType
+        {
+            get => _referencePointType;
+            set
+            {
+                if(_referencePointType !=value)
+                {
+                    SetProperty(ref _referencePointType, value);
+                    if(_referencePointType != ReferencePointType.ReferenceByDie)
+                    {
+                        ReferenceDiesVisibility = Visibility.Collapsed;
+                    }
+                    else
+                    {
+                        ReferenceDiesVisibility = Visibility.Visible;
+                    }
+                }
+            }
+        }
+
+        [ObservableProperty]
+        private ObservableCollection<string> _cameraKeys = new ObservableCollection<string>();
+
+        private string _selectedCameraKey;
+        public string SelectedCameraKey
+        {
+            get => _selectedCameraKey;
+            set
+            {
+                if(value != _selectedCameraKey)
+                {
+                    SetProperty(ref _selectedCameraKey, value);
+                    if(value != null)
+                    {
+                        LensKeys.Clear();
+                        var lens = CameraService.GetCamera(_selectedCameraKey).MFTurret.TurretConfig.LensList;
+                        foreach (var len in lens)
+                        {
+                            LensKeys.Add(len.Name);
+                        }
+                    }
+                }
+            }
+        }
+
+        [ObservableProperty]
+        private ObservableCollection<string> _lensKeys = new ObservableCollection<string>();
+
+        [ObservableProperty]
+        private string _selectedLensKey;
+
+        [ObservableProperty]
+        private ObservableCollection<MarkPosition> _unitAlMarks = new ObservableCollection<MarkPosition>();
+
+        private MarkPosition _selectedMark;
+        public MarkPosition SelectedMark
+        {
+            get => _selectedMark;
+            set
+            {
+                if(value != _selectedMark)
+                {
+                    SetProperty(ref _selectedMark, value);
+                    var rect = Rectangles.Where(x=>x.Name == _selectedMark.Name).FirstOrDefault();
+                    if(rect != null && rect!= SelectedMarkRect)
+                    {
+                        SelectedMarkRect = rect;
+                    }
+                }
+            }
+        }
+
+        [ObservableProperty]
+        private ObservableCollection<ImageRectangle> _rectangles = new ObservableCollection<ImageRectangle>();
+
+        private ImageRectangle _selectedMarkRect;
+        public ImageRectangle SelectedMarkRect
+        {
+            get => _selectedMarkRect;
+            set
+            {
+                if(value != _selectedMarkRect)
+                {
+                    SetProperty(ref _selectedMarkRect, value);
+                    var mark = UnitAlMarks.Where(x=>x.Name == value.Name).FirstOrDefault();
+                    if(mark != null && mark != SelectedMark) 
+                    {
+                        SelectedMark = mark;
+                    }
+                }
+            }
+        }
+
+        [ObservableProperty]
+        private ObservableCollection<DieInfo> _measureDies = new ObservableCollection<DieInfo>();
+
+        [ObservableProperty]
+        private DieInfo _selectedMeasureDie;
+
+        [ObservableProperty]
+        private ObservableCollection<DieInfo> _referenceDies = new ObservableCollection<DieInfo>();
+
+        [ObservableProperty]
+        private DieInfo _relectedReferenceDie;
+
+        [ObservableProperty]
+        private Visibility _referenceDiesVisibility;
+
+        [RelayCommand]
+        private void LoadUnitImage()
+        {
+            string unitImagePath = _currentRecipe.WaferUnitInfo.UnitImageFullPath;
+            if(!File.Exists(unitImagePath))
+            {
+                LogService.Error($"文件不存在: {unitImagePath}");
+                return;
+            }
+            var bitmap = new System.Windows.Media.Imaging.BitmapImage( new Uri(unitImagePath));
+            UnitImageSource = bitmap;
+        }
+
+        [RelayCommand]
+        private void SetAllMark()
+        {
+            HTuple mat = new HTuple();
+            string matPath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _currentRecipe.WaferUnitInfo.RecipeMoudelDirectory, _currentRecipe.WaferUnitInfo.UnitMatSaveName);
+            if (!File.Exists(matPath))
+            {
+                LogService.Error($"文件不存在: {matPath}","DieShiftEdit");
+            }
+            bool res = HalconService.ReadTupele(matPath, out mat);
+            if (!res)
+            {
+                LogService.Error($"Mat读取失败: {matPath}", "DieShiftEdit");
+            }
+            var imageCenter = new Position2D(UnitImageSource.Width / 2, UnitImageSource.Height / 2);
+            HalconService.TileImgTrans(mat, imageCenter.Y, imageCenter.X, out double posY, out double posX);
+            var unitCentre = new Position2D(posX, posY);
+            var waferOffset = _currentRecipe.WaferOffsetAlignmentByMark.NowWaferOffset;
+            unitCentre.X = unitCentre.X - waferOffset.X;
+            unitCentre.Y = unitCentre.Y - waferOffset.Y;
+
+            //获取相机镜头偏移量
+            foreach (var rect in Rectangles)
+            {
+                var rectPos = new Position2D(rect.Center.X, rect.Center.X);
+                var markStagePos = new Position2D();
+                if(HalconService.TileImgTrans(mat, rectPos.Y, rectPos.X, out double y, out double x))
+                {
+                    markStagePos.X = x;
+                    markStagePos.Y = y;
+                    var mark = UnitAlMarks.Where(x => x.Name == rect.Name).FirstOrDefault();
+                    if(mark != null)
+                    {
+                        var lensOffset = new Position3D();
+                        lensOffset = SynthesisService.GetOffsetByKey(mark.CameraKey, mark.LensKey, _currentRecipe.WaferUnitInfo.UnitImageCameraKey, _currentRecipe.WaferUnitInfo.UnitImageLensKey);
+
+                        //取相对位置 当前位置减去单位中心
+                        mark.X = x - unitCentre.X;
+                        mark.Y = y - unitCentre.Y;
+                        mark.Z = _currentRecipe.WaferUnitInfo.GrabUnitZPosition + lensOffset.Z;
+                    }
+                }
+                else
+                {
+                    LogService.Error($"Mat位置转换失败: {matPath}", "DieShiftEdit");
+                    continue;
+                }
+            }
+        }
+        private Position2D GetUnitCenter()
+        {
+            Position2D center = new Position2D();
+            //获取对应仿射变换矩阵
+
+
+
+            return center;
+        }
+            
+        [RelayCommand]
+        private void AddMark()
+        {
+            //获取拼图的缩放比例
+            double imageScale = _currentRecipe.WaferUnitInfo.TilUnitImageScale;
+            //获取拼图的像素当量
+            var imageLensScale = CameraService.GetPixelEquivalentByCameraAndLens(_currentRecipe.WaferUnitInfo.UnitImageCameraKey, _currentRecipe.WaferUnitInfo.UnitImageLensKey);
+
+            var cameraSize = new Position2D(CameraService.GetCamera(SelectedCameraKey).Config.Width, CameraService.GetCamera(SelectedCameraKey).Config.Height) ;
+            var cameraScale = CameraService.GetPixelEquivalentByCameraAndLens(SelectedCameraKey, SelectedLensKey);
+
+            //获取等相机比例下视野像素大小
+            var rectSize = new Position2D(cameraSize.X * imageScale, cameraSize.Y * imageScale);
+            //换算镜头比例
+            var lensScale = new Position2D(cameraScale.X / imageLensScale.X, cameraScale.Y / imageLensScale.Y);
+            rectSize.X = rectSize.X * lensScale.X;
+            rectSize.Y = rectSize.Y * lensScale.Y;
+            // 确保在图像范围内
+            double x = rectSize.X;
+            double y = rectSize.Y;
+            var rect = new ImageRectangle(
+                x: x,
+                y: y,
+                width: rectSize.X,
+                height: rectSize.Y,
+                name: $"Mark{UnitAlMarks.Count + 1}"
+            );
+            Rectangles.Add(rect);
+            var mark = new MarkPosition()
+            {
+                Name = rect.Name,
+                CameraKey = SelectedCameraKey,
+                LensKey = SelectedLensKey
+            };
+            UnitAlMarks.Add(mark);
+              
+        }
+
+        [RelayCommand]
+        private void DeleteMark()
+        {
+            if(MessageBox.Show("确定要删除吗？", "提示", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+            {
+                if (Rectangles.Count > 0)
+                {
+                    Rectangles.RemoveAt(Rectangles.Count - 1);
+                    UnitAlMarks.RemoveAt(UnitAlMarks.Count - 1);
+                }
+            }
+        }
+        #endregion
+
+
+
+        #region 公共参数
+
         [ObservableProperty]
         private bool _isHeightMeasure = true;
         //晶圆图参数
@@ -241,7 +485,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         [ObservableProperty]
         private bool _isOneDie;
 
-
+/*
         private ObservableCollection<DieInfo> _measureDies = new ObservableCollection<DieInfo>();
         public ObservableCollection<DieInfo> MeasureDies
         {
@@ -251,8 +495,8 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 SetProperty(ref  _measureDies, value);
             }
         }
-        private DieInfo _selectedMeasureDie;
-        public DieInfo SelectedMeasureDie
+        private DieInfo _selectedMeasureDie;*/
+       /* public DieInfo SelectedMeasureDie
         {
             get => _selectedMeasureDie;
             set
@@ -271,7 +515,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                     }
                 }
             }
-        }
+        }*/
         private void SetMeasureDieMarks(DieInfo die)
         {
             MeasureDieMarks.Clear();
@@ -647,11 +891,11 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         {
             if(SelectedMeasureDieMarks != null)
             {
-                foreach(var measurePara in SelectedMeasureDieMarks.CaliperInfo.RakeParams)
+                /*foreach(var measurePara in SelectedMeasureDieMarks.CaliperInfo.RakeParams)
                 {
                     measurePara.RakeInfo.Threshold = MeasureThreshold;
                     measurePara.RakeInfo.Elements = MeasureRakeElements;
-                }
+                }*/
                 
 
             }
@@ -662,7 +906,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         [RelayCommand]
         private void SeReferenceParaDie()
         {
-            if (SelectedReferenceUnitMarks != null)
+            /*if (SelectedReferenceUnitMarks != null)
             {
                 foreach (var measurePara in SelectedReferenceUnitMarks.CaliperInfo.RakeParams)
                 {
@@ -671,7 +915,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 }
 
 
-            }
+            }*/
 
 
         }
@@ -864,7 +1108,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             var dir = Path.Combine(_currentRecipe.RecipeRunningDirPath, _dieShift.Name);
             var imgName = $"{DateTime.Now.ToString("yymmdd-hhmmss")}.bmp";
             HObject h_img = new HObject();
-            var bottomCaliper = mark.CaliperInfo.GetCaliperInfo();
+            var bottomCaliper = mark.CaliperInfos.FirstOrDefault().GetCaliperInfo();
 
             if (img != null)
             {
@@ -1015,9 +1259,9 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
 
                     if (HalconService.CreateShapeModel(imgPath, tempelateSavePath, rect))
                     {
-                        SelectedReferenceUnitMarks.CaliperInfo.ToolType = ReferenceCaliperType;
+                        /*SelectedReferenceUnitMarks.CaliperInfo.ToolType = ReferenceCaliperType;
                         SelectedReferenceUnitMarks.CaliperInfo.ShapeModeHandlePath = tempelateSavePath;
-                        SelectedReferenceUnitMarks.CaliperInfo.ShapeModeRoi = roi;
+                        SelectedReferenceUnitMarks.CaliperInfo.ShapeModeRoi = roi;*/
                     }
                 }
                 else if(message.Value.RequestId == unitMarkLine1)
@@ -1028,14 +1272,14 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                     rakeParams.RakeInfo.Threshold = ReferenceThreshold;
                     rakeParams.RakeInfo.Select = ReferenceEdgeSelect;
                     rakeParams.RakeInfo.Transition = ReferenceEdgeTransition;
-                    if(SelectedReferenceUnitMarks.CaliperInfo.RakeParams.Count > 0)
+                    /*if(SelectedReferenceUnitMarks.CaliperInfo.RakeParams.Count > 0)
                     {
                         SelectedReferenceUnitMarks.CaliperInfo.RakeParams[0]= rakeParams ;
                     }
                     else
                     {
                         SelectedReferenceUnitMarks.CaliperInfo.RakeParams.Add(rakeParams);
-                    }
+                    }*/
                 }
                 else if(message.Value.RequestId == unitMarkLine2)
                 {
@@ -1045,7 +1289,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                     rakeParams.RakeInfo.Threshold = ReferenceThreshold;
                     rakeParams.RakeInfo.Select = ReferenceEdgeSelect;
                     rakeParams.RakeInfo.Transition = ReferenceEdgeTransition;
-                    if (SelectedReferenceUnitMarks.CaliperInfo.RakeParams.Count > 1)
+                    /*if (SelectedReferenceUnitMarks.CaliperInfo.RakeParams.Count > 1)
                     {
                         SelectedReferenceUnitMarks.CaliperInfo.RakeParams[1] = rakeParams;
                     }
@@ -1062,7 +1306,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                         var line1 = new RakeParam();
                         SelectedReferenceUnitMarks.CaliperInfo.RakeParams.Add(line1);
                         SelectedReferenceUnitMarks.CaliperInfo.RakeParams.Add(rakeParams);
-                    }
+                    }*/
                 }
             }
             else
@@ -1086,10 +1330,10 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                     currentFrameData.ToBitmap().Save(imgPath, ImageFormat.Bmp);
                     if (HalconService.CreateShapeModel(imgPath, tempelateSavePath, rect))
                     {
-                        SelectedMeasureDieMarks.CaliperInfo.IsShapeMode = true;
+                        /*SelectedMeasureDieMarks.CaliperInfo.IsShapeMode = true;
                         SelectedMeasureDieMarks.CaliperInfo.ToolType = MeasureCaliperType;
                         SelectedMeasureDieMarks.CaliperInfo.ShapeModeHandlePath = tempelateSavePath;
-                        SelectedMeasureDieMarks.CaliperInfo.ShapeModeRoi = roi;
+                        SelectedMeasureDieMarks.CaliperInfo.ShapeModeRoi = roi;*/
                     }
                 }
                 else if (message.Value.RequestId == measuredieMarkLine1)
@@ -1100,14 +1344,14 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                     rakeParams.RakeInfo.Threshold = MeasureThreshold;
                     rakeParams.RakeInfo.Select = MeasureEdgeSelect;
                     rakeParams.RakeInfo.Transition = MeasureEdgeTransition;
-                    if (SelectedMeasureDieMarks.CaliperInfo.RakeParams.Count > 0)
+                    /*if (SelectedMeasureDieMarks.CaliperInfo.RakeParams.Count > 0)
                     {
                         SelectedMeasureDieMarks.CaliperInfo.RakeParams[0] = rakeParams;
                     }
                     else
                     {
                         SelectedMeasureDieMarks.CaliperInfo.RakeParams.Add(rakeParams);
-                    }
+                    }*/
                 }
                 else if (message.Value.RequestId == measuredieMarkLine2)
                 {
@@ -1117,7 +1361,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                     rakeParams.RakeInfo.Threshold = MeasureThreshold;
                     rakeParams.RakeInfo.Select = MeasureEdgeSelect;
                     rakeParams.RakeInfo.Transition = MeasureEdgeTransition;
-                    if (SelectedMeasureDieMarks.CaliperInfo.RakeParams.Count > 1)
+                    /*if (SelectedMeasureDieMarks.CaliperInfo.RakeParams.Count > 1)
                     {
                         SelectedMeasureDieMarks.CaliperInfo.RakeParams[1] = rakeParams;
                     }
@@ -1134,7 +1378,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                         var line1 = new RakeParam();
                         SelectedMeasureDieMarks.CaliperInfo.RakeParams.Add(line1);
                         SelectedMeasureDieMarks.CaliperInfo.RakeParams.Add(rakeParams);
-                    }
+                    }*/
                 }
             }
         }
@@ -1155,8 +1399,16 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 LogService.Error("DieShiftViewModel LoadRecipeData Error: wafer info dose not match recipe");
                 return;
             }
+     
             CameraService = NavContainer.NavService.Services?.GetService<ICameraService>();
             MotionService = NavContainer.NavService.Services?.GetService<IMotionService>();
+
+            CameraKeys.Clear();
+            foreach (var camera in CameraService.GetCameraKeys())
+            {
+                CameraKeys.Add(camera);
+            }
+
             AxisX = MotionService?.AxisX;
             AxisY = MotionService?.AxisY;
             AxisZ = MotionService?.AxisZ;
@@ -1178,14 +1430,14 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             var unitd = ReferenceUnits.FirstOrDefault();
             if (unitd != null)
             {
-                if(unitd.LeftTopPosition.CaliperInfo.RakeParams.Count>0)
+                /*if(unitd.LeftTopPosition.CaliperInfo.RakeParams.Count>0)
                 {
                     ReferenceRakeElements = unitd.LeftTopPosition.CaliperInfo.RakeParams.FirstOrDefault().RakeInfo.Elements;
                     ReferenceThreshold = unitd.LeftTopPosition.CaliperInfo.RakeParams.FirstOrDefault().RakeInfo.Threshold;
                     ReferenceEdgeSelect = unitd.LeftTopPosition.CaliperInfo.RakeParams.FirstOrDefault().RakeInfo.Select;
                     ReferenceEdgeTransition = unitd.LeftTopPosition.CaliperInfo.RakeParams.FirstOrDefault().RakeInfo.Transition;
                 }
-                ReferenceCaliperType = unitd.LeftTopPosition.CaliperInfo.ToolType;
+                ReferenceCaliperType = unitd.LeftTopPosition.CaliperInfo.ToolType;*/
                 
             }
             if(_dieShift.MeasureDies != null)
@@ -1199,14 +1451,14 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             var died = MeasureDies.FirstOrDefault();
             if (died != null)
             {
-                if (died.LeftTopPosition.CaliperInfo.RakeParams.Count > 0)
+                /*if (died.LeftTopPosition.CaliperInfo.RakeParams.Count > 0)
                 {
                     MeasureRakeElements = died.LeftTopPosition.CaliperInfo.RakeParams.FirstOrDefault().RakeInfo.Elements;
                     MeasureThreshold = died.LeftTopPosition.CaliperInfo.RakeParams.FirstOrDefault().RakeInfo.Threshold;
                     MeasureEdgeSelect = died.LeftTopPosition.CaliperInfo.RakeParams.FirstOrDefault().RakeInfo.Select;
                     MeasureEdgeTransition = died.LeftTopPosition.CaliperInfo.RakeParams.FirstOrDefault().RakeInfo.Transition;
                 }
-                MeasureCaliperType = died.LeftTopPosition.CaliperInfo.ToolType;
+                MeasureCaliperType = died.LeftTopPosition.CaliperInfo.ToolType;*/
                 
             }
             ObservableCollection<UnitInfo> units = new ObservableCollection<UnitInfo>();
@@ -1323,7 +1575,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             HObject ho_Image = new HObject();
             ho_Image.Dispose();
             HOperatorSet.ReadImage(out ho_Image, imagePath);
-            var topCaliper = topPos.CaliperInfo.GetCaliperInfo();
+            var topCaliper = topPos.CaliperInfos.FirstOrDefault().GetCaliperInfo();
             if(topCaliper == null)
             {
                 return;  
@@ -1351,7 +1603,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             var h_bottom = new HObject();
             h_bottom.Dispose();
             HOperatorSet.ReadImage(out h_bottom, imagePath);
-            var bottomCaliper = buttomPos.CaliperInfo.GetCaliperInfo();
+            var bottomCaliper = buttomPos.CaliperInfos.FirstOrDefault().GetCaliperInfo();
             var bottom = HalconService.GetMarkeLocal(h_bottom, bottomCaliper);
             //HOperatorSet.GenCrossContourXld(out  cross, bottom.y, bottom.x, 10, 0.5);
             var bottomIamgePos = new Position2D(bottom.x, bottom.y);

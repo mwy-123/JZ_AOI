@@ -396,7 +396,7 @@ namespace JZNB.AOI.Service.Recipe.DieShiftRecipe
                 return false;
             }
 
-            CaliperInfo caliper = mark.CaliperInfo.GetCaliperInfo();
+            CaliperInfo caliper = mark.CaliperInfos.FirstOrDefault().GetCaliperInfo();
             HObject h_image = new HObject();
             HOperatorSet.ReadImage(out h_image, savePath);
             var caliperPos = HalconService.GetMarkeLocal(h_image, caliper);
@@ -488,13 +488,11 @@ namespace JZNB.AOI.Service.Recipe.DieShiftRecipe
                 {
                     foreach (var die in unit.DieInfos)
                     {
-                       
                         HeightMeasureAndSetZ(die.LeftTopPosition, motionService, heightMeasure);
                         HeightMeasureAndSetZ(die.RightBottomPosition, motionService, heightMeasure);
                         HeightMeasureAndSetZ(die.LeftBottomPosition, motionService, heightMeasure);
                         HeightMeasureAndSetZ(die.RightTopPosition, motionService, heightMeasure);
                     }
-
                 }
                 else
                 {
@@ -503,11 +501,9 @@ namespace JZNB.AOI.Service.Recipe.DieShiftRecipe
 
                     }
                 }
-
             }
             return true;
         }
-
 
         private bool AsyncHeightMeasureAndSetZ(List<UnitInfo> measureDies, IMotionService motionService, IHeightMeasureSensorService heightMeasure)
         {
@@ -1029,7 +1025,7 @@ namespace JZNB.AOI.Service.Recipe.DieShiftRecipe
         /// <returns></returns>
         private bool GetImageMarkStagePos(MarkPosition mark,FrameData image,Position2D stagePos)
         {
-            CaliperInfo caliper = mark.CaliperInfo.GetCaliperInfo();
+            CaliperInfo caliper = mark.CaliperInfos.FirstOrDefault().GetCaliperInfo();
             HObject h_image = new HObject();
             h_image.Dispose();
             h_image = image.ToHImage();
@@ -1168,16 +1164,6 @@ namespace JZNB.AOI.Service.Recipe.DieShiftRecipe
         }
     }
 
-    public class MarkImageInfo
-    {
-        public int Index;
-        public FrameData Image;
 
-        public MarkImageInfo(int index, FrameData image)
-        {
-            Index = index;
-            Image = image;
-        }
-    }
 
 }

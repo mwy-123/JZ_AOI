@@ -1,0 +1,23 @@
+﻿<UserControl x:Class="JZNB.AOI.Controls.Views.Recipe.TeachBase"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Recipe"
+             xmlns:i ="http://schemas.microsoft.com/xaml/behaviors"
+             MinWidth="200" MinHeight="100">
+    <Border Background="{DynamicResource LightGrayBrush}">
+        <Grid>
+            <StackPanel>
+                <GroupBox Margin="5" Style="{DynamicResource BaseStyle}" Header="{DynamicResource Tips}">
+                    <TextBlock x:Name="TipText" TextWrapping="Wrap" />
+                </GroupBox>
+                <StackPanel Margin="5" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Margin="5,0" x:Name="NextButton" Content="{DynamicResource NextStr}"/>
+                    <Button Margin="5,0" x:Name="OKButton" Content="{DynamicResource OK}"/>
+                    <Button Margin="5,0" x:Name="YesButton" Content="{DynamicResource YesStr}"/>
+                    <Button Margin="5,0" x:Name="NoButton" Content="{DynamicResource NoStr}"/>
+                    <Button Margin="5,0" x:Name="CancelButton" Content="{DynamicResource CancelStr}"/>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

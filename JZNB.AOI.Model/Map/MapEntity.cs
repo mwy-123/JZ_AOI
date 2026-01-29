@@ -46,12 +46,12 @@ namespace JZNB.AOI.Model.Map
         public string BCEQU { get; set; } = "";
 
         /// <summary>
-        /// 参考坐标X
+        /// 参考die 列
         /// </summary>
         public int REFPX { get; set; }
 
         /// <summary>
-        /// 参考坐标Y
+        /// 参考Die 行
         /// </summary>
         public int REFPY { get; set; }
 
