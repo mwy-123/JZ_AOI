@@ -124,4 +124,30 @@
     <sys:String x:Key="DeleteROI">删除ROI</sys:String>
     <sys:String x:Key="SetStagePos">设置机械坐标</sys:String>
     <sys:String x:Key="FindUnit">查找Unit</sys:String>
+    <sys:String x:Key="IsFlyGrab">是否飞拍</sys:String>
+    <sys:String x:Key="MoveToUnit">移动到Unit上</sys:String>
+    <sys:String x:Key="UnitStep">Unit间距</sys:String>
+    <sys:String x:Key="UnitList">Unit列表</sys:String>
+    <sys:String x:Key="DieNumber">Die数量</sys:String>
+    <sys:String x:Key="DieNumberTips">一个Unit里面有多少个Die</sys:String>
+    <sys:String x:Key="HeightMeasure">测高</sys:String>
+    <sys:String x:Key="HeightMeasureCalibration">测高校准</sys:String>
+    <sys:String x:Key="Calibration">校准</sys:String>
+    <sys:String x:Key="Confidence">置信度</sys:String>
+    <sys:String x:Key="HeightValue">测高值</sys:String>
+    <sys:String x:Key="YesStr">是</sys:String>
+    <sys:String x:Key="NextStr">下一个</sys:String>
+    <sys:String x:Key="BaseValue">基准值</sys:String>
+    <sys:String x:Key="MarkSelector">Mark点选取</sys:String>
+    <sys:String x:Key="LoadUnitImage">加载Unit图片</sys:String>
+    <sys:String x:Key="ScaleImage">缩放系数</sys:String>
+    <sys:String x:Key="SetMark">设置模板</sys:String>
+    <sys:String x:Key="ReferencePointType">基准点类型</sys:String>
+    <sys:String x:Key="CaliperNumber">卡尺数量</sys:String>
+    <sys:String x:Key="SelectLens">选择镜头</sys:String>
+    <sys:String x:Key="SetMarkPositionTip">设置Mark的拍照位置</sys:String>
+    <sys:String x:Key="HeightMeasureOffset">测高偏移量</sys:String>
+    <sys:String x:Key="HeightMeasureOffsetX">测高偏移量-X</sys:String>
+    <sys:String x:Key="HeightMeasureOffsetY">测高偏移量-Y</sys:String>
+
 </ResourceDictionary> 

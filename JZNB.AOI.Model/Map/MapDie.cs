@@ -14,10 +14,10 @@ namespace JZNB.AOI.Model.Map
 
    
         [ObservableProperty]
-        private double row;
+        private int row;
 
         [ObservableProperty]
-        private double column;
+        private int column;
 
         [ObservableProperty]
         private double height;

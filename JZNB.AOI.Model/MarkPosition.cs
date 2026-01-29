@@ -62,10 +62,8 @@ namespace JZNB.AOI.Model
         /// </summary>
         public double VisionThreshold { get; set;}
 
-        /// <summary>
-        /// 卡尺保存参数
-        /// </summary>
-        public CaliperSave CaliperInfo { get; set;} = new CaliperSave();
+        public CaliperNumber CaliperNumber { get; set; }
+        public List<CaliperSave> CaliperInfos { get; set; } = new List<CaliperSave>();
 
         /// <summary>
         /// 测高位置相对本mark拍照位置偏移量

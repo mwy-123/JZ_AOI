@@ -1,15 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using Dm;
 using JZNB.AOI.Common;
-using NetTaste;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data.SqlTypes;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Xml.Serialization;
 
 namespace JZNB.AOI.Model
@@ -194,8 +185,9 @@ namespace JZNB.AOI.Model
             set { SetProperty(ref dieShiftOffsetValue, value); }
         }
         private Position2D _diePosition;
+
         /// <summary>
-        ///  Die 点位数据
+        ///  Die 机械坐标
         /// </summary>
         public Position2D DiePosition
         {

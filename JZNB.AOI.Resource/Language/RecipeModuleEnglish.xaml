@@ -125,5 +125,30 @@
     <sys:String x:Key="DeleteROI">Delete ROI</sys:String>
     <sys:String x:Key="SetStagePos">Set stage pos</sys:String>
     <sys:String x:Key="FindUnit">Find Unit</sys:String>
-
+    <sys:String x:Key="IsFlyGrab">Is fly grab</sys:String>
+    <sys:String x:Key="MoveToUnit">Move to unit</sys:String>
+    <sys:String x:Key="UnitStep">Unit step</sys:String>
+    <sys:String x:Key="UnitList">Unit list</sys:String>
+    <sys:String x:Key="DieNumber">Die Number</sys:String>
+    <sys:String x:Key="DieNumberTips">How many dies are three in a unit</sys:String>
+    <sys:String x:Key="HeightMeasure">Height measure</sys:String>
+    <sys:String x:Key="HeightMeasureCalibration">Height measure calibration</sys:String>
+    <sys:String x:Key="Calibration">Calibration</sys:String>
+    <sys:String x:Key="Confidence">Confidence</sys:String>
+    <sys:String x:Key="HeightValue">Height value</sys:String>
+    <sys:String x:Key="YesStr">Yes</sys:String>
+    <sys:String x:Key="NoStr">No</sys:String>
+    <sys:String x:Key="NextStr">Next</sys:String>
+    <sys:String x:Key="BaseValue">Base value</sys:String>
+    <sys:String x:Key="MarkSelector">Mark selector</sys:String>
+    <sys:String x:Key="LoadUnitImage">Load Unit Image</sys:String>
+    <sys:String x:Key="ScaleImage">Scale</sys:String>
+    <sys:String x:Key="SetMark">Set Mark</sys:String>
+    <sys:String x:Key="ReferencePointType">Reference Point Type</sys:String>
+    <sys:String x:Key="CaliperNumber">Caliper number</sys:String>
+    <sys:String x:Key="SelectLens">Select Lens</sys:String>
+    <sys:String x:Key="SetMarkPositionTip">Set mark grab position</sys:String>
+    <sys:String x:Key="HeightMeasureOffset">Height Measure Offset</sys:String>
+    <sys:String x:Key="HeightMeasureOffsetX">Height Measure Offset-X</sys:String>
+    <sys:String x:Key="HeightMeasureOffsetY">Height Measure Offset-Y</sys:String>
 </ResourceDictionary>

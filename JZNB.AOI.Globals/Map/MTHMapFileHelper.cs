@@ -217,8 +217,8 @@ namespace JZNB.AOI.Globals.Map
                             MapBinCode = code,
                             MapBadBinChar = MapBadBinChar,
                             JZMapBinCode = code == BinCodes.NoDie ? BinCodes.NoDie : BinCodes.GoodDie,
-                            Column = (uint)k + 1,
-                            Row = (uint)i + 1,
+                            Column = (int)k + 1,
+                            Row = (int)i + 1,
                         });
                     }
                     map.DieMaps.Add(oneRowDieMaps);
