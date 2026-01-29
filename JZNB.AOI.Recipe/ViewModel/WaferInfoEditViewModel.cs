@@ -40,6 +40,8 @@ namespace JZNB.AOI.Recipe.ViewModel
         [ObservableProperty]
         private double _waferColCount = 0;
 
+
+
         public event Action<MeasureRecipe> SaveRecipeDataEvent;
         
         public WaferInfoEditViewModel()

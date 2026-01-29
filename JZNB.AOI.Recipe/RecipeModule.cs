@@ -19,7 +19,6 @@ namespace JZNB.AOI.Recipe
             //注册视图模型
             NavService.Container.AddSingleton<RecipeMainUCViewModel>();
 
-
             NavService.Container.AddTransient<AddRecipeDialog>();
             NavService.Container.AddTransient<AddRecipeDialogModel>();
             NavService.Container.AddTransient<WaferInfoEditView>();
@@ -30,7 +29,10 @@ namespace JZNB.AOI.Recipe
             NavService.Container.AddTransient<WaferOffsetAlignmentByMarkEditViewModel>();
             NavService.Container.AddTransient<WaferMapInfoEditView>();
             NavService.Container.AddTransient<WaferMapInfoEditViewModel>();
-
+            NavService.Container.AddTransient<WaferUnitInfoEditView>();
+            NavService.Container.AddTransient<WaferUnitInfoEditViewModel>();
+            NavService.Container.AddTransient<HeightMeasureInfoEditView>();
+            NavService.Container.AddTransient<HeightMeasureInfoEditViewModel>();
         }
 
         private static void Initialize()

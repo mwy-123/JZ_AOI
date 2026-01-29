@@ -1,0 +1,79 @@
+﻿<UserControl x:Class="JZNB.AOI.Controls.Views.Recipe.MarkEditView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Recipe"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+    <Grid>
+        <!-- 主容器 -->
+        <Grid x:Name="MainContainer" Background="Transparent">
+            <!-- 滚动视图 -->
+            <ScrollViewer x:Name="MainScrollViewer"
+                          VerticalScrollBarVisibility="Hidden"
+                          HorizontalScrollBarVisibility="Hidden"
+                          Background="Transparent"
+                          PreviewMouseWheel="MainScrollViewer_PreviewMouseWheel">
+
+                <!-- 内容网格 -->
+                <Grid x:Name="ContentGrid" 
+                      Background="Transparent"
+                      SizeChanged="ContentGrid_SizeChanged">
+             
+                    <!-- 图像容器（可拖拽） -->
+                    <Border x:Name="ImageContainer"
+                            Width="auto"
+                            Height="auto"
+                            Background="Transparent"
+                            MouseLeftButtonDown="ImageContainer_MouseLeftButtonDown"
+                            MouseMove="ImageContainer_MouseMove"
+                            MouseLeftButtonUp="ImageContainer_MouseLeftButtonUp"
+                            MouseLeave="ImageContainer_MouseLeave">
+
+                        <Image x:Name="MainImage" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Source="{Binding ImageSource, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                            <Image.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="ImageScaleTransform"/>
+                                    <TranslateTransform x:Name="ImageTranslateTransform"/>
+                                </TransformGroup>
+                            </Image.RenderTransform>
+                        </Image>
+                    </Border>
+
+                    <!-- 矩形容器（在图像之上） -->
+                    <Canvas x:Name="RectanglesCanvas"
+                            Background="Transparent"
+                            MouseLeftButtonDown="RectanglesCanvas_MouseLeftButtonDown"
+                            >
+                        <!-- 矩形通过代码动态添加 -->
+                    </Canvas>
+
+                </Grid>
+            </ScrollViewer>
+
+            <!-- 调试信息 -->
+            <Border x:Name="DebugOverlay"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Margin="10"
+                    Padding="8"
+                    Background="#CC000000"
+                    CornerRadius="4"
+                    Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock Text="调试信息" Foreground="White" FontWeight="Bold"/>
+                    <TextBlock x:Name="DebugText" Foreground="White"/>
+                </StackPanel>
+            </Border>
+            <!-- 操作提示 -->
+            <Border x:Name="HintOverlay" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="10" Padding="5,3" Background="#CC000000" CornerRadius="3" Opacity="0.7">
+                    
+                <TextBlock Text="拖拽图像 | 拖拽矩形 | Ctrl+滚轮缩放"  Foreground="White"  FontSize="8"/>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

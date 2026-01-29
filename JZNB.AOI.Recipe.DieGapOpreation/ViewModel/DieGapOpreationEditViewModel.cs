@@ -1,7 +1,9 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using HalconDotNet;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.Camera;
+using JZNB.AOI.Controls.ViewModels.CameraDebugCali;
 using JZNB.AOI.Controls.Views.Camera;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Model;
@@ -13,6 +15,7 @@ using JZNB.AOI.Model.UIInteraction;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.Sensor;
+using JZNB.AOI.Service.VisionService;
 using JZNB.AOI.ViewTool.RecipeTool;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
@@ -247,6 +250,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
             try
             {
+                
                 // 关键：同步用户拖动后的ROI参数
                 _unitMapPickRoi.GenerateParameter(isGenRegion: false);
 
@@ -256,8 +260,29 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 // 更新十字中心到最终位置
                 UnitMapDisplayService!.SetCrosshair(true);
                 UnitMapDisplayService.SetCrosshairCenter(row, col);
+
+                HTuple mat = new HTuple();
                 //获取对应的机械坐标
-                var site = DieGapSiteItem.FromStage(_pendingPickType.Value, x: GetCurrentX(), y: GetCurrentY(), z: GetCurrentZ());
+                string matPath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _currentRecipe.WaferUnitInfo.RecipeMoudelDirectory, _currentRecipe.WaferUnitInfo.UnitMatSaveName);
+                if (!File.Exists(matPath))
+                {
+                    LogService.Error($"文件不存在: {matPath}", "DieGapEdit");
+                }
+                bool res = HalconService.ReadTupele(matPath, out mat);
+                if (!res)
+                {
+                    LogService.Error($"Mat读取失败: {matPath}", "DieGapEdit");
+                }
+                if (!HalconService.TileImgTrans(mat, row, col, out double y, out double x))
+                {
+                    LogService.Error($"获取机械坐标失败: {matPath}", "DieGapEdit");
+                }
+                var lensOffset = new Position3D();
+                 lensOffset = SynthesisService.GetOffsetByKey(SelectedCamera?.GetKey(), SelectLens?.Name, _currentRecipe.WaferUnitInfo.UnitImageCameraKey, _currentRecipe.WaferUnitInfo.UnitImageLensKey);
+
+                x = x - lensOffset.X;
+                y = y - lensOffset.Y;
+                var site = DieGapSiteItem.FromStage(_pendingPickType.Value, x: x, y: y, z: GetCurrentZ());
                 site.UnitRow = (int)Math.Round(row);
                 site.UnitCol = (int)Math.Round(col);
                 site.Status = "Picked(UnitMap)";

@@ -65,6 +65,20 @@ namespace JZNB.AOI.Model.RecipeModel
             get { return _waferMapInfo; }
             set { _waferMapInfo = value; }
         }
+        private WaferUnitInfo _waferUnitInfo = new WaferUnitInfo();
+        public WaferUnitInfo WaferUnitInfo
+        {
+            get { return _waferUnitInfo; }
+            set { _waferUnitInfo = value; }
+        }
+
+        private HeightMeasureInfo _heightMeasureInfo = new HeightMeasureInfo();
+        public HeightMeasureInfo HeightMeasureInfo
+        {
+            get { return _heightMeasureInfo; }
+            set { _heightMeasureInfo = value; }
+        }
+
 
         private DieShift _dieShift = new DieShift();
         public DieShift DieShift
@@ -85,12 +99,10 @@ namespace JZNB.AOI.Model.RecipeModel
             get { return _diegapopreation; }
             set { _diegapopreation = value; }
         }
-
         public static MeasureRecipe RunningLoad(string filePath)
         {
             return LoadReicipe(filePath);
         }
-
         public static MeasureRecipe EditLoad(string filePath)
         {
             if(!File.Exists(filePath))
@@ -109,7 +121,6 @@ namespace JZNB.AOI.Model.RecipeModel
                 Logging.LogService.Instance.Error($"反序列化XML文件到对象时发生错误: {ex.Message}","LoadRecipe");
                 return null;
             }
-            
         }
         public static MeasureRecipe LoadReicipe(string filePath)
         {

@@ -405,12 +405,13 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
             List<Point> poss = new List<Point>();
             // 绘制矩形矩阵 
-            for (int row = 0; row < _rows; row++)
+            for (int row = 1; row <= _rows; row++)
             {
-                for (int col = 0; col < _columns; col++)
+                for (int col = 1; col <= _columns; col++)
                 {
-                    double x = col * cellWidth;
-                    double y = row * cellHeight;
+                    double x = (col - 1) * cellWidth;
+                    double y = (row - 1) * cellHeight;
+
                     Point point = new Point(x, y);
                     poss.Add(point);
 
@@ -427,7 +428,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
                     };
 
                     rect.ToolTip = $"row:{row}-col:{col}";
-                        // 添加鼠标事件
+                    // 添加鼠标事件
                     rect.MouseLeftButtonDown += Rect_MouseLeftButtonDown;
                     rect.MouseEnter += Rect_MouseEnter;
                     rect.MouseLeave += Rect_MouseLeave;
@@ -743,6 +744,10 @@ namespace JZNB.AOI.Controls.Views.Recipe
                 foreach (var item in ItemSource.AllUnits)
                 {
                     selectedUnit = item.Where(u=> u.Row == die.Row && u.Column == die.Column).FirstOrDefault();
+                    if (selectedUnit != null)
+                    {
+                        break;
+                    }
                 }
 
                 if (selectedUnit != null)

@@ -1115,13 +1115,13 @@ namespace JZNB.AOI.Common
     /// <summary>
     /// Notch方向
     /// </summary>
-    public enum NotchDirection
+    public enum NotchDirection:int
     {
         Unknown = -1,
-        Top = 90,
-        Bottom = 270,
-        Left = 180,
-        Right = 0
+        Top = 270,
+        Bottom = 90,
+        Left = 0,
+        Right = 180
     };
 
     #region Caliper  卡尺功能  枚举
@@ -1404,5 +1404,26 @@ namespace JZNB.AOI.Common
         Prepare,
         Cycle
     }
+    public enum TeachButton
+    {
+        OK = 0,
+        OKCancel = 1,
+        YesNoCancel = 3,
+        YesNo = 4,
+        Next = 5,
+        NextCancel = 6,
+    }
+    public enum ReferencePointType
+    {
+        //把两个或者多个Mark点连起来得到一个基准点，比如一个Die或者Unit的中心。然后多个Die组成参考坐标系
+        ReferenceByDie,
+        //把两个或者多个Mark作为参考坐标系
+        ReferenceByMark
+    }
 
+    public enum CaliperNumber
+    {
+        One = 1,
+        Two = 2,
+    }
 }
