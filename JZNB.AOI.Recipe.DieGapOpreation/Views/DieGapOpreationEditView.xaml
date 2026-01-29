@@ -230,7 +230,6 @@ SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
-
                             <cameraControls:ImageOperationView Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" 
                                                                DrawRectangleCommand="{Binding DrawRectangleCommand}"
 DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"

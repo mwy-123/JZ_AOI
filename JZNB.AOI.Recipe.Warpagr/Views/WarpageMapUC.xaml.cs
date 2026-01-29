@@ -1,10 +1,13 @@
 ﻿using HandyControl.Controls;
+using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model;
+using JZNB.AOI.Model.Camera.CaliBoard;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe.Warpage.ViewModel;
 using Microsoft.Extensions.DependencyInjection;
+using Newtonsoft.Json.Linq;
 using OpenCvSharp;
 using OpenTK.Compute.OpenCL;
 using System;
@@ -45,7 +48,7 @@ namespace JZNB.AOI.Recipe.Warpage.Views
         private Rectangle? _lastRectangle;
         private TextBlock _floatingInfoTextBlock;
         private Rectangle _currentHoveredRect;
-         
+
 
         SolidColorBrush normalFillBrush = new SolidColorBrush(Colors.LightGray);
         SolidColorBrush activeFillBrush = new SolidColorBrush(Colors.PaleGreen);
@@ -154,9 +157,9 @@ namespace JZNB.AOI.Recipe.Warpage.Views
                 ClearAllPosition();
             };
 
-            _viewModel.OnUpdataCirCleColor += (index) =>
+            _viewModel.OnUpdataCirCleColor += (index, Pos,  value) =>
             {
-                UpdataCirclesFillColor(index);
+                UpdataCirclesFillColor(index, Pos,  value);
             };
             _viewModel.OnDrawInit += () =>
             {
@@ -192,7 +195,7 @@ namespace JZNB.AOI.Recipe.Warpage.Views
                 double cellHeight = 600.0 /*canvasHeight*/ / (rows /*+ 1*/);
                 _viewModel.GridSize = new Point(cellWidth, cellHeight);
 
-               
+
 
                 for (int row = 1; row <= rows; row++)
                 {
@@ -258,7 +261,7 @@ namespace JZNB.AOI.Recipe.Warpage.Views
                         rect.Stroke = Brushes.Red;
                         rect.StrokeThickness = 1.0;
                         _lastRectangle = rect;
-                        
+
                     }
                     else
                     {
@@ -267,7 +270,7 @@ namespace JZNB.AOI.Recipe.Warpage.Views
                         rect.Stroke = isActive ? _activeBorderBrush : _gridBrush;
                         rect.StrokeThickness = 0.5;
                         _lastRectangle = null;
-                       
+
                     }
                 }
             });
@@ -287,7 +290,7 @@ namespace JZNB.AOI.Recipe.Warpage.Views
                     rect.Fill = new SolidColorBrush(color);
                     // 确保浮动TextBlock存在
                     EnsureFloatingTextBlock();
-                    double  warpageValue = value;
+                    double warpageValue = value;
                     // 添加鼠标事件
                     rect.MouseEnter += (s, e) => ShowFloatingInfo(row, col, warpageValue, rect, e);
                     rect.MouseLeave += (s, e) => HideFloatingInfo();
@@ -402,7 +405,7 @@ namespace JZNB.AOI.Recipe.Warpage.Views
             });
         }
 
-        public void UpdataCirclesFillColor(int index)
+        public void UpdataCirclesFillColor(int index, Position2D Pos, double value)
         {
             Application.Current.Dispatcher.Invoke(() =>
             {
@@ -412,26 +415,27 @@ namespace JZNB.AOI.Recipe.Warpage.Views
                     circle.Fill = new SolidColorBrush(Colors.Green);
                     Canvas.SetZIndex(circle, 15);
                     EnsureFloatingTextBlock();
-                    circle.MouseEnter += (s, e) => ShowFloatingCircleInfo(circle, e);
+                    circle.MouseEnter += (s, e) => ShowFloatingCircleInfo(circle, Pos, value, e);
                     circle.MouseLeave += (s, e) => HideFloatingInfo();
                 }
                 catch (Exception)
                 {
                     LogService.Instance.Info($"更新圆异常circle_{index}");
                 }
-                
+
 
             });
         }
-        private void ShowFloatingCircleInfo(Ellipse rect, MouseEventArgs e)
+        private void ShowFloatingCircleInfo(Ellipse rect, Position2D Pos, double value, MouseEventArgs e)
         {
             var mousePosition = e.GetPosition(WaferMapCanvas);
 
 
             _floatingInfoTextBlock.Text =
-                $"X: ({rect.Tag})\n" +
-                $"Y: (20)\n" +
-                $"Value: (0.1)";
+                $"Circle_{rect.Tag}\n" +
+                $"X: {Pos.X}\n" +
+                $"Y: {Pos.Y}\n" +
+                $"Value: {value:F5}";
 
             // 设置位置（稍微偏移避免遮挡）
             Canvas.SetLeft(_floatingInfoTextBlock, mousePosition.X + 15);
@@ -460,7 +464,7 @@ namespace JZNB.AOI.Recipe.Warpage.Views
                 foreach (var unitInfo in _viewModel.unitInfos)
                 {
                     var unit = _viewModel.GetUnitByRowCol(unitInfo.Row, unitInfo.Column);
-                    if (unit==null)
+                    if (unit == null)
                     {
                         LogService.Instance.Warn($"获取ROW:{unitInfo.Row} COL:{unitInfo.Column} Unit数据为空", ModuleName);
                         continue;

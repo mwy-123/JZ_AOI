@@ -30,9 +30,13 @@ namespace JZNB.AOI.Auto.Views
             InitializeComponent();
             LP1VM = NavService.Services?.GetKeyedService<LoadPortViewModel>("LP1")!;
             LP1VM!.LoadPort = eLoadPort.LP1;
+            LP1VM!.LoadPortNum = 1;
+
             LP1.DataContext = LP1VM;
             LP2VM = NavService.Services?.GetKeyedService<LoadPortViewModel>("LP2")!;
             LP2VM!.LoadPort = eLoadPort.LP2;
+            LP2VM!.LoadPortNum = 2;
+
             LP2.DataContext = LP2VM;
 
             DataContext = NavService.Services?.GetRequiredService<AutoMainViewModel>();

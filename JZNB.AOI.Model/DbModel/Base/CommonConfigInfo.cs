@@ -132,6 +132,16 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref english, value); OnPropertyChanged(); }
         }
 
+
+
+        private string customer = "Default";
+
+        public string Customer
+        {
+            get { return customer; }
+            set { SetProperty(ref customer, value); OnPropertyChanged(); }
+        }
+
         public CommonConfigInfo Clone()
         {
             return (CommonConfigInfo)this.MemberwiseClone();

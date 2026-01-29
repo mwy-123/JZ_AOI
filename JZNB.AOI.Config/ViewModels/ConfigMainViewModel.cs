@@ -77,8 +77,7 @@ namespace JZNB.AOI.Config.ViewModels
                 LogService.Error(str, ModuleName);
                 return;
             }
-            if (commonConfig!.English != GlobalData.CommonConfig.English)
-            {
+        
                 if (Utils.ChangeLanguage(commonConfig!.English))
                 {
                     var str = Utils.TryFindResource("ChangeLanguageSucceedStr", "Change Language Succeed");
@@ -90,7 +89,7 @@ namespace JZNB.AOI.Config.ViewModels
                     LogService.Error(str, ModuleName);
                     return;
                 }
-            }
+            
             GlobalData.CommonConfig = commonConfig!;
             #endregion
 

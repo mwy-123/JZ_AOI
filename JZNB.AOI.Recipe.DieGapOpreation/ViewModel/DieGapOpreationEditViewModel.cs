@@ -256,7 +256,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 // 更新十字中心到最终位置
                 UnitMapDisplayService!.SetCrosshair(true);
                 UnitMapDisplayService.SetCrosshairCenter(row, col);
-
+                //获取对应的机械坐标
                 var site = DieGapSiteItem.FromStage(_pendingPickType.Value, x: GetCurrentX(), y: GetCurrentY(), z: GetCurrentZ());
                 site.UnitRow = (int)Math.Round(row);
                 site.UnitCol = (int)Math.Round(col);

@@ -92,7 +92,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         [ObservableProperty]
         private string communicateState = "未连接";
 
-        private bool isTask = true;
+        private bool isTask = false;
 
         ITurretService iTurret;
         MFTurret? mfTurret;
@@ -330,13 +330,13 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         {
             try
             {
+                if (!mfTurret!.IsConnected || mfTurret == null || isTask) return;
+
                 isTask = true;
                 Task.Run(() =>
                 {
                     while (isTask)
                     {
-                        if (!mfTurret!.IsConnected || mfTurret == null) return;
-
                         TbActualPos = mfTurret!.ReadPosition();
                         Thread.Sleep(500);
                     }

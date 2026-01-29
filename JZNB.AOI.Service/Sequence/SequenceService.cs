@@ -498,9 +498,10 @@ namespace JZNB.AOI.Service.Sequence
                 wafer.Recipe = tmp.Recipe;
                 wafer.IsLoaded = true;
                 wafer.IsUnloaded = false;
+                wafer.CycleNumber = tmp.CycleNumber;
                 armDevice.Wafer = wafer;
                 lpDevice.Wafers.Remove(wafer);
-                WeakReferenceMessenger.Default.Send<WaferInfo, string>(wafer, Commons.TOKEN_UPDATE_SLOT);
+                WeakReferenceMessenger.Default.Send<AutoWaferInfo, string>(wafer, Commons.TOKEN_UPDATE_SLOT);
                 if (!UpdateWaferPresence(wafer, occupyPos))
                 {
                     eap.ReportAlarm(AlarmType.ComToDBAlarm);
@@ -517,7 +518,7 @@ namespace JZNB.AOI.Service.Sequence
             return result;
 
         }
-        private bool UpdateWaferPresence(WaferInfo wafer, eEFEMDevice device)
+        private bool UpdateWaferPresence(AutoWaferInfo wafer, eEFEMDevice device)
         {
             try
             {
@@ -585,7 +586,7 @@ namespace JZNB.AOI.Service.Sequence
                     eap.ReportAlarm(AlarmType.ComToDBAlarm);
                     return false;
                 }
-                WeakReferenceMessenger.Default.Send<WaferInfo, string>(armDevice.Wafer, Commons.TOKEN_UPDATE_SLOT);
+                WeakReferenceMessenger.Default.Send<AutoWaferInfo, string>(armDevice.Wafer, Commons.TOKEN_UPDATE_SLOT);
                 lpDevice.Wafers.Add(armDevice.Wafer!);
                 eap.ReportOccupiedEvent(armDevice.Wafer, occupyPos);
                 eap.ReportUnoccupiedEvent(armDevice.Wafer, unoccupyPos);
@@ -791,7 +792,13 @@ namespace JZNB.AOI.Service.Sequence
             eEFEMDevice pos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
             if (armDevice.Wafer == null && EFEMDevice.Stage.Wafer != null)
             {
-                var result = efem!.PickFromStage(arm, EFEMDevice.Stage.Wafer.InSlot);
+                var result = efem!.GoToStage(arm);
+                if (result)
+                {
+                    eap.ReportAlarm(AlarmType.GoToAlarm);
+                    return false;
+                }
+                result = efem!.PickFromStage(arm, EFEMDevice.Stage.Wafer.InSlot);
                 if (result)
                 {
                     if (!UpdateWaferPresence(EFEMDevice.Stage.Wafer, pos))

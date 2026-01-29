@@ -11,7 +11,7 @@ namespace JZNB.AOI.Globals.EFEM
     public partial class StageDevice:ObservableObject
     {
         [ObservableProperty]
-        private WaferInfo? wafer;
+        private AutoWaferInfo? wafer;
 
 
     }

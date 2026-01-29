@@ -71,6 +71,12 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         [ObservableProperty]
         private string? mapping;
 
+        /// <summary>
+        /// 循环当前次数
+        /// </summary>
+        [ObservableProperty]
+        private string? cycleNumber ="";
+
 
         BaseEFEMService efem;
         EAPService eap;
@@ -97,7 +103,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             GlobalData.TowerState.ChangeTowerStateAction = new Action<eTowerState>(ChangeTowerState);
 
 
-            WeakReferenceMessenger.Default.Register<WaferInfo, string>(this, Commons.TOKEN_UPDATE_SLOT, (sender, wafer) =>
+            WeakReferenceMessenger.Default.Register<AutoWaferInfo, string>(this, Commons.TOKEN_UPDATE_SLOT, (sender, wafer) =>
             {
                 if (wafer.InLoadPort == LoadPort)
                 {
@@ -116,6 +122,15 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                     }
                 }
 
+            });
+
+            WeakReferenceMessenger.Default.Register<Tuple<int,int>, string>(this, Commons.TOKEN_UPDATE_CYCLE, (sender, data) =>
+            {
+                if (data.Item1 == LoadPortNum)
+                {                   
+                       CycleNumber = data.Item2.ToString();                 
+                }
+              
             });
 
 
