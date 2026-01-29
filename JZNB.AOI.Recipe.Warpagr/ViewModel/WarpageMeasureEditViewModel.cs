@@ -154,10 +154,12 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         public WarpageMeasureEditViewModel()
         {
             Title = "Warpage Measure";
+            this.WarpageMeasure =new WarpageMeasure();
             MeasureData = new ObservableCollection<WarpageMeasurePosition>();
             heatMapViewModel = NavService.Services!.GetRequiredService<HeatMapViewModel>();
             warpageMapVM = NavService.Services!.GetRequiredService<WarpageMapViewModel>();
             motionService = NavService.Services!.GetRequiredService<IMotionService>();
+            
             heightMeasureSensorService = NavService.Services!.GetRequiredService<IHeightMeasureSensorService>();
         }
 
@@ -294,7 +296,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
                             UpdateMeasureData(pos, MeasureCurrentValue);
                         });
                         //修改map颜色
-                        Task taskMap = Task.Run(() => { warpageMapVM!.UpdataCircleColor(circleIndex++); });
+                        Task taskMap = Task.Run(() => { warpageMapVM!.UpdataCircleColor(circleIndex++, pos, MeasureCurrentValue); });
 
                         //创建扇形区域填充热图
                         int angleIncrement = 360 / LoopPositionCount;
@@ -445,7 +447,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         private void AddLoop()
         {
            
-            WarpageMeasureLoop warpageMeasureLoop = new WarpageMeasureLoop { Index = WarpageMeasure.WarpageMeasureLoop.Count + 1, PositionCount = 1 };
+            WarpageMeasureLoop warpageMeasureLoop = new WarpageMeasureLoop { Index = WarpageMeasure!.WarpageMeasureLoop.Count + 1, PositionCount = 1 };
             WarpageMeasure.WarpageMeasureLoop.Add(warpageMeasureLoop);
         }
         [RelayCommand(CanExecute = nameof(CanExecute))]

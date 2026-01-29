@@ -23,7 +23,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
     public partial class SingleAxisViewModel : ViewModelBase
     {
 
-        private bool isTask = true;
+        private bool isTask = false;
 
         /// <summary>
         /// JOG运动模式选择
@@ -262,12 +262,13 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         {
             try
             {
+                if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion.IsConnected || isTask) return;
                 isTask = true;
                 Task.Run(() =>
                 {
                     while (isTask)
                     {
-                        if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion.IsConnected) return;
+                       
                         ReadAxisMonitorInfo();
                         Thread.Sleep(50);
                     }

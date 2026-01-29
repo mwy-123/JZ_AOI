@@ -9,7 +9,7 @@ using JZNB.AOI.Model.RecipeModel;
 
 namespace JZNB.AOI.Model
 {
-    public partial class WaferInfo:ObservableObject
+    public partial class AutoWaferInfo:ObservableObject
     {
         [ObservableProperty]
         private eWaferType waferType;

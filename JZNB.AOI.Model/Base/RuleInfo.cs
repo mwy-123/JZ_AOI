@@ -45,6 +45,12 @@ namespace JZNB.AOI.Model.Base
         [ObservableProperty]
         private MeasureRecipe? recipe;
 
+        /// <summary>
+        /// 循环次数
+        /// </summary>
+        [ObservableProperty]
+        private int cycleNumber = 1;
+
 
     }
 }

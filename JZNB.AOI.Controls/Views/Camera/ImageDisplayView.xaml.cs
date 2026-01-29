@@ -45,7 +45,6 @@ namespace JZNB.AOI.Controls.Views.Camera
         /// </summary>
         private double _imageHeight;
 
-        private CancellationTokenSource? _renderCts;
         #endregion
 
         #region 日志标识
@@ -272,23 +271,15 @@ namespace JZNB.AOI.Controls.Views.Camera
             if (newFrame == null || !newFrame.IsValid || !_isHwindowInit)
                 return;
 
-            // 取消之前的转换任务
-            _renderCts?.Cancel();
-            _renderCts = new CancellationTokenSource();
-            var token = _renderCts.Token;
-
             HImage? hImage = null;
             HTuple width = new HTuple(), height = new HTuple();
             try
             {
                 hImage = await Task.Run(() =>
                 {
-                    token.ThrowIfCancellationRequested();
-
                     try
                     {
                         HImage image = newFrame.ToHImage();
-                        token.ThrowIfCancellationRequested();
                         if (image != null)
                         {
                             HOperatorSet.GetImageSize(image, out width, out height);
@@ -297,19 +288,14 @@ namespace JZNB.AOI.Controls.Views.Camera
                         }
                         return image;
                     }
-                    catch (OperationCanceledException)
-                    {
-                        throw;
-                    }
                     catch (Exception ex)
                     {
                         LogService.Instance.Error($"转换图像失败: {ex.Message}", LogSource);
                         return null;
                     }
-                }, token);
+                });
 
-                if (token.IsCancellationRequested || hImage == null)
-                    return;
+                if (hImage == null)return;
 
                 if (_currentDisplayImage == null)
                 {
@@ -323,10 +309,6 @@ namespace JZNB.AOI.Controls.Views.Camera
                     FrameCount = newFrame.FrameId;
                     RequestRender();
                 }
-            }
-            catch (OperationCanceledException)
-            {
-                // 正常取消，忽略
             }
             catch (Exception ex)
             {

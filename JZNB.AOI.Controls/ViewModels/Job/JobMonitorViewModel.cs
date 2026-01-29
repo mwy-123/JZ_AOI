@@ -63,10 +63,10 @@ namespace JZNB.AOI.Controls.ViewModels.Job
             var list = MonitorJobs.ToList();
             var cjGuid = tuple.Item1;
             var state = tuple.Item2;
-            var job = list.FirstOrDefault(m => m.CJGuid == cjGuid);
-            if (job != null)
+            var jobs = list.Where(m => m.CJGuid == cjGuid).ToList();
+            if (jobs != null)
             {
-                job.ControlJobState = state;
+                jobs.ForEach(m =>m.ControlJobState = state);
             }
         }
 

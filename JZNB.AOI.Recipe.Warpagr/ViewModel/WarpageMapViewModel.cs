@@ -1,7 +1,9 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Model;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -11,6 +13,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using static Emgu.Util.Platform;
 using Point = System.Windows.Point;
 
 namespace JZNB.AOI.Recipe.Warpage.ViewModel
@@ -116,9 +119,9 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         {
             OnClearAll?.Invoke();
         }
-        public void UpdataCircleColor(int index)
+        public void UpdataCircleColor(int index, Position2D Pos, double value)
         {
-            OnUpdataCirCleColor?.Invoke(index);
+            OnUpdataCirCleColor?.Invoke(index, Pos,  value);
         }
         public void DrawInit()
         {
@@ -136,7 +139,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         public event Action<double, double, double, int>? OnDrawCircleRequested;
         public event Action? OnClearAll;
         public event Action<int, int>? GridSizeChanged;
-        public event Action<int>? OnUpdataCirCleColor;
+        public event Action<int, Position2D, double>? OnUpdataCirCleColor;
         public event Action? OnDrawInit;
 
         #endregion

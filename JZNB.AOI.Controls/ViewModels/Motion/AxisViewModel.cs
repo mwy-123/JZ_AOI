@@ -27,7 +27,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
 
         #region 变量
         private string logModule = "AxisViewModel";
-        private bool isTask = true;
+        private bool isTask = false;
 
         public ACSAxisState AxisStateX { get; set; }
         public ACSAxisState AxisStateY { get; set; }
@@ -201,12 +201,13 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         {
             try
             {
+                if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion.IsConnected || isTask) return;
                 isTask = true;
                 Task.Run(() =>
                 {
                     while (isTask)
                     {
-                        if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion.IsConnected) return;
+                        
                         ReadAxisMonitorInfo();
                         Thread.Sleep(50);
                     }

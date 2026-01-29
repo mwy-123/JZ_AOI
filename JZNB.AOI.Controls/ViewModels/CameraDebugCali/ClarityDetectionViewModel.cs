@@ -55,7 +55,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             try
             {
                 HObject currimage = CurrentFrameData?.ToHObject();
-                if (currimage == null || ROILayers.ListROIs == null || ROILayers.ListROIs.Count == 0)
+                if (currimage == null || ROILayers == null || ROILayers.ListROIs.Count == 0)
                 {
                     LogService.Warn("Current image or ROI is null!", LogSource);
                     return;

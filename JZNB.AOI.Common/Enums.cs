@@ -157,6 +157,11 @@ namespace JZNB.AOI.Common
         OpenCloseDoorAlarm,
 
         /// <summary>
+        /// 走到等待位报警
+        /// </summary>
+        GoToAlarm,
+
+        /// <summary>
         /// 映射信息读取报警
         /// </summary>
         ReadMappingAlarm,

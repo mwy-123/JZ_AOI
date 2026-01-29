@@ -14,7 +14,7 @@ namespace JZNB.AOI.Globals.EFEM
         private string name="";
 
         [ObservableProperty]
-        private WaferInfo? wafer;
+        private AutoWaferInfo? wafer;
 
         public ARMDevice(string name)
         {

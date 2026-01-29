@@ -63,6 +63,11 @@ namespace JZNB.AOI.Common
         public static string TOKEN_UPDATE_SLOT = "UPDATE_SLOT";
 
         /// <summary>
+        /// 更新当前循环次数
+        /// </summary>
+        public static string TOKEN_UPDATE_CYCLE = "UPDATE_CYCLE";
+
+        /// <summary>
         /// 更新命令状态
         /// </summary>
         public static string TOKEN_UPDATE_COMMAND = "UPDATE_COMMAND";
