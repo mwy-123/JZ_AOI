@@ -151,4 +151,10 @@
     <sys:String x:Key="HeightMeasureOffset">Height Measure Offset</sys:String>
     <sys:String x:Key="HeightMeasureOffsetX">Height Measure Offset-X</sys:String>
     <sys:String x:Key="HeightMeasureOffsetY">Height Measure Offset-Y</sys:String>
+    <sys:String x:Key="SetReferenceDie">Set reference die</sys:String>
+    <sys:String x:Key="SetMeasureDie">Set measure die</sys:String>
+    <sys:String x:Key="SetCoordinates">Set coordinates</sys:String>
+    <sys:String x:Key="ReferencePoint1">Reference point 1</sys:String>
+    <sys:String x:Key="ReferencePoint2">Reference point 2</sys:String>
+
 </ResourceDictionary>

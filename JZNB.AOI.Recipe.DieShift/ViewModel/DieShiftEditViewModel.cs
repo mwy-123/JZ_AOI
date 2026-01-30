@@ -8,6 +8,7 @@ using JZNB.AOI.Controls.Views.Recipe;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.Camera.ROI;
+using JZNB.AOI.Model.Recipe;
 using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
 using JZNB.AOI.Service.Camera;
@@ -21,6 +22,7 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
+
 
 
 namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
@@ -84,6 +86,8 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         [ObservableProperty]
         private ObservableCollection<string> _lensKeys = new ObservableCollection<string>();
 
+
+
         [ObservableProperty]
         private string _selectedLensKey;
 
@@ -144,13 +148,39 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         [ObservableProperty]
         private Visibility _referenceDiesVisibility;
 
+
+
+        [ObservableProperty]
+        private ObservableCollection<CoordinatesInfo> _coordinates = new ObservableCollection<CoordinatesInfo>();
+
+        private CoordinatesInfo _selectedCoordinates;
+        public CoordinatesInfo SelectedCoordinates
+        {
+            get => _selectedCoordinates;
+            set
+            {
+                if(value != _selectedCoordinates)
+                {
+                    SetProperty(ref _selectedCoordinates, value);
+                    LoadCoordinates();
+                }
+            }
+        }
+
+        [ObservableProperty]
+        private CoordinatesType _coordinatesType;
+        private void LoadCoordinates()
+        {
+
+        }
+
         [RelayCommand]
         private void LoadUnitImage()
         {
             string unitImagePath = _currentRecipe.WaferUnitInfo.UnitImageFullPath;
             if(!File.Exists(unitImagePath))
             {
-                LogService.Error($"文件不存在: {unitImagePath}");
+                LogService.Error($"文件不存在: {unitImagePath}","DieShiftEdit");
                 return;
             }
             var bitmap = new System.Windows.Media.Imaging.BitmapImage( new Uri(unitImagePath));
@@ -166,19 +196,20 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             {
                 LogService.Error($"文件不存在: {matPath}","DieShiftEdit");
             }
+            //读取矩阵
             bool res = HalconService.ReadTupele(matPath, out mat);
             if (!res)
             {
                 LogService.Error($"Mat读取失败: {matPath}", "DieShiftEdit");
             }
             var imageCenter = new Position2D(UnitImageSource.Width / 2, UnitImageSource.Height / 2);
+            //将中心像素位置转为机械坐标
             HalconService.TileImgTrans(mat, imageCenter.Y, imageCenter.X, out double posY, out double posX);
             var unitCentre = new Position2D(posX, posY);
             var waferOffset = _currentRecipe.WaferOffsetAlignmentByMark.NowWaferOffset;
             unitCentre.X = unitCentre.X - waferOffset.X;
             unitCentre.Y = unitCentre.Y - waferOffset.Y;
 
-            //获取相机镜头偏移量
             foreach (var rect in Rectangles)
             {
                 var rectPos = new Position2D(rect.Center.X, rect.Center.X);
@@ -191,6 +222,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                     if(mark != null)
                     {
                         var lensOffset = new Position3D();
+                        //获取相机镜头偏移量
                         lensOffset = SynthesisService.GetOffsetByKey(mark.CameraKey, mark.LensKey, _currentRecipe.WaferUnitInfo.UnitImageCameraKey, _currentRecipe.WaferUnitInfo.UnitImageLensKey);
 
                         //取相对位置 当前位置减去单位中心
@@ -206,6 +238,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 }
             }
         }
+
         private Position2D GetUnitCenter()
         {
             Position2D center = new Position2D();
@@ -267,8 +300,6 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             }
         }
         #endregion
-
-
 
         #region 公共参数
 

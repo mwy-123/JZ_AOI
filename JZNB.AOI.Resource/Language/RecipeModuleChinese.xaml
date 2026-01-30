@@ -149,5 +149,10 @@
     <sys:String x:Key="HeightMeasureOffset">测高偏移量</sys:String>
     <sys:String x:Key="HeightMeasureOffsetX">测高偏移量-X</sys:String>
     <sys:String x:Key="HeightMeasureOffsetY">测高偏移量-Y</sys:String>
-
+    <sys:String x:Key="SetReferenceDie">设置参考Die</sys:String>
+    <sys:String x:Key="SetMeasureDie">设置量测Die</sys:String>
+    <sys:String x:Key="SetCoordinates">设置坐标系</sys:String>
+    <sys:String x:Key="ReferencePoint1">基准点1</sys:String>
+    <sys:String x:Key="ReferencePoint2">基准点2</sys:String>
+    
 </ResourceDictionary> 

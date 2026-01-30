@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using JZNB.AOI.Common;
+using JZNB.AOI.Model.Recipe;
 using System.IO;
 using System.Xml.Serialization;
 
@@ -186,6 +187,8 @@ namespace JZNB.AOI.Model
         }
         private Position2D _diePosition;
 
+
+
         /// <summary>
         ///  Die 机械坐标
         /// </summary>
@@ -234,6 +237,15 @@ namespace JZNB.AOI.Model
         {
             get { return _leftBottomPosition; }
             set { SetProperty(ref _leftBottomPosition, value); }
+        }
+
+        //DieShift 参数
+
+        private DieShiftArgs _dieShiftArgs = new DieShiftArgs();
+        public DieShiftArgs DieShiftArgs
+        {
+            get { return _dieShiftArgs; }
+            set { SetProperty(ref _dieShiftArgs, value); }
         }
 
         private MarkPosition referenceMark1 = new MarkPosition("ReferenceMark1");

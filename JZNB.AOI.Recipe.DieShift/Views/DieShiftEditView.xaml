@@ -54,8 +54,8 @@
                                                     <DataGridTextColumn Header="{DynamicResource NameStr}"  Binding="{Binding Name}"/>
                                                     <DataGridTextColumn Header="{DynamicResource X_mm}"  Binding="{Binding X,StringFormat={}{F8}}"/>
                                                     <DataGridTextColumn Header="{DynamicResource Y_mm}"  Binding="{Binding Y,StringFormat={}{F8}}"/>
-                                                    <DataGridTextColumn Header="{DynamicResource HeightMeasureOffsetX}"  Binding="{Binding HeightMeasurePos.X,StringFormat={}{F8}}"/>
-                                                    <DataGridTextColumn Header="{DynamicResource HeightMeasureOffsetY}"  Binding="{Binding HeightMeasurePos.Y,StringFormat={}{F8}}"/>
+                                                    <DataGridTextColumn Header="{DynamicResource HeightMeasureOffsetX}" Binding="{Binding HeightMeasurePos.X,StringFormat={}{F8}}"/>
+                                                    <DataGridTextColumn Header="{DynamicResource HeightMeasureOffsetY}" Binding="{Binding HeightMeasurePos.Y,StringFormat={}{F8}}"/>
                                                     <DataGridTemplateColumn Header="{DynamicResource CaliperNumber}">
                                                         <DataGridTemplateColumn.CellEditingTemplate>
                                                             <DataTemplate>
@@ -70,17 +70,49 @@
                                                 <Button Content="{DynamicResource AddMark}" Margin="5,0" Command="{Binding AddMarkCommand}"/>
                                                 <Button Content="{DynamicResource Delete}" Margin="5,0" Command="{Binding DeleteMarkCommand}"/>
                                             </StackPanel>
-                                            <GroupBox Style="{DynamicResource BaseStyle}" Header="{DynamicResource }">
-                                                <DataGrid Style="{DynamicResource DataGrid.Small}" Visibility="{Binding ReferenceDiesVisibility}" Margin="5" ItemsSource="{Binding ReferenceDies}" SelectedItem="{Binding SelectedReferenceDie}" AutoGenerateColumns="False">
+                                            <GroupBox Style="{DynamicResource BaseStyle}" Visibility="{Binding ReferenceDiesVisibility}" Header="{DynamicResource SetReferenceDie}">
+                                                <StackPanel>
+                                                    <GroupBox Style="{DynamicResource BaseStyle}"  Header="{DynamicResource SelectAllStr}">
+                                                        <StackPanel>
+                                                            <DataGrid Style="{DynamicResource DataGrid.Small}" Margin="5" ItemsSource="{Binding Coordinates}" SelectedItem="{Binding SelectedCoordinates}">
+                                                                <DataGrid.Columns>
+                                                                    <DataGridTextColumn Header="{DynamicResource NameStr}"  Binding="{Binding Name}"/>
+                                                                    <DataGridTextColumn Header="{DynamicResource ReferencePoint1}"  Binding="{Binding ReferencePoint1}"/>
+                                                                    <DataGridTextColumn Header="{DynamicResource ReferencePoint2}"  Binding="{Binding ReferencePoint2}"/>
+                                                                    <DataGridTemplateColumn Header="CoordinatesType">
+                                                                      
+                                                                        <DataGridTemplateColumn.CellEditingTemplate>
+                                                                            <DataTemplate>
+                                                                                <controls:EnumComboBox SelectedItem="{Binding CoordinatesType}" ItemsSource="{Binding DataContext.dd,RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                                                            </DataTemplate>
+                                                                        </DataGridTemplateColumn.CellEditingTemplate>
+                                                                    </DataGridTemplateColumn>
+                                                                </DataGrid.Columns>
+                                                            </DataGrid>
+                                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                                <Button Margin="5" Content="{DynamicResource AddStr}" Command="{Binding AddCoordinatesCommand}"/>
+                                                                <Button Margin="5" Content="{DynamicResource Delete}" Command="{Binding DeleteCoordinatesCommand}"/>
+                                                            </StackPanel>
+                                                        </StackPanel>
+                                                    </GroupBox>
+                                                    <GroupBox Style="{DynamicResource BaseStyle}"  Header="{DynamicResource WaferImageArg}">
+                                                        <StackPanel>
+                                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="5">
+                                                                <controls:EnumComboBox Margin="5,0" Style="{DynamicResource ComboBoxBaseStyle}" Width="100"  EnumType="{x:Type common:ReferencePointType}"  SelectedEnum="{Binding SelectedCoordinates.ReferencePointType}" />
+                                                                <controls:EnumComboBox Margin="5,0" Style="{DynamicResource ComboBoxBaseStyle}" Width="100"  EnumType="{x:Type common:CoordinatesType}"  SelectedEnum="{Binding SelectedCoordinates.CoordinatesType}" />
+                                                                <Button Margin="5" Content="{DynamicResource Delete}" Command="{Binding DeleteCoordinatesCommand}"/>
+                                                            </StackPanel>
+                                                        </StackPanel>
+                                                    </GroupBox>
 
-                                                </DataGrid>
+
+                                                </StackPanel>
                                             </GroupBox>
-                                            <GroupBox Style="{DynamicResource BaseStyle}">
+                                            <GroupBox Style="{DynamicResource BaseStyle}" Header="{DynamicResource SetMeasureDie}">
                                                 <DataGrid Style="{DynamicResource DataGrid.Small}"  Margin="5" ItemsSource="{Binding MeasureDies}" SelectedItem="{Binding SelectedMeasureDie}" AutoGenerateColumns="False">
-
+                                                    
                                                 </DataGrid>
                                             </GroupBox>
-                                         
                                         </StackPanel>
                                     </ScrollViewer>
                                   
