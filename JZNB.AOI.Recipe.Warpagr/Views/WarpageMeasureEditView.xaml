@@ -8,38 +8,7 @@
              xmlns:icon="http://metro.mahapps.com/winfx/xaml/iconpacks"
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.Warpage.Views"
              mc:Ignorable="d">
-    <UserControl.Resources>
-        <Style x:Key="RadioTabControlStyle"
-               TargetType="TabControl">
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TabControl">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
-                            </Grid.RowDefinitions>
-
-                            <!-- RadioButton 导航栏 -->
-                            <Border Grid.Row="0"
-                                    Background="{DynamicResource RegionBrush}"
-                                    BorderBrush="{DynamicResource BorderBrush}"
-                                    BorderThickness="0,0,0,1"
-                                    Padding="10,5">
-                                <StackPanel x:Name="RadioButtonPanel"
-                                            Orientation="Horizontal" />
-                            </Border>
-
-                            <!-- 内容区域 -->
-                            <ContentPresenter Grid.Row="1"
-                                              ContentSource="SelectedContent" />
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-    </UserControl.Resources>
-
+    
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="400"
@@ -60,7 +29,7 @@
                             <icon:PackIconMaterial Kind="InformationOutline"
                                                    Width="20"
                                                    Height="20"
-                                                   Foreground="{DynamicResource PrimaryBrush}"
+                                                   Foreground="{StaticResource PrimaryBrush}"
                                                    VerticalAlignment="Center"
                                                    DockPanel.Dock="Left" />
                             <TextBlock Text="操作提示"
@@ -68,13 +37,13 @@
                                        FontWeight="Bold"
                                        Margin="8,0,0,0"
                                        VerticalAlignment="Center"
-                                       Foreground="{DynamicResource PrimaryTextBrush}" />
+                                       Foreground="{StaticResource PrimaryTextBrush}" />
                         </DockPanel>
-                        <Border Background="{DynamicResource SecondaryRegionBrush}"
+                        <Border Background="{StaticResource SecondaryRegionBrush}"
                                 CornerRadius="4"
                                 Padding="12">
                             <TextBlock TextWrapping="Wrap"
-                                       Foreground="{DynamicResource SecondaryTextBrush}"
+                                       Foreground="{StaticResource SecondaryTextBrush}"
                                        LineHeight="22">
                                    <Run Text="平面翘曲测量，默认整盘扫描，用户可自动选择点" />
 
@@ -92,7 +61,7 @@
                             <icon:PackIconMaterial Kind="CartCheck"
                                                    Width="20"
                                                    Height="20"
-                                                   Foreground="{DynamicResource PrimaryBrush}"
+                                                   Foreground="{StaticResource PrimaryBrush}"
                                                    VerticalAlignment="Center"
                                                    DockPanel.Dock="Left" />
                             <TextBlock Text="扫描方式选择"
@@ -100,7 +69,7 @@
                                        FontWeight="Bold"
                                        Margin="8,0,0,0"
                                        VerticalAlignment="Center"
-                                       Foreground="{DynamicResource PrimaryTextBrush}" />
+                                       Foreground="{StaticResource PrimaryTextBrush}" />
                         </DockPanel>
 
                         <TabControl>
@@ -115,7 +84,7 @@
                                             <icon:PackIconMaterial Kind="AccountEdit"
                                                                    Width="20"
                                                                    Height="20"
-                                                                   Foreground="{DynamicResource PrimaryBrush}"
+                                                                   Foreground="{StaticResource PrimaryBrush}"
                                                                    VerticalAlignment="Center"
                                                                    DockPanel.Dock="Left" />
                                             <TextBlock Text="扫描参数设置"
@@ -123,7 +92,7 @@
                                                        FontWeight="Bold"
                                                        Margin="8,0,0,0"
                                                        VerticalAlignment="Center"
-                                                       Foreground="{DynamicResource PrimaryTextBrush}" />
+                                                       Foreground="{StaticResource PrimaryTextBrush}" />
                                             <Button HorizontalAlignment="Left"
                                                     Content="重置"
                                                     Margin="10 0 0 0"
@@ -131,7 +100,7 @@
                                                     Background="AliceBlue" />
                                         </DockPanel>
                                         <UniformGrid Margin="0,0,0,5">
-                                            <Border Background="{DynamicResource SecondaryRegionBrush}"
+                                            <Border Background="{StaticResource SecondaryRegionBrush}"
                                                     CornerRadius="4"
                                                     IsEnabled="{Binding IsCustomScan}"
                                                     Padding="10"
@@ -252,7 +221,7 @@
                                             <icon:PackIconMaterial Kind="AccountEdit"
                                                                    Width="20"
                                                                    Height="20"
-                                                                   Foreground="{DynamicResource PrimaryBrush}"
+                                                                   Foreground="{StaticResource PrimaryBrush}"
                                                                    VerticalAlignment="Center"
                                                                    DockPanel.Dock="Left" />
                                             <TextBlock Text="扫描参数设置"
@@ -260,7 +229,7 @@
                                                        FontWeight="Bold"
                                                        Margin="8,0,0,0"
                                                        VerticalAlignment="Center"
-                                                       Foreground="{DynamicResource PrimaryTextBrush}" />
+                                                       Foreground="{StaticResource PrimaryTextBrush}" />
                                             <Button HorizontalAlignment="Left"
                                                     Content="重置"
                                                     Margin="10 0 0 0"
@@ -268,7 +237,7 @@
                                                     Background="AliceBlue" />
                                         </DockPanel>
                                         <UniformGrid Margin="0,0,0,5">
-                                            <Border Background="{DynamicResource SecondaryRegionBrush}"
+                                            <Border Background="{StaticResource SecondaryRegionBrush}"
                                                     CornerRadius="4"
                                                     IsEnabled="{Binding IsCustomScan}"
                                                     Padding="10"
@@ -298,7 +267,7 @@
                             <icon:PackIconMaterial Kind="CableData"
                                                    Width="20"
                                                    Height="20"
-                                                   Foreground="{DynamicResource PrimaryBrush}"
+                                                   Foreground="{StaticResource PrimaryBrush}"
                                                    VerticalAlignment="Center"
                                                    DockPanel.Dock="Left" />
                             <TextBlock Text="实时数据显示"
@@ -306,10 +275,10 @@
                                        FontWeight="Bold"
                                        Margin="8,0,0,0"
                                        VerticalAlignment="Center"
-                                       Foreground="{DynamicResource PrimaryTextBrush}" />
+                                       Foreground="{StaticResource PrimaryTextBrush}" />
                         </DockPanel>
                         <UniformGrid Margin="0,0,0,5">
-                            <Border Background="{DynamicResource SecondaryRegionBrush}"
+                            <Border Background="{StaticResource SecondaryRegionBrush}"
                                     CornerRadius="4"
                                     IsEnabled="{Binding IsCustomScan}"
                                     Padding="10"
@@ -432,7 +401,7 @@
                                 <icon:PackIconMaterial Kind="ViewComfy"
                                                        Width="20"
                                                        Height="20"
-                                                       Foreground="{DynamicResource PrimaryBrush}"
+                                                       Foreground="{StaticResource PrimaryBrush}"
                                                        VerticalAlignment="Center"
                                                        DockPanel.Dock="Left" />
                                 <TextBlock Text="测量点数据显示"
@@ -440,7 +409,7 @@
                                            FontWeight="Bold"
                                            Margin="8,0,0,0"
                                            VerticalAlignment="Center"
-                                           Foreground="{DynamicResource PrimaryTextBrush}" />
+                                           Foreground="{StaticResource PrimaryTextBrush}" />
                             </DockPanel>
 
                             <StackPanel>

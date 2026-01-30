@@ -57,8 +57,10 @@ using JZNB.AOI.Recipe;
 using JZNB.AOI.Recipe.Crack.ViewModels;
 using JZNB.AOI.Recipe.DieGapOpreation;
 using JZNB.AOI.Recipe.DieShiftModule;
+using JZNB.AOI.Recipe.TTV;
+using JZNB.AOI.Recipe.TTV.ViewModel;
+using JZNB.AOI.Recipe.TTV.Views;
 using JZNB.AOI.Recipe.Warpage;
-using JZNB.AOI.Recipe.Warpage.Views;
 using JZNB.AOI.Service.Alarm;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Camera.CaliService;
@@ -427,6 +429,8 @@ namespace JZNB.AOI.Main
             NavService.Container.AddKeyedSingleton<IRecipeService, DieShiftService>("DieShift");
             NavService.Container.AddKeyedSingleton<IRecipeService, WarpageService>("WarpageService");
 
+            NavService.Container.AddSingleton<TTVMeasureEditView>();
+
         }
         void RegisterEFEMService()
         {
@@ -457,6 +461,7 @@ namespace JZNB.AOI.Main
             DieShiftModule.RegisterModule();
             WarpageModule.RegisterModule();
             DieGapOpreationModule.RegisterModule();
+            TTVModule.RegisterModule();
         }
         /// <summary>
         /// 数据库初始化

@@ -20,11 +20,8 @@ namespace JZNB.AOI.Recipe.Warpage
 
         private static void Register()
         {
-            NavService.Container.AddSingleton<HeatMapViewModel>();
-            NavService.Container.AddSingleton<WarpageMapViewModel>();
             NavService.Container.AddSingleton<WarpageMeasureEditView>();
             NavService.Container.AddSingleton<WarpageMeasureEditViewModel>();
-            NavService.Container.AddSingleton<WarpageMapUC>();
         }
 
         private static void Initialize()

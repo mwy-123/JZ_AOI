@@ -88,7 +88,9 @@
     </UserControl.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="auto" />
+            <ColumnDefinition Width="10" />
+            <ColumnDefinition Width="auto" />
             <ColumnDefinition Width="10" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
@@ -140,83 +142,83 @@
                     <Button Content="{DynamicResource iDeviceSafeDoor}"
                             Style="{StaticResource IoInButtonStyle}"
                             DataContext="{Binding IOState.InDeviceSafeDoor}" />
-                    
+
                     <Button Content="{DynamicResource i8InchAttachVacuo}"
                             Style="{StaticResource IoInButtonStyle}"
                             DataContext="{Binding IOState.In8InchAttachVacuo}" />
-                    
+
                     <Button Content="{DynamicResource i12InchAttachVacuo}"
                             Style="{StaticResource IoInButtonStyle}"
                             DataContext="{Binding IOState.In12InchAttachVacuo}" />
-                    
+
                     <Button Content="{DynamicResource iTopPinAttachVacuo}"
                             Style="{StaticResource IoInButtonStyle}"
                             DataContext="{Binding IOState.InTopPinAttachVacuo}" />
-                    
+
                     <Button Content="{DynamicResource i8InchReignSense}"
                             Style="{StaticResource IoInButtonStyle}"
                             DataContext="{Binding IOState.In8InchReignSense}" />
-                    
+
                     <Button Content="{DynamicResource i12InchReignSense}"
                             Style="{StaticResource IoInButtonStyle}"
                             DataContext="{Binding IOState.In12InchReignSense}" />
-                    
+
                     <Button Content="{DynamicResource iTopPinCylUpArrive}"
                             Style="{StaticResource IoInButtonStyle}"
                             DataContext="{Binding IOState.InTopPinCylUpArrive}" />
-                    
+
                     <Button Content="{DynamicResource iTopPinCylDownArrive}"
                             Style="{StaticResource IoInButtonStyle}"
                             DataContext="{Binding IOState.InTopPinCylDownArrive}" />
-                    
+
                     <Button Content="{DynamicResource iBigFlowModuleCylOutArrive}"
                             Style="{StaticResource IoInButtonStyle}"
                             DataContext="{Binding IOState.InBigFlowModuleCylOutArrive}" />
-                    
+
                     <Button Content="{DynamicResource iBigFlowModuleCylBackArrive}"
                             Style="{StaticResource IoInButtonStyle}"
                             DataContext="{Binding IOState.InBigFlowModuleCylBackArrive}" />
-                    
+
                     <Button Content="{DynamicResource iBigFlowModuleLockArrive}"
                             Style="{StaticResource IoInButtonStyle}"
                             DataContext="{Binding IOState.InBigFlowModuleLockArrive}" />
-                    
+
                     <Button Content="{DynamicResource iBigFlowModuleReleaseArrive}"
                             Style="{StaticResource IoInButtonStyle}"
                             DataContext="{Binding IOState.InBigFlowModuleReleaseArrive}" />
-                    
+
                     <Button Content="{DynamicResource iBigFlowVacuoAttachArrive}"
                             Style="{StaticResource IoInButtonStyle}"
                             DataContext="{Binding IOState.InBigFlowVacuoAttachArrive}" />
-                    
+
                     <Button Content="{DynamicResource iIonWindAbnormal}"
                             Style="{StaticResource IoInButtonStyle}"
                             DataContext="{Binding IOState.InIonWindAbnormal}" />
-                    
+
                     <Button Content="{DynamicResource iAirSourcePlus}"
                             Style="{StaticResource IoInButtonStyle}"
                             DataContext="{Binding IOState.InAirSourcePlus}" />
-                    
+
                     <Button Content="{DynamicResource iAirSourceMinus}"
                             Style="{StaticResource IoInButtonStyle}"
                             DataContext="{Binding IOState.InAirSourceMinus}" />
-                    
+
                     <Button Content="{DynamicResource iAirStageAirPress}"
                             Style="{StaticResource IoInButtonStyle}"
                             DataContext="{Binding IOState.InAirStageAirPress}" />
-                    
+
                     <Button Content="{DynamicResource iRobotAMRetract}"
                             Style="{StaticResource IoInButtonStyle}"
                             DataContext="{Binding IOState.InRobotAMRetract}" />
-                    
+
                     <Button Content="{DynamicResource iTTVWaferReignSense}"
                             Style="{StaticResource IoInButtonStyle}"
                             DataContext="{Binding IOState.InTTVWaferReignSense}" />
-                    
+
                     <Button Content="{DynamicResource iTTVVacuoAttachArrive}"
                             Style="{StaticResource IoInButtonStyle}"
                             DataContext="{Binding IOState.InTTVVacuoAttachArrive}" />
-                    
+
                     <Button Content="{DynamicResource iMicroLeftDoor1Open}"
                             Style="{StaticResource IoInButtonStyle}"
                             DataContext="{Binding IOState.InMicroLeftDoor1Open}" />
@@ -271,7 +273,7 @@
                     <Button Content="{DynamicResource o8InchVacuoAttach}"
                             Style="{StaticResource IoOutButtonStyle}"
                             DataContext="{Binding IOState.Out8InchVacuoAttach}" />
-                    
+
                     <Button Content="{DynamicResource o12InchVacuoAttach}"
                             Style="{StaticResource IoOutButtonStyle}"
                             DataContext="{Binding IOState.Out12InchVacuoAttach}" />
@@ -327,11 +329,11 @@
                     <Button Content="{DynamicResource oFourColorLightRed}"
                             Style="{StaticResource IoOutButtonStyle}"
                             DataContext="{Binding IOState.OutFourColorLightRed}" />
-                    
+
                     <Button Content="{DynamicResource otFourColorLightBlue}"
                             Style="{StaticResource IoOutButtonStyle}"
                             DataContext="{Binding IOState.OutFourColorLightBlue}" />
-                    
+
                     <Button Content="{DynamicResource oFourColorLightBuzzer}"
                             Style="{StaticResource IoOutButtonStyle}"
                             DataContext="{Binding IOState.OutFourColorLightBuzzer}" />
@@ -358,7 +360,7 @@
 
                     <Button Content="{DynamicResource oStageClipCylClip}"
                             Style="{StaticResource IoOutButtonStyle}"
-                            DataContext="{Binding IOState.OutStageClipCylClip}"/>
+                            DataContext="{Binding IOState.OutStageClipCylClip}" />
 
                     <Button Content="{DynamicResource oTTVAxisErrorClear}"
                             Style="{StaticResource IoOutButtonStyle}"
@@ -372,6 +374,57 @@
             </ScrollViewer>
 
         </Grid>
-
+        <Grid Grid.Column="3"
+              Background="SkyBlue">
+            <Border BorderThickness="0,0,2,0"
+                    BorderBrush="Black" />
+        </Grid>
+        <Border BorderThickness="0,0,2,0"
+                BorderBrush="Black"
+                Grid.Column="3" />
+        <Grid Grid.Column="4"
+              Width="500">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="40" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <TextBlock Text="Function Button"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       FontSize="28"
+                       FontWeight="Black" />
+            <Border BorderThickness="0,0,0,2"
+                    Margin="0 0 2.5 0">
+                <Border.BorderBrush>
+                    <LinearGradientBrush StartPoint="0,0"
+                                         EndPoint="1,1">
+                        <GradientStop Color="#FFE0E9F1"
+                                      Offset="0" />
+                        <GradientStop Color="#0C3E6E"
+                                      Offset="0.4" />
+                        <GradientStop Color="#0C3E6E"
+                                      Offset="0.6" />
+                        <GradientStop Color="#FFE0E9F1"
+                                      Offset="1" />
+                    </LinearGradientBrush>
+                </Border.BorderBrush>
+            </Border>
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          Grid.Row="1">
+                <WrapPanel Orientation="Horizontal"
+                           HorizontalAlignment="Left">
+                    <Button Content="晶圆吸附 8 寸"
+                            Background="AliceBlue"
+                            Width="100" 
+                            Margin="5 5 5 5"
+                            Command="{Binding SetWaferAttach8InchCommand}"/>
+                    <Button Content="晶圆吸附 12 寸"
+                            Background="AliceBlue"
+                            Width="100"
+                            Margin="5 5 10 5"
+                            Command="{Binding SetWaferAttach12InchCommand}" />
+                </WrapPanel>
+            </ScrollViewer>
+        </Grid>
     </Grid>
 </UserControl>

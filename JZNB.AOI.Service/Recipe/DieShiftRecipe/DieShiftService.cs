@@ -802,7 +802,7 @@ namespace JZNB.AOI.Service.Recipe.DieShiftRecipe
                         }
                         mark = markInfo.Mark;
                         _motionService.AxesAbsMove3D(mark);
-                        _motionService.SetCameraFixedTigger(true);
+                        _motionService.IoControl!.SetCameraFixedTigger(true);
                     }
                     catch (Exception ex)
                     {

@@ -28,7 +28,7 @@ namespace JZNB.AOI.Recipe.Warpage.Views
             InitializeComponent();
             if (System.ComponentModel.DesignerProperties.GetIsInDesignMode(this))
                 return;
-            DataContext = NavService.Services!.GetRequiredService<HeatMapViewModel>();
+            DataContext = new HeatMapViewModel();
         }
     }
 }

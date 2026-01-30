@@ -156,8 +156,8 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
             Title = "Warpage Measure";
             this.WarpageMeasure =new WarpageMeasure();
             MeasureData = new ObservableCollection<WarpageMeasurePosition>();
-            heatMapViewModel = NavService.Services!.GetRequiredService<HeatMapViewModel>();
-            warpageMapVM = NavService.Services!.GetRequiredService<WarpageMapViewModel>();
+            heatMapViewModel = new HeatMapViewModel();
+            warpageMapVM = new WarpageMapViewModel();
             motionService = NavService.Services!.GetRequiredService<IMotionService>();
             
             heightMeasureSensorService = NavService.Services!.GetRequiredService<IHeightMeasureSensorService>();
