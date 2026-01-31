@@ -95,14 +95,14 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 return;
             }
 
-            var waferMapInfo = _currentRecipe.WaferMapInfo;
-            string dir = Path.Combine(_currentRecipe.RecipeAttachmentPath, waferMapInfo.Name);
+            var waferUnitInfo = _currentRecipe.WaferUnitInfo;
+            string dir = Path.Combine(_currentRecipe.RecipeAttachmentPath, waferUnitInfo.Name);
             Directory.CreateDirectory(dir);
 
-            string imagePath = Path.Combine(dir, waferMapInfo.UnitMapSaveName);
+            string imagePath = Path.Combine(dir, waferUnitInfo.UnitImageSaveName);
             if (!File.Exists(imagePath))
             {
-                UnitMapLoadHint = $"未找到：{waferMapInfo.UnitMapSaveName}";
+                UnitMapLoadHint = $"未找到：{waferUnitInfo.UnitImageSaveName}";
                 StatusText = $"加载UnitMap失败：{imagePath}";
                 return;
             }
@@ -112,9 +112,9 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 UnitMapImageSource = FrameData.FromBitmap((Bitmap)bmp.Clone());
             }
 
-            waferMapInfo.UnitImagePath = imagePath;
+            waferUnitInfo.UnitImageFullPath = imagePath;
 
-            UnitMapLoadHint = $"已加载：{waferMapInfo.UnitMapSaveName}";
+            UnitMapLoadHint = $"已加载：{waferUnitInfo.UnitImageFullPath}";
             StatusText = "UnitMap加载成功（请选点/添加点位）";
         }
 

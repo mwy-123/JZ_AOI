@@ -14,7 +14,6 @@ namespace JZNB.AOI.Model.Recipe
     public class CoordinatesInfo: ObservableObject
     {
         public string Name { get; set; }
-        public ReferencePointType ReferencePointType { get; set; }
         public CoordinatesType CoordinatesType { get; set; }
         public ReferencePoint _referencePoint1 = new ReferencePoint("Point1");
         public ReferencePoint ReferencePoint1
@@ -45,7 +44,14 @@ namespace JZNB.AOI.Model.Recipe
 
             }
         }
+        public CoordinatesInfo()
+        {
 
+        }
+        public CoordinatesInfo(string name)
+        {
+            Name = name;
+        }
         public override string ToString()
         {
             return Name;
@@ -69,9 +75,48 @@ namespace JZNB.AOI.Model.Recipe
                 }
             }
         }
-
+        private UnitInfo _unitInfo;
+        public UnitInfo UnitInfo
+        {
+            get => _unitInfo;
+            set
+            {
+                if (value != _unitInfo)
+                {
+                    _unitInfo = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
         public string Name { get; set; }
-        List<MarkPosition> Marks { get; set; } = new List<MarkPosition>();
+
+        private MarkPosition _mark1;
+        public MarkPosition Mark1
+        {
+            get => _mark1;
+            set
+            {
+                if (value != _mark1)
+                {
+                    _mark1 = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        private MarkPosition _mark2;
+        public MarkPosition Mark2
+        {
+            get => _mark2;
+            set
+            {
+                if (value != _mark2)
+                {
+                    _mark2 = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
         public ReferencePoint()
         {
 
@@ -86,4 +131,5 @@ namespace JZNB.AOI.Model.Recipe
             return Name;
         }
     }
+
 }

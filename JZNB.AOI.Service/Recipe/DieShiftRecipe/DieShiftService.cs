@@ -396,7 +396,7 @@ namespace JZNB.AOI.Service.Recipe.DieShiftRecipe
                 return false;
             }
 
-            CaliperInfo caliper = mark.CaliperInfos.FirstOrDefault().GetCaliperInfo();
+            CaliperInfo caliper = mark.CaliperInfo.GetCaliperInfo();
             HObject h_image = new HObject();
             HOperatorSet.ReadImage(out h_image, savePath);
             var caliperPos = HalconService.GetMarkeLocal(h_image, caliper);
@@ -1025,7 +1025,7 @@ namespace JZNB.AOI.Service.Recipe.DieShiftRecipe
         /// <returns></returns>
         private bool GetImageMarkStagePos(MarkPosition mark,FrameData image,Position2D stagePos)
         {
-            CaliperInfo caliper = mark.CaliperInfos.FirstOrDefault().GetCaliperInfo();
+            CaliperInfo caliper = mark.CaliperInfo.GetCaliperInfo();
             HObject h_image = new HObject();
             h_image.Dispose();
             h_image = image.ToHImage();

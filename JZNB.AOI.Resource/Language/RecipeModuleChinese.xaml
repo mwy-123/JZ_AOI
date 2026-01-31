@@ -154,5 +154,16 @@
     <sys:String x:Key="SetCoordinates">设置坐标系</sys:String>
     <sys:String x:Key="ReferencePoint1">基准点1</sys:String>
     <sys:String x:Key="ReferencePoint2">基准点2</sys:String>
-    
+    <sys:String x:Key="CoordType">坐标系类型</sys:String>
+    <sys:String x:Key="XBaseValue">基准值.X</sys:String>
+    <sys:String x:Key="YBaseValue">基准值.Y</sys:String>
+    <sys:String x:Key="RBaseValue">基准值.R</sys:String>
+    <sys:String x:Key="LBaseValue">基准值.L</sys:String>
+    <sys:String x:Key="FuncName">方法名</sys:String>
+    <sys:String x:Key="DieMark1">Die Mark1</sys:String>
+    <sys:String x:Key="DieMark2">Die Mark2</sys:String>
+    <sys:String x:Key="Mark1">Mark1</sys:String>
+    <sys:String x:Key="Mark2">Mark2</sys:String>
+    <sys:String x:Key="Unit">Unit</sys:String>
+    <sys:String x:Key="Grab">拍图</sys:String>
 </ResourceDictionary> 

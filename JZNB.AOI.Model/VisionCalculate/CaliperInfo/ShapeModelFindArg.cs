@@ -18,7 +18,7 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
         public string ImagePath { get; set; }
 
         //模板路径
-        public string TemplatePath { get; set; }
+        public string ModelPath { get; set; }
 
         //起始角度 
         public double AngleStart { get; set; }
@@ -42,7 +42,7 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
         {
             Name = string.Empty;
             ImagePath = string.Empty;
-            TemplatePath = string.Empty;
+            ModelPath = string.Empty;
             AngleStart = -0.39;
             AngleExtent = 0.79;
             MinScore = 0.5;

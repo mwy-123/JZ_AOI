@@ -185,15 +185,8 @@ namespace JZNB.AOI.Recipe.ViewModel
 
             var rect = roi.GetRectROI().ToRect();
 
-            string modelExt = ".shm";
-            if(SelectedMark.IsUseShapeModel)
-            {
-                modelExt = ".shm";
-            }
-            else
-            {
-                modelExt = ".ncm";
-            }
+            string modelExt = SelectedMark.IsUseShapeModel ? ".shm": ".ncm";
+
             string tempelateSavePath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferThetaAlignmentByMark.Name, SelectedMark.Name+ modelExt);
             string imgPath = Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferThetaAlignmentByMark.Name, SelectedMark.Name+".bmp"); ;
 
@@ -211,19 +204,17 @@ namespace JZNB.AOI.Recipe.ViewModel
             if(SelectedMark.IsUseShapeModel)
             {
                 HalconService.CreateShapeModel(imgPath, tempelateSavePath, rect);
-                SelectedMark.FindShapeModelArg.TemplatePath = tempelateSavePath;
+                SelectedMark.FindShapeModelArg.ModelPath = tempelateSavePath;
             }
             else
             {
                 HalconService.CreateNccModel(imgPath, tempelateSavePath, rect);
-                SelectedMark.FindShapeModelArg.TemplatePath = tempelateSavePath;
+                SelectedMark.FindShapeModelArg.ModelPath = tempelateSavePath;
             }
 
             SelectedMark.TemplatePath = tempelateSavePath;
             SelectedMark.TemplatePos.X = rect.X + rect.Width / 2f;
             SelectedMark.TemplatePos.Y = rect.Y + rect.Height / 2f;
-
-            
         }
 
         [RelayCommand]
@@ -237,7 +228,6 @@ namespace JZNB.AOI.Recipe.ViewModel
 
             SelectedMark.LightArg.LightValue = SelectedCamera.LightControl.CurrentIntensity;
             SelectedMark.LightArg.Exposure = SelectedCamera.Config.ExposureTime;
-
         }
 
         [RelayCommand]

@@ -864,7 +864,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             var dir = Path.Combine(_currentRecipe.RecipeRunningDirPath, _dieShift.Name);
             var imgName = $"{DateTime.Now.ToString("yymmdd-hhmmss")}.bmp";
             HObject h_img = new HObject();
-            var bottomCaliper = mark.CaliperInfos.FirstOrDefault().GetCaliperInfo();
+            var bottomCaliper = mark.CaliperInfo.GetCaliperInfo();
 
             if (img != null)
             {
@@ -1323,7 +1323,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             HObject ho_Image = new HObject();
             ho_Image.Dispose();
             HOperatorSet.ReadImage(out ho_Image, imagePath);
-            var topCaliper = topPos.CaliperInfos.FirstOrDefault().GetCaliperInfo();
+            var topCaliper = topPos.CaliperInfo.GetCaliperInfo();
             if(topCaliper == null)
             {
                 return;
@@ -1351,7 +1351,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             var h_bottom = new HObject();
             h_bottom.Dispose();
             HOperatorSet.ReadImage(out h_bottom, imagePath);
-            var bottomCaliper = buttomPos.CaliperInfos.FirstOrDefault().GetCaliperInfo();
+            var bottomCaliper = buttomPos.CaliperInfo.GetCaliperInfo();
             var bottom = HalconService.GetMarkeLocal(h_bottom, bottomCaliper);
             //HOperatorSet.GenCrossContourXld(out  cross, bottom.y, bottom.x, 10, 0.5);
             var bottomIamgePos = new Position2D(bottom.x, bottom.y);
