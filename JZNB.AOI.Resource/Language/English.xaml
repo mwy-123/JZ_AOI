@@ -336,6 +336,8 @@
     <sys:String x:Key="AxisHome">Home</sys:String>
     <sys:String x:Key="AxisClear">Clear</sys:String>
     <sys:String x:Key="AxisSpeed">Speed</sys:String>
+    <sys:String x:Key="AllHome">All Home</sys:String>
+    <sys:String x:Key="AllEnable">All Enable</sys:String>
     <!--                                              硬件模块部分                                                 -->
 
 

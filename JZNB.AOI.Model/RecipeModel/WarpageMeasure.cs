@@ -47,7 +47,7 @@ namespace JZNB.AOI.Model.RecipeModel
 
 
 
-        private ObservableCollection<WarpageMeasureLoop> _warpageMeasureLoop;
+        private ObservableCollection<WarpageMeasureLoop> _warpageMeasureLoop = new();
 
         /// <summary>
         /// 默认测量方式

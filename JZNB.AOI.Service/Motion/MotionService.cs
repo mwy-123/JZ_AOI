@@ -87,7 +87,7 @@ namespace JZNB.AOI.Service.Motion
                 Channel.OpenCommEthernet(ip, Protocol);
                 //Channel.OpenCommSimulator(); //模拟通讯
                 ClosePEGAndLocationMapping();
-                IoControl= new IoControl(Channel);
+                IoControl = new IoControl(Channel);
 
                 return Channel.IsConnected;
             }
@@ -144,15 +144,15 @@ namespace JZNB.AOI.Service.Motion
                 {
                     return false;
                 }
-                if (!AxisX!.Home())
-                {
-                    return false;
-                }
                 if (!AxisY!.Home())
                 {
                     return false;
                 }
-                if (!AxisZ!.Home())
+                if (!AxisX!.Home())
+                {
+                    return false;
+                }
+                if (!AxisR!.Home())
                 {
                     return false;
                 }

@@ -325,13 +325,14 @@
     <sys:String x:Key="AxisStop">急停</sys:String>
     <sys:String x:Key="AxisZero">零位</sys:String>
     <sys:String x:Key="AxisArrive">到位</sys:String>
-    <sys:String x:Key="AxisServo">励磁</sys:String>
+    <sys:String x:Key="AxisServo">使能</sys:String>
     <sys:String x:Key="AxisCurPos">当前位置</sys:String>
     <sys:String x:Key="AxisMoveDis">移动距离</sys:String>
     <sys:String x:Key="AxisHome">回原</sys:String>
     <sys:String x:Key="AxisClear">清错</sys:String>
     <sys:String x:Key="AxisSpeed">轴速度</sys:String>
-    
+    <sys:String x:Key="AllHome">全轴回原</sys:String>
+    <sys:String x:Key="AllEnable">全轴使能</sys:String>
     
     
     <!--                                              硬件模块部分                                                 -->

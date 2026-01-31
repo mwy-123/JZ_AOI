@@ -1,4 +1,7 @@
-﻿using JZNB.AOI.Recipe.TTV.ViewModel;
+﻿using JZNB.AOI.NavContainer;
+using JZNB.AOI.Recipe.TTV.ViewModel;
+using JZNB.AOI.Recipe.Warpage.ViewModel;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -24,7 +27,7 @@ namespace JZNB.AOI.Recipe.TTV.Views
         public TTVMeasureEditView( TTVMeasureEditViewModel ttvViewModel)
         {
             InitializeComponent();
-            DataContext = ttvViewModel;
+            TTVHeatMap.DataContext = NavService.Services?.GetKeyedService<HeatMapViewModel>("TTV")!;
         }
     }
 }

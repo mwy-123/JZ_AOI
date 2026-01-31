@@ -6,6 +6,7 @@
              xmlns:hc="https://handyorg.github.io/handycontrol"
              xmlns:icon="http://metro.mahapps.com/winfx/xaml/iconpacks"
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.TTV.Views"
+             xmlns:heatmap="clr-namespace:JZNB.AOI.Recipe.Warpage.Views;assembly=JZNB.AOI.Recipe.Warpage"
              xmlns:viewmodel="clr-namespace:JZNB.AOI.Recipe.TTV.ViewModel"
              d:DataContext="{d:DesignInstance Type=viewmodel:TTVMeasureEditViewModel}"
              mc:Ignorable="d">
@@ -197,35 +198,43 @@
 
                                     <DataGrid Grid.Row="3"
                                               Padding="0"
-                                              IsEnabled="{Binding IsEnable}"
+                                              IsEnabled="True"
                                               RowHeight="NaN"
                                               MaxHeight="220"
                                               FontSize="15"
                                               HorizontalAlignment="Left"
-                                              ItemsSource="{Binding WarpageMeasure.WarpageMeasureLoop}"
+                                              ItemsSource="{Binding TTVMeasure.MeasureLoopData}"
                                               SelectedItem="{Binding SelectedRow}"
                                               VerticalScrollBarVisibility="Auto"
                                               AlternatingRowBackground="LightBlue"
                                               RowBackground="LightGray"
                                               GridLinesVisibility="Vertical"
+                                              CanUserSortColumns="False"
+                                              CanUserResizeColumns="False"
                                               AutoGenerateColumns="False">
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="环序号"
-                                                                Width="70"
+                                                                Width="auto"
                                                                 IsReadOnly="True"
                                                                 Binding="{Binding Index}">
                                             </DataGridTextColumn>
                                             <DataGridTextColumn Header="X轴位置"
-                                                                Width="80"
+                                                                Width="*"
                                                                 Binding="{Binding XAxisPosition}">
                                             </DataGridTextColumn>
                                             <DataGridTextColumn Header="角度间隔"
-                                                                Width="110"
+                                                                Width="auto"
                                                                 Binding="{Binding AngleSpace}">
                                             </DataGridTextColumn>
-                                            <DataGridTextColumn Header="测量点"
-                                                                Width="*"
-                                                                Binding="{Binding MeasuringPoint}">
+                                            <DataGridTextColumn Header="测量数"
+                                                                Width="auto"
+                                                                IsReadOnly="True"
+                                                                Binding="{Binding MeasuringPointCount}">
+                                            </DataGridTextColumn>
+                                            <DataGridTextColumn Header="总数"
+                                                                Width="auto"
+                                                                IsReadOnly="True"
+                                                                Binding="{Binding AllPointCount}">
                                             </DataGridTextColumn>
                                         </DataGrid.Columns>
                                     </DataGrid>
@@ -338,12 +347,91 @@
 
             </StackPanel>
         </ScrollViewer>
-
         <GridSplitter Grid.Column="1"
                       Width="6"
                       HorizontalAlignment="Center"
                       VerticalAlignment="Stretch"
                       Background="LightGray"
                       ShowsPreview="True" />
+        <TabControl Grid.Column="2"
+                    Width="Auto">
+            <TabItem Header="实时图">
+                <Grid ClipToBounds="True">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="320" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Margin="10"
+                                Grid.Column="1">
+                        <heatmap:HeatMapUC x:Name="TTVHeatMap"/>
+                    </StackPanel>
+                </Grid>
+
+            </TabItem>
+            <TabItem Header="数据统计">
+                <StackPanel>
+                    <!-- 测量点数据显示 -->
+                    <hc:Card Margin="0,0,0,10"
+                             Effect="{StaticResource EffectShadow2}"
+                             BorderThickness="0">
+                        <StackPanel>
+                            <DockPanel Margin="5,5,0,5">
+                                <icon:PackIconMaterial Kind="ViewComfy"
+                                                       Width="20"
+                                                       Height="20"
+                                                       Foreground="{StaticResource PrimaryBrush}"
+                                                       VerticalAlignment="Center"
+                                                       DockPanel.Dock="Left" />
+                                <TextBlock Text="测量点数据显示"
+                                           FontSize="14"
+                                           FontWeight="Bold"
+                                           Margin="8,0,0,0"
+                                           VerticalAlignment="Center"
+                                           Foreground="{StaticResource PrimaryTextBrush}" />
+                            </DockPanel>
+
+                            <StackPanel>
+                                <DataGrid ItemsSource="{Binding MeasureData}"
+                                          Margin="8 5 0 0"
+                                          Padding="0"
+                                          FontSize="15"
+                                          MaxHeight="500"
+                                          HorizontalAlignment="Left"
+                                          VerticalScrollBarVisibility="Auto"
+                                          AlternatingRowBackground="LightBlue"
+                                          RowBackground="LightGray"
+                                          GridLinesVisibility="Vertical"
+                                          AutoGenerateColumns="False">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Index"
+                                                            IsReadOnly="True"
+                                                            Width="80"
+                                                            Binding="{Binding Index}" />
+                                        <DataGridTextColumn Header="X"
+                                                            Width="100"
+                                                            IsReadOnly="True"
+                                                            Binding="{Binding PositionX}" />
+                                        <DataGridTextColumn Header="Y"
+                                                            Width="100"
+                                                            IsReadOnly="True"
+                                                            Binding="{Binding PositionY}" />
+                                        <DataGridTextColumn Header="Warpage"
+                                                            Width="200"
+                                                            IsReadOnly="True"
+                                                            Binding="{Binding WarpageValue}" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </StackPanel>
+                    </hc:Card>
+
+
+                </StackPanel>
+
+            </TabItem>
+        </TabControl>
+
+
     </Grid>
 </UserControl>

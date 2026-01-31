@@ -1,6 +1,7 @@
 ﻿using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe.TTV.ViewModel;
 using JZNB.AOI.Recipe.TTV.Views;
+using JZNB.AOI.Recipe.Warpage.ViewModel;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -20,6 +21,7 @@ namespace JZNB.AOI.Recipe.TTV
 
         private static void Register()
         {
+            NavService.Container.AddKeyedSingleton<HeatMapViewModel>("TTV");
             NavService.Container.AddSingleton<TTVMeasureEditViewModel>();
             NavService.Container.AddSingleton<TTVMeasureEditView>();
         }
