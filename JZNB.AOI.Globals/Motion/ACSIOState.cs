@@ -41,7 +41,7 @@ namespace JZNB.AOI.Globals.Motion
         /// 顶ping吸附真空
         /// </summary>
         [ObservableProperty]
-        private IOInfo inTopPinAttachVacuo = new IOInfo { Name = "顶ping吸附真空", Tag = "IP0.4", Card = 0, Bit = 4 };
+        private IOInfo inTopPinAttachVacuo = new IOInfo { Name = "顶pin吸附真空", Tag = "IP0.4", Card = 0, Bit = 4 };
         /// <summary>
         /// 8寸在位感应
         /// </summary>
@@ -56,12 +56,12 @@ namespace JZNB.AOI.Globals.Motion
         /// 顶ping气缸上到位
         /// </summary>
         [ObservableProperty]
-        private IOInfo inTopPinCylUpArrive = new IOInfo { Name = "顶ping气缸上到位", Tag = "IP0.7", Card = 0, Bit = 7 };
+        private IOInfo inTopPinCylUpArrive = new IOInfo { Name = "顶pin气缸上到位", Tag = "IP0.7", Card = 0, Bit = 7 };
         /// <summary>
         /// 顶ping气缸下到位
         /// </summary>
         [ObservableProperty]
-        private IOInfo inTopPinCylDownArrive = new IOInfo { Name = "顶ping气缸下到位", Tag = "IP1.0", Card = 1, Bit = 0 };
+        private IOInfo inTopPinCylDownArrive = new IOInfo { Name = "顶pin气缸下到位", Tag = "IP1.0", Card = 1, Bit = 0 };
         /// <summary>
         /// 大流量模块气缸伸到位
         /// </summary>
@@ -136,13 +136,13 @@ namespace JZNB.AOI.Globals.Motion
         /// 顶ping气缸上
         /// </summary>
         [ObservableProperty]
-        private IOInfo outTopPinCylUp = new IOInfo { Name = "顶ping气缸上", Tag = "OP0.0", Card = 0, Bit = 0 };
+        private IOInfo outTopPinCylUp = new IOInfo { Name = "顶pin气缸上", Tag = "OP0.0", Card = 0, Bit = 0 };
 
         /// <summary>
         /// 顶ping气缸下
         /// </summary>
         [ObservableProperty]
-        private IOInfo outTopPinCylDown = new IOInfo { Name = "顶ping气缸下", Tag = "OP0.1", Card = 0, Bit = 1 };
+        private IOInfo outTopPinCylDown = new IOInfo { Name = "顶pin气缸下", Tag = "OP0.1", Card = 0, Bit = 1 };
         /// <summary>
         /// 8寸真空吸附
         /// </summary>
@@ -157,7 +157,7 @@ namespace JZNB.AOI.Globals.Motion
         /// 顶ping真空吸附
         /// </summary>
         [ObservableProperty]
-        private IOInfo outTopPinVacuoAttach = new IOInfo { Name = "顶ping真空吸附", Tag = "OP0.4", Card = 0, Bit = 4 };
+        private IOInfo outTopPinVacuoAttach = new IOInfo { Name = "顶pin真空吸附", Tag = "OP0.4", Card = 0, Bit = 4 };
         /// <summary>
         /// 大流量模块气缸伸
         /// </summary>

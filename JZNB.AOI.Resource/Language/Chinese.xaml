@@ -342,11 +342,11 @@
     <sys:String x:Key="iDeviceSafeDoor">设备安全门</sys:String>
     <sys:String x:Key="i8InchAttachVacuo">8寸吸附真空</sys:String>
     <sys:String x:Key="i12InchAttachVacuo">12寸吸附真空</sys:String>
-    <sys:String x:Key="iTopPinAttachVacuo">顶ping吸附真空</sys:String>
+    <sys:String x:Key="iTopPinAttachVacuo">顶pin吸附真空</sys:String>
     <sys:String x:Key="i8InchReignSense">8寸在位感应</sys:String>
     <sys:String x:Key="i12InchReignSense">12寸在位感应</sys:String>
-    <sys:String x:Key="iTopPinCylUpArrive">顶ping气缸上到位</sys:String>
-    <sys:String x:Key="iTopPinCylDownArrive">顶ping气缸下到位</sys:String>
+    <sys:String x:Key="iTopPinCylUpArrive">顶pin气缸上到位</sys:String>
+    <sys:String x:Key="iTopPinCylDownArrive">顶pin气缸下到位</sys:String>
     <sys:String x:Key="iBigFlowModuleCylOutArrive">大流量模块气缸伸到位</sys:String>
     <sys:String x:Key="iBigFlowModuleCylBackArrive">大流量模块气缸缩到位</sys:String>
     <sys:String x:Key="iBigFlowModuleLockArrive">大流量模块锁紧到位</sys:String>
@@ -363,11 +363,11 @@
     <!--                                              IO输入部分                                                 -->
 
     <!--                                              IO输出部分                                                 -->
-    <sys:String x:Key="oTopPinCylUp">顶ping气缸上</sys:String>
-    <sys:String x:Key="oTopPinCylDown">顶ping气缸下</sys:String>
+    <sys:String x:Key="oTopPinCylUp">顶pin气缸上</sys:String>
+    <sys:String x:Key="oTopPinCylDown">顶pin气缸下</sys:String>
     <sys:String x:Key="o8InchVacuoAttach">8寸真空吸附</sys:String>
     <sys:String x:Key="o12InchVacuoAttach">12寸真空吸附</sys:String>
-    <sys:String x:Key="oTopPinVacuoAttach">顶ping真空吸附</sys:String>
+    <sys:String x:Key="oTopPinVacuoAttach">顶pin真空吸附</sys:String>
     <sys:String x:Key="oBigFlowModuleCylOut">大流量模块气缸伸</sys:String>
     <sys:String x:Key="oBigFlowModuleCylBack">大流量模块气缸缩</sys:String>
     <sys:String x:Key="oBigFlowModuleLock">大流量模块锁紧</sys:String>
