@@ -81,6 +81,7 @@ using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.Service.Sequence;
 using JZNB.AOI.Service.Turret;
 using JZNB.AOI.Service.User;
+using JZNB.AOI.Service.VisionService;
 using Microsoft.Extensions.DependencyInjection;
 using Secs4Net;
 using SqlSugar;
@@ -462,6 +463,7 @@ namespace JZNB.AOI.Main
             WarpageModule.RegisterModule();
             DieGapOpreationModule.RegisterModule();
             TTVModule.RegisterModule();
+            ReflectionDicService.Init();
         }
         /// <summary>
         /// 数据库初始化
