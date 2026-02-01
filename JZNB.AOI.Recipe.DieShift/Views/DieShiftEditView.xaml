@@ -13,14 +13,14 @@
              d:DesignHeight="800" d:DesignWidth="1200">
     <Border Background="{StaticResource BackgroundBrush}">
         <Grid>
-
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
             <TabControl>
-                <TabItem Header="Select Mark">
+                <TabItem Header="Set Mark">
                     <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
+             
                         <Grid Grid.Column="0">
                             <GroupBox Style="{DynamicResource BaseStyle}" Header="{DynamicResource CreateMark}">
                                 <Grid>
@@ -71,19 +71,17 @@
                                                     </Grid>
                                                     <StackPanel Orientation="Horizontal" Margin="5">
                                                         <TextBlock Text="CaliperType:" VerticalAlignment="Center"/>
-                                                        <controls:EnumComboBox  EnumType="{x:Type common:CaliperType}" SelectedEnum="{Binding ReferenceCaliperType}" Margin="5,0" Width="100" HorizontalAlignment="Left"/>
-                                                        <TextBlock Margin="5,0,0,0" Text="Mark Type" VerticalAlignment="Center"/>
-                                                        <TextBlock Margin="3,0" Text=":" VerticalAlignment="Center"/>
-                                                        <controls:EnumComboBox EnumType="{x:Type common:MarkType}" SelectedEnum="{Binding ReferenceMarkType}" Margin="3,0" Width="100" HorizontalAlignment="Left"/>
+                                                        <controls:EnumComboBox  EnumType="{x:Type common:CaliperType}" SelectedEnum="{Binding MarkCaliperType}" Margin="5,0" Width="100" HorizontalAlignment="Left"/>
+             
                                                     </StackPanel>
                                                     <StackPanel Margin="5" Grid.Column="0" Orientation="Horizontal" >
                                                         <TextBlock Text="Elements" VerticalAlignment="Center"/>
                                                         <TextBlock Margin="3,0" Text=":" VerticalAlignment="Center"/>
-                                                        <TextBox Width="80" Text="{Binding ReferenceRakeElements}" VerticalAlignment="Center"/>
+                                                        <TextBox Width="80" Text="{Binding MarkRakeElements}" VerticalAlignment="Center"/>
                                                         <TextBlock Margin="20,0,0,0" Text="Threshold" VerticalAlignment="Center"/>
                                                         <TextBlock Margin="3,0" Text=":" VerticalAlignment="Center"/>
-                                                        <TextBox Width="80" Text="{Binding ReferenceThreshold}" VerticalAlignment="Center"/>
-                                                        <Button Margin="10,0"  Content="SET" Command="{Binding SeReferenceParaDieCommand}"/>
+                                                        <TextBox Width="80" Text="{Binding MarkThreshold}" VerticalAlignment="Center"/>
+                                                        <Button Margin="10,0"  Content="SET" Command="{Binding SetMarkArgsCommand}"/>
                                                     </StackPanel>
 
                                                     <StackPanel Margin="5" Orientation="Horizontal">
@@ -223,43 +221,17 @@
                                                         <DataGridTextColumn Header="{DynamicResource RBaseValue}" Binding="{Binding DieShiftArgs.RBase,StringFormat={}{F8}}"/>
                                                         <DataGridTextColumn Header="{DynamicResource LBaseValue}" Binding="{Binding DieShiftArgs.DistanceBase,StringFormat={}{F8}}"/>
                                                     </DataGrid.Columns>
-
                                                 </DataGrid>
                                             </GroupBox>
                                         </StackPanel>
                                     </ScrollViewer>
-                                  
                                 </Grid>
                             </GroupBox>
                         </Grid>
-                        <Grid Grid.Column="1">
-                            <Border>
-                                <TabControl>
-                                    <TabItem Header="{DynamicResource MarkSelector}">
-                                        <Grid>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="auto"/>
-                                                <RowDefinition Height="*"/>
-                                            </Grid.RowDefinitions>
-                                            <StackPanel Grid.Row="0">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <Button Content="{DynamicResource LoadUnitImage}" Command="{Binding LoadUnitImageCommand}"/>
-                                                    <TextBlock Margin="5,0,0,0" Text="{DynamicResource ScaleImage}" VerticalAlignment="Center"/>
-                                                    <TextBlock Margin="2" Text=":" VerticalAlignment="Center"/>
-                                                    <TextBox Margin="2" Text="{Binding UnitImageScale}" Width="40" VerticalAlignment="Center"/>
-                                                </StackPanel>
-                                            </StackPanel>
-                                            <recipeControls:MarkEditView ImageSource="{Binding UnitImageSource}" SelectedRect="{Binding SelectedMarkRect}"  Rectangles="{Binding Rectangles, Mode=TwoWay}"  Grid.Row="1" />
-                                        </Grid>
-                                    </TabItem>
-                                </TabControl>
-                                
-
-                            </Border>
-                        </Grid>
+                      
                     </Grid>
                 </TabItem>
-                <TabItem Header="{DynamicResource SetMark}" ToolTip="设置每个Mark点的匹配参数和模板卡尺等数据">
+                <TabItem Header="{DynamicResource SetCoordinates}" ToolTip="设置每个Mark点的匹配参数和模板卡尺等数据">
                     <Grid> 
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -600,7 +572,25 @@
                     </Grid>
                 </TabItem>
             </TabControl>
-
+            <TabControl Grid.Column="1">
+                <TabItem Header="{DynamicResource MarkSelector}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="{DynamicResource LoadUnitImage}" Command="{Binding LoadUnitImageCommand}"/>
+                                <TextBlock Margin="5,0,0,0" Text="{DynamicResource ScaleImage}" VerticalAlignment="Center"/>
+                                <TextBlock Margin="2" Text=":" VerticalAlignment="Center"/>
+                                <TextBox Margin="2" Text="{Binding UnitImageScale}" Width="40" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <recipeControls:MarkEditView ImageSource="{Binding UnitImageSource}" SelectedRect="{Binding SelectedMarkRect}"  Rectangles="{Binding Rectangles, Mode=TwoWay}"  Grid.Row="1" />
+                    </Grid>
+                </TabItem>
+            </TabControl>
         </Grid>
     </Border>
 </UserControl>
