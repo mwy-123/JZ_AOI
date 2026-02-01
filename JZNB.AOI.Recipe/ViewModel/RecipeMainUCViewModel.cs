@@ -419,7 +419,6 @@ namespace JZNB.AOI.Recipe.ViewModel
         }
         private void AddRecipeDialogCallback(ButtonResult dialogResult, object param)
         {
-            
             if (dialogResult == ButtonResult.OK )
             {
                 //添加节点逻辑

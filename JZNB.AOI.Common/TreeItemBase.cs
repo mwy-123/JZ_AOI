@@ -5,13 +5,25 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 
 namespace JZ.AOI.Common
 {
     public  partial  class TreeItemBase: ObservableObject
     {
-        [ObservableProperty]
+        
         private string name ="";
+        public string Name
+        {
+            get { return name; }
+            set
+            {
+                name = value;
+                DisplayName = name;
+                OnPropertyChanged();
+                
+            }
+        }
 
         [ObservableProperty]
         private string displayName = "";   
@@ -38,7 +50,7 @@ namespace JZ.AOI.Common
         private bool isEnabled = true;
 
         [ObservableProperty]
-        private bool isVisible = true;
+        private Visibility visibility = Visibility.Visible;
 
         //向子节点集合中添加子节点
         public void AddChild(TreeItemBase child)

@@ -9,18 +9,19 @@
              xmlns:common="clr-namespace:JZNB.AOI.Common;assembly=JZNB.AOI.Common"
              xmlns:recipeControls="clr-namespace:JZNB.AOI.Controls.Views.Recipe;assembly=JZNB.AOI.Controls"
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.DieShiftModule.Views"
+             xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
              mc:Ignorable="d" 
              d:DesignHeight="800" d:DesignWidth="1200">
     <Border Background="{StaticResource BackgroundBrush}">
         <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-            <TabControl>
+            
+            <TabControl SelectedItem="{Binding SelectedTabItem}">
                 <TabItem Header="Set Mark">
                     <Grid>
-             
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
                         <Grid Grid.Column="0">
                             <GroupBox Style="{DynamicResource BaseStyle}" Header="{DynamicResource CreateMark}">
                                 <Grid>
@@ -102,56 +103,7 @@
                                                 </StackPanel>
                                             </GroupBox>
                                           
-                                            <GroupBox Style="{DynamicResource BaseStyle}" Visibility="{Binding ReferenceDiesVisibility}" Header="{DynamicResource SetReferenceDie}">
-                                                <StackPanel>
-                                                    <GroupBox Style="{DynamicResource BaseStyle}"  Header="{DynamicResource SelectAllStr}">
-                                                        <StackPanel>
-                                                            <StackPanel Orientation="Horizontal">
-                                                                <TextBlock Text="{DynamicResource CoordType}" VerticalAlignment="Center"/>
-                                                                <TextBlock Text="：" VerticalAlignment="Center"/>
-                                                                <controls:EnumComboBox MinWidth="150" Style="{DynamicResource ComboBoxBaseStyle}"   EnumType="{x:Type common:CoordinatesType}"  SelectedEnum="{Binding ReferencePointType}" />
-                                                            </StackPanel>
-                                                            <DataGrid Style="{DynamicResource DataGrid.Small}" Margin="5" ItemsSource="{Binding ReferencePoints}" AutoGenerateColumns="False" SelectedItem="{Binding SelectedReferencePoint}">
-                                                                <DataGrid.Columns>
-                                                                    <DataGridTextColumn Header="{DynamicResource NameStr}"  Binding="{Binding Name}"/>
-                                                                    <DataGridTemplateColumn Header="{DynamicResource Mark1}" >
-                                                                        <DataGridTemplateColumn.CellTemplate>
-                                                                            <DataTemplate>
-                                                                                <TextBlock Text="{Binding DieShiftArgs.Mark1}"/>
-                                                                            </DataTemplate>
-                                                                        </DataGridTemplateColumn.CellTemplate>
-                                                                        <DataGridTemplateColumn.CellEditingTemplate>
-                                                                            <DataTemplate>
-                                                                                <ComboBox ItemsSource="{Binding DataContext.UnitAllMarks}" SelectedItem="{Binding DieShiftArgs.Mark1}"/>
-                                                                            </DataTemplate>
-                                                                        </DataGridTemplateColumn.CellEditingTemplate>
-                                                                    </DataGridTemplateColumn>
-                                                                    <DataGridTemplateColumn Header="{DynamicResource Mark2}" >
-                                                                        <DataGridTemplateColumn.CellTemplate>
-                                                                            <DataTemplate>
-                                                                                <TextBlock Text="{Binding DieShiftArgs.Mark2}"/>
-                                                                            </DataTemplate>
-                                                                        </DataGridTemplateColumn.CellTemplate>
-                                                                        <DataGridTemplateColumn.CellEditingTemplate>
-                                                                            <DataTemplate>
-                                                                                <ComboBox ItemsSource="{Binding DataContext.UnitAllMarks}" SelectedItem="{Binding DieShiftArgs.Mark2}"/>
-                                                                            </DataTemplate>
-                                                                        </DataGridTemplateColumn.CellEditingTemplate>
-                                                                    </DataGridTemplateColumn>
-                                                                    <DataGridTextColumn Header="{DynamicResource Unit}"  Binding="{Binding UnitInfo}"/>
-                                                                </DataGrid.Columns>
-                                                            </DataGrid>
-                                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                                                                <Button Margin="5" Content="{DynamicResource AddStr}" Command="{Binding AddCoordinatesCommand}"/>
-                                                                <Button Margin="5" Content="{DynamicResource Delete}" Command="{Binding DeleteCoordinatesCommand}"/>
-                                                            </StackPanel>
-                                                        </StackPanel>
-                                                    </GroupBox>
-                                        
-
-
-                                                </StackPanel>
-                                            </GroupBox>
+                                           
                                             <GroupBox Style="{DynamicResource BaseStyle}" Header="{DynamicResource SetMeasureDie}">
                                                 <DataGrid Style="{DynamicResource DataGrid.Small}"  Margin="5" ItemsSource="{Binding MeasureDies}" SelectedItem="{Binding SelectedMeasureDie}" AutoGenerateColumns="False">
                                                     <DataGrid.Columns>
@@ -228,7 +180,77 @@
                                 </Grid>
                             </GroupBox>
                         </Grid>
-                      
+                        <Grid Grid.Column="1">
+                            <TabControl>
+                                <TabItem Header="{DynamicResource MarkSelector}">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <StackPanel Grid.Row="0">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button Content="{DynamicResource LoadUnitImage}" Command="{Binding LoadUnitImageCommand}"/>
+                                                <TextBlock Margin="5,0,0,0" Text="{DynamicResource ScaleImage}" VerticalAlignment="Center"/>
+                                                <TextBlock Margin="2" Text=":" VerticalAlignment="Center"/>
+                                                <TextBox Margin="2" Text="{Binding UnitImageScale}" Width="40" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <recipeControls:MarkEditView ImageSource="{Binding UnitImageSource}" SelectedRect="{Binding SelectedMarkRect}"  Rectangles="{Binding Rectangles, Mode=TwoWay}"  Grid.Row="1" />
+                                    </Grid>
+                                </TabItem>
+                                <TabItem Header="{DynamicResource VisionView}">
+                                    <Grid >
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <StackPanel Grid.Row="0">
+                                            <StackPanel Orientation="Horizontal" >
+                                                <cameraControls:SelectCameraView AutoLoadCameras="True"  ComboBoxWidth="150" SelectedCamera="{Binding SelectedCamera}"/>
+                                                <cameraControls:SwitchScopesView SelectLens="{Binding SelectLens}" ComboBoxWidth="120"  Lens="{Binding Lens}" LensSelectChangedCommand="{Binding LensSelectChangedCommand}"/>
+                                                <cameraControls:GrabView  IsSingleGrabEnabled="{Binding IsSingleGrabEnabled}" IsContinuousGrabEnabled="{Binding IsContinuousGrabEnabled}"
+                                                    IsContinuousStartVisible="{Binding IsContinuousStartVisible}" IsContinuousStopVisible="{Binding IsContinuousStopVisible}"
+                                                    IsIOGrabEnabled="{Binding IsIOGrabEnabled}" IsIOStartVisible="{Binding IsIOStartVisible}"
+                                                    IsIOStopVisible="{Binding IsIOStopVisible}" SingleGrabCommand="{Binding SingleGrabCommand}"
+                                                    ContinuousGrabCommand="{Binding ContinuousGrabCommand}" StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}"
+                                                    StopIOGrabCommand="{Binding StopContinuousGrabCommand}" IOGrabCommand="{Binding IOGrabCommand}" SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="5,0">
+                                                <cameraControls:LightIntensityView VerticalAlignment="Center" ShowMinMaxIcons="True" Width="230" Foreground="Black"
+                                                    CurrentIntensity="{Binding SelectedCamera.LightControl.CurrentIntensity, Mode=TwoWay}"
+                                                    MinIntensity="{Binding SelectedCamera.LightControl.LightInfo.MinIntensity}"
+                                                    MaxIntensity="{Binding SelectedCamera.LightControl.LightInfo.MaxIntensity}"
+                                                    IsConnected="{Binding SelectedCamera.LightControl.IsConnected}"
+                                                                           
+                                                    NumericBoxWidth="20"
+                                                    NumericBoxHeight="20"
+                                                    Margin="0,0,0,5"/>
+                                                <cameraControls:ExposureGainView Margin="5,0,0,0" Height="30" ExposureTime="{Binding SelectedCamera.Config.ExposureTime, Mode=TwoWay}"
+                                                    Gain="{Binding SelectedCamera.Config.Gain, Mode=TwoWay}"
+                                                    ApplyExposureCommand="{Binding ApplyExposureCommand}"
+                                                    ApplyGainCommand="{Binding ApplyGainCommand}" Orientation="Horizontal"
+                                                    TextBoxWidth="50" ItemSpacing="5" LabelWidth="50"
+                                                    ShowTitle="False"
+                                                    Title=""/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                       
+                                        
+                                        <Grid Grid.Row="1">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="14*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <cameraControls:ImageOperationView VerticalAlignment="Top" HorizontalAlignment="Left"  Grid.Column="0" DrawRectangleCommand="{Binding DrawRectangleCommand}"
+                                                DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}" DrawCircleCommand="{Binding DrawCircleCommand}"
+                                                DrawEllipseCommand="{Binding DrawEllipseCommand}" SaveImageCommand="{Binding SaveImageCommand}" LoadImageCommand="{Binding LoadImageCommand}"/>
+                                            <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurrentFrameData}"  Grid.Column="1"/>
+                                        </Grid>
+                                    </Grid>
+                                </TabItem>
+                            </TabControl>
+                        </Grid>
                     </Grid>
                 </TabItem>
                 <TabItem Header="{DynamicResource SetCoordinates}" ToolTip="设置每个Mark点的匹配参数和模板卡尺等数据">
@@ -237,20 +259,130 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0"> 
+                        <StackPanel Grid.Column="0">
+                            <GroupBox Style="{DynamicResource BaseStyle}"  Header="{DynamicResource SetReferenceDie}">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Margin="5" BorderThickness="1" BorderBrush="LightGray" MinWidth="300" MinHeight="400" >
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="auto"/>
+                                                    <RowDefinition Height="*"/>
+                                                </Grid.RowDefinitions>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Button Content="{DynamicResource AddStr}" Command="{Binding AddCoordinatesCommand}"/>
+                                                    <Button Content="{DynamicResource Delete}" Command="{Binding DeleteCoordinatesCommand}"/>
+                                                </StackPanel>
+                                                <TreeView Grid.Row="1"  ItemsSource="{Binding CoordTreeItems}" MaxHeight="400" Name="CoordTree">
+                                                    <i:Interaction.Triggers>
+                                                        <i:EventTrigger EventName="SelectedItemChanged">
+                                                            <i:InvokeCommandAction Command="{Binding CoordTreeSelectionChangedCommand}" CommandParameter="{Binding SelectedItem, ElementName=CoordTree}"/>
+                                                        </i:EventTrigger>
+                                                    </i:Interaction.Triggers>
+                                                    <TreeView.ItemTemplate>
+                                                        <HierarchicalDataTemplate  ItemsSource="{Binding Children}">
+                                                            <StackPanel VerticalAlignment="Center" Orientation="Horizontal" Background="Transparent" Margin="0,5">
+                                                                <TextBlock Text="{Binding DisplayName}" Foreground="Black" FontSize="16" Height="30" ToolTip="{Binding ToolTip}" VerticalAlignment="Center"/>
+                                                            </StackPanel>
+                                                        </HierarchicalDataTemplate>
+                                                    </TreeView.ItemTemplate>
+                                                    <TreeView.ItemContainerStyle>
+                                                        <Style TargetType="TreeViewItem">
+                                                            <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+                                                            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                                                            <Setter Property="Visibility" Value="{Binding v, Mode=TwoWay}"/>
+                                                            <Setter Property="ContextMenu" Value="{Binding ContextMenu}"/>
+                                                            <Setter Property="Background" Value="Transparent"/>
+                                                            <Setter Property="BorderThickness" Value="0"/>
+                                                            <Style.Triggers>
+                                                                <Trigger Property="IsSelected" Value="True">
+                                                                    <Setter Property="Background" Value="LightYellow"/>
+                                                                    <Setter Property="Foreground" Value="Black"/>
+                                                                </Trigger>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter Property="Background" Value="#FFF5F5DC"/>
+                                                                </Trigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TreeView.ItemContainerStyle>
+                                                </TreeView>
+                                               
+                                            </Grid>
+                                           
+                                        </Border>
+                                        <Grid MaxWidth="300" MaxHeight="400" Margin="5">
+                                            <ContentControl Content="{Binding CoordEditView}"/>
+                                        </Grid>
+                                    </StackPanel>
+                                        
+                                    
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{DynamicResource CoordType}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="：" VerticalAlignment="Center"/>
+                                        <controls:EnumComboBox MinWidth="150" Style="{DynamicResource ComboBoxBaseStyle}"   EnumType="{x:Type common:CoordinatesType}"  SelectedEnum="{Binding ReferencePointType}" />
+                                    </StackPanel>
+                                    <DataGrid Style="{DynamicResource DataGrid.Small}" Margin="5" ItemsSource="{Binding ReferencePoints}" AutoGenerateColumns="False" SelectedItem="{Binding SelectedReferencePoint}">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="{DynamicResource NameStr}"  Binding="{Binding Name}"/>
+                                            <DataGridTemplateColumn Header="{DynamicResource Mark1}" >
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding DieShiftArgs.Mark1}"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                                <DataGridTemplateColumn.CellEditingTemplate>
+                                                    <DataTemplate>
+                                                        <ComboBox ItemsSource="{Binding DataContext.UnitAllMarks}" SelectedItem="{Binding DieShiftArgs.Mark1}"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellEditingTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Header="{DynamicResource Mark2}" >
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding DieShiftArgs.Mark2}"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                                <DataGridTemplateColumn.CellEditingTemplate>
+                                                    <DataTemplate>
+                                                        <ComboBox ItemsSource="{Binding DataContext.UnitAllMarks}" SelectedItem="{Binding DieShiftArgs.Mark2}"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellEditingTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTextColumn Header="{DynamicResource Unit}"  Binding="{Binding UnitInfo}"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                                        <Button Margin="5" Content="{DynamicResource AddStr}" Command="{Binding AddCoordinatesCommand}"/>
+                                        <Button Margin="5" Content="{DynamicResource Delete}" Command="{Binding DeleteCoordinatesCommand}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </GroupBox>
+                        </StackPanel>
+                        <Grid  Grid.Column="1">
+                            
+                        </Grid>
+                    </Grid>
+                </TabItem>
+                <TabItem Header="{DynamicResource SetMeasureArgs}" ToolTip="设置量测的Die和量测的参数">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
                             <GroupBox Style="{DynamicResource BaseStyle}" Margin="5" Header="{DynamicResource Set}">
                                 <StackPanel>
-                                    
+
                                     <StackPanel Orientation="Horizontal">
                                         <Button Content="Grab" Command="{Binding GrabMarkCommand}"/>
                                         <Button Content="Grab" Command="{Binding GrabMarkCommand}"/>
-                                    </StackPanel>   
+                                    </StackPanel>
                                 </StackPanel>
 
                             </GroupBox>
                         </StackPanel>
                         <Grid  Grid.Column="1">
-                            
+
                         </Grid>
                     </Grid>
                 </TabItem>
@@ -558,7 +690,7 @@
                                         DrawEllipseCommand="{Binding DrawEllipseCommand}"
                                         SaveImageCommand="{Binding SaveImageCommand}"
                                         LoadImageCommand="{Binding LoadImageCommand}"/>
-                                            <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurrentFrameData}"  Grid.Column="1"/>
+                                            <cameraControls:ImageDisplayView FrameData="{Binding CurrentFrameData}"  Grid.Column="1"/>
                                         </Grid>
                                     </Grid>
                                 </TabItem>
@@ -572,25 +704,7 @@
                     </Grid>
                 </TabItem>
             </TabControl>
-            <TabControl Grid.Column="1">
-                <TabItem Header="{DynamicResource MarkSelector}">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="auto"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
-                        <StackPanel Grid.Row="0">
-                            <StackPanel Orientation="Horizontal">
-                                <Button Content="{DynamicResource LoadUnitImage}" Command="{Binding LoadUnitImageCommand}"/>
-                                <TextBlock Margin="5,0,0,0" Text="{DynamicResource ScaleImage}" VerticalAlignment="Center"/>
-                                <TextBlock Margin="2" Text=":" VerticalAlignment="Center"/>
-                                <TextBox Margin="2" Text="{Binding UnitImageScale}" Width="40" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </StackPanel>
-                        <recipeControls:MarkEditView ImageSource="{Binding UnitImageSource}" SelectedRect="{Binding SelectedMarkRect}"  Rectangles="{Binding Rectangles, Mode=TwoWay}"  Grid.Row="1" />
-                    </Grid>
-                </TabItem>
-            </TabControl>
+      
         </Grid>
     </Border>
 </UserControl>

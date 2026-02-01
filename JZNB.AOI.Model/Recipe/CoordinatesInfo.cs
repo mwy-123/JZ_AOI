@@ -15,7 +15,7 @@ namespace JZNB.AOI.Model.Recipe
     {
         public string Name { get; set; }
         public CoordinatesType CoordinatesType { get; set; }
-        public ReferencePoint _referencePoint1 = new ReferencePoint("Point1");
+        private ReferencePoint _referencePoint1 = new ReferencePoint("Point1");
         public ReferencePoint ReferencePoint1
         {
             get=> _referencePoint1;
@@ -30,7 +30,7 @@ namespace JZNB.AOI.Model.Recipe
             }
         }
 
-        public ReferencePoint _referencePoint2 = new ReferencePoint("Point2");
+        private ReferencePoint _referencePoint2 = new ReferencePoint("Point2");
         public ReferencePoint ReferencePoint2
         {
             get => _referencePoint2;
@@ -63,19 +63,22 @@ namespace JZNB.AOI.Model.Recipe
     /// </summary>
     public class ReferencePoint : ObservableObject
     {
-        public ReferencePointType _referencePointType
+        private ReferencePointType referencePointType;
+        public ReferencePointType ReferencePointType
         {
-            get=>_referencePointType;
+            get => referencePointType;
             set
             {
-                if(value != _referencePointType)
+                if (value != referencePointType)
                 {
-                    _referencePointType = value;
+                    referencePointType = value;
                     OnPropertyChanged();
                 }
             }
         }
-        private UnitInfo _unitInfo;
+       
+        private UnitInfo _unitInfo ;
+        [Parse(false)]
         public UnitInfo UnitInfo
         {
             get => _unitInfo;
@@ -91,6 +94,7 @@ namespace JZNB.AOI.Model.Recipe
         public string Name { get; set; }
 
         private MarkPosition _mark1;
+        [Parse(false)]
         public MarkPosition Mark1
         {
             get => _mark1;
@@ -103,8 +107,10 @@ namespace JZNB.AOI.Model.Recipe
                 }
             }
         }
+        
 
         private MarkPosition _mark2;
+        [Parse(false)]
         public MarkPosition Mark2
         {
             get => _mark2;

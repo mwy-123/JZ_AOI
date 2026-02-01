@@ -16,6 +16,8 @@ using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
 using JZNB.AOI.ViewTool.RecipeTool;
+using JZNB.AOI.ViewTool.View;
+using JZNB.AOI.ViewTool.ViewModel;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
 using OpenCvSharp;
@@ -23,7 +25,9 @@ using SqlSugar;
 using System.Collections.ObjectModel;
 using System.Drawing.Imaging;
 using System.IO;
+using System.Reflection;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using MessageBox = System.Windows.MessageBox;
 
@@ -628,6 +632,194 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         }
 
 
+        #endregion
+
+        #region Coordinates
+        [ObservableProperty]
+        private UserControl _coordEditView;
+
+        private ObservableCollection<CoordTreeItem> _coordTreeItems = new ObservableCollection<CoordTreeItem>();
+        public ObservableCollection<CoordTreeItem> CoordTreeItems
+        {
+            get => _coordTreeItems;
+            set
+            {
+                if (value != _coordTreeItems)
+                {
+                    SetProperty(ref _coordTreeItems, value);
+                }
+            }
+        }
+        [ObservableProperty]
+        private ObservableCollection<CoordinatesInfo> _coordinates = new ObservableCollection<CoordinatesInfo>();
+        [RelayCommand]
+        private void AddCoordinates()
+        {
+            string name = "Coordinates";
+            for (int i = 0; i < 1000; i++)
+            {
+                name = "Coordinates" + (i + 1);
+                bool isExist = false;
+                foreach (var coord in Coordinates)
+                {
+                    if (coord.Name == name)
+                    {
+
+                        isExist = true;
+                    }
+                }
+                if (!isExist)
+                {
+                    break;
+                }
+            }
+            var coordinatesInfo = new CoordinatesInfo(name);
+            Coordinates.Add(coordinatesInfo);
+            var coordItem = CreateCoordTreeItem(coordinatesInfo);
+            CoordTreeItems.Add(coordItem);
+        }
+        [RelayCommand]
+        private void DeleteCoordinates()
+        {
+            
+        }
+        private CoordTreeItem CreateCoordTreeItem(CoordinatesInfo coord)
+        {
+            CoordTreeItem coordItem = new CoordTreeItem(coord.Name, coord);
+            //反射这个类的属性，得到要编辑的属性和当前
+            var typeInfo = coord.GetType().GetProperties();
+            foreach (var propertyInfo in typeInfo)
+            {
+                var propName = propertyInfo.Name;
+                var propValue = propertyInfo.GetValue(coord);
+                var coordItemProp = new CoordTreeItem(propName, propValue);
+                coordItemProp.NodePropertyInfo = propertyInfo;
+                coordItemProp.SetParent(coordItem);
+                coordItemProp.ParentObject = coord;
+                var type = propValue.GetType();
+                if(propValue.GetType().IsClass && propValue.GetType().IsPublic && type != typeof(string))
+                {
+                    SetCoordTreeItem(coordItemProp, propValue);
+                }
+
+                coordItem.Children.Add(coordItemProp);
+             
+            }
+
+            return coordItem;
+        }
+
+
+        private void SetCoordTreeItem(CoordTreeItem parentNode,object parentObject)
+        {
+            var typeInfos = parentObject.GetType().GetProperties();
+            foreach (var propertyInfo in typeInfos)
+            {
+                var propName = propertyInfo.Name;
+                var propValue = propertyInfo.GetValue(parentObject);
+                var coordItemProp = new CoordTreeItem(propName, propValue);
+                coordItemProp.NodePropertyInfo = propertyInfo;
+                coordItemProp.SetParent(parentNode);
+                coordItemProp.ParentObject = parentObject;
+                if(propName == "Name")
+                {
+                    parentNode.Name = propValue.ToString();
+                }
+                if(propValue != null)
+                {
+                    var type = propValue.GetType();
+                    if (propValue.GetType().IsClass && propValue.GetType().IsPublic && type != typeof(string))
+                    {
+                        var parse = propValue.GetType().GetCustomAttribute<ParseAttribute>();
+                        if (parse != null)
+                        {
+                            if (parse.IsParse)
+                            {
+                                SetCoordTreeItem(coordItemProp, propValue);
+                            }
+                        }
+                        else
+                        {
+                            SetCoordTreeItem(coordItemProp, propValue);
+                        }
+
+                    }
+                }
+       
+                parentNode.AddChild(coordItemProp);
+            }
+            
+        }
+
+        [RelayCommand]
+        private void CoordTreeSelectionChanged(CoordTreeItem selectedNode)
+        {
+            Dictionary<string, object> param = new Dictionary<string, object>();
+            if (selectedNode.NodePropertyInfo != null)
+            {
+                var type = selectedNode.NodePropertyInfo.PropertyType;
+                if(type == typeof(string) || type == typeof(int) || type == typeof(double))
+                {
+                    param.Add("NodeParam", selectedNode);
+
+                    //显示编辑界面
+                    var textEditView = NavContainer.NavService.Services.GetService<TextEditView>();
+                    var textEditViewModel = NavContainer.NavService.Services.GetService<TextEditViewModel>();
+                    textEditView.DataContext = textEditViewModel;
+                    CoordEditView = textEditView;
+                    textEditViewModel.NavigateTo(param);
+                  
+                }
+                else if(type.IsEnum)
+                {
+                    //显示枚举界面
+                    param.Add("NodeParam", selectedNode);
+
+                    //显示编辑界面
+                    var textEditView = NavContainer.NavService.Services.GetService<EnumEditView>();
+                    var textEditViewModel = NavContainer.NavService.Services.GetService<EnumEditViewModel>();
+                    textEditView.DataContext = textEditViewModel;
+                    textEditViewModel.NavigateTo(param);
+                    CoordEditView = textEditView;
+                }
+                else if (type.IsClass)
+                {
+                    //特殊类型继续解析
+                    var value = selectedNode.NodePropertyInfo.GetValue(selectedNode.ParentObject);
+                    var attributes = selectedNode.NodePropertyInfo.GetCustomAttributes(typeof(ParseAttribute), false) ;
+                    var parse = attributes[0] as ParseAttribute;
+                    if (parse != null)
+                    {
+                        if (!parse.IsParse)
+                        {
+                            //选取对应的界面和参数
+                        }
+                    }
+
+                }
+                else 
+                {
+                    //暂未解析显示空界面
+                }
+                
+            }
+            else
+            {
+                //编辑界面为空
+            }
+        }
+
+        private void InitCoordTreeItems()
+        { 
+        }
+
+        #endregion
+
+
+        #region 测量
+
+
+
         [ObservableProperty]
         private ObservableCollection<DieInfo> _measureDies = new ObservableCollection<DieInfo>();
 
@@ -643,8 +835,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         [ObservableProperty]
         private Visibility _referenceDiesVisibility;
 
-        [ObservableProperty]
-        private ObservableCollection<CoordinatesInfo> _coordinates = new ObservableCollection<CoordinatesInfo>();
+
 
         private CoordinatesInfo _selectedCoordinates;
         public CoordinatesInfo SelectedCoordinates
@@ -666,49 +857,9 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         }
 
 
-        [RelayCommand]
-        private void AddCoordinates()
-        {
-            string name = "Coordinates";
-            for (int i = 0; i <1000; i++)
-            {
-                name = "Coordinates" + i+1;
-                bool isExist = false;
-                foreach (var coord in Coordinates)
-                {
-                    if (coord.Name == name)
-                    {
 
-                        isExist = true;
-                    }
-                }
-                if(!isExist)
-                {
-                    break;
-                }
-            }
-            
-            CoordinatesInfo coordinates = new CoordinatesInfo(name);
-            Coordinates.Add(coordinates);
-        }
 
-        [RelayCommand]
-        private void DeleteCoordinates()
-        {
-            if(SelectedCoordinates == null)
-            {
-                MessageBox.Show("请先选择一个坐标系！");
-                return;
-            }
-            if (MessageBox.Show($"确定要删除吗{SelectedCoordinates.Name}？", "Tips", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
-            {
-                if (Coordinates.Count > 0)
-                {
-                    Coordinates.Remove(SelectedCoordinates);
-                }
-            }
 
-        }
         #endregion
 
         #region 公共参数
