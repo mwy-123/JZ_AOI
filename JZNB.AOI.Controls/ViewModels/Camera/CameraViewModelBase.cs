@@ -878,6 +878,13 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
             ImageDisplayService?.DrawRectangle2();
         }
 
+        /// <summary>
+        /// 绘制旋转矩形
+        /// </summary>
+        public RoiItem DrawRotatedRectangle(string name)
+        {
+            return ImageDisplayService?.DrawRectangle2(name);
+        }
 
         /// <summary>
         /// 绘制圆形

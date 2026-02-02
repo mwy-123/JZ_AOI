@@ -380,7 +380,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
                 return false;
             }
 
-            CaliperInfo caliper = mark.CaliperInfos.FirstOrDefault().GetCaliperInfo();
+            CaliperInfo caliper = mark.CaliperInfo.GetCaliperInfo();
             HObject h_image = new HObject();
             HOperatorSet.ReadImage(out h_image, savePath);
             var caliperPos = HalconService.GetMarkeLocal(h_image, caliper);
@@ -790,7 +790,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
                         }
                         mark = markInfo.Mark;
                         _motionService.AxesAbsMove3D(mark);
-                        _motionService.SetCameraFixedTigger(true);
+                        _motionService.IoControl!.SetCameraFixedTigger(true);
                     }
                     catch (Exception ex)
                     {
@@ -1013,7 +1013,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
         /// <returns></returns>
         private bool GetImageMarkStagePos(MarkPosition mark,FrameData image,Position2D stagePos)
         {
-            CaliperInfo caliper = mark.CaliperInfos.FirstOrDefault().GetCaliperInfo();
+            CaliperInfo caliper = mark.CaliperInfo.GetCaliperInfo();
             HObject h_image = new HObject();
             h_image.Dispose();
             h_image = image.ToHImage();

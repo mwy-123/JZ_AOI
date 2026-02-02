@@ -15,7 +15,7 @@ namespace JZNB.AOI.Model.UIInteraction
         public GuideLayer() : base(DisplayLayerType.Guides)
         {
             // 初始化 RowColumn
-            RowColumn = new RowColumn();
+            RowColumn = new RowColumnPos();
         }
 
         /// <summary>
@@ -26,7 +26,7 @@ namespace JZNB.AOI.Model.UIInteraction
         /// <summary>
         /// 十字线的中心坐标
         /// </summary>
-        public RowColumn RowColumn { get; set; }
+        public RowColumnPos RowColumn { get; set; }
 
         /// <summary>
         /// 十字线颜色
@@ -78,7 +78,7 @@ namespace JZNB.AOI.Model.UIInteraction
         /// 获取十字中线坐标的位置
         /// </summary>
         /// <returns></returns>
-        public RowColumn GetCrosshairCenterPos()
+        public RowColumnPos GetCrosshairCenterPos()
         { 
             return RowColumn;
         }

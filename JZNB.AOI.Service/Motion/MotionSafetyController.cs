@@ -14,10 +14,11 @@ namespace JZNB.AOI.Service.Motion
 {
     public class MotionSafetyController
     {
-
+        public string ModuleName { get; set; } = "MotionSafetyController";
+        IMotionService? motionService;
         public MotionSafetyController()
         {
-
+            motionService = NavService.Services!.GetRequiredService<IMotionService>();
         }
 
         #region 检查单轴运动安全
@@ -31,7 +32,7 @@ namespace JZNB.AOI.Service.Motion
                 "R" => CheckAxisMotionSafety_R,
                 _ => (pos) =>
                 {
-                    Console.WriteLine($"Unknown axis: {axisName}, always return safe");
+                    LogService.Instance.Warn($"未找到对应轴的安全检查，直接返回true", ModuleName);
                     return true;
                 }
             };
@@ -46,6 +47,12 @@ namespace JZNB.AOI.Service.Motion
         private bool CheckAxisMotionSafety_X(double targetPosition)
         {
             if (!CheckAxisSoftLimit(eAxisName.X.ToString(), targetPosition)) return false;
+            double curYPos = motionService!.AxisY!.GetPosition();
+            if (curYPos < -1 && !motionService.IoControl!.GetBigFlowModuleCylBackArrive())
+            {
+                LogService.Instance.Warn($"大流量模块气缸在伸出状态，Y轴不在安全位置，X轴禁止移动", ModuleName);
+                return false;
+            }
             return true;
         }
         private bool CheckAxisMotionSafety_Z(double targetPosition)
@@ -57,27 +64,15 @@ namespace JZNB.AOI.Service.Motion
         private bool CheckAxisMotionSafety_R(double targetPosition)
         {
             if (!CheckAxisSoftLimit(eAxisName.R.ToString(), targetPosition)) return false;
-
-            return true;
-        }
-        /// <summary>
-        /// 轴软极限检查
-        /// </summary>
-        /// <param name="axisName">轴名</param>
-        /// <param name="targetPosition">目标位置</param>
-        /// <returns></returns>
-        private bool CheckAxisSoftLimit(string axisName, double targetPosition)
-        {
-            AxisInfo axisInfo = GlobalData.AxisInfos.FirstOrDefault(eAxisName => eAxisName.AxisName == axisName)!;
-            double positiveSoftLimit = axisInfo.PositiveSoftLimit;
-            double negativeSoftLimit = axisInfo.NegativeSoftLimit;
-            if (targetPosition > positiveSoftLimit || targetPosition < negativeSoftLimit)
+            double curYPos = motionService!.AxisY!.GetPosition();
+            if (curYPos < -1 && !motionService.IoControl!.GetBigFlowModuleCylBackArrive())
             {
-                LogService.Instance.Warn($"{axisName}轴运动越界，目标位置：{targetPosition}，软极限范围：[{negativeSoftLimit}, {positiveSoftLimit}]", "MotionSafetyController");
+                LogService.Instance.Warn($"大流量模块气缸在伸出状态，Y轴不在安全位置，R轴禁止移动", ModuleName);
                 return false;
             }
             return true;
         }
+
         #endregion
 
         #region 检查单轴回零安全
@@ -99,13 +94,16 @@ namespace JZNB.AOI.Service.Motion
 
         private bool CheckAxisHomeSafety_Y()
         {
-            return true;
+            bool result = false;
+            result = CheckBigFlowModule();
+            return result;
         }
 
         private bool CheckAxisHomeSafety_X()
         {
-
-            return true;
+            bool result = false;
+            result = CheckBigFlowModule();
+            return result;
         }
         private bool CheckAxisHomeSafety_Z()
         {
@@ -115,10 +113,48 @@ namespace JZNB.AOI.Service.Motion
 
         private bool CheckAxisHomeSafety_R()
         {
+            bool result = false;
+            result = CheckBigFlowModule();
 
+            return result;
+        }
+        #endregion
 
+        #region 私有方法
+        /// <summary>
+        /// 轴软极限检查
+        /// </summary>
+        /// <param name="axisName">轴名</param>
+        /// <param name="targetPosition">目标位置</param>
+        /// <returns></returns>
+        private bool CheckAxisSoftLimit(string axisName, double targetPosition)
+        {
+            AxisInfo axisInfo = GlobalData.AxisInfos.FirstOrDefault(eAxisName => eAxisName.AxisName == axisName)!;
+            double positiveSoftLimit = axisInfo.PositiveSoftLimit;
+            double negativeSoftLimit = axisInfo.NegativeSoftLimit;
+            if (targetPosition > positiveSoftLimit || targetPosition < negativeSoftLimit)
+            {
+                LogService.Instance.Warn($"{axisName}轴运动越界，目标位置：{targetPosition}，软极限范围：[{negativeSoftLimit}, {positiveSoftLimit}]", ModuleName);
+                return false;
+            }
             return true;
         }
+
+        private bool CheckBigFlowModule()
+        {
+            if (!motionService!.IoControl!.SetExtendFlowCylinder(false))
+            {
+                LogService.Instance.Warn($"大流量模块气缸缩回失败，大流量模块气缸不在安全位置，禁止回零", ModuleName);
+                return false;
+            }
+            if (!motionService!.IoControl!.GetBigFlowModuleCylBackArrive())
+            {
+                LogService.Instance.Warn($"未检测到大流量模块气缸在缩回状态，大流量模块气缸不在安全位置，禁止回零", ModuleName);
+                return false;
+            }
+            return true;
+        }
+
         #endregion
 
     }

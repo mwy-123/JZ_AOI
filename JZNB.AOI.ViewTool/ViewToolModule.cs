@@ -17,6 +17,10 @@ namespace JZNB.AOI.ViewTool
         {
             NavService.Container.AddTransient<SetModelFindArgDialog>();
             NavService.Container.AddTransient<SetModelFindArgDialogModel>();
+            NavService.Container.AddTransient<TextEditView>();
+            NavService.Container.AddTransient<TextEditViewModel>();
+            NavService.Container.AddTransient<EnumEditView>();
+            NavService.Container.AddTransient<EnumEditViewModel>();
         }
 
         private static void Initialize()

@@ -100,9 +100,6 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
             }
         }
 
-
-
-
         public void UpdateCellColor(int row, int column, double value)
         {
 

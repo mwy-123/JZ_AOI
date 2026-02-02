@@ -1420,10 +1420,17 @@ namespace JZNB.AOI.Common
         //把两个或者多个Mark作为参考坐标系
         ReferenceByMark
     }
+    public enum CoordinatesType
+    {
+        //wafer全局坐标系
+        WaferCoordinates,
+        //一个unit内部坐标系
+        UnitCoordinates
+    }
 
     public enum CaliperNumber
     {
-        One = 1,
-        Two = 2,
+        One ,
+        Two,
     }
 }

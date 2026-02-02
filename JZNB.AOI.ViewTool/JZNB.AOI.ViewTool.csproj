@@ -23,4 +23,10 @@
     <Folder Include="Dialog\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Update="View\EnumEditView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+  </ItemGroup>
+
 </Project>

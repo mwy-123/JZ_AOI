@@ -45,7 +45,7 @@ namespace JZNB.AOI.Model
         /// <summary>
         /// Die所在的Unit行列坐标
         /// </summary>
-        public RowColumn UnitRowColumn { get; set; }
+        public RowColumnPos UnitRowColumn { get; set; }
 
         public bool IsUseShapeModel {  get; set; } = true;
         public LightArg LightArg { get; set; } = new LightArg();
@@ -55,7 +55,7 @@ namespace JZNB.AOI.Model
         /// <summary>
         /// Die所在的Die行列坐标
         /// </summary>
-        public RowColumn DieRowColumn { get; set; }
+        public RowColumnPos DieRowColumn { get; set; }
 
         /// <summary>
         /// 卡尺检测阈值
@@ -63,7 +63,7 @@ namespace JZNB.AOI.Model
         public double VisionThreshold { get; set;}
 
         public CaliperNumber CaliperNumber { get; set; }
-        public List<CaliperSave> CaliperInfos { get; set; } = new List<CaliperSave>();
+        public CaliperSave CaliperInfo { get; set; } = new CaliperSave();
 
         /// <summary>
         /// 测高位置相对本mark拍照位置偏移量

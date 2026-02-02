@@ -1,8 +1,10 @@
-﻿using JZNB.AOI.Common;
+﻿using HalconDotNet;
+using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
@@ -29,6 +31,8 @@ namespace JZNB.AOI.Service.VisionService
             _motionService = NavService.Services?.GetService<IMotionService>();
         }
         BlockingCollection<FrameData> _images = new BlockingCollection<FrameData>();
+
+
         private void GrabAll(string cameraKey,List<MarkPosition> marks)
         {
             var camera = _cameraService.GetCamera(cameraKey);   
@@ -64,6 +68,13 @@ namespace JZNB.AOI.Service.VisionService
             res.Y = scale.Y;
             return res;
         }
+
+        /// <summary>
+        /// 切换镜头
+        /// </summary>
+        /// <param name="cameraKey"></param>
+        /// <param name="lensKey"></param>
+        /// <returns></returns>
         public static bool ChangeLens(string cameraKey, string lensKey)
         {
             var cameraService = NavService.Services?.GetService<ICameraService>();
@@ -82,6 +93,7 @@ namespace JZNB.AOI.Service.VisionService
                 return false;
             }
         }
+
         public static FrameData Move3DAnGrabOne(Position3D pos,string cameraKey )
         {
             if(pos == null)
@@ -198,6 +210,14 @@ namespace JZNB.AOI.Service.VisionService
             var grabCamera = _cameraService.GetCamera(cameraKey);
             //grabCamera.
         }
+        /// <summary>
+        /// 获取两个相机的位置关系，old - target 用法:targetPos - offset
+        /// </summary>
+        /// <param name="targetCameraKey"></param>
+        /// <param name="tagretLensKey"></param>
+        /// <param name="oldCameraKey"></param>
+        /// <param name="oldLensKey"></param>
+        /// <returns></returns>
         public static Position3D GetOffsetByKey(string targetCameraKey, string tagretLensKey, string oldCameraKey , string oldLensKey)
         {
 

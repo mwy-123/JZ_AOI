@@ -1,10 +1,12 @@
 ﻿<UserControl x:Class="JZNB.AOI.Controls.Views.Motion.AxisUC"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Motion"
              xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:icon="http://metro.mahapps.com/winfx/xaml/iconpacks"
              xmlns:vm="clr-namespace:JZNB.AOI.Controls.ViewModels.Motion"
              d:DataContext="{d:DesignInstance vm:AxisViewModel}"
              mc:Ignorable="d"
@@ -113,11 +115,58 @@
                 <ColumnDefinition />
             </Grid.ColumnDefinitions>
             <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
                 <GroupBox Header="Run Operate"
-                          Height="320"
+                          Height="330"
                           VerticalAlignment="Top"
                           FontSize="20">
                     <local:SingleAxisUC />
+                </GroupBox>
+                <GroupBox Header="All Axis"
+                          Grid.Row="1"
+                          Background="White"
+                          VerticalAlignment="Top"
+                          FontSize="20">
+                    <WrapPanel>
+                        <Button Command="{Binding AllEnableCommand}"
+                                Background="{Binding AllEnableState,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Margin="5"
+                                Width="100"
+                                Height="36"
+                                hc:BorderElement.CornerRadius="4"
+                                ToolTip="XYZR四个轴全部回原">
+                            <StackPanel Orientation="Horizontal">
+                                <icon:PackIconMaterial Kind="ElectricSwitchClosed"
+                                                       Width="16"
+                                                       Height="16"
+                                                       VerticalAlignment="Center" />
+                                <TextBlock Text="{StaticResource AllEnable}"
+                                           Margin="5,0,0,0"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding AllHomeCommand}"
+                                Style="{StaticResource ButtonPrimary}"
+                                Margin="5"
+                                Width="100"
+                                Height="36"
+                                hc:BorderElement.CornerRadius="4"
+                                ToolTip="XYZR四个轴全部回原">
+                            <StackPanel Orientation="Horizontal">
+                                <icon:PackIconMaterial Kind="Axis"
+                                                       Width="16"
+                                                       Height="16"
+                                                       VerticalAlignment="Center" />
+                                <TextBlock Text="{StaticResource AllHome}"
+                                           Margin="5,0,0,0"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        
+                    </WrapPanel>
                 </GroupBox>
                 <i:Interaction.Triggers>
                     <i:EventTrigger EventName="Unloaded">
@@ -304,8 +353,8 @@
                                 <ColumnDefinition Width="55" />
                                 <ColumnDefinition Width="90" />
                                 <ColumnDefinition Width="90" />
-                                <ColumnDefinition Width="90"/>
-                                <ColumnDefinition Width="90"/>
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="90" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="{DynamicResource AxisName}"
                                        Style="{StaticResource TBlockStyle }"
@@ -320,9 +369,9 @@
                                        Grid.Row="0"
                                        Grid.Column="2" />
                             <TextBlock Text="{DynamicResource AxisClear}"
-                                             Style="{StaticResource TBlockStyle }"
-                                             Grid.Row="0"
-                                             Grid.Column="3" />
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="3" />
                             <TextBlock Text="{DynamicResource AxisSpeed}"
                                        Style="{StaticResource TBlockStyle }"
                                        Grid.Row="0"
@@ -355,16 +404,16 @@
                                     Grid.Row="1"
                                     Grid.Column="2" />
                             <Button Content="{DynamicResource AxisClear}"
-                                              Command="{Binding FaultClearCommand}"
-                                              CommandParameter="X"
-                                              VerticalAlignment="Center"
-                                              HorizontalAlignment="Center"
-                                              Margin="5"
-                                              Width="70"
-                                              Height="25"
-                                              Padding="0"
-                                              Grid.Row="1"
-                                              Grid.Column="3" />
+                                    Command="{Binding FaultClearCommand}"
+                                    CommandParameter="X"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="5"
+                                    Width="70"
+                                    Height="25"
+                                    Padding="0"
+                                    Grid.Row="1"
+                                    Grid.Column="3" />
                             <TextBlock Text="Y"
                                        Style="{StaticResource TBlockStyle }"
                                        Grid.Row="2"

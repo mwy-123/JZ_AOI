@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace JZNB.AOI.Common
 {
-    public class RowColumn: ObservableObject
+    public class RowColumnPos: ObservableObject
     {
         private double _row;
         public double Row 
@@ -23,10 +23,40 @@ namespace JZNB.AOI.Common
             set => SetProperty(ref _column, value);
         }
 
+        public RowColumnPos()
+        {
+        }
+        public RowColumnPos(double row, double column)
+        {
+            Row = row;
+            Column = column;
+        }
+        public override string ToString()
+        {
+            return $"{Row},{Column}";
+        }
+    }
+
+    public class RowColumn : ObservableObject
+    {
+        private int _row;
+        public int Row
+        {
+            get => _row;
+            set => SetProperty(ref _row, value);
+        }
+
+        private int _column;
+        public int Column
+        {
+            get => _column;
+            set => SetProperty(ref _column, value);
+        }
+
         public RowColumn()
         {
         }
-        public RowColumn(double row, double column)
+        public RowColumn(int row, int column)
         {
             Row = row;
             Column = column;
@@ -84,6 +114,11 @@ namespace JZNB.AOI.Common
             X = x;
             Y = y;
             Z = z;
+        }
+
+        public override string ToString()
+        {
+            return $"{X.ToString("0.00000")},{Y.ToString("0.00000")},{Z.ToString("0.00000")}";
         }
     }
 

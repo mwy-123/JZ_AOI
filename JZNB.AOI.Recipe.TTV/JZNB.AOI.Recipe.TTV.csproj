@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<Nullable>enable</Nullable>
+		<UseWPF>true</UseWPF>
+		<ImplicitUsings>enable</ImplicitUsings>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\JZNB.AOI.Common\JZNB.AOI.Common.csproj" />
+		<ProjectReference Include="..\JZNB.AOI.Globals\JZNB.AOI.Globals.csproj" />
+		<ProjectReference Include="..\JZNB.AOI.Model\JZNB.AOI.Model.csproj" />
+		<ProjectReference Include="..\JZNB.AOI.NavContainer\JZNB.AOI.NavContainer.csproj" />
+		<ProjectReference Include="..\JZNB.AOI.Recipe.Warpagr\JZNB.AOI.Recipe.Warpage.csproj" />
+		<ProjectReference Include="..\JZNB.AOI.ViewTool\JZNB.AOI.ViewTool.csproj" />
+	</ItemGroup>
+
+</Project>

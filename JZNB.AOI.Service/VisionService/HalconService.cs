@@ -235,7 +235,7 @@ namespace JZNB.AOI.Service.VisionService
 
 
             HTuple hv_ModelID = new HTuple();
-            HOperatorSet.ReadShapeModel(shapeModelFindArg.TemplatePath, out hv_ModelID);
+            HOperatorSet.ReadShapeModel(shapeModelFindArg.ModelPath, out hv_ModelID);
 
             hv_Row.Dispose(); hv_Column.Dispose(); hv_Angle.Dispose(); hv_Score.Dispose();
             HOperatorSet.FindShapeModel(ho_Image, hv_ModelID, shapeModelFindArg.AngleStart, shapeModelFindArg.AngleExtent, shapeModelFindArg.MinScore, 0, shapeModelFindArg.MaxOverlop, shapeModelFindArg.SubPixel, shapeModelFindArg.NumLevels, shapeModelFindArg.Greediness, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
@@ -379,7 +379,7 @@ namespace JZNB.AOI.Service.VisionService
             {
                 return false;
             }
-            if (!File.Exists(shapeModelFindArg.TemplatePath))
+            if (!File.Exists(shapeModelFindArg.ModelPath))
             {
                 return false;
             }
@@ -393,7 +393,7 @@ namespace JZNB.AOI.Service.VisionService
             try
             {
                 ho_Image = imageData.ToHImage();
-                HOperatorSet.ReadShapeModel(shapeModelFindArg.TemplatePath, out hv_ModelID);
+                HOperatorSet.ReadShapeModel(shapeModelFindArg.ModelPath, out hv_ModelID);
             }
             catch
             {
@@ -458,7 +458,7 @@ namespace JZNB.AOI.Service.VisionService
             {
                 return false;
             }
-            if (!File.Exists(shapeModelFindArg.TemplatePath) || !File.Exists(shapeModelFindArg.ImagePath))
+            if (!File.Exists(shapeModelFindArg.ModelPath) || !File.Exists(shapeModelFindArg.ImagePath))
             {
                 return false;
             }
@@ -472,7 +472,7 @@ namespace JZNB.AOI.Service.VisionService
 
             HTuple hv_ModelID = new HTuple();
 
-            HOperatorSet.ReadShapeModel(shapeModelFindArg.TemplatePath, out hv_ModelID);
+            HOperatorSet.ReadShapeModel(shapeModelFindArg.ModelPath, out hv_ModelID);
 
             hv_Row.Dispose(); hv_Column.Dispose(); hv_Angle.Dispose(); hv_Score.Dispose();
             HOperatorSet.FindShapeModel(ho_Image, hv_ModelID, shapeModelFindArg.AngleStart, shapeModelFindArg.AngleExtent, shapeModelFindArg.MinScore, shapeModelFindArg.NumMatcher, shapeModelFindArg.MaxOverlop, shapeModelFindArg.SubPixel, shapeModelFindArg.NumLevels, shapeModelFindArg.Greediness, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
@@ -573,7 +573,7 @@ namespace JZNB.AOI.Service.VisionService
         }
         public static List<ShapeMatchResult> FindAllNCC(string imagePath, NCCModelFindArg nccModelFindArg)
         {
-            if (File.Exists(nccModelFindArg.TemplatePath) == false)
+            if (File.Exists(nccModelFindArg.ModelPath) == false)
             {
                 return new List<ShapeMatchResult>();
             }
@@ -590,7 +590,7 @@ namespace JZNB.AOI.Service.VisionService
 
             HTuple hv_ModelID = new HTuple();
 
-            HOperatorSet.ReadNccModel(nccModelFindArg.TemplatePath, out hv_ModelID);
+            HOperatorSet.ReadNccModel(nccModelFindArg.ModelPath, out hv_ModelID);
 
             hv_Row.Dispose(); hv_Column.Dispose(); hv_Angle.Dispose(); hv_Score.Dispose();
             //HOperatorSet.FindNccModel(ho_Image, hv_ModelID, -0.39, 0.79, sorce, 0, 0.5,"true", 0, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
@@ -777,7 +777,7 @@ namespace JZNB.AOI.Service.VisionService
         {
             result = new ShapeMatchResult();
             sorce = 0;
-            if (File.Exists(modelFindArg.TemplatePath) == false)
+            if (File.Exists(modelFindArg.ModelPath) == false)
             {
                 return false;
             }
@@ -792,7 +792,7 @@ namespace JZNB.AOI.Service.VisionService
                 ho_Image.Dispose();
                 ho_Image = imageData.ToHImage();
                 HOperatorSet.Rgb1ToGray(ho_Image, out ho_Image);
-                HOperatorSet.ReadNccModel(modelFindArg.TemplatePath, out hv_ModelID);
+                HOperatorSet.ReadNccModel(modelFindArg.ModelPath, out hv_ModelID);
                 hv_Row.Dispose(); hv_Column.Dispose(); hv_Angle.Dispose(); hv_Score.Dispose();
                 //HOperatorSet.FindNccModel(ho_Image, hv_ModelID, -0.39, 0.79, sorce, 0, 0.5,"true", 0, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
                 HOperatorSet.FindNccModel(ho_Image, hv_ModelID, modelFindArg.AngleStart, modelFindArg.AngleExtent, modelFindArg.MinScore, 1, modelFindArg.MaxOverlop, modelFindArg.SubPixel, modelFindArg.NumLevels, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
@@ -1276,7 +1276,161 @@ namespace JZNB.AOI.Service.VisionService
             }
         }
 
+        public static (double x, double y) GetMarkeLocal(FrameData FrameData, CaliperInfo caliperInfo/*, HWindow hWindow*/)
+        {
+            // 参数验证
+            if (caliperInfo == null)
+            {
+                LogService.Instance.Error("CaliperInfo 不能为空");
+                return (double.NaN, double.NaN);
+            }
 
+            if (caliperInfo.RakeParams == null || caliperInfo.RakeParams.Count < 2)
+            {
+                LogService.Instance.Error("卡尺ROI数量不足，需要至少2个卡尺来拟合两条直线");
+                return (double.NaN, double.NaN);
+            }
+
+            // 从 CaliperInfo 中提取参数
+            RoiItem shapeModeRoi = caliperInfo.ShapeModeRoi;
+            HTuple shapeModeHandle = caliperInfo.shapeModeHandle;
+            HObject Image;
+            Image = FrameData.ToHObject();
+            // 模板创建时的参考位置（原始位置）
+            double refRow = shapeModeRoi.Row;
+            double refCol = shapeModeRoi.Col;
+
+            HTuple matchRow, matchCol, matchAngle, matchScore;
+            // 形状模板匹配
+            HOperatorSet.FindShapeModel(
+                       Image,                          // 输入图像
+                       shapeModeHandle,                // 模板句柄
+                       new HTuple(-Math.PI),           // 起始角度
+                       new HTuple(2 * Math.PI),        // 角度范围
+                       new HTuple(0.5),                // 最小匹配分数
+                       new HTuple(1),                  // 最大匹配数量
+                       new HTuple(0.5),                // 最大重叠
+                       "least_squares",                // 子像素精度
+                       new HTuple(0),                  // 金字塔层级
+                       new HTuple(0.9),                // 贪婪度
+                       out matchRow,
+                       out matchCol,
+                       out matchAngle,
+                       out matchScore);
+
+            // 验证匹配结果
+            if (matchScore.Length == 0 || matchScore.D < 0.5)
+            {
+                LogService.Instance.Error($"模板匹配失败，分数: {(matchScore.Length > 0 ? matchScore.D.ToString("F3") : "无")}");
+                matchRow.Dispose();
+                matchCol.Dispose();
+                matchAngle.Dispose();
+                matchScore.Dispose();
+                Image.Dispose();
+                return (double.NaN, double.NaN);
+            }
+
+            // 获取匹配到的位置和角度
+            double foundRow = matchRow.D;
+            double foundCol = matchCol.D;
+            double foundAngle = matchAngle.D;
+
+            // 计算从原始位置到匹配位置的刚性变换矩阵
+            HTuple homMat2D;
+            HOperatorSet.VectorAngleToRigid(
+                refRow, refCol, 0,                      // 原始位置和角度
+                foundRow, foundCol, foundAngle,         // 匹配后的位置和角度
+                out homMat2D);
+
+            // 存储两组边缘点（对应两条直线）
+            List<HTuple> allResultRows = new List<HTuple>();
+            List<HTuple> allResultCols = new List<HTuple>();
+
+            try
+            {
+                // 遍历每个 RakeParam 进行边缘检测
+                foreach (var rakeParam in caliperInfo.RakeParams)
+                {
+                    if (rakeParam.RoiItem == null)
+                    {
+                        LogService.Instance.Warn("RakeParam 中的 RoiItem 为空，跳过");
+                        continue;
+                    }
+
+                    var roi = rakeParam.RoiItem;
+
+                    // 对 ROI 进行仿射变换
+                    double row, col, phi, length1, length2;
+                    TransformRectangle2(homMat2D, roi.Row, roi.Col, roi.Phi, roi.Length1, roi.Length2,
+                        out row, out col, out phi, out length1, out length2);
+
+                    // 创建变换后的临时 ROI（不修改原始 ROI）
+                    RoiItem transformedRoi = new RoiItem
+                    {
+                        Row = row,
+                        Col = col,
+                        Phi = phi,
+                        Length1 = length1,
+                        Length2 = length2,
+                        RoiType = RoiType.RotatedRectangle
+                    };
+
+                    if (rakeParam.RakeInfo == null)
+                    {
+                        LogService.Instance.Error("当前卡尺参数为空");
+                        return (double.NaN, double.NaN);
+                    }
+
+                    RakeCaliperInfo rakeCaliperInfo = (RakeCaliperInfo)rakeParam.RakeInfo!.Clone();
+                    rakeCaliperInfo.SetRakeParam(transformedRoi);
+
+                    // 调用 rake 卡尺工具检测边缘
+                    HObject regions;
+                    HTuple resultRow, resultCol;
+                    rake(Image, out regions, rakeCaliperInfo, out resultRow, out resultCol);
+
+                    // 存储边缘点（注意：这里不能立即释放 resultRow 和 resultCol）
+                    allResultRows.Add(resultRow);
+                    allResultCols.Add(resultCol);
+
+                    // 释放 regions
+                    regions.Dispose();
+                }
+
+                // 调用公共方法计算交点
+                if (FitLinesAndCalculateIntersection(allResultRows, allResultCols, out double x, out double y))
+                {
+                    LogService.Instance.Info($"直线交点计算成功: X={x:F4}, Y={y:F4}");
+                    return (x, y);
+                }
+                else
+                {
+                    LogService.Instance.Error($"直线交点计算失败");
+                    return (double.NaN, double.NaN);
+                }
+            }
+            finally
+            {
+                // 统一释放资源
+                matchRow.Dispose();
+                matchCol.Dispose();
+                matchAngle.Dispose();
+                matchScore.Dispose();
+                homMat2D.Dispose();
+                shapeModeHandle.Dispose();
+                Image.Dispose();
+
+                // 释放边缘点结果
+                foreach (var row in allResultRows)
+                {
+                    row?.Dispose();
+                }
+                foreach (var col in allResultCols)
+                {
+                    col?.Dispose();
+                }
+            }
+        }
         /// <summary>
         /// 对旋转矩形进行仿射变换，返回变换后的矩形参数
         /// </summary>

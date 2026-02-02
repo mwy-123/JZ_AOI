@@ -318,7 +318,7 @@ namespace JZNB.AOI.Service.Motion
         }
 
 
-        public bool EnableServo(bool enable, int timeout = 3000)
+        public bool EnableServo(bool enable, int timeout = 1000)
         {
             if (!IsConnected) return false;
             try
@@ -330,6 +330,7 @@ namespace JZNB.AOI.Service.Motion
                 if (enable && !isEnabled)
                 {
                     Channel.Enable(Axis);
+                    Thread.Sleep(timeout);
                     Channel.WaitMotorEnabled(Axis, 1, timeout);
                 }
                 else if (isEnabled && !enable)
