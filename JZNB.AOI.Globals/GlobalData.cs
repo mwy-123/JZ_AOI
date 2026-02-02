@@ -39,6 +39,12 @@ namespace JZNB.AOI.Globals
         /// 脱机调试流程用，仅限内部使用
         /// </summary>
         public static bool Simulation = true;
+
+        /// <summary>
+        /// 是否使能获取料盒号，仅限内部使用
+        /// </summary>
+        public static bool EnableGetCarrierID = false;
+
         /// <summary>
         /// 控制Job运行
         /// </summary>

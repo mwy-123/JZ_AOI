@@ -340,6 +340,8 @@ namespace JZNB.AOI.Service.EFEM
                 {
                     str = message.Replace("INF", "ACK");
                     SendCommand(str+";\r");
+                    Flag.IsAckReady = true;
+                    LogService.Instance.Debug($" Flag.IsAckReady {isStr} {Flag.IsAckReady}", ModuleName);
                 }
                 else if (message.StartsWith("INF:INIT/ALL"))
                 {

@@ -2125,10 +2125,19 @@ namespace JZNB.AOI.Service.EFEM
         public bool GetCarrierID(eLoadPort loadPort, out string carrierID)
         {
             carrierID = "";
-            if (!GlobalData.CommonConfig.EFEMEnable)
+            if (!GlobalData.EnableGetCarrierID || !GlobalData.CommonConfig.EFEMEnable)
             {
-                carrierID = "AAAAAA";
-                return true;
+                if(loadPort==eLoadPort.LP1)
+                {
+                    carrierID = "AAAAAA";
+                    return true;
+                }
+                else
+                {
+                    carrierID = "BBBBBB";
+                    return true;
+                }
+               
             }
             try
             {

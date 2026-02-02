@@ -222,7 +222,7 @@ namespace JZNB.AOI.Service.Motion
                     if (isArrive) return true;
                     Thread.Sleep(50);
                 }
-                while (Environment.TickCount < timeout);
+                while (Environment.TickCount - tick < timeout);
                 LogService.Instance.Warn($"等待IO:{ioInfo.Name}信号失败,当前值{curValue} 目标值{value}", logModule);
                 return false;
             }
