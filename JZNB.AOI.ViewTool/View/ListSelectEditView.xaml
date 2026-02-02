@@ -1,0 +1,30 @@
+﻿<UserControl x:Class="JZNB.AOI.ViewTool.View.ListSelectEditView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:JZNB.AOI.ViewTool.View"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <Grid>
+       <GroupBox Style="{DynamicResource BaseStyle}" Header="{Binding HeaderStr}">
+            <Grid Margin="6,0,4,0" MinWidth="150" HorizontalAlignment="Center" VerticalAlignment="Top" MaxWidth="300" MinHeight="100" MaxHeight="400">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="query" Command="{Binding QueryCommand}" />
+                    <TextBox Margin="5,0" Text="{Binding QueryText}" MinWidth="100"/>
+                </StackPanel>
+                <ListView Grid.Row="1" ItemsSource="{Binding ListSource}" SelectedItem="{Binding SelectedItem}" Margin="5" >
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="Name" DisplayMemberBinding="{Binding Name}" />
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </Grid>
+       </GroupBox>
+    </Grid>
+</UserControl>
