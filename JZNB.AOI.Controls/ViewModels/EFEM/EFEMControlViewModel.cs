@@ -10,6 +10,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Controls;
 
 namespace JZNB.AOI.Controls.ViewModels.EFEM
 {
@@ -46,6 +47,31 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         /// </summary>
         [ObservableProperty]
         private ObservableCollection<string>? positions;
+
+
+        /// <summary>
+        /// 所有的Led
+        /// </summary>
+        [ObservableProperty]
+        private ObservableCollection<string>? leds;
+
+        /// <summary>
+        /// 所有的Led状态
+        /// </summary>
+        [ObservableProperty]
+        private ObservableCollection<string>? ledStates;
+
+        /// <summary>
+        /// 选择的Led
+        /// </summary>
+        [ObservableProperty]
+        private int selectedLedIndex;
+
+        /// <summary>
+        /// 选择的Led状态
+        /// </summary>
+        [ObservableProperty]
+        private int selectedLedStateIndex;
 
         /// <summary>
         /// 选择的工位
@@ -232,6 +258,109 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 Commons.IsBusy = false;
             });
         }
+
+
+        /// <summary>
+        /// SetLedCommand执行逻辑
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void SetLed()
+        {
+            Task.Run(() =>
+            {
+                Commons.IsBusy = true;
+
+                var towerLed = (eTowerLed)SelectedLedIndex;
+                var ledState = (eLedState)SelectedLedStateIndex;
+
+                efem!.SetTowerLed(towerLed, ledState);
+
+                var str = Utils.TryFindResource("SetLedSucceedStr", "Set Led Succeed");
+                LogService.Info(str, ModuleName);
+
+            }).ContinueWith(t =>
+            {
+                Commons.IsBusy = false;
+            });
+        }
+
+
+        /// <summary>
+        /// SetBuzzeerCommand执行逻辑
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void SetBuzzer(object obj)
+        {
+            Task.Run(() =>
+            {
+                Commons.IsBusy = true;
+
+                eBuzzerState state = Enum.Parse<eBuzzerState>(obj.ToString()!);
+                efem!.SetBuzzer(state);
+                var str = Utils.TryFindResource("SetBuzzerSucceedStr", "Set BuzzerSucceed");
+                LogService.Info(str, ModuleName);
+
+            }).ContinueWith(t =>
+            {
+                Commons.IsBusy = false;
+            });
+        }
+
+        /// <summary>
+        /// TrackStateCommand执行逻辑
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void TrackState()
+        {
+            Task.Run(() =>
+            {
+                Commons.IsBusy = true;
+
+                if (efem.TrackState(out _, out _, out _))
+                {
+                    var str = Utils.TryFindResource("TrackStateSucceedStr", "Track State Succeed");
+                    LogService.Info(str, ModuleName);
+                }
+                else
+                {
+                    var str = Utils.TryFindResource("TrackStateFailedStr", "Track State Failed");
+                    LogService.Info(str, ModuleName);
+                }
+
+               
+
+            }).ContinueWith(t =>
+                {
+                    Commons.IsBusy = false;
+                });
+        }
+
+        /// <summary>
+        /// GetCarrierIDCommand执行逻辑
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void GetCarrierID()
+        {
+            Task.Run(() =>
+            {
+                Commons.IsBusy = true;
+                var lp = (eLoadPort)Enum.Parse(typeof(eLoadPort), SelectedLoadPort!);
+                if (!efem!.GetCarrierID(lp, out _))
+                {
+                    var str = Utils.TryFindResource("GetCarrierIDSucceedStr", "Get Carrier ID Succeed");
+                    LogService.Error(str, ModuleName);
+                }
+                else
+                {
+                    var str = Utils.TryFindResource("GetCarrierIDFailedStr", "Get Carrier ID Failed");
+                    LogService.Info(str, ModuleName);
+                }
+            }).ContinueWith(t =>
+            {
+                Commons.IsBusy = false;
+            });
+        }
+
 
 
         /// <summary>
@@ -483,6 +612,26 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             {
                 Slots.Add(i.ToString());
             }
+
+            Leds = new ObservableCollection<string>();
+            var str = Utils.TryFindResource("RedLedStr", "RED");
+            Leds.Add(str);
+            str = Utils.TryFindResource("GreenLedStr", "GREEN");
+            Leds.Add(str);
+            str = Utils.TryFindResource("BlueLedStr", "BLUE");
+            Leds.Add(str);
+            str = Utils.TryFindResource("YellowLedStr", "YELLOW");
+            Leds.Add(str);
+
+
+            LedStates = new ObservableCollection<string>();
+            str = Utils.TryFindResource("LedOnStr", "ON");
+            LedStates.Add(str);
+            str = Utils.TryFindResource("LedOffStr", "OFF");
+            LedStates.Add(str);
+            str = Utils.TryFindResource("LedBlinkStr", "BLINK");
+            LedStates.Add(str);
+
         }
 
         private void HandleConnectionChanged()
@@ -491,7 +640,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             {
                 NotifyCanExecute();
             });
-         
+
         }
     }
 }

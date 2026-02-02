@@ -230,6 +230,17 @@
     <sys:String x:Key="UpdateCycleStr">Update Cycle</sys:String>
     <sys:String x:Key="EFEMIsNotReadyStr">EFEM Is Not Ready</sys:String>
     <sys:String x:Key="WaitForReadyStr">Wait For Ready</sys:String>
+    <sys:String x:Key="GetCarrierIDSucceedStr">Get Carrier ID Succeed</sys:String>
+    <sys:String x:Key="GetCarrierIDFailedStr">Get Carrier ID Failed</sys:String>
+    <sys:String x:Key="TrackStateStr">Track State</sys:String>
+    <sys:String x:Key="SetStr">Set</sys:String>
+    <sys:String x:Key="SetLedSucceedStr">Set Led Succeed</sys:String>
+    <sys:String x:Key="SetBuzzerSucceedStr">Set Buzzer Succeed</sys:String>
+    <sys:String x:Key="EnumConvertFailedStr">Enum Convert Failed</sys:String>
+    <sys:String x:Key="SetBuzzerOnStr">Set Buzzer On</sys:String>
+    <sys:String x:Key="SetBuzzerOffStr">Set Buzzer Off</sys:String>
+    <sys:String x:Key="TrackStateSucceedStr">Track State Succeed</sys:String>
+    <sys:String x:Key="TrackStateFailedStr">Track State Failed</sys:String>
 
     <!--dxm-->
 
