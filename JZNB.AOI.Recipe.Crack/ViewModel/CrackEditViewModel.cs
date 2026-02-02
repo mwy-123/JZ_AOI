@@ -85,14 +85,6 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         [ObservableProperty]
         private bool showMarkRegion;
 
-
-
-
-
-
-
-
-
         #endregion
 
 

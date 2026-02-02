@@ -139,6 +139,9 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         private ObservableCollection<ObservableCollection<SiteMap>> siteMapList = new();
 
 
+        //[ObservableProperty]
+        //private ObservableCollection<PositionMark>
+
         /// <summary>
         /// 是否显示Site区域
         /// </summary>
