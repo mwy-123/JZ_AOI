@@ -1428,6 +1428,122 @@ namespace JZNB.AOI.Common
         UnitCoordinates
     }
 
+    /// <summary>
+    /// Crack 的 Die拼接方式
+    /// </summary>
+    public enum StitchSiteType : int
+    {
+        /// <summary>
+        /// 康耐视硬拼接
+        /// </summary>
+        [Display(Name = "康耐视硬拼接")]
+        CognexDirectStitch = 0,
+        /// <summary>
+        /// 形状匹配法
+        /// </summary>
+        [Display(Name = "形状匹配法")]
+        JZAlgShapeMatch = 1,
+        /// <summary>
+        /// 纹理匹配法
+        /// </summary>
+        [Display(Name = "纹理匹配法")]
+        JZAlgTextureMatchingMethod = 2,
+        /// <summary>
+        /// 全检
+        /// </summary>
+        [Display(Name = "形状+纹理匹配法")]
+        JZAlgShapeMatchAndTextureMatchingMethod = 3,
+    }
+
+    public enum SelectDieCorner
+    {
+        LeftTop,
+        RightDown
+    }
+
+
+    /// <summary>
+    /// 金字塔层数类型
+    /// </summary>
+    public enum NumLevelsType
+    {
+        [Description("自动计算")]
+        Auto = 0,
+
+        [Description("1层")]
+        Level1 = 1,
+
+        [Description("2层")]
+        Level2 = 2,
+
+        [Description("3层")]
+        Level3 = 3,
+
+        [Description("4层")]
+        Level4 = 4,
+
+        [Description("5层")]
+        Level5 = 5,
+
+        [Description("6层")]
+        Level6 = 6,
+
+        [Description("7层")]
+        Level7 = 7,
+
+        [Description("8层")]
+        Level8 = 8,
+
+        [Description("9层")]
+        Level9 = 9,
+
+        [Description("10层")]
+        Level10 = 10
+    }
+
+    /// <summary>
+    /// 匹配度量方式
+    /// </summary>
+    public enum MetricType
+    {
+        [Description("考虑极性")]
+        use_polarity,
+
+        [Description("忽略全局极性")]
+        ignore_global_polarity,
+
+        [Description("忽略局部极性")]
+        ignore_local_polarity,
+
+        [Description("忽略颜色极性")]
+        ignore_color_polarity
+    }
+
+    /// <summary>
+    /// Site 扫描模式
+    /// </summary>
+    public enum ScanPatternType : int
+    {
+        /// <summary>
+        /// 逐行扫描（每行都从左到右）
+        /// </summary>
+        [Display(Name = "逐行扫描")]
+        RowByRow = 0,
+
+        /// <summary>
+        /// 蛇形扫描（弓字形，奇数行从左到右，偶数行从右到左）
+        /// </summary>
+        [Display(Name = "蛇形扫描")]
+        Snake = 1,
+    }
+
+    public enum CrackPosMarkType
+    {
+        [Display(Name = "对位")]
+        Counterpoint,
+        [Display(Name = "校验")]
+        CheckMark
+    }
     public enum CaliperNumber
     {
         One ,

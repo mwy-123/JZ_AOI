@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using JZ.AOI.Common;
 using JZNB.AOI.Common;
+using JZNB.AOI.Model.RecipeModel.Crack;
 using System.IO;
 
 namespace JZNB.AOI.Model.RecipeModel
@@ -98,6 +99,14 @@ namespace JZNB.AOI.Model.RecipeModel
         {
             get { return _diegapopreation; }
             set { _diegapopreation = value; }
+        }
+
+        private CrackInfo crackInfo = new CrackInfo();
+
+        public CrackInfo CrackInfo
+        {
+            get { return crackInfo; }
+            set { crackInfo = value; }
         }
 
         private TTVMeasure _TTVMeasure = new TTVMeasure();

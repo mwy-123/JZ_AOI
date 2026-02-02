@@ -119,12 +119,12 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// <summary>
         /// 图像宽度
         /// </summary>
-        public long Width { get; set; }
+        public double Width { get; set; }
 
         /// <summary>
         /// 图像高度
         /// </summary>
-        public long Height { get; set; }
+        public double Height { get; set; }
 
         /// <summary>
         /// X偏移

@@ -135,7 +135,44 @@ namespace JZNB.AOI.Service.Motion
             }
         }
 
+        /// <summary>
+        /// 获取XY的机械坐标位置
+        /// </summary>
+        /// <returns></returns>
+        public Position2D GetXYStagePos()
+        {
+            Position2D currentPos = new();
+            currentPos.X = AxisX.GetPosition();
+            currentPos.Y = AxisY.GetPosition();
+            return currentPos;
+        }
 
+        /// <summary>
+        /// 获取XYZ的机械坐标位置
+        /// </summary>
+        /// <returns></returns>
+        public Position3D GetXYZStagePos()
+        {
+            Position3D currentPos = new();
+            currentPos.X = AxisX.GetPosition();
+            currentPos.Y = AxisY.GetPosition();
+            currentPos.Z = AxisZ.GetPosition();
+            return currentPos;
+        }
+
+        /// <summary>
+        /// 获取XYZR 的机械坐标位置
+        /// </summary>
+        /// <returns></returns>
+        public Position GetXYZRStagePos()
+        {
+            Position currentPos = new();
+            currentPos.X = AxisX.GetPosition();
+            currentPos.Y = AxisY.GetPosition();
+            currentPos.Z = AxisZ.GetPosition();
+            currentPos.Theta = AxisR.GetPosition();
+            return currentPos;
+        }
         public bool HomeAllAxises()
         {
             try

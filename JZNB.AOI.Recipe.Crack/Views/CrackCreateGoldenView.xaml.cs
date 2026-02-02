@@ -1,4 +1,6 @@
-﻿using JZNB.AOI.Recipe.Crack.ViewModels;
+﻿using JZNB.AOI.NavContainer;
+using JZNB.AOI.Recipe.Crack.ViewModel;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,14 +19,19 @@ using System.Windows.Shapes;
 namespace JZNB.AOI.Recipe.Crack.Views
 {
     /// <summary>
-    /// CrackView.xaml 的交互逻辑
+    /// CrackAltimetryView.xaml 的交互逻辑
     /// </summary>
-    public partial class CrackView : UserControl
+    public partial class CrackSelectDieView : UserControl
     {
-        public CrackView(CrackViewModel crackViewModel)
+        public CrackSelectDieView()
         {
             InitializeComponent();
-            DataContext = crackViewModel;
+            var viewmodel = NavService.Services?.GetRequiredService<CrackEditViewModel>();
+            if (viewmodel != null)
+            {
+                viewmodel.EnableMultiSelect = false;
+                DataContext = viewmodel;
+            }
         }
     }
 }

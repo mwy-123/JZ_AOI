@@ -109,6 +109,7 @@ namespace JZNB.AOI.Model.Camera.ROI
         }
 
 
+
         /// <summary>
         /// 取消附加ROI
         /// </summary>

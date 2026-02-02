@@ -56,6 +56,7 @@ using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
 using JZNB.AOI.Recipe.Crack.ViewModels;
 using JZNB.AOI.Recipe.DieGapOpreation;
+using JZNB.AOI.Recipe.DieGapOpreation;
 using JZNB.AOI.Recipe.DieShiftModule;
 using JZNB.AOI.Recipe.TTV;
 using JZNB.AOI.Recipe.TTV.ViewModel;
@@ -91,6 +92,16 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Threading;
 using EventInfo = JZNB.AOI.Model.DbModel.Job.EAP.EventInfo;
+using JZNB.AOI.Service.Recipe.Crack;
+using JZNB.AOI.Recipe.Warpage;
+using JZNB.AOI.Recipe.Warpage.Views;
+using JZNB.AOI.Service.Recipe;
+using JZNB.AOI.Service.Recipe.Theta;
+using JZNB.AOI.Service.Recipe.Offset;
+using JZNB.AOI.Service.Recipe.DieShiftRecipe;
+using JZNB.AOI.Recipe.Crack.ViewModel;
+using JZNB.AOI.Recipe.Crack;
+using JZNB.AOI.Service.Recipe.Warpage;
 
 namespace JZNB.AOI.Main
 {
@@ -107,7 +118,7 @@ namespace JZNB.AOI.Main
             LogService.Instance.Init();
             var str = Utils.TryFindResource<string>("AppStartStr", "Application Started");
             LogService.Instance.Info(str, ModuleName);
-            //InitDatabase();//默认屏蔽掉
+            InitDatabase();//默认屏蔽掉
             InitGlobalData();
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
             DispatcherUnhandledException += App_DispatcherUnhandledException;
@@ -352,7 +363,6 @@ namespace JZNB.AOI.Main
 
             NavService.Container.AddSingleton<IAlarmService, AlarmService>();
             NavService.Container.AddSingleton<IUserService, UserService>();
-            NavService.Container.AddSingleton<CrackViewModel>();
             NavService.Container.AddSingleton<ConfigMainViewModel>();
             NavService.Container.AddSingleton<LogViewModel>();
             NavService.Container.AddSingleton<AlarmViewModel>();
@@ -467,6 +477,7 @@ namespace JZNB.AOI.Main
             TTVModule.RegisterModule();
             ViewToolModule.RegisterModule();
 
+            CrackModule.RegisterModule();
         }
         /// <summary>
         /// 数据库初始化

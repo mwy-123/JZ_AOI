@@ -400,5 +400,24 @@
     <!--                                              IO输出部分                                                 -->
 
 
-
+    <!--                                              Crack部分                                                 -->
+    <sys:String x:Key="ActivateAll">ActivateAll</sys:String>
+    <sys:String x:Key="CancelAll">CancelAll</sys:String>
+    <sys:String x:Key="Calculate">Calculate</sys:String>
+    <sys:String x:Key="AxisControl">AxisControl</sys:String>
+    <sys:String x:Key="SetDiePos">SetDiePos</sys:String>
+    <sys:String x:Key="InitDetectionArea">InitDetectionArea</sys:String>
+    <sys:String x:Key="ViewDetectionArea">ViewDetectionArea</sys:String>
+    <sys:String x:Key="CreateModel">CreateModel</sys:String>
+    <sys:String x:Key="SetDieParamer">SetDieParamer</sys:String>
+    <sys:String x:Key="GenerateGolden">GenerateGolden</sys:String>
+    <sys:String x:Key="SelectCreateGoldenDie">SelectCreateGoldenDie</sys:String>
+    <sys:String x:Key="EnableMoveSelectUnit">EnableMoveSelectUnit</sys:String>
+    <sys:String x:Key="ScanDieParam">ScanDieParam</sys:String>
+    <sys:String x:Key="PatDieMap">PatDieMap</sys:String>
+    <sys:String x:Key="LoadUnitMap">LoadUnitMap</sys:String>
+    <sys:String x:Key="SelectRow">SelectRow</sys:String>
+    <sys:String x:Key="SelectCol">SelectCol</sys:String>
+    <sys:String x:Key="CurrentSelectDie">CurrentSelectDie</sys:String>
+    <!--                                              Crack部分                                                 -->
 </ResourceDictionary>

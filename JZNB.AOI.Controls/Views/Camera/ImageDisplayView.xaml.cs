@@ -773,6 +773,7 @@ namespace JZNB.AOI.Controls.Views.Camera
                     _imageWidth = w.D;
                     _imageHeight = h.D;
 
+                    //CurrentHWinow.AttachBackgroundToWindow(_currentDisplayImage);
                     CurrentHWinow.DispObj(_currentDisplayImage);
                 }
                 catch (Exception ex)

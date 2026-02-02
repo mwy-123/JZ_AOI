@@ -396,5 +396,25 @@
     <!--                                              IO输出部分                                                 -->
 
 
+    <!--                                              Crack部分                                                 -->
+    <sys:String x:Key="ActivateAll">激活所有</sys:String>
+    <sys:String x:Key="CancelAll">取消所有</sys:String>
+    <sys:String x:Key="InitDetectionArea">初始化检测区域</sys:String>
+    <sys:String x:Key="ViewDetectionArea">查看检测区域</sys:String>
+    <sys:String x:Key="Calculate">计算</sys:String>
+    <sys:String x:Key="AxisControl">轴控制</sys:String>
+    <sys:String x:Key="SetDiePos">设置机械点位</sys:String>
+    <sys:String x:Key="CreateModel">创建模板</sys:String>
 
+    <sys:String x:Key="SetDieParamer">设置Die参数</sys:String>
+    <sys:String x:Key="GenerateGolden">GenerateGolden</sys:String>
+    <sys:String x:Key="SelectCreateGoldenDie">选择创建Golden的Die</sys:String>
+    <sys:String x:Key="ScanDieParam">扫描Die参数</sys:String>
+    <sys:String x:Key="PatDieMap">拍Die图</sys:String>
+    <sys:String x:Key="EnableMoveSelectUnit">允许移动到指定的晶粒</sys:String>
+    <sys:String x:Key="LoadUnitMap">加载Unit图</sys:String>
+    <sys:String x:Key="SelectRow">选择的行数</sys:String>
+    <sys:String x:Key="SelectCol">选择的列数</sys:String>
+    <sys:String x:Key="CurrentSelectDie">当前所选Die</sys:String>
+    <!--                                              Crack部分                                                 -->
 </ResourceDictionary>

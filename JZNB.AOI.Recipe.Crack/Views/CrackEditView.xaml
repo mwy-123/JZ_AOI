@@ -1,0 +1,143 @@
+﻿<UserControl x:Class="JZNB.AOI.Recipe.Crack.Views.CrackEditView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:camera ="clr-namespace:JZNB.AOI.Controls.Views.Camera;assembly=JZNB.AOI.Controls"
+             xmlns:axis ="clr-namespace:JZNB.AOI.Controls.ViewModels.Camera;assembly=JZNB.AOI.Controls"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:wafermap ="clr-namespace:JZNB.AOI.Controls.Views.Map.Test;assembly=JZNB.AOI.Controls"
+             xmlns:local="clr-namespace:JZNB.AOI.Recipe.Crack.Views"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:icon="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:sv="http://sharpvectors.codeplex.com/svgc/"
+             xmlns:vm ="clr-namespace:JZNB.AOI.Recipe.Crack.ViewModel"
+             mc:Ignorable="d" 
+             d:DataContext="{d:DesignInstance Type=vm:CrackEditViewModel}"
+             d:DesignHeight="850" d:DesignWidth="1200">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="40*"/>
+            <ColumnDefinition Width="60*"/>
+        </Grid.ColumnDefinitions>
+
+        <Grid Grid.Column="0">
+            <TabControl>
+                <TabItem Header="{DynamicResource SelectCreateGoldenDie}">
+                    <local:SelectCreateGoldenDieView/>
+                </TabItem>
+                <TabItem Header="{DynamicResource PatDieMap}">
+                    <local:CrackSelectDieView/>
+                </TabItem>
+                <TabItem Header="{DynamicResource GenerateGolden}">
+
+                </TabItem>
+            </TabControl>
+        </Grid>
+        <Grid Grid.Column="1">
+            <TabControl>
+                <TabItem Header="{DynamicResource WaferMap}">
+                    <wafermap:WaferMapControl 
+                        CurrentRecipe="{Binding CurrentRecipe}"
+                        SelectUnit ="{Binding SelectUnit, Mode=TwoWay}"
+                        SelectedUnitLists="{Binding SelectUnitLists, Mode=TwoWay}"
+                        ShowWaferBoundary="{Binding ShowWaferBoundary, Mode=TwoWay}"
+                        EnableMoveSelectUnit="{Binding EnableMoveSelectUnit, Mode=TwoWay}"
+                        EnableMultiSelect="{Binding EnableMultiSelect, Mode=TwoWay}"/>
+                </TabItem>
+                <TabItem Header="{DynamicResource VisionView}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="5*"/>
+                            <ColumnDefinition Width="95*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0">
+                            <camera:ImageOperationView 
+                                    DrawRectangleCommand="{Binding DrawRectangleCommand}"
+                                    DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
+                                    DrawCircleCommand="{Binding DrawCircleCommand}"
+                                    DrawEllipseCommand="{Binding DrawEllipseCommand}"
+                                    EraserToolCommand="{Binding EraserToolCommand}"                            
+                        
+                                    FitWindowCommand="{Binding FitToWindowCommand}"
+                                    Zoom1To1Command="{Binding Zoom1To1Command}"
+                                    CrosshairCommand="{Binding CrosshairCommand}"
+                                    GridCommand="{Binding GridLinesCommand}"
+                                    SaveImageCommand="{Binding SaveImageCommand}"
+                                    LoadImageCommand="{Binding LoadImageCommand}"/>
+                        </Grid>
+                        <Grid Grid.Column="1">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="5*"/>
+                                <RowDefinition Height="95*"/>
+                            </Grid.RowDefinitions>
+                            <DockPanel Grid.Row="0">
+                                <!-- 右侧控制模块 -->
+                                <WrapPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <!-- 相机选择模块 -->
+                                    <Border BorderBrush="{DynamicResource BorderBrush}" 
+                                Background="Transparent"
+
+                                Padding="0,0,15,0"
+                                Margin="10,0,0,0">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+
+                                            <camera:SelectCameraView ShowRefreshButton="True"
+                                                         CameraSource="{Binding Cameras}"
+                                                         SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"
+                                                         SelectionChangedCommand="{Binding CameraSelectionChangedCommand}"
+                                                         RefreshCommand="{Binding RefreshCamerasCommand}"
+                                                         ComboBoxWidth="160"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <camera:SwitchScopesView
+                                            Lens="{Binding Lens}"
+                                            SelectLens="{Binding SelectLens}"
+                                            LensSelectChangedCommand="{Binding LensSelectChangedCommand}"
+                                            ComboBoxWidth="120"/>
+
+
+                                    <!-- 采集控制模块 -->
+                                    <Border BorderBrush="{DynamicResource BorderBrush}" 
+                                            Background="Transparent"
+                                            Padding="0,0,15,0"
+                                            Margin="10,0,10,0">
+                                        <!-- 采集控制模块 -->
+                                        <camera:GrabView
+                                                Margin="2,0,2,0"     
+                                                IsSingleGrabEnabled="{Binding IsSingleGrabEnabled}"
+                                                IsContinuousGrabEnabled="{Binding IsContinuousGrabEnabled}"
+                                                IsContinuousStartVisible="{Binding IsContinuousStartVisible}"
+                                                IsContinuousStopVisible="{Binding IsContinuousStopVisible}"
+                                                IsIOGrabEnabled="{Binding IsIOGrabEnabled}"
+                                                IsIOStartVisible="{Binding IsIOStartVisible}"
+                                                IsIOStopVisible="{Binding IsIOStopVisible}"
+                        
+                                                SingleGrabCommand="{Binding SingleGrabCommand}"
+                                                ContinuousGrabCommand="{Binding ContinuousGrabCommand}"
+                                                StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}"
+                                                StopIOGrabCommand="{Binding StopContinuousGrabCommand}"
+                                                IOGrabCommand="{Binding IOGrabCommand}"
+                                                SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
+                                    </Border>
+                                </WrapPanel>
+                            </DockPanel>
+                            <camera:ImageDisplayView Grid.Row="1"
+                                IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
+                                DisplayService="{Binding ImageDisplayService,  Mode=TwoWay}"
+                                CurrentHWinow="{Binding HWindowHandle, Mode=TwoWay}"
+                                ROILayers="{Binding ROILayers}"
+                                IsBusy ="{Binding IsBusy}"
+                                IsGrabbing="{Binding SelectedCamera.IsGrabbing}"
+                                FrameCount="{Binding FrameCount}"
+                                IsCalibrating="{Binding IsCalibrating, Mode=TwoWay}"
+                                StatusText="{Binding StatusText}"
+                                Layers="{Binding Layers, Mode=TwoWay}"
+                                FrameData="{Binding CurrentFrameData}"/>
+                        </Grid>
+                    </Grid>
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </Grid>
+</UserControl>

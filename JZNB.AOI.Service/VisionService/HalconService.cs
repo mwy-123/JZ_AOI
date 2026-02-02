@@ -17,7 +17,7 @@ namespace JZNB.AOI.Service.VisionService
 {
     public class HalconService
     {
-        public static bool CreateShapeModel(string imagePath,string modelPath,Rect rect)
+        public static bool CreateShapeModel(string imagePath, string modelPath, Rect rect)
         {
             bool result = true;
             HObject ho_Image, ho_ROI, ho_ImageReduced;
@@ -30,7 +30,7 @@ namespace JZNB.AOI.Service.VisionService
             {
                 ho_Image.Dispose(); ho_ROI.Dispose(); ho_ImageReduced.Dispose(); hv_ModelID.Dispose();
                 HOperatorSet.ReadImage(out ho_Image, imagePath);
-               
+
                 HOperatorSet.GenRectangle1(out ho_ROI, rect.TopLeft.Y, rect.TopLeft.X, rect.BottomRight.Y, rect.BottomRight.X);
 
                 HOperatorSet.ReduceDomain(ho_Image, ho_ROI, out ho_ImageReduced);
@@ -179,7 +179,7 @@ namespace JZNB.AOI.Service.VisionService
             return result;
         }
 
-        public static List<ShapeMatchResult> FindAllShape(string imagePath,  string modelPath, ShapeModelFindArg shapeModelFindArg)
+        public static List<ShapeMatchResult> FindAllShape(string imagePath, string modelPath, ShapeModelFindArg shapeModelFindArg)
         {
             //查找
             HObject ho_Image;
@@ -265,7 +265,7 @@ namespace JZNB.AOI.Service.VisionService
             ho_Image.Dispose();
             return UnitsResult;
         }
-        public static List<ShapeMatchResult> FindAllShape(string imagePath,string modelPath,double score = 0.5)
+        public static List<ShapeMatchResult> FindAllShape(string imagePath, string modelPath, double score = 0.5)
         {
             //查找
             HObject ho_Image;
@@ -308,7 +308,7 @@ namespace JZNB.AOI.Service.VisionService
             ho_Image.Dispose();
             return UnitsResult;
         }
-        public static bool FindOneShapeModel(string imagePath, string modelPath,out ShapeMatchResult result,out double score)
+        public static bool FindOneShapeModel(string imagePath, string modelPath, out ShapeMatchResult result, out double score)
         {
             score = 0;
             //查找
@@ -326,7 +326,7 @@ namespace JZNB.AOI.Service.VisionService
             HTuple hv_Angle = new HTuple(), hv_Score = new HTuple();
 
             HTuple hv_ModelID = new HTuple();
-           
+
             HOperatorSet.ReadShapeModel(modelPath, out hv_ModelID);
 
             hv_Row.Dispose(); hv_Column.Dispose(); hv_Angle.Dispose(); hv_Score.Dispose();
@@ -350,7 +350,7 @@ namespace JZNB.AOI.Service.VisionService
             ho_Image.Dispose();
 
             result = new ShapeMatchResult();
-            if(hv_Row.Length > 0)
+            if (hv_Row.Length > 0)
             {
                 result.Row = hv_Row[0];
                 result.Column = hv_Column[0];
@@ -365,12 +365,12 @@ namespace JZNB.AOI.Service.VisionService
             {
                 return false;
             }
-            
+
             //DrawRes(imagePath, hv_ModelID, hv_Column, hv_Row, hv_Angle);
-   
-        
+
+
         }
-        public static bool FindOneShapeModel(FrameData imageData,ShapeModelFindArg shapeModelFindArg, out ShapeMatchResult result, out double score)
+        public static bool FindOneShapeModel(FrameData imageData, ShapeModelFindArg shapeModelFindArg, out ShapeMatchResult result, out double score)
         {
             score = 0;
             //查找
@@ -412,9 +412,9 @@ namespace JZNB.AOI.Service.VisionService
                 score = 0;
                 return false;
             }
-       
 
-        
+
+
             if (hv_Row.Length > 0)
             {
                 result.Row = hv_Row[0];
@@ -454,7 +454,7 @@ namespace JZNB.AOI.Service.VisionService
             score = 0;
             //查找
             result = new ShapeMatchResult();
-            if(shapeModelFindArg == null)
+            if (shapeModelFindArg == null)
             {
                 return false;
             }
@@ -696,7 +696,7 @@ namespace JZNB.AOI.Service.VisionService
 
         }
 
-        public static bool FindOneNCCModel(string imagePath, string modelPath, NCCModelFindArg modelFindArg,out ShapeMatchResult result, out double sorce)
+        public static bool FindOneNCCModel(string imagePath, string modelPath, NCCModelFindArg modelFindArg, out ShapeMatchResult result, out double sorce)
         {
             result = new ShapeMatchResult();
             sorce = 0;
@@ -721,7 +721,7 @@ namespace JZNB.AOI.Service.VisionService
                 //HOperatorSet.FindNccModel(ho_Image, hv_ModelID, -0.39, 0.79, sorce, 0, 0.5,"true", 0, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
                 HOperatorSet.FindNccModel(ho_Image, hv_ModelID, modelFindArg.AngleStart, modelFindArg.AngleExtent, modelFindArg.MinScore, 1, modelFindArg.MaxOverlop, modelFindArg.SubPixel, modelFindArg.NumLevels, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 sorce = 0;
 
@@ -850,9 +850,180 @@ namespace JZNB.AOI.Service.VisionService
         }
 
 
+        /// <summary>
+        /// 创建模板
+        /// </summary>
+        /// <param name="image">图片</param>
+        /// <param name="region">区域</param>
+        /// <param name="createModelInfo">创建模板参数</param>
+        /// <param name="modelHandle">返回模板句柄</param>
+        /// <returns></returns>
+        public static bool CreateShapeModel(HObject image, HObject region, CreateModelInfo createModelInfo, out HTuple modelHandle)
+        {
+            HTuple modelId = new HTuple();
+            modelHandle = null;
+            try
+            {
+                if (image == null || region == null || createModelInfo == null)
+                {
+                    LogService.Instance.Error("创建模板失败：输入参数无效");
+                    return false;
+                }
+
+                HOperatorSet.CreateShapeModel(
+                    region,
+                    createModelInfo.ToString(),
+                    createModelInfo.AngleStart,
+                    createModelInfo.AngleEnd,
+                    "auto",
+                    "auto",
+                    createModelInfo.MetricType.ToString(),
+                    "auto",
+                    "auto",
+                    out modelId);
+
+                modelHandle = modelId.Clone();
+                LogService.Instance.Info($"形状模板创建成功，模板ID: {modelId}");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"创建形状模板失败: {ex.Message}");
+                return false;
+            }
+            finally
+            {
+                modelId?.Dispose();
+            }
+        }
 
 
-        public static bool ReadTupele(string path,out HTuple hv_Tuples)
+        /// <summary>
+        ///     匹配模板
+        /// </summary>
+        /// <param name="image">图片</param>
+        /// <param name="findModelParam">匹配模板参数</param>
+        /// <param name="result">匹配1结果</param>
+        /// <returns></returns>
+        public static bool FindShapeModel(HObject image, FindModelParam findModelParam, out ShapeMatchResult result)
+        {
+            result = null;
+            HObject searchImage = null;
+            bool needDisposeSearchImage = false;
+
+            try
+            {
+                #region 1. 参数验证
+                if (image == null || !image.IsInitialized())
+                {
+                    LogService.Instance.Error("输入图像为空或未初始化");
+                    return false;
+                }
+
+                if (findModelParam == null)
+                {
+                    LogService.Instance.Error("模板参数为空");
+                    return false;
+                }
+
+                // 获取模板句柄
+                HTuple modelHandle = findModelParam.ShapeModeHandle;
+                if (!findModelParam.IsValidHandle(modelHandle))
+                {
+                    LogService.Instance.Error($"模板 [{findModelParam.ModelName}] 句柄无效");
+                    return false;
+                }
+                #endregion
+
+                HOperatorSet.CopyObj(image, out searchImage, 1, -1);
+
+                #region 3. 执行模板匹配
+                HOperatorSet.FindShapeModel(
+                    searchImage,
+                    modelHandle,
+                    -Math.PI,           // AngleStart: 起始角度 (-180°)
+                    2 * Math.PI,        // AngleExtent: 角度范围 (360°)
+                    0.5,                // MinScore: 最小匹配分数
+                    1,                  // NumMatches: 最大匹配数量
+                    0.5,                // MaxOverlap: 最大重叠率
+                    "least_squares",    // SubPixel: 亚像素精度模式
+                    0,                  // NumLevels: 金字塔层数 (0=使用创建时的值)
+                    0.9,                // Greediness: 贪婪度 (0-1, 越高越快但可能漏检)
+                    out HTuple row,
+                    out HTuple column,
+                    out HTuple angle,
+                    out HTuple score);
+                #endregion
+
+                #region 4. 处理匹配结果
+                if (row.Length > 0 && score.Length > 0)
+                {
+                    result = new ShapeMatchResult
+                    {
+                        Row = row.D,
+                        Column = column.D,
+                        Angle = angle.D,
+                        Score = score.D,
+                        Scale = 1.0,
+                        ModelIndex = 0
+                    };
+
+                    LogService.Instance.Info($"模板 [{findModelParam.ModelName}] 匹配成功，" +
+                        $"位置: ({result.Row:F2}, {result.Column:F2}), " +
+                        $"角度: {result.Angle * 180 / Math.PI:F2}°, " +
+                        $"分数: {result.Score:F3}");
+
+                    return true;
+                }
+                else
+                {
+                    LogService.Instance.Warn($"模板 [{findModelParam.ModelName}] 未找到匹配结果");
+                    return false;
+                }
+                #endregion
+            }
+            catch (HalconException hex)
+            {
+                LogService.Instance.Error($"模板匹配Halcon错误: {hex.GetErrorMessage()}");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"模板匹配失败: {ex.Message}");
+                return false;
+            }
+            finally
+            {
+                searchImage?.Dispose();
+            }
+        }
+
+
+        /// <summary>
+        /// 根据匹配结果计算机械坐标偏移量
+        /// </summary>
+        /// <param name="templatePos">模板匹配返回的像素中心坐标</param>
+        /// <param name="CreateModePos">创建模板时的区域轮廓中心</param>
+        /// <param name="stagePos">当前机械坐标</param>
+        /// <param name="homMat2D">像素到机械的变换矩阵</param>
+        /// <returns></returns>
+        public static Position2D GetPixePosToStagePos(Position2D templatePos, Position2D CreateModePos, Position2D stagePos, HTuple homMat2D)
+        {
+            HTuple mechOffsetX, mechOffsetY;
+            //1、计算像素差值
+            double pixeDiffX = templatePos.X - CreateModePos.X;
+            double pixeDiffY = templatePos.Y - CreateModePos.Y;
+
+            //2、计算机械坐标差值
+            HOperatorSet.AffineTransPoint2d(homMat2D, pixeDiffY, pixeDiffX, out mechOffsetY, out mechOffsetX);
+
+            Position2D newStafePos = new Position2D();
+            newStafePos.X = mechOffsetX + stagePos.X;
+            newStafePos.Y = mechOffsetY + stagePos.Y;
+            return newStafePos;
+        }
+
+        public static bool ReadTupele(string path, out HTuple hv_Tuples)
         {
             hv_Tuples = new HTuple();
             if (File.Exists(path) == false)
@@ -870,7 +1041,7 @@ namespace JZNB.AOI.Service.VisionService
             {
                 return false;
             }
-            
+
         }
         public static bool ReadShapeModel(string path, out HTuple hv_Tuples)
         {
@@ -930,7 +1101,7 @@ namespace JZNB.AOI.Service.VisionService
         /// <param name="IsYAxisReflection">当前计算是否绕Y镜像，默认不镜像</param>
         /// <returns>变换结果，包含角度和中点坐标</returns>
         /// <exception cref="ArgumentException">当点集合不包含恰好2个点时抛出</exception>
-        public static TransformResult CalculateLineInNewCoordinate(List<Model.Point> basePoints, List<Model.Point> targetPoints, bool IsYAxisReflection = false,bool isAngle = false)
+        public static TransformResult CalculateLineInNewCoordinate(List<Model.Point> basePoints, List<Model.Point> targetPoints, bool IsYAxisReflection = false, bool isAngle = false)
         {
             // 检查输入参数
             if (basePoints.Count != 2 || targetPoints.Count != 2)
@@ -983,7 +1154,7 @@ namespace JZNB.AOI.Service.VisionService
             double angle = Math.Atan2(direction.Y, direction.X);
             //角度
             double angleDegree = angle * (180 / Math.PI);
-            if(isAngle)
+            if (isAngle)
             {
                 return new TransformResult(angleDegree, midpoint);
             }
@@ -994,7 +1165,7 @@ namespace JZNB.AOI.Service.VisionService
         }
 
 
-        public static (double x, double y) GetMarkeLocal(HObject Image, RoiItem shapeModeRoi, HTuple shapeModeHandle, List<RoiItem> caliperRoi, int caliperCount,HWindow hWindow)
+        public static (double x, double y) GetMarkeLocal(HObject Image, RoiItem shapeModeRoi, HTuple shapeModeHandle, List<RoiItem> caliperRoi, int caliperCount, HWindow hWindow)
         {
             // 模板创建时的参考位置（原始位置）
             double refRow = shapeModeRoi.Row;
@@ -1002,7 +1173,7 @@ namespace JZNB.AOI.Service.VisionService
             double refAngle = 0;  //创建模板的角度  为0
             HTuple matchRow = new HTuple(), matchCol = new HTuple(), matchAngle = new HTuple(), matchScore = new HTuple();
             HObject hv_rec5 = new HObject();
-            HObject cross = new HObject();  HObject intersectionPoint = new HObject();
+            HObject cross = new HObject(); HObject intersectionPoint = new HObject();
             try
             {
                 hv_rec5.Dispose();
@@ -1505,7 +1676,7 @@ namespace JZNB.AOI.Service.VisionService
         /// <param name="x">输出：交点X坐标（列坐标）</param>
         /// <param name="y">输出：交点Y坐标（行坐标）</param>
         /// <returns>是否成功计算交点</returns>
-        public static bool FitLinesAndCalculateIntersection(List<HTuple> allResultRows,List<HTuple> allResultCols,out double x,out double y)
+        public static bool FitLinesAndCalculateIntersection(List<HTuple> allResultRows, List<HTuple> allResultCols, out double x, out double y)
         {
             // 初始化输出参数
             x = double.NaN;
@@ -2148,7 +2319,7 @@ namespace JZNB.AOI.Service.VisionService
 
                 HObject cross1 = new HObject();
                 HOperatorSet.GenCrossContourXld(out cross1, hv_RowEdge, hv_ColEdge, 3, 3.14);
- 
+
 
                 //清除测量对象句柄
                 HOperatorSet.CloseMeasure(hv_MsrHandle_Measure);

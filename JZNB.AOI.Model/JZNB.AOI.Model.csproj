@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="OpenCvSharp4.Windows" Version="4.11.0.20250507" />
     <PackageReference Include="SqlSugarCore" Version="5.1.4.208" />
     <PackageReference Include="System.IO.Ports" Version="10.0.0" />
@@ -44,7 +45,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Recipe\Crack\" />
     <Folder Include="Turret\" />
   </ItemGroup>
 

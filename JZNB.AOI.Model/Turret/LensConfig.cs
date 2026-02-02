@@ -130,9 +130,6 @@ namespace JZNB.AOI.Model.Turret
         }
 
         #endregion
-        [SugarColumn(IsIgnore = true)]
-        public RoiItem CurrentItem { get; set; }
-
         public int PixelSizeCaliID { get; set; }
 
         public int RotationCenterCaliID { get; set; }
@@ -166,10 +163,11 @@ namespace JZNB.AOI.Model.Turret
         /// </summary>
         /// <param name="imageWidth">图像宽度（像素）</param>
         /// <param name="imageHeight">图像高度（像素）</param>
-        public void CalculateFieldOfView(long imageWidth, long imageHeight)
+        public (double FovX, double FovY) CalculateFieldOfView(double imageWidth, double imageHeight)
         {
             FieldOfViewX = imageWidth * PixelSizeCaliResult.PixelSizeX;
             FieldOfViewY = imageHeight * PixelSizeCaliResult.PixelSizeY;
+            return (FieldOfViewX, FieldOfViewY);
         }
 
         #endregion

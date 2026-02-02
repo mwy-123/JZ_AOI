@@ -8,13 +8,16 @@ using System;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Media;
-using System.Xml.Serialization;  // ★ 添加引用
+using System.Xml.Serialization;
+using Newtonsoft.Json;
+using System.IO;
 
 namespace JZNB.AOI.Model.Camera.ROI
 {
     /// <summary>
     /// ROI项目 - 支持可见性控制
     /// </summary>
+    [JsonObject(MemberSerialization.OptIn)]
     public partial class RoiItem : ObservableObject, IDisposable
     {
         #region 基本属性
@@ -24,6 +27,7 @@ namespace JZNB.AOI.Model.Camera.ROI
         /// <summary>
         /// ROI序号
         /// </summary>
+        [JsonProperty]
         public int RoiIndex
         {
             get { return roindex; }
@@ -35,6 +39,7 @@ namespace JZNB.AOI.Model.Camera.ROI
         /// <summary>
         /// ROI名称
         /// </summary>
+        [JsonProperty]
         public string RoiName
         {
             get { return roiName; }
@@ -45,28 +50,34 @@ namespace JZNB.AOI.Model.Camera.ROI
         /// <summary>
         /// ROI类型
         /// </summary>
-        public RoiType RoiType = RoiType.None;
+        [JsonProperty]
+        public RoiType RoiType { get; set; } = RoiType.None;
 
         /// <summary>
         /// 显示颜色（Halcon颜色名称）
         /// </summary>
-        public string DrawColor = "green";
+        [JsonProperty]
+        public string DrawColor { get; set; } = "green";
 
         /// <summary>
         /// 是否可见
         /// </summary>
-        public bool IsVisible = true;
+        [JsonProperty]
+        public bool IsVisible { get; set; } = true;
 
-        public bool IsSelected = false;
+        [JsonProperty]
+        public bool IsSelected { get; set; } = false;
 
         /// <summary>
         /// 线宽
         /// </summary>
-        public int LineWidth = 2;
+        [JsonProperty]
+        public int LineWidth { get; set; } = 2;
 
         /// <summary>
         /// 备注
         /// </summary>
+        [JsonProperty]
         public string Description = string.Empty;
 
         #endregion
@@ -93,14 +104,17 @@ namespace JZNB.AOI.Model.Camera.ROI
         /// </summary>
         [XmlIgnore]
         public HObject ArrowContour = new HObject();
-        
+
         #endregion
 
         #region 矩形参数 (Rectangle)
-
+        [JsonProperty]
         public int X { get; set; }
+        [JsonProperty]
         public int Y { get; set; }
+        [JsonProperty]
         public int Width { get; set; }
+        [JsonProperty]
         public int Height { get; set; }
 
         public int Row1 => Y;              // 左上角 行坐标
@@ -114,41 +128,49 @@ namespace JZNB.AOI.Model.Camera.ROI
         /// <summary>
         /// 中心点行坐标
         /// </summary>
+        [JsonProperty]
         public double Row { get; set; }
 
         /// <summary>
         /// 中心点列坐标
         /// </summary>
+        [JsonProperty]
         public double Col { get; set; }
 
         /// <summary>
         /// 旋转角度（弧度）
         /// </summary>
+        [JsonProperty]
         public double Phi { get; set; }
 
         /// <summary>
         /// 旋转矩形半长1
         /// </summary>
+        [JsonProperty]
         public double Length1 { get; set; }
 
         /// <summary>
         /// 旋转矩形半长2
         /// </summary>
+        [JsonProperty]
         public double Length2 { get; set; }
 
         /// <summary>
         /// 圆形半径
         /// </summary>
+        [JsonProperty]
         public double Radius { get; set; }
 
         /// <summary>
         /// 椭圆半径1
         /// </summary>
+        [JsonProperty]
         public double Radius1 { get; set; }
 
         /// <summary>
         /// 椭圆半径2
         /// </summary>
+        [JsonProperty]
         public double Radius2 { get; set; }
 
         #endregion
@@ -551,7 +573,8 @@ namespace JZNB.AOI.Model.Camera.ROI
                 Radius1 = this.Radius1,
                 Radius2 = this.Radius2,
             };
-            clone.RebuildRegion();
+            HOperatorSet.CopyObj(Region,out clone.Region,1,-1);
+
 
             return clone;
         }
@@ -601,6 +624,49 @@ namespace JZNB.AOI.Model.Camera.ROI
             rect.height = (int)Height;
             return rect;
         }
+
+        /// <summary>
+        /// 保存ROI到JSON文件
+        /// </summary>
+        /// <param name="path">保存的文件夹路径</param>
+        /// <returns>是否保存成功</returns>
+        public bool SaveToFile(string path)
+        {
+            try
+            {
+                // 参数检查
+                if (string.IsNullOrEmpty(path))
+                    return false;
+
+                // 确保目录存在
+                if (!Directory.Exists(path))
+                {
+                    Directory.CreateDirectory(path);
+                }
+
+                // 拼接完整文件路径: path\RoiName.json
+                string filePath = Path.Combine(path, $"{RoiName}.json");
+
+                // 序列化并保存
+                string json = JsonConvert.SerializeObject(this, Formatting.Indented);
+                File.WriteAllText(filePath, json);
+
+                // 保存Region文件: path\RoiName.reg
+                if (Region != null && Region.IsInitialized())
+                {
+                    string regionPath = Path.Combine(path, $"{RoiName}.reg");
+                    HOperatorSet.WriteRegion(Region, regionPath);
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"保存ROI文件失败: {ex.Message}");
+                return false;
+            }
+        }
+
+
 
 
         public override string ToString()

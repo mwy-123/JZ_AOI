@@ -1,0 +1,24 @@
+﻿<UserControl x:Class="JZNB.AOI.Controls.Views.Map.Test.WaferMapControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Map.Test"
+             xmlns:wafer ="clr-namespace:JZNB.AOI.Controls.Views.Map.Test"
+             mc:Ignorable="d" 
+             d:DesignHeight="820" d:DesignWidth="820"
+             Background="{DynamicResource RegionBrush}">
+
+            <Grid ClipToBounds="True" Background="White" Margin="5">
+                <Viewbox Stretch="Uniform">
+                    <wafer:WaferMapPanel x:Name="waferMapPanel"
+                        Width="{Binding ShowWaferControlWidth, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                        Height="{Binding ShowWaferControlHeight, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        CurrentRecipe="{Binding CurrentRecipe, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        SelectedUnitLists="{Binding SelectedUnitLists, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                        SelectUnit="{Binding SelectUnit, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                        EnableMoveSelectUnit="{Binding EnableMoveSelectUnit, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}" 
+                        EnableMultiSelect="{Binding EnableMultiSelect, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}" />
+                </Viewbox>
+            </Grid>
+</UserControl>
