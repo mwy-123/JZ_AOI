@@ -49,13 +49,9 @@ using JZNB.AOI.Model.DbModel.Tower;
 using JZNB.AOI.Model.Light;
 using JZNB.AOI.Model.Map;
 using JZNB.AOI.Model.Motion;
-using JZNB.AOI.Model.Recipe;
-using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
-using JZNB.AOI.Recipe.Crack.ViewModels;
-using JZNB.AOI.Recipe.DieGapOpreation;
 using JZNB.AOI.Recipe.DieGapOpreation;
 using JZNB.AOI.Recipe.DieShiftModule;
 using JZNB.AOI.Recipe.TTV;
@@ -92,16 +88,7 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Threading;
 using EventInfo = JZNB.AOI.Model.DbModel.Job.EAP.EventInfo;
-using JZNB.AOI.Service.Recipe.Crack;
-using JZNB.AOI.Recipe.Warpage;
-using JZNB.AOI.Recipe.Warpage.Views;
-using JZNB.AOI.Service.Recipe;
-using JZNB.AOI.Service.Recipe.Theta;
-using JZNB.AOI.Service.Recipe.Offset;
-using JZNB.AOI.Service.Recipe.DieShiftRecipe;
-using JZNB.AOI.Recipe.Crack.ViewModel;
 using JZNB.AOI.Recipe.Crack;
-using JZNB.AOI.Service.Recipe.Warpage;
 
 namespace JZNB.AOI.Main
 {

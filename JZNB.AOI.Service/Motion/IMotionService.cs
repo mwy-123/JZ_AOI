@@ -120,23 +120,5 @@ namespace JZNB.AOI.Service.Motion
         /// </summary>
         /// <returns></returns>
         Position GetXYZRStagePos();
-
-        /// <summary>
-        /// 获取XY的机械坐标位置
-        /// </summary>
-        /// <returns></returns>
-        Position2D GetXYStagePos();
-
-        /// <summary>
-        /// 获取XYZ的机械坐标位置
-        /// </summary>
-        /// <returns></returns>
-        Position3D GetXYZStagePos();
-
-        /// <summary>
-        /// 获取XYZR 的机械坐标位置
-        /// </summary>
-        /// <returns></returns>
-        Position GetXYZRStagePos();
     }
 }
