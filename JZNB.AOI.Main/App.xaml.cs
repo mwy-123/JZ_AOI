@@ -81,6 +81,8 @@ using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.Service.Sequence;
 using JZNB.AOI.Service.Turret;
 using JZNB.AOI.Service.User;
+using JZNB.AOI.Service.VisionService;
+using JZNB.AOI.ViewTool;
 using Microsoft.Extensions.DependencyInjection;
 using Secs4Net;
 using SqlSugar;
@@ -111,6 +113,7 @@ namespace JZNB.AOI.Main
             DispatcherUnhandledException += App_DispatcherUnhandledException;
             Exit += App_Exit;
             ModuleInit();
+            ReflectionDicService.Init();
             RegisterServices();
             NavService.Build();
             InitHardware();
@@ -462,6 +465,8 @@ namespace JZNB.AOI.Main
             WarpageModule.RegisterModule();
             DieGapOpreationModule.RegisterModule();
             TTVModule.RegisterModule();
+            ViewToolModule.RegisterModule();
+
         }
         /// <summary>
         /// 数据库初始化

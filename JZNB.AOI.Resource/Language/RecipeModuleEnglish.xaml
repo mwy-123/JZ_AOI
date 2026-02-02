@@ -168,4 +168,6 @@
     <sys:String x:Key="Mark2">Mark2</sys:String>
     <sys:String x:Key="Unit">Unit</sys:String>
     <sys:String x:Key="Grab">Grab</sys:String>
+    <sys:String x:Key="SetMeasureArgs">Set measure args</sys:String>
+
 </ResourceDictionary>

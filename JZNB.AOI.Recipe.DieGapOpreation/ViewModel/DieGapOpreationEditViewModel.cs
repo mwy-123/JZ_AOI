@@ -191,7 +191,11 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         private void BeginPickOnUnitMap(DieGapSiteType type, string roiName)
         {
             if (!EnsureUnitMapDisplayReady($"BeginPick-{type}")) return;
-
+            if (Sites.Count >= MaxPoints)
+            {
+                StatusText = $"最多{MaxPoints}个点位";
+                return;
+            }
             try
             {
                 _pendingPickType = type;
@@ -204,12 +208,12 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 if (roi == null)
                 {
                     StatusText = $"BeginPick失败：DrawRectangle返回null";
-                    return;
+                    return;  
                 }
 
                 // 生成drawing object参数（此时是默认位置）
                 roi.GenerateParameter(isGenRegion: false);
-
+                  
                 // 记录为当前选点ROI
                 _unitMapPickRoi = roi; 
 
@@ -277,7 +281,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 {
                     LogService.Error($"获取机械坐标失败: {matPath}", "DieGapEdit");
                 }
-                var lensOffset = new Position3D();
+                var lensOffset = new Position3D(); 
                  lensOffset = SynthesisService.GetOffsetByKey(SelectedCamera?.GetKey(), SelectLens?.Name, _currentRecipe.WaferUnitInfo.UnitImageCameraKey, _currentRecipe.WaferUnitInfo.UnitImageLensKey);
 
                 x = x - lensOffset.X;

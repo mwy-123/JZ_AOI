@@ -166,4 +166,7 @@
     <sys:String x:Key="Mark2">Mark2</sys:String>
     <sys:String x:Key="Unit">Unit</sys:String>
     <sys:String x:Key="Grab">拍图</sys:String>
+    <sys:String x:Key="SetMeasureArgs">设置量测参数</sys:String>
+    
+    
 </ResourceDictionary> 

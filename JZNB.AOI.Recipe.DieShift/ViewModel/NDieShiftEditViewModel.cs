@@ -1164,7 +1164,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             IsEnable = _dieShift.IsEnable;
             ReferenceMarkType = _dieShift.ReferenceMarkType;
             MeasureMarkType = _dieShift.MeasureMarkType;
-            IsOneDie = _dieShift.IsOneDie;
+           // IsOneDie = _dieShift.IsOneDie;
             IsHeightMeasure = _dieShift.IsHeightMeasure;
             IsYAxisReflection = _dieShift.IsYAxisReflection;
             if (_dieShift.ReferenceUnits != null)
@@ -1242,7 +1242,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 _dieShift.MeasureDies = MeasureDies.ToList();
                 _dieShift.MeasureUnits = MeasureUnits.ToList();
                 _dieShift.IsEnable = IsEnable;
-                _dieShift.IsOneDie = IsOneDie;
+                //_dieShift.IsOneDie = IsOneDie;
                 _dieShift.ReferenceMarkType = ReferenceMarkType;
                 _dieShift.MeasureMarkType = MeasureMarkType;
                 _dieShift.IsHeightMeasure = IsHeightMeasure;
