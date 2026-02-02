@@ -28,10 +28,10 @@
                                 <DataGrid.Columns>
                                     <!-- 其他列 -->
                                     <DataGridTextColumn Header="{DynamicResource NameStr}" Binding="{Binding Name}" />
-                                    <DataGridTextColumn Header="{DynamicResource X_mm}" Binding="{Binding X}" />
-                                    <DataGridTextColumn Header="{DynamicResource Y_mm}" Binding="{Binding Y}" />
-                                    <DataGridTextColumn Header="{DynamicResource Z_mm}" Binding="{Binding Z}" />
-                                    <DataGridTextColumn Header="{DynamicResource Theta_°}" Binding="{Binding Theta}" />
+                                    <DataGridTextColumn Header="{DynamicResource X_mm}" Binding="{Binding X,StringFormat={}{0:F8}}" />
+                                    <DataGridTextColumn Header="{DynamicResource Y_mm}" Binding="{Binding Y,StringFormat={}{0:F8}}" />
+                                    <DataGridTextColumn Header="{DynamicResource Z_mm}" Binding="{Binding Z,StringFormat={}{0:F8}}" />
+                                    <DataGridTextColumn Header="{DynamicResource Theta_°}" Binding="{Binding Theta,StringFormat={}{0:F8}}" />
                                     <DataGridCheckBoxColumn Header="{DynamicResource IsUseShapeModel}" Binding="{Binding IsUseShapeModel}"/>
                                     <!-- 按钮列 -->
                                     <!--<DataGridTemplateColumn Header="Test Find">
@@ -69,7 +69,7 @@
                             <StackPanel Orientation="Horizontal" Margin="5,0">
                                 <TextBlock Margin="10,0" Text="{DynamicResource ScoreStr}" VerticalAlignment="Center"/>
                                 <TextBlock Text=":" Margin="3,0" VerticalAlignment="Center"/>
-                                <TextBlock Width="50" Text="{Binding PatternScore,StringFormat={}{0:0000}}" VerticalAlignment="Center"/>
+                                <TextBlock Width="50" Text="{Binding PatternScore,StringFormat={}{0:F3}}" VerticalAlignment="Center"/>
                             </StackPanel>
                             <Button Margin="5" ToolTip="Find selected mark model by currImage" Background="SkyBlue" Content="{DynamicResource TestFindModel}" Command="{Binding TestFindModelCommand}" />
                             <Button Margin="5" ToolTip="Move to mark pos and find selected mark" Background="SkyBlue" Content="{DynamicResource TestFindMark}" Command="{Binding TestFindMarkCommand}" />
@@ -88,7 +88,7 @@
                 <StackPanel Orientation="Horizontal" Margin="5,0">
                     <TextBlock Margin="10,0" VerticalAlignment="Center" Text="{DynamicResource Angle}"/>
                     <TextBlock VerticalAlignment="Center"  Text=":" Margin="3,0"/>
-                    <TextBlock VerticalAlignment="Center" Width="80" Text="{Binding Angle,StringFormat={}{0:000000}}"/>
+                    <TextBlock VerticalAlignment="Center" Width="80" Text="{Binding Angle,StringFormat={}{0:F8}}"/>
                     <TextBlock VerticalAlignment="Center" Text="°"/>
                     <Button Margin="5,0" Content="{DynamicResource TestWaferThetaAlignment}" Command="{Binding TestWaferThetaAlignmentCommand}"/>
 
@@ -150,13 +150,32 @@
                                 <ColumnDefinition Width="12*"/>
                             </Grid.ColumnDefinitions>
                             <cameraControls:ImageOperationView VerticalAlignment="Top" HorizontalAlignment="Left" Grid.Column="0"
-                                DrawRectangleCommand="{Binding DrawRectangleCommand}"
-                                DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
-                                DrawCircleCommand="{Binding DrawCircleCommand}"
-                                DrawEllipseCommand="{Binding DrawEllipseCommand}"
-                                SaveImageCommand="{Binding SaveImageCommand}"
-                                LoadImageCommand="{Binding LoadImageCommand}"/>
-                            <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurrentFrameData}" Grid.ColumnSpan="2" Margin="46,-10,0,10"/>
+                                                    DrawRectangleCommand="{Binding DrawRectangleCommand}"
+                                                    DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
+                                                    DrawCircleCommand="{Binding DrawCircleCommand}"
+                                                    DrawEllipseCommand="{Binding DrawEllipseCommand}"
+                                                    EraserToolCommand="{Binding EraserToolCommand}"                            
+                        
+                                                    FitWindowCommand="{Binding FitToWindowCommand}"
+                                                    Zoom1To1Command="{Binding Zoom1To1Command}"
+                                                    CrosshairCommand="{Binding CrosshairCommand}"
+                                                    GridCommand="{Binding GridLinesCommand}"
+                                                    SaveImageCommand="{Binding SaveImageCommand}"
+                                                    LoadImageCommand="{Binding LoadImageCommand}"/>
+
+
+                            <cameraControls:ImageDisplayView Name="IamgeView"  Grid.ColumnSpan="2" Margin="46,-10,0,10" 
+                                    IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
+                                    DisplayService="{Binding ImageDisplayService,  Mode=TwoWay}"
+                                    CurrentHWinow="{Binding HWindowHandle, Mode=TwoWay}"
+                                    ROILayers="{Binding ROILayers}"
+                                    IsBusy ="{Binding IsBusy}"
+                                    IsGrabbing="{Binding SelectedCamera.IsGrabbing}"
+                                    FrameCount="{Binding FrameCount}"
+                                    IsCalibrating="{Binding IsCalibrating, Mode=TwoWay}"
+                                    StatusText="{Binding StatusText}"
+                                    Layers="{Binding Layers, Mode=TwoWay}"
+                                    FrameData="{Binding CurrentFrameData}"/>
                         </Grid>
                     </Grid>
                 </Grid>

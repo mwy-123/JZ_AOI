@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Serialization;
 
 namespace JZNB.AOI.Model.RecipeModel.Crack
 {
@@ -87,7 +88,7 @@ namespace JZNB.AOI.Model.RecipeModel.Crack
             set { SetProperty(ref dieRelativeUnitPos, value); }
         }
 
-
+        [XmlIgnore]
         public List<FindModelParam> CrackMark { get; set; } = new List<FindModelParam>();
     }
 }

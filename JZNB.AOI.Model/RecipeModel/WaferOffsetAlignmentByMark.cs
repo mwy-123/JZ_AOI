@@ -35,6 +35,7 @@ namespace JZNB.AOI.Model.RecipeModel
         {
             Name = "WaferOffsetAlignmentByMark";
             DisplayName = "Wafer Offset Alignment By Mark";
+            MarkInit();
         }
 
         //标记的识别位置，重置将导致原标记丢失
@@ -47,8 +48,7 @@ namespace JZNB.AOI.Model.RecipeModel
 
         public void MarkInit()
         {
-            OffsetMarkPosition offsetMark = new OffsetMarkPosition("OffsetMark", false);
-            offsetMarks.Add(offsetMark);
+
         }
 
         public override bool Cancel()

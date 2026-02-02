@@ -153,8 +153,8 @@ namespace JZNB.AOI.Recipe.ViewModel
             string tempelateSavePath = Path.Combine(_currentRecipe.RecipeAttachmentPath, waferOffsetAlignmentByMark.Name, SelectedMark.Name + modelExt);
             string imgPath = Path.Combine(_currentRecipe.RecipeRunningDirPath, waferOffsetAlignmentByMark.Name, SelectedMark.Name + ".bmp"); ;
 
-            var dir = Directory.GetDirectories(tempelateSavePath);
-            if (!Directory.Exists(Path.Combine(_currentRecipe.RecipeAttachmentPath, waferOffsetAlignmentByMark.Name)))
+            var dir = Directory.GetParent(tempelateSavePath);
+            if (!Directory.Exists(dir.FullName))
             {
                 Directory.CreateDirectory(Path.Combine(_currentRecipe.RecipeAttachmentPath, waferOffsetAlignmentByMark.Name));
             }
@@ -361,6 +361,12 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 waferOffsetAlignmentByMark.OffsetMarks = new List<OffsetMarkPosition>();
                 waferOffsetAlignmentByMark.OffsetMarks.Add(new OffsetMarkPosition("OffsetMark",false));
+            }
+
+            if (waferOffsetAlignmentByMark.OffsetMarks.Count == 0  )
+            {
+                waferOffsetAlignmentByMark.OffsetMarks = new List<OffsetMarkPosition>();
+                waferOffsetAlignmentByMark.OffsetMarks.Add(new OffsetMarkPosition("OffsetMark", false));
             }
             OffsetAlignmentMarks.Clear();
             foreach (var mark in waferOffsetAlignmentByMark.OffsetMarks)

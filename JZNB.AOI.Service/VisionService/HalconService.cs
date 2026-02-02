@@ -2454,17 +2454,36 @@ namespace JZNB.AOI.Service.VisionService
         public static double CalculateAngleRadians2PI(Position2D leftPos, Position2D righrPos)
         {
             double angle = CalculateAngleRadians(leftPos, righrPos) * (180.0 / Math.PI);
+            double res = 0;
+            
+            if(angle <0 )
+            {
+                angle = angle * -1;
+                if (angle > 0 && angle < 90)
+                {
+                    res = 90 - angle;
+                }
+                else if (angle > 90 && angle < 180)
+                {
+                    res = (angle - 90) * -1;
+                }
+                res = res * -1;
+            }
+            else
+            {
+                if (angle > 0 && angle < 90)
+                {
+                    res = 90 - angle;
+                }
+                else if (angle > 90 && angle < 180)
+                {
+                    res = (angle - 90) * -1;
+                }
 
+            }
             // 将负角度转换为 0 到 2π 范围
-            if (angle > 0 && angle < 90)
-            {
-                angle = 90 - angle;
-            }
-            else if (angle > 90 && angle < 180)
-            {
-                angle = (angle - 90) * -1;
-            }
-            return angle;
+
+            return res;
         }
 
         /// <summary>

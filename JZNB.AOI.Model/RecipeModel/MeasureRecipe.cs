@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using JZ.AOI.Common;
 using JZNB.AOI.Common;
+using JZNB.AOI.Logging;
 using JZNB.AOI.Model.RecipeModel.Crack;
 using System.IO;
 
@@ -167,7 +168,9 @@ namespace JZNB.AOI.Model.RecipeModel
             }
             catch (Exception ex)
             {
-                throw new Exception($"序列化对象到XML文件时发生错误: {ex.Message}", ex);
+                //throw new Exception($"序列化对象到XML文件时发生错误: {ex.Message}", ex);
+                LogService.Instance.Error(ex.ToString(),"RecipeSave");
+                return false;
             }
         }
     }

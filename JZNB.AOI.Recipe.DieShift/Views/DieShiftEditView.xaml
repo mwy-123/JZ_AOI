@@ -245,7 +245,18 @@
                                             <cameraControls:ImageOperationView VerticalAlignment="Top" HorizontalAlignment="Left"  Grid.Column="0" DrawRectangleCommand="{Binding DrawRectangleCommand}"
                                                 DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}" DrawCircleCommand="{Binding DrawCircleCommand}"
                                                 DrawEllipseCommand="{Binding DrawEllipseCommand}" SaveImageCommand="{Binding SaveImageCommand}" LoadImageCommand="{Binding LoadImageCommand}"/>
-                                            <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurrentFrameData}"  Grid.Column="1"/>
+                                            <cameraControls:ImageDisplayView Name="IamgeView"  Grid.Column="1"
+                                                IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
+                                                DisplayService="{Binding ImageDisplayService,  Mode=TwoWay}"
+                                                CurrentHWinow="{Binding HWindowHandle, Mode=TwoWay}"
+                                                ROILayers="{Binding ROILayers}"
+                                                IsBusy ="{Binding IsBusy}"
+                                                IsGrabbing="{Binding SelectedCamera.IsGrabbing}"
+                                                FrameCount="{Binding FrameCount}"
+                                                IsCalibrating="{Binding IsCalibrating, Mode=TwoWay}"
+                                                StatusText="{Binding StatusText}"
+                                                Layers="{Binding Layers, Mode=TwoWay}"
+                                                FrameData="{Binding CurrentFrameData}"/>
                                         </Grid>
                                     </Grid>
                                 </TabItem>

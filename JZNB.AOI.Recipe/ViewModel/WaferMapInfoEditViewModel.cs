@@ -251,9 +251,10 @@ namespace JZNB.AOI.Recipe.ViewModel
                 var cameraSize = new Position2D(SelectedCamera.Config.Width, SelectedCamera.Config.Height);
 
                 double waferR = _currentRecipe.WaferInfo.WaferRadius;
-
+                //WaferCenter = new Position2D(187.5106,254.2474);
                 var waferCenter = new Position2D(GlobalData.RotationCenterCaliResult.CenterX, GlobalData.RotationCenterCaliResult.CenterY);
-
+                waferCenter.X = 187.5106;
+                waferCenter.Y = 254.2474;
                 if (waferCenter == null)
                 {
                     return;
@@ -567,7 +568,7 @@ namespace JZNB.AOI.Recipe.ViewModel
       
             double scaleX = _cameraService.GetPixelEquivalentByCameraAndLens(SelectedCamera.GetKey(),SelectLens.Name).X;
             //scaleX = 0.00069;
-            var res = TileImg.AB1TileImgs(Path.Combine(_lastDirPath, dataFileName), 0.05, scaleX*1000, out tileImg, out affineMat);
+            var res = TileImg.AB1TileImgs(Path.Combine(_lastDirPath, dataFileName), TilWaferImageScale, scaleX*1000, out tileImg, out affineMat);
             if(!res)
             {
                 LogService.Error("拼图发生异常，拼图失败！", "RecipeModule");
