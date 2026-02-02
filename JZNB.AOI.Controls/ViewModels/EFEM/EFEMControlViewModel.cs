@@ -316,14 +316,14 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             {
                 Commons.IsBusy = true;
 
-                if (efem.TrackState(out _, out _, out _))
+                if (!efem.TrackState(out _, out _, out _))
                 {
-                    var str = Utils.TryFindResource("TrackStateSucceedStr", "Track State Succeed");
-                    LogService.Info(str, ModuleName);
+                    var str = Utils.TryFindResource("TrackStateFailedStr", "Track State Failed");
+                    LogService.Error(str, ModuleName);                    
                 }
                 else
                 {
-                    var str = Utils.TryFindResource("TrackStateFailedStr", "Track State Failed");
+                    var str = Utils.TryFindResource("TrackStateSucceedStr", "Track State Succeed");
                     LogService.Info(str, ModuleName);
                 }
 
@@ -347,12 +347,39 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 var lp = (eLoadPort)Enum.Parse(typeof(eLoadPort), SelectedLoadPort!);
                 if (!efem!.GetCarrierID(lp, out _))
                 {
-                    var str = Utils.TryFindResource("GetCarrierIDSucceedStr", "Get Carrier ID Succeed");
-                    LogService.Error(str, ModuleName);
+                    var str = Utils.TryFindResource("GetCarrierIDFailedStr", "Get Carrier ID Failed");
+                    LogService.Error(str, ModuleName);                    
                 }
                 else
                 {
-                    var str = Utils.TryFindResource("GetCarrierIDFailedStr", "Get Carrier ID Failed");
+                    var str = Utils.TryFindResource("GetCarrierIDSucceedStr", "Get Carrier ID Succeed");
+                    LogService.Info(str, ModuleName);
+                }
+            }).ContinueWith(t =>
+            {
+                Commons.IsBusy = false;
+            });
+        }
+
+
+        /// <summary>
+        /// GetMappingCommand执行逻辑
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void GetMapping()
+        {
+            Task.Run(() =>
+            {
+                Commons.IsBusy = true;
+                var lp = (eLoadPort)Enum.Parse(typeof(eLoadPort), SelectedLoadPort!);
+                if (!efem!.GetMapping(lp, out _))
+                {
+                    var str = Utils.TryFindResource("GetMappingFailedStr", "Get Mapping Failed");
+                    LogService.Error(str, ModuleName);                   
+                }
+                else
+                {
+                    var str = Utils.TryFindResource("GetMappingSucceedStr", "Get Mapping Succeed");
                     LogService.Info(str, ModuleName);
                 }
             }).ContinueWith(t =>

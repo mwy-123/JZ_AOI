@@ -245,6 +245,8 @@
     <sys:String x:Key="EnumConvertFailedStr">枚举转换失败</sys:String>
     <sys:String x:Key="SetBuzzerOnStr">蜂鸣器响</sys:String>
     <sys:String x:Key="SetBuzzerOffStr">蜂鸣器静</sys:String>
+    <sys:String x:Key="GetMappingSucceedStr">获取Mapping成功</sys:String>
+    <sys:String x:Key="GetMappingFailedStr">获取Mapping失败</sys:String>
 
     <!--dxm-->
 

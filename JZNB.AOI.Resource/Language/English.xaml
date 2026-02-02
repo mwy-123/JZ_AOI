@@ -241,6 +241,8 @@
     <sys:String x:Key="SetBuzzerOffStr">Set Buzzer Off</sys:String>
     <sys:String x:Key="TrackStateSucceedStr">Track State Succeed</sys:String>
     <sys:String x:Key="TrackStateFailedStr">Track State Failed</sys:String>
+    <sys:String x:Key="GetMappingSucceedStr">Get Mapping Succeed</sys:String>
+    <sys:String x:Key="GetMappingFailedStr">Get Mapping Failed</sys:String>
 
     <!--dxm-->
 

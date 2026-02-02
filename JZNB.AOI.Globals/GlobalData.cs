@@ -1,4 +1,5 @@
-﻿using JZNB.AOI.Globals.Map;
+﻿using JZNB.AOI.Common;
+using JZNB.AOI.Globals.Map;
 using JZNB.AOI.Globals.Tower;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Base;
@@ -173,6 +174,11 @@ namespace JZNB.AOI.Globals
         public static SystemCaliData SystemCaliData = new();
 
         public static BaseMapFileHelper? MapFileHelper { get; set; }
+
+        /// <summary>
+        /// Stage取放料位置
+        /// </summary>
+        public static Position? StageLoadPosition { get; set; }
 
     }
 }

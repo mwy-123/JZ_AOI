@@ -142,6 +142,9 @@ VerticalAlignment="Center" HorizontalAlignment="Stretch" MinHeight="30"/>
 
                         <Button Margin="6" Grid.Row="5" Grid.Column="1" Content="{DynamicResource GetCarrierIDStr}" MinWidth="200" MinHeight="40"
                                 Command="{Binding GetCarrierIDCommand}" Style="{StaticResource CommonButton}" />
+
+                        <Button Margin="6" Grid.Row="5" Grid.Column="2" Content="{DynamicResource GetMappingStr}" MinWidth="200" MinHeight="40"
+                            Command="{Binding GetMappingCommand}" Style="{StaticResource CommonButton}" />
                     </Grid>
                 </TabItem>
                 <TabItem Header="{DynamicResource CommonStr}">
