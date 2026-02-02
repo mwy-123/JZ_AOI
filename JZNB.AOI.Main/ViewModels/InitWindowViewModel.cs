@@ -98,14 +98,17 @@ namespace JZNB.AOI.Main.ViewModels
                 str = Utils.TryFindResource("EFEMConnectedStr", "EFEM connected");
                 LogService.Info(str, "EFEM");
 
-                Utils.InvokeOnUIThread(() => EFEMInitMessage = "WAIT FOR READY");
-                Task.Delay(3000).Wait();
-                if(!efem.Flag.IsAckReady)
+                str = Utils.TryFindResource("WaitForReadyStr", "Wait For Ready");
+                Utils.InvokeOnUIThread(() => EFEMInitMessage = str);
+                if(!efem.IsReady())
                 {
+                    str = Utils.TryFindResource("EFEMIsNotReadyStr", "EFEM Is Not Ready");
+                    LogService.Error(str, "EFEM");
+                    Utils.InvokeOnUIThread(() => EFEMInitMessage = str);
                     return;
                 }
-              
-                Utils.InvokeOnUIThread(() => EFEMInitMessage = str);
+
+                str = Utils.TryFindResource("StartInitEFEMStr", "Start Init EFEM");
                 Utils.InvokeOnUIThread(() => EFEMInitMessage = "INIT");
                 if (efem.HomeAll())
                 {

@@ -234,6 +234,8 @@
     <sys:String x:Key="LoadRecipeStr">加载配方</sys:String>
     <sys:String x:Key="CycleTimeStr">循环次数</sys:String>
     <sys:String x:Key="UpdateCycleStr">更新循环次数</sys:String>
+    <sys:String x:Key="EFEMIsNotReadyStr">EFEM未准备好</sys:String>
+    <sys:String x:Key="WaitForReadyStr">等待EFEM准备好</sys:String>
 
     <!--dxm-->
 

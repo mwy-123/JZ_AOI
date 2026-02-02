@@ -52,7 +52,7 @@ namespace JZNB.AOI.Model.DbModel.Base
         /// 运动指令超时
         /// </summary>
 
-        private int _MoveTimeout = 20000;
+        private int _MoveTimeout = 60000;
 
         [SugarColumn(IsNullable = false)]
         public int MoveTimeout

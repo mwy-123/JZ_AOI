@@ -11,6 +11,7 @@ using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.EAP;
 using JZNB.AOI.Service.EFEM;
 using JZNB.AOI.Service.Measure;
+using JZNB.AOI.Service.Motion;
 using Microsoft.IdentityModel.Logging;
 using System;
 using System.Collections.Generic;
@@ -35,7 +36,9 @@ namespace JZNB.AOI.Service.Sequence
         EAPService eap;
 
         IMeasureService measure;
-        public SequenceService(BaseEFEMService efem, EAPService eap, IMeasureService measure)
+
+        IMotionService motion;
+        public SequenceService(BaseEFEMService efem, EAPService eap, IMeasureService measure,IMotionService motion)
         {
             this.efem = efem;
             this.eap = eap;
@@ -746,6 +749,7 @@ namespace JZNB.AOI.Service.Sequence
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+
 
             eEFEMDevice unoccupyPos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
 

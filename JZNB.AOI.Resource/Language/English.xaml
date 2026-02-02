@@ -228,6 +228,8 @@
     <sys:String x:Key="LoadRecipeStr">Load Recipe</sys:String>
     <sys:String x:Key="CycleTimeStr">Cycle Time</sys:String>
     <sys:String x:Key="UpdateCycleStr">Update Cycle</sys:String>
+    <sys:String x:Key="EFEMIsNotReadyStr">EFEM Is Not Ready</sys:String>
+    <sys:String x:Key="WaitForReadyStr">Wait For Ready</sys:String>
 
     <!--dxm-->
 

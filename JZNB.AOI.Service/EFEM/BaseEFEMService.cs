@@ -931,7 +931,7 @@ namespace JZNB.AOI.Service.EFEM
         public virtual string ConvertToSEMIMapping(string mapping)
         {
             string semimapping = "";
-            for (int i = 0; i<mapping.Length; i++)
+            for (int i = 0; i < mapping.Length; i++)
             {
                 if (mapping[i] == '1')
                 {
@@ -998,6 +998,12 @@ namespace JZNB.AOI.Service.EFEM
         }
 
 
+        public bool IsReady()
+        {
+            return CheckProperty(nameof(Flag.IsAckReady), GlobalData.EFEM.NoMoveTimeout);
+        }
+
+
 
         #endregion
 
@@ -1005,7 +1011,7 @@ namespace JZNB.AOI.Service.EFEM
         protected bool LP1OldState = false;
         protected bool LP2OldState = false;
 
-        private void AddCarrierToCache(int loadPortNum,string carrierID)
+        private void AddCarrierToCache(int loadPortNum, string carrierID)
         {
             if (GlobalData.EAPCarrierIDDict.ContainsKey(loadPortNum))
             {
@@ -1027,7 +1033,7 @@ namespace JZNB.AOI.Service.EFEM
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-                
+
                 if (EFEMDevice.EFEMIOState.LP1FoupOn)
                 {
                     Task.Delay(3000).Wait();// 等待3秒保证E84通讯完成
@@ -1105,7 +1111,7 @@ namespace JZNB.AOI.Service.EFEM
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-             
+
                 if (EFEMDevice.EFEMIOState.LP2FoupOn)
                 {
                     Task.Delay(3000).Wait();// 等待3秒保证E84通讯完成
@@ -2127,7 +2133,7 @@ namespace JZNB.AOI.Service.EFEM
             carrierID = "";
             if (!GlobalData.EnableGetCarrierID || !GlobalData.CommonConfig.EFEMEnable)
             {
-                if(loadPort==eLoadPort.LP1)
+                if (loadPort == eLoadPort.LP1)
                 {
                     carrierID = "AAAAAA";
                     return true;
@@ -2137,7 +2143,7 @@ namespace JZNB.AOI.Service.EFEM
                     carrierID = "BBBBBB";
                     return true;
                 }
-               
+
             }
             try
             {
@@ -2297,12 +2303,12 @@ namespace JZNB.AOI.Service.EFEM
                 {
                     result = CheckProperty(nameof(Flag.IsSetModeLP2), GlobalData.EFEM.NoMoveTimeout);
                 }
-                
+
                 var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
                 var str2 = Utils.TryFindResource("FailedStr", "Failed");
                 string msg = result ? str1 : str2;
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}", ModuleName);
-                if(result)
+                if (result)
                 {
                     var carrierID = loadPort == eLoadPort.LP1 ? LP1CarrierID : LP2CarrierID;
                     eap.ReportAccessModeChanged((int)loadPort, carrierID, (int)mode);
