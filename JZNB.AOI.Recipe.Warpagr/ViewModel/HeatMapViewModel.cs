@@ -29,7 +29,6 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
             _heatData = new double[_height, _width];
             Radius = 12;
             Value = 1.0;
-
             UpdateHeatData();
             UpdateHeatmapBitmap();
         }

@@ -1,4 +1,7 @@
-﻿using JZNB.AOI.NavContainer;
+﻿using CommunityToolkit.Mvvm.Messaging;
+using JZNB.AOI.Common;
+using JZNB.AOI.Controls.ViewModels.EFEM;
+using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe.Warpage.ViewModel;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -28,7 +31,7 @@ namespace JZNB.AOI.Recipe.Warpage.Views
             InitializeComponent();
             if (System.ComponentModel.DesignerProperties.GetIsInDesignMode(this))
                 return;
-            DataContext = NavService.Services!.GetRequiredService<HeatMapViewModel>();
+            
         }
     }
 }

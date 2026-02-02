@@ -99,6 +99,21 @@ namespace JZNB.AOI.Model.RecipeModel
             get { return _diegapopreation; }
             set { _diegapopreation = value; }
         }
+
+        private SOH _soh = new SOH();
+        public SOH SOH
+        {
+            get { return _soh; }
+            set { _soh = value; }
+        }
+
+        private TTVMeasure _TTVMeasure = new TTVMeasure();
+        public TTVMeasure TTVMeasure
+        {
+            get { return _TTVMeasure; }
+            set { _TTVMeasure = value; }
+        }
+
         public static MeasureRecipe RunningLoad(string filePath)
         {
             return LoadReicipe(filePath);

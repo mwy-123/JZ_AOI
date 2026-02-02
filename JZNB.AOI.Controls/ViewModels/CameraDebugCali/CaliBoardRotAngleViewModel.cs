@@ -59,12 +59,12 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         private CaliBoardAnglePos selectedCaliBoardAnglePos;
 
 
-        private RowColumn crossCenterData = new RowColumn();
+        private RowColumnPos crossCenterData = new RowColumnPos();
 
         /// <summary>
         /// 十字中心点位数据
         /// </summary>
-        public RowColumn CrossCenterData
+        public RowColumnPos CrossCenterData
         {
             get { return crossCenterData; }
             set { crossCenterData = value; OnPropertyChanged(); }

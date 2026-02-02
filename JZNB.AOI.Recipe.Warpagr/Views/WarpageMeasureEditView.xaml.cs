@@ -1,4 +1,8 @@
-﻿using System;
+﻿using JZNB.AOI.Controls.ViewModels.EFEM;
+using JZNB.AOI.NavContainer;
+using JZNB.AOI.Recipe.Warpage.ViewModel;
+using Microsoft.Extensions.DependencyInjection;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -23,6 +27,7 @@ namespace JZNB.AOI.Recipe.Warpage.Views
         public WarpageMeasureEditView()
         {
             InitializeComponent();
+            WarpageHeatMap.DataContext= NavService.Services?.GetKeyedService<HeatMapViewModel>("Warpage")!;
         }
     }
 }

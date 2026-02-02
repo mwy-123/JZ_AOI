@@ -167,12 +167,12 @@ namespace JZNB.AOI.Recipe.ViewModel
             if (SelectedMark.IsUseShapeModel)
             {
                 HalconService.CreateShapeModel(imgPath, tempelateSavePath, rect);
-                SelectedMark.FindShapeModelArg.TemplatePath = tempelateSavePath;
+                SelectedMark.FindShapeModelArg.ModelPath = tempelateSavePath;
             }
             else
             {
                 HalconService.CreateNccModel(imgPath, tempelateSavePath, rect);
-                SelectedMark.FindShapeModelArg.TemplatePath = tempelateSavePath;
+                SelectedMark.FindShapeModelArg.ModelPath = tempelateSavePath;
             }
 
             SelectedMark.TemplatePath = tempelateSavePath;

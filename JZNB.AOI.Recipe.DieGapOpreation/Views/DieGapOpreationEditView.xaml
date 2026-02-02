@@ -56,7 +56,7 @@
                                       VerticalAlignment="Stretch"
                                       Background="#22000000"/>
 
-                        <!-- 右侧：点位/流程 + DataGrid（从左侧搬过来） -->
+                        <!-- 右侧：点位/流程 + DataGrid -->
                         <Grid Grid.Column="2">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
@@ -111,31 +111,40 @@
                                     </Grid>
                                 </ScrollViewer>
 
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <WrapPanel Margin="0,0,0,8">
                                     <Button Content="执行拍图(批量)"
                                             Command="{Binding ExecuteCaptureCommand}"
                                             Width="110"
-                                            Margin="0,0,6,0"/>
+                                            Margin="0,0,6,6"/>
                                     <Button Content="执行检测(批量)"
                                             Command="{Binding ExecuteDetectCommand}"
                                             Width="110"
-                                            Margin="0,0,6,0"/>
+                                            Margin="0,0,6,6"/>
+                                    <Button Content="删除选中点"
+                                            Command="{Binding RemoveSelectedSiteCommand}"
+                                            Width="110"
+                                            Margin="0,0,6,6"/>
+                                    <Button Content="清空点位"
+                                            Command="{Binding ClearSitesCommand}"
+                                            Width="90"
+                                            Margin="0,0,6,6"/>
                                     <Button Content="导出CSV"
-                                            Command="{Binding ExportXlsCommand}" 
-                                            Width="90"/>
-                                </StackPanel>
+                                            Command="{Binding ExportXlsCommand}"
+                                            Width="90"
+                                            Margin="0,0,0,6"/>
+                                </WrapPanel>
                             </StackPanel>
 
                             <DataGrid Grid.Row="2"
-          ItemsSource="{Binding Sites}"
-          SelectedItem="{Binding SelectedSite}"
-          AutoGenerateColumns="False"
-          CanUserAddRows="False"
-          IsReadOnly="True"
-          MinHeight="220"
-          EnableColumnVirtualization="False"
-          ScrollViewer.VerticalScrollBarVisibility="Visible"
-          ScrollViewer.HorizontalScrollBarVisibility="Visible">
+                                      ItemsSource="{Binding Sites}"
+                                      SelectedItem="{Binding SelectedSite}"
+                                      AutoGenerateColumns="False"
+                                      CanUserAddRows="False"
+                                      IsReadOnly="True"
+                                      MinHeight="220"
+                                      EnableColumnVirtualization="False"
+                                      ScrollViewer.VerticalScrollBarVisibility="Visible"
+                                      ScrollViewer.HorizontalScrollBarVisibility="Visible">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="类型" Binding="{Binding SiteType}" Width="SizeToCells"/>
                                     <DataGridTextColumn Header="R" Binding="{Binding UnitRow}" Width="SizeToCells"/>
@@ -144,6 +153,17 @@
                                     <DataGridTextColumn Header="Y" Binding="{Binding Y, StringFormat={}{0:F3}}" Width="SizeToCells"/>
                                     <DataGridTextColumn Header="Z" Binding="{Binding Z, StringFormat={}{0:F3}}" Width="SizeToCells"/>
                                     <DataGridTextColumn Header="状态" Binding="{Binding Status}" Width="SizeToCells"/>
+
+                                    <DataGridTemplateColumn Header="删除" Width="SizeToCells">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Content="删除"
+                                                        Command="{Binding DataContext.RemoveSiteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        Padding="4,2"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
 
                                     <DataGridTemplateColumn Header="拍图" Width="SizeToCells">
                                         <DataGridTemplateColumn.CellTemplate>
@@ -198,22 +218,21 @@
                                                              Margin="0,0,10,0"/>
                             <cameraControls:SwitchScopesView SelectLens="{Binding SelectLens}"
                                                              Lens="{Binding Lens}"
-                                                             LensSelectChangedCommand="{Binding LensSelectChangedCommand}"
+                                                              LensSelectChangedCommand="{Binding LensSelectChangedCommand}"
                                                              Margin="0,0,10,0"/>
                             <cameraControls:GrabView IsSingleGrabEnabled="{Binding IsSingleGrabEnabled}"
-IsContinuousGrabEnabled="{Binding IsContinuousGrabEnabled}"
-IsContinuousStartVisible="{Binding IsContinuousStartVisible}"
-IsContinuousStopVisible="{Binding IsContinuousStopVisible}"
-IsIOGrabEnabled="{Binding IsIOGrabEnabled}"
-IsIOStartVisible="{Binding IsIOStartVisible}"
-IsIOStopVisible="{Binding IsIOStopVisible}"
-                        
-SingleGrabCommand="{Binding SingleGrabCommand}"
-ContinuousGrabCommand="{Binding ContinuousGrabCommand}"
-StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}"
-StopIOGrabCommand="{Binding StopContinuousGrabCommand}"
-IOGrabCommand="{Binding IOGrabCommand}"
-SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
+                                                     IsContinuousGrabEnabled="{Binding IsContinuousGrabEnabled}"
+                                                     IsContinuousStartVisible="{Binding IsContinuousStartVisible}"
+                                                     IsContinuousStopVisible="{Binding IsContinuousStopVisible}"
+                                                     IsIOGrabEnabled="{Binding IsIOGrabEnabled}"
+                                                     IsIOStartVisible="{Binding IsIOStartVisible}"
+                                                     IsIOStopVisible="{Binding IsIOStopVisible}"
+                                                     SingleGrabCommand="{Binding SingleGrabCommand}"
+                                                     ContinuousGrabCommand="{Binding ContinuousGrabCommand}"
+                                                     StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}"
+                                                     StopIOGrabCommand="{Binding StopContinuousGrabCommand}"
+                                                     IOGrabCommand="{Binding IOGrabCommand}"
+                                                     SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
                             <cameraControls:ExposureGainView TextBoxWidth="60" Orientation="Horizontal" Margin="10,0,0,0"/>
                             <cameraControls:LightIntensityView Width="240" Margin="10,0,0,0"/>
                         </StackPanel>
@@ -321,13 +340,17 @@ LoadImageCommand="{Binding LoadImageCommand}"
 
                 <TabItem Header="WaferMapping">
                     <Grid Margin="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="71*"/>
+                        </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8" Grid.ColumnSpan="2">
                             <Button Content="加载WaferUnits"
                                     Command="{Binding LoadWaferUnitsCommand}"
                                     Width="120"
@@ -335,12 +358,12 @@ LoadImageCommand="{Binding LoadImageCommand}"
                             <TextBlock Text="{Binding WaferMappingHint}" VerticalAlignment="Center"/>
                         </StackPanel>
 
-                        <Border Grid.Row="1" BorderBrush="Gray" BorderThickness="1" Background="LightGray" Padding="4">
+                        <Border BorderBrush="Gray" BorderThickness="1" Background="LightGray" Padding="4" Grid.ColumnSpan="2" Margin="0,27,0,27" Grid.RowSpan="3">
                             <local1:WaferMapControl ItemsSource="{Binding WaferUnits}"
                                                    SelectedUnit="{Binding SelectedWaferMapUnit, Mode=TwoWay}"/>
                         </Border>
 
-                        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,0">
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,0" Grid.ColumnSpan="2">
                             <Button Content="添加为测高点"
                                     Command="{Binding AddHeightPointFromSelectedUnitCommand}"
                                     Width="110"

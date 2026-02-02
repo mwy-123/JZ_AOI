@@ -243,7 +243,7 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         protected override string GetGoToStageCommand(eARM arm)
         {
-            return $"MOV:GOTO/TOOL1/{(int)arm}/DOWN;\r";
+            return $"MOV:GOTO/TOOL1/1/{(int)arm}/DOWN;\r";
         }
 
         /// <summary>
@@ -335,6 +335,11 @@ namespace JZNB.AOI.Service.EFEM
                     LogService.Instance.Warn($"{str}", ModuleName);
                     GlobalData.EmergencyStop = true;
                     LogService.Instance.Warn($"GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
+                }
+                if (message.StartsWith("INF:READY/COMM"))
+                {
+                    str = message.Replace("INF", "ACK");
+                    SendCommand(str+";\r");
                 }
                 else if (message.StartsWith("INF:INIT/ALL"))
                 {

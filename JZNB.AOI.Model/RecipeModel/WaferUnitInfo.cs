@@ -3,6 +3,7 @@ using HalconDotNet;
 using JZ.AOI.Common;
 using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
+using JZNB.AOI.Logging;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Recipe;
 using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
@@ -49,6 +50,9 @@ namespace JZNB.AOI.Model.RecipeModel
 
         public double GrabUnitZPosition { get; set; }
 
+        //拍全图的模板Unit的行列号
+        public RowColumn TemplateUnitRowColumn { get; set;}
+
         public string RecipeMoudelDirectory { get; set; } = "WaferUnitInfo";
         public string UnitImageSaveName { get; set; } = "UnitImage.bmp";
         public string UnitMatSaveName { get; set; } = "UnitMat.tup";
@@ -72,5 +76,6 @@ namespace JZNB.AOI.Model.RecipeModel
         {
             return true;
         }
+
     }
 }

@@ -56,9 +56,12 @@ using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
 using JZNB.AOI.Recipe.Crack.ViewModels;
 using JZNB.AOI.Recipe.DieGapOpreation;
+using JZNB.AOI.Recipe.SOH;
 using JZNB.AOI.Recipe.DieShiftModule;
+using JZNB.AOI.Recipe.TTV;
+using JZNB.AOI.Recipe.TTV.ViewModel;
+using JZNB.AOI.Recipe.TTV.Views;
 using JZNB.AOI.Recipe.Warpage;
-using JZNB.AOI.Recipe.Warpage.Views;
 using JZNB.AOI.Service.Alarm;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Camera.CaliService;
@@ -79,6 +82,8 @@ using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.Service.Sequence;
 using JZNB.AOI.Service.Turret;
 using JZNB.AOI.Service.User;
+using JZNB.AOI.Service.VisionService;
+using JZNB.AOI.ViewTool;
 using Microsoft.Extensions.DependencyInjection;
 using Secs4Net;
 using SqlSugar;
@@ -103,12 +108,13 @@ namespace JZNB.AOI.Main
             LogService.Instance.Init();
             var str = Utils.TryFindResource<string>("AppStartStr", "Application Started");
             LogService.Instance.Info(str, ModuleName);
-            InitDatabase();//默认屏蔽掉
+            //InitDatabase();//默认屏蔽掉
             InitGlobalData();
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
             DispatcherUnhandledException += App_DispatcherUnhandledException;
             Exit += App_Exit;
             ModuleInit();
+            ReflectionDicService.Init();
             RegisterServices();
             NavService.Build();
             InitHardware();
@@ -427,6 +433,8 @@ namespace JZNB.AOI.Main
             NavService.Container.AddKeyedSingleton<IRecipeService, DieShiftService>("DieShift");
             NavService.Container.AddKeyedSingleton<IRecipeService, WarpageService>("WarpageService");
 
+            NavService.Container.AddSingleton<TTVMeasureEditView>();
+
         }
         void RegisterEFEMService()
         {
@@ -457,6 +465,10 @@ namespace JZNB.AOI.Main
             DieShiftModule.RegisterModule();
             WarpageModule.RegisterModule();
             DieGapOpreationModule.RegisterModule();
+            SOHModule.RegisterModule();
+            TTVModule.RegisterModule();
+            ViewToolModule.RegisterModule();
+            
         }
         /// <summary>
         /// 数据库初始化

@@ -6,6 +6,7 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Recipe;
 using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
+using SQLitePCL;
 using System.IO;
 using System.Windows;
 using System.Xml.Serialization;
@@ -105,29 +106,68 @@ namespace JZNB.AOI.Model.RecipeModel
 
         public string RecipeMoudelDirectory { get; set; } = "WaferMapInfo";
         public string UnitTemplateSaveName { get; set; } = "UnitTemplate";
-        public string UnitMapSaveName { get; set; } = "UnitImage.bmp";
-        public string UnitMatSaveName { get; set; } = "UnitMat.tup";
 
         public string WaferImageSaveName { get; set; } = "WaferImage.bmp";
         public string WaferMatSaveName { get; set; } = "WaferMat.tup";
         public string WaferMatFullPath { get; set; }
         public string WaferImageFullPath { get; set; }
 
-        private string _unitImagePath;
-        public string UnitImagePath
-        {
-            get => _unitImagePath;
-            set => SetProperty(ref _unitImagePath, value);
-        }
-
         public string WaferMapCameraKey { get; set; }
         
         public string WaferMapLensKey { get; set; }
 
-        public string UnitMapCameraKey { get; set; } 
+        public UnitInfo GetUnitByRowCol(int row, int col)
+        {
+            UnitInfo res = null; 
+            for (int i = 0; i < UnitInfos.Count; i++)
+            {
+                for(int j = 0; j < UnitInfos[i].Count; j++)
+                {
+                    if(UnitInfos[i][j].Row == row && UnitInfos[i][j].Column == col)
+                    {
+                        res =  UnitInfos[i][j];
+                    }
+                }
 
-        public string UnitMapLensKey { get; set; }
+            }
 
+            return res;
+
+        }
+        public UnitInfo GetUnitByRowCol(RowColumn rc)
+        {
+            UnitInfo res = null;
+            for (int i = 0; i < UnitInfos.Count; i++)
+            {
+                for (int j = 0; j < UnitInfos[i].Count; j++)
+                {
+                    if (UnitInfos[i][j].Row == rc.Row && UnitInfos[i][j].Column == rc.Column)
+                    {
+                        res = UnitInfos[i][j];
+                    }
+                }
+
+            }
+
+            return res;
+        }
+
+        public static UnitInfo GetUnitByRowCol(WaferMapInfo map, RowColumn rc)
+        {
+            UnitInfo res = null;
+            var UnitInfos = map.UnitInfos;
+            for (int i = 0; i < UnitInfos.Count; i++)
+            {
+                for (int j = 0; j < UnitInfos[i].Count; j++)
+                {
+                    if (UnitInfos[i][j].Row == rc.Row && UnitInfos[i][j].Column == rc.Column)
+                    {
+                        res = UnitInfos[i][j];
+                    }
+                }
+            }
+            return res;
+        }
         public WaferMapInfo()
         {
             Name = "WaferMapInfo";

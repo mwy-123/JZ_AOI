@@ -84,46 +84,23 @@ namespace JZNB.AOI.Model.RecipeModel
         public double DeltaRRange { get; set; }
         public double DeltaDistanceRange { get; set; }
 
-        private bool _isOneDie;
-        /// <summary>
-        /// 是否仅对单条 Dieshift
-        /// </summary>
-        public bool IsOneDie
-        {
-            get => _isOneDie;
-            set
-            {
-                SetProperty(ref _isOneDie, value);
-            }
-        }
+        
 
         public bool IsYAxisReflection { get; set; } = false;
 
-        private CaliperType _referenceCaliperType;
-        /// <summary>
-        /// Unit的卡尺类型
-        /// </summary>
-        public CaliperType ReferenceCaliperType
+
+        private List<MarkPosition> markPositions = new List<MarkPosition>();
+        public List<MarkPosition> MarkPositions
         {
-            get => _referenceCaliperType;
+            get => markPositions;
             set
             {
-                SetProperty(ref _referenceCaliperType, value);
+                SetProperty(ref markPositions, value);
             }
         }
 
-        private CaliperType _measureCaliperType;
-        /// <summary>
-        /// Die的卡尺类型
-        /// </summary>
-        public CaliperType MeasureCaliperType
-        {
-            get => _measureCaliperType;
-            set
-            {
-                SetProperty(ref _measureCaliperType, value);
-            }
-        }
+
+             
 
         private List<DieInfo> _measureDies;
         public List<DieInfo> MeasureDies

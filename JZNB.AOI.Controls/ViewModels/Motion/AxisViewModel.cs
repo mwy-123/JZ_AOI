@@ -10,6 +10,7 @@ using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.Service.EFEM;
 using JZNB.AOI.Service.Motion;
 using LiveCharts.Wpf;
+using MaterialDesignColors;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -44,9 +45,9 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             AxisStateY = new ACSAxisState();
             AxisStateZ = new ACSAxisState();
             AxisStateR = new ACSAxisState();
-            
+
         }
-       
+
         private MotionAxis GetAxis(int axisNumber)
         {
             switch (axisNumber)
@@ -71,7 +72,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             {
                 if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion.IsConnected)
                     return;
-                
+
                 long ret = motion.AxisX!.GetAxisState();
                 AxisStateX.AxisServo = (0x0002 & ret) > 0;
                 AxisStateX.AxisArrive = (0x0008 & ret) > 0;
@@ -89,7 +90,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                 AxisStateZ.AxisArrive = (0x0008 & ret) > 0;
                 AxisStateZ.AxisMEL = (0x0010 & ret) > 0;
                 AxisStateZ.AxisPEL = (0x0020 & ret) > 0;
-                AxisStateZ.AxisAlarm =false/* (0x0040 & ret) > 0*/;
+                AxisStateZ.AxisAlarm = false/* (0x0040 & ret) > 0*/;
                 ret = motion.AxisR!.GetAxisState();
                 AxisStateR.AxisServo = (0x0002 & ret) > 0;
                 AxisStateR.AxisArrive = (0x0008 & ret) > 0;
@@ -110,7 +111,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             {
                 "X" => motion.AxisX!.EnableServo(!AxisStateX.AxisServo),
                 "Y" => motion.AxisY!.EnableServo(!AxisStateY.AxisServo),
-                "Z" => motion.AxisZ!.EnableServo(!AxisStateZ.AxisServo),
+                "Z" => motion.AxisZ!.EnableServo(!AxisStateZ.AxisServo, 3000),
                 "R" => motion.AxisR!.EnableServo(!AxisStateR.AxisServo),
                 _ => false
             })
@@ -192,6 +193,32 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             });
         }
         [RelayCommand]
+        private void AllEnable()
+        {
+            if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion.IsConnected) return;
+            Task.Run(() =>
+            {
+                Servo(eAxisName.Z.ToString());
+                Servo(eAxisName.X.ToString());
+                Servo(eAxisName.Y.ToString());
+                Servo(eAxisName.R.ToString());
+            });
+        }
+        [RelayCommand]
+        private void AllHome()
+        {
+            if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion.IsConnected) return;
+            Task.Run(() =>
+            {
+                if (motion.HomeAllAxises())
+                    LogService.Info($"All Aixs home success!", logModule);
+                else
+                    LogService.Warn($"All Aixs home fail!", logModule);
+            });
+        }
+
+
+        [RelayCommand]
         public void Unloaded()
         {
             isTask = false;
@@ -207,7 +234,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                 {
                     while (isTask)
                     {
-                        
+
                         ReadAxisMonitorInfo();
                         Thread.Sleep(50);
                     }

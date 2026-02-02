@@ -26,7 +26,7 @@ namespace JZNB.AOI.Model.DbModel.Base
         /// <summary>
         /// IP
         /// </summary>
-        private string _IP = "127.0.0.1";
+        private string _IP = "192.168.0.120";
 
         [SugarColumn(IsNullable = false)]
         public string IP
@@ -39,7 +39,7 @@ namespace JZNB.AOI.Model.DbModel.Base
         /// <summary>
         /// 端口
         /// </summary>
-        private int _Port = 13000;
+        private int _Port = 13001;
 
         [SugarColumn(IsNullable = false)]
         public int Port

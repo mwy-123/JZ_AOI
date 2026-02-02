@@ -58,7 +58,7 @@ namespace JZNB.AOI.Recipe.Warpage.Views
         public WarpageMapUC()
         {
             InitializeComponent();
-            _viewModel = NavService.Services!.GetRequiredService<WarpageMapViewModel>();
+            _viewModel = new WarpageMapViewModel();
             DataContext = _viewModel;
 
             // 订阅ViewModel事件
@@ -157,9 +157,9 @@ namespace JZNB.AOI.Recipe.Warpage.Views
                 ClearAllPosition();
             };
 
-            _viewModel.OnUpdataCirCleColor += (index, Pos,  value) =>
+            _viewModel.OnUpdataCirCleColor += (index, Pos, value) =>
             {
-                UpdataCirclesFillColor(index, Pos,  value);
+                UpdataCirclesFillColor(index, Pos, value);
             };
             _viewModel.OnDrawInit += () =>
             {

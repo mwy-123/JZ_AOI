@@ -776,8 +776,8 @@ namespace JZNB.AOI.Recipe.ViewModel
         [RelayCommand]
         private void LoadUnitImage()
         { 
-            var img = new Bitmap(_waferMapInfo.UnitImagePath);
-            var frameData =  FrameData.FromBitmap(img);
+            //var img = new Bitmap(_waferMapInfo.UnitImagePath);
+            //var frameData =  FrameData.FromBitmap(img);
         }
 
         Position2D _startPos = new Position2D();
@@ -962,13 +962,13 @@ namespace JZNB.AOI.Recipe.ViewModel
                 Directory.CreateDirectory(attendDirPath);
 
                 FileInfo fileInfo = new FileInfo(tileImgPath);
-                string targetFilePath = Path.Combine(attendDirPath, _waferMapInfo.UnitMapSaveName);
+               /* string targetFilePath = Path.Combine(attendDirPath, _waferMapInfo.UnitMapSaveName);
                 fileInfo.CopyTo(targetFilePath, true);
 
                 string targetFilePath1 = Path.Combine(attendDirPath, _waferMapInfo.UnitMatSaveName);
                 FileInfo fileInfo1 = new FileInfo(matPath);
                 fileInfo1.CopyTo(targetFilePath1, true);
-                _waferMapInfo.UnitImagePath = targetFilePath;
+                _waferMapInfo.UnitImagePath = targetFilePath;*/
             }));
            
         }
@@ -1112,12 +1112,12 @@ namespace JZNB.AOI.Recipe.ViewModel
             if (IsUseShapeModel)
             {
                 HalconService.CreateShapeModel(imgPath, tempelateSavePath, rect);
-                _waferMapInfo.ShapeModelFindArg.TemplatePath = tempelateSavePath;
+                _waferMapInfo.ShapeModelFindArg.ModelPath = tempelateSavePath;
             }
             else
             {
                 HalconService.CreateNccModel(imgPath, tempelateSavePath, rect);
-                _waferMapInfo.NccModelFindArg.TemplatePath = tempelateSavePath;
+                _waferMapInfo.NccModelFindArg.ModelPath = tempelateSavePath;
             }
         }
 

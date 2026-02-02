@@ -12,6 +12,7 @@ using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe.Views;
 using JZNB.AOI.Service.Dialog;
+using JZNB.AOI.Service.VisionService;
 using JZNB.AOI.ViewTool.RecipeTool;
 using Microsoft.Extensions.DependencyInjection;
 using SqlSugar;
@@ -169,36 +170,43 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         private Tuple<Type, Type> GetRecipeModuleEditViewType(string recipeModuleName,string viewNamespace, string viewModelNamespace, string directoryName)
         {
-            List<Type> viewTypes = null;
-            List<Type> viewModelTypes = null;
-            if(directoryName == "")
+
+            var typeDic = ReflectionDicService.TypeDic;
+            string viewTypeName = recipeModuleName + "EditView";
+            string viewModelTypeName = recipeModuleName + "EditViewModel";
+          
+            Type viewType = null;
+            Type viewModelType = null;
+            if(typeDic.ContainsKey(viewTypeName) )
             {
-                viewTypes = Assembly.GetExecutingAssembly().GetTypes().Where(t => String.Equals(t.Namespace, viewNamespace, StringComparison.Ordinal)).ToList();
-                viewModelTypes = Assembly.GetExecutingAssembly().GetTypes().Where(t => String.Equals(t.Namespace, viewModelNamespace, StringComparison.Ordinal)).ToList();
+                if(typeDic[viewTypeName].Namespace == viewNamespace)
+                {
+                    viewType = typeDic[viewTypeName];
+                }
+                else
+                {
+                    LogService.Error($"{viewTypeName} namespace is error！", "RecipeModule");
+                }
+
             }
             else
             {
-                viewTypes = FindTypesInNamespaceFromDirectory(directoryName,viewNamespace);
-                viewModelTypes = FindTypesInNamespaceFromDirectory(directoryName,viewModelNamespace);
+                LogService.Error($"{viewTypeName} type is null！", "RecipeModule");
             }
-            Type viewType = null;
-            Type viewModelType = null;
-
-            foreach (Type type in viewTypes)
+            if(typeDic.ContainsKey(viewModelTypeName))
             {
-                if(type.Name == recipeModuleName+"EditView")
+                if(typeDic[viewModelTypeName].Namespace == viewModelNamespace)
                 {
-                    viewType = type;
-                    break;
+                    viewModelType = typeDic[viewModelTypeName];
+                }
+                else
+                {
+                    LogService.Error($"{viewModelTypeName} namespace is error！", "RecipeModule");
                 }
             }
-            foreach (Type type in viewModelTypes)
+            else
             {
-                if (type.Name == recipeModuleName + "EditViewModel")
-                {
-                    viewModelType = type;
-                    break;
-                }
+                LogService.Error($"{viewModelTypeName} type is null！", "RecipeModule");
             }
             return new Tuple<Type, Type>(viewType, viewModelType);
         }
@@ -411,7 +419,6 @@ namespace JZNB.AOI.Recipe.ViewModel
         }
         private void AddRecipeDialogCallback(ButtonResult dialogResult, object param)
         {
-            
             if (dialogResult == ButtonResult.OK )
             {
                 //添加节点逻辑
