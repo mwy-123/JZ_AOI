@@ -109,7 +109,7 @@
                 <RowDefinition Height="40" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
-            <TextBlock Text="In Signal"
+            <TextBlock Text="Input Signal"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"
                        FontSize="28"
@@ -239,7 +239,7 @@
                 <RowDefinition Height="40" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
-            <TextBlock Text="Out Signal"
+            <TextBlock Text="Output Signal"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"
                        FontSize="28"

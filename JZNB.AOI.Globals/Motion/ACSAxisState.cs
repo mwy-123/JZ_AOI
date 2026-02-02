@@ -38,6 +38,9 @@ namespace JZNB.AOI.Globals.Motion
         [ObservableProperty]
         private bool axisArrive;
 
+        [ObservableProperty]
+        private string axisName="";
+
 
     }
 }

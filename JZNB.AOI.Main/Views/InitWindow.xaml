@@ -60,6 +60,7 @@
                 <RowDefinition />
                 <RowDefinition />
                 <RowDefinition />
+                <RowDefinition />
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
@@ -124,37 +125,42 @@
                     Grid.Column="0"
                     BorderBrush="Gray"
                     BorderThickness="1">
-                <TextBlock  Text="Turret"
+                <TextBlock  Text="RedTurret"
                             Style="{StaticResource TextBlockDefaultPrimary}"
                             Margin="5" />
             </Border>
-            <Grid Grid.Row="3"
-                  Grid.Column="1">
-                <Grid.RowDefinitions>
-                    <RowDefinition />
-                    <RowDefinition />
-                </Grid.RowDefinitions>
-                <Border BorderBrush="Gray"
-                        BorderThickness="1"
-                        Background="{Binding IsRedTurretInitOK, Converter={StaticResource InitStateToBackgroundConverter}}">
-                    <TextBlock  Text="{Binding RedTurretInitMessage}"
-                                Style="{StaticResource TextBlockDefaultPrimary}"
-                                HorizontalAlignment="Left"
-                                Margin="5" />
-                </Border>
 
-                <Border Grid.Row="1"
-                        BorderBrush="Gray"
-                        BorderThickness="1"
-                        Background="{Binding IsWhiteTurretInitOK, Converter={StaticResource InitStateToBackgroundConverter}}">
-                    <TextBlock  Text="{Binding WhiteTurretInitMessage}"
-                                Style="{StaticResource TextBlockDefaultPrimary}"
-                                HorizontalAlignment="Left"
-                                Margin="5" />
-                </Border>
-            </Grid>
+            <Border Grid.Row="3"
+                    Grid.Column="1"
+                    BorderBrush="Gray"
+                    BorderThickness="1"
+                    Background="{Binding IsRedTurretInitOK, Converter={StaticResource InitStateToBackgroundConverter}}">
+                <TextBlock  Text="{Binding RedTurretInitMessage}"
+                            Style="{StaticResource TextBlockDefaultPrimary}"
+                            HorizontalAlignment="Left"
+                            Margin="5" />
+            </Border>
+            <Border Grid.Row="4"
+                    Grid.Column="0"
+                    BorderBrush="Gray"
+                    BorderThickness="1">
+                <TextBlock  Text="WhiteTurret"
+                            Style="{StaticResource TextBlockDefaultPrimary}"
+                            Margin="5" />
+            </Border>
 
             <Border Grid.Row="4"
+                    Grid.Column="1"
+                    BorderBrush="Gray"
+                    BorderThickness="1"
+                    Background="{Binding IsWhiteTurretInitOK, Converter={StaticResource InitStateToBackgroundConverter}}">
+                <TextBlock  Text="{Binding WhiteTurretInitMessage}"
+                            Style="{StaticResource TextBlockDefaultPrimary}"
+                            HorizontalAlignment="Left"
+                            Margin="5" />
+            </Border>
+
+            <Border Grid.Row="5"
                     Grid.Column="0"
                     BorderBrush="Gray"
                     BorderThickness="1">
@@ -162,7 +168,7 @@
                             Style="{StaticResource TextBlockDefaultPrimary}"
                             Margin="5" />
             </Border>
-            <Border Grid.Row="4"
+            <Border Grid.Row="5"
                     Grid.Column="1"
                     BorderBrush="Gray"
                     BorderThickness="1"

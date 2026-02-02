@@ -10,13 +10,14 @@ using JZNB.AOI.Model.DbModel.EAP;
 using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.Model.DbModel.Job.EAP;
 using JZNB.AOI.Model.DbModel.Tower;
+using JZNB.AOI.Model.Motion;
 using System.Collections.Concurrent;
 
 
 namespace JZNB.AOI.Globals
 {
     public static class GlobalData
-    { 
+    {
         /// <summary>
         /// 通用配置信息
         /// </summary>
@@ -132,22 +133,22 @@ namespace JZNB.AOI.Globals
         /// <summary>
         /// 用于存储CarrierID的字典
         /// </summary>
-        public static Dictionary<int,string> EAPCarrierIDDict = new Dictionary<int, string>();
+        public static Dictionary<int, string> EAPCarrierIDDict = new Dictionary<int, string>();
 
         /// <summary>
         /// 存储第二次S3F17传过来的SlotMap
         /// </summary>
-        public static List<SlotMap> EAPSlotMaps { get; set; }= new List<SlotMap>();
+        public static List<SlotMap> EAPSlotMaps { get; set; } = new List<SlotMap>();
 
         /// <summary>
         /// HIGH LOW HOME速度信息
         /// </summary>
-        public static List<MotionParam> MotionParams { get; set; }=new List<MotionParam>();
+        public static List<MotionParam> MotionParams { get; set; } = new List<MotionParam>();
 
         /// <summary>
         /// 轴信息
         /// </summary>
-        public static List<AxisInfo> AxisInfos { get; set; }=new List<AxisInfo>();
+        public static List<AxisInfo> AxisInfos { get; set; } = new List<AxisInfo>();
 
         /// <summary>
         /// 塔灯蜂鸣器配置信息
@@ -159,8 +160,6 @@ namespace JZNB.AOI.Globals
         /// 塔灯和蜂鸣器状态
         /// </summary>
         public static TowerState TowerState { get; set; } = new TowerState();
-
-
 
 
         /// <summary>
@@ -179,6 +178,11 @@ namespace JZNB.AOI.Globals
         /// Stage取放料位置
         /// </summary>
         public static Position? StageLoadPosition { get; set; }
+
+        /// <summary>
+        /// 通用位置
+        /// </summary>
+        public static List<CommonPosition> CommonPositions { get; set; } = new();
 
     }
 }

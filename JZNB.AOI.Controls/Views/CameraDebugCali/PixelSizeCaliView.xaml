@@ -139,7 +139,7 @@
                                        VerticalAlignment="Center"/>
                         </DockPanel>
                         <axis:SingleAxisUC Margin="2,2,2,10"/>
-                        <axis:MovePointListUC/>
+                       
                     </StackPanel>
                 </hc:Card>
 

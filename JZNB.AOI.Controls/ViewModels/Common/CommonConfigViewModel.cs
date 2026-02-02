@@ -15,9 +15,12 @@ namespace JZNB.AOI.Controls.ViewModels.Common
         [ObservableProperty]
 		private CommonConfigInfo? config;
 
+      
+
         public CommonConfigViewModel()
         {
             Config = GlobalData.CommonConfig.Clone();
+           
         }
     }
 }

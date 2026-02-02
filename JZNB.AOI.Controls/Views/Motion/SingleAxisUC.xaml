@@ -74,7 +74,8 @@
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="120" />
             <ColumnDefinition Width="5" />
-            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="36*" />
+            <ColumnDefinition Width="89*" />
         </Grid.ColumnDefinitions>
         <Grid>
             <Grid.RowDefinitions>
@@ -169,10 +170,10 @@
         <GridSplitter Grid.Column="1"
                       Width="3"
                       HorizontalAlignment="Center"
-                      VerticalAlignment="Stretch"
                       Background="LightGray"
                       ShowsPreview="True" />
-        <Grid Grid.Column="2">
+        <Grid Grid.Column="2"
+              Grid.ColumnSpan="2">
             <Grid.RowDefinitions>
                 <RowDefinition Height="40" />
                 <RowDefinition />

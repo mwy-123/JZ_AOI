@@ -144,7 +144,10 @@ namespace JZNB.AOI.Common
             Z = z;
             Theta = theta;
         }
-
+        public Position Clone()
+        {
+            return (Position)this.MemberwiseClone();
+        }
 
     }
 

@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Motion"
+             xmlns:common="clr-namespace:JZNB.AOI.Controls.Views.Common"
              mc:Ignorable="d"
              d:DesignHeight="750"
              d:DesignWidth="1200">
@@ -15,15 +16,15 @@
         <local:InOutUC HorizontalAlignment="Left" />
         <Border BorderThickness="0,0,0,3"
                 BorderBrush="Black" />
-        <StackPanel Grid.Row="1" Orientation="Horizontal">
+        <StackPanel Grid.Row="1"
+                    Orientation="Horizontal">
             <local:AxisUC Grid.Row="1"
                           HorizontalAlignment="Left"
                           Margin="0 10 10 0" />
-            <ScrollViewer>
-                <local:MovePointListUC VerticalAlignment="Top" />
-            </ScrollViewer>
-            
+            <common:CommonPositionUC />
+
+
         </StackPanel>
-        
+
     </Grid>
 </UserControl>

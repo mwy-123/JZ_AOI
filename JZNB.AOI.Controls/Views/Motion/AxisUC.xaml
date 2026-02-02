@@ -12,66 +12,46 @@
              mc:Ignorable="d"
              d:DesignHeight="450">
     <UserControl.Resources>
+       
         <Style TargetType="Button"
-               x:Key="ButtonStyle">
-            <Setter Property="Foreground"
-                    Value="Black" />
-            <Setter Property="Margin"
-                    Value="8" />
-            <Setter Property="Width"
-                    Value="70" />
+               x:Key="ButtonStyle"
+               BasedOn="{StaticResource CommonButton}">
+            <Setter Property="FontSize"
+                    Value="15" />
             <Setter Property="Height"
-                    Value="70" />
-            <Setter Property="Cursor"
-                    Value="Hand" />
-
+                    Value="30" />
+            <Setter Property="Padding"
+                    Value="0" />
+        </Style>
+        <Style TargetType="Button"
+               x:Key="ServoButtonStyle"
+               BasedOn="{StaticResource ButtonStyle}">
+            <Setter Property="Command"
+                    Value="{Binding Path=DataContext.ServoCommand, 
+            RelativeSource={RelativeSource AncestorType={x:Type Control}}}" />
             <Setter Property="CommandParameter"
-                    Value="{Binding Content, RelativeSource={RelativeSource Self}}" />
-            <Setter Property="Template">
+                    Value="{Binding Path=AxisName}" />
+            <Setter Property="Background"
+                    Value="{Binding Path=AxisServo,Converter={StaticResource BoolToACSIOStateConverter}}" />
 
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border CornerRadius="10,10,10,10"
-                                Background="LightGray"
-                                Name="border">
-                            <StackPanel VerticalAlignment="Center"
-                                        HorizontalAlignment="Center">
-                                <TextBlock Text="{TemplateBinding Tag}"
-                                           HorizontalAlignment="Center"
-                                           FontFamily="{StaticResource iconfont}"
-                                           FontSize="40" />
-                                <ContentPresenter HorizontalAlignment="Center"
-                                                  TextBlock.FontSize="20"
-                                                  Name="tx_Content" />
-                            </StackPanel>
-                        </Border>
-
-                        <ControlTemplate.Triggers>
-
-                            <Trigger Property="IsMouseOver"
-                                     Value="True">
-                                <Setter TargetName="border"
-                                        Property="Background"
-                                        Value="Gray" />
-                                <Setter Property="Foreground"
-                                        Value="Blue" />
-                                <Setter TargetName="tx_Content"
-                                        Property="TextBlock.Foreground"
-                                        Value="Black" />
-                                <Setter TargetName="tx_Content"
-                                        Property="TextBlock.FontWeight"
-                                        Value="Black" />
-                            </Trigger>
-                            <Trigger Property="IsPressed"
-                                     Value="True">
-                                <Setter TargetName="border"
-                                        Property="Background"
-                                        Value="LightGreen" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+        </Style>
+        <Style TargetType="Button"
+               x:Key="HomeButtonStyle"
+               BasedOn="{StaticResource ButtonStyle}">
+            <Setter Property="Command"
+                    Value="{Binding Path=DataContext.AxisHomeCommand, 
+    RelativeSource={RelativeSource AncestorType={x:Type Control}}}" />
+            <Setter Property="CommandParameter"
+                    Value="{Binding Path=AxisName}" />
+        </Style>
+        <Style TargetType="Button"
+               x:Key="ClearButtonStyle"
+               BasedOn="{StaticResource ButtonStyle}">
+            <Setter Property="Command"
+                    Value="{Binding Path=DataContext.FaultClearCommand, 
+RelativeSource={RelativeSource AncestorType={x:Type Control}}}" />
+            <Setter Property="CommandParameter"
+                    Value="{Binding Path=AxisName}" />
         </Style>
         <Style x:Key="TextBlockStyle"
                TargetType="TextBlock">
@@ -106,6 +86,7 @@
             <Setter Property="Margin"
                     Value="0 0 10 0" />
         </Style>
+
     </UserControl.Resources>
 
     <Grid>
@@ -137,7 +118,7 @@
                                 Width="100"
                                 Height="36"
                                 hc:BorderElement.CornerRadius="4"
-                                ToolTip="XYZR四个轴全部回原">
+                                ToolTip="XYZR四个轴全部使能">
                             <StackPanel Orientation="Horizontal">
                                 <icon:PackIconMaterial Kind="ElectricSwitchClosed"
                                                        Width="16"
@@ -165,7 +146,7 @@
                                            VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
-                        
+
                     </WrapPanel>
                 </GroupBox>
                 <i:Interaction.Triggers>
@@ -381,37 +362,18 @@
                                        Grid.Row="1"
                                        Grid.Column="0" />
                             <Button Content="servo"
-                                    Command="{Binding ServoCommand}"
-                                    CommandParameter="X"
-                                    Background="{Binding AxisStateX.AxisServo,Converter={StaticResource BoolToACSIOStateConverter}}"
-                                    VerticalAlignment="Center"
-                                    HorizontalAlignment="Center"
-                                    Margin="5"
-                                    Width="70"
-                                    Height="25"
-                                    Padding="0"
+                                    Style="{StaticResource ServoButtonStyle}"
+                                    DataContext="{Binding AxisStateX}"
                                     Grid.Row="1"
                                     Grid.Column="1" />
                             <Button Content="{DynamicResource AxisHome}"
-                                    Command="{Binding AxisHomeCommand}"
-                                    CommandParameter="X"
-                                    VerticalAlignment="Center"
-                                    HorizontalAlignment="Center"
-                                    Margin="5"
-                                    Width="70"
-                                    Height="25"
-                                    Padding="0"
+                                    Style="{StaticResource HomeButtonStyle}"
+                                    DataContext="{Binding AxisStateX}"
                                     Grid.Row="1"
                                     Grid.Column="2" />
                             <Button Content="{DynamicResource AxisClear}"
-                                    Command="{Binding FaultClearCommand}"
-                                    CommandParameter="X"
-                                    VerticalAlignment="Center"
-                                    HorizontalAlignment="Center"
-                                    Margin="5"
-                                    Width="70"
-                                    Height="25"
-                                    Padding="0"
+                                    Style="{StaticResource ClearButtonStyle}"
+                                    DataContext="{Binding AxisStateX}"
                                     Grid.Row="1"
                                     Grid.Column="3" />
                             <TextBlock Text="Y"
@@ -420,141 +382,71 @@
                                        Grid.Column="0" />
 
                             <Button Content="servo"
-                                    Command="{Binding ServoCommand}"
-                                    CommandParameter="Y"
-                                    Background="{Binding AxisStateY.AxisServo,Converter={StaticResource BoolToACSIOStateConverter}}"
-                                    VerticalAlignment="Center"
-                                    HorizontalAlignment="Center"
-                                    Margin="5"
-                                    Width="70"
-                                    Height="25"
-                                    Padding="0"
+                                    Style="{StaticResource ServoButtonStyle}"
+                                    DataContext="{Binding AxisStateY}"
                                     Grid.Row="2"
                                     Grid.Column="1" />
                             <Button Content="{DynamicResource AxisHome}"
-                                    Command="{Binding AxisHomeCommand}"
-                                    CommandParameter="Y"
-                                    VerticalAlignment="Center"
-                                    HorizontalAlignment="Center"
-                                    Margin="5"
-                                    Width="70"
-                                    Height="25"
-                                    Padding="0"
+                                    Style="{StaticResource HomeButtonStyle}"
+                                    DataContext="{Binding AxisStateY}"
                                     Grid.Row="2"
                                     Grid.Column="2" />
                             <Button Content="{DynamicResource AxisClear}"
-                                    Command="{Binding FaultClearCommand}"
-                                    CommandParameter="Y"
-                                    VerticalAlignment="Center"
-                                    HorizontalAlignment="Center"
-                                    Margin="5"
-                                    Width="70"
-                                    Height="25"
-                                    Padding="0"
+                                    Style="{StaticResource ClearButtonStyle}"
+                                    DataContext="{Binding AxisStateY}"
                                     Grid.Row="2"
                                     Grid.Column="3" />
-
-
                             <TextBlock Text="Z"
                                        Style="{StaticResource TBlockStyle }"
                                        Grid.Row="3"
                                        Grid.Column="0" />
 
                             <Button Content="servo"
-                                    Command="{Binding ServoCommand}"
-                                    CommandParameter="Z"
-                                    Background="{Binding AxisStateZ.AxisServo,Converter={StaticResource BoolToACSIOStateConverter}}"
-                                    VerticalAlignment="Center"
-                                    HorizontalAlignment="Center"
-                                    Margin="5"
-                                    Width="70"
-                                    Height="25"
-                                    Padding="0"
+                                    Style="{StaticResource ServoButtonStyle}"
+                                    DataContext="{Binding AxisStateZ}"
                                     Grid.Row="3"
                                     Grid.Column="1" />
                             <Button Content="{DynamicResource AxisHome}"
-                                    Command="{Binding AxisHomeCommand}"
-                                    CommandParameter="Z"
-                                    VerticalAlignment="Center"
-                                    HorizontalAlignment="Center"
-                                    Margin="5"
-                                    Width="70"
-                                    Height="25"
-                                    Padding="0"
+                                    Style="{StaticResource HomeButtonStyle}"
+                                    DataContext="{Binding AxisStateZ}"
                                     Grid.Row="3"
                                     Grid.Column="2" />
                             <Button Content="{DynamicResource AxisClear}"
-                                    Command="{Binding FaultClearCommand}"
-                                    CommandParameter="Z"
-                                    VerticalAlignment="Center"
-                                    HorizontalAlignment="Center"
-                                    Margin="5"
-                                    Width="70"
-                                    Height="25"
-                                    Padding="0"
+                                    Style="{StaticResource ClearButtonStyle}"
+                                    DataContext="{Binding AxisStateZ}"
                                     Grid.Row="3"
                                     Grid.Column="3" />
-
                             <TextBlock Text="R"
                                        Style="{StaticResource TBlockStyle }"
                                        Grid.Row="4"
                                        Grid.Column="0" />
 
                             <Button Content="servo"
-                                    Command="{Binding ServoCommand}"
-                                    CommandParameter="R"
-                                    Background="{Binding AxisStateR.AxisServo,Converter={StaticResource BoolToACSIOStateConverter}}"
-                                    VerticalAlignment="Center"
-                                    HorizontalAlignment="Center"
-                                    Margin="5"
-                                    Width="70"
-                                    Height="25"
-                                    Padding="0"
+                                    Style="{StaticResource ServoButtonStyle}"
+                                    DataContext="{Binding AxisStateR}"
                                     Grid.Row="4"
                                     Grid.Column="1" />
                             <Button Content="{DynamicResource AxisHome}"
-                                    Command="{Binding AxisHomeCommand}"
-                                    CommandParameter="R"
-                                    VerticalAlignment="Center"
-                                    HorizontalAlignment="Center"
-                                    Margin="5"
-                                    Width="70"
-                                    Height="25"
-                                    Padding="0"
+                                    Style="{StaticResource HomeButtonStyle}"
+                                    DataContext="{Binding AxisStateR}"
                                     Grid.Row="4"
                                     Grid.Column="2" />
                             <Button Content="{DynamicResource AxisClear}"
-                                    Command="{Binding FaultClearCommand}"
-                                    CommandParameter="R"
-                                    VerticalAlignment="Center"
-                                    HorizontalAlignment="Center"
-                                    Margin="5"
-                                    Width="70"
-                                    Height="25"
-                                    Padding="0"
+                                    Style="{StaticResource ClearButtonStyle}"
+                                    DataContext="{Binding AxisStateR}"
                                     Grid.Row="4"
                                     Grid.Column="3" />
 
                             <Button Content="HIGH"
                                     Command="{Binding SetSpeedCommand}"
                                     CommandParameter="HIGH"
-                                    VerticalAlignment="Center"
-                                    HorizontalAlignment="Center"
-                                    Margin="5"
-                                    Width="70"
-                                    Height="25"
-                                    Padding="0"
+                                    Style="{StaticResource ButtonStyle}"
                                     Grid.Row="1"
                                     Grid.Column="4" />
                             <Button Content="LOW"
                                     Command="{Binding SetSpeedCommand}"
                                     CommandParameter="LOW"
-                                    VerticalAlignment="Center"
-                                    HorizontalAlignment="Center"
-                                    Margin="5"
-                                    Width="70"
-                                    Height="25"
-                                    Padding="0"
+                                    Style="{StaticResource ButtonStyle}"
                                     Grid.Row="2"
                                     Grid.Column="4" />
                         </Grid>
