@@ -3,6 +3,7 @@ using HalconDotNet;
 using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
 using JZNB.AOI.Logging;
+using Microsoft.IdentityModel.Logging;
 using OpenCvSharp;
 using System;
 using System.Drawing;
@@ -416,6 +417,413 @@ namespace JZNB.AOI.Model.Camera
         #endregion
 
         #region 转换成 Cognex
+        #endregion
+
+        #region JZMat HImage 互转 
+
+        /// <summary>
+        /// HImage 转换为 JZMat
+        /// </summary>
+        /// <param name="hImage">源HImage</param>
+        /// <param name="copyData">true=复制数据(安全), false=直接使用HImage内部指针(需注意生命周期)</param>
+        /// <param name="outputBGR">彩色图像是否输出为BGR顺序，默认true(与OpenCV兼容)</param>
+        /// <returns>JZMat结构体，如果copyData=true，使用后需调用Marshal.FreeHGlobal释放RawData</returns>
+        public static JZMat HImageToJZMat(HImage hImage, bool copyData = true, bool outputBGR = true)
+        {
+            if (hImage == null)
+                return new JZMat();
+
+            try
+            {
+                hImage.GetImageSize(out int width, out int height);
+                int channels = hImage.CountChannels();
+
+                JZMat mat = new JZMat
+                {
+                    Width = width,
+                    Height = height
+                };
+
+                if (channels == 1)
+                {
+                    // 灰度图像
+                    IntPtr pointer = hImage.GetImagePointer1(out string type, out int w, out int h);
+
+                    switch (type.ToLower())
+                    {
+                        case "byte":
+                            mat.Depth = 1;
+                            mat.Stride = width;
+                            if (copyData)
+                            {
+                                int dataSize = width * height;
+                                mat.RawData = Marshal.AllocHGlobal(dataSize);
+                                unsafe
+                                {
+                                    Buffer.MemoryCopy((void*)pointer, (void*)mat.RawData, dataSize, dataSize);
+                                }
+                            }
+                            else
+                            {
+                                mat.RawData = pointer;
+                            }
+                            break;
+
+                        case "uint2":
+                        case "int2":
+                            mat.Depth = 2;
+                            mat.Stride = width * 2;
+                            if (copyData)
+                            {
+                                int dataSize = width * height * 2;
+                                mat.RawData = Marshal.AllocHGlobal(dataSize);
+                                unsafe
+                                {
+                                    Buffer.MemoryCopy((void*)pointer, (void*)mat.RawData, dataSize, dataSize);
+                                }
+                            }
+                            else
+                            {
+                                mat.RawData = pointer;
+                            }
+                            break;
+
+                        case "real":
+                            // float类型，转换为16位整数
+                            mat.Depth = 2;
+                            mat.Stride = width * 2;
+                            int pixelCount = width * height;
+                            mat.RawData = Marshal.AllocHGlobal(pixelCount * 2);
+                            unsafe
+                            {
+                                float* src = (float*)pointer;
+                                ushort* dst = (ushort*)mat.RawData;
+                                for (int i = 0; i < pixelCount; i++)
+                                {
+                                    float val = src[i];
+                                    dst[i] = (ushort)Math.Clamp(val, 0, 65535);
+                                }
+                            }
+                            break;
+
+                        default:
+                            // 默认按byte处理
+                            mat.Depth = 1;
+                            mat.Stride = width;
+                            mat.RawData = pointer;
+                            break;
+                    }
+                }
+                else if (channels == 3)
+                {
+                    // 彩色图像 - Halcon存储为平面格式(R,G,B分离)，需要转换为交织格式
+                    hImage.GetImagePointer3(out IntPtr ptrR, out IntPtr ptrG, out IntPtr ptrB,
+                        out string type, out int w, out int h);
+
+                    mat.Depth = 3;
+                    mat.Stride = width * 3;
+                    int pixelCount = width * height;
+                    int dataSize = pixelCount * 3;
+
+                    mat.RawData = Marshal.AllocHGlobal(dataSize);
+
+                    unsafe
+                    {
+                        byte* dst = (byte*)mat.RawData;
+                        byte* srcR = (byte*)ptrR;
+                        byte* srcG = (byte*)ptrG;
+                        byte* srcB = (byte*)ptrB;
+
+                        if (outputBGR)
+                        {
+                            // BGR顺序（OpenCV格式）
+                            for (int i = 0; i < pixelCount; i++)
+                            {
+                                dst[i * 3] = srcB[i];
+                                dst[i * 3 + 1] = srcG[i];
+                                dst[i * 3 + 2] = srcR[i];
+                            }
+                        }
+                        else
+                        {
+                            // RGB顺序
+                            for (int i = 0; i < pixelCount; i++)
+                            {
+                                dst[i * 3] = srcR[i];
+                                dst[i * 3 + 1] = srcG[i];
+                                dst[i * 3 + 2] = srcB[i];
+                            }
+                        }
+                    }
+                }
+                else if (channels == 4)
+                {
+                    // RGBA图像
+                    mat.Depth = 4;
+                    mat.Stride = width * 4;
+                    int pixelCount = width * height;
+                    int dataSize = pixelCount * 4;
+
+                    // Halcon没有直接的4通道获取，需要分别获取
+                    HOperatorSet.Decompose4(hImage, out HObject ch1, out HObject ch2, out HObject ch3, out HObject ch4);
+
+                    using (ch1) using (ch2) using (ch3) using (ch4)
+                    {
+                        HOperatorSet.GetImagePointer1(ch1, out HTuple ptr1, out _, out _, out _);
+                        HOperatorSet.GetImagePointer1(ch2, out HTuple ptr2, out _, out _, out _);
+                        HOperatorSet.GetImagePointer1(ch3, out HTuple ptr3, out _, out _, out _);
+                        HOperatorSet.GetImagePointer1(ch4, out HTuple ptr4, out _, out _, out _);
+
+                        mat.RawData = Marshal.AllocHGlobal(dataSize);
+
+                        unsafe
+                        {
+                            byte* dst = (byte*)mat.RawData;
+                            byte* srcR = (byte*)ptr1.IP;
+                            byte* srcG = (byte*)ptr2.IP;
+                            byte* srcB = (byte*)ptr3.IP;
+                            byte* srcA = (byte*)ptr4.IP;
+
+                            if (outputBGR)
+                            {
+                                for (int i = 0; i < pixelCount; i++)
+                                {
+                                    dst[i * 4] = srcB[i];
+                                    dst[i * 4 + 1] = srcG[i];
+                                    dst[i * 4 + 2] = srcR[i];
+                                    dst[i * 4 + 3] = srcA[i];
+                                }
+                            }
+                            else
+                            {
+                                for (int i = 0; i < pixelCount; i++)
+                                {
+                                    dst[i * 4] = srcR[i];
+                                    dst[i * 4 + 1] = srcG[i];
+                                    dst[i * 4 + 2] = srcB[i];
+                                    dst[i * 4 + 3] = srcA[i];
+                                }
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    return new JZMat();
+                }
+
+                return mat;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"HImageToJZMat转换失败: {ex.Message}");
+                return new JZMat();
+            }
+        }
+
+        /// <summary>
+        /// JZMat 转换为 HImage
+        /// </summary>
+        /// <param name="mat">源JZMat</param>
+        /// <param name="isBGR">彩色图像数据是否为BGR顺序，默认true</param>
+        /// <returns>HImage对象，使用后需Dispose；失败返回null</returns>
+        public static HImage JZMatToHImage(JZMat mat, bool isBGR = true)
+        {
+            if (mat.RawData == IntPtr.Zero || mat.Width <= 0 || mat.Height <= 0)
+                return null;
+
+            try
+            {
+                int width = mat.Width;
+                int height = mat.Height;
+                int stride = mat.Stride > 0 ? mat.Stride : width * mat.Depth;
+
+                HImage hImage = new HImage();
+
+                switch (mat.Depth)
+                {
+                    case 1: // 8bit灰度
+                        if (stride == width)
+                        {
+                            // 无padding，直接使用
+                            hImage.GenImage1("byte", width, height, mat.RawData);
+                        }
+                        else
+                        {
+                            // 有padding，需要复制去除padding
+                            byte[] pixels = new byte[width * height];
+                            for (int y = 0; y < height; y++)
+                            {
+                                Marshal.Copy(IntPtr.Add(mat.RawData, y * stride), pixels, y * width, width);
+                            }
+
+                            GCHandle handle = GCHandle.Alloc(pixels, GCHandleType.Pinned);
+                            try
+                            {
+                                hImage.GenImage1("byte", width, height, handle.AddrOfPinnedObject());
+                            }
+                            finally
+                            {
+                                handle.Free();
+                            }
+                        }
+                        break;
+
+                    case 2: // 16bit灰度
+                        if (stride == width * 2)
+                        {
+                            hImage.GenImage1("uint2", width, height, mat.RawData);
+                        }
+                        else
+                        {
+                            ushort[] pixels = new ushort[width * height];
+                            unsafe
+                            {
+                                for (int y = 0; y < height; y++)
+                                {
+                                    fixed (ushort* dst = &pixels[y * width])
+                                    {
+                                        Buffer.MemoryCopy(
+                                            (void*)IntPtr.Add(mat.RawData, y * stride),
+                                            dst, width * 2, width * 2);
+                                    }
+                                }
+                            }
+
+                            GCHandle handle = GCHandle.Alloc(pixels, GCHandleType.Pinned);
+                            try
+                            {
+                                hImage.GenImage1("uint2", width, height, handle.AddrOfPinnedObject());
+                            }
+                            finally
+                            {
+                                handle.Free();
+                            }
+                        }
+                        break;
+
+                    case 3: // RGB/BGR
+                        {
+                            int pixelCount = width * height;
+                            byte[] r = new byte[pixelCount];
+                            byte[] g = new byte[pixelCount];
+                            byte[] b = new byte[pixelCount];
+
+                            // 读取所有像素数据
+                            byte[] allPixels = new byte[stride * height];
+                            Marshal.Copy(mat.RawData, allPixels, 0, allPixels.Length);
+
+                            // 分离通道
+                            int idx = 0;
+                            for (int y = 0; y < height; y++)
+                            {
+                                int rowStart = y * stride;
+                                for (int x = 0; x < width; x++)
+                                {
+                                    int pixelStart = rowStart + x * 3;
+                                    if (isBGR)
+                                    {
+                                        b[idx] = allPixels[pixelStart];
+                                        g[idx] = allPixels[pixelStart + 1];
+                                        r[idx] = allPixels[pixelStart + 2];
+                                    }
+                                    else
+                                    {
+                                        r[idx] = allPixels[pixelStart];
+                                        g[idx] = allPixels[pixelStart + 1];
+                                        b[idx] = allPixels[pixelStart + 2];
+                                    }
+                                    idx++;
+                                }
+                            }
+
+                            GCHandle handleR = GCHandle.Alloc(r, GCHandleType.Pinned);
+                            GCHandle handleG = GCHandle.Alloc(g, GCHandleType.Pinned);
+                            GCHandle handleB = GCHandle.Alloc(b, GCHandleType.Pinned);
+                            try
+                            {
+                                hImage.GenImage3("byte", width, height,
+                                    handleR.AddrOfPinnedObject(),
+                                    handleG.AddrOfPinnedObject(),
+                                    handleB.AddrOfPinnedObject());
+                            }
+                            finally
+                            {
+                                handleR.Free();
+                                handleG.Free();
+                                handleB.Free();
+                            }
+                        }
+                        break;
+
+                    case 4: // RGBA/BGRA
+                        {
+                            int pixelCount = width * height;
+                            byte[] r = new byte[pixelCount];
+                            byte[] g = new byte[pixelCount];
+                            byte[] b = new byte[pixelCount];
+
+                            byte[] allPixels = new byte[stride * height];
+                            Marshal.Copy(mat.RawData, allPixels, 0, allPixels.Length);
+
+                            int idx = 0;
+                            for (int y = 0; y < height; y++)
+                            {
+                                int rowStart = y * stride;
+                                for (int x = 0; x < width; x++)
+                                {
+                                    int pixelStart = rowStart + x * 4;
+                                    if (isBGR)
+                                    {
+                                        b[idx] = allPixels[pixelStart];
+                                        g[idx] = allPixels[pixelStart + 1];
+                                        r[idx] = allPixels[pixelStart + 2];
+                                        // Alpha通道忽略
+                                    }
+                                    else
+                                    {
+                                        r[idx] = allPixels[pixelStart];
+                                        g[idx] = allPixels[pixelStart + 1];
+                                        b[idx] = allPixels[pixelStart + 2];
+                                    }
+                                    idx++;
+                                }
+                            }
+
+                            GCHandle handleR = GCHandle.Alloc(r, GCHandleType.Pinned);
+                            GCHandle handleG = GCHandle.Alloc(g, GCHandleType.Pinned);
+                            GCHandle handleB = GCHandle.Alloc(b, GCHandleType.Pinned);
+                            try
+                            {
+                                hImage.GenImage3("byte", width, height,
+                                    handleR.AddrOfPinnedObject(),
+                                    handleG.AddrOfPinnedObject(),
+                                    handleB.AddrOfPinnedObject());
+                            }
+                            finally
+                            {
+                                handleR.Free();
+                                handleG.Free();
+                                handleB.Free();
+                            }
+                        }
+                        break;
+
+                    default:
+                        // 未知深度，按8bit灰度处理
+                        hImage.GenImage1("byte", width, height, mat.RawData);
+                        break;
+                }
+
+                return hImage;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"JZMatToHImage转换失败: {ex.Message}");
+                return null;
+            }
+        }
+
         #endregion
 
         #region 静态方法  -> 从其他格式创建 FrameData

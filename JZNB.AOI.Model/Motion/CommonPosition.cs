@@ -8,7 +8,8 @@ using System.Threading.Tasks;
 
 namespace JZNB.AOI.Model.Motion
 {
-    public class MovePointInfo : ObservableObject
+   
+    public class CommonPosition : ObservableObject
     {
         /// <summary>
         /// 数据库主键ID
@@ -19,48 +20,48 @@ namespace JZNB.AOI.Model.Motion
         /// <summary>
         /// 用户绑定的点位名称（唯一值）
         /// </summary>
-        private string pointName="点位名";
-        public string PointName
+        private string name = "点位名";
+        public string Name
         {
-            get { return pointName; }
-            set { pointName = value; OnPropertyChanged(); }
+            get { return name; }
+            set { name = value; OnPropertyChanged(); }
         }
 
         /// <summary>
         /// X轴点位
         /// </summary>
-        private double xPoint = 0.0;
-        public double XPoint
+        private double x = 0.0;
+        public double X
         {
-            get { return xPoint; }
-            set { xPoint = value; OnPropertyChanged(); }
+            get { return x; }
+            set { x = value; OnPropertyChanged(); }
         }
         /// <summary>
         /// Y轴点位
         /// </summary>
-        private double yPoint = 0.0;
-        public double YPoint
+        private double y = 0.0;
+        public double Y
         {
-            get { return yPoint; }
-            set { yPoint = value; OnPropertyChanged(); }
+            get { return y; }
+            set { y = value; OnPropertyChanged(); }
         }
         /// <summary>
         /// Z轴点位
         /// </summary>
-        private double zPoint = 0.0;
-        public double ZPoint
+        private double z = 0.0;
+        public double Z
         {
-            get { return zPoint; }
-            set { zPoint = value; OnPropertyChanged(); }
+            get { return z; }
+            set { z = value; OnPropertyChanged(); }
         }
         /// <summary>
         /// U轴点位
         /// </summary>
-        private double rPoint = 0.0;
-        public double RPoint
+        private double r = 0.0;
+        public double R
         {
-            get { return rPoint; }
-            set { rPoint = value; OnPropertyChanged(); }
+            get { return r; }
+            set { r = value; OnPropertyChanged(); }
         }
     }
 }

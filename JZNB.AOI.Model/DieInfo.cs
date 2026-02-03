@@ -1,7 +1,17 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using JZNB.AOI.Common;
+using JZNB.AOI.Model.RecipeModel.Crack;
+using NetTaste;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data.SqlTypes;
 using JZNB.AOI.Model.Recipe;
 using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.Tasks;
 using System.Xml.Serialization;
 
 namespace JZNB.AOI.Model
@@ -260,6 +270,19 @@ namespace JZNB.AOI.Model
             get { return referenceMark2; }
             set { SetProperty(ref referenceMark2, value); }
         }
+
+
+        private DieCrackData crackSelectDieData = new();
+        /// <summary>
+        /// Crack Die需要的数据
+        /// 计算Die宽高  包括Die中心相对于Unit中心位置距离
+        /// </summary>
+        public DieCrackData CrackSelectDieData
+        {
+            get { return crackSelectDieData; }
+            set { SetProperty(ref crackSelectDieData, value); }
+        }
+
 
         private bool _isGood;
         /// <summary>

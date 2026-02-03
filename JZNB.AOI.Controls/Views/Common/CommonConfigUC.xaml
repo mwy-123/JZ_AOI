@@ -15,7 +15,7 @@
                            MinHeight="60" />
             <RowDefinition Height="Auto"
                            MinHeight="60" />
-            <RowDefinition />
+            <RowDefinition Height="Auto" />
             <RowDefinition />
             <RowDefinition />
         </Grid.RowDefinitions>
@@ -34,15 +34,15 @@
             <CheckBox Content="{DynamicResource EFEMEnableStr}"
                       Style="{StaticResource CheckBoxBaseStyle}"
                       IsChecked="{Binding Config.EFEMEnable}"
-                      Margin="5" 
+                      Margin="5"
                       Grid.Row="0"
-                      Grid.Column="0"/>
+                      Grid.Column="0" />
             <CheckBox Content="{DynamicResource RedCameraEnableStr}"
                       Style="{StaticResource CheckBoxBaseStyle}"
                       IsChecked="{Binding Config.RedCameraEnable}"
                       Margin="5"
                       Grid.Row="0"
-                      Grid.Column="1"/>
+                      Grid.Column="1" />
             <CheckBox Content="{DynamicResource WhiteCameraEnableStr}"
                       Style="{StaticResource CheckBoxBaseStyle}"
                       IsChecked="{Binding Config.WhiteCameraEnable}"
@@ -105,7 +105,7 @@
                       Grid.Row="2"
                       Grid.Column="3" />
         </Grid>
-        
+
 
         <StackPanel Grid.Row="1"
                     Orientation="Horizontal">
@@ -117,8 +117,6 @@
                          Style="{StaticResource RadioButtonBaseStyle}"
                          Margin="5" />
         </StackPanel>
-
-
 
     </Grid>
 </UserControl>

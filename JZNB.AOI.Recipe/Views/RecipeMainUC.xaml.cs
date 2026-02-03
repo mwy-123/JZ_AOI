@@ -22,7 +22,7 @@ namespace JZNB.AOI.Recipe.Views
         public RecipeMainUC()
         {
             InitializeComponent();
-            var vm = NavService.Services!.GetRequiredService<RecipeMainUCViewModel>();
+            var vm = NavService.Services.GetService<RecipeMainUCViewModel>();
             this.DataContext = vm;
         }
     }

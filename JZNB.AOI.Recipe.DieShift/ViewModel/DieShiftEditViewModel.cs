@@ -774,7 +774,6 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 {
                     //显示枚举界面
                     param.Add("NodeParam", selectedNode);
-
                     //显示编辑界面
                     var textEditView = NavContainer.NavService.Services.GetService<EnumEditView>();
                     var textEditViewModel = NavContainer.NavService.Services.GetService<EnumEditViewModel>();
@@ -787,25 +786,85 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                     //特殊类型继续解析
                     var value = selectedNode.NodePropertyInfo.GetValue(selectedNode.ParentObject);
                     var attributes = selectedNode.NodePropertyInfo.GetCustomAttributes(typeof(ParseAttribute), false) ;
-                    var parse = attributes[0] as ParseAttribute;
-                    if (parse != null)
+                    if(attributes.Length > 0)
                     {
-                        if (!parse.IsParse)
+                        var parse = attributes[0] as ParseAttribute;
+                        if (parse != null)
                         {
-                            //选取对应的界面和参数
+                            if (!parse.IsParse)
+                            {
+                                param.Add("NodeParam", selectedNode);
+                                //选取对应的界面和参数
+                                if (selectedNode.NodePropertyInfo.PropertyType == typeof(UnitInfo))
+                                {
+                                    //选取UnitInfo
+                                    List<UnitInfo> units = new List<UnitInfo>();
+                                    //获取所有UnitInfo
+                                    var allUnits = _currentRecipe.WaferMapInfo.UnitInfos;
+                                    foreach (var rowUnit in allUnits)
+                                    {
+                                        foreach(var unit in rowUnit)
+                                        {
+                                            if(unit.IsActive)
+                                            {
+                                                units.Add(unit);
+                                            }
+                                        }
+                                    }
+                                    param.Add("ListSource", units);
+                                    //显示编辑界面
+                                    var listEditView = NavContainer.NavService.Services.GetService<ListSelectEditView>();
+                                    var listEditViewModel = NavContainer.NavService.Services.GetService<ListSelectEditViewModel>();
+                                    listEditView.DataContext = listEditViewModel;
+                                    listEditViewModel.NavigateTo(param);
+                                    CoordEditView = listEditView;
+
+                                }
+                                else if(selectedNode.NodePropertyInfo.PropertyType == typeof(MarkPosition))
+                                {
+                                    //选取Mark
+                                    List<MarkPosition> marks = new List<MarkPosition>();
+                                    //marks = UnitAllMarks.ToList();
+                                    marks.Add(new MarkPosition("mark1"));
+                                    marks.Add(new MarkPosition("mark2"));
+                                    marks.Add(new MarkPosition("mark3"));
+                                    param.Add("ListSource", marks);
+                                    //显示编辑界面
+                                    var listEditView = NavContainer.NavService.Services.GetService<ListSelectEditView>();
+                                    var listEditViewModel = NavContainer.NavService.Services.GetService<ListSelectEditViewModel>();
+                                    listEditView.DataContext = listEditViewModel;
+                                    CoordEditView = listEditView;
+                                    listEditViewModel.NavigateTo(param);
+                                 
+                                }
+                                else
+                                {
+
+                                }
+
+
+                            }
                         }
                     }
+                    else
+                    {
+                        CoordEditView = null;
+                    }
+
+                    
 
                 }
                 else 
                 {
                     //暂未解析显示空界面
+                    CoordEditView = null;
                 }
                 
             }
             else
             {
                 //编辑界面为空
+                CoordEditView = null;
             }
         }
 

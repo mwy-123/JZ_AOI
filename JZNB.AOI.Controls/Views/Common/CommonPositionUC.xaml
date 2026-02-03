@@ -1,0 +1,297 @@
+﻿<UserControl x:Class="JZNB.AOI.Controls.Views.Common.CommonPositionUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Common"
+             xmlns:icon="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             mc:Ignorable="d"
+             d:DesignWidth="800"
+             MaxWidth="450"
+             MinHeight="100"
+             MaxHeight="500">
+    <Grid>
+        <DataGrid  FontSize="15"
+                   RowHeight="NaN"
+                   ItemsSource="{Binding CommonPositionItem}"
+                   SelectedItem="{Binding SelectedCommonPosition}"
+                   CanUserSortColumns="False"
+                   CanUserResizeColumns="False"
+                   VerticalScrollBarVisibility="Auto"
+                   AlternatingRowBackground="LightBlue"
+                   RowBackground="LightGray"
+                   GridLinesVisibility="Vertical"
+                   VerticalGridLinesBrush="Gray"
+                   AutoGenerateColumns="False">
+            <!-- DataGrid右键菜单 -->
+            <DataGrid.ContextMenu>
+                <ContextMenu Width="150">
+
+                    <!-- 移动点位 -->
+                    <MenuItem Header="移动ALL轴"
+                              Command="{Binding MovePositonCommand}"
+                              CommandParameter="{Binding PlacementTarget.SelectedItem, 
+                                        RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                              IsEnabled="{Binding PlacementTarget.SelectedItem, 
+                                          RelativeSource={RelativeSource AncestorType=ContextMenu}, 
+                                          Converter={StaticResource Object2BooleanConverter}}">
+
+                        <MenuItem.Icon>
+                            <icon:PackIconMaterial Kind="Axis"
+                                                   Width="16"
+                                                   Height="16"
+                                                   Foreground="Blue" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="移动XY轴"
+                              Command="{Binding PlacementTarget.DataContext.MovePositon2DCommand, 
+                    RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                              CommandParameter="{Binding PlacementTarget.SelectedItem, 
+                    RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                              IsEnabled="{Binding PlacementTarget.SelectedItem, 
+                      RelativeSource={RelativeSource AncestorType=ContextMenu}, 
+                      Converter={StaticResource Object2BooleanConverter}}">
+                        <MenuItem.Icon>
+                            <icon:PackIconMaterial Kind="Axis"
+                                                   Width="16"
+                                                   Height="16"
+                                                   Foreground="Blue" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="移动X轴"
+                              Command="{Binding PlacementTarget.DataContext.MovePositonXCommand, 
+                    RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                              CommandParameter="{Binding PlacementTarget.SelectedItem, 
+                    RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                              IsEnabled="{Binding PlacementTarget.SelectedItem, 
+                      RelativeSource={RelativeSource AncestorType=ContextMenu}, 
+                      Converter={StaticResource Object2BooleanConverter}}">
+                        <MenuItem.Icon>
+                            <icon:PackIconMaterial Kind="Axis"
+                                                   Width="16"
+                                                   Height="16"
+                                                   Foreground="Blue" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="移动Y轴"
+                              Command="{Binding PlacementTarget.DataContext.MovePositonYCommand, 
+                    RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                              CommandParameter="{Binding PlacementTarget.SelectedItem, 
+                    RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                              IsEnabled="{Binding PlacementTarget.SelectedItem, 
+                      RelativeSource={RelativeSource AncestorType=ContextMenu}, 
+                      Converter={StaticResource Object2BooleanConverter}}">
+                        <MenuItem.Icon>
+                            <icon:PackIconMaterial Kind="Axis"
+                                                   Width="16"
+                                                   Height="16"
+                                                   Foreground="Blue" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="移动Z轴"
+                              Command="{Binding PlacementTarget.DataContext.MovePositonZCommand, 
+                    RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                              CommandParameter="{Binding PlacementTarget.SelectedItem, 
+                    RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                              IsEnabled="{Binding PlacementTarget.SelectedItem, 
+                      RelativeSource={RelativeSource AncestorType=ContextMenu}, 
+                      Converter={StaticResource Object2BooleanConverter}}">
+                        <MenuItem.Icon>
+                            <icon:PackIconMaterial Kind="Axis"
+                                                   Width="16"
+                                                   Height="16"
+                                                   Foreground="Blue" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="移动R轴"
+                              Command="{Binding PlacementTarget.DataContext.MovePositonRCommand, 
+                    RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                              CommandParameter="{Binding PlacementTarget.SelectedItem, 
+                    RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                              IsEnabled="{Binding PlacementTarget.SelectedItem, 
+                      RelativeSource={RelativeSource AncestorType=ContextMenu}, 
+                      Converter={StaticResource Object2BooleanConverter}}">
+                        <MenuItem.Icon>
+                            <icon:PackIconMaterial Kind="Axis"
+                                                   Width="16"
+                                                   Height="16"
+                                                   Foreground="Blue" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <!-- 添加点位 -->
+                    <MenuItem Header="添加点位"
+                              Command="{Binding AddPositonCommand}">
+                        <MenuItem.Icon>
+                            <icon:PackIconMaterial Kind="PlusCircle"
+                                                   Width="16"
+                                                   Height="16"
+                                                   Foreground="Green" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <!-- 更新选中坐标 -->
+                    <MenuItem Header="更新坐标"
+                              Command="{Binding PlacementTarget.DataContext.UpdateSelectedPosCommand, 
+                             RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                              CommandParameter="{Binding PlacementTarget.SelectedItem, 
+                                      RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                              IsEnabled="{Binding PlacementTarget.SelectedItem, 
+                               RelativeSource={RelativeSource AncestorType=ContextMenu}, 
+                               Converter={StaticResource Object2BooleanConverter}}">
+                        <MenuItem.Icon>
+                            <icon:PackIconMaterial Kind="Update"
+                                                   Width="16"
+                                                   Height="16"
+                                                   Foreground="LightGreen" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <!-- 删除选中点位 -->
+                    <MenuItem Header="删除点位"
+                              Command="{Binding DeletePositionCommand}"
+                              CommandParameter="{Binding PlacementTarget.SelectedItem, 
+                                      RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                              IsEnabled="{Binding PlacementTarget.SelectedItem, 
+                               RelativeSource={RelativeSource AncestorType=ContextMenu}, 
+                               Converter={StaticResource Object2BooleanConverter}}">
+                        <MenuItem.Icon>
+                            <icon:PackIconMaterial Kind="Delete"
+                                                   Width="16"
+                                                   Height="16"
+                                                   Foreground="Red" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <Separator />
+
+                    <!-- 删除所有坐标 -->
+                    <MenuItem Header="删除所有坐标"
+                              Command="{Binding DeleteAllPositionCommand}">
+                        <MenuItem.Icon>
+                            <icon:PackIconMaterial Kind="DeleteForever"
+                                                   Width="16"
+                                                   Height="16"
+                                                   Foreground="Red" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <!-- 保存当前点位 -->
+                    <MenuItem Header="保存当前点位"
+                              Command="{Binding SaveCurPositionCommand}"
+                              CommandParameter="{Binding PlacementTarget.SelectedItem, 
+                                                 RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                              IsEnabled="{Binding PlacementTarget.SelectedItem, 
+                                          RelativeSource={RelativeSource AncestorType=ContextMenu}, 
+                                          Converter={StaticResource Object2BooleanConverter}}">
+                        <MenuItem.Icon>
+                            <icon:PackIconMaterial Kind="ContentSave"
+                                                   Width="16"
+                                                   Height="16" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <!-- 保存所有点位 -->
+                    <MenuItem Header="保存所有点位"
+                              Command="{Binding SaveAllPositionCommand}"
+                              IsEnabled="{Binding PlacementTarget.SelectedItem, 
+                                          RelativeSource={RelativeSource AncestorType=ContextMenu}, 
+                                          Converter={StaticResource Object2BooleanConverter}}">
+                        <MenuItem.Icon>
+                            <icon:PackIconMaterial Kind="ContentSave"
+                                                   Width="16"
+                                                   Height="16" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </ContextMenu>
+            </DataGrid.ContextMenu>
+            <DataGrid.CellStyle>
+                <Style TargetType="DataGridCell">
+                    <Setter Property="Padding"
+                            Value="0" />
+                    <!--减小水平/垂直内边距-->
+                    <Setter Property="Margin"
+                            Value="1 0 0 0" />
+                </Style>
+            </DataGrid.CellStyle>
+
+            <!--设置列标题样式-->
+            <DataGrid.ColumnHeaderStyle>
+                <Style TargetType="DataGridColumnHeader">
+                    <Setter Property="Padding"
+                            Value="1" />
+                    <!--减小标题内边距-->
+                    <Setter Property="Margin"
+                            Value="0" />
+                    <Setter Property="Height"
+                            Value="25" />
+                    <Setter Property="VerticalContentAlignment"
+                            Value="Center" />
+                    <Setter Property="HorizontalContentAlignment"
+                            Value="Center" />
+                </Style>
+            </DataGrid.ColumnHeaderStyle>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Name"
+                                    Width="*"
+                                    Binding="{Binding Name}">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="TextWrapping"
+                                    Value="Wrap" />
+                            <Setter Property="MaxHeight"
+                                    Value="40" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="X(mm)"
+                                    Width="80"
+                                    Binding="{Binding X,StringFormat=F5}">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="TextWrapping"
+                                    Value="Wrap" />
+                            <Setter Property="MaxHeight"
+                                    Value="40" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="Y(mm)"
+                                    Width="80"
+                                    Binding="{Binding Y,StringFormat=F5}">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="TextWrapping"
+                                    Value="Wrap" />
+                            <Setter Property="MaxHeight"
+                                    Value="40" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="Z(mm)"
+                                    Width="80"
+                                    Binding="{Binding Z,StringFormat=F5}">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="TextWrapping"
+                                    Value="Wrap" />
+                            <Setter Property="MaxHeight"
+                                    Value="40" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="R(°)"
+                                    Width="80"
+                                    Binding="{Binding R,StringFormat=F5}">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="TextWrapping"
+                                    Value="Wrap" />
+                            <Setter Property="MaxHeight"
+                                    Value="40" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+    </Grid>
+</UserControl>

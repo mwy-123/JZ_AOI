@@ -1,0 +1,65 @@
+﻿using HalconDotNet;
+using JZNB.AOI.Common;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace JZNB.AOI.Model.RecipeModel.Crack
+{
+    public class PositionMark
+    {
+        /// <summary>
+        /// 保存Mark时 的光源值
+        /// </summary>
+        public int SaveMarkLightValue { get; set; }
+
+        /// <summary>
+        /// 使用的相机
+        /// </summary>
+        public CameraType UseCamera { get; set; }
+
+        /// <summary>
+        /// 使用的镜头
+        /// </summary>
+        public Magnification UseLens { get; set; }
+
+        /// <summary>
+        ///原始图像
+        /// </summary>
+        public HImage SourceImage { get; set; }
+
+        /// <summary>
+        /// 标记类型
+        /// </summary>
+        public CrackPosMarkType CrackPosMarkType { get; set; }
+
+        /// <summary>
+        /// 是否 强制跳过算法，就使用当前位置作为这一片上mark所在位置（人眼识别）
+        /// </summary>
+        public bool ForceSkipAlg { get; set; } = false;
+
+        /// <summary>
+        /// Mark在视野中的位置
+        /// </summary>
+        public HObject MarkRegionInFov { get; set; }
+
+        /// <summary>
+        /// 克隆
+        /// </summary>
+        /// <returns></returns>
+        public PositionMark Clone()
+        {
+            PositionMark newpositionMark = new PositionMark();
+            newpositionMark.SaveMarkLightValue = this.SaveMarkLightValue;
+            newpositionMark.UseCamera = this.UseCamera;
+            newpositionMark.UseLens = this.UseLens;
+            newpositionMark.SourceImage = this.SourceImage?.Clone();
+            newpositionMark.CrackPosMarkType = this.CrackPosMarkType;
+            newpositionMark.ForceSkipAlg = this.ForceSkipAlg;
+            newpositionMark.MarkRegionInFov = this.MarkRegionInFov?.Clone();
+            return newpositionMark;
+        }
+    }
+}

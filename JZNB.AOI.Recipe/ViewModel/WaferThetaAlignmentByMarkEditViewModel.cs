@@ -180,7 +180,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             if (roi == null)
             {
                 MessageBox.Show("请先创建ROI", "Tips:");
-                return;
+                 return;
             }
 
             var rect = roi.GetRectROI().ToRect();
@@ -188,9 +188,9 @@ namespace JZNB.AOI.Recipe.ViewModel
             string modelExt = SelectedMark.IsUseShapeModel ? ".shm": ".ncm";
 
             string tempelateSavePath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferThetaAlignmentByMark.Name, SelectedMark.Name+ modelExt);
-            string imgPath = Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferThetaAlignmentByMark.Name, SelectedMark.Name+".bmp"); ;
+            string imgPath = Path.Combine(_currentRecipe.RecipeRunningDirPath, _waferThetaAlignmentByMark.Name, SelectedMark.Name+".bmp"); 
 
-            var dir = Directory.GetDirectories(tempelateSavePath);
+            //var dir = Directory.GetDirectories(tempelateSavePath);
             if (!Directory.Exists(Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferThetaAlignmentByMark.Name)))
             {
                 Directory.CreateDirectory(Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferThetaAlignmentByMark.Name));
@@ -376,6 +376,10 @@ namespace JZNB.AOI.Recipe.ViewModel
             ThetaAlignmentMarks.Clear();
             ThetaAlignmentMarks.Add(firstMark);
             ThetaAlignmentMarks.Add(secondMark);
+            AxisX = MotionService.AxisX;
+            AxisY = MotionService.AxisY;
+            AxisZ = MotionService.AxisZ;
+            AxisR = MotionService.AxisR;
         }
         public bool SaveRecipeData()
         {

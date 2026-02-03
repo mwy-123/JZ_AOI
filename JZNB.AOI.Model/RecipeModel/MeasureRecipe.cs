@@ -1,6 +1,8 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using JZ.AOI.Common;
 using JZNB.AOI.Common;
+using JZNB.AOI.Logging;
+using JZNB.AOI.Model.RecipeModel.Crack;
 using System.IO;
 
 namespace JZNB.AOI.Model.RecipeModel
@@ -107,6 +109,14 @@ namespace JZNB.AOI.Model.RecipeModel
             set { _soh = value; }
         }
 
+        private CrackInfo crackInfo = new CrackInfo();
+
+        public CrackInfo CrackInfo
+        {
+            get { return crackInfo; }
+            set { crackInfo = value; }
+        }
+
         private TTVMeasure _TTVMeasure = new TTVMeasure();
         public TTVMeasure TTVMeasure
         {
@@ -165,7 +175,9 @@ namespace JZNB.AOI.Model.RecipeModel
             }
             catch (Exception ex)
             {
-                throw new Exception($"序列化对象到XML文件时发生错误: {ex.Message}", ex);
+                //throw new Exception($"序列化对象到XML文件时发生错误: {ex.Message}", ex);
+                LogService.Instance.Error(ex.ToString(),"RecipeSave");
+                return false;
             }
         }
     }

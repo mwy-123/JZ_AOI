@@ -83,13 +83,11 @@ namespace JZNB.AOI.Globals.Camera.Adapter
         /// </summary>
         bool TriggerOnce();
 
-        FrameData? GrabOne(int timeout);
+        FrameData? GrabOne(int timeout = 300);
 
         bool StartIOGrab();
 
         string GetKey();
-
-        RoiItem? GetRoiItem();
 
         /// <summary>
         /// 图像帧到达事件

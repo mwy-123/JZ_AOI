@@ -773,6 +773,7 @@ namespace JZNB.AOI.Controls.Views.Camera
                     _imageWidth = w.D;
                     _imageHeight = h.D;
 
+                    //CurrentHWinow.AttachBackgroundToWindow(_currentDisplayImage);
                     CurrentHWinow.DispObj(_currentDisplayImage);
                 }
                 catch (Exception ex)
@@ -887,6 +888,7 @@ namespace JZNB.AOI.Controls.Views.Camera
                 // 创建矩形 ROI（使用默认位置或图像中心）
                 RoiItem rectangle = new RoiItem
                 {
+                    RoiName = roiName,
                     IsVisible = true,
                     RoiType = RoiType.Rectangle,
                     X = (int)col1,                    // X = Col1
@@ -895,7 +897,7 @@ namespace JZNB.AOI.Controls.Views.Camera
                     Height = (int)(row2 - row1)       // Height = Row2 - Row1
                 };
 
-                if (string.IsNullOrEmpty(roiName))
+                if (string.IsNullOrEmpty(roiName) )
                 {
                     // 分配名称
                     AssignRoiName(rectangle);
@@ -1780,6 +1782,16 @@ namespace JZNB.AOI.Controls.Views.Camera
                 imageLayer = imageL;
             }
             imageLayer.MarkDirty();
+
+
+            var Guides = GetLayer(DisplayLayerType.Guides);
+            if (Guides is GuideLayer guideLayer)
+            {
+                if (guideLayer.ShowCrosshair || guideLayer.ShowGrid)
+                {
+                    guideLayer.MarkDirty();
+                }
+            }
 
             var context = new RenderContext
             {

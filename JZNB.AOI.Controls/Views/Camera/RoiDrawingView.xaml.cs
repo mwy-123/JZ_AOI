@@ -287,5 +287,19 @@ namespace JZNB.AOI.Controls.Views.Camera
             InitializeComponent();
         }
         #endregion
+
+        private void RoiListBoxSelectChanged(object sender, SelectionChangedEventArgs e)
+        {
+            // 防呆1：排除取消选中、无新选中项的情况（AddedItems为空直接返回）
+            if (e.AddedItems.Count == 0) return;
+
+            if (e.AddedItems == e.RemovedItems) return;
+            // 防呆2：提取第一个元素，并强转为你的ROI实体类（关键步骤）
+            var selectItem = e.AddedItems[0] as RoiItem;
+            // 防呆3：排除强转失败的情况（避免空引用异常）
+            if (selectItem == null) return;
+
+            ROILayers.AttachROI(selectItem); // 保留你原有逻辑
+        }
     }
 }

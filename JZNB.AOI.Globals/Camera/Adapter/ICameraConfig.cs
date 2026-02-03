@@ -93,12 +93,12 @@ namespace JZNB.AOI.Globals.Camera.Adapter
         /// <summary>
         /// 图像宽度
         /// </summary>
-        long Width { get; set; }
+        double Width { get; set; }
 
         /// <summary>
         /// 图像高度
         /// </summary>
-        long Height { get; set; }
+        double Height { get; set; }
 
         /// <summary>
         /// X偏移

@@ -27,6 +27,9 @@
     <Compile Update="View\EnumEditView.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="View\ListSelectEditView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
   </ItemGroup>
 
 </Project>

@@ -451,7 +451,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// </summary>
         /// <param name="timeout">超时时间（毫秒），默认使用配置的超时时间</param>
         /// <returns>采集到的图像帧，超时返回null</returns>
-        public FrameData? GrabOne(int timeout = -1)
+        public FrameData? GrabOne(int timeout = 300)
         {
             if (!IsConnected)
             {
@@ -549,13 +549,14 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                     {
                         // 更新当前帧（用于GrabOne）
                         _currentFrame = frame;
-                        _grabWaitEvent.Set();
 
-                        //if (IsGetGrabOne)
-                        //{
-                        //    //_frameProcessCts?.Cancel();
-                        //    continue;
-                        //}
+                        if (Config.Width <= 0.0 || Config.Height <= 0.0)
+                        {
+                            Config.Width = frame.Width;
+                            Config.Height = frame.Height;
+                        }
+
+                        _grabWaitEvent.Set();
 
                         // 触发事件
                         FrameArrived?.Invoke(this, frame);
@@ -946,15 +947,15 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// <summary>
         /// 设置ROI
         /// </summary>
-        public bool SetRoi(long width, long height, long offsetX = 0, long offsetY = 0)
+        public bool SetRoi(double width, double height, long offsetX = 0, long offsetY = 0)
         {
             if (!IsConnected) return false;
 
             bool success = true;
             success &= _adapter.SetInteger("OffsetX", offsetX, ParameterLevel.Camera);
             success &= _adapter.SetInteger("OffsetY", offsetY, ParameterLevel.Camera);
-            success &= _adapter.SetInteger("Width", width, ParameterLevel.Camera);
-            success &= _adapter.SetInteger("Height", height, ParameterLevel.Camera);
+            success &= _adapter.SetInteger("Width", (long)width, ParameterLevel.Camera);
+            success &= _adapter.SetInteger("Height", (long)height, ParameterLevel.Camera);
 
             if (success)
             {
@@ -970,7 +971,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// <summary>
         /// 获取当前ROI
         /// </summary>
-        public (long Width, long Height, long OffsetX, long OffsetY) GetRoi()
+        public (double Width, double Height, long OffsetX, long OffsetY) GetRoi()
         {
             if (IsConnected)
             {
@@ -994,10 +995,6 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         #endregion
 
         #region 高级参数访问
-        public RoiItem? GetRoiItem()
-        {
-            return MFTurret?.TurretConfig?.CurrentLens.CurrentItem;
-        }
 
 
         public bool SetParameter(string feature, long value, ParameterLevel level = ParameterLevel.Camera)

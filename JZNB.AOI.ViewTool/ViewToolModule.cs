@@ -21,6 +21,8 @@ namespace JZNB.AOI.ViewTool
             NavService.Container.AddTransient<TextEditViewModel>();
             NavService.Container.AddTransient<EnumEditView>();
             NavService.Container.AddTransient<EnumEditViewModel>();
+            NavService.Container.AddTransient<ListSelectEditView>();
+            NavService.Container.AddTransient<ListSelectEditViewModel>();
         }
 
         private static void Initialize()

@@ -1,5 +1,5 @@
-﻿using JZNB.AOI.Controls.ViewModels.Motion;
-using JZNB.AOI.NavContainer;
+﻿using JZNB.AOI.NavContainer;
+using JZNB.AOI.Recipe.Crack.ViewModel;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -16,20 +16,22 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace JZNB.AOI.Controls.Views.Motion
+namespace JZNB.AOI.Recipe.Crack.Views
 {
     /// <summary>
-    /// MovePointListUC.xaml 的交互逻辑
+    /// CrackAltimetryView.xaml 的交互逻辑
     /// </summary>
-    public partial class MovePointListUC : UserControl
+    public partial class CrackSelectDieView : UserControl
     {
-        public MovePointListUC()
+        public CrackSelectDieView()
         {
             InitializeComponent();
-            // 判断是否处于设计模式
-            if (System.ComponentModel.DesignerProperties.GetIsInDesignMode(this))
-                return;
-            DataContext = NavService.Services!.GetRequiredService<MovePointListViewModel>();
+            var viewmodel = NavService.Services?.GetRequiredService<CrackEditViewModel>();
+            if (viewmodel != null)
+            {
+                viewmodel.EnableMultiSelect = false;
+                DataContext = viewmodel;
+            }
         }
     }
 }

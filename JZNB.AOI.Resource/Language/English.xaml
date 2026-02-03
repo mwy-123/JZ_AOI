@@ -228,6 +228,23 @@
     <sys:String x:Key="LoadRecipeStr">Load Recipe</sys:String>
     <sys:String x:Key="CycleTimeStr">Cycle Time</sys:String>
     <sys:String x:Key="UpdateCycleStr">Update Cycle</sys:String>
+    <sys:String x:Key="EFEMIsNotReadyStr">EFEM Is Not Ready</sys:String>
+    <sys:String x:Key="WaitForReadyStr">Wait For Ready</sys:String>
+    <sys:String x:Key="GetCarrierIDSucceedStr">Get Carrier ID Succeed</sys:String>
+    <sys:String x:Key="GetCarrierIDFailedStr">Get Carrier ID Failed</sys:String>
+    <sys:String x:Key="TrackStateStr">Track State</sys:String>
+    <sys:String x:Key="SetStr">Set</sys:String>
+    <sys:String x:Key="SetLedSucceedStr">Set Led Succeed</sys:String>
+    <sys:String x:Key="SetBuzzerSucceedStr">Set Buzzer Succeed</sys:String>
+    <sys:String x:Key="EnumConvertFailedStr">Enum Convert Failed</sys:String>
+    <sys:String x:Key="SetBuzzerOnStr">Set Buzzer On</sys:String>
+    <sys:String x:Key="SetBuzzerOffStr">Set Buzzer Off</sys:String>
+    <sys:String x:Key="TrackStateSucceedStr">Track State Succeed</sys:String>
+    <sys:String x:Key="TrackStateFailedStr">Track State Failed</sys:String>
+    <sys:String x:Key="GetMappingSucceedStr">Get Mapping Succeed</sys:String>
+    <sys:String x:Key="GetMappingFailedStr">Get Mapping Failed</sys:String>
+    <sys:String x:Key="ClearErrorStr">Clear Error</sys:String>
+    <sys:String x:Key="CannotFindLoadPositionStr">Can not Find Load Position</sys:String>
 
     <!--dxm-->
 
@@ -398,5 +415,24 @@
     <!--                                              IO输出部分                                                 -->
 
 
-
+    <!--                                              Crack部分                                                 -->
+    <sys:String x:Key="ActivateAll">ActivateAll</sys:String>
+    <sys:String x:Key="CancelAll">CancelAll</sys:String>
+    <sys:String x:Key="Calculate">Calculate</sys:String>
+    <sys:String x:Key="AxisControl">AxisControl</sys:String>
+    <sys:String x:Key="SetDiePos">SetDiePos</sys:String>
+    <sys:String x:Key="InitDetectionArea">InitDetectionArea</sys:String>
+    <sys:String x:Key="ViewDetectionArea">ViewDetectionArea</sys:String>
+    <sys:String x:Key="CreateModel">CreateModel</sys:String>
+    <sys:String x:Key="SetDieParamer">SetDieParamer</sys:String>
+    <sys:String x:Key="GenerateGolden">GenerateGolden</sys:String>
+    <sys:String x:Key="SelectCreateGoldenDie">SelectCreateGoldenDie</sys:String>
+    <sys:String x:Key="EnableMoveSelectUnit">EnableMoveSelectUnit</sys:String>
+    <sys:String x:Key="ScanDieParam">ScanDieParam</sys:String>
+    <sys:String x:Key="PatDieMap">PatDieMap</sys:String>
+    <sys:String x:Key="LoadUnitMap">LoadUnitMap</sys:String>
+    <sys:String x:Key="SelectRow">SelectRow</sys:String>
+    <sys:String x:Key="SelectCol">SelectCol</sys:String>
+    <sys:String x:Key="CurrentSelectDie">CurrentSelectDie</sys:String>
+    <!--                                              Crack部分                                                 -->
 </ResourceDictionary>

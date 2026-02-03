@@ -1,4 +1,5 @@
-﻿using JZNB.AOI.Globals.Map;
+﻿using JZNB.AOI.Common;
+using JZNB.AOI.Globals.Map;
 using JZNB.AOI.Globals.Tower;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Base;
@@ -9,13 +10,14 @@ using JZNB.AOI.Model.DbModel.EAP;
 using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.Model.DbModel.Job.EAP;
 using JZNB.AOI.Model.DbModel.Tower;
+using JZNB.AOI.Model.Motion;
 using System.Collections.Concurrent;
 
 
 namespace JZNB.AOI.Globals
 {
     public static class GlobalData
-    { 
+    {
         /// <summary>
         /// 通用配置信息
         /// </summary>
@@ -39,6 +41,12 @@ namespace JZNB.AOI.Globals
         /// 脱机调试流程用，仅限内部使用
         /// </summary>
         public static bool Simulation = true;
+
+        /// <summary>
+        /// 是否使能获取料盒号，仅限内部使用
+        /// </summary>
+        public static bool EnableGetCarrierID = false;
+
         /// <summary>
         /// 控制Job运行
         /// </summary>
@@ -125,22 +133,22 @@ namespace JZNB.AOI.Globals
         /// <summary>
         /// 用于存储CarrierID的字典
         /// </summary>
-        public static Dictionary<int,string> EAPCarrierIDDict = new Dictionary<int, string>();
+        public static Dictionary<int, string> EAPCarrierIDDict = new Dictionary<int, string>();
 
         /// <summary>
         /// 存储第二次S3F17传过来的SlotMap
         /// </summary>
-        public static List<SlotMap> EAPSlotMaps { get; set; }= new List<SlotMap>();
+        public static List<SlotMap> EAPSlotMaps { get; set; } = new List<SlotMap>();
 
         /// <summary>
         /// HIGH LOW HOME速度信息
         /// </summary>
-        public static List<MotionParam> MotionParams { get; set; }=new List<MotionParam>();
+        public static List<MotionParam> MotionParams { get; set; } = new List<MotionParam>();
 
         /// <summary>
         /// 轴信息
         /// </summary>
-        public static List<AxisInfo> AxisInfos { get; set; }=new List<AxisInfo>();
+        public static List<AxisInfo> AxisInfos { get; set; } = new List<AxisInfo>();
 
         /// <summary>
         /// 塔灯蜂鸣器配置信息
@@ -154,8 +162,6 @@ namespace JZNB.AOI.Globals
         public static TowerState TowerState { get; set; } = new TowerState();
 
 
-
-
         /// <summary>
         /// 旋转中心标定结果
         /// </summary>
@@ -167,6 +173,16 @@ namespace JZNB.AOI.Globals
         public static SystemCaliData SystemCaliData = new();
 
         public static BaseMapFileHelper? MapFileHelper { get; set; }
+
+        /// <summary>
+        /// Stage取放料位置
+        /// </summary>
+        public static Position? StageLoadPosition { get; set; }
+
+        /// <summary>
+        /// 通用位置
+        /// </summary>
+        public static List<CommonPosition> CommonPositions { get; set; } = new();
 
     }
 }

@@ -222,7 +222,7 @@ namespace JZNB.AOI.Service.Motion
                     if (isArrive) return true;
                     Thread.Sleep(50);
                 }
-                while (Environment.TickCount < timeout);
+                while (Environment.TickCount - tick < timeout);
                 LogService.Instance.Warn($"等待IO:{ioInfo.Name}信号失败,当前值{curValue} 目标值{value}", logModule);
                 return false;
             }
@@ -312,11 +312,11 @@ namespace JZNB.AOI.Service.Motion
             return true;
         }
         /// <summary>
-        /// 设置大流量模块锁
+        /// 设置大流量模块松开
         /// </summary>
         /// <param name="value">true：锁紧 fasle：松开</param>
         /// <returns>是否执行成功</returns>
-        public bool SetLockFlowModule(bool value)
+        public bool SetBigFlowModuleRelease(bool value)
         {
             if (!IsConnected) return false;
             string strName = MethodBase.GetCurrentMethod()!.Name;
@@ -1028,15 +1028,23 @@ namespace JZNB.AOI.Service.Motion
         /// <returns></returns>
         public bool SetAttachWafer_8Inch()
         {
-            if (!SetExtendFlowCylinder(true)) return false;
-            if (!SetBigFlowVacuoAttach(true)) return false;
+            bool result = false;
+            result = SetExtendFlowCylinder(true);
+            if (result)
+                result = SetBigFlowVacuoAttach(true);
             Thread.Sleep(500);
-            if (!SetAttachVacuoFor8Inch(true)) return false;
-            if (!SetBigFlowVacuoAttach(false)) return false;
-            if (!SetLockFlowModule(true)) return false;
-            if (!SetExtendFlowCylinder(false)) return false;
-            if (!SetLockFlowModule(false)) return false;
-            return true;
+            if (result)
+                result = SetAttachVacuoFor8Inch(true);
+            if (result)
+                result = SetBigFlowVacuoAttach(false);
+            if (result)
+                result = SetBigFlowModuleRelease(true);
+            if (result)
+                result = SetExtendFlowCylinder(false);
+            if (result)
+                result = SetBigFlowModuleRelease(false);
+            
+            return result;
         }
         /// <summary>
         /// 设置12寸晶圆吸附，含气缸动作
@@ -1044,15 +1052,35 @@ namespace JZNB.AOI.Service.Motion
         /// <returns></returns>
         public bool SetAttachWafer_12Inch()
         {
-            if (!SetExtendFlowCylinder(true)) return false;
-            if (!SetBigFlowVacuoAttach(true)) return false;
+            bool result = false;
+            result = SetExtendFlowCylinder(true);
+            if (result)
+                result = SetBigFlowVacuoAttach(true);
             Thread.Sleep(500);
-            if (!SetAttachVacuoFor8Inch(true)) return false;
-            if (!SetAttachVacuoFor12Inch(true)) return false;
-            if (!SetBigFlowVacuoAttach(false)) return false;
-            if (!SetLockFlowModule(true)) return false;
-            if (!SetExtendFlowCylinder(false)) return false;
-            if (!SetLockFlowModule(false)) return false;
+            if (result)
+                result = SetAttachVacuoFor8Inch(true);
+            if (result)
+                result = SetAttachVacuoFor12Inch(true);
+            if (result)
+                result = SetBigFlowVacuoAttach(false);
+            if (result)
+                result = SetBigFlowModuleRelease(true);
+            if (result)
+                result = SetExtendFlowCylinder(false);
+            if (result)
+                result = SetBigFlowModuleRelease(false);
+
+            return result;
+            
+        }
+        /// <summary>
+        /// 关掉12存晶圆吸附的真空
+        /// </summary>
+        /// <returns></returns>
+        public bool SetDetachWafer_12Inch()
+        {
+            if (!SetAttachVacuoFor8Inch(false)) return false;
+            if (!SetAttachVacuoFor12Inch(false)) return false;
             return true;
         }
 
