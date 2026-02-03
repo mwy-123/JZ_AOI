@@ -47,7 +47,9 @@ namespace JZNB.AOI.Controls.Views.Recipe
         private double _notchPositionAngle = 90; // notch的位置角度（0=右侧，90=上方，180=左侧，270=下方）
         private bool _showNotch = true;
         private double _notchRadius = 0.5; // notch缺口的半径（格数）
-
+        private Brush _rectFill = Brushes.White;
+        private Brush _rectMoveInFill = Brushes.LightYellow;
+        private Brush _rectSelectedFill = Brushes.SkyBlue;
 
         #region SelectedUnit 依赖属性
         public static readonly DependencyProperty SelectedUnitProperty =
@@ -105,13 +107,26 @@ namespace JZNB.AOI.Controls.Views.Recipe
             // 可以在这里添加集合变更时的逻辑
             control?.DrawWaferMapInfoChanged(e.OldValue, e.NewValue);
         }
-
+        private Dictionary<string,UnitInfo> _activeUnits= new Dictionary<string,UnitInfo>();
         private void DrawWaferMapInfoChanged(object oldValue, object newValue)
         {
             if(newValue == null)
                 //清空
                 return;
+            _activeUnits = new Dictionary<string, UnitInfo>();
+
             DrawWaferMapInfo drawWaferMapInfo = newValue as DrawWaferMapInfo;
+            foreach(var rowUnit in drawWaferMapInfo.AllUnits)
+            {
+                foreach(var unit in rowUnit)
+                {
+                    if(unit.IsActive)
+                    {
+                        string str = unit.Row+":"+unit.Column;
+                        _activeUnits.Add(str, unit);
+                    }
+                }
+            }
             _rows = drawWaferMapInfo.RowCount;
             _columns = drawWaferMapInfo.ColumnCount;
             _rectWidth = drawWaferMapInfo.UnitStep.X;
@@ -409,6 +424,8 @@ namespace JZNB.AOI.Controls.Views.Recipe
             {
                 for (int col = 1; col <= _columns; col++)
                 {
+                    string unitName = row + ":" + col;
+      
                     double x = (col - 1) * cellWidth;
                     double y = (row - 1) * cellHeight;
 
@@ -424,9 +441,17 @@ namespace JZNB.AOI.Controls.Views.Recipe
                         Height = cellHeight - 1,
                         Stroke = Brushes.LightGray,
                         StrokeThickness = 0.5,
-                        Fill = Brushes.White
+                        Fill = _rectFill
                     };
+                    if (!_activeUnits.ContainsKey(unitName))
+                    {
+                        rect.IsEnabled = false;
+                        rect.Fill = Brushes.Black;
+                    }
+                    else
+                    {
 
+                    }
                     rect.ToolTip = $"row:{row}-col:{col}";
                     // 添加鼠标事件
                     rect.MouseLeftButtonDown += Rect_MouseLeftButtonDown;
@@ -458,7 +483,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
                 Height = radius * 2,
                 Stroke = Brushes.Black,
                 StrokeThickness = 1,
-                Fill = Brushes.Transparent
+                Fill = Brushes.Black
             };
 
             Canvas.SetLeft(_centerCircle, centerX - _centerCircle.Width / 2);
@@ -725,9 +750,9 @@ namespace JZNB.AOI.Controls.Views.Recipe
                 }
                 if (lastSelectedDie != null)
                 {
-                    lastSelectedDie.Rectangle.Fill = Brushes.White;
+                    lastSelectedDie.Rectangle.Fill = _rectFill;
                     // 设置选中状态
-                    selectedDie.Rectangle.Fill = Brushes.LightBlue;
+                    selectedDie.Rectangle.Fill =_rectSelectedFill;
                     //rect.Fill = Brushes.LightBlue;
                 }
                 // 触发选中事件
@@ -758,33 +783,41 @@ namespace JZNB.AOI.Controls.Views.Recipe
         }
         private void Rect_MouseEnter(object sender, MouseEventArgs e)
         {
-            /*if (sender is Rectangle rect && rect.Fill != Brushes.LightBlue)
+            if (sender is Rectangle rect && rect.Fill != Brushes.LightBlue)
             {
-                rect.Fill = Brushes.LightYellow;
-            }*/
-            if (sender is Rectangle rect)
-            {
-                // 高亮效果
-                /*if (_selectedDie == null || rect != _selectedDie.Rectangle)
+                if(lastSelectedDie!=null)
                 {
-                    rect.Fill = new LinearGradientBrush(
-                        Colors.LightYellow,
-                        Colors.Yellow,
-                        45);
-                    rect.Stroke = Brushes.Orange;
-                    rect.StrokeThickness = 2;
-                }*/
-                rect.Fill = Brushes.LightYellow;
+                    if (rect != lastSelectedDie.Rectangle)
+                    {
+                        rect.Fill = _rectMoveInFill;
+                    }
 
-    
+                }
+                else
+                {
+                    rect.Fill = _rectMoveInFill;
+                }
             }
+
         }
 
         private void Rect_MouseLeave(object sender, MouseEventArgs e)
         {
             if (sender is Rectangle rect && rect.Fill != Brushes.LightBlue)
             {
-                rect.Fill = Brushes.White;
+   
+                if (lastSelectedDie != null)
+                {
+                    if (rect != lastSelectedDie.Rectangle)
+                    {
+                        rect.Fill = _rectFill;
+                    }
+
+                }
+                else
+                {
+                    rect.Fill = _rectFill;
+                }
             }
         }
 

@@ -1783,6 +1783,16 @@ namespace JZNB.AOI.Controls.Views.Camera
             }
             imageLayer.MarkDirty();
 
+
+            var Guides = GetLayer(DisplayLayerType.Guides);
+            if (Guides is GuideLayer guideLayer)
+            {
+                if (guideLayer.ShowCrosshair || guideLayer.ShowGrid)
+                {
+                    guideLayer.MarkDirty();
+                }
+            }
+
             var context = new RenderContext
             {
                 FullRefresh = fullRefresh,

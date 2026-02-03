@@ -1144,9 +1144,9 @@ namespace JZNB.AOI.Recipe.ViewModel
             //给结果画十字
             int[] xs = unitsImgPos.Select(x => (int) x.Column).ToArray();
             int[] ys = unitsImgPos.Select(x => (int) x.Row).ToArray();
-            var bitmap = CrossMarker.DrawCrossesOnBmp(imagePath, xs, ys,_crossSize,Color.AliceBlue);
+            var bitmap = CrossMarker.DrawCrossesOnBmp(imagePath, xs, ys,_crossSize,Color.Red);
             FrameData frameData = FrameData.FromBitmap(bitmap);
-            currentFrameData = frameData;
+            CurrentFrameData = frameData;
 
             HTuple mat = new HTuple();
             string matPath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferMapInfo.RecipeMoudelDirectory, _waferMapInfo.WaferMatSaveName);
@@ -1181,6 +1181,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 stagepos.Add(p);
             }
            // CreateWaferMap();
+           ;
            
         }
 
@@ -1188,29 +1189,32 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         [RelayCommand]
         private void CreateWaferMap()
-        {
+         {
 
             string whiteCamera = _cameraService.GetAllCameras().Where(x => x.Config.CameraType == CameraType.WhiteLightCamera).FirstOrDefault().Config.Name;
             string lensKey = _cameraService.GetCamera(whiteCamera).MFTurret.TurretConfig.LensList.Where(x => x.Magnification == Magnification.Lens_2X).FirstOrDefault().Name;
 
             //获取wafer中心点
             var waferCenter = new Position2D(GlobalData.RotationCenterCaliResult.CenterX, GlobalData.RotationCenterCaliResult.CenterY);
-            
+            waferCenter.X = 187.5106;
+            waferCenter.Y = 254.2474;
             //拿到chuck中心点偏移量 拍map图相机镜头对应chuck中心标定相机镜头
             var waferCenterOffset = SynthesisService.GetOffsetByKey(_waferMapInfo.WaferMapCameraKey, _waferMapInfo.WaferMapLensKey, whiteCamera, lensKey);
             var newWaferCenter = new Position2D();
             newWaferCenter.X = waferCenter.X - waferCenterOffset.X;
             newWaferCenter.Y = waferCenter.Y - waferCenterOffset.Y;
             double waferDiameter = _currentRecipe.WaferInfo.WaferRadius * 2;
-            MapColumn = (int)(waferDiameter % UnitStep.X);
-            MapRow = (int)(waferDiameter % UnitStep.Y);
+            MapColumn = (int)Math.Floor((waferDiameter /  UnitStep.X));
+            MapRow = (int)Math.Floor((waferDiameter / UnitStep.Y));
             //根据unit大小和中心点位置和半径创建wafer map
             var allUnits = GetAllUnitsStartCenter(MapRow, MapColumn, _currentRecipe.WaferInfo.WaferRadius,UnitStep,newWaferCenter);
+            List<UnitInfo> acUn = new List<UnitInfo>();
+
             foreach (var item in allUnits)
             {
                 foreach(var unit in item)
                 {
-                    Rect itemRect = new Rect(unit.StagePosition.X - unit.Width / 2, unit.StagePosition.Y - unit.Height / 2, unit.Width, unit.Height);
+                    Rect itemRect = new Rect(unit.StagePosition.X - UnitStep.X / 2, unit.StagePosition.Y - UnitStep.Y / 2, unit.Width, unit.Height);
                     for (int n = 0;n< _activeUnits.Count;n++) 
                     {
                         var actUnit = _activeUnits[n];
@@ -1220,7 +1224,8 @@ namespace JZNB.AOI.Recipe.ViewModel
                             unit.StagePosition.X = actUnit.StagePosition.X;
                             unit.StagePosition.Y = actUnit.StagePosition.Y;
                             unit.IsActive = true;
-                            _activeUnits.Remove(actUnit);
+                            acUn.Add(unit);
+                            //_activeUnits.Remove(actUnit);
                             break;
                         }
                     }
@@ -1228,6 +1233,9 @@ namespace JZNB.AOI.Recipe.ViewModel
                 }
                
             }
+
+            ; ;
+
             _waferMapInfo.UnitInfos = allUnits;
             DrawWaferMapInfo info = new DrawWaferMapInfo();
             info.WaferRadius = _currentRecipe.WaferInfo.WaferRadius;
@@ -1253,14 +1261,22 @@ namespace JZNB.AOI.Recipe.ViewModel
                 List<UnitInfo> units = new List<UnitInfo>();
                 for(int j = 1; j <= col; j++)
                 {
+                    double posx = 0;
+                    double posy = 0;
+                    posx = waferCenter.X + ((j - 1) - (col / 2)) * unitStep.X + unitStep.X / 2;
+                    posy = waferCenter.Y + ((i - 1) - (row / 2)) * unitStep.Y + unitStep.Y / 2;
+ 
+
                     UnitInfo unit = new UnitInfo()
                     {
 
                         Id = (i - 1) * col + j,
                         StagePosition = new Position2D()
                         {
-                            X = waferCenter.X + (j - col / 2) * unitStep.X,
-                            Y = waferCenter.Y + (i - row / 2) * unitStep.Y,
+                            X = posx,
+                            Y = posy,
+                            /* X = (j - 1) * unitStep.X + UnitSize.X/2,
+                             Y = (i - 1) * unitStep.Y + UnitSize.Y/ 2,*/
                         },
                         IsActive = false,
                         Width = UnitSize.X,
@@ -1275,21 +1291,21 @@ namespace JZNB.AOI.Recipe.ViewModel
             UnitInfo baseUnit = null;
 
             //基于当前晶圆图左上角为0，0，对应右下角为机械坐标系0，0
-            int centerRow = 0;
+            /*int centerRow = 0;
             int centerCol = 0;
             if (rowEven)
             {
-                centerRow = row % 2;
+                centerRow =(int) (row / 2);
                 if (colEven)
                 {
-                    centerCol = col % 2;
+                    centerCol = (int)(col % 2);
                     baseUnit = res[centerRow][centerCol];
                     baseUnit.StagePosition.X = waferCenter.X - unitStep.X/2;
                     baseUnit.StagePosition.Y = waferCenter.Y - unitStep.Y/2;
                 }
                 else
                 {
-                    centerCol = col % 2 + 1;
+                    centerCol = (int)(col / 2) + 1;
                     baseUnit = res[centerRow][centerCol];
                     baseUnit.StagePosition.X = waferCenter.X ;
                     baseUnit.StagePosition.Y = waferCenter.Y - unitStep.Y / 2;
@@ -1297,17 +1313,17 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
             else
             {
-                centerRow = row % 2 + 1;
+                centerRow = (int)(row / 2) + 1;
                 if (colEven)
                 {
-                    centerCol = col % 2;
+                    centerCol = (int)(col / 2);
                     baseUnit = res[centerRow][centerCol];
                     baseUnit.StagePosition.X = waferCenter.X - unitStep.X / 2;
                     baseUnit.StagePosition.Y = waferCenter.Y;
                 }
                 else
                 {
-                    centerCol = col % 2;
+                    centerCol = (int)(col / 2);
                     baseUnit = res[centerRow][centerCol];
                     baseUnit.StagePosition.X = waferCenter.X;
                     baseUnit.StagePosition.Y = waferCenter.Y;
@@ -1324,7 +1340,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                         unit.StagePosition.Y = baseUnit.StagePosition.Y + (unit.Row - baseUnit.Row) * unitStep.Y;
                     }
                 }
-            }
+            }*/
             return res;
         }
         private bool IsPosInRect(Rect rect, Position2D pos)
