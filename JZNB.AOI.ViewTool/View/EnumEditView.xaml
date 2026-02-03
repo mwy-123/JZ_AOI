@@ -10,7 +10,7 @@
              d:DesignHeight="450" d:DesignWidth="800">
     <Grid>
        <GroupBox Style="{DynamicResource BaseStyle}" Header="{Binding HeaderStr}">
-            <controls:EnumComboBox  Style="{DynamicResource ComboBoxBaseStyle}" EnumType="{Binding EnumType}" SelectedEnum="{Binding EnumVale}" />
+            <controls:EnumComboBox MinWidth="150" Margin="5" VerticalAlignment="Top" MaxWidth="280" MinHeight="50" MaxHeight="80"  Style="{DynamicResource ComboBoxBaseStyle}" EnumType="{Binding EnumType}" SelectedEnum="{Binding EnumVale,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" />
         </GroupBox>
     </Grid>
 </UserControl>

@@ -1,0 +1,222 @@
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using JZNB.AOI.Common;
+using JZNB.AOI.Globals;
+using JZNB.AOI.Model.Camera.CaliBoard;
+using JZNB.AOI.Model.Motion;
+using JZNB.AOI.Service.DbService;
+using JZNB.AOI.Service.Motion;
+using SqlSugar;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+
+namespace JZNB.AOI.Controls.ViewModels.Common
+{
+    public partial class CommonPositionViewModel : ViewModelBase
+    {
+        private string logModule = "InOutViewModel";
+        [ObservableProperty]
+        private ObservableCollection<CommonPosition>? commonPositionItem;
+
+        [ObservableProperty]
+        private CommonPosition? selectedCommonPosition;
+
+        IMotionService? motion;
+        public CommonPositionViewModel(IMotionService motion)
+        {
+            CommonPositionItem = new ObservableCollection<CommonPosition>();
+            this.motion = motion;
+            List<CommonPosition> positions = GlobalData.CommonPositions.Select(p => new CommonPosition
+            {
+                Name = p.Name,
+                X = p.X,
+                Y = p.Y,
+                Z = p.Z,
+                R = p.R
+            }).ToList();
+            //List<CommonPosition> positions = GlobalData.CommonPositions.ToList();
+            foreach (var point in positions)
+            {
+                CommonPositionItem.Add(point);
+            }
+        }
+
+        [RelayCommand]
+        public void UpdateSelectedPos(CommonPosition? position)
+        {
+            Task.Run(() =>
+            {
+                if (position == null) return;
+                LogService.Info($"UpdateSelectedPos:{position.Name}", logModule);
+                position.X = motion!.AxisX!.GetPosition();
+                position.Y = motion!.AxisY!.GetPosition();
+                position.Z = motion!.AxisZ!.GetPosition();
+                position.R = motion!.AxisR!.GetPosition();
+            });
+
+        }
+        [RelayCommand]
+        public void AddPositon()
+        {
+            CommonPositionItem!.Add(new CommonPosition { Name = $"Name{CommonPositionItem.Count + 1}" });
+        }
+        [RelayCommand]
+        public void DeletePosition(CommonPosition? position)
+        {
+            if (position == null) return;
+            LogService.Info($"DeletePosition:{position.Name}", logModule);
+            CommonPositionItem!.Remove(position);
+
+        }
+        [RelayCommand]
+        public void DeleteAllPosition()
+        {
+            MessageBoxResult result = MessageBox.Show("确定要删除所有点位吗？", "确认", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (result == MessageBoxResult.Yes)
+            {
+                LogService.Info($"Clear All CommonPosition", logModule);
+                CommonPositionItem!.Clear();
+            }
+            else
+            {
+                return;
+            }
+        }
+
+        [RelayCommand]
+        public void SaveCurPosition(CommonPosition? position)
+        {
+            if (position == null) return;
+            int result = BaseDBService<CommonPosition>.Instance!.
+                AsUpdateable(position!)
+               .WhereColumns(it => new { it.Name })
+               .ExecuteCommand();
+
+            if (result > 0)
+            {
+                GlobalData.CommonPositions = BaseDBService<CommonPosition>.Instance!.AsQueryable().ToList();
+                UpdataStageLoadPosition();
+                LogService.Info("Save SaveCurPosition success", logModule);
+            }
+            else
+            {
+                LogService.Error("save SaveCurPosition fail", logModule);
+            }
+
+        }
+        [RelayCommand]
+        public void SaveAllPosition()
+        {
+
+            if (!BaseDBService<CommonPosition>.Instance!.Context.DbMaintenance.TruncateTable(nameof(CommonPosition)))
+            {
+                LogService.Error($"save SaveAllPosition fail", logModule);
+                return;
+            }
+
+            if (BaseDBService<CommonPosition>.Instance!.AsInsertable(CommonPositionItem!.ToList()).ExecuteCommand() > 0)
+            {
+                GlobalData.CommonPositions = BaseDBService<CommonPosition>.Instance!.AsQueryable().ToList();
+                UpdataStageLoadPosition();
+                LogService.Info("Save SaveAllPosition success", logModule);
+            }
+            else
+            {
+                LogService.Error("save SaveAllPosition fail", logModule);
+            }
+
+        }
+        [RelayCommand]
+        public void MovePositon(CommonPosition? position)
+        {
+            Task.Run(() =>
+            {
+                if (position == null) return;
+
+                Position pos = new Position
+                {
+                    X = position.X,
+                    Y = position.Y,
+                    Z = position.Z,
+                    Theta = position.R
+                };
+                motion!.AxesAbsMoveAll(pos);
+            });
+        }
+        [RelayCommand]
+        public void MovePositon2D(CommonPosition? position)
+        {
+            Task.Run(() =>
+            {
+                if (position == null) return;
+
+                Position2D pos2D = new Position
+                {
+                    X = position.X,
+                    Y = position.Y
+                };
+                motion!.AxesAbsMove2D(pos2D);
+            });
+
+        }
+        [RelayCommand]
+        public void MovePositonX(CommonPosition? position)
+        {
+            Task.Run(() =>
+            {
+                if (position == null) return;
+                motion!.AxisX!.MoveAbsolute(position.X);
+            });
+
+        }
+        [RelayCommand]
+        public void MovePositonY(CommonPosition? position)
+        {
+            Task.Run(() =>
+            {
+                if (position == null) return;
+
+                motion!.AxisY!.MoveAbsolute(position.Y);
+            });
+
+        }
+        [RelayCommand]
+        public void MovePositonZ(CommonPosition? position)
+        {
+            Task.Run(() =>
+            {
+                if (position == null) return;
+
+                motion!.AxisZ!.MoveAbsolute(position.Z);
+            });
+
+        }
+        [RelayCommand]
+        public void MovePositonR(CommonPosition? position)
+        {
+            Task.Run(() =>
+            {
+                if (position == null) return;
+
+                motion!.AxisR!.MoveAbsolute(position.R);
+            });
+
+        }
+
+        public void UpdataStageLoadPosition()
+        {
+            CommonPosition position = GlobalData.CommonPositions.FirstOrDefault(p => p.Name == "上料位")!;
+            if (position != null)
+            {
+                GlobalData.StageLoadPosition = new Position { X = position.X, Y = position.Y, Z = position.Z, Theta = position.R };
+            }
+        }
+
+
+    }
+}

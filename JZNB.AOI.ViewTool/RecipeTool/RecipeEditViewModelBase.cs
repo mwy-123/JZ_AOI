@@ -22,8 +22,9 @@ using JZNB.AOI.Service.Dialog;
 
 namespace JZNB.AOI.ViewTool.RecipeTool
 {
-    public class RecipeEditViewModelBase : CameraViewModelBase
+    public partial class RecipeEditViewModelBase : CameraViewModelBase
     {
+        [ObservableProperty]
         public MeasureRecipe _currentRecipe;
       
 

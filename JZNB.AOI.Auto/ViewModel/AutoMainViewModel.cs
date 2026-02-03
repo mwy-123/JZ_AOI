@@ -661,8 +661,15 @@ namespace JZNB.AOI.Auto.ViewModel
             GlobalData.TowerState.Run = true;
             Commons.IsBusy = true;
 
-
             var str = "";
+            if(GlobalData.StageLoadPosition==null)
+            {
+                Commons.IsBusy = false;
+                GlobalData.JobEvent.Set();
+                str = Utils.TryFindResource("CannotFindLoadPositionStr", "Can not Find Load Position");
+                LogService.Instance.Warn($"{str}", ModuleName);
+                return;
+            }
             if (GlobalData.CJList.Count == 0)
             {
                 Commons.IsBusy = false;

@@ -271,6 +271,7 @@ namespace JZNB.AOI.Recipe.ViewModel
 
             return types;
         }
+
         /// <summary>
         /// recipe编辑界面选择变化
         /// </summary>

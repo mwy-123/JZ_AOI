@@ -36,16 +36,19 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         public ACSAxisState AxisStateR { get; set; }
 
         IMotionService motion;
+
+        [ObservableProperty]
+        private bool allEnableState;
+
         #endregion
 
         public AxisViewModel(IMotionService iMotion)
         {
             this.motion = iMotion;
-            AxisStateX = new ACSAxisState();
-            AxisStateY = new ACSAxisState();
-            AxisStateZ = new ACSAxisState();
-            AxisStateR = new ACSAxisState();
-
+            AxisStateX = new ACSAxisState { AxisName = eAxisName.X.ToString() };
+            AxisStateY = new ACSAxisState { AxisName = eAxisName.Y.ToString() };
+            AxisStateZ = new ACSAxisState { AxisName = eAxisName.Z.ToString() };
+            AxisStateR = new ACSAxisState { AxisName = eAxisName.R.ToString() };
         }
 
         private MotionAxis GetAxis(int axisNumber)
@@ -106,21 +109,30 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         [RelayCommand]
         private void Servo(string axisName)
         {
-            if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion.IsConnected) return;
-            if (axisName switch
+            Task.Run(() =>
             {
-                "X" => motion.AxisX!.EnableServo(!AxisStateX.AxisServo),
-                "Y" => motion.AxisY!.EnableServo(!AxisStateY.AxisServo),
-                "Z" => motion.AxisZ!.EnableServo(!AxisStateZ.AxisServo, 3000),
-                "R" => motion.AxisR!.EnableServo(!AxisStateR.AxisServo),
-                _ => false
-            })
-            {
-                LogService.Info($"Aixs {axisName} servo success!", logModule);
-            }
-            else
-                LogService.Warn($"Aixs {axisName} servo fail!", logModule);
-
+                try
+                {
+                    if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion.IsConnected) return;
+                    if (axisName switch
+                    {
+                        "X" => motion.AxisX!.EnableServo(!AxisStateX.AxisServo),
+                        "Y" => motion.AxisY!.EnableServo(!AxisStateY.AxisServo),
+                        "Z" => motion.AxisZ!.EnableServo(!AxisStateZ.AxisServo, 3000),
+                        "R" => motion.AxisR!.EnableServo(!AxisStateR.AxisServo),
+                        _ => false
+                    })
+                    {
+                        LogService.Info($"Aixs {axisName} servo success!", logModule);
+                    }
+                    else
+                        LogService.Warn($"Aixs {axisName} servo fail!", logModule);
+                }
+                catch (Exception ex)
+                {
+                    LogService.Warn($"Aixs servo fail!" + ex.Message, logModule);
+                }
+            });
         }
         [RelayCommand]
         private void AxisHome(string axisName)
@@ -198,9 +210,9 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion.IsConnected) return;
             Task.Run(() =>
             {
-                Servo(eAxisName.Z.ToString());
                 Servo(eAxisName.X.ToString());
                 Servo(eAxisName.Y.ToString());
+                Servo(eAxisName.Z.ToString());
                 Servo(eAxisName.R.ToString());
             });
         }
@@ -234,8 +246,8 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                 {
                     while (isTask)
                     {
-
                         ReadAxisMonitorInfo();
+                        AllEnableState = AxisStateX.AxisServo && AxisStateY.AxisServo && AxisStateZ.AxisServo && AxisStateR.AxisServo;
                         Thread.Sleep(50);
                     }
                 });

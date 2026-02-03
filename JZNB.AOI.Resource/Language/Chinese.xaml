@@ -234,6 +234,21 @@
     <sys:String x:Key="LoadRecipeStr">加载配方</sys:String>
     <sys:String x:Key="CycleTimeStr">循环次数</sys:String>
     <sys:String x:Key="UpdateCycleStr">更新循环次数</sys:String>
+    <sys:String x:Key="EFEMIsNotReadyStr">EFEM未准备好</sys:String>
+    <sys:String x:Key="WaitForReadyStr">等待EFEM准备好</sys:String>
+    <sys:String x:Key="GetCarrierIDSucceedStr">获取料盒号成功</sys:String>
+    <sys:String x:Key="GetCarrierIDFailedStr">获取料盒号失败</sys:String>
+    <sys:String x:Key="TrackStateStr">跟踪晶圆在位状态</sys:String>
+    <sys:String x:Key="SetStr">设置</sys:String>
+    <sys:String x:Key="SetLedSucceedStr">设置灯成功</sys:String>
+    <sys:String x:Key="SetBuzzerSucceedStr">设置蜂鸣器成功</sys:String>
+    <sys:String x:Key="EnumConvertFailedStr">枚举转换失败</sys:String>
+    <sys:String x:Key="SetBuzzerOnStr">蜂鸣器响</sys:String>
+    <sys:String x:Key="SetBuzzerOffStr">蜂鸣器静</sys:String>
+    <sys:String x:Key="GetMappingSucceedStr">获取Mapping成功</sys:String>
+    <sys:String x:Key="GetMappingFailedStr">获取Mapping失败</sys:String>
+    <sys:String x:Key="ClearErrorStr">清除错误</sys:String>
+    <sys:String x:Key="CannotFindLoadPositionStr">未找到上料位</sys:String>
 
     <!--dxm-->
 
@@ -342,11 +357,11 @@
     <sys:String x:Key="iDeviceSafeDoor">设备安全门</sys:String>
     <sys:String x:Key="i8InchAttachVacuo">8寸吸附真空</sys:String>
     <sys:String x:Key="i12InchAttachVacuo">12寸吸附真空</sys:String>
-    <sys:String x:Key="iTopPinAttachVacuo">顶pin吸附真空</sys:String>
+    <sys:String x:Key="iTopPinAttachVacuo">顶Pin吸附真空</sys:String>
     <sys:String x:Key="i8InchReignSense">8寸在位感应</sys:String>
     <sys:String x:Key="i12InchReignSense">12寸在位感应</sys:String>
-    <sys:String x:Key="iTopPinCylUpArrive">顶pin气缸上到位</sys:String>
-    <sys:String x:Key="iTopPinCylDownArrive">顶pin气缸下到位</sys:String>
+    <sys:String x:Key="iTopPinCylUpArrive">顶Pin气缸上到位</sys:String>
+    <sys:String x:Key="iTopPinCylDownArrive">顶Pin气缸下到位</sys:String>
     <sys:String x:Key="iBigFlowModuleCylOutArrive">大流量模块气缸伸到位</sys:String>
     <sys:String x:Key="iBigFlowModuleCylBackArrive">大流量模块气缸缩到位</sys:String>
     <sys:String x:Key="iBigFlowModuleLockArrive">大流量模块锁紧到位</sys:String>
@@ -363,11 +378,11 @@
     <!--                                              IO输入部分                                                 -->
 
     <!--                                              IO输出部分                                                 -->
-    <sys:String x:Key="oTopPinCylUp">顶pin气缸上</sys:String>
-    <sys:String x:Key="oTopPinCylDown">顶pin气缸下</sys:String>
+    <sys:String x:Key="oTopPinCylUp">顶Pin气缸上</sys:String>
+    <sys:String x:Key="oTopPinCylDown">顶Pin气缸下</sys:String>
     <sys:String x:Key="o8InchVacuoAttach">8寸真空吸附</sys:String>
     <sys:String x:Key="o12InchVacuoAttach">12寸真空吸附</sys:String>
-    <sys:String x:Key="oTopPinVacuoAttach">顶pin真空吸附</sys:String>
+    <sys:String x:Key="oTopPinVacuoAttach">顶Pin真空吸附</sys:String>
     <sys:String x:Key="oBigFlowModuleCylOut">大流量模块气缸伸</sys:String>
     <sys:String x:Key="oBigFlowModuleCylBack">大流量模块气缸缩</sys:String>
     <sys:String x:Key="oBigFlowModuleLock">大流量模块锁紧</sys:String>
@@ -394,5 +409,25 @@
     <!--                                              IO输出部分                                                 -->
 
 
+    <!--                                              Crack部分                                                 -->
+    <sys:String x:Key="ActivateAll">激活所有</sys:String>
+    <sys:String x:Key="CancelAll">取消所有</sys:String>
+    <sys:String x:Key="InitDetectionArea">初始化检测区域</sys:String>
+    <sys:String x:Key="ViewDetectionArea">查看检测区域</sys:String>
+    <sys:String x:Key="Calculate">计算</sys:String>
+    <sys:String x:Key="AxisControl">轴控制</sys:String>
+    <sys:String x:Key="SetDiePos">设置机械点位</sys:String>
+    <sys:String x:Key="CreateModel">创建模板</sys:String>
 
+    <sys:String x:Key="SetDieParamer">设置Die参数</sys:String>
+    <sys:String x:Key="GenerateGolden">GenerateGolden</sys:String>
+    <sys:String x:Key="SelectCreateGoldenDie">选择创建Golden的Die</sys:String>
+    <sys:String x:Key="ScanDieParam">扫描Die参数</sys:String>
+    <sys:String x:Key="PatDieMap">拍Die图</sys:String>
+    <sys:String x:Key="EnableMoveSelectUnit">允许移动到指定的晶粒</sys:String>
+    <sys:String x:Key="LoadUnitMap">加载Unit图</sys:String>
+    <sys:String x:Key="SelectRow">选择的行数</sys:String>
+    <sys:String x:Key="SelectCol">选择的列数</sys:String>
+    <sys:String x:Key="CurrentSelectDie">当前所选Die</sys:String>
+    <!--                                              Crack部分                                                 -->
 </ResourceDictionary>

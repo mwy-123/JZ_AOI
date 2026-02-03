@@ -1,4 +1,7 @@
-﻿using JZNB.AOI.Recipe.Crack.ViewModels;
+﻿using JZNB.AOI.NavContainer;
+using JZNB.AOI.Recipe.Crack.ViewModel;
+using JZNB.AOI.Service.Camera;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,12 +22,12 @@ namespace JZNB.AOI.Recipe.Crack.Views
     /// <summary>
     /// CrackView.xaml 的交互逻辑
     /// </summary>
-    public partial class CrackView : UserControl
+    public partial class CrackEditView : UserControl
     {
-        public CrackView(CrackViewModel crackViewModel)
+        public CrackEditView()
         {
             InitializeComponent();
-            DataContext = crackViewModel;
+            DataContext = NavService.Services?.GetRequiredService<CrackEditViewModel>();
         }
     }
 }

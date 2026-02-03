@@ -11,6 +11,7 @@ using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.EAP;
 using JZNB.AOI.Service.EFEM;
 using JZNB.AOI.Service.Measure;
+using JZNB.AOI.Service.Motion;
 using Microsoft.IdentityModel.Logging;
 using System;
 using System.Collections.Generic;
@@ -30,16 +31,20 @@ namespace JZNB.AOI.Service.Sequence
         /// 模块名称，打印log用
         /// </summary>
         public string ModuleName { get; set; } = "Sequence";
+       
 
         BaseEFEMService? efem;
         EAPService eap;
 
         IMeasureService measure;
-        public SequenceService(BaseEFEMService efem, EAPService eap, IMeasureService measure)
+
+        IMotionService motion;
+        public SequenceService(BaseEFEMService efem, EAPService eap, IMeasureService measure,IMotionService motion)
         {
             this.efem = efem;
             this.eap = eap;
             this.measure = measure;
+            this.motion = motion;
         }
 
         public List<RuleInfo>? Rules { get; set; }
@@ -746,6 +751,21 @@ namespace JZNB.AOI.Service.Sequence
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+          
+            if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
+            {
+                return false;
+            }
+
+            if (!motion.AxisR!.MoveAbsolute(GlobalData.StageLoadPosition!.Theta))
+            {
+                return false;
+            }
+
+            if (!motion.IoControl!.SetPinCylinderUp(true))
+            {
+                return false;
+            }
 
             eEFEMDevice unoccupyPos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
 
@@ -770,6 +790,32 @@ namespace JZNB.AOI.Service.Sequence
                 var str2 = Utils.TryFindResource("FailedStr", "Failed");
                 string msg = result ? str1 : str2;
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}", ModuleName);
+
+                if(!motion.IoControl.SetTopPinVacuoAttach(true))
+                {
+                    return false;
+                }
+
+                if (!motion.IoControl!.SetPinCylinderUp(false))
+                {
+                    return false;
+                }
+
+                if (!motion.IoControl!.SetAttachWafer_12Inch())
+                {
+                    return false;
+                }
+
+                if (!motion.IoControl!.SetBigFlowVacuoAttach(true))
+                {
+                    return false;
+                }
+
+                if (!motion.IoControl!.SetBigFlowVacuoAttach(false))
+                {
+                    return false;
+                }
+
                 return result;
             }
 
@@ -788,6 +834,33 @@ namespace JZNB.AOI.Service.Sequence
                 LogService.Instance.Debug($"MeasureTask.Result is {MeasureTask.Result}");
                 return false;
             }
+
+            if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
+            {
+                return false;
+            }
+
+            if (!motion.AxisR!.MoveAbsolute(GlobalData.StageLoadPosition!.Theta))
+            {
+                return false;
+            }
+
+            if (!motion.IoControl!.SetDetachWafer_12Inch())
+            {
+                return false;
+            }
+
+            if (!motion.IoControl!.SetPinCylinderUp(true))
+            {
+                return false;
+            }
+
+            if (!motion.IoControl.SetTopPinVacuoAttach(false))
+            {
+                return false;
+            }
+
+
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
             eEFEMDevice pos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
             if (armDevice.Wafer == null && EFEMDevice.Stage.Wafer != null)

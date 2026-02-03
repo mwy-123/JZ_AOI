@@ -49,12 +49,9 @@ using JZNB.AOI.Model.DbModel.Tower;
 using JZNB.AOI.Model.Light;
 using JZNB.AOI.Model.Map;
 using JZNB.AOI.Model.Motion;
-using JZNB.AOI.Model.Recipe;
-using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
-using JZNB.AOI.Recipe.Crack.ViewModels;
 using JZNB.AOI.Recipe.DieGapOpreation;
 using JZNB.AOI.Recipe.SOH;
 using JZNB.AOI.Recipe.DieShiftModule;
@@ -92,6 +89,7 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Threading;
 using EventInfo = JZNB.AOI.Model.DbModel.Job.EAP.EventInfo;
+using JZNB.AOI.Recipe.Crack;
 
 namespace JZNB.AOI.Main
 {
@@ -106,17 +104,18 @@ namespace JZNB.AOI.Main
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
             LogService.Instance.Init();
-            var str = Utils.TryFindResource<string>("AppStartStr", "Application Started");
+            var str = Utils.TryFindResource<string>("AppStartStr",  "Application Started");
             LogService.Instance.Info(str, ModuleName);
+            ModuleInit();
+            RegisterServices();
+            NavService.Build();
             //InitDatabase();//默认屏蔽掉
             InitGlobalData();
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
             DispatcherUnhandledException += App_DispatcherUnhandledException;
             Exit += App_Exit;
-            ModuleInit();
+     
             ReflectionDicService.Init();
-            RegisterServices();
-            NavService.Build();
             InitHardware();
             StartApplication();
         }
@@ -191,6 +190,16 @@ namespace JZNB.AOI.Main
 
             LogService.Instance.Info($"Customer is {GlobalData.CommonConfig.Customer}");
 
+            var commonPositions = BaseDBService<CommonPosition>.Instance!.AsQueryable().ToList();
+            var vm = NavService.Services!.GetRequiredService<CommonPositionViewModel>();
+            if (commonPositions == null)
+            {
+                str = Utils.TryFindResource("CannotFindStr", "Cannot Find");
+                LogService.Instance.Error($"{str} Common");
+                return;
+            }
+            GlobalData.CommonPositions = commonPositions;
+            vm.UpdataStageLoadPosition();
             #endregion
 
             #region EFEM
@@ -353,7 +362,6 @@ namespace JZNB.AOI.Main
 
             NavService.Container.AddSingleton<IAlarmService, AlarmService>();
             NavService.Container.AddSingleton<IUserService, UserService>();
-            NavService.Container.AddSingleton<CrackViewModel>();
             NavService.Container.AddSingleton<ConfigMainViewModel>();
             NavService.Container.AddSingleton<LogViewModel>();
             NavService.Container.AddSingleton<AlarmViewModel>();
@@ -392,6 +400,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<SingleAxisViewModel>();
             NavService.Container.AddSingleton<IMotionService, MotionService>();
             NavService.Container.AddSingleton<MotionSafetyController>();
+            NavService.Container.AddSingleton<CommonPositionViewModel>();
             NavService.Container.AddSingleton<TurretViewModel>();
             NavService.Container.AddSingleton<ITurretService, MFTurretService>();
 
@@ -405,7 +414,6 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<CaliBoardRotAngleViewModel>();
 
             NavService.Container.AddSingleton<MotionParamConfigViewModel>();
-            NavService.Container.AddSingleton<MovePointListViewModel>();
             NavService.Container.AddSingleton<WaferMapTestView>();
             NavService.Container.AddSingleton<WaferMapTestViewModel>();
 
@@ -468,7 +476,8 @@ namespace JZNB.AOI.Main
             SOHModule.RegisterModule();
             TTVModule.RegisterModule();
             ViewToolModule.RegisterModule();
-            
+
+            CrackModule.RegisterModule();
         }
         /// <summary>
         /// 数据库初始化
@@ -966,12 +975,12 @@ namespace JZNB.AOI.Main
             #endregion
 
             #region MovePointInfo
-            if (!BaseDBService<MovePointInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(MovePointInfo), false))
+            if (!BaseDBService<CommonPosition>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CommonPosition), false))
             {
                 //IsAnyTable: 判断数据库中是否存在某张表
-                if (BaseDBService<MovePointInfo>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(MovePointInfo), false))
+                if (BaseDBService<CommonPosition>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CommonPosition), false))
                 {
-                    if (!BaseDBService<MovePointInfo>.Instance!.Context.DbMaintenance.DropTable(nameof(MovePointInfo)))
+                    if (!BaseDBService<CommonPosition>.Instance!.Context.DbMaintenance.DropTable(nameof(CommonPosition)))
                     {
                         var str = Utils.TryFindResource("DropTableFailedStr", " Drop Table Failed");
                         LogService.Instance.Error($"{str}:AxisInfo", ModuleName);
@@ -980,11 +989,24 @@ namespace JZNB.AOI.Main
                 }
                 //根据 AxisInfo 模型特性创建对应表结构
 
-                BaseDBService<MovePointInfo>.Instance!.Context.CodeFirst.InitTables<MovePointInfo>();
-                if (!BaseDBService<MovePointInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(MovePointInfo), false))
+                BaseDBService<CommonPosition>.Instance!.Context.CodeFirst.InitTables<CommonPosition>();
+                if (!BaseDBService<CommonPosition>.Instance.Context.DbMaintenance.IsAnyTable(nameof(CommonPosition), false))
                 {
                     var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
                     LogService.Instance.Error($"{str}:AxisInfo", ModuleName);
+                    return;
+                }
+            }
+
+            #endregion
+            #region CommonPosition
+            if (!BaseDBService<CommonPosition>.Instance!.Context.DbMaintenance.IsAnyTable(nameof(CommonPosition), false))
+            {
+                BaseDBService<CommonPosition>.Instance!.Context.CodeFirst.InitTables<CommonPosition>();
+                if (!BaseDBService<CommonPosition>.Instance.Context.DbMaintenance.IsAnyTable(nameof(CommonPosition), false))
+                {
+                    var str = Utils.TryFindResource("CreateTableFailedStr", "Create Table Failed");
+                    LogService.Instance.Error($"{str}:CommonPosition", ModuleName);
                     return;
                 }
             }

@@ -67,7 +67,8 @@
                              SelectedIndex="{Binding ROILayers.SelectedIndex, ElementName=Root, Mode=TwoWay}"
                              BorderThickness="0"
                              Padding="4"
-                             Style="{StaticResource ListBoxBaseStyle}">
+                             Style="{StaticResource ListBoxBaseStyle}"
+                             SelectionChanged="RoiListBoxSelectChanged">
 
                         <!-- ⭐⭐⭐ 右键上下文菜单 ⭐⭐⭐ -->
                         <ListBox.ContextMenu>

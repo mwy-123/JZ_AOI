@@ -125,8 +125,7 @@
                 </hc:Card>
 
                 <!-- 轴控制卡片 -->
-                <hc:Card Margin="0,0,0,10"
-                         BorderThickness="0">
+                <hc:Card Margin="0,0,0,10" BorderThickness="0">
                     <StackPanel>
                         <DockPanel Margin="5,5,0,5">
                             <icon:PackIconMaterial Kind="AxisArrow" 
@@ -140,7 +139,7 @@
                                        VerticalAlignment="Center"/>
                         </DockPanel>
                         <axis:SingleAxisUC Margin="2,2,2,10"/>
-                        <axis:MovePointListUC/>
+                       
                     </StackPanel>
                 </hc:Card>
 

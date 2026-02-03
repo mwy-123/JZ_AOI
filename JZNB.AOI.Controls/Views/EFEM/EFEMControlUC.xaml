@@ -139,6 +139,65 @@ VerticalAlignment="Center" HorizontalAlignment="Stretch" MinHeight="30"/>
                                 Command="{Binding OpenLoadPortCommand}" Style="{StaticResource CommonButton}" />
                         <Button Margin="6" Grid.Row="4" Grid.Column="2" Content="{DynamicResource CloseStr}" MinWidth="200" MinHeight="40"
                                 Command="{Binding CloseLoadPortCommand}" Style="{StaticResource CommonButton}" />
+
+                        <Button Margin="6" Grid.Row="5" Grid.Column="1" Content="{DynamicResource GetCarrierIDStr}" MinWidth="200" MinHeight="40"
+                                Command="{Binding GetCarrierIDCommand}" Style="{StaticResource CommonButton}" />
+
+                        <Button Margin="6" Grid.Row="5" Grid.Column="2" Content="{DynamicResource GetMappingStr}" MinWidth="200" MinHeight="40"
+                            Command="{Binding GetMappingCommand}" Style="{StaticResource CommonButton}" />
+                    </Grid>
+                </TabItem>
+                <TabItem Header="{DynamicResource CommonStr}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <GroupBox Header="LED" Grid.Row="0"  Style="{StaticResource GroupBoxOriginal}" Grid.ColumnSpan="2" Margin="5,10" >
+                            <StackPanel>
+                                <ComboBox Grid.Column="1" Style="{StaticResource ComboBoxExtend}" SelectedIndex="{Binding SelectedLedIndex}" Margin="5"
+                                          VerticalAlignment="Center" HorizontalAlignment="Stretch"  MinHeight="40" ItemsSource="{Binding Leds}" />
+
+
+                                <ComboBox Grid.Column="2" Style="{StaticResource ComboBoxExtend}" SelectedIndex="{Binding SelectedLedStateIndex}" Margin="5"
+                                          VerticalAlignment="Center" HorizontalAlignment="Stretch"  MinHeight="40" ItemsSource="{Binding LedStates}" />
+
+                                <Button Content="{DynamicResource SetStr}" Command="{Binding SetLedCommand}" Style="{StaticResource CommonButton}"
+                                        MinWidth="200" MinHeight="40" Margin="5" HorizontalAlignment="Right"/>
+                            </StackPanel>
+                           
+                        </GroupBox>
+
+                        <Grid Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <Button Grid.Row="1" Grid.Column="0"  Content="{DynamicResource SetBuzzerOnStr}" Command="{Binding SetBuzzerCommand}" CommandParameter="ON" MinWidth="200" MinHeight="40"
+                                Style="{StaticResource CommonButton}" Margin="5"/>
+                            <Button Grid.Row="1" Grid.Column="1"  Content="{DynamicResource SetBuzzerOffStr}" Command="{Binding SetBuzzerCommand}" CommandParameter="OFF" MinWidth="200" MinHeight="40"
+                                Style="{StaticResource CommonButton}"  Margin="5"/>
+                            <Button Grid.Row="2"  Content="{DynamicResource TrackStateStr}" Command="{Binding TrackStateCommand}" MinWidth="200" MinHeight="40"
+                                Style="{StaticResource CommonButton}"  Margin="5"/>
+
+                            <Button Grid.Row="2" Grid.Column="1"  Content="{DynamicResource ClearErrorStr}" Command="{Binding ClearErrorCommand}" MinWidth="200" MinHeight="40"
+                                Style="{StaticResource CommonButton}"  Margin="5"/>
+                        </Grid>
+
+
+                       
+
                     </Grid>
                 </TabItem>
             </TabControl>

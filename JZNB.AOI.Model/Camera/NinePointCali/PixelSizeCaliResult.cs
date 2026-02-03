@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using HalconDotNet;
+using JZNB.AOI.Logging;
 using SqlSugar;
 using System;
 using System.Collections.Generic;
@@ -136,7 +137,13 @@ namespace JZNB.AOI.Model.Camera.NinePointCali
             {
                 if (mat2D == null)
                 {
-                    return null;
+                    // 检查数据有效性
+                    if (HomMat2D == null || HomMat2D.Length != 6)
+                    {
+                        LogService.Instance.Error("仿射变换矩阵数据无效，必须包含6个元素");
+                        return null;
+                    }
+                    mat2D = new HTuple(HomMat2D);
                 }
                 return mat2D; 
             }
@@ -166,7 +173,8 @@ namespace JZNB.AOI.Model.Camera.NinePointCali
             // 检查数据有效性
             if (HomMat2D == null || HomMat2D.Length != 6)
             {
-                throw new ArgumentException("仿射变换矩阵数据无效，必须包含6个元素");
+                LogService.Instance.Error("仿射变换矩阵数据无效，必须包含6个元素");
+                return null;
             }
 
             if (Mat2D == null)

@@ -10,6 +10,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Controls;
 
 namespace JZNB.AOI.Controls.ViewModels.EFEM
 {
@@ -46,6 +47,31 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         /// </summary>
         [ObservableProperty]
         private ObservableCollection<string>? positions;
+
+
+        /// <summary>
+        /// 所有的Led
+        /// </summary>
+        [ObservableProperty]
+        private ObservableCollection<string>? leds;
+
+        /// <summary>
+        /// 所有的Led状态
+        /// </summary>
+        [ObservableProperty]
+        private ObservableCollection<string>? ledStates;
+
+        /// <summary>
+        /// 选择的Led
+        /// </summary>
+        [ObservableProperty]
+        private int selectedLedIndex;
+
+        /// <summary>
+        /// 选择的Led状态
+        /// </summary>
+        [ObservableProperty]
+        private int selectedLedStateIndex;
 
         /// <summary>
         /// 选择的工位
@@ -123,16 +149,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             Task.Run(() =>
             {
                 Commons.IsBusy = true;
-                if (!efem.HomeAll())
-                {
-                    var str = Utils.TryFindResource("InitFailedStr", "Init Failed");
-                    LogService.Error(str, ModuleName);
-                }
-                else
-                {
-                    var str = Utils.TryFindResource("InitSucceedStr", "Init Succeed");
-                    LogService.Info(str, ModuleName);
-                }
+                efem.HomeAll();               
             }).ContinueWith(t =>
             {
                 Commons.IsBusy = false;
@@ -152,34 +169,24 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 Commons.IsBusy = true;
                 ePickPlacePostion postion = (ePickPlacePostion)Enum.Parse(typeof(ePickPlacePostion), SelectedPosition!);
                 eARM arm = (eARM)Enum.Parse(typeof(eARM), SelectedARM!);
-                bool result = true;
                 switch (postion)
                 {
                     case ePickPlacePostion.LP1:
-                        result = efem.PickFromLoadPort(arm, eLoadPort.LP1, SelectedSlot!);
+                        efem.PickFromLoadPort(arm, eLoadPort.LP1, SelectedSlot!);
                         break;
                     case ePickPlacePostion.LP2:
-                        result = efem.PickFromLoadPort(arm, eLoadPort.LP2, SelectedSlot!);
+                       efem.PickFromLoadPort(arm, eLoadPort.LP2, SelectedSlot!);
                         break;
                     case ePickPlacePostion.ALIGNER:
-                        result = efem.PickFromAligner(arm);
+                        efem.PickFromAligner(arm);
                         break;
                     case ePickPlacePostion.STAGE:
-                        result = efem.PickFromStage(arm);
+                        efem.PickFromStage(arm);
                         break;
                     default:
                         break;
                 }
-                if (!result)
-                {
-                    var str = Utils.TryFindResource("PickFailedStr", "Pick Failed");
-                    LogService.Error(str, ModuleName);
-                }
-                else
-                {
-                    var str = Utils.TryFindResource("PickSucceedStr", "Pick Succeed");
-                    LogService.Info(str, ModuleName);
-                }
+               
             }).ContinueWith(t =>
             {
                 Commons.IsBusy = false;
@@ -199,39 +206,141 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 Commons.IsBusy = true;
                 ePickPlacePostion postion = (ePickPlacePostion)Enum.Parse(typeof(ePickPlacePostion), SelectedPosition!);
                 eARM arm = (eARM)Enum.Parse(typeof(eARM), SelectedARM!);
-                bool result = true;
                 switch (postion)
                 {
                     case ePickPlacePostion.LP1:
-                        result = efem.PlaceToLoadPort(arm, eLoadPort.LP1, SelectedSlot!);
+                        efem.PlaceToLoadPort(arm, eLoadPort.LP1, SelectedSlot!);
                         break;
                     case ePickPlacePostion.LP2:
-                        result = efem.PlaceToLoadPort(arm, eLoadPort.LP2, SelectedSlot!);
+                        efem.PlaceToLoadPort(arm, eLoadPort.LP2, SelectedSlot!);
                         break;
                     case ePickPlacePostion.ALIGNER:
-                        result = efem.PlaceToAligner(arm);
+                       efem.PlaceToAligner(arm);
                         break;
                     case ePickPlacePostion.STAGE:
-                        result = efem.PlaceToStage(arm);
+                        efem.PlaceToStage(arm);
                         break;
                     default:
                         break;
                 }
-                if (!result)
-                {
-                    var str = Utils.TryFindResource("PlaceFailedStr", "Place Failed");
-                    LogService.Error(str, ModuleName);
-                }
-                else
-                {
-                    var str = Utils.TryFindResource("PlaceSucceedStr", "Place Succeed");
-                    LogService.Info(str, ModuleName);
-                }
+               
             }).ContinueWith(t =>
             {
                 Commons.IsBusy = false;
             });
         }
+
+
+        /// <summary>
+        /// SetLedCommand执行逻辑
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void SetLed()
+        {
+            Task.Run(() =>
+            {
+                Commons.IsBusy = true;
+
+                var towerLed = (eTowerLed)SelectedLedIndex;
+                var ledState = (eLedState)SelectedLedStateIndex;
+                efem!.SetTowerLed(towerLed, ledState);
+
+            }).ContinueWith(t =>
+            {
+                Commons.IsBusy = false;
+            });
+        }
+
+
+        /// <summary>
+        /// SetBuzzeerCommand执行逻辑
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void SetBuzzer(object obj)
+        {
+            Task.Run(() =>
+            {
+                Commons.IsBusy = true;
+
+                eBuzzerState state = Enum.Parse<eBuzzerState>(obj.ToString()!);
+                efem!.SetBuzzer(state);
+
+            }).ContinueWith(t =>
+            {
+                Commons.IsBusy = false;
+            });
+        }
+
+        /// <summary>
+        /// TrackStateCommand执行逻辑
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void TrackState()
+        {
+            Task.Run(() =>
+            {
+                Commons.IsBusy = true;
+                efem.TrackState(out _, out _, out _);
+            }).ContinueWith(t =>
+                {
+                    Commons.IsBusy = false;
+                });
+        }
+
+
+        /// <summary>
+        /// ClearErrorCommand执行逻辑
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void ClearError()
+        {
+            Task.Run(() =>
+            {
+                Commons.IsBusy = true;
+                efem.ClearError();
+
+            }).ContinueWith(t =>
+            {
+                Commons.IsBusy = false;
+            });
+        }
+
+
+        /// <summary>
+        /// GetCarrierIDCommand执行逻辑
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void GetCarrierID()
+        {
+            Task.Run(() =>
+            {
+                Commons.IsBusy = true;
+                var lp = (eLoadPort)Enum.Parse(typeof(eLoadPort), SelectedLoadPort!);
+                efem!.GetCarrierID(lp, out _);
+            }).ContinueWith(t =>
+            {
+                Commons.IsBusy = false;
+            });
+        }
+
+
+        /// <summary>
+        /// GetMappingCommand执行逻辑
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void GetMapping()
+        {
+            Task.Run(() =>
+            {
+                Commons.IsBusy = true;
+                var lp = (eLoadPort)Enum.Parse(typeof(eLoadPort), SelectedLoadPort!);
+                efem!.GetMapping(lp, out _);
+            }).ContinueWith(t =>
+            {
+                Commons.IsBusy = false;
+            });
+        }
+
 
 
         /// <summary>
@@ -244,16 +353,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             {
                 Commons.IsBusy = true;
                 var lp = (eLoadPort)Enum.Parse(typeof(eLoadPort), SelectedLoadPort!);
-                if (!efem!.Lock(lp))
-                {
-                    var str = Utils.TryFindResource("LockFailedStr", "Lock Failed");
-                    LogService.Error(str, ModuleName);
-                }
-                else
-                {
-                    var str = Utils.TryFindResource("LockSucceedStr", "Lock Succeed");
-                    LogService.Info(str, ModuleName);
-                }
+                efem!.Lock(lp);
             }).ContinueWith(t =>
             {
                 Commons.IsBusy = false;
@@ -270,16 +370,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             {
                 Commons.IsBusy = true;
                 var lp = (eLoadPort)Enum.Parse(typeof(eLoadPort), SelectedLoadPort!);
-                if (!efem!.Unlock(lp))
-                {
-                    var str = Utils.TryFindResource("UnlockFailedStr", "Unlock Failed");
-                    LogService.Error(str, ModuleName);
-                }
-                else
-                {
-                    var str = Utils.TryFindResource("UnlockSucceedStr", "Unlock Succeed");
-                    LogService.Info(str, ModuleName);
-                }
+                efem!.Unlock(lp);
             }).ContinueWith(t =>
             {
                 Commons.IsBusy = false;
@@ -296,16 +387,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             {
                 Commons.IsBusy = true;
                 var lp = (eLoadPort)Enum.Parse(typeof(eLoadPort), SelectedLoadPort!);
-                if (!efem!.Dock(lp))
-                {
-                    var str = Utils.TryFindResource("DockFailedStr", "Dock Failed");
-                    LogService.Error(str, ModuleName);
-                }
-                else
-                {
-                    var str = Utils.TryFindResource("DockSucceedStr", "Dock Succeed");
-                    LogService.Info(str, ModuleName);
-                }
+                efem!.Dock(lp);
             }).ContinueWith(t =>
             {
                 Commons.IsBusy = false;
@@ -322,16 +404,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             {
                 Commons.IsBusy = true;
                 var lp = (eLoadPort)Enum.Parse(typeof(eLoadPort), SelectedLoadPort!);
-                if (!efem!.Undock(lp))
-                {
-                    var str = Utils.TryFindResource("UndockFailedStr", "Undock Failed");
-                    LogService.Error(str, ModuleName);
-                }
-                else
-                {
-                    var str = Utils.TryFindResource("UndockSucceedStr", "Undock Succeed");
-                    LogService.Info(str, ModuleName);
-                }
+                efem!.Undock(lp);
             }).ContinueWith(t =>
             {
                 Commons.IsBusy = false;
@@ -348,16 +421,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             {
                 Commons.IsBusy = true;
                 var lp = (eLoadPort)Enum.Parse(typeof(eLoadPort), SelectedLoadPort!);
-                if (!efem!.OpenLoadPort(lp))
-                {
-                    var str = Utils.TryFindResource("OpenFailedStr", "Open Failed");
-                    LogService.Error(str, ModuleName);
-                }
-                else
-                {
-                    var str = Utils.TryFindResource("OpenSucceedStr", "Open Succeed");
-                    LogService.Info(str, ModuleName);
-                }
+                efem!.OpenLoadPort(lp);
             }).ContinueWith(t =>
             {
                 Commons.IsBusy = false;
@@ -374,16 +438,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             {
                 Commons.IsBusy = true;
                 var lp = (eLoadPort)Enum.Parse(typeof(eLoadPort), SelectedLoadPort!);
-                if (!efem!.CloseLoadPort(lp))
-                {
-                    var str = Utils.TryFindResource("CloseFailedStr", "Close Failed");
-                    LogService.Error(str, ModuleName);
-                }
-                else
-                {
-                    var str = Utils.TryFindResource("CloseSucceedStr", "Close Succeed");
-                    LogService.Info(str, ModuleName);
-                }
+                efem!.CloseLoadPort(lp);
             }).ContinueWith(t =>
             {
                 Commons.IsBusy = false;
@@ -403,20 +458,14 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 var lp = (eLoadPort)Enum.Parse(typeof(eLoadPort), SelectedLoadPort!);
                 if (!efem!.Unlock(lp))
                 {
-                    str = Utils.TryFindResource("UnlockFailedStr", "Unlock Failed");
-                    LogService.Error(str, ModuleName);
                     return;
                 }
                 if (!efem!.Dock(lp))
                 {
-                    str = Utils.TryFindResource("DockFailedStr", "Dock Failed");
-                    LogService.Error(str, ModuleName);
                     return;
                 }
                 if (!efem!.OpenLoadPort(lp))
                 {
-                    str = Utils.TryFindResource("OpenFailedStr", "Open Failed");
-                    LogService.Error(str, ModuleName);
                     return;
                 }
                 str = Utils.TryFindResource("LoadSucceedStr", "Load Succeed");
@@ -440,20 +489,14 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 var lp = (eLoadPort)Enum.Parse(typeof(eLoadPort), SelectedLoadPort!);
                 if (!efem!.CloseLoadPort(lp))
                 {
-                    str = Utils.TryFindResource("CloseFailedStr", "Close Failed");
-                    LogService.Error(str, ModuleName);
                     return;
                 }
                 if (!efem!.Undock(lp))
                 {
-                    str = Utils.TryFindResource("UndockFailedStr", "Undock Failed");
-                    LogService.Error(str, ModuleName);
                     return;
                 }
                 if (!efem!.Unlock(lp))
                 {
-                    str = Utils.TryFindResource("UnlockFailedStr", "Unlock Failed");
-                    LogService.Error(str, ModuleName);
                     return;
                 }
                 str = Utils.TryFindResource("UnloadSucceedStr", "Unload Succeed");
@@ -483,6 +526,26 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             {
                 Slots.Add(i.ToString());
             }
+
+            Leds = new ObservableCollection<string>();
+            var str = Utils.TryFindResource("RedLedStr", "RED");
+            Leds.Add(str);
+            str = Utils.TryFindResource("GreenLedStr", "GREEN");
+            Leds.Add(str);
+            str = Utils.TryFindResource("BlueLedStr", "BLUE");
+            Leds.Add(str);
+            str = Utils.TryFindResource("YellowLedStr", "YELLOW");
+            Leds.Add(str);
+
+
+            LedStates = new ObservableCollection<string>();
+            str = Utils.TryFindResource("LedOnStr", "ON");
+            LedStates.Add(str);
+            str = Utils.TryFindResource("LedOffStr", "OFF");
+            LedStates.Add(str);
+            str = Utils.TryFindResource("LedBlinkStr", "BLINK");
+            LedStates.Add(str);
+
         }
 
         private void HandleConnectionChanged()
@@ -491,7 +554,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             {
                 NotifyCanExecute();
             });
-         
+
         }
     }
 }

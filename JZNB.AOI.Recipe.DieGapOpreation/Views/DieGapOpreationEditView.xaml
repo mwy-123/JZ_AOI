@@ -251,18 +251,18 @@
                             </Grid.RowDefinitions>
                             <cameraControls:ImageOperationView Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" 
                                                                DrawRectangleCommand="{Binding DrawRectangleCommand}"
-DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
-DrawCircleCommand="{Binding DrawCircleCommand}"
-DrawEllipseCommand="{Binding DrawEllipseCommand}"
-EraserToolCommand="{Binding EraserToolCommand}"                            
+                                                                DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
+                                                                DrawCircleCommand="{Binding DrawCircleCommand}"
+                                                                DrawEllipseCommand="{Binding DrawEllipseCommand}"
+                                                                EraserToolCommand="{Binding EraserToolCommand}"                            
                         
-FitWindowCommand="{Binding FitToWindowCommand}"
-Zoom1To1Command="{Binding Zoom1To1Command}"
-CrosshairCommand="{Binding CrosshairCommand}"
-GridCommand="{Binding GridLinesCommand}"
-SaveImageCommand="{Binding SaveImageCommand}"
-LoadImageCommand="{Binding LoadImageCommand}"
-                                                               Grid.ColumnSpan="2" Margin="0,0,217,0"/>
+                                                                FitWindowCommand="{Binding FitToWindowCommand}"
+                                                                Zoom1To1Command="{Binding Zoom1To1Command}"
+                                                                CrosshairCommand="{Binding CrosshairCommand}"
+                                                                GridCommand="{Binding GridLinesCommand}"
+                                                                SaveImageCommand="{Binding SaveImageCommand}"
+                                                                LoadImageCommand="{Binding LoadImageCommand}"
+                                                                Grid.ColumnSpan="2" Margin="0,0,217,0"/>
 
                             <WrapPanel Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,0,0,8">
                                 <TextBlock Text="像素尺寸(mm/pix):" VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -299,8 +299,18 @@ LoadImageCommand="{Binding LoadImageCommand}"
 
                             <cameraControls:ImageDisplayView Grid.Column="1"
                                                              x:Name="ImageView"
-                                                             FrameData="{Binding CurImageSource}"
-                                                             DisplayService="{Binding ImageDisplayService, Mode=TwoWay}" Grid.ColumnSpan="2" Margin="0,27,0,0" Grid.RowSpan="2"/>
+                                                            IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
+                                                            DisplayService="{Binding ImageDisplayService,  Mode=TwoWay}"
+                                                            CurrentHWinow="{Binding HWindowHandle, Mode=TwoWay}"
+                                                            ROILayers="{Binding ROILayers}"
+                                                            IsBusy ="{Binding IsBusy}"
+                                                            IsGrabbing="{Binding SelectedCamera.IsGrabbing}"
+                                                            FrameCount="{Binding FrameCount}"
+                                                            IsCalibrating="{Binding IsCalibrating, Mode=TwoWay}"
+                                                            StatusText="{Binding StatusText}"
+                                                            Layers="{Binding Layers, Mode=TwoWay}"
+                                                            FrameData="{Binding CurrentFrameData}"
+                                                            Grid.ColumnSpan="2" Margin="0,27,0,0" Grid.RowSpan="2"/>
 
                             <!-- 缩略图栏 -->
                             <Border Grid.Column="3" BorderBrush="Gray" BorderThickness="1" Background="#FF111111" Margin="6,27,0,0" Grid.RowSpan="2">
