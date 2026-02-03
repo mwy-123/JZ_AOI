@@ -223,12 +223,13 @@ namespace JZNB.AOI.Service.Motion
                     Thread.Sleep(50);
                 }
                 while (Environment.TickCount - tick < timeout);
-                LogService.Instance.Warn($"等待IO:{ioInfo.Name}信号失败,当前值{curValue} 目标值{value}", logModule);
+                string str = curValue == 1 ? "true" : "false";
+                LogService.Instance.Warn($"等待IO:{ioInfo.Name}信号失败,当前值{str} 目标值{value}", logModule);
                 return false;
             }
             catch (Exception ex)
             {
-                LogService.Instance.Warn($"等待IO:{ioInfo.Name}信号为{value}失败: {ex.Message}", logModule);
+                LogService.Instance.Warn($"等待IO:{ioInfo.Name}信号为{value}异常: {ex.Message}", logModule);
                 return false;
             }
 
@@ -327,7 +328,7 @@ namespace JZNB.AOI.Service.Motion
             //if (!GetIoInfo(iOInfo.OBigFlowModuleRelease, out card, out bit)) return false;
             //if (!WriteOutputBit(card, bit, !value)) return false;
             //if (!WaitIoArrive(acsIo.InBigFlowModuleLockArrive, value)) return false;
-            if (!WaitIoArrive(acsIo.InBigFlowModuleReleaseArrive, !value)) return false;
+            //if (!WaitIoArrive(acsIo.InBigFlowModuleReleaseArrive, !value)) return false;
             LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
@@ -394,9 +395,9 @@ namespace JZNB.AOI.Service.Motion
             string strName = MethodBase.GetCurrentMethod()!.Name;
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{strName} {str} Value:{value}", logModule);
-
+            if (!SetBigFlowModuleRelease(!value)) return false;
             if (!WriteOutputBit(acsIo!.OutBigFlowVacuoAttach, value)) return false;
-            if (!WaitIoArrive(acsIo.InBigFlowVacuoAttachArrive, value)) return false;
+            if (!WaitIoArrive(acsIo!.InBigFlowVacuoAttachArrive, value)) return false;
             LogService.Instance.Info($"{strName} End Succeed", logModule);
             return true;
         }
@@ -1035,15 +1036,17 @@ namespace JZNB.AOI.Service.Motion
             Thread.Sleep(500);
             if (result)
                 result = SetAttachVacuoFor8Inch(true);
+            
             if (result)
                 result = SetBigFlowVacuoAttach(false);
-            if (result)
-                result = SetBigFlowModuleRelease(true);
+            //if (result)
+            //    result = SetBigFlowModuleRelease(true);
+            Thread.Sleep(500);
             if (result)
                 result = SetExtendFlowCylinder(false);
             if (result)
                 result = SetBigFlowModuleRelease(false);
-            
+            LogService.Instance.Info($"SetAttachWafer_8Inch End {result}", logModule);
             return result;
         }
         /// <summary>
@@ -1063,15 +1066,16 @@ namespace JZNB.AOI.Service.Motion
                 result = SetAttachVacuoFor12Inch(true);
             if (result)
                 result = SetBigFlowVacuoAttach(false);
-            if (result)
-                result = SetBigFlowModuleRelease(true);
+            //if (result)
+            //    result = SetBigFlowModuleRelease(true);
+            Thread.Sleep(500);
             if (result)
                 result = SetExtendFlowCylinder(false);
             if (result)
                 result = SetBigFlowModuleRelease(false);
-
+            LogService.Instance.Info($"SetAttachWafer_12Inch End {result}", logModule);
             return result;
-            
+
         }
         /// <summary>
         /// 关掉12存晶圆吸附的真空

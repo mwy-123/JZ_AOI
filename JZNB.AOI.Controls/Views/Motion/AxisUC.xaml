@@ -115,6 +115,7 @@ RelativeSource={RelativeSource AncestorType={x:Type Control}}}" />
                         <Button Command="{Binding AllEnableCommand}"
                                 Background="{Binding AllEnableState,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Margin="5"
+                                Foreground="White"
                                 Width="100"
                                 Height="36"
                                 hc:BorderElement.CornerRadius="4"

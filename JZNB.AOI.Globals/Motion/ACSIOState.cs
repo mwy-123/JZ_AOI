@@ -168,16 +168,16 @@ namespace JZNB.AOI.Globals.Motion
         /// </summary>
         [ObservableProperty]
         private IOInfo outBigFlowModuleCylBack = new IOInfo { Name = "大流量模块气缸缩", Tag = "OP0.6", Card = 0, Bit = 6 };
-        /// <summary>
-        /// 大流量模块锁紧
-        /// </summary>
-        [ObservableProperty]
-        private IOInfo outBigFlowModuleLock = new IOInfo { Name = "大流量模块锁紧", Tag = "OP0.7", Card = 0, Bit = 7 };
+        ///// <summary>
+        ///// 大流量模块锁紧
+        ///// </summary>
+        //[ObservableProperty]
+        //private IOInfo outBigFlowModuleLock = new IOInfo { Name = "大流量模块锁紧", Tag = "OP0.7", Card = 0, Bit = 7 };
         /// <summary>
         /// 大流量模块松开
         /// </summary>
         [ObservableProperty]
-        private IOInfo outBigFlowModuleRelease = new IOInfo { Name = "大流量模块松开", Tag = "OP1.0", Card = 1, Bit = 0 };
+        private IOInfo outBigFlowModuleRelease = new IOInfo { Name = "大流量模块松开", Tag = "OP0.7", Card = 0, Bit = 7 };
         /// <summary>
         /// 大流量真空吸附
         /// </summary>

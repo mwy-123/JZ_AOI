@@ -190,14 +190,15 @@ namespace JZNB.AOI.Main
             LogService.Instance.Info($"Customer is {GlobalData.CommonConfig.Customer}");
 
             var commonPositions = BaseDBService<CommonPosition>.Instance!.AsQueryable().ToList();
-            var vm = NavService.Services!.GetRequiredService<CommonPositionViewModel>();
+            GlobalData.CommonPositions = commonPositions;
+           
             if (commonPositions == null)
             {
                 str = Utils.TryFindResource("CannotFindStr", "Cannot Find");
                 LogService.Instance.Error($"{str} Common");
                 return;
             }
-            GlobalData.CommonPositions = commonPositions;
+            var vm = NavService.Services!.GetRequiredService<CommonPositionViewModel>();
             vm.UpdataStageLoadPosition();
             #endregion
 

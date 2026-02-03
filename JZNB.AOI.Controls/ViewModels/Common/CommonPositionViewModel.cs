@@ -69,8 +69,17 @@ namespace JZNB.AOI.Controls.ViewModels.Common
         public void DeletePosition(CommonPosition? position)
         {
             if (position == null) return;
-            LogService.Info($"DeletePosition:{position.Name}", logModule);
-            CommonPositionItem!.Remove(position);
+            MessageBoxResult result = MessageBox.Show("确定要删除当前点位吗？", "确认", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (result == MessageBoxResult.Yes)
+            {
+                LogService.Info($"DeletePosition:{position.Name}", logModule);
+                CommonPositionItem!.Remove(position);
+            }
+            else
+            {
+                return;
+            }
+           
 
         }
         [RelayCommand]

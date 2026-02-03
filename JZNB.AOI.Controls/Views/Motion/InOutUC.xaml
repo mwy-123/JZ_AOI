@@ -286,10 +286,6 @@
                             Style="{StaticResource IoOutButtonStyle}"
                             DataContext="{Binding IOState.OutBigFlowModuleCylOut}" />
 
-                    <Button Content="{DynamicResource oBigFlowModuleLock}"
-                            Style="{StaticResource IoOutButtonStyle}"
-                            DataContext="{Binding IOState.OutBigFlowModuleLock}" />
-
                     <Button Content="{DynamicResource oBigFlowModuleRelease}"
                             Style="{StaticResource IoOutButtonStyle}"
                             DataContext="{Binding IOState.OutBigFlowModuleRelease}" />

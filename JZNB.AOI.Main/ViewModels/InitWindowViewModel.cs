@@ -233,11 +233,11 @@ namespace JZNB.AOI.Main.ViewModels
 
             #endregion
 
-            #region Turret
-            var turretTask = Task.Run(() =>
+            #region RedTurret
+            var redTurretTask = Task.Run(() =>
             {
                 RedTurretInitMessage = "Red Turret Init";
-                WhiteTurretInitMessage = "White Turret Init";
+               
                 ITurretService? turret = null;
                 if (GlobalData.CommonConfig.RedSwitcherEnable)
                 {
@@ -249,6 +249,14 @@ namespace JZNB.AOI.Main.ViewModels
                     IsRedTurretInitOK = true;
                 }
                 RedTurretInitMessage = IsRedTurretInitOK ? "Red Turret Init Succeed" : "Red Turret Init Fail";
+            });
+
+            #endregion
+            #region WhiteTurret
+            var whiteTurretTask = Task.Run(() =>
+            {
+                WhiteTurretInitMessage = "White Turret Init";
+                ITurretService? turret = null;
                 if (GlobalData.CommonConfig.WhiteSwitcherEnable)
                 {
                     turret = NavService.Services?.GetRequiredService<ITurretService>();
@@ -283,7 +291,7 @@ namespace JZNB.AOI.Main.ViewModels
             #endregion
 
 
-            Task.WhenAll(efemTask, motionTask, turretTask).ContinueWith(t =>
+            Task.WhenAll(efemTask, motionTask, redTurretTask,whiteTurretTask, sensorTask).ContinueWith(t =>
             {
                 Task.Delay(1000).Wait();
                 if (IsEFEMInitOK && IsMotionInitOK && IsCameraInitOK && IsRedTurretInitOK && IsWhiteTurretInitOK && IsSensorInitOK)

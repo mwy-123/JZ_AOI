@@ -131,7 +131,7 @@
                     </MenuItem>
 
                     <!-- 更新选中坐标 -->
-                    <MenuItem Header="更新坐标"
+                    <MenuItem Header="读取当前点位"
                               Command="{Binding PlacementTarget.DataContext.UpdateSelectedPosCommand, 
                              RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                               CommandParameter="{Binding PlacementTarget.SelectedItem, 
@@ -148,7 +148,7 @@
                     </MenuItem>
 
                     <!-- 删除选中点位 -->
-                    <MenuItem Header="删除点位"
+                    <MenuItem Header="删除当前点位"
                               Command="{Binding DeletePositionCommand}"
                               CommandParameter="{Binding PlacementTarget.SelectedItem, 
                                       RelativeSource={RelativeSource AncestorType=ContextMenu}}"
@@ -166,7 +166,7 @@
                     <Separator />
 
                     <!-- 删除所有坐标 -->
-                    <MenuItem Header="删除所有坐标"
+                    <MenuItem Header="删除所有点位"
                               Command="{Binding DeleteAllPositionCommand}">
                         <MenuItem.Icon>
                             <icon:PackIconMaterial Kind="DeleteForever"
