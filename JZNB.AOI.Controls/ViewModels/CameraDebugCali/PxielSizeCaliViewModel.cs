@@ -40,7 +40,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         [ObservableProperty]
         private string currentDiePos;
 
-        [RelayCommand]
+        [RelayCommand]  
         public void TestSaveImage()
         {
             //建模板时先把当前选择的ROI 和 模板句柄给到  caliperInfo

@@ -136,6 +136,7 @@
     <ProjectReference Include="..\JZNB.AOI.Recipe\JZNB.AOI.Recipe.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Resource\JZNB.AOI.Resource.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Service\JZNB.AOI.Service.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.SOH\JZNB.AOI.Recipe.SOH.csproj" />
     <ProjectReference Include="..\JZNB.AOI.ViewTool\JZNB.AOI.ViewTool.csproj" />
   </ItemGroup>
 

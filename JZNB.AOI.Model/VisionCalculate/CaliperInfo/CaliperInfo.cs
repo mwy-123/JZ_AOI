@@ -20,9 +20,20 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
     public class CaliperInfo
     {
 
+        /// <summary>
+        /// 创建模板的ROI
+        /// </summary>
         public RoiItem ShapeModeRoi { get; set; } = new RoiItem();
 
+        /// <summary>
+        /// 创建模板的句柄
+        /// </summary>
+
         public HTuple shapeModeHandle { get; set; } = new HTuple();
+
+        /// <summary>
+        /// 是否是边缘检测模板
+        /// </summary>
 
         public bool IsShapeMode { get; set; }
         /// <summary>
