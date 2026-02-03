@@ -28,10 +28,13 @@ namespace JZNB.AOI.ViewTool.ViewModel
             get { return selectedItem; }
             set
             {
-                if(selectedItem != value)
+                if (selectedItem != value)
                 {
                     selectedItem = value;
                     OnPropertyChanged();
+                    //赋值
+                    editNode.NodePropertyInfo.SetValue(editNode.ParentObject, selectedItem);
+                    editNode.NodeObject = selectedItem;
                 }
             }
         }
@@ -41,10 +44,30 @@ namespace JZNB.AOI.ViewTool.ViewModel
         [RelayCommand]
         private void Query()
         {
-
-
+            ListSource.Clear();
+            if (QueryText == "" || QueryText == null)
+            {
+                //默认排序
+                foreach(var item in listValue)
+                {
+                    ListSource.Add(item);
+                }
+            }
+            else
+            {
+                // 模糊查询（不区分大小写）并按名称排序
+                var result = listValue
+                    .Where(item => item.toString().Contains(QueryText, StringComparison.OrdinalIgnoreCase))
+                    .OrderBy(item => item.toString())
+                    .ToList();
+                foreach (var item in result)
+                {
+                    ListSource.Add(item);
+                }
+                ;
+            }
         }
-
+        private List<object> listValue =new List<object>();
         public event EventHandler NavigationChanged;
         private CoordTreeItem editNode;
         public void NavigateTo(Dictionary<string, object> parameters = null)
@@ -55,6 +78,11 @@ namespace JZNB.AOI.ViewTool.ViewModel
             foreach(var item in list)
             {
                 ListSource.Add(item);
+                listValue.Add(item);
+            }
+            if(editNode.NodeObject != null)
+            {
+                SelectedItem = editNode.NodeObject;
             }
 
         }

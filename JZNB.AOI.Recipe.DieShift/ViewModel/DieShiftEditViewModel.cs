@@ -774,7 +774,6 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 {
                     //显示枚举界面
                     param.Add("NodeParam", selectedNode);
-
                     //显示编辑界面
                     var textEditView = NavContainer.NavService.Services.GetService<EnumEditView>();
                     var textEditViewModel = NavContainer.NavService.Services.GetService<EnumEditViewModel>();
@@ -834,8 +833,9 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                                     var listEditView = NavContainer.NavService.Services.GetService<ListSelectEditView>();
                                     var listEditViewModel = NavContainer.NavService.Services.GetService<ListSelectEditViewModel>();
                                     listEditView.DataContext = listEditViewModel;
-                                    listEditViewModel.NavigateTo(param);
                                     CoordEditView = listEditView;
+                                    listEditViewModel.NavigateTo(param);
+                                 
                                 }
                                 else
                                 {
