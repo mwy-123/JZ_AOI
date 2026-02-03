@@ -13,16 +13,26 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <StackPanel Orientation="Horizontal">
-                    <Button Content="query" Command="{Binding QueryCommand}" />
-                    <TextBox Margin="5,0" Text="{Binding QueryText}" MinWidth="100"/>
+                <StackPanel >
+                    <StackPanel Orientation="Horizontal" Margin="5">
+                        <TextBlock Text="Value:  " VerticalAlignment="Center"/>
+                        <TextBox IsReadOnly="True" Text="{Binding SelectedItem}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="query" Command="{Binding QueryCommand}" />
+                        <TextBox Margin="5,0" Text="{Binding QueryText}" MinWidth="100"/>
+                    </StackPanel>
+                  
                 </StackPanel>
-                <ListView Grid.Row="1" ItemsSource="{Binding ListSource}" SelectedItem="{Binding SelectedItem}" Margin="5" >
-                    <ListView.View>
-                        <GridView>
-                            <GridViewColumn Header="Name" DisplayMemberBinding="{Binding Name}" />
-                        </GridView>
-                    </ListView.View>
+                <ListView Style="{DynamicResource BaseStyle}" Grid.Row="1" ItemsSource="{Binding ListSource}" SelectedItem="{Binding SelectedItem,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Margin="5" >
+  
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Path=Name}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
                 </ListView>
             </Grid>
        </GroupBox>
