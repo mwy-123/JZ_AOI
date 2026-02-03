@@ -105,6 +105,9 @@ namespace JZNB.AOI.Main
             LogService.Instance.Init();
             var str = Utils.TryFindResource<string>("AppStartStr", "Application Started");
             LogService.Instance.Info(str, ModuleName);
+
+            RegisterServices();
+            NavService.Build();
             //InitDatabase();//默认屏蔽掉
             InitGlobalData();
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
@@ -112,8 +115,6 @@ namespace JZNB.AOI.Main
             Exit += App_Exit;
             ModuleInit();
             ReflectionDicService.Init();
-            RegisterServices();
-            NavService.Build();
             InitHardware();
             StartApplication();
         }

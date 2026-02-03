@@ -247,6 +247,8 @@
     <sys:String x:Key="SetBuzzerOffStr">蜂鸣器静</sys:String>
     <sys:String x:Key="GetMappingSucceedStr">获取Mapping成功</sys:String>
     <sys:String x:Key="GetMappingFailedStr">获取Mapping失败</sys:String>
+    <sys:String x:Key="ClearErrorStr">清除错误</sys:String>
+    <sys:String x:Key="CannotFindLoadPositionStr">未找到上料位</sys:String>
 
     <!--dxm-->
 

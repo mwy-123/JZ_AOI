@@ -752,11 +752,16 @@ namespace JZNB.AOI.Service.Sequence
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
           
-            if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition))
+            if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
             {
                 return false;
             }
-           
+
+            if (!motion.AxisR!.MoveAbsolute(GlobalData.StageLoadPosition!.Theta))
+            {
+                return false;
+            }
+
             if (!motion.IoControl!.SetPinCylinderUp(true))
             {
                 return false;
@@ -829,11 +834,31 @@ namespace JZNB.AOI.Service.Sequence
                 LogService.Instance.Debug($"MeasureTask.Result is {MeasureTask.Result}");
                 return false;
             }
-   
-            //if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition))
-            //{
-            //    return false;
-            //}
+
+            if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
+            {
+                return false;
+            }
+
+            if (!motion.AxisR!.MoveAbsolute(GlobalData.StageLoadPosition!.Theta))
+            {
+                return false;
+            }
+
+            if (!motion.IoControl!.SetDetachWafer_12Inch())
+            {
+                return false;
+            }
+
+            if (!motion.IoControl!.SetPinCylinderUp(true))
+            {
+                return false;
+            }
+
+            if (!motion.IoControl.SetTopPinVacuoAttach(false))
+            {
+                return false;
+            }
 
 
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;

@@ -1074,10 +1074,10 @@ namespace JZNB.AOI.Service.Motion
             
         }
         /// <summary>
-        /// 从stage取走wafer
+        /// 关掉12存晶圆吸附的真空
         /// </summary>
         /// <returns></returns>
-        public bool TakeWaferFormStage()
+        public bool SetDetachWafer_12Inch()
         {
             if (!SetAttachVacuoFor8Inch(false)) return false;
             if (!SetAttachVacuoFor12Inch(false)) return false;

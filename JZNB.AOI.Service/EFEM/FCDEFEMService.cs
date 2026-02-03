@@ -192,7 +192,7 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         protected override string GetClearErrorCommand()
         {
-            return $"SET:ERROR/CLEAR;\r";
+            return $"SET:ALARM/CLEAR;\r";
         }
 
         /// <summary>
@@ -384,7 +384,7 @@ namespace JZNB.AOI.Service.EFEM
                     LogService.Instance.Debug($"Flag.IsSetModeLP2 {isStr} {Flag.IsSetModeLP2}", ModuleName);
                 }
 
-                else if (message.StartsWith("ACK:ERROR/CLEAR"))
+                else if (message.StartsWith("INF:ALARM/CLEAR/NORMAL"))
                 {
                     Flag.IsClearError = true;
                     LogService.Instance.Debug($"Flag.IsClearError {isStr} {Flag.IsClearError}", ModuleName);

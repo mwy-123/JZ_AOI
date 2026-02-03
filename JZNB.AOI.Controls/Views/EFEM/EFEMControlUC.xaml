@@ -190,6 +190,9 @@ VerticalAlignment="Center" HorizontalAlignment="Stretch" MinHeight="30"/>
                                 Style="{StaticResource CommonButton}"  Margin="5"/>
                             <Button Grid.Row="2"  Content="{DynamicResource TrackStateStr}" Command="{Binding TrackStateCommand}" MinWidth="200" MinHeight="40"
                                 Style="{StaticResource CommonButton}"  Margin="5"/>
+
+                            <Button Grid.Row="2" Grid.Column="1"  Content="{DynamicResource ClearErrorStr}" Command="{Binding ClearErrorCommand}" MinWidth="200" MinHeight="40"
+                                Style="{StaticResource CommonButton}"  Margin="5"/>
                         </Grid>
 
 
