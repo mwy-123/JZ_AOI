@@ -1234,7 +1234,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                
             }
 
-            ; ;
+            UnitInfos = allUnits;
 
             _waferMapInfo.UnitInfos = allUnits;
             DrawWaferMapInfo info = new DrawWaferMapInfo();
@@ -1584,7 +1584,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 _waferMapInfo.UnitSize = new Position2D();
             }
-
+            UnitInfos = _waferMapInfo.UnitInfos;
             IsUseShapeModel = _waferMapInfo.IsUseShapeModel;
             DieNumber = _waferMapInfo.DieNumber;
             UnitSize = _waferMapInfo.UnitSize;
@@ -1593,11 +1593,11 @@ namespace JZNB.AOI.Recipe.ViewModel
 
             MapRow = _waferMapInfo.MapRow;
             MapColumn = _waferMapInfo.MapColumn;
-            DrawWaferMapInfo = _waferMapInfo.GetDrawWaferInfo(recipe.WaferInfo.WaferRadius);
+
 
             MapRow = _waferMapInfo.MapRow;
             MapColumn = _waferMapInfo.MapColumn;
-
+            DrawWaferMapInfo = _waferMapInfo.GetDrawWaferInfo(recipe.WaferInfo.WaferRadius);
             _cameraService = NavContainer.NavService.Services?.GetService<ICameraService>();
             _motionService = NavContainer.NavService.Services?.GetService<IMotionService>();
             _axisX = _motionService?.AxisX;

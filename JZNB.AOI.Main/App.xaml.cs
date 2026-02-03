@@ -53,6 +53,7 @@ using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
 using JZNB.AOI.Recipe.DieGapOpreation;
+using JZNB.AOI.Recipe.SOH;
 using JZNB.AOI.Recipe.DieShiftModule;
 using JZNB.AOI.Recipe.TTV;
 using JZNB.AOI.Recipe.TTV.ViewModel;
@@ -103,7 +104,7 @@ namespace JZNB.AOI.Main
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
             LogService.Instance.Init();
-            var str = Utils.TryFindResource<string>("AppStartStr", "Application Started");
+            var str = Utils.TryFindResource<string>("AppStartStr",  "Application Started");
             LogService.Instance.Info(str, ModuleName);
             ModuleInit();
             RegisterServices();
@@ -473,6 +474,7 @@ namespace JZNB.AOI.Main
             DieShiftModule.RegisterModule();
             WarpageModule.RegisterModule();
             DieGapOpreationModule.RegisterModule();
+            SOHModule.RegisterModule();
             TTVModule.RegisterModule();
             ViewToolModule.RegisterModule();
 

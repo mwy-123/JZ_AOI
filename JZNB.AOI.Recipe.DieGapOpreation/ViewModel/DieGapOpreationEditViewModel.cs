@@ -39,7 +39,8 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 {
     public partial class DieGapOpreationEditViewModel : RecipeEditViewModelBase, IRecipeEditViewModel
     {
-        private const int MaxPoints = 6;
+        // 测高点(Height)+拍照点(Capture)为一组，最多6组
+        private const int MaxPairs = 6;
         private readonly ICameraService _cameraService;
         private readonly IMotionService _motionService;
         private readonly IHeightMeasureSensorService? _heightMeasureSensorService;
@@ -72,6 +73,69 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         public bool CancelTeach() => true;
 
         public void UnLoadedView(object sender, System.Windows.RoutedEventArgs e) => SaveRecipeData();
+
+        #region 点位组数限制（测高+拍照 为一组）
+
+        private int GetPairCount()
+        {
+            // 组数定义：测高点与拍照点分别计数，组数 = max(HeightCount, CaptureCount)
+            // 允许先加满6个测高点，再加满6个拍照点（或反过来）。
+            int h = Sites.Count(s => s.SiteType == DieGapSiteType.Height);
+            int c = Sites.Count(s => s.SiteType == DieGapSiteType.Capture);
+            return Math.Max(h, c);
+        }
+
+        private bool CanAddManualPoint(DieGapSiteType type, out string reason)
+        {
+            reason = string.Empty;
+
+            // 需求口径：限制的是“测高点+拍照点为一组”的组数。
+            // 對於“手動添加”而言，允許先把6個測高點加滿，再補齊6個拍照點。
+            // 因此這裡按 typePairCount = max(HeightCount, CaptureCount) 來限制即可。
+            int h = Sites.Count(s => s.SiteType == DieGapSiteType.Height) + (type == DieGapSiteType.Height ? 1 : 0);
+            int c = Sites.Count(s => s.SiteType == DieGapSiteType.Capture) + (type == DieGapSiteType.Capture ? 1 : 0);
+            int predictedPairCount = Math.Max(h, c);
+
+            if (predictedPairCount > MaxPairs)
+            {
+                reason = $"最多{MaxPairs}组点位（测高+拍照为一组）";
+                return false;
+            }
+
+            return true;
+        }
+
+        // 保留兼容：旧调用点如果还在，转到新实现（可后续删除）
+        private bool CanAddManualPoint(out string reason) => CanAddManualPoint(DieGapSiteType.Height, out reason);
+
+        private bool CanAddUnitMapPoint(DieGapSiteType type, int unitRow, int unitCol, out string reason)
+        {
+            reason = string.Empty;
+
+            // UnitMap 选点：不要求 Height 与 Capture 必须落在同一个 (unitRow, unitCol)
+            // 仅限制“组数 = max(HeightCount, CaptureCount)”不超过 MaxPairs。
+            int h = Sites.Count(s => s.SiteType == DieGapSiteType.Height) + (type == DieGapSiteType.Height ? 1 : 0);
+            int c = Sites.Count(s => s.SiteType == DieGapSiteType.Capture) + (type == DieGapSiteType.Capture ? 1 : 0);
+            int predictedPairCount = Math.Max(h, c);
+
+            if (predictedPairCount > MaxPairs)
+            {
+                reason = $"最多{MaxPairs}组点位（测高+拍照为一组）";
+                return false;
+            }
+
+            // 同一组内同类型最多一个（仍按 UnitRow/UnitCol 去重，防止用户重复点同一个位置）
+            bool typeExists = Sites.Any(s => s.UnitRow == unitRow && s.UnitCol == unitCol && s.SiteType == type);
+            if (typeExists)
+            {
+                reason = $"该位置(row={unitRow}, col={unitCol})已存在{type}点";
+                return false;
+            }
+
+            return true;
+        }
+
+        #endregion
 
         #region UnitMap
 
@@ -137,12 +201,6 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
         private void AddSiteFromUnitMapRoiCenter(DieGapSiteType type, string roiName)
         {
-            if (Sites.Count >= MaxPoints)
-            {
-                StatusText = $"最多{MaxPoints}个点位";
-                return;
-            }
-
             if (!EnsureUnitMapDisplayReady($"Pick{type}")) return;
 
             try
@@ -156,18 +214,26 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 // 关键：把用户拖拽后的 drawing object 参数同步回 RoiItem 的 X/Y/Width/Height（或 Row/Col）
                 roi.GenerateParameter(isGenRegion: false);
 
+                int unitRow = (int)Math.Round(roi.CenterRow);
+                int unitCol = (int)Math.Round(roi.CenterCol);
+                if (!CanAddUnitMapPoint(type, unitRow, unitCol, out string reason))
+                {
+                    StatusText = reason;
+                    return;
+                }
+
                 UnitMapDisplayService.AttachROI(roi);
                 UnitMapDisplayService.SetCrosshair(true);
                 UnitMapDisplayService.SetCrosshairCenter(roi.CenterRow, roi.CenterCol);
 
                 // 3) 以ROI中心作为点位（第1步先把 row/col 写进表格）
                 var site = DieGapSiteItem.FromStage(type, x: GetCurrentX(), y: GetCurrentY(), z: GetCurrentZ());
-                site.UnitRow = (int)Math.Round(roi.CenterRow);
-                site.UnitCol = (int)Math.Round(roi.CenterCol);
+                site.UnitRow = unitRow;
+                site.UnitCol = unitCol;
                 site.Status = "Picked(UnitMap)";
 
                 Sites.Add(site);
-                SelectedSite = site; 
+                SelectedSite = site;
                 StatusText = $"已选点：{type} (row={site.UnitRow}, col={site.UnitCol})";
             }
             catch (Exception ex)
@@ -191,11 +257,10 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         private void BeginPickOnUnitMap(DieGapSiteType type, string roiName)
         {
             if (!EnsureUnitMapDisplayReady($"BeginPick-{type}")) return;
-            if (Sites.Count >= MaxPoints)
-            {
-                StatusText = $"最多{MaxPoints}个点位";
-                return;
-            }
+
+            // 这里不要用GetPairCount卡死（因为可能是在补齐已有组的另一种类型）。
+            // 是否超限在 ConfirmPickOnUnitMap 里按实际选中的 row/col 再判断。
+
             try
             {
                 _pendingPickType = type;
@@ -246,20 +311,24 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 return;
             }
 
-            if (Sites.Count >= MaxPoints)
-            {
-                StatusText = $"最多{MaxPoints}个点位";
-                return;
-            }
-
             try
             {
-                
                 // 关键：同步用户拖动后的ROI参数
                 _unitMapPickRoi.GenerateParameter(isGenRegion: false);
 
                 var row = _unitMapPickRoi.CenterRow;
                 var col = _unitMapPickRoi.CenterCol;
+
+                int unitRow = (int)Math.Round(row);
+                int unitCol = (int)Math.Round(col);
+
+                if (!CanAddUnitMapPoint(_pendingPickType.Value, unitRow, unitCol, out string reason))
+                {
+                    StatusText = reason;
+                    return;
+                }
+
+                // （不再做吸附/修正，Height/Capture可不同位置）
 
                 // 更新十字中心到最终位置
                 UnitMapDisplayService!.SetCrosshair(true);
@@ -281,21 +350,21 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 {
                     LogService.Error($"获取机械坐标失败: {matPath}", "DieGapEdit");
                 }
-                var lensOffset = new Position3D(); 
-                 lensOffset = SynthesisService.GetOffsetByKey(SelectedCamera?.GetKey(), SelectLens?.Name, _currentRecipe.WaferUnitInfo.UnitImageCameraKey, _currentRecipe.WaferUnitInfo.UnitImageLensKey);
+                var lensOffset = new Position3D();
+                lensOffset = SynthesisService.GetOffsetByKey(SelectedCamera?.GetKey(), SelectLens?.Name, _currentRecipe.WaferUnitInfo.UnitImageCameraKey, _currentRecipe.WaferUnitInfo.UnitImageLensKey);
 
                 x = x - lensOffset.X;
                 y = y - lensOffset.Y;
                 var site = DieGapSiteItem.FromStage(_pendingPickType.Value, x: x, y: y, z: GetCurrentZ());
-                site.UnitRow = (int)Math.Round(row);
-                site.UnitCol = (int)Math.Round(col);
+                site.UnitRow = unitRow;
+                site.UnitCol = unitCol;
                 site.Status = "Picked(UnitMap)";
-                 
+
                 Sites.Add(site);
                 SelectedSite = site;
-                UnitMapDisplayService!.ClearROIs();  
+                UnitMapDisplayService!.ClearROIs();
                 StatusText = $"已添加点位：{_pendingPickType} (row={site.UnitRow}, col={site.UnitCol})";
-                 
+
                 // 可选：确认后清空pending，避免重复点“确认添加”
                 _pendingPickType = null;
             }
@@ -331,27 +400,53 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
         [ObservableProperty] private UnitInfo? selectedUnit;
 
-        [RelayCommand]
         private void AddHeightPoint()
         {
-            if (Sites.Count >= MaxPoints)
+            if (!CanAddManualPoint(DieGapSiteType.Height, out var reason))
             {
-                StatusText = $"最多{MaxPoints}个点位";
+                StatusText = reason;
                 return;
             }
 
             Sites.Add(DieGapSiteItem.FromStage(DieGapSiteType.Height, GetCurrentX(), GetCurrentY(), GetCurrentZ()));
         }
 
-        [RelayCommand]
         private void AddCapturePoint()
         {
-            if (Sites.Count >= MaxPoints)
+            if (!CanAddManualPoint(DieGapSiteType.Capture, out var reason))
             {
-                StatusText = $"最多{MaxPoints}个点位";
+                StatusText = reason;
                 return;
             }
             Sites.Add(DieGapSiteItem.FromStage(DieGapSiteType.Capture, x: GetCurrentX(), y: GetCurrentY(), z: GetCurrentZ()));
+        }
+
+        [RelayCommand]
+        private void RemoveSelectedSite()
+        {
+            if (SelectedSite == null)
+            {
+                StatusText = "未选择点位";
+                return;
+            }
+
+            var toRemove = SelectedSite;
+            Sites.Remove(toRemove);
+
+            SelectedSite = Sites.LastOrDefault();
+            StatusText = $"已删除点位：{toRemove.Display}";
+        }
+
+        [RelayCommand]
+        private void RemoveSite(DieGapSiteItem? site)
+        {
+            if (site == null) return;
+
+            Sites.Remove(site);
+            if (ReferenceEquals(SelectedSite, site))
+                SelectedSite = Sites.LastOrDefault();
+
+            StatusText = $"已删除点位：{site.Display}";
         }
 
         [RelayCommand]
@@ -429,7 +524,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 Context = ctx
             };
 
-            if (ThumbnailImages.Count >= MaxPoints)
+            if (ThumbnailImages.Count >= MaxPairs)
             {
                 ThumbnailImages.RemoveAt(0);
             }
@@ -584,13 +679,13 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         {
             if (SelectedImageContext?.FrameData == null)
             {
-                StatusText = $"[{when}] 请先选择一张图片（缩略图/外部图/本地图）";
+                StatusText = $"[{when}] 请先选择一张圖片（縮略圖/外部圖/本地图）";
                 return false;
             }
 
             if (ImageDisplayService == null)
             {
-                StatusText = $"[{when}] 图像显示控件未就绪（DisplayService为空）";
+                StatusText = $"[{when}] 圖像顯示控件未就緒（DisplayService为空）";
                 return false;
             }
 
@@ -678,7 +773,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         {
             if (CapturedImages.Count == 0)
             {
-                StatusText = "没有可测试图片";
+                StatusText = "没有可测试圖片";
                 return;
             }
 
@@ -985,9 +1080,10 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 StatusText = "未选择Unit";
                 return;
             }
-            if (Sites.Count >= MaxPoints)
+
+            if (!CanAddManualPoint(DieGapSiteType.Height, out var reason))
             {
-                StatusText = $"最多{MaxPoints}个点位";
+                StatusText = reason;
                 return;
             }
 
@@ -998,7 +1094,6 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 GetCurrentZ()));
         }
 
-        [RelayCommand]
         private void AddCapturePointFromSelectedUnit()
         {
             if (SelectedWaferMapUnit == null)
@@ -1006,9 +1101,10 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 StatusText = "未选择Unit";
                 return;
             }
-            if (Sites.Count >= MaxPoints)
+
+            if (!CanAddManualPoint(DieGapSiteType.Capture, out var reason))
             {
-                StatusText = $"最多{MaxPoints}个点位";
+                StatusText = reason;
                 return;
             }
 
@@ -1017,18 +1113,6 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 SelectedWaferMapUnit.StagePosition.X,
                 SelectedWaferMapUnit.StagePosition.Y,
                 GetCurrentZ()));
-        }
-
-        [RelayCommand]
-        private void ExecuteCaptureForSelectedUnits()
-        {
-            ExecuteCapture();
-        }
-
-        [RelayCommand]
-        private void ExecuteFlowForSelectedUnits()
-        {
-            ExecuteFlow();
         }
 
         #endregion
@@ -1072,7 +1156,6 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
             var sb = new StringBuilder();
             sb.AppendLine("Time,Type,Pair,R,C,X,Y,Z,Image,RoiCount,Gap(mm),Dx(mm),Dy(mm),Result,Remark");
-
             foreach (var r in DieGapResults)
             {
                 sb.AppendLine($"{r.Time:HH:mm:ss},{r.SiteType},{EscapeCsv(r.PairName)},{r.UnitRow},{r.UnitCol},{r.X:F3},{r.Y:F3},{r.Z:F3}," +
@@ -1094,35 +1177,6 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         }
 
         #endregion
-
-        //partial void OnSelectedCameraChanged(ICamera? value)
-        //{
-        //    Lens.Clear();
-        //    SelectedLens = null;
-
-        //    if (value == null) return;
-
-        //    // 1) 与 DieShift 同源：从 CameraService 根据 cameraKey 获取镜头列表
-        //    var list = _cameraService.GetLensListByCameraKey(value.GetKey()) ?? new List<LensConfig>();
-        //    foreach (var l in list.Where(x => x != null))
-        //        Lens.Add(l);
-
-        //    // 2) 默认选中：优先当前转塔镜头，否则选第一个启用镜头
-        //    SelectedLens =
-        //        value.MFTurret?.TurretConfig?.CurrentLens
-        //        ?? value.MFTurret?.TurretConfig?.EnabledLensList?.FirstOrDefault()
-        //        ?? Lens.FirstOrDefault();
-        //}
-
-        //// 你在XAML里绑定了 LensSelectChangedCommand，这里补上（不做也行，但不补会有Binding Error）
-        //[RelayCommand]
-        //private void LensSelectChanged(System.Windows.RoutedPropertyChangedEventArgs<LensConfig>? e)
-        //{
-        //    if (SelectedCamera == null || SelectedLens == null) return;
-
-        //    // 与项目接口一致：切换转塔镜头
-        //    _cameraService.SwitchToLens(SelectedCamera.GetKey(), SelectedLens.Name);
-        //}
     }
 
     public sealed class DieGapRunRequest
@@ -1220,6 +1274,27 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         public string Remark { get; set; } = string.Empty;
     }
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

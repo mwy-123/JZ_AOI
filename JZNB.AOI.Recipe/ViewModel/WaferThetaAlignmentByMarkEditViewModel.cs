@@ -438,7 +438,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 stagePos.Y = markPosition.Y ;
                 stagePos.Z = markPosition.Z ;
                 stagePos.Theta = markPosition.Theta;
-                MotionService.AxesAbsMoveAll(stagePos);
+                MotionService.AxesAbsMove3D(stagePos);
             }
 
             catch (Exception ex)

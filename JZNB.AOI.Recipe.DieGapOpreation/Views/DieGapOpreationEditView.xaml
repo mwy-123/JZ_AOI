@@ -56,7 +56,7 @@
                                       VerticalAlignment="Stretch"
                                       Background="#22000000"/>
 
-                        <!-- 右侧：点位/流程 + DataGrid（从左侧搬过来） -->
+                        <!-- 右侧：点位/流程 + DataGrid -->
                         <Grid Grid.Column="2">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
@@ -111,31 +111,40 @@
                                     </Grid>
                                 </ScrollViewer>
 
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <WrapPanel Margin="0,0,0,8">
                                     <Button Content="执行拍图(批量)"
                                             Command="{Binding ExecuteCaptureCommand}"
                                             Width="110"
-                                            Margin="0,0,6,0"/>
+                                            Margin="0,0,6,6"/>
                                     <Button Content="执行检测(批量)"
                                             Command="{Binding ExecuteDetectCommand}"
                                             Width="110"
-                                            Margin="0,0,6,0"/>
+                                            Margin="0,0,6,6"/>
+                                    <Button Content="删除选中点"
+                                            Command="{Binding RemoveSelectedSiteCommand}"
+                                            Width="110"
+                                            Margin="0,0,6,6"/>
+                                    <Button Content="清空点位"
+                                            Command="{Binding ClearSitesCommand}"
+                                            Width="90"
+                                            Margin="0,0,6,6"/>
                                     <Button Content="导出CSV"
-                                            Command="{Binding ExportXlsCommand}" 
-                                            Width="90"/>
-                                </StackPanel>
+                                            Command="{Binding ExportXlsCommand}"
+                                            Width="90"
+                                            Margin="0,0,0,6"/>
+                                </WrapPanel>
                             </StackPanel>
 
                             <DataGrid Grid.Row="2"
-          ItemsSource="{Binding Sites}"
-          SelectedItem="{Binding SelectedSite}"
-          AutoGenerateColumns="False"
-          CanUserAddRows="False"
-          IsReadOnly="True"
-          MinHeight="220"
-          EnableColumnVirtualization="False"
-          ScrollViewer.VerticalScrollBarVisibility="Visible"
-          ScrollViewer.HorizontalScrollBarVisibility="Visible">
+                                      ItemsSource="{Binding Sites}"
+                                      SelectedItem="{Binding SelectedSite}"
+                                      AutoGenerateColumns="False"
+                                      CanUserAddRows="False"
+                                      IsReadOnly="True"
+                                      MinHeight="220"
+                                      EnableColumnVirtualization="False"
+                                      ScrollViewer.VerticalScrollBarVisibility="Visible"
+                                      ScrollViewer.HorizontalScrollBarVisibility="Visible">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="类型" Binding="{Binding SiteType}" Width="SizeToCells"/>
                                     <DataGridTextColumn Header="R" Binding="{Binding UnitRow}" Width="SizeToCells"/>
@@ -144,6 +153,17 @@
                                     <DataGridTextColumn Header="Y" Binding="{Binding Y, StringFormat={}{0:F3}}" Width="SizeToCells"/>
                                     <DataGridTextColumn Header="Z" Binding="{Binding Z, StringFormat={}{0:F3}}" Width="SizeToCells"/>
                                     <DataGridTextColumn Header="状态" Binding="{Binding Status}" Width="SizeToCells"/>
+
+                                    <DataGridTemplateColumn Header="删除" Width="SizeToCells">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Content="删除"
+                                                        Command="{Binding DataContext.RemoveSiteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        Padding="4,2"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
 
                                     <DataGridTemplateColumn Header="拍图" Width="SizeToCells">
                                         <DataGridTemplateColumn.CellTemplate>
@@ -198,93 +218,103 @@
                                                              Margin="0,0,10,0"/>
                             <cameraControls:SwitchScopesView SelectLens="{Binding SelectLens}"
                                                              Lens="{Binding Lens}"
-                                                             LensSelectChangedCommand="{Binding LensSelectChangedCommand}"
+                                                              LensSelectChangedCommand="{Binding LensSelectChangedCommand}"
                                                              Margin="0,0,10,0"/>
                             <cameraControls:GrabView IsSingleGrabEnabled="{Binding IsSingleGrabEnabled}"
-IsContinuousGrabEnabled="{Binding IsContinuousGrabEnabled}"
-IsContinuousStartVisible="{Binding IsContinuousStartVisible}"
-IsContinuousStopVisible="{Binding IsContinuousStopVisible}"
-IsIOGrabEnabled="{Binding IsIOGrabEnabled}"
-IsIOStartVisible="{Binding IsIOStartVisible}"
-IsIOStopVisible="{Binding IsIOStopVisible}"
-                        
-SingleGrabCommand="{Binding SingleGrabCommand}"
-ContinuousGrabCommand="{Binding ContinuousGrabCommand}"
-StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}"
-StopIOGrabCommand="{Binding StopContinuousGrabCommand}"
-IOGrabCommand="{Binding IOGrabCommand}"
-SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
+                                                     IsContinuousGrabEnabled="{Binding IsContinuousGrabEnabled}"
+                                                     IsContinuousStartVisible="{Binding IsContinuousStartVisible}"
+                                                     IsContinuousStopVisible="{Binding IsContinuousStopVisible}"
+                                                     IsIOGrabEnabled="{Binding IsIOGrabEnabled}"
+                                                     IsIOStartVisible="{Binding IsIOStartVisible}"
+                                                     IsIOStopVisible="{Binding IsIOStopVisible}"
+                                                     SingleGrabCommand="{Binding SingleGrabCommand}"
+                                                     ContinuousGrabCommand="{Binding ContinuousGrabCommand}"
+                                                     StopContinuousGrabCommand="{Binding StopContinuousGrabCommand}"
+                                                     StopIOGrabCommand="{Binding StopContinuousGrabCommand}"
+                                                     IOGrabCommand="{Binding IOGrabCommand}"
+                                                     SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"/>
                             <cameraControls:ExposureGainView TextBoxWidth="60" Orientation="Horizontal" Margin="10,0,0,0"/>
                             <cameraControls:LightIntensityView Width="240" Margin="10,0,0,0"/>
                         </StackPanel>
 
                         <!-- 恢复缩略图列：工具栏 / 大图 / 缩略图 -->
                         <Grid Grid.Row="1">
+
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="59*"/>
-                                <ColumnDefinition Width="218*"/>
-                                <ColumnDefinition Width="768*"/>
-                                <ColumnDefinition Width="140*" MinWidth="140"/>
+                                <ColumnDefinition Width="auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="250"/>
                             </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            <cameraControls:ImageOperationView Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" 
+                            <cameraControls:ImageOperationView  Grid.Column="0" 
                                                                DrawRectangleCommand="{Binding DrawRectangleCommand}"
-DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
-DrawCircleCommand="{Binding DrawCircleCommand}"
-DrawEllipseCommand="{Binding DrawEllipseCommand}"
-EraserToolCommand="{Binding EraserToolCommand}"                            
+                                                                DrawRotatedRectangleCommand="{Binding DrawRotatedRectangleCommand}"
+                                                                DrawCircleCommand="{Binding DrawCircleCommand}"
+                                                                DrawEllipseCommand="{Binding DrawEllipseCommand}"
+                                                                EraserToolCommand="{Binding EraserToolCommand}"                            
                         
-FitWindowCommand="{Binding FitToWindowCommand}"
-Zoom1To1Command="{Binding Zoom1To1Command}"
-CrosshairCommand="{Binding CrosshairCommand}"
-GridCommand="{Binding GridLinesCommand}"
-SaveImageCommand="{Binding SaveImageCommand}"
-LoadImageCommand="{Binding LoadImageCommand}"
-                                                               Grid.ColumnSpan="2" Margin="0,0,217,0"/>
+                                                                FitWindowCommand="{Binding FitToWindowCommand}"
+                                                                Zoom1To1Command="{Binding Zoom1To1Command}"
+                                                                CrosshairCommand="{Binding CrosshairCommand}"
+                                                                GridCommand="{Binding GridLinesCommand}"
+                                                                SaveImageCommand="{Binding SaveImageCommand}"
+                                                                LoadImageCommand="{Binding LoadImageCommand}"/>
+                            <Grid Grid.Column="1">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="50"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <WrapPanel Grid.Row="0" Grid.ColumnSpan="4" Margin="10">
+                                    <TextBlock Text="像素尺寸(mm/pix):" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBox Text="{Binding PixelSize}" Width="90" Margin="0,0,12,0"/>
 
-                            <WrapPanel Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,0,0,8">
-                                <TextBlock Text="像素尺寸(mm/pix):" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                <TextBox Text="{Binding PixelSize}" Width="90" Margin="0,0,12,0"/>
+                                    <Button Content="加载本地图"
+            Command="{Binding LoadLocalImageForRoiCommand}"
+            Width="90"
+            Margin="0,0,6,0"/>
 
-                                <Button Content="加载本地图"
-                                        Command="{Binding LoadLocalImageForRoiCommand}"
-                                        Width="90"
-                                        Margin="0,0,6,0"/>
+                                    <Button Content="清除本地图"
+            Command="{Binding ClearLocalImageForRoiCommand}"
+            Width="90"
+            Margin="0,0,12,0"/>
 
-                                <Button Content="清除本地图"
-                                        Command="{Binding ClearLocalImageForRoiCommand}"
-                                        Width="90"
-                                        Margin="0,0,12,0"/>
+                                    <TextBlock Text="{Binding CurrentImageSourceHint}"
+               VerticalAlignment="Center"
+               Margin="0,0,12,0"/>
 
-                                <TextBlock Text="{Binding CurrentImageSourceHint}"
-                                           VerticalAlignment="Center"
-                                           Margin="0,0,12,0"/>
+                                    <Button Content="TEST"
+            Command="{Binding TestCurrentCommand}"
+            Width="90"
+            Margin="0,0,6,0"/>
 
-                                <Button Content="TEST"
-                                        Command="{Binding TestCurrentCommand}"
-                                        Width="90"
-                                        Margin="0,0,6,0"/>
+                                    <Button Content="RunTest"
+            Command="{Binding RunTestCommand}"
+            Width="90"
+            Margin="0,0,12,0"/>
 
-                                <Button Content="RunTest"
-                                        Command="{Binding RunTestCommand}"
-                                        Width="90"
-                                        Margin="0,0,12,0"/>
+                                    <Button Content="清空ROI" Command="{Binding ClearRoiCommand}" Width="90" Margin="0,0,6,0"/>
+                                    <Button Content="清空结果" Command="{Binding ClearResultsCommand}" Width="90" Margin="0,0,6,0"/>
+                                    <TextBlock Text="{Binding LastMeasureSummary}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                </WrapPanel>
 
-                                <Button Content="清空ROI" Command="{Binding ClearRoiCommand}" Width="90" Margin="0,0,6,0"/>
-                                <Button Content="清空结果" Command="{Binding ClearResultsCommand}" Width="90" Margin="0,0,6,0"/>
-                                <TextBlock Text="{Binding LastMeasureSummary}" VerticalAlignment="Center" Margin="12,0,0,0"/>
-                            </WrapPanel>
+                                <cameraControls:ImageDisplayView Grid.Row="1" 
+                                 x:Name="ImageView"
+                                IsConnected="{Binding CurrentCameraIsConnected, Mode=TwoWay}"
+                                DisplayService="{Binding ImageDisplayService,  Mode=TwoWay}"
+                                CurrentHWinow="{Binding HWindowHandle, Mode=TwoWay}"
+                                ROILayers="{Binding ROILayers}"
+                                IsBusy ="{Binding IsBusy}"
+                                IsGrabbing="{Binding SelectedCamera.IsGrabbing}"
+                                FrameCount="{Binding FrameCount}"
+                                IsCalibrating="{Binding IsCalibrating, Mode=TwoWay}"
+                                StatusText="{Binding StatusText}"
+                                Layers="{Binding Layers, Mode=TwoWay}"
+                                FrameData="{Binding CurrentFrameData}"
+                                Grid.ColumnSpan="4" Margin="10" Grid.RowSpan="4"/>
+                            </Grid>
 
-                            <cameraControls:ImageDisplayView Grid.Column="1"
-                                                             x:Name="ImageView"
-                                                             FrameData="{Binding CurImageSource}"
-                                                             DisplayService="{Binding ImageDisplayService, Mode=TwoWay}" Grid.ColumnSpan="2" Margin="0,27,0,0" Grid.RowSpan="2"/>
 
                             <!-- 缩略图栏 -->
-                            <Border Grid.Column="3" BorderBrush="Gray" BorderThickness="1" Background="#FF111111" Margin="6,27,0,0" Grid.RowSpan="2">
+                            <Border Grid.Column="2" BorderBrush="Gray" BorderThickness="1" Background="#FF111111" Margin="10">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                     <ItemsControl ItemsSource="{Binding ThumbnailImages}">
                                         <ItemsControl.ItemsPanel>
@@ -300,7 +330,7 @@ LoadImageCommand="{Binding LoadImageCommand}"
                                                         Background="Transparent"
                                                         BorderBrush="#FF444444"
                                                         BorderThickness="1">
-                                                    <Grid Height="90">
+                                                    <Grid Height="90" >
                                                         <Image Source="{Binding ThumbnailSource}" Stretch="UniformToFill"/>
                                                         <Border VerticalAlignment="Bottom" Background="#99000000" Padding="4">
                                                             <TextBlock Text="{Binding FileName}"
@@ -321,13 +351,17 @@ LoadImageCommand="{Binding LoadImageCommand}"
 
                 <TabItem Header="WaferMapping">
                     <Grid Margin="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="71*"/>
+                        </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8" Grid.ColumnSpan="2">
                             <Button Content="加载WaferUnits"
                                     Command="{Binding LoadWaferUnitsCommand}"
                                     Width="120"
@@ -335,12 +369,12 @@ LoadImageCommand="{Binding LoadImageCommand}"
                             <TextBlock Text="{Binding WaferMappingHint}" VerticalAlignment="Center"/>
                         </StackPanel>
 
-                        <Border Grid.Row="1" BorderBrush="Gray" BorderThickness="1" Background="LightGray" Padding="4">
-                            <local1:WaferMapControl ItemsSource="{Binding WaferUnits}"
-                                                   SelectedUnit="{Binding SelectedWaferMapUnit, Mode=TwoWay}"/>
+                        <Border BorderBrush="Gray" BorderThickness="1" Background="LightGray" Padding="4" Grid.ColumnSpan="2" Margin="0,27,0,27" Grid.RowSpan="3">
+                            <!--<local1:WaferMapControl ItemsSource="{Binding WaferUnits}"
+                                                   SelectedUnit="{Binding SelectedWaferMapUnit, Mode=TwoWay}"/>-->
                         </Border>
 
-                        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,0">
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,0" Grid.ColumnSpan="2">
                             <Button Content="添加为测高点"
                                     Command="{Binding AddHeightPointFromSelectedUnitCommand}"
                                     Width="110"

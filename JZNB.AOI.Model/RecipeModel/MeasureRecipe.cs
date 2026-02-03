@@ -102,6 +102,13 @@ namespace JZNB.AOI.Model.RecipeModel
             set { _diegapopreation = value; }
         }
 
+        private SOH _soh = new SOH();
+        public SOH SOH
+        {
+            get { return _soh; }
+            set { _soh = value; }
+        }
+
         private CrackInfo crackInfo = new CrackInfo();
 
         public CrackInfo CrackInfo

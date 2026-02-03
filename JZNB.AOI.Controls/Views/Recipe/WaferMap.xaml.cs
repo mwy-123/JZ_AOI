@@ -107,7 +107,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
             // 可以在这里添加集合变更时的逻辑
             control?.DrawWaferMapInfoChanged(e.OldValue, e.NewValue);
         }
-        private Dictionary<string,UnitInfo> _activeUnits= new Dictionary<string,UnitInfo>();
+        private Dictionary<string,UnitInfo> _activeUnits;
         private void DrawWaferMapInfoChanged(object oldValue, object newValue)
         {
             if(newValue == null)
@@ -369,7 +369,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
         private void WaferMapControl_Loaded(object sender, RoutedEventArgs e)
         {
-            Initialize(0, 0, _rectWidth, _rectHeight, _waferRadius);
+            //Initialize(0, 0, _rectWidth, _rectHeight, _waferRadius);
         }
 
         public void Initialize(int rows, int columns, double rectWidth, double rectHeight, double circleRadius)
@@ -751,12 +751,11 @@ namespace JZNB.AOI.Controls.Views.Recipe
                 if (lastSelectedDie != null)
                 {
                     lastSelectedDie.Rectangle.Fill = _rectFill;
-                    // 设置选中状态
-                    selectedDie.Rectangle.Fill =_rectSelectedFill;
-                    //rect.Fill = Brushes.LightBlue;
+
+        
                 }
                 // 触发选中事件
-
+                selectedDie.Rectangle.Fill = _rectSelectedFill;
                 ChangeSelectedUnit(selectedDie);
             }
             lastSelectedDie = selectedDie;

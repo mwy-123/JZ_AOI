@@ -311,6 +311,48 @@ namespace JZNB.AOI.Recipe.ViewModel
         }
 
         [RelayCommand]
+        private void TestFindOffsetMark()
+        {
+            var offsetMark  = OffsetAlignmentMarks.Where(x=>x.IsCheckMark == false).FirstOrDefault();
+            if (offsetMark != null)
+            {
+                //MotionService.AxesAbsMove3D(offsetMark);
+                var img = CameraService.GetImageByCameraKey(offsetMark.CameraKey);
+                double score = 0;
+                ShapeMatchResult result = null;
+                if (offsetMark.IsUseShapeModel)
+                {
+                    if (offsetMark.FindShapeModelArg == null)
+                        return;
+                    HalconService.FindOneShapeModel(img, offsetMark.FindShapeModelArg, out result, out score);
+                }
+                else
+                {
+                    if (offsetMark.FindShapeModelArg == null)
+                        return;
+                    HalconService.FindOneNCCModel(img, offsetMark.FindNCCModelArg, out result, out score);
+                }
+                Position2D imgPos = new Position2D();
+                imgPos.X = result.Column;
+                imgPos.Y = result.Row;
+                Position2D scale = new Position2D();
+                scale.X = CameraService.GetPixelEquivalentByCameraAndLens(offsetMark.CameraKey, offsetMark.LensKey).X;
+                scale.Y = CameraService.GetPixelEquivalentByCameraAndLens(offsetMark.CameraKey, offsetMark.LensKey).Y;
+                Position2D nowPos = new Position2D();
+                nowPos.X = AxisX.GetPosition();
+                nowPos.Y = AxisY.GetPosition();
+
+                var offsetPos = HalconService.GetTemplatePosOfStage(imgPos, nowPos, img.Width, img.Height, scale);
+                Position2D offset = new Position2D();
+                offset.X = offsetPos.X - offsetMark.StagePosition.X;
+                offset.Y = offsetPos.Y - offsetMark.StagePosition.Y;
+                OffsetValue = offset;
+                waferOffsetAlignmentByMark.NowWaferOffset = OffsetValue;
+                ;
+            }
+        }
+
+        [RelayCommand]
         private void AddChckMark()
         {
             string checkName = "CheckMark"+OffsetAlignmentMarks.Count.ToString();
@@ -396,6 +438,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             waferOffsetAlignmentByMark.IsCheckOffset = IsCheckOffset;
 
             waferOffsetAlignmentByMark.OffsetMarks = OffsetAlignmentMarks.ToList();
+            waferOffsetAlignmentByMark.NowWaferOffset = OffsetValue;
             SaveRecipeDataEvent?.Invoke(_currentRecipe);
             return true;
         }

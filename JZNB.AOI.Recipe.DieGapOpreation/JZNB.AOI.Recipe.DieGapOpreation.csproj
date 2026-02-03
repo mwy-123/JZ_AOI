@@ -21,6 +21,6 @@
     <Reference Include="halcondotnet">
       <HintPath>..\JZNB.AOI.Resource\bin\Debug\net8.0-windows\halcondotnet.dll</HintPath>
     </Reference>
-  </ItemGroup>
+  </ItemGroup>  
 
 </Project>

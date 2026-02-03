@@ -94,13 +94,13 @@
                 </Grid>
                 <StackPanel Orientation="Horizontal" Margin="5" HorizontalAlignment="Right">
                     <Button Content="{DynamicResource SetOffsetBasePos}" Background="OrangeRed" Command="{Binding SetOffsetPosCommand}"  Margin="5,0"/>
-                    <Button Content="{DynamicResource TestFindMark}" Command="{Binding TestFindOffsetMarkCommand}"  Margin="5,0"/>
+                    <Button Content="Offset Alignment" Command="{Binding TestFindOffsetMarkCommand}"  Margin="5,0"/>
                     <TextBlock Margin="3,0" Text="{DynamicResource ScoreStr}" VerticalAlignment="Center"/>
                     <TextBlock Text=":" VerticalAlignment="Center" Margin="3,0"/>
                     <TextBlock Text="{Binding OffsetMarkScore,StringFormat={}{0:F3}}"  Width="30" VerticalAlignment="Center" Margin="3,0"/>
-                    <TextBlock Text="{Binding OffsetMarkImgPos.X,StringFormat={}{0:F8}}" Width="30" VerticalAlignment="Center" Margin="3,0"/>
+                    <TextBlock Text="{Binding OffsetValue.X,StringFormat={}{0:F8}}" Width="30" VerticalAlignment="Center" Margin="3,0"/>
                     <TextBlock Text="-" VerticalAlignment="Center" Margin="3,0"/>
-                    <TextBlock Text="{Binding OffsetMarkImgPos.Y,StringFormat={}{0:F8}}" Width="30" VerticalAlignment="Center" Margin="3,0"/>
+                    <TextBlock Text="{Binding OffsetValue.Y,StringFormat={}{0:F8}}" Width="30" VerticalAlignment="Center" Margin="3,0"/>
                 </StackPanel>
                 <Grid>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
