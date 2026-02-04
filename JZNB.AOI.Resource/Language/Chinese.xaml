@@ -431,5 +431,15 @@
     <sys:String x:Key="SelectRow">选择的行数</sys:String>
     <sys:String x:Key="SelectCol">选择的列数</sys:String>
     <sys:String x:Key="CurrentSelectDie">当前所选Die</sys:String>
+    <sys:String x:Key="TemplateTrain">模板训练</sys:String>
+    <sys:String x:Key="ClearSelectDies">清除选中Die</sys:String>
+    <sys:String x:Key="StartTrain">开始训练</sys:String>
+    <sys:String x:Key="ImportTrain">导入训练结果</sys:String>
+    <sys:String x:Key="Run">运行</sys:String>
+    <sys:String x:Key="RevokeLastOperation">撤销上次操作</sys:String>
+    <sys:String x:Key="RestoreInitially">还原到最初</sys:String>
+    <sys:String x:Key="ViewSelectMatrix">查看所选矩阵</sys:String>
+    <sys:String x:Key="LookLastOne">查看上一个</sys:String>
+    <sys:String x:Key="LookNextOne">查看下一个</sys:String>
     <!--                                              Crack部分                                                 -->
 </ResourceDictionary>

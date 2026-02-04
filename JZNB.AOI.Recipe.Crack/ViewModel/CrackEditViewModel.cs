@@ -15,6 +15,7 @@ using SqlSugar;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -33,13 +34,6 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
             get { return crackInfo; }
             set { crackInfo = value; OnPropertyChanged(); }
         }
-        #endregion
-
-        #region 选Die数据模型
-        [ObservableProperty]
-        private HashSet<UnitInfo> selectUnitLists=new();
-
-
         #endregion
 
         #region Wafer 操作数据
@@ -76,14 +70,6 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         /// </summary>
         [ObservableProperty]
         private bool optimizeGddTrain;
-
-
-
-        /// <summary>
-        /// 是否显示对位区域
-        /// </summary>
-        [ObservableProperty]
-        private bool showMarkRegion;
 
         #endregion
 
@@ -145,6 +131,22 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
 
         #region 命令
 
+        #endregion
+
+
+        #region 方法
+        /// <summary>
+        /// 获取当前Die的CrackData
+        /// 包含制作的模板
+        /// </summary>
+        private DieCrackData GetCurrentDieCrackData(int  dieIndex)
+        {
+            if (DieInfoList != null && dieIndex >= 0 && dieIndex < DieInfoList.Count)
+            {
+                return DieInfoList[dieIndex].CrackSelectDieData;
+            }
+            return null;
+        }
         #endregion
     }
 }

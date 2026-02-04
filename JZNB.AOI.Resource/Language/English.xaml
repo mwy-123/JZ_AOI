@@ -431,10 +431,20 @@
     <sys:String x:Key="SelectCreateGoldenDie">SelectCreateGoldenDie</sys:String>
     <sys:String x:Key="EnableMoveSelectUnit">EnableMoveSelectUnit</sys:String>
     <sys:String x:Key="ScanDieParam">ScanDieParam</sys:String>
+    <sys:String x:Key="TemplateTrain">TemplateTrain</sys:String>
     <sys:String x:Key="PatDieMap">PatDieMap</sys:String>
     <sys:String x:Key="LoadUnitMap">LoadUnitMap</sys:String>
     <sys:String x:Key="SelectRow">SelectRow</sys:String>
     <sys:String x:Key="SelectCol">SelectCol</sys:String>
     <sys:String x:Key="CurrentSelectDie">CurrentSelectDie</sys:String>
+    <sys:String x:Key="ClearSelectDies">ClearSelectDies</sys:String>
+    <sys:String x:Key="StartTrain">StartTrain</sys:String>
+    <sys:String x:Key="ImportTrain">ImportTrain</sys:String>
+    <sys:String x:Key="Run">Run</sys:String>
+    <sys:String x:Key="RevokeLastOperation">RevokeLastOperation</sys:String>
+    <sys:String x:Key="RestoreInitially">RestoreInitially</sys:String>
+    <sys:String x:Key="ViewSelectMatrix">ViewSelectMatrix</sys:String>
+    <sys:String x:Key="LookLastOne">LookLastOne</sys:String>
+    <sys:String x:Key="LookNextOne">LookNextOne</sys:String>
     <!--                                              Crack部分                                                 -->
 </ResourceDictionary>

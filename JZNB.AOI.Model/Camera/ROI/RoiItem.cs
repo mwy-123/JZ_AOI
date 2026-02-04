@@ -305,18 +305,20 @@ namespace JZNB.AOI.Model.Camera.ROI
                     break;
                 case RoiType.RotatedRectangle:
                     DrawingObject.CreateDrawingObjectRectangle2(Row, Col, Phi, Length1, Length2);
+                    GetArrowParam();
+                    GenArrowContour_xld(out ArrowContour, DrawArrowInfo);
                     break;
                 case RoiType.Circle:
                     DrawingObject.CreateDrawingObjectCircle(Row, Col, Radius);
                     break;
                 case RoiType.Ellipse:
                     DrawingObject.CreateDrawingObjectEllipse(Row, Col, Phi, Radius1, Radius2);
+                    GetArrowParam();
+                    GenArrowContour_xld(out ArrowContour, DrawArrowInfo);
                     break;
                 default:
                     return;
             }
-            GetArrowParam();
-            GenArrowContour_xld(out ArrowContour, DrawArrowInfo);
         }
 
 

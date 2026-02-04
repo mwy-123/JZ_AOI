@@ -29,7 +29,7 @@
                     <local:CrackSelectDieView/>
                 </TabItem>
                 <TabItem Header="{DynamicResource GenerateGolden}">
-
+                    <local:TrainGoldenView/>
                 </TabItem>
             </TabControl>
         </Grid>

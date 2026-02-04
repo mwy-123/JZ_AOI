@@ -1,0 +1,473 @@
+﻿<UserControl x:Class="JZNB.AOI.Recipe.Crack.Views.TrainGoldenView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:camera="clr-namespace:JZNB.AOI.Controls.ViewModels.Camera;assembly=JZNB.AOI.Controls"
+             xmlns:helpers="clr-namespace:JZNB.AOI.Recipe.Crack.Helpers"
+             xmlns:axis="clr-namespace:JZNB.AOI.Controls.Views.Motion;assembly=JZNB.AOI.Controls"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:enumContver ="clr-namespace:JZNB.AOI.Resource.Converters;assembly=JZNB.AOI.Resource"
+             xmlns:enums ="clr-namespace:JZNB.AOI.Common;assembly=JZNB.AOI.Common"
+             xmlns:icon="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:sv="http://sharpvectors.codeplex.com/svgc/"
+             xmlns:vm="clr-namespace:JZNB.AOI.Recipe.Crack.ViewModel"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:JZNB.AOI.Recipe.Crack.Views"
+             mc:Ignorable="d" 
+             d:DataContext="{d:DesignInstance Type=vm:CrackEditViewModel}"
+             d:DesignHeight="1500" d:DesignWidth="600">
+    <UserControl.Resources>
+        <!-- ==================== 基础样式 ==================== -->
+
+        <!-- 悬停卡片样式 -->
+        <Style x:Key="HoverCard" TargetType="hc:Card" BasedOn="{StaticResource {x:Type hc:Card}}">
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Padding" Value="16"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- 卡片标题样式 -->
+        <Style x:Key="CardTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+        </Style>
+
+        <!-- 卡片副标题样式 -->
+        <Style x:Key="CardSubtitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+        </Style>
+
+        <!-- 标签文本样式 -->
+        <Style x:Key="LabelTextStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- 次要按钮样式 -->
+        <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource ButtonDefault}">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="hc:BorderElement.CornerRadius" Value="8"/>
+        </Style>
+
+        <!-- 图标按钮样式 -->
+        <Style x:Key="IconButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+            <Setter Property="Margin" Value="0"/>
+        </Style>
+
+        <!-- 分隔线样式 -->
+        <Style x:Key="DividerStyle" TargetType="Border">
+            <Setter Property="Height" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="Opacity" Value="0.5"/>
+            <Setter Property="Margin" Value="0,14"/>
+        </Style>
+
+        <!-- 内容区域背景样式 -->
+        <Style x:Key="ContentAreaStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource SecondaryRegionBrush}"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="14,12"/>
+        </Style>
+
+        <!-- 图标容器样式 -->
+        <Style x:Key="IconContainerStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="40"/>
+        </Style>
+
+        <!-- 下拉框样式 -->
+        <Style x:Key="StyledComboBox" TargetType="ComboBox" BasedOn="{StaticResource ComboBoxExtend}">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="MinWidth" Value="140"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="hc:BorderElement.CornerRadius" Value="8"/>
+        </Style>
+
+        <!-- 输入框样式 -->
+        <Style x:Key="StyledTextBox" TargetType="TextBox" BasedOn="{StaticResource TextBoxExtend}">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Width" Value="100"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="hc:BorderElement.CornerRadius" Value="8"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <!-- DataGrid样式 -->
+        <Style x:Key="StyledDataGrid" TargetType="DataGrid" BasedOn="{StaticResource DataGridBaseStyle}">
+            <Setter Property="Background" Value="{DynamicResource WhiteBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource LightBorderBrush}"/>
+            <Setter Property="AutoGenerateColumns" Value="False"/>
+            <Setter Property="CanUserAddRows" Value="False"/>
+            <Setter Property="CanUserDeleteRows" Value="False"/>
+            <Setter Property="CanUserReorderColumns" Value="False"/>
+            <Setter Property="CanUserResizeRows" Value="False"/>
+            <Setter Property="SelectionMode" Value="Single"/>
+            <Setter Property="SelectionUnit" Value="FullRow"/>
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="CanUserSortColumns" Value="False"/>
+            <Setter Property="RowHeight" Value="38"/>
+            <Setter Property="ColumnHeaderHeight" Value="42"/>
+            <Setter Property="MinHeight" Value="120"/>
+            <Setter Property="MaxHeight" Value="180"/>
+            <Setter Property="hc:BorderElement.CornerRadius" Value="8"/>
+            <Setter Property="CellStyle">
+                <Setter.Value>
+                    <Style TargetType="DataGridCell" BasedOn="{StaticResource DataGridCellStyle}">
+                        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                        <Setter Property="VerticalContentAlignment" Value="Center"/>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="ColumnHeaderStyle">
+                <Setter.Value>
+                    <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource DataGridColumnHeaderStyle}">
+                        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                        <Setter Property="VerticalContentAlignment" Value="Center"/>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+
+    <Grid Background="{DynamicResource SecondaryRegionBrush}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto"  HorizontalScrollBarVisibility="Disabled"  Padding="12">
+            <StackPanel Orientation="Vertical" Margin="0,5">
+
+                <!-- ==================== 提示信息卡片 ==================== -->
+                <hc:Card Style="{StaticResource HoverCard}"  Margin="0,0,0,12"  Padding="0">
+                    <Grid>
+
+                        <StackPanel Margin="15,12,12,12">
+                            <!-- 标题栏 -->
+                            <DockPanel Margin="5,0,5,0">
+                                <icon:PackIconMaterial Kind="InformationOutline" 
+                                                   Width="20" Height="20"
+                                                   Foreground="{DynamicResource PrimaryBrush}"
+                                                   VerticalAlignment="Center"/>
+                                <TextBlock Text="操作提示" 
+                                       FontSize="14" 
+                                       FontWeight="Bold"
+                                       Margin="8,0,0,0"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            </DockPanel>
+
+                            <!-- 提示内容 -->
+                            <Border Background="{DynamicResource SecondaryRegionBrush}" 
+                                    CornerRadius="8" 
+                                    Padding="12,10"
+                                    Margin="0,5,0,0">
+                                <StackPanel>
+                                    <StackPanel Orientation="Vertical" Margin="0,0,0,8">
+                                        <TextBlock Text="Crack 训练黄金模板" 
+                                                   TextWrapping="Wrap"
+                                                   Margin="8,0,0,0"
+                                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                                   FontSize="13"/>
+                                        <TextBlock Text="最少选取9个Unit 训练Golden图" 
+                                                   TextWrapping="Wrap"
+                                                   Margin="8,0,0,0"
+                                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                                   FontSize="13"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </hc:Card>
+
+
+                <hc:Card Style="{StaticResource HoverCard}" Margin="0,0,0,12"  Padding="0">
+                    <Border Margin="3,3">
+                        <StackPanel>
+                            <!-- 卡片标题区 -->
+                            <DockPanel>
+                                <Border Background="{DynamicResource PrimaryBrush}" 
+                                        Style="{StaticResource IconContainerStyle}"
+                                        DockPanel.Dock="Left">
+                                    <sv:SvgIcon Fill="{DynamicResource WhiteBrush}"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/Crack/TemplateTrain.svg" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" DockPanel.Dock="Left"/>
+                                </Border>
+
+                                <StackPanel Margin="2,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{DynamicResource TemplateTrain}"
+                                               FontSize="15"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                    <TextBlock Text="设置模板训练参数"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                               Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <!-- 分隔线 -->
+                            <Border Style="{StaticResource DividerStyle}"/>
+                            <!-- 参数输入区域 -->
+                            <Border Style="{StaticResource ContentAreaStyle}">
+                                <StackPanel Orientation="Vertical">
+                                    <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource ToggleButtonSwitch}"
+                                                  IsChecked="{Binding IsSaveImageEnable, Mode=TwoWay}"/>
+                                                <TextBlock Text="是否保存图像" Style="{StaticResource LabelTextStyle}" Margin="8,0,0,0"/>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                                                <ToggleButton Style="{StaticResource ToggleButtonSwitch}"
+                                                  IsChecked="{Binding IsEnableMultiTemplateTrainning, Mode=TwoWay}"/>
+                                                <TextBlock Text="开启多模板训练" Style="{StaticResource LabelTextStyle}" Margin="8,0,0,0"/>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Button Style="{StaticResource SecondaryButton}" Command="{Binding ClearSelectDieCommand}"
+                                                ToolTip="清空选中的Die">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <sv:SvgIcon Fill="{DynamicResource PrimaryBrush}"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/Crack/Clear.svg" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{DynamicResource ClearSelectDies}" Margin="5,0,0,0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                        </StackPanel>
+                                        </Grid>
+
+                                    <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal">
+                                        <TextBlock Text="匹配阈值(0 ~ 1 越大越严)：" Style="{StaticResource LabelTextStyle}" Width="auto"/>
+                                        <TextBox Style="{StaticResource StyledTextBox}"  Text="{Binding GddMatchThreshValue, Mode=TwoWay}" Margin="15,0,0,0"/>
+                                    </StackPanel>
+
+                 
+                                    <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Margin="0,5,0,0">
+                                        <TextBlock Text="匹配容忍度(px)：" Style="{StaticResource LabelTextStyle}" Width="auto"/>
+                                        <TextBox Style="{StaticResource StyledTextBox}"  Text="{Binding PadNum, Mode=TwoWay}" Margin="15,0,0,0"/>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal">
+                                        <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Margin="0,5,0,0" HorizontalAlignment="Left">
+                                            <TextBlock Text="高阈值比率：" Style="{StaticResource LabelTextStyle}" Width="auto"/>
+                                            <TextBox Style="{StaticResource StyledTextBox}"  Text="{Binding HighGddRatio, Mode=TwoWay}" Margin="15,0,0,0"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Margin="0,5,0,0" HorizontalAlignment="Right">
+                                            <TextBlock Text="低阈值比率：" Style="{StaticResource LabelTextStyle}" Width="auto"/>
+                                            <TextBox Style="{StaticResource StyledTextBox}"  Text="{Binding LowGddRatio, Mode=TwoWay}" Margin="15,0,0,0"/>
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Margin="0,5,0,0" >
+                                        <TextBlock Text="所需晶粒的最少个数 ：9 " Style="{StaticResource LabelTextStyle}" Width="auto"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Margin="0,5,0,0">
+                                        <TextBlock Text="训练进度：" Style="{StaticResource LabelTextStyle}" Width="auto"/>
+                                        <!-- MVVM绑定，和之前讲的逻辑一致，无任何变化 -->
+                                        <ProgressBar Value="{Binding TrainValue}"
+                                                 Maximum="100"
+                                                 Height="10"
+                                                 Margin="10"/>
+                                    </StackPanel>
+
+                                    <UniformGrid Columns="2"  Margin="0,5,0,5">
+                                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding StartTrainCommand}"
+                                                ToolTip="开始训练">
+                                            <StackPanel Orientation="Horizontal">
+                                                <sv:SvgIcon Fill="{DynamicResource PrimaryBrush}"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/Crack/TrainJob.svg" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                <TextBlock Text="{DynamicResource StartTrain}" Margin="5,0,0,0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+
+                                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding ViewDetectionAreaCommand}"
+                                                ToolTip="导入训练">
+                                            <StackPanel Orientation="Horizontal">
+                                                <sv:SvgIcon Fill="{DynamicResource PrimaryBrush}"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/Crack/ImportTrain.svg" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                <TextBlock Text="{DynamicResource ImportTrain}" Margin="5,0,0,0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </UniformGrid>
+                                </StackPanel>
+
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </hc:Card>
+
+                <!-- ==================== 4. 检测区域卡片 ==================== -->
+                <hc:Card Style="{StaticResource HoverCard}">
+                    <StackPanel>
+                        <!-- 标题行带按钮 -->
+                        <DockPanel>
+                            <Border Style="{StaticResource IconContainerStyle}" DockPanel.Dock="Left">
+                                <icon:PackIconMaterial Kind="Blur" 
+                                                       Width="18" Height="18"
+                                                       Foreground="White"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center" DockPanel.Dock="Left">
+                                <TextBlock Text="模板模糊" Style="{StaticResource CardTitleStyle}"/>
+                                <TextBlock Text="设置模板模糊参数" Style="{StaticResource CardSubtitleStyle}"/>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <!-- 分隔线 -->
+                        <Border Style="{StaticResource DividerStyle}"/>
+
+
+                        <Border Style="{StaticResource ContentAreaStyle}">
+                            <StackPanel Orientation="Vertical">
+                                <StackPanel Orientation="Horizontal"  Margin="5,0,0,5">
+                                    <TextBlock Text="横向模糊（1 ~ 20 值越大越模糊）：" Style="{StaticResource LabelTextStyle}" Width="auto"/>
+                                    <TextBox Style="{StaticResource StyledTextBox}"  Text="{Binding GddVagueValueX, Mode=TwoWay}" Margin="15,0,15,0"/>
+                                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding InitDetectionAreaCommand}"
+                                                ToolTip="开始训练">
+                                        <StackPanel Orientation="Horizontal">
+                                            <sv:SvgIcon Fill="{DynamicResource PrimaryBrush}"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/Crack/Run.svg" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <TextBlock Text="{DynamicResource Run}" Margin="5,0,0,0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal"  Margin="5,5,0,5">
+                                    <TextBlock Text="纵向模糊（1 ~ 20 值越大越模糊）：" Style="{StaticResource LabelTextStyle}" Width="auto"/>
+                                    <TextBox Style="{StaticResource StyledTextBox}"  Text="{Binding GddVagueValueY, Mode=TwoWay}" Margin="15,0,15,0"/>
+                                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding InitDetectionAreaCommand}"
+                                                ToolTip="开始训练">
+                                        <StackPanel Orientation="Horizontal">
+                                            <sv:SvgIcon Fill="{DynamicResource PrimaryBrush}"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/Crack/Run.svg" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <TextBlock Text="{DynamicResource Run}" Margin="5,0,0,0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+
+                                <UniformGrid Columns="2"  Margin="0,5,0,5">
+                                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding InitDetectionAreaCommand}"
+                                                ToolTip="开始训练">
+                                        <StackPanel Orientation="Horizontal">
+                                            <sv:SvgIcon Fill="{DynamicResource PrimaryBrush}"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/Crack/Revoke.svg" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <TextBlock Text="{DynamicResource RevokeLastOperation}" Margin="5,0,0,0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding ViewDetectionAreaCommand}"
+                                                ToolTip="导入训练">
+                                        <StackPanel Orientation="Horizontal">
+                                            <sv:SvgIcon Fill="{DynamicResource PrimaryBrush}"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/Crack/restore.svg" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <TextBlock Text="{DynamicResource RestoreInitially}" Margin="5,0,0,0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+
+                    </StackPanel>
+                </hc:Card>
+
+
+                <!-- ==================== 5. 对位标记与Site管理卡片 ==================== -->
+                <hc:Card Style="{StaticResource HoverCard}"  IsEnabled="{Binding }">
+                    <StackPanel>
+                        <!-- 标题 -->
+                        <DockPanel>
+                            <Border Style="{StaticResource IconContainerStyle}" DockPanel.Dock="Left">
+                                <icon:PackIconMaterial Kind="MapMarkerMultiple" 
+                                                       Width="18" Height="18"
+                                                       Foreground="White"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="多模板训练参数" Style="{StaticResource CardTitleStyle}"/>
+                                <TextBlock Text="输入某个规律方阵的第一个Die，程序会自己选取周围的晶粒来训练" Style="{StaticResource CardSubtitleStyle}"/>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <Border Style="{StaticResource DividerStyle}"/>
+
+                        <Border Style="{StaticResource ContentAreaStyle}">
+                            <StackPanel Orientation="Vertical">
+                                <UniformGrid Columns="2" >
+                                    <StackPanel  Grid.Column="0" Orientation="Horizontal" Margin="20,5,0,0">
+                                        <TextBlock Text="行号：" Style="{StaticResource LabelTextStyle}" Width="auto"/>
+                                        <TextBox Style="{StaticResource StyledTextBox}"  Text="{Binding MutilTemplateDieRow, Mode=TwoWay}" Margin="15,0,0,0"/>
+                                    </StackPanel>
+
+                                    <StackPanel  Grid.Column="0" Orientation="Horizontal" Margin="20,5,0,0">
+                                        <TextBlock Text="列号：" Style="{StaticResource LabelTextStyle}" Width="auto"/>
+                                        <TextBox Style="{StaticResource StyledTextBox}"  Text="{Binding MutilTemplateDieCol, Mode=TwoWay}" Margin="15,0,0,0"/>
+                                    </StackPanel>
+                                </UniformGrid>
+
+                                <UniformGrid Columns="2" >
+                                    <StackPanel  Grid.Column="0" Orientation="Horizontal" Margin="20,5,0,0">
+                                        <TextBlock Text="方阵行数量：" Style="{StaticResource LabelTextStyle}" Width="auto"/>
+                                        <TextBox Style="{StaticResource StyledTextBox}"  Text="{Binding MultiTrainningRowCount, Mode=TwoWay}" Margin="15,0,0,0"/>
+                                    </StackPanel>
+
+                                    <StackPanel  Grid.Column="0" Orientation="Horizontal" Margin="20,5,0,0">
+                                        <TextBlock Text="方阵列数量：" Style="{StaticResource LabelTextStyle}" Width="auto"/>
+                                        <TextBox Style="{StaticResource StyledTextBox}"  Text="{Binding MultiTrainningColCount, Mode=TwoWay}" Margin="15,0,0,0"/>
+                                    </StackPanel>
+                                </UniformGrid>
+                                <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding InitDetectionAreaCommand}" Margin="15,0,0,0"
+                                                ToolTip="开始训练">
+                                        <StackPanel Orientation="Horizontal">
+                                            <sv:SvgIcon Fill="{DynamicResource PrimaryBrush}"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/Crack/Revoke.svg" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <TextBlock Text="{DynamicResource ViewSelectMatrix}" Margin="5,0,0,0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <UniformGrid Columns="2" Margin="0,5,0,0">
+                                    <TextBlock Text="当前显示的模板:" Style="{StaticResource TextBlockBaseStyle}"/>
+                                    <TextBlock Text="{Binding SelectModel, Mode=TwoWay}" Style="{StaticResource TextBlockBaseStyle}"/>
+                                </UniformGrid>
+
+                                <UniformGrid Columns="2"  Margin="0,5,0,5">
+                                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding InitDetectionAreaCommand}"
+                                                ToolTip="开始训练">
+                                        <StackPanel Orientation="Horizontal">
+                                            <sv:SvgIcon Fill="{DynamicResource PrimaryBrush}"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/Crack/Revoke.svg" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <TextBlock Text="{DynamicResource LookLastOne}" Margin="5,0,0,0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding ViewDetectionAreaCommand}"
+                                                ToolTip="导入训练">
+                                        <StackPanel Orientation="Horizontal">
+                                            <sv:SvgIcon Fill="{DynamicResource PrimaryBrush}"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/Crack/restore.svg" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <TextBlock Text="{DynamicResource LookNextOne}" Margin="5,0,0,0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </hc:Card>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

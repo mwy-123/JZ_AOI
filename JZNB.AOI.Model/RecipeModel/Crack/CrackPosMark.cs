@@ -1,5 +1,6 @@
 ﻿using HalconDotNet;
 using JZNB.AOI.Common;
+using JZNB.AOI.Model.Camera.ROI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace JZNB.AOI.Model.RecipeModel.Crack
 {
-    public class PositionMark
+    public class CrackPosMark
     {
         /// <summary>
         /// 保存Mark时 的光源值
@@ -33,7 +34,7 @@ namespace JZNB.AOI.Model.RecipeModel.Crack
         /// <summary>
         /// 标记类型
         /// </summary>
-        public CrackPosMarkType CrackPosMarkType { get; set; }
+        public CrackPosMarkType CrackPosMarkType { get; set; } = CrackPosMarkType.Counterpoint;
 
         /// <summary>
         /// 是否 强制跳过算法，就使用当前位置作为这一片上mark所在位置（人眼识别）
@@ -43,15 +44,15 @@ namespace JZNB.AOI.Model.RecipeModel.Crack
         /// <summary>
         /// Mark在视野中的位置
         /// </summary>
-        public HObject MarkRegionInFov { get; set; }
+        public RoiItem MarkRegionInFov { get; set; }
 
         /// <summary>
         /// 克隆
         /// </summary>
         /// <returns></returns>
-        public PositionMark Clone()
+        public CrackPosMark Clone()
         {
-            PositionMark newpositionMark = new PositionMark();
+            CrackPosMark newpositionMark = new CrackPosMark();
             newpositionMark.SaveMarkLightValue = this.SaveMarkLightValue;
             newpositionMark.UseCamera = this.UseCamera;
             newpositionMark.UseLens = this.UseLens;

@@ -206,19 +206,41 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
                 die.CrackSelectDieData.CurrentCamera = SelectedCamera.Config.CameraType;
                 die.CrackSelectDieData.CurrentLen = SelectLens.Magnification;
                 //计算每一个Die的宽高
-                die.CrackSelectDieData.DieWidth = Math.Abs(die.CrackSelectDieData.RightDownMarkPos.X - die.CrackSelectDieData.LeftTopMarkPos.X);
-                die.CrackSelectDieData.DieHeight = Math.Abs(die.CrackSelectDieData.RightDownMarkPos.Y - die.CrackSelectDieData.LeftTopMarkPos.Y);
+                die.CrackSelectDieData.DieSize.Width = Math.Abs(die.CrackSelectDieData.RightDownMarkPos.X - die.CrackSelectDieData.LeftTopMarkPos.X);
+                die.CrackSelectDieData.DieSize.Height = Math.Abs(die.CrackSelectDieData.RightDownMarkPos.Y - die.CrackSelectDieData.LeftTopMarkPos.Y);
 
                 //计算Die中心的机械坐标 => 左上角 + 宽高的一半
                 Position2D dieCenter = new Position2D();
-                dieCenter.X = die.CrackSelectDieData.LeftTopMarkPos.X + die.CrackSelectDieData.DieWidth / 2;
-                dieCenter.Y = die.CrackSelectDieData.LeftTopMarkPos.Y - die.CrackSelectDieData.DieHeight / 2;
+                dieCenter.X = die.CrackSelectDieData.LeftTopMarkPos.X + die.CrackSelectDieData.DieSize.Width / 2;
+                dieCenter.Y = die.CrackSelectDieData.LeftTopMarkPos.Y - die.CrackSelectDieData.DieSize.Height / 2;
 
                 UnitInfo selectunit = SelectUnitLists.Single();
 
                 //计算Die中心  相对于Unit 中心的距离
                 die.CrackSelectDieData.DieRelativeUnitPos.X = dieCenter.X - selectunit.StagePosition.X;
                 die.CrackSelectDieData.DieRelativeUnitPos.Y = dieCenter.Y - selectunit.StagePosition.Y;
+            }
+
+            //遍历到每行的unit
+            foreach (var usitInfos in CurrentRecipe.WaferMapInfo.UnitInfos)
+            {
+                //遍历每个unit
+                foreach (var unit in usitInfos)
+                {
+                    UnitInfo selectunit = SelectUnitLists.Single();
+
+                    for (int i = 0; i < unit.DieInfos.Count; i++)
+                    {
+                        //宽高都= 0  说明没有被赋值过
+                        if (unit.DieInfos[i].CrackSelectDieData.DieSize.Width == 0 && unit.DieInfos[i].CrackSelectDieData.DieSize.Height == 0)
+                        {
+                            unit.DieInfos[i].CrackSelectDieData.BelongUnitStagePos = unit.StagePosition;
+                            unit.DieInfos[i].CrackSelectDieData.DieSize = selectunit.DieInfos[i].CrackSelectDieData.DieSize;
+                            unit.DieInfos[i].CrackSelectDieData.DieRelativeUnitPos = selectunit.DieInfos[i].CrackSelectDieData.DieRelativeUnitPos;  
+                        }
+                    }
+
+                }
             }
         }
         #endregion

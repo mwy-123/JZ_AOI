@@ -318,7 +318,7 @@ namespace JZNB.AOI.Service.Camera
 
                 //判断是否需要连接
                 bool shouldAutoConnect =
-                    (config.CameraType == CameraType.RedLightCamera && GlobalData.CommonConfig.RedCameraEnable) && camera != null||
+                    (config.CameraType == CameraType.RedLightCamera && GlobalData.CommonConfig.RedCameraEnable) && camera != null ||
                     (config.CameraType == CameraType.WhiteLightCamera && GlobalData.CommonConfig.WhiteCameraEnable && camera != null);
 
                 if (shouldAutoConnect)
@@ -417,7 +417,7 @@ namespace JZNB.AOI.Service.Camera
         private void RegisterCamera(ICamera camera)
         {
             if (camera == null)
-            { 
+            {
                 LogService.Instance.Error($"相机创建失败", LogSource);
                 return;
             }
@@ -990,19 +990,36 @@ namespace JZNB.AOI.Service.Camera
         /// <returns>double (像素当量值，单位如 mm/pixel</returns>
         public (double X, double Y) GetPixelEquivalentByCameraAndLens(string cameraKey, string lensKey)
         {
-            ICamera? camera =  GetCamera(cameraKey);
-            
+            ICamera? camera = GetCamera(cameraKey);
+
             if (camera != null)
             {
                 LensConfig res = camera.MFTurret.TurretConfig.LensList.Where(s => s.Name == lensKey).First();
-                if ( null != res)
+                if (null != res)
                 {
                     return (res.PixelSizeCaliResult.PixelSizeX, res.PixelSizeCaliResult.PixelSizeY);
                 }
 
             }
-            return (-1,-1);
+            return (-1, -1);
         }
+
+        public Position2D GetPixelEquivalentByCameraAndLens(CameraType cameraKey, Magnification lensKey)
+        {
+            Position2D position2D = new Position2D();
+            ICamera camera = GetCamera(cameraKey);
+            if (camera != null)
+            {
+                LensConfig res = camera.MFTurret.TurretConfig.LensList.Where(s => s.Magnification == lensKey).First();
+                if (null != res)
+                {
+                    position2D.X = res.PixelSizeCaliResult.PixelSizeX;
+                    position2D.Y = res.PixelSizeCaliResult.PixelSizeY;
+                }
+            }
+            return position2D;
+        }
+
 
         /// <summary>
         /// 根据相机Key值和镜头Key值切换到该镜头
@@ -1034,7 +1051,18 @@ namespace JZNB.AOI.Service.Camera
         }
 
 
-
+        public (double Width, double Height) GetCameraImageSize(CameraType cameraType)
+        {
+            ICamera camera = GetCamera(cameraType);
+            if (camera != null)
+            {
+                return (camera.Config.Width, camera.Config.Height);
+            }
+            else
+            {
+                return (-1, -1);
+            }
+        }
         #endregion
 
         #region Bopixel 特定操作
