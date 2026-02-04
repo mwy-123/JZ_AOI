@@ -129,8 +129,15 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                         {
                             SetCaliper2Enable = true;
                         }
+                        if(_selectedMark.IsUseShapeModel)
+                        {
+                            SelectedMarkFindArg = _selectedMark.FindShapeModelArg;
+                        }
+                        else
+                        {
+                            SelectedMarkFindArg = _selectedMark.FindNCCModelArg;
+                        }
                     }
-                  
                 }
             }
         }
@@ -140,8 +147,6 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
 
         [ObservableProperty]
         private ObservableCollection<ReferencePoint> _referencePoints = new ObservableCollection<ReferencePoint>();
-
-
 
         [ObservableProperty]
         private bool _setCaliper2Enable;
@@ -159,7 +164,6 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             }
 
         }
-
 
         private bool isShowModelFindArg = false;
         public bool IsShowModelFindArg
@@ -192,7 +196,6 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             }
         }
 
-
         [ObservableProperty]
         private ReferencePoint _selectedReferencePoint;
 
@@ -224,8 +227,16 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             }
             var bitmap = new System.Windows.Media.Imaging.BitmapImage(new Uri(unitImagePath));
             UnitImageSource = bitmap;
+            double width = bitmap.PixelWidth;
+            double height = bitmap.PixelHeight;
+            double actualWidth = bitmap.Width;
+            double actualHeight = bitmap.Height;
+            _imageScaleWidth = actualWidth/ width;
+            _imageScaleHeight = actualHeight / height;
+            ;
         }
-
+        private double _imageScaleWidth = 1;
+        private double _imageScaleHeight = 1;
         [RelayCommand]
         private void SetAllMarkPos()
         {
@@ -242,13 +253,15 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 LogService.Error($"Mat读取失败: {matPath}", "DieShiftEdit");
             }
 
-            mat.Dispose();
+     
             // 获取Unit位置
             var cr = _currentRecipe.WaferUnitInfo.TemplateUnitRowColumn;
+            
             var templateUnit = _currentRecipe.WaferMapInfo.GetUnitByRowCol(cr);
             if(templateUnit == null)
             {
                 LogService.Error($"模板Unit没有查询到: {cr}", "DieShiftEdit");
+                mat.Dispose();
                 return;
             }
             var unitCentre = templateUnit.StagePosition;
@@ -258,7 +271,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
            
             foreach (var rect in Rectangles)
             {
-                var rectPos = new Position2D(rect.Center.X, rect.Center.X);
+                var rectPos = new Position2D(rect.Center.X, rect.Center.Y);
                 var markStagePos = new Position2D();
                 if (HalconService.TileImgTrans(mat, rectPos.Y, rectPos.X, out double y, out double x))
                 {
@@ -291,6 +304,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                     continue;
                 }
             }
+            mat.Dispose();
         }
 
         private Position2D GetUnitCenter()
@@ -309,23 +323,45 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             //获取拼图的缩放比例
             double imageScale = _currentRecipe.WaferUnitInfo.TilUnitImageScale;
             //获取拼图的像素当量
-            var imageLensScale = CameraService.GetPixelEquivalentByCameraAndLens(_currentRecipe.WaferUnitInfo.UnitImageCameraKey, _currentRecipe.WaferUnitInfo.UnitImageLensKey);
-            var cameraSize = new Position2D(CameraService.GetCamera(SelectedCameraKey).Config.Width, CameraService.GetCamera(SelectedCameraKey).Config.Height);
+            var imageLensScale = new Position2D();
+            var cameraScale = new Position2D();
+            try
+            {
+                var scale = CameraService.GetPixelEquivalentByCameraAndLens(_currentRecipe.WaferUnitInfo.UnitImageCameraKey, _currentRecipe.WaferUnitInfo.UnitImageLensKey);
+                var selectedCameraKeyScale = CameraService.GetPixelEquivalentByCameraAndLens(SelectedCameraKey, SelectedLensKey);
+            }
+            catch
+            {
+                imageLensScale.X = 0.00034;
+                imageLensScale.Y = 0.00034;
+                cameraScale.X = 0.00034;
+                cameraScale.Y = 0.00034;
+            }
+            var cameraSize = new Position2D();
+            try
+            {
+                 cameraSize = new Position2D(CameraService.GetCamera(SelectedCameraKey).Config.Width, CameraService.GetCamera(SelectedCameraKey).Config.Height);
+
+            }
+            catch
+            {
+                cameraSize.X = 2448;
+                cameraSize.Y = 2048;
+            }
 
             //获取该Mark像素当量
-            var cameraScale = CameraService.GetPixelEquivalentByCameraAndLens(SelectedCameraKey, SelectedLensKey);
 
             //获取等相机比例下视野像素大小
             var rectSize = new Position2D(cameraSize.X * imageScale, cameraSize.Y * imageScale);
             //换算镜头比例
             var lensScale = new Position2D(cameraScale.X / imageLensScale.X, cameraScale.Y / imageLensScale.Y);
-            rectSize.X = rectSize.X * lensScale.X;
-            rectSize.Y = rectSize.Y * lensScale.Y;
+            rectSize.X = rectSize.X * lensScale.X*_imageScaleWidth;
+            rectSize.Y = rectSize.Y * lensScale.Y * _imageScaleHeight;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      ;
             // 确保在图像范围内
             double x = rectSize.X;
-            double y = rectSize.Y;
+            double y = rectSize.Y;                                                                                                                                                                                                                                                                                                                                                                                                      
             var rect = new ImageRectangle(
-                x: x,
+                x: x,   
                 y: y,
                 width: rectSize.X,
                 height: rectSize.Y,
@@ -345,13 +381,31 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         [RelayCommand]
         private void DeleteMark()
         {
-            if (MessageBox.Show("确定要删除吗？", "提示", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+            if(SelectedMark == null)
             {
-                if (Rectangles.Count > 0)
+                MessageBox.Show("请先选择一个mark点", "Tips:");
+                return;
+            }
+            if (MessageBox.Show($"确定要删除{SelectedMark.Name}吗？", "提示", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+            {
+                ImageRectangle selectedRect = null;
+                foreach(var rect in Rectangles)
                 {
-                    Rectangles.RemoveAt(Rectangles.Count - 1);
-                    UnitAllMarks.RemoveAt(UnitAllMarks.Count - 1);
+                    if (rect.Name == SelectedMark.Name)
+                    {
+                        selectedRect = rect;
+                        break;
+                    }
                 }
+                if(selectedRect != null)
+                {
+                    Rectangles.Remove(selectedRect);
+                }
+                else
+                {
+                    LogService.Error($"未找到{SelectedMark.Name} Rect", "DieShiftEdit");
+                }
+                UnitAllMarks.Remove(SelectedMark);
             }
         }
 

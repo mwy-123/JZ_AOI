@@ -46,7 +46,7 @@
                                                     <DataGridTextColumn Header="{DynamicResource Y_mm}"  Binding="{Binding Y,StringFormat={}{F8}}"/>
                                                     <DataGridTextColumn Header="{DynamicResource HeightMeasureOffsetX}" Binding="{Binding HeightMeasurePos.X,StringFormat={}{F8}}"/>
                                                     <DataGridTextColumn Header="{DynamicResource HeightMeasureOffsetY}" Binding="{Binding HeightMeasurePos.Y,StringFormat={}{F8}}"/>
-                                                    <DataGridCheckBoxColumn Header="{DynamicResource IsUseShapeModel}" Binding="{Binding IsUseShapeModel }"/>
+                                                    <DataGridCheckBoxColumn Header="{DynamicResource IsUseShapeModel}"  Binding="{Binding IsUseShapeModel }"/>
                                                     <DataGridTemplateColumn Header="{DynamicResource CaliperNumber}">
                                                         <DataGridTemplateColumn.CellEditingTemplate>
                                                             <DataTemplate>
@@ -102,8 +102,7 @@
                                                     </StackPanel>
                                                 </StackPanel>
                                             </GroupBox>
-                                          
-                                           
+
                                             <GroupBox Style="{DynamicResource BaseStyle}" Header="{DynamicResource SetMeasureDie}">
                                                 <DataGrid Style="{DynamicResource DataGrid.Small}"  Margin="5" ItemsSource="{Binding MeasureDies}" SelectedItem="{Binding SelectedMeasureDie}" AutoGenerateColumns="False">
                                                     <DataGrid.Columns>

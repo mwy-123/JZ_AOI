@@ -193,6 +193,8 @@ namespace JZNB.AOI.Controls.Views.Recipe
             }
 
             MainImage.Source = newImage;
+            double width = newImage.Width;
+            double height = newImage.Height;
             ResetView();
         }
         
@@ -382,7 +384,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
             // 对于在图像上的矩形，需要考虑图像的缩放和位移
             if (imageRect.IsOnImage)
             {
-                // 将图像像素坐标转换为屏幕坐标
+                // 将图像像素坐标转换为屏幕坐标 
                 var screenX = imageRect.X * CurrentScale + ImageTranslateTransform.X;
                 var screenY = imageRect.Y * CurrentScale + ImageTranslateTransform.Y;
                 var screenWidth = imageRect.Width * CurrentScale;
