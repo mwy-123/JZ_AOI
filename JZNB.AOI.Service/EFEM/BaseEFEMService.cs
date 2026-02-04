@@ -1061,7 +1061,7 @@ namespace JZNB.AOI.Service.EFEM
 
                 if (EFEMDevice.EFEMIOState.LP1FoupOn)
                 {
-                    Task.Delay(3000).Wait();// 等待3秒保证E84通讯完成
+                    Task.Delay(5000).Wait();// 等待3秒保证E84通讯完成
                     var tmp = Utils.TryFindResource("LP1FoupOnStr", "LP1 Foup on");
                     LogService.Instance.Info(tmp, ModuleName);
 
@@ -1139,10 +1139,10 @@ namespace JZNB.AOI.Service.EFEM
 
                 if (EFEMDevice.EFEMIOState.LP2FoupOn)
                 {
-                    Task.Delay(3000).Wait();// 等待3秒保证E84通讯完成
-                    var tmp = Utils.TryFindResource("LP1FoupOnStr", "LP1 Foup on");
+                    Task.Delay(5000).Wait();// 等待3秒保证E84通讯完成
+                    var tmp = Utils.TryFindResource("LP2FoupOnStr", "LP2 Foup on");
                     LogService.Instance.Info(tmp, ModuleName);
-                    if (GetCarrierID(eLoadPort.LP2, out string carrierID))
+                    if (!GetCarrierID(eLoadPort.LP2, out string carrierID))
                     {
                         var str1 = Utils.TryFindResource("GetCarrierIDStr", "Get carrierID");
                         var str2 = Utils.TryFindResource("FailedStr", "Failed");
@@ -1182,7 +1182,7 @@ namespace JZNB.AOI.Service.EFEM
                     var tmp = Utils.TryFindResource("LP2FoupOffStr", "LP2 Foup off");
                     LogService.Instance.Info(tmp, ModuleName);
 
-                    eap.ReportMaterialRemoved(loadPortNum, EFEMDevice.LP1.CarrierID);
+                    eap.ReportMaterialRemoved(loadPortNum, EFEMDevice.LP2.CarrierID);
                     eap.ReportReadyToUnload(loadPortNum);//天车可以放下一个了
 
                     str = Utils.TryFindResource("RemoveCarrierIDByKeyStr", "Remove CarrierID By Key");
@@ -2510,7 +2510,7 @@ namespace JZNB.AOI.Service.EFEM
                     return false;
                 }
 
-                if (!CheckProperty(nameof(Flag.IsGoToStage), GlobalData.EFEM.NoMoveTimeout))
+                if (!CheckProperty(nameof(Flag.IsGoToStage), GlobalData.EFEM.MoveTimeout))
                 {
                     return false;
                 }

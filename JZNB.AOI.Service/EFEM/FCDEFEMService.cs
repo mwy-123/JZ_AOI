@@ -20,9 +20,9 @@ namespace JZNB.AOI.Service.EFEM
 {
     public class FCDEFEMService : BaseEFEMService
     {
-        public FCDEFEMService(EAPService eap):base(eap)
+        public FCDEFEMService(EAPService eap) : base(eap)
         {
-            
+
         }
         /// <summary>
         /// 获取从Aligner取料的命令
@@ -178,7 +178,7 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         protected override string GetAlignCommand(double angle)
         {
-            return $"MOV:ALIGN/D{angle.ToString("F2")};\r";
+            return $"MOV:ALIGN/A{angle.ToString("F2").PadLeft(6,'0')};\r";
         }
 
         public override bool SetAlignAngle(double angle)
@@ -289,7 +289,7 @@ namespace JZNB.AOI.Service.EFEM
         /// <returns></returns>
         public override bool IsMappingCorrect(string mapping)
         {
-            if(!GlobalData.CommonConfig.EFEMEnable)
+            if (!GlobalData.CommonConfig.EFEMEnable)
             {
                 return true;
             }
@@ -339,7 +339,7 @@ namespace JZNB.AOI.Service.EFEM
                 else if (message.StartsWith("INF:READY/COMM"))
                 {
                     str = message.Replace("INF", "ACK");
-                    SendCommand(str+";\r");
+                    SendCommand(str + ";\r");
                     Flag.IsAckReady = true;
                     LogService.Instance.Debug($" Flag.IsAckReady {isStr} {Flag.IsAckReady}", ModuleName);
                 }
@@ -347,6 +347,11 @@ namespace JZNB.AOI.Service.EFEM
                 {
                     Flag.IsHomeAll = true;
                     LogService.Instance.Debug($"Flag.IsHomeAll {isStr} {Flag.IsHomeAll}", ModuleName);
+                }
+                else if (message.StartsWith("INF:GOTO/"))
+                {
+                    Flag.IsGoToStage = true;
+                    LogService.Instance.Debug($"Flag.IsGoToStage {isStr} {Flag.IsGoToStage}", ModuleName);
                 }
                 else if (message.StartsWith("INF:ALIGN"))
                 {
@@ -375,19 +380,19 @@ namespace JZNB.AOI.Service.EFEM
                 }
                 else if (message.StartsWith("INF:MODE/LP1"))
                 {
-                    if(Flag.IsSetModeNow)
+                    if (Flag.IsSetModeNow)
                     {
                         Flag.IsSetModeNow = false;
                         Flag.IsSetModeLP1 = true;
                         LogService.Instance.Debug($"Flag.IsSetModeLP1 {isStr} {Flag.IsSetModeLP1}", ModuleName);
                     }
-                    else if(Flag.IsGetModeNow)
+                    else if (Flag.IsGetModeNow)
                     {
                         Flag.IsGetModeNow = false;
                         Flag.IsGetModeLP1 = true;
                         LogService.Instance.Debug($"Flag.IsGetModeLP1 {isStr} {Flag.IsGetModeLP1}", ModuleName);
                     }
-                   
+
                 }
                 else if (message.StartsWith("INF:MODE/LP2"))
                 {
@@ -467,11 +472,12 @@ namespace JZNB.AOI.Service.EFEM
                 }
                 else if (message.StartsWith("INF:MAPDT/WTR/"))
                 {
-                    str = message.Substring(message.LastIndexOf("/") + 1);
-                    if(str.Length!=2 || str.Any(m=>m!='E' && m!='P'))
+                    str = message.Trim('/');
+                    str = str.Substring(str.LastIndexOf("/") + 1);
+                    if (str.Length != 2 || str.Any(m => m != 'E' && m != 'P'))
                     {
                         str = Utils.TryFindResource("PresentMessageErrorStr", "Present Message Error");
-                        LogService.Instance.Error($"{str}",ModuleName);
+                        LogService.Instance.Error($"{str}", ModuleName);
                         return;
                     }
                     Flag.IsARM1_Present = str[0] == 'P';
@@ -481,8 +487,9 @@ namespace JZNB.AOI.Service.EFEM
                 }
                 else if (message.StartsWith("INF:MAPDT/ALIGNER/"))
                 {
-                    str = message.Substring(message.LastIndexOf("/") + 1);
-                    if (str!="E" && str!="P")
+                    str = message.Trim('/');
+                    str = str.Substring(str.LastIndexOf("/") + 1);
+                    if (str != "E" && str != "P")
                     {
                         str = Utils.TryFindResource("PresentMessageErrorStr", "Present Message Error");
                         LogService.Instance.Error($"{str}", ModuleName);
@@ -638,7 +645,7 @@ namespace JZNB.AOI.Service.EFEM
                         var tmp = Utils.TryFindResource("DoorOpenStr", "Door is open");
                         LogService.Instance.Warn(tmp, ModuleName);
                     }
-                   
+
                     EFEMDevice.EFEMIOState.PressureAbnormal = (num & 0x00000001) == 0 | (num >> 5 & 0x00000001) == 0;
                     if (EFEMDevice.EFEMIOState.PressureAbnormal)
                     {
@@ -651,7 +658,7 @@ namespace JZNB.AOI.Service.EFEM
                         var tmp = Utils.TryFindResource("VaccumAbnormalStr", "Vaccum is abnormal");
                         LogService.Instance.Warn(tmp, ModuleName);
                     }
-                    if(GlobalData.CommonConfig.CheckEFEMIOEnable)
+                    if (GlobalData.CommonConfig.CheckEFEMIOEnable)
                     {
                         if (EFEMDevice.EFEMIOState.DoorOpen || EFEMDevice.EFEMIOState.PressureAbnormal
                         || EFEMDevice.EFEMIOState.VaccumAbnormal || EFEMDevice.EFEMIOState.EMOOccur)
@@ -660,7 +667,7 @@ namespace JZNB.AOI.Service.EFEM
                             LogService.Instance.Error($"GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
                         }
                     }
-                    
+
                 }
                 else if (message.StartsWith("EVT:POD/LP1/"))
                 {
@@ -724,13 +731,13 @@ namespace JZNB.AOI.Service.EFEM
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 Flag.IsTrackState = false;
-                string cmd = $"GET:MAPDT/WTR";
+                string cmd = $"GET:MAPDT/WTR;\r";
                 if (!SendCommand(cmd))
                 {
                     return false;
                 }
 
-                if (!CheckProperty(nameof(Flag.IsTrackState), GlobalData.EFEM.MoveTimeout))
+                if (!CheckProperty(nameof(Flag.IsTrackState), GlobalData.EFEM.NoMoveTimeout))
                 {
                     return false;
                 }
@@ -738,18 +745,19 @@ namespace JZNB.AOI.Service.EFEM
                 ARM2Present = Flag.IsARM2_Present;
 
                 Flag.IsTrackState = false;
-                cmd = $"GET:MAPDT/ALIGNER";
+                cmd = $"GET:MAPDT/ALIGNER;\r";
                 if (!SendCommand(cmd))
                 {
                     return false;
                 }
 
-                if (!CheckProperty(nameof(Flag.IsTrackState), GlobalData.EFEM.MoveTimeout))
+                if (!CheckProperty(nameof(Flag.IsTrackState), GlobalData.EFEM.NoMoveTimeout))
                 {
                     return false;
                 }
                 AlignerPresent = Flag.IsAligner_Present;
 
+                LogService.Instance.Info($"ARM1Present is {ARM1Present},ARM2Present is {ARM2Present},AlignerPresent is {AlignerPresent}");
                 str = Utils.TryFindResource("SucceedStr", "Succeed");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 return true;
@@ -760,7 +768,7 @@ namespace JZNB.AOI.Service.EFEM
                 return false;
             }
         }
-   
+
     }
 
 }
