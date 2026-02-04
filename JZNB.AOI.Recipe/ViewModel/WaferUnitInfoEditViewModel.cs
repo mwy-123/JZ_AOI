@@ -238,7 +238,17 @@ namespace JZNB.AOI.Recipe.ViewModel
         }
 
         private string _lastDirPath;
-       
+
+        [RelayCommand]
+        private void TilUnitIamge()
+        {
+            string attendDirPath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferUnitInfo.Name);
+            string iamgePath = Path.Combine(attendDirPath, _waferUnitInfo.UnitImageSaveName);
+            string matPath = Path.Combine(attendDirPath, _waferUnitInfo.UnitMatSaveName);
+            TilIamgeAndMoveFile(lastImagePath, iamgePath, matPath ,TilUnitImageScale) ;
+        }
+
+
         private bool TilIamgeAndMoveFile(string sitesSavePath,string targetImageSavePath, string targetMatSavePath, double tilScale = 0.05)    
         {
             string dirPath = _currentRecipe.RecipeRunningDirPath;
@@ -290,16 +300,25 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         [RelayCommand]
         private void MoveToSeletedUnit()
-        {
+            {
             if(SelectedUnit != null)
             {
-                double x = SelectedUnit.StagePosition.X;
-                double y = SelectedUnit.StagePosition.Y;
-                var pos = new Position();
-                pos.X = x + _currentRecipe.WaferOffsetAlignmentByMark.NowWaferOffset.X;
-                pos.Y = y + _currentRecipe.WaferOffsetAlignmentByMark.NowWaferOffset.Y;
+                string cameraKey = SelectedCamera.GetKey();
+                string lensKey = SelectLens.Name;
 
-                _motionService.AxesAbsMove2D(pos);
+                string waferC = _currentRecipe.WaferMapInfo.WaferMapCameraKey;
+                string waferl = _currentRecipe.WaferMapInfo.WaferMapLensKey;
+
+                var offset = SynthesisService.GetOffsetByKey(cameraKey, lensKey, waferC, waferl);
+                var waferOffset = _currentRecipe.WaferOffsetAlignmentByMark.NowWaferOffset;
+                Position2D centerPos = new Position2D();
+                centerPos.X = SelectedUnit.StagePosition.X + _currentRecipe.WaferOffsetAlignmentByMark.NowWaferOffset.X;
+                centerPos.Y = SelectedUnit.StagePosition.Y + _currentRecipe.WaferOffsetAlignmentByMark.NowWaferOffset.Y;
+                centerPos.X = centerPos.X - offset.X;
+                centerPos.Y = centerPos.Y - offset.Y;
+
+
+                _motionService.AxesAbsMove2D(centerPos);
             }
         }
 
@@ -329,7 +348,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             startPos.Y = stagePos.Y - jump;
             return startPos;
         }
-
+        private string lastImagePath;
         [RelayCommand]
         private void GetUnitMap()
         {
@@ -385,6 +404,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 Directory.CreateDirectory(newDirPath);
             }
+            lastImagePath = newDirPath;
             string dataFileName = "PuzzlePoints.txt";
             int count = 0;
             if (IsFlyGrabUnit)
@@ -462,43 +482,24 @@ namespace JZNB.AOI.Recipe.ViewModel
             int rows = (int)Math.Ceiling((double)heightMM / cameraHeightMM);
       
             double[] posX;
-            if (columns % 2 == 0)
+            double dw = widthMM / columns;
+            posX = new double[columns];
+            for (int i = 0; i < columns; i++)
             {
-                posX = new double[columns];
-                for (int i = 0; i < columns; i++)
-                {
-                    posX[i] = startX+ cameraWidthMM/2 + i * cameraWidthMM;
-                }
+                posX[i] = startX+ (i+1)*(dw)- cameraWidthMM/2;
             }
-            else
-            {
-                posX = new double[columns + 1];
-                for (int i = 0; i < columns; i++)
-                {
-                    posX[i] = startX + cameraWidthMM + i * cameraWidthMM;
-                }
-                posX[columns] = endX;
-            }
+  
+
             ;
             double[] posY;
-            if (rows % 2 == 0)
+            posY = new double[rows];
+            double dh = heightMM / rows;
+            for (int i = 0; i < rows; i++)
             {
-                posY = new double[rows];
-                for (int i = 0; i < rows; i++)
-                {
-                    posY[i] = startY + cameraHeightMM/2 + i * cameraHeightMM;
-                }
-            }
-            else
-            {
-                posY = new double[rows];
+                posY[i] = startY + (i+1) * (heightMM/ rows)- cameraHeightMM/2;
 
-                for (int i = 0; i < rows; i++)
-                {
-                    posY[i] = startY + cameraHeightMM /2+ i * cameraHeightMM;
-                }
-          
             }
+
             ;
             //方向标记
             bool isPositive = true;

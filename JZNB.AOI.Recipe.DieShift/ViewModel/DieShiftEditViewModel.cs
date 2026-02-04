@@ -114,19 +114,23 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 if(value != _selectedMark)
                 {
                     SetProperty(ref _selectedMark, value);
-                    var rect = Rectangles.Where(x=>x.Name == _selectedMark.Name).FirstOrDefault();
-                    if(rect != null && rect!= SelectedMarkRect)
+                    if(value != null)
                     {
-                        SelectedMarkRect = rect;
+                        var rect = Rectangles.Where(x => x.Name == _selectedMark.Name).FirstOrDefault();
+                        if (rect != null && rect != SelectedMarkRect)
+                        {
+                            SelectedMarkRect = rect;
+                        }
+                        if (_selectedMark.CaliperNumber == CaliperNumber.One)
+                        {
+                            SetCaliper2Enable = false;
+                        }
+                        else
+                        {
+                            SetCaliper2Enable = true;
+                        }
                     }
-                    if(_selectedMark.CaliperNumber == CaliperNumber.One)
-                    {
-                        SetCaliper2Enable = false;
-                    }
-                    else
-                    {
-                        SetCaliper2Enable = true;
-                    }
+                  
                 }
             }
         }
@@ -306,8 +310,9 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             double imageScale = _currentRecipe.WaferUnitInfo.TilUnitImageScale;
             //获取拼图的像素当量
             var imageLensScale = CameraService.GetPixelEquivalentByCameraAndLens(_currentRecipe.WaferUnitInfo.UnitImageCameraKey, _currentRecipe.WaferUnitInfo.UnitImageLensKey);
-
             var cameraSize = new Position2D(CameraService.GetCamera(SelectedCameraKey).Config.Width, CameraService.GetCamera(SelectedCameraKey).Config.Height);
+
+            //获取该Mark像素当量
             var cameraScale = CameraService.GetPixelEquivalentByCameraAndLens(SelectedCameraKey, SelectedLensKey);
 
             //获取等相机比例下视野像素大小
