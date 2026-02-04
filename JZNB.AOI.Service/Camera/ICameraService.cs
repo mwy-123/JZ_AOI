@@ -241,6 +241,9 @@ namespace JZNB.AOI.Service.Camera
         /// <returns>double (像素当量值，单位如 mm/pixel</returns>
         (double X, double Y) GetPixelEquivalentByCameraAndLens(string cameraKey, string lensKey);
 
+
+       Position2D GetPixelEquivalentByCameraAndLens(CameraType cameraKey, Magnification lensKey);
+
         /// <summary>
         /// 根据相机Key值和镜头Key值切换到该镜头
         /// </summary>
@@ -249,6 +252,7 @@ namespace JZNB.AOI.Service.Camera
         /// <returns>切换是否成功</returns>
         bool SwitchToLens(string cameraKey, string lensKey);
 
+        (double Width, double Height) GetCameraImageSize(CameraType cameraType);
         #endregion
 
         #region Bopixel 特定操作

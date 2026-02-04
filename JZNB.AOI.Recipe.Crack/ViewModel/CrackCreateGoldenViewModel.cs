@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Emgu.CV.Dnn;
 using HalconDotNet;
 using JZNB.AOI.Algo;
 using JZNB.AOI.Algo.Structs;
@@ -8,6 +9,7 @@ using JZNB.AOI.Controls.ViewModels.Camera;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Camera.ROI;
 using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.Model.RecipeModel.Crack;
 using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
@@ -17,6 +19,7 @@ using SqlSugar;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -138,41 +141,48 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         [ObservableProperty]
         private ObservableCollection<ObservableCollection<SiteMap>> siteMapList = new();
 
+        /// <summary>
+        /// 对位标记区域列表
+        /// </summary>
+        [ObservableProperty]
+        private ObservableCollection<CrackPosMark> dieMarkList = new();
 
-        //[ObservableProperty]
-        //private ObservableCollection<PositionMark>
+        /// <summary>
+        /// 当前对位区域标记选择的项
+        /// </summary>
+        [ObservableProperty]
+        private CrackPosMark currentSelectDieMark = new();
 
+
+        private bool showSiteRegion;
         /// <summary>
         /// 是否显示Site区域
         /// </summary>
-        [ObservableProperty]
-        private bool showSiteRegion;
+        public bool ShowSiteRegion
+        {
+            get { return showSiteRegion; }
+            set
+            {
+                showSiteRegion = value;
+                OnPropertyChanged();
+                DrawAllRegions();
+            }
+        }
 
-
+        private bool showMarkRegion;
         /// <summary>
-        /// 一个Die分成几列Site
+        /// 是否显示对位区域
         /// </summary>
-        [ObservableProperty]
-        private int colNum = 1;
-
-        /// <summary>
-        /// 一个Die分成几行Site
-        /// </summary>
-        [ObservableProperty]
-        private int rowNum = 1;
-
-
-        /// <summary>
-        /// 水平方向的步距（单位：mm），即相机每次水平移动的距离
-        /// </summary>
-        [ObservableProperty]
-        private double stepCol = 1;
-
-        /// <summary>
-        ///  垂直方向的步距（单位：mm），即相机每次垂直移动的距离
-        /// </summary>
-        [ObservableProperty]
-        private double stepRow = 1;
+        public bool ShowMarkRegion
+        {
+            get { return showMarkRegion; }
+            set
+            {
+                showMarkRegion = value;
+                OnPropertyChanged();
+                DrawAllRegions();
+            }
+        }
 
         private SiteMap selectSiteMap;
         /// <summary>
@@ -229,9 +239,9 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
                     // ========== 4.1 获取 Die 实际角点位置 ==========
                     var actualLeftTop = GetDieCornerPosition(
                         currentDieCrackData,
+                        currentDieCrackData.LeftTopMarkPos,
                         SelectDieCorner.LeftTop,
-                        currentDieCrackData.DieWidth / 2,
-                        currentDieCrackData.DieHeight / 2);
+                        currentDieCrackData.DieSize);
 
                     if (actualLeftTop == null)
                     {
@@ -242,9 +252,9 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
 
                     var actualRightDown = GetDieCornerPosition(
                         currentDieCrackData,
+                        currentDieCrackData.RightDownMarkPos,
                         SelectDieCorner.RightDown,
-                        -currentDieCrackData.DieWidth / 2,
-                        -currentDieCrackData.DieHeight / 2);
+                        currentDieCrackData.DieSize);
 
                     if (actualRightDown == null)
                     {
@@ -272,10 +282,10 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
                         out int stitchImgWidth, out int stitchImgHeight);
 
                     // 更新属性
-                    ColNum = calcColNum;
-                    RowNum = calcRowNum;
-                    StepCol = calcStepCol;
-                    StepRow = calcStepRow;
+                    CrackInfo.ColNums[dieIndex] = calcColNum;
+                    CrackInfo.RowNums[dieIndex] = calcRowNum;
+                    CrackInfo.StepCols[dieIndex] = calcStepCol;
+                    CrackInfo.StepRows[dieIndex] = calcStepRow;
 
                     // ========== 4.4 判断拼接方式 ==========
                     DetermineStitchMethod(calcRowNum, calcColNum);
@@ -321,7 +331,7 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
 
                 LogService.Instance.Info(
                     $"检测区域初始化完成，共 {SiteMapList.Count} 个 Die，" +
-                    $"每个 Die 包含 {RowNum}x{ColNum} = {RowNum * ColNum} 个 Site", LogSource);
+                    $"每个 Die 包含 {CrackInfo.RowNums[dieIndex]}x{CrackInfo.ColNums[dieIndex]} = {CrackInfo.RowNums[dieIndex] * CrackInfo.ColNums[dieIndex]} 个 Site", LogSource);
             }
             catch (Exception ex)
             {
@@ -367,6 +377,125 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
                 site.IsActivate = false;
             }
         }
+
+        [RelayCommand]
+        public void AddDieMark()
+        {
+            if (CurrentRecipe == null || this.CurrentDieStitchImage == null)
+            {
+                LogService.Instance.Error($"请先初始化检测区域！", LogSource);
+                return;
+            }
+
+            ShowMarkRegion = true;
+
+            CrackPosMark newMark = new();
+            string markName = $"{newMark.CrackPosMarkType.ToString()}{DieMarkList.Count}";
+            newMark.MarkRegionInFov = CreateRectangleROI(markName);
+            DieMarkList.Add(newMark);
+        }
+
+        [RelayCommand]
+        public void DeleteDieMark()
+        {
+            if (CurrentSelectDieMark == null)
+            {
+                LogService.Instance.Error($"请先选中一项再点击删除", LogSource);
+                return;
+            }
+
+            CurrentSelectDieMark.MarkRegionInFov?.Dispose();
+            DieMarkList.Remove(CurrentSelectDieMark);
+        }
+
+        [RelayCommand]
+        public void CreateThreshold()
+        {
+            if (DieMarkList == null || DieMarkList.Count == 0)
+            {
+                LogService.Instance.Error("请先进行标记！");
+                return;
+            }
+
+            HTuple width = new HTuple(), height = new HTuple();
+
+            try
+            {
+                List<HObject> validRegions = new List<HObject>();
+
+                foreach (var mark in DieMarkList)
+                {
+                    if (mark.MarkRegionInFov?.Region != null && mark.MarkRegionInFov.Region.IsInitialized())
+                    {
+                        validRegions.Add(mark.MarkRegionInFov.Region);
+                    }
+                }
+
+                if (validRegions.Count == 0)
+                {
+                    LogService.Instance.Error("没有有效的标记区域！");
+                    return;
+                }
+
+                CurrentDieStitchImage.GetImageSize(out width, out height);
+
+                using (HImage maskImage = UpdateBinaryImgHalcon(width, height, validRegions))
+                {
+
+                    if (maskImage == null)
+                    {
+                        LogService.Instance.Error("生成掩膜图像失败！");
+                        return;
+                    }
+
+                    // 5. 保存图像
+                    // 获取索引，如果不存在返回 -1
+                    int imageindex = DieStitchImageList.IndexOf(CurrentDieStitchImage);
+
+                    if (imageindex < 0)
+                    {
+                        LogService.Instance.Error("未找到当前Die大图在列表中的索引，保存失败！");
+                        return;
+                    }
+
+                    CrackInfo.DieMarkPosImagePath = Path.Combine(CurrentRecipe.RecipeFullPath, CrackInfo.Name, $"DieMarkPosImage{imageindex}.bmp");
+
+                    string directory = Path.GetDirectoryName(CrackInfo.DieMarkPosImagePath);
+                    if (!Directory.Exists(directory))
+                    {
+                        Directory.CreateDirectory(directory);
+                    }
+
+                    HOperatorSet.WriteImage(maskImage, "bmp", 0, CrackInfo.DieMarkPosImagePath);
+                }
+
+                ViewThreshold();
+                return;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"创建二值化图失败: {ex.Message}", LogSource);
+                return;
+            }
+
+        }
+
+        [RelayCommand]
+        public void ViewThreshold()
+        {
+            if (CrackInfo.DieMarkPosImagePath == "" || !File.Exists(CrackInfo.DieMarkPosImagePath))
+            {
+                LogService.Instance.Error($"未找到已经保存的标记区域，无法查看！", LogSource);
+                return;
+            }
+
+            HObject hImage = new HObject();
+            HOperatorSet.ReadImage(out hImage, CrackInfo.DieMarkPosImagePath);
+
+            CurrentFrameData = FrameData.FromHObject(hImage);
+            ShowMarkRegion = false;
+            ShowSiteRegion = false;
+        }
         #endregion
 
 
@@ -379,10 +508,10 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         /// <param name="widthOffset"></param>
         /// <param name="heightOffset"></param>
         /// <returns></returns>
-        private Position2D? GetDieCornerPosition(DieCrackData dieCrackData, SelectDieCorner corner, double widthOffset, double heightOffset)
+        private Position2D? GetDieCornerPosition(DieCrackData dieCrackData, Position2D stagePos, SelectDieCorner corner, RectSize dieSize)
         {
             // 1. 移动到理论位置
-            MoveToTheoreticalCorner(dieCrackData, widthOffset, heightOffset);
+            MoveToTheoreticalCorner(stagePos, dieCrackData.DieRelativeUnitPos, corner, dieSize);
 
             // 2. 获取模板参数
             var findModelParam = GetFindModelParam(dieCrackData, corner);
@@ -395,14 +524,25 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         /// <summary>
         /// 移动到Die角点的理论位置
         /// </summary>
-        private void MoveToTheoreticalCorner(
-            DieCrackData dieCrackData,
-            double widthOffset,
-            double heightOffset)
+        private void MoveToTheoreticalCorner(Position2D unitStagePos,
+            Position2D dieRelativeUnitPos,
+            SelectDieCorner selectDieCorner,
+            RectSize imageSize)
         {
-            MotionService.AxesAbsMove2D(new Position2D(
-                x: SelectUnit.StagePosition.X + dieCrackData.DieRelativeUnitPos.X + widthOffset,
-                y: SelectUnit.StagePosition.Y + dieCrackData.DieRelativeUnitPos.Y + heightOffset));
+            switch (selectDieCorner)
+            {
+                case SelectDieCorner.LeftTop:
+                    MotionService.AxesAbsMove2D(new Position2D(
+                        x: unitStagePos.X + dieRelativeUnitPos.X - imageSize.Width / 2,
+                        y: unitStagePos.Y + dieRelativeUnitPos.Y + imageSize.Height / 2));
+                    break;
+                case SelectDieCorner.RightDown:
+                    MotionService.AxesAbsMove2D(new Position2D(
+                        x: unitStagePos.X + dieRelativeUnitPos.X + imageSize.Width / 2,
+                        y: unitStagePos.Y + dieRelativeUnitPos.Y - imageSize.Height / 2));
+                    break;
+            }
+
         }
 
         /// <summary>
@@ -650,8 +790,8 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
                 // 更新 Grid 尺寸
                 if (SiteMapList[dieIndex].Count > 0)
                 {
-                    RowNum = SiteMapList[dieIndex].Max(s => s.Row) + 1;
-                    ColNum = SiteMapList[dieIndex].Max(s => s.Col) + 1;
+                    //RowNum = SiteMapList[dieIndex].Max(s => s.Row) + 1;
+                    //ColNum = SiteMapList[dieIndex].Max(s => s.Col) + 1;
                 }
             }
         }
@@ -873,6 +1013,33 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
                 // 等待稳定（可根据实际情况调整）
                 await Task.Delay(50);
 
+                // 拍照
+                FrameData frameData = SelectedCamera.GrabOne();
+                if (frameData == null)
+                {
+                    LogService.Instance.Error("拍照失败，未获取到图像", LogSource);
+                    return null;
+                }
+
+                // 转换为HImage
+                HImage image = frameData.ToHImage();
+                return image;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"移动拍照异常: {ex.Message}", LogSource);
+                return null;
+            }
+        }
+
+
+        private HImage MoveAndCapture(Position2D stagePos)
+        {
+            try
+            {
+                MotionService.AxesAbsMove2D(stagePos);
+
+                Thread.Sleep(20);
                 // 拍照
                 FrameData frameData = SelectedCamera.GrabOne();
                 if (frameData == null)
@@ -1310,6 +1477,125 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
             }
 
             LogService.Instance.Info($"拼接方式: {(useAlgStitch ? "算法拼接" : "硬拼接")}", LogSource);
+        }
+
+        /// <summary>
+        /// 状态变换  显示或隐藏 Site 和 Mark 区域  
+        /// </summary>
+        /// <returns></returns>
+        public bool DrawAllRegions()
+        {
+            try
+            {
+                HObject regions = new HObject();
+                if (ShowSiteRegion)
+                {
+                    foreach (var siteMap in CurrentDieSites)
+                    {
+                        HOperatorSet.ConcatObj(regions, siteMap.RegionFOV, out regions);
+                    }
+
+                    ImageDisplayService.AddContour(regions, "yellow", 1, "Crack");
+                }
+                else
+                {
+                    ImageDisplayService.ClearContours("Crack");
+                }
+
+
+
+                if (ShowMarkRegion)
+                {
+                    foreach (var mark in DieMarkList)
+                    {
+                        if (mark.MarkRegionInFov == null) continue;
+                        ImageDisplayService.AttachROI(mark.MarkRegionInFov);
+                    }
+                }
+                else
+                {
+                    foreach (var mark in DieMarkList)
+                    {
+                        if (mark.MarkRegionInFov == null) continue;
+                        ImageDisplayService.DetachROI(mark.MarkRegionInFov);
+                    }
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"绘制Site区域异常: {ex.Message}", LogSource);
+                return false;
+            }
+        }
+
+
+        /// <summary>
+        /// 生成二值掩膜图像
+        /// </summary>
+        /// <param name="width">图像宽度</param>
+        /// <param name="height">图像高度</param>
+        /// <param name="regions">已有的Region列表</param>
+        /// <returns>二值掩膜图像（黑底白色区域）</returns>
+        public HImage UpdateBinaryImgHalcon(HTuple width, HTuple height, List<HObject> regions)
+        {
+            if (width <= 0 || height <= 0)
+            {
+                return null;
+            }
+
+            HImage maskImage = null;
+            HRegion allRegions = null;
+
+
+            try
+            {
+                // 1. 创建全黑的空白图像
+                maskImage = new HImage();
+                maskImage.GenImageConst("byte", width, height);
+
+                if (regions == null || regions.Count == 0)
+                {
+                    return maskImage;
+                }
+
+                // 2. 创建空区域
+                allRegions = new HRegion();
+                allRegions.GenEmptyRegion();
+
+                // 3. 合并所有 Region
+                foreach (var region in regions)
+                {
+                    if (region == null || !region.IsInitialized())
+                    {
+                        continue;
+                    }
+
+                    // HObject 转 HRegion 进行合并
+                    HRegion tempRegion = new HRegion(region);
+                    HRegion unionRegion = allRegions.Union2(tempRegion);
+
+                    allRegions.Dispose();
+                    allRegions = unionRegion;
+                    tempRegion.Dispose();
+                }
+
+                // 4. 将区域绘制到图像上（白色=255）
+                HImage resultImage = allRegions.PaintRegion(maskImage, 255.0, "fill");
+                maskImage.Dispose();
+
+                return resultImage;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"UpdateBinaryImgHalcon错误: {ex.Message}");
+                maskImage?.Dispose();
+                return null;
+            }
+            finally
+            {
+                allRegions?.Dispose();
+            }
         }
         #endregion
     }
