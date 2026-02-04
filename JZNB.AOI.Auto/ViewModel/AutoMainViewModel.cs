@@ -662,7 +662,7 @@ namespace JZNB.AOI.Auto.ViewModel
             Commons.IsBusy = true;
 
             var str = "";
-            if(GlobalData.StageLoadPosition==null)
+            if (GlobalData.StageLoadPosition == null)
             {
                 Commons.IsBusy = false;
                 GlobalData.JobEvent.Set();

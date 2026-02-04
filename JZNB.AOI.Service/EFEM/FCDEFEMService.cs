@@ -472,8 +472,8 @@ namespace JZNB.AOI.Service.EFEM
                 }
                 else if (message.StartsWith("INF:MAPDT/WTR/"))
                 {
-                    str = message.Trim('/');
-                    str = str.Substring(str.LastIndexOf("/") + 1);
+                    str = message.Replace("INF:MAPDT/WTR/", "");
+                    str = str.Substring(0, str.IndexOf("/"));
                     if (str.Length != 2 || str.Any(m => m != 'E' && m != 'P'))
                     {
                         str = Utils.TryFindResource("PresentMessageErrorStr", "Present Message Error");
@@ -487,8 +487,8 @@ namespace JZNB.AOI.Service.EFEM
                 }
                 else if (message.StartsWith("INF:MAPDT/ALIGNER/"))
                 {
-                    str = message.Trim('/');
-                    str = str.Substring(str.LastIndexOf("/") + 1);
+                    str = message.Replace("INF:MAPDT/ALIGNER/","");
+                    str = str.Substring(0,str.IndexOf("/"));
                     if (str != "E" && str != "P")
                     {
                         str = Utils.TryFindResource("PresentMessageErrorStr", "Present Message Error");
