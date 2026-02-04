@@ -4,6 +4,7 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.EFEM;
 using JZNB.AOI.Service.EFEM;
+using JZNB.AOI.Service.Motion;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -193,6 +194,35 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                         efem.PickFromAligner(arm);
                         break;
                     case ePickPlacePostion.STAGE:
+                        if (GlobalData.StageLoadPosition == null)
+                        {
+                            break;
+                        }
+                        if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
+                        {
+                            break;
+                        }
+
+                        if (!motion.AxisR!.MoveAbsolute(GlobalData.StageLoadPosition!.Theta))
+                        {
+                            break;
+                        }
+
+                        if (!motion.IoControl!.SetDetachWafer_12Inch())
+                        {
+                            break;
+                        }
+
+                        if (!motion.IoControl!.SetPinCylinderUp(true))
+                        {
+                            break;
+                        }
+
+                        if (!motion.IoControl.SetLLDoorOpen(true))
+                        {
+                            break;
+                        }
+
                         efem.PickFromStage(arm);
                         break;
                     default:
@@ -230,7 +260,54 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                        efem.PlaceToAligner(arm);
                         break;
                     case ePickPlacePostion.STAGE:
+                        if(GlobalData.StageLoadPosition==null)
+                        {
+                            break;
+                        }
+                         
+                        if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
+                        {
+                            break;
+                        }
+
+                        if (!motion.AxisR!.MoveAbsolute(GlobalData.StageLoadPosition!.Theta))
+                        {
+                            break;
+                        }
+
+                        if (!motion.IoControl!.SetPinCylinderUp(true))
+                        {
+                            break;
+                        }
+                        if (!motion.IoControl.SetLLDoorOpen(true))
+                        {
+                            break;
+                        }
+
                         efem.PlaceToStage(arm);
+
+                        if (!motion.IoControl.SetTopPinVacuoAttach(true))
+                        {
+                            break;
+                        }
+
+                        if (!motion.IoControl!.SetPinCylinderUp(false))
+                        {
+                            break;
+                        }
+
+
+                        if (!motion.IoControl.SetTopPinVacuoAttach(false))
+                        {
+                            break;
+                        }
+
+                        if (!motion.IoControl!.SetAttachWafer_12Inch())
+                        {
+                            break;
+                        }
+
+
                         break;
                     default:
                         break;
@@ -559,8 +636,10 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
 
 
         BaseEFEMService efem;
-        public EFEMControlViewModel(BaseEFEMService efem)
+        IMotionService motion;
+        public EFEMControlViewModel(BaseEFEMService efem,IMotionService motion)
         {
+            this.motion = motion;
             this.efem = efem;
             efem.ConnectionChangedAction = HandleConnectionChanged;
             var list = Enum.GetNames(typeof(ePickPlacePostion));

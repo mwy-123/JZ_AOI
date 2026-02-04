@@ -751,7 +751,6 @@ namespace JZNB.AOI.Service.Sequence
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-          
             if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
             {
                 return false;
@@ -763,6 +762,10 @@ namespace JZNB.AOI.Service.Sequence
             }
 
             if (!motion.IoControl!.SetPinCylinderUp(true))
+            {
+                return false;
+            }
+            if (!motion.IoControl.SetLLDoorOpen(true))
             {
                 return false;
             }
@@ -790,8 +793,11 @@ namespace JZNB.AOI.Service.Sequence
                 var str2 = Utils.TryFindResource("FailedStr", "Failed");
                 string msg = result ? str1 : str2;
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}", ModuleName);
-
-                if(!motion.IoControl.SetTopPinVacuoAttach(true))
+                if(!result)
+                {
+                    return false; 
+                }
+                if (!motion.IoControl.SetTopPinVacuoAttach(true))
                 {
                     return false;
                 }
@@ -801,22 +807,18 @@ namespace JZNB.AOI.Service.Sequence
                     return false;
                 }
 
+
+                if (!motion.IoControl.SetTopPinVacuoAttach(false))
+                {
+                    return false;
+                }
+
                 if (!motion.IoControl!.SetAttachWafer_12Inch())
                 {
                     return false;
                 }
 
-                if (!motion.IoControl!.SetBigFlowVacuoAttach(true))
-                {
-                    return false;
-                }
-
-                if (!motion.IoControl!.SetBigFlowVacuoAttach(false))
-                {
-                    return false;
-                }
-
-                return result;
+                return true;
             }
 
             str = Utils.TryFindResource("EndStr", "End");
@@ -834,7 +836,6 @@ namespace JZNB.AOI.Service.Sequence
                 LogService.Instance.Debug($"MeasureTask.Result is {MeasureTask.Result}");
                 return false;
             }
-
             if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
             {
                 return false;
@@ -855,11 +856,10 @@ namespace JZNB.AOI.Service.Sequence
                 return false;
             }
 
-            if (!motion.IoControl.SetTopPinVacuoAttach(false))
+            if (!motion.IoControl.SetLLDoorOpen(true))
             {
                 return false;
             }
-
 
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
             eEFEMDevice pos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
