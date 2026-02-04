@@ -336,7 +336,7 @@ namespace JZNB.AOI.Service.EFEM
                     GlobalData.EmergencyStop = true;
                     LogService.Instance.Warn($"GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
                 }
-                if (message.StartsWith("INF:READY/COMM"))
+                else if (message.StartsWith("INF:READY/COMM"))
                 {
                     str = message.Replace("INF", "ACK");
                     SendCommand(str+";\r");
@@ -375,13 +375,35 @@ namespace JZNB.AOI.Service.EFEM
                 }
                 else if (message.StartsWith("INF:MODE/LP1"))
                 {
-                    Flag.IsSetModeLP1 = true;
-                    LogService.Instance.Debug($"Flag.IsSetModeLP1 {isStr} {Flag.IsSetModeLP1}", ModuleName);
+                    if(Flag.IsSetModeNow)
+                    {
+                        Flag.IsSetModeNow = false;
+                        Flag.IsSetModeLP1 = true;
+                        LogService.Instance.Debug($"Flag.IsSetModeLP1 {isStr} {Flag.IsSetModeLP1}", ModuleName);
+                    }
+                    else if(Flag.IsGetModeNow)
+                    {
+                        Flag.IsGetModeNow = false;
+                        Flag.IsGetModeLP1 = true;
+                        LogService.Instance.Debug($"Flag.IsGetModeLP1 {isStr} {Flag.IsGetModeLP1}", ModuleName);
+                    }
+                   
                 }
                 else if (message.StartsWith("INF:MODE/LP2"))
                 {
-                    Flag.IsSetModeLP2 = true;
-                    LogService.Instance.Debug($"Flag.IsSetModeLP2 {isStr} {Flag.IsSetModeLP2}", ModuleName);
+                    if (Flag.IsSetModeNow)
+                    {
+                        Flag.IsSetModeNow = false;
+                        Flag.IsSetModeLP2 = true;
+                        LogService.Instance.Debug($"Flag.IsSetModeLP2 {isStr} {Flag.IsSetModeLP2}", ModuleName);
+                    }
+                    else if (Flag.IsGetModeNow)
+                    {
+                        Flag.IsGetModeNow = false;
+                        Flag.IsGetModeLP2 = true;
+                        LogService.Instance.Debug($"Flag.IsGetModeLP2 {isStr} {Flag.IsGetModeLP2}", ModuleName);
+                    }
+
                 }
 
                 else if (message.StartsWith("INF:ALARM/CLEAR/NORMAL"))

@@ -245,6 +245,8 @@
     <sys:String x:Key="GetMappingFailedStr">Get Mapping Failed</sys:String>
     <sys:String x:Key="ClearErrorStr">Clear Error</sys:String>
     <sys:String x:Key="CannotFindLoadPositionStr">Can not Find Load Position</sys:String>
+    <sys:String x:Key="ModeStr">Mode</sys:String>
+    <sys:String x:Key="GetStr">Get</sys:String>
 
     <!--dxm-->
 

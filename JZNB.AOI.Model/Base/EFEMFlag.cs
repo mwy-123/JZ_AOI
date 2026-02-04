@@ -22,8 +22,14 @@ namespace JZNB.AOI.Model.Base
         public bool IsSetAlignAngle { get; set; }
         public bool IsSetTowerLed { get; set; }
         public bool IsSetBuzzer { get; set; }
+
+        public bool IsSetModeNow { get; set; }
         public bool IsSetModeLP1 { get; set; }
         public bool IsSetModeLP2 { get; set; }
+
+        public bool IsGetModeNow { get; set; }
+        public bool IsGetModeLP1 { get; set; }
+        public bool IsGetModeLP2 { get; set; }
         public bool IsAckReady { get; set; }
         public bool IsOpenLP1 { get; set; }
         public bool IsCloseLP1 { get; set; }
@@ -53,8 +59,6 @@ namespace JZNB.AOI.Model.Base
 
         public bool IsGetLP1CarrierID { get; set; }
         public bool IsGetLP2CarrierID { get; set; }
-        public bool IsSetEFEMMode { get; set; }
-        public bool IsGetEFEMMode { get; set; }
         public bool IsSetFFUSpeed { get; set; }
         public bool IsARM1_Present { get; set; }
         public bool IsARM2_Present { get; set; }

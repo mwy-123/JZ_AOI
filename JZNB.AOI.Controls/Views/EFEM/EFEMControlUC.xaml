@@ -200,6 +200,33 @@ VerticalAlignment="Center" HorizontalAlignment="Stretch" MinHeight="30"/>
 
                     </Grid>
                 </TabItem>
+                <TabItem Header="E84">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition  Width="Auto"/>
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Margin="5" Text="{DynamicResource LoadPortStr}" VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
+                        <ComboBox Margin="5" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" ItemsSource="{Binding LoadPorts}" Style="{StaticResource ComboBoxExtend}"
+           VerticalAlignment="Center" HorizontalAlignment="Stretch" MinHeight="40" SelectedItem="{Binding SelectedLoadPort}" SelectedIndex="0"/>
+
+                        <TextBlock Grid.Row="1" Margin="5" Text="{DynamicResource ModeStr}" VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
+                        <ComboBox  Margin="5" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" ItemsSource="{Binding Modes}" Style="{StaticResource ComboBoxExtend}"
+                            VerticalAlignment="Center" HorizontalAlignment="Stretch" MinHeight="40" SelectedItem="{Binding SelectedMode}" SelectedIndex="0"/>
+
+                        <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="{DynamicResource SetStr}" Command="{Binding SetModeCommand}" Style="{StaticResource CommonButton}" 
+                                    MinWidth="200" MinHeight="40" Margin="10,5"/>
+                            <Button Content="{DynamicResource GetStr}" Command="{Binding GetModeCommand}" Style="{StaticResource CommonButton}"
+                                    MinWidth="200" MinHeight="40" Margin="10,5"/>
+                        </StackPanel>
+                    </Grid>
+                </TabItem>
             </TabControl>
           
         </Border>

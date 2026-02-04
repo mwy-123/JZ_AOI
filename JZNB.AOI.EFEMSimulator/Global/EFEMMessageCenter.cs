@@ -151,7 +151,7 @@ namespace JZNB.AOI.EFEMSimulator.Global
             }
             else if (msg.StartsWith("SET:"))
             {
-                var response = msg.Replace("SET:", "ACK:");
+                var response = msg.Replace("SET:", "INF:");
                 WeakReferenceMessenger.Default.Send(new CommandInfo()
                 {
                     DateTime = DateTime.Now,
@@ -272,7 +272,20 @@ namespace JZNB.AOI.EFEMSimulator.Global
                 Write(response);
 
             }
-            
+
+            else if (msg.StartsWith("GET:MODE"))
+            {
+                var response = msg.Replace("GET:", "INF:").Trim(new char[] { '\r', '\n', ';' }) + ";\r";
+                WeakReferenceMessenger.Default.Send(new CommandInfo()
+                {
+                    DateTime = DateTime.Now,
+                    Direction = eDirection.SEND,
+                    Command = response
+                });
+                Write(response);
+
+            }
+
 
         }
 

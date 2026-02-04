@@ -80,6 +80,18 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         private string? selectedPosition;
 
         /// <summary>
+        /// 选择的模式
+        /// </summary>
+        [ObservableProperty]
+        private string? selectedMode;
+
+        /// <summary>
+        /// 所有模式
+        /// </summary>
+        [ObservableProperty]
+        private ObservableCollection<string>? modes;
+
+        /// <summary>
         /// 所有ARM
         /// </summary>
         [ObservableProperty]
@@ -507,6 +519,45 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             });
         }
 
+
+        /// <summary>
+        /// SetModeCommand
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void SetMode()
+        {
+            Task.Run(() =>
+            {
+                Commons.IsBusy = true;
+                var lp = (eLoadPort)Enum.Parse(typeof(eLoadPort), SelectedLoadPort!);
+                var mode = (eEFEMMode)Enum.Parse(typeof(eEFEMMode), SelectedMode!);
+                efem!.SetMode(lp,mode);
+                
+            }).ContinueWith(t =>
+            {
+                Commons.IsBusy = false;
+            });
+        }
+
+        /// <summary>
+        /// SetModeCommand
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void GetMode()
+        {
+            Task.Run(() =>
+            {
+                Commons.IsBusy = true;
+                var lp = (eLoadPort)Enum.Parse(typeof(eLoadPort), SelectedLoadPort!);             
+                efem!.GetMode(lp, out _);
+
+            }).ContinueWith(t =>
+            {
+                Commons.IsBusy = false;
+            });
+        }
+
+
         BaseEFEMService efem;
         public EFEMControlViewModel(BaseEFEMService efem)
         {
@@ -545,6 +596,9 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             LedStates.Add(str);
             str = Utils.TryFindResource("LedBlinkStr", "BLINK");
             LedStates.Add(str);
+
+            list = Enum.GetNames(typeof(eEFEMMode));
+            Modes = new ObservableCollection<string>(list);
 
         }
 

@@ -461,6 +461,17 @@ namespace JZNB.AOI.Service.EFEM
         }
 
         /// <summary>
+        /// 获取模式指令
+        /// </summary>
+        /// <param name="loadPort">LoadPort</param>
+        /// <param name="mode">模式</param>
+        /// <returns></returns>
+        protected virtual string GetModeCommand(eLoadPort loadPort, eEFEMMode mode)
+        {
+            return $"GET:MODE/{loadPort.ToString().Trim('L')}/{mode.ToString()};\r";
+        }
+
+        /// <summary>
         /// 获取设置塔灯的命令
         /// </summary>
         /// <param name="ledType">灯</param>
@@ -611,10 +622,24 @@ namespace JZNB.AOI.Service.EFEM
         {
             try
             {
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}-{message} start", ModuleName);
-                Thread.Sleep(1000);//dxm
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}-{message} {str}", ModuleName);
                 var isStr = Utils.TryFindResource("IsStr", "is");
-                if (message.StartsWith("INF:INIT/ALL"))
+                if (message.StartsWith("ABS:"))
+                {
+                    str = Utils.TryFindResource("ABSMessageReceivedStr", "ABS Message Received");
+                    LogService.Instance.Warn($"{str}", ModuleName);
+                    GlobalData.EmergencyStop = true;
+                    LogService.Instance.Warn($"GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
+                }
+                else if (message.StartsWith("INF:READY/COMM"))
+                {
+                    str = message.Replace("INF", "ACK");
+                    SendCommand(str + ";\r");
+                    Flag.IsAckReady = true;
+                    LogService.Instance.Debug($" Flag.IsAckReady {isStr} {Flag.IsAckReady}", ModuleName);
+                }
+                else if (message.StartsWith("INF:INIT/ALL"))
                 {
                     Flag.IsHomeAll = true;
                     LogService.Instance.Debug($"Flag.IsHomeAll {isStr} {Flag.IsHomeAll}", ModuleName);
@@ -902,7 +927,7 @@ namespace JZNB.AOI.Service.EFEM
 
                 string response = message.Replace("INF:", "ACK:") + ";\r";
                 Client!.SendString(response);
-                var str = Utils.TryFindResource("EndStr", "end");
+                str = Utils.TryFindResource("EndStr", "end");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             }
             catch (Exception ex)
@@ -2281,13 +2306,14 @@ namespace JZNB.AOI.Service.EFEM
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 LogService.Instance.Debug($"LoadPort:{loadPort}", ModuleName);
+                Flag.IsSetModeNow = true;
                 if (loadPort == eLoadPort.LP1)
                 {
                     Flag.IsSetModeLP1 = false;
                 }
                 else
                 {
-                    Flag.IsSetModeLP1 = false;
+                    Flag.IsSetModeLP2 = false;
                 }
                 string cmd = GetSetModeCommand(loadPort, mode);
                 if (!SendCommand(cmd))
@@ -2312,7 +2338,63 @@ namespace JZNB.AOI.Service.EFEM
                 {
                     var carrierID = loadPort == eLoadPort.LP1 ? LP1CarrierID : LP2CarrierID;
                     eap.ReportAccessModeChanged((int)loadPort, carrierID, (int)mode);
+                }               
+                return result;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+                return false;
+            }
+        }
+
+
+        /// <summary>
+        /// 获取模式
+        /// </summary>
+        /// <param name="loadPort">LoadPort</param>
+        /// <param name="mode">模式</param>
+        /// <returns></returns>
+        public bool GetMode(eLoadPort loadPort, out eEFEMMode mode)
+        {
+            mode = eEFEMMode.AUTO;
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
+            try
+            {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                LogService.Instance.Debug($"LoadPort:{loadPort}", ModuleName);  
+                Flag.IsGetModeNow = true;
+                if (loadPort == eLoadPort.LP1)
+                {
+                    Flag.IsGetModeLP1 = false;
                 }
+                else
+                {
+                    Flag.IsGetModeLP2 = false;
+                }
+                string cmd = GetModeCommand(loadPort, mode);
+                if (!SendCommand(cmd))
+                {
+                    return false;
+                }
+                var result = false;
+                if (loadPort == eLoadPort.LP1)
+                {
+                    result = CheckProperty(nameof(Flag.IsGetModeLP1), GlobalData.EFEM.NoMoveTimeout);
+                }
+                else
+                {
+                    result = CheckProperty(nameof(Flag.IsGetModeLP2), GlobalData.EFEM.NoMoveTimeout);
+                }
+
+                var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
+                var str2 = Utils.TryFindResource("FailedStr", "Failed");
+                string msg = result ? str1 : str2;
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}", ModuleName);               
                 return result;
             }
             catch (Exception ex)

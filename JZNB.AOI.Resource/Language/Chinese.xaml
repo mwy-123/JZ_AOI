@@ -249,6 +249,8 @@
     <sys:String x:Key="GetMappingFailedStr">获取Mapping失败</sys:String>
     <sys:String x:Key="ClearErrorStr">清除错误</sys:String>
     <sys:String x:Key="CannotFindLoadPositionStr">未找到上料位</sys:String>
+    <sys:String x:Key="ModeStr">模式</sys:String>
+    <sys:String x:Key="GetStr">获取</sys:String>
 
     <!--dxm-->
 
