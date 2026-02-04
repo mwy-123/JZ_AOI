@@ -108,6 +108,7 @@ namespace JZNB.AOI.Main
             LogService.Instance.Info(str, ModuleName);
             ModuleInit();
             RegisterServices();
+            ModuleInit();
             NavService.Build();
             //InitDatabase();//默认屏蔽掉
             InitGlobalData();

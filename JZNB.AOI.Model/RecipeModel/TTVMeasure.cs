@@ -85,51 +85,84 @@ namespace JZNB.AOI.Model.RecipeModel
         public double AngleSpace
         {
             get { return _angleSpace; }
-            set { _angleSpace = value; OnPropertyChanged(); UpdateMeasuringPoints(); }
+            set { _angleSpace = value; OnPropertyChanged();}
 
         }
         /// <summary>
-        /// 一圈测点的测量值集合（角度位置）
+        /// 一圈的所有测点数据
         /// </summary>
-        private ObservableCollection<double> _measurepoints = new();
-        public ObservableCollection<double> Measurepoints
+        private ObservableCollection<TTVCirclePoint> circlePoint = new();
+        public ObservableCollection<TTVCirclePoint> CirclePoint
         {
-            get { return _measurepoints; }
-            set { _measurepoints = value; OnPropertyChanged(); }
+            get { return circlePoint; }
+            set { circlePoint = value; OnPropertyChanged(); }
 
         }
-        private int _measuringPointCount = 0;
-        [JsonIgnore]
-        public int MeasuringPointCount
+    }
+
+    /// <summary>
+    /// 点的数据类
+    /// </summary>
+    public class TTVCirclePoint
+    {
+        public int Id { get; set; } = 0;
+        public double X { get; set; } = 0.0;
+        public double Y { get; set; } = 0.0;
+        public double Radius { get; set; } = 0.0;  // 所属圆的半径
+        public double Angle { get; set; } = 0.0;   // 角度
+        public bool IsSelected { get; set; } = true;
+    }
+
+    /// <summary>
+    /// 同步测量数据类
+    /// </summary>
+    public class SynchronousMeasureData:ViewModelBase
+    {
+        /// <summary>
+        /// 点号
+        /// </summary>
+        private int _index = 0;
+        public int Index
         {
-            get { return _measuringPointCount; }
-            set { _measuringPointCount = value; OnPropertyChanged(); }
+            get { return _index; }
+            set { _index = value; OnPropertyChanged(); }
+        }
+        /// <summary>
+        /// X轴位置
+        /// </summary>
+        private double _xAxisPosition = 0.0;
+        public double XAxisPosition
+        {
+            get { return _xAxisPosition; }
+            set { _xAxisPosition = value; OnPropertyChanged(); }
 
         }
-        private int _allPointCount = 0;
-        [JsonIgnore]
-        public int AllPointCount
+        /// <summary>
+        /// R轴位置
+        /// </summary>
+        private double _rAxisPosition = 0.0;
+        public double RAxisPosition
         {
-            get { return _allPointCount; }
-            set { _allPointCount = value; OnPropertyChanged(); }
+            get { return _rAxisPosition; }
+            set { _rAxisPosition = value; OnPropertyChanged(); }
 
         }
-        private void UpdateMeasuringPoints()
+        /// <summary>
+        /// 当前测量值
+        /// </summary>
+        private double _curMeasureValue = 0.0;
+        public double CurMeasureValue
         {
-            Measurepoints.Clear();
-            if (AngleSpace <= 0 || AngleSpace >= 360)
-            {
-                Measurepoints.Add(0);
-                AllPointCount = 1;
-                MeasuringPointCount = 1;
-                return;
-            }
-            AllPointCount = (int)(360 / AngleSpace);
-            for (int i = 0; i < AllPointCount; i++)
-            {
-                Measurepoints.Add(i * AngleSpace);
-            }
-            MeasuringPointCount = Measurepoints.Count;
+            get { return _curMeasureValue; }
+            set { _curMeasureValue = value; OnPropertyChanged(); }
+
+        }
+        public SynchronousMeasureData(int index,double xPos,double rPos,double value)
+        {
+            this.Index = index;
+            this.XAxisPosition = xPos;
+            this.RAxisPosition = rPos;
+            this.CurMeasureValue = value;
         }
     }
 }
