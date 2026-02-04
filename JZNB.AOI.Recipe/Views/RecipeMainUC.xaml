@@ -14,7 +14,7 @@
 
     <Grid Background="{DynamicResource UserControlDefaultBackground}">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="4*"/>
             <ColumnDefinition Width="6*"/>
         </Grid.ColumnDefinitions>
         <Grid Grid.Column="0" Margin="5" >

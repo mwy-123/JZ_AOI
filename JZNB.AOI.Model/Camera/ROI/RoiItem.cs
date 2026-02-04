@@ -87,8 +87,10 @@ namespace JZNB.AOI.Model.Camera.ROI
         /// <summary>
         /// Halcon Region对象
         /// </summary>
+        [XmlIgnore]
         public HObject Region = new HObject();
 
+        [XmlIgnore]
         public DrawArrowInfo DrawArrowInfo { get; set; } = new DrawArrowInfo();
 
         /// <summary>

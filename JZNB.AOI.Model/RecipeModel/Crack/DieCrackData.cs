@@ -111,5 +111,10 @@ namespace JZNB.AOI.Model.RecipeModel.Crack
 
 
         public List<FindModelParam> CrackMark { get; set; } = new List<FindModelParam>();
+
+        public DieCrackData()
+        {
+        
+        }
     }
 }

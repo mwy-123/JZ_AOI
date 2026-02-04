@@ -446,5 +446,11 @@
     <sys:String x:Key="ViewSelectMatrix">ViewSelectMatrix</sys:String>
     <sys:String x:Key="LookLastOne">LookLastOne</sys:String>
     <sys:String x:Key="LookNextOne">LookNextOne</sys:String>
+    <sys:String x:Key="RegionInterest">RegionInterest</sys:String>
+    <sys:String x:Key="RegionConfig">RegionConfig</sys:String>
+    <sys:String x:Key="SetRegion">SetRegion</sys:String>
+    <sys:String x:Key="AddRegion">AddRegion</sys:String>
+    <sys:String x:Key="DelRegion">DelRegion</sys:String>
+    <sys:String x:Key="DelRegionAlg">DelRegionAlg</sys:String>
     <!--                                              Crack部分                                                 -->
 </ResourceDictionary>

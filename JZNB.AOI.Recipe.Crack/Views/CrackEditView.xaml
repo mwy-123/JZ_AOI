@@ -31,6 +31,9 @@
                 <TabItem Header="{DynamicResource GenerateGolden}">
                     <local:TrainGoldenView/>
                 </TabItem>
+                <TabItem Header="{DynamicResource RegionInterest}">
+                    <local:SetRegionInterestView/>
+                </TabItem>
             </TabControl>
         </Grid>
         <Grid Grid.Column="1">

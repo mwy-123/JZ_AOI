@@ -54,6 +54,7 @@ namespace JZNB.AOI.Controls.ViewModels.Recipe
         private void LoadRecipeDirectory()
         {
             RecipeDirectoryTreeItems.Clear();
+            //创建指向指定路径的文件夹对象
             var rootDirectoryInfo = new DirectoryInfo(_recipeDirectoryRootPath);
             foreach (var dir in rootDirectoryInfo.GetDirectories())
             {
@@ -78,6 +79,8 @@ namespace JZNB.AOI.Controls.ViewModels.Recipe
                 index++;
             }
         }
+
+
 
         private void LoadFiles(DirectoryInfo parentDirectoryInfo, RecipeDiretoryTreeItem parentTreeItem)
         {

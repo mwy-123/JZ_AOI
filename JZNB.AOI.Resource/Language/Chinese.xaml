@@ -441,5 +441,11 @@
     <sys:String x:Key="ViewSelectMatrix">查看所选矩阵</sys:String>
     <sys:String x:Key="LookLastOne">查看上一个</sys:String>
     <sys:String x:Key="LookNextOne">查看下一个</sys:String>
+    <sys:String x:Key="RegionInterest">感兴趣区域</sys:String>
+    <sys:String x:Key="RegionConfig">区域配置</sys:String>
+    <sys:String x:Key="SetRegion">区域设置</sys:String>
+    <sys:String x:Key="AddRegion">添加区域</sys:String>
+    <sys:String x:Key="DelRegion">删除区域</sys:String>
+    <sys:String x:Key="DelRegionAlg">删除区域算法</sys:String>
     <!--                                              Crack部分                                                 -->
 </ResourceDictionary>

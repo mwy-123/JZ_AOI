@@ -25,6 +25,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Xml.Serialization;
 
 namespace JZNB.AOI.Recipe.Crack.ViewModel
 {
@@ -45,12 +46,14 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         /// <summary>
         /// 拼接后的Die大图列表（每个Die一张）
         /// </summary>
+        [XmlIgnore]
         [ObservableProperty]
         private ObservableCollection<HImage> dieStitchImageList = new();
 
         /// <summary>
         /// 当前显示的Die拼接图
         /// </summary>
+        [XmlIgnore]
         [ObservableProperty]
         private HImage currentDieStitchImage;
 
