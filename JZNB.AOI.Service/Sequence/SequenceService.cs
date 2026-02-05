@@ -7,6 +7,7 @@ using JZNB.AOI.Logging;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.DbModel.Job;
+using JZNB.AOI.Model.Motion;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.EAP;
 using JZNB.AOI.Service.EFEM;
@@ -281,7 +282,7 @@ namespace JZNB.AOI.Service.Sequence
                             return false;
                         }
                         break;
-                    case eStateFlow.Measure:
+                    case eStateFlow.Measure: 
                         RunMeasureTask();
                         break;
                     case eStateFlow.PlaceToFlipper_ARM1:
@@ -335,8 +336,19 @@ namespace JZNB.AOI.Service.Sequence
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            
             if (EFEMDevice.Stage.Wafer != null)
             {
+                //dxm
+                var position = GlobalData.CommonPositions.FirstOrDefault(p => p.Name == "ChuckCenter")!;
+                if (position != null)
+                {
+                    var pos = new Position { X = position.X, Y = position.Y, Z = position.Z, Theta = position.R };
+                    if (!motion.AxesAbsMove2D(pos))
+                    {
+                        return;
+                    }
+                }
                 MeasureTask = Task<bool>.Run(() =>
                 {
                     return measure.RunMeasure(EFEMDevice.Stage.Wafer.Recipe!);
@@ -450,7 +462,7 @@ namespace JZNB.AOI.Service.Sequence
                 {
                     return false;
                 }
-                if (!efem.Align())
+                if (!efem.Align(angle))
                 {
                     return false;
                 }
@@ -803,7 +815,7 @@ namespace JZNB.AOI.Service.Sequence
                 }
                 if (GlobalData.CommonConfig.ACSEnable)
                 {
-                    if (!motion.IoControl.SetTopPinVacuoAttach(true))
+                    if (!motion.IoControl!.SetTopPinVacuoAttach(true))
                     {
                         return false;
                     }

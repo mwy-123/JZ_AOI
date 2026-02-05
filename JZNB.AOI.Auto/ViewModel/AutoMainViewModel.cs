@@ -524,6 +524,10 @@ namespace JZNB.AOI.Auto.ViewModel
                 str = Utils.TryFindResource("StartRunSequenceStr", "Start to run sequence");
                 LogService.Instance.Info($"{str}", ModuleName);
 
+                seq!.AlignAngle = recipe.WaferInfo.LoadWaferAngle;
+                str = Utils.TryFindResource("AlignAngleIsStr", "Align Angle Is");
+                LogService.Instance.Info($"{str}:{seq!.AlignAngle}", ModuleName);
+
                 for (int i = 1; i <= recipe.WaferInfo.CycleCount; i++)
                 {
                     str = Utils.TryFindResource("CycleTimeStr", "Cycle Time");
@@ -670,7 +674,7 @@ namespace JZNB.AOI.Auto.ViewModel
             Commons.IsBusy = true;
 
             var str = "";
-            if (GlobalData.CommonConfig.ACSEnable || GlobalData.StageLoadPosition == null)
+            if (GlobalData.CommonConfig.ACSEnable && GlobalData.StageLoadPosition == null)
             {
                 Commons.IsBusy = false;
                 GlobalData.JobEvent.Set();

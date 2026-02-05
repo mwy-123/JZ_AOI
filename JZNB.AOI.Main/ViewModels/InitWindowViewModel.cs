@@ -116,8 +116,8 @@ namespace JZNB.AOI.Main.ViewModels
                     return;
                 }
 
-                str = Utils.TryFindResource("StartInitEFEMStr", "Start Init EFEM");
-                Utils.InvokeOnUIThread(() => EFEMInitMessage = "INIT");
+                str = Utils.TryFindResource("StartInitEFEMStr", "Start To Init EFEM");
+                Utils.InvokeOnUIThread(() => EFEMInitMessage = str);
                 if (efem.HomeAll())
                 {
                     str = Utils.TryFindResource("InitSucceedStr", "Init Succeed");

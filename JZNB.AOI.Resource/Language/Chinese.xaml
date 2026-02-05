@@ -252,7 +252,7 @@
     <sys:String x:Key="ModeStr">模式</sys:String>
     <sys:String x:Key="GetStr">获取</sys:String>
     <sys:String x:Key="AlignStr">寻边</sys:String>
-
+    <sys:String x:Key="AlignAngleIsStr">寻边角度是</sys:String>
     <!--dxm-->
 
     <sys:String x:Key="DieGapStr">芯片Gap数据</sys:String>

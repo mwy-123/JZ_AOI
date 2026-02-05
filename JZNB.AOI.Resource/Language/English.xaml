@@ -52,7 +52,7 @@
     <sys:String x:Key="CannotFindJobStr">Can not find job</sys:String>
     <sys:String x:Key="SetJobEventStr">Set job event</sys:String>
     <sys:String x:Key="ResetJobEventStr">Reset job event</sys:String>
-    <sys:String x:Key="StartInitEFEMStr">Start to init efem</sys:String>
+    <sys:String x:Key="StartInitEFEMStr">Start To Init EFEM</sys:String>
     <sys:String x:Key="EFEMConnectedStr">EFEM connected</sys:String>
     <sys:String x:Key="EFEMDisConnectedStr">EFEM disconnected</sys:String>
     <sys:String x:Key="DoorOpenStr">Door is open</sys:String>
@@ -248,6 +248,7 @@
     <sys:String x:Key="ModeStr">Mode</sys:String>
     <sys:String x:Key="GetStr">Get</sys:String>
     <sys:String x:Key="AlignStr">Align</sys:String>
+    <sys:String x:Key="AlignAngleIsStr">Align Angle Is</sys:String>
 
     <!--dxm-->
 
