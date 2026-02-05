@@ -162,6 +162,10 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
         {
             ModelName = modeName;
         }
+
+        public FindModelParam()
+        {
+        }
         /// <summary>
         /// 模板名称
         /// </summary>
@@ -194,6 +198,7 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
         /// <summary>
         /// 模板句柄
         /// </summary>
+        [XmlIgnore]
         public HTuple ShapeModeHandle
         {
             get

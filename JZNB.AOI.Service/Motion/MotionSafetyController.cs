@@ -40,12 +40,14 @@ namespace JZNB.AOI.Service.Motion
 
         private bool CheckAxisMotionSafety_Y(double targetPosition)
         {
+            if (!CheckTopPinCylinder()) return false;
             if (!CheckAxisSoftLimit(eAxisName.Y.ToString(), targetPosition)) return false;
             return true;
         }
 
         private bool CheckAxisMotionSafety_X(double targetPosition)
         {
+            if ( !CheckTopPinCylinder()) return false;
             if (!CheckAxisSoftLimit(eAxisName.X.ToString(), targetPosition)) return false;
             double curYPos = motionService!.AxisY!.GetPosition();
             if (curYPos < -1 && !motionService.IoControl!.GetBigFlowModuleCylBackArrive())
@@ -57,12 +59,14 @@ namespace JZNB.AOI.Service.Motion
         }
         private bool CheckAxisMotionSafety_Z(double targetPosition)
         {
+            if (!CheckTopPinCylinder()) return false;
             if (!CheckAxisSoftLimit(eAxisName.Z.ToString(), targetPosition)) return false;
             return true;
         }
 
         private bool CheckAxisMotionSafety_R(double targetPosition)
         {
+            if (!CheckTopPinCylinder()) return false;
             if (!CheckAxisSoftLimit(eAxisName.R.ToString(), targetPosition)) return false;
             double curYPos = motionService!.AxisY!.GetPosition();
             if (curYPos < -1 && !motionService.IoControl!.GetBigFlowModuleCylBackArrive())
@@ -95,26 +99,27 @@ namespace JZNB.AOI.Service.Motion
         private bool CheckAxisHomeSafety_Y()
         {
             bool result = false;
-            result = CheckBigFlowModule();
+            result = CheckBigFlowModule() && CheckTopPinCylinder();
             return result;
         }
 
         private bool CheckAxisHomeSafety_X()
         {
             bool result = false;
-            result = CheckBigFlowModule();
+            result = CheckBigFlowModule() && CheckTopPinCylinder();
             return result;
         }
         private bool CheckAxisHomeSafety_Z()
         {
-
+            bool result = false;
+            result = CheckTopPinCylinder();
             return true;
         }
 
         private bool CheckAxisHomeSafety_R()
         {
             bool result = false;
-            result = CheckBigFlowModule();
+            result = CheckBigFlowModule() && CheckTopPinCylinder();
 
             return result;
         }
@@ -150,6 +155,20 @@ namespace JZNB.AOI.Service.Motion
             if (!motionService!.IoControl!.GetBigFlowModuleCylBackArrive())
             {
                 LogService.Instance.Warn($"未检测到大流量模块气缸在缩回状态，大流量模块气缸不在安全位置，禁止回零", ModuleName);
+                return false;
+            }
+            return true;
+        }
+        private bool CheckTopPinCylinder()
+        {
+            if (!motionService!.IoControl!.SetPinCylinderUp(false))
+            {
+                LogService.Instance.Warn($"未检测到顶PIN气缸在缩回状态，禁止移动", ModuleName);
+                return false;
+            }
+            if (!motionService!.IoControl!.GetTopPinCylDownArrive())
+            {
+                LogService.Instance.Warn($"未检测到顶PIN气缸在缩回状态，禁止移动", ModuleName);
                 return false;
             }
             return true;

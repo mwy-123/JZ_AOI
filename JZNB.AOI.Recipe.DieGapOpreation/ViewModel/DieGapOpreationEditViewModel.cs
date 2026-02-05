@@ -7,6 +7,7 @@ using JZNB.AOI.Controls.ViewModels.CameraDebugCali;
 using JZNB.AOI.Controls.Views.Camera;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Model;
+using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.Camera.ROI;
 using JZNB.AOI.Model.RecipeModel;
@@ -867,6 +868,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
             caliper.RakeParams.Clear();
             caliper.RakeParams.Add(rake1);
             caliper.RakeParams.Add(rake2);
+            
         }
 
         [RelayCommand]
@@ -882,10 +884,24 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
             {
                 CurrentFrameData = SelectedCamera.GrabOne(3000);
             }
-            var top = HalconService.GetMarkeLocal(CurrentFrameData, topCaliper);
-            
+            var top = HalconService.GetMarkeLocalgap(CurrentFrameData, topCaliper);
+            if (top.x>0)
+            {
+                LogService.Instance.Info($"直线距离计算成功: dis={top.x:F4}");
+            }
+            HideAllRoi();
         }
 
+        [RelayCommand]
+        private void ShowAllROI()
+        {
+            ShowAllRoi();
+        }
+        [RelayCommand]
+        private void HideAllROI()
+        {
+            HideAllRoi();
+        }
         private RoiItem GetROIByName(string roiName)
         {
             RoiItem roi = null;

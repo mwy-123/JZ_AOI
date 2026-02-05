@@ -4,6 +4,7 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.EFEM;
 using JZNB.AOI.Service.EFEM;
+using JZNB.AOI.Service.Motion;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -31,6 +32,18 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             UndockCommand.NotifyCanExecuteChanged();
             OpenLoadPortCommand.NotifyCanExecuteChanged();
             CloseLoadPortCommand.NotifyCanExecuteChanged();
+            LoadCommand.NotifyCanExecuteChanged();
+            UnloadCommand.NotifyCanExecuteChanged();
+            GetCarrierIDCommand.NotifyCanExecuteChanged();
+            GetMappingCommand.NotifyCanExecuteChanged();
+            AlignCommand.NotifyCanExecuteChanged();
+            SetBuzzerCommand.NotifyCanExecuteChanged();
+            SetLedCommand.NotifyCanExecuteChanged();
+            SetModeCommand.NotifyCanExecuteChanged();
+            TrackStateCommand.NotifyCanExecuteChanged();
+            ClearErrorCommand.NotifyCanExecuteChanged();
+            GetModeCommand.NotifyCanExecuteChanged();
+
         }
         private bool CanExecute()
         {
@@ -73,11 +86,30 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         [ObservableProperty]
         private int selectedLedStateIndex;
 
+
+        /// <summary>
+        /// 寻边角度
+        /// </summary>
+        [ObservableProperty]
+        private double alignAngle;
+
         /// <summary>
         /// 选择的工位
         /// </summary>
         [ObservableProperty]
-        private string? selectedPosition;
+        private string selectedPosition = ePickPlacePostion.LP1.ToString();
+
+        /// <summary>
+        /// 选择的模式
+        /// </summary>
+        [ObservableProperty]
+        private string selectedMode = eEFEMMode.AUTO.ToString();
+
+        /// <summary>
+        /// 所有模式
+        /// </summary>
+        [ObservableProperty]
+        private ObservableCollection<string>? modes;
 
         /// <summary>
         /// 所有ARM
@@ -89,7 +121,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         /// 选择的ARM
         /// </summary>
         [ObservableProperty]
-        private string? _SelectedARM;
+        private string _SelectedARM = eARM.ARM1.ToString();
 
 
         /// <summary>
@@ -102,7 +134,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         /// 选择的LoadPort
         /// </summary>
         [ObservableProperty]
-        private string? selectedLoadPort;
+        private string selectedLoadPort = eLoadPort.LP1.ToString();
 
 
         /// <summary>
@@ -115,7 +147,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         /// 选择的Slot
         /// </summary>
         [ObservableProperty]
-        private string? selectedSlot;
+        private string selectedSlot = "1";
 
         /// <summary>
         /// 显示IO状态
@@ -149,13 +181,30 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             Task.Run(() =>
             {
                 Commons.IsBusy = true;
-                efem.HomeAll();               
+                efem.HomeAll();
             }).ContinueWith(t =>
             {
                 Commons.IsBusy = false;
             });
 
         }
+
+
+
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void Align()
+        {
+            Task.Run(() =>
+            {
+                Commons.IsBusy = true;
+                efem.Align(AlignAngle);
+            }).ContinueWith(t =>
+            {
+                Commons.IsBusy = false;
+            });
+
+        }
+
 
 
         /// <summary>
@@ -175,18 +224,49 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                         efem.PickFromLoadPort(arm, eLoadPort.LP1, SelectedSlot!);
                         break;
                     case ePickPlacePostion.LP2:
-                       efem.PickFromLoadPort(arm, eLoadPort.LP2, SelectedSlot!);
+                        efem.PickFromLoadPort(arm, eLoadPort.LP2, SelectedSlot!);
                         break;
                     case ePickPlacePostion.ALIGNER:
                         efem.PickFromAligner(arm);
                         break;
                     case ePickPlacePostion.STAGE:
+                        if (GlobalData.CommonConfig.ACSEnable)
+                        {
+                            if (GlobalData.StageLoadPosition == null)
+                            {
+                                break;
+                            }
+                            if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
+                            {
+                                break;
+                            }
+
+                            if (!motion.AxisR!.MoveAbsolute(GlobalData.StageLoadPosition!.Theta))
+                            {
+                                break;
+                            }
+
+                            if (!motion.IoControl!.SetDetachWafer_12Inch())
+                            {
+                                break;
+                            }
+
+                            if (!motion.IoControl!.SetPinCylinderUp(true))
+                            {
+                                break;
+                            }
+
+                            if (!motion.IoControl.SetLLDoorOpen(true))
+                            {
+                                break;
+                            }
+                        }
                         efem.PickFromStage(arm);
                         break;
                     default:
                         break;
                 }
-               
+
             }).ContinueWith(t =>
             {
                 Commons.IsBusy = false;
@@ -215,15 +295,67 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                         efem.PlaceToLoadPort(arm, eLoadPort.LP2, SelectedSlot!);
                         break;
                     case ePickPlacePostion.ALIGNER:
-                       efem.PlaceToAligner(arm);
+                        efem.PlaceToAligner(arm);
                         break;
                     case ePickPlacePostion.STAGE:
+                        if (GlobalData.CommonConfig.ACSEnable)
+                        {
+                            if (GlobalData.StageLoadPosition == null)
+                            {
+                                break;
+                            }
+
+                            if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
+                            {
+                                break;
+                            }
+
+                            if (!motion.AxisR!.MoveAbsolute(GlobalData.StageLoadPosition!.Theta))
+                            {
+                                break;
+                            }
+
+                            if (!motion.IoControl!.SetPinCylinderUp(true))
+                            {
+                                break;
+                            }
+                            if (!motion.IoControl.SetLLDoorOpen(true))
+                            {
+                                break;
+                            }
+
+                        }
+
                         efem.PlaceToStage(arm);
+
+                        if (GlobalData.CommonConfig.ACSEnable)
+                        {
+                            if (!motion.IoControl!.SetTopPinVacuoAttach(true))
+                            {
+                                break;
+                            }
+
+                            if (!motion.IoControl!.SetPinCylinderUp(false))
+                            {
+                                break;
+                            }
+
+
+                            if (!motion.IoControl.SetTopPinVacuoAttach(false))
+                            {
+                                break;
+                            }
+
+                            if (!motion.IoControl!.SetAttachWafer_12Inch())
+                            {
+                                break;
+                            }
+                        }
                         break;
                     default:
                         break;
                 }
-               
+
             }).ContinueWith(t =>
             {
                 Commons.IsBusy = false;
@@ -507,9 +639,50 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             });
         }
 
-        BaseEFEMService efem;
-        public EFEMControlViewModel(BaseEFEMService efem)
+
+        /// <summary>
+        /// SetModeCommand
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void SetMode()
         {
+            Task.Run(() =>
+            {
+                Commons.IsBusy = true;
+                var lp = (eLoadPort)Enum.Parse(typeof(eLoadPort), SelectedLoadPort!);
+                var mode = (eEFEMMode)Enum.Parse(typeof(eEFEMMode), SelectedMode!);
+                efem!.SetMode(lp, mode);
+
+            }).ContinueWith(t =>
+            {
+                Commons.IsBusy = false;
+            });
+        }
+
+        /// <summary>
+        /// SetModeCommand
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void GetMode()
+        {
+            Task.Run(() =>
+            {
+                Commons.IsBusy = true;
+                var lp = (eLoadPort)Enum.Parse(typeof(eLoadPort), SelectedLoadPort!);
+                efem!.GetMode(lp, out _);
+
+            }).ContinueWith(t =>
+            {
+                Commons.IsBusy = false;
+            });
+        }
+
+
+        BaseEFEMService efem;
+        IMotionService motion;
+        public EFEMControlViewModel(BaseEFEMService efem, IMotionService motion)
+        {
+            this.motion = motion;
             this.efem = efem;
             efem.ConnectionChangedAction = HandleConnectionChanged;
             var list = Enum.GetNames(typeof(ePickPlacePostion));
@@ -545,6 +718,9 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             LedStates.Add(str);
             str = Utils.TryFindResource("LedBlinkStr", "BLINK");
             LedStates.Add(str);
+
+            list = Enum.GetNames(typeof(eEFEMMode));
+            Modes = new ObservableCollection<string>(list);
 
         }
 

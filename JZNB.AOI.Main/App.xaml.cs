@@ -106,8 +106,8 @@ namespace JZNB.AOI.Main
             LogService.Instance.Init();
             var str = Utils.TryFindResource<string>("AppStartStr",  "Application Started");
             LogService.Instance.Info(str, ModuleName);
-            ModuleInit();
             RegisterServices();
+            ModuleInit();
             NavService.Build();
             InitDatabase();//默认屏蔽掉
             InitGlobalData();

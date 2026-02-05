@@ -309,8 +309,11 @@ namespace JZNB.AOI.Model.Camera.ROI
             {
                 var roi = ListROIs[index];
                 roi.GenerateParameter();
-                roi.GetArrowParam();
-                roi.GenArrowContour_xld(out roi.ArrowContour, roi.DrawArrowInfo);
+                if (roi.RoiType == RoiType.RotatedRectangle || roi.RoiType == RoiType.Ellipse)
+                {
+                    roi.GetArrowParam();
+                    roi.GenArrowContour_xld(out roi.ArrowContour, roi.DrawArrowInfo);
+                }
             }
         }
 

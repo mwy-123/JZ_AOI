@@ -659,7 +659,7 @@ namespace JZNB.AOI.Common
         WaferProcessEnd,
         SlotmapVerifySuccess,
         SlotmapVerifyFailed,
-
+        InitCompleted,
     }
 
     public enum eCarrierAction

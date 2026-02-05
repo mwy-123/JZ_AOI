@@ -93,8 +93,7 @@ namespace JZNB.AOI.Model.Camera
 
         #region 轮廓控制
 
-        void AddContour(HObject contour, string color = "green",
-            int lineWidth = 1, string? group = null);
+        void AddContour(HObject contour, string color = "green",int lineWidth = 1, string? group = null);
         void ClearContours(string? group = null);
         void SetContoursVisible(string group, bool visible);
 

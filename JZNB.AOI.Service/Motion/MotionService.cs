@@ -142,8 +142,8 @@ namespace JZNB.AOI.Service.Motion
         public Position2D GetXYStagePos()
         {
             Position2D currentPos = new();
-            currentPos.X = AxisX.GetPosition();
-            currentPos.Y = AxisY.GetPosition();
+            currentPos.X = AxisX!.GetPosition();
+            currentPos.Y = AxisY!.GetPosition();
             return currentPos;
         }
 
@@ -154,9 +154,9 @@ namespace JZNB.AOI.Service.Motion
         public Position3D GetXYZStagePos()
         {
             Position3D currentPos = new();
-            currentPos.X = AxisX.GetPosition();
-            currentPos.Y = AxisY.GetPosition();
-            currentPos.Z = AxisZ.GetPosition();
+            currentPos.X = AxisX!.GetPosition();
+            currentPos.Y = AxisY!.GetPosition();
+            currentPos.Z = AxisZ!.GetPosition();
             return currentPos;
         }
 
@@ -167,10 +167,10 @@ namespace JZNB.AOI.Service.Motion
         public Position GetXYZRStagePos()
         {
             Position currentPos = new();
-            currentPos.X = AxisX.GetPosition();
-            currentPos.Y = AxisY.GetPosition();
-            currentPos.Z = AxisZ.GetPosition();
-            currentPos.Theta = AxisR.GetPosition();
+            currentPos.X = AxisX!.GetPosition();
+            currentPos.Y = AxisY!.GetPosition();
+            currentPos.Z = AxisZ!.GetPosition();
+            currentPos.Theta = AxisR!.GetPosition();
             return currentPos;
         }
         public bool HomeAllAxises()
@@ -214,6 +214,7 @@ namespace JZNB.AOI.Service.Motion
                     return false;
                 if (!CheckAxisSoftLimit(eAxisName.X.ToString(), pos.X)) return false;
                 if (!CheckAxisSoftLimit(eAxisName.Y.ToString(), pos.Y)) return false;
+                if(!CheckTopPinCylinder()) return false;
 
                 LogService.Instance.Info($"AxesAbsMove2D Start,Target Position X:{pos.X} Y:{pos.Y}", logModule);
                 double distanceX = Math.Abs(pos.X - AxisX!.GetPosition());
@@ -251,6 +252,7 @@ namespace JZNB.AOI.Service.Motion
                 if (!CheckAxisSoftLimit(eAxisName.X.ToString(), pos.X)) return false;
                 if (!CheckAxisSoftLimit(eAxisName.Y.ToString(), pos.Y)) return false;
                 if (!CheckAxisSoftLimit(eAxisName.Z.ToString(), pos.Z)) return false;
+                if (!CheckTopPinCylinder()) return false;
 
                 LogService.Instance.Info($"AxesAbsMove3D Start,Target Position X:{pos.X} Y:{pos.Y} Z:{pos.Z}", logModule);
                 double distanceX = Math.Abs(pos.X - AxisX!.GetPosition());
@@ -292,6 +294,7 @@ namespace JZNB.AOI.Service.Motion
                 if (!CheckAxisSoftLimit(eAxisName.Y.ToString(), pos.Y)) return false;
                 if (!CheckAxisSoftLimit(eAxisName.Z.ToString(), pos.Z)) return false;
                 if (!CheckAxisSoftLimit(eAxisName.R.ToString(), pos.Theta)) return false;
+                if (!CheckTopPinCylinder()) return false;
 
                 LogService.Instance.Info($"AxesAbsMoveAll Start,Target Position X:{pos.X} Y:{pos.Y} Z:{pos.Z} R:{pos.Theta}", logModule);
                 double distanceX = Math.Abs(pos.X - AxisX!.GetPosition());
@@ -334,6 +337,7 @@ namespace JZNB.AOI.Service.Motion
             {
                 if (!IsConnected)
                     return false;
+                if (!CheckTopPinCylinder()) return false;
                 LogService.Instance.Info($"InterpolationMoveXZ Start", logModule);
                 int rowNum = 1;
                 foreach (var position3D in position3Ds)
@@ -415,6 +419,7 @@ namespace JZNB.AOI.Service.Motion
             {
                 if (!IsConnected)
                     return false;
+                if (!CheckTopPinCylinder()) return false;
                 LogService.Instance.Info($"InterpolationMoveYZ Start", logModule);
                 int colNum = 1;
                 foreach (var position3D in position3Ds)
@@ -511,12 +516,25 @@ namespace JZNB.AOI.Service.Motion
             double negativeSoftLimit = axisInfo.NegativeSoftLimit;
             if (targetPosition > positiveSoftLimit || targetPosition < negativeSoftLimit)
             {
-                LogService.Instance.Warn($"{axisName}轴运动越界，目标位置：{targetPosition}，软极限范围：[{negativeSoftLimit}, {positiveSoftLimit}]", "MotionSafetyController");
+                LogService.Instance.Warn($"{axisName}轴运动越界，目标位置：{targetPosition}，软极限范围：[{negativeSoftLimit}, {positiveSoftLimit}]", logModule);
                 return false;
             }
             return true;
         }
-
+        private bool CheckTopPinCylinder()
+        {
+            if (!IoControl!.SetPinCylinderUp(false))
+            {
+                LogService.Instance.Warn($"未检测到顶PIN气缸在缩回状态，禁止移动", logModule);
+                return false;
+            }
+            if (!IoControl!.GetTopPinCylDownArrive())
+            {
+                LogService.Instance.Warn($"未检测到顶PIN气缸在缩回状态，禁止移动", logModule);
+                return false;
+            }
+            return true;
+        }
         private void StopAllAxises()
         {
             if (!IsConnected)

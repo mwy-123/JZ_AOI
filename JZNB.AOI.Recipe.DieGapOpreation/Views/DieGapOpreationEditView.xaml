@@ -302,29 +302,32 @@
                                     </Grid.ColumnDefinitions>
                                     <GroupBox Grid.Column="0" Header="ROI Parameter">
                                         <StackPanel>
-                                            <StackPanel Orientation="Horizontal" Margin="10" HorizontalAlignment="Left">
+                                            <StackPanel Orientation="Horizontal" Margin="10,5" HorizontalAlignment="Left">
                                                 <TextBlock Text="CaliperType:" VerticalAlignment="Center"/>
                                                 <controls:EnumComboBox  EnumType="{x:Type common:CaliperType}" SelectedEnum="{Binding MarkCaliperType}" Margin="5,0" Width="100" HorizontalAlignment="Left"/>
                                             </StackPanel>
-                                            <StackPanel Orientation="Horizontal" Margin="10" HorizontalAlignment="Left">
+                                            <StackPanel Orientation="Horizontal" Margin="10,5" HorizontalAlignment="Left">
                                                 <TextBlock Text="Elements" VerticalAlignment="Center"/>
                                                 <TextBlock Margin="3,0" Text=":" VerticalAlignment="Center"/>
                                                 <TextBox Width="80" Text="{Binding MarkRakeElements}" VerticalAlignment="Center"/>
-                                                <TextBlock Margin="20,0,0,0" Text="Threshold :" VerticalAlignment="Center"/>
+                                                <TextBlock Margin="20,0,5,0" Text="Threshold :" VerticalAlignment="Center"/>
                                                 <TextBox Width="80" Text="{Binding MarkThreshold}" VerticalAlignment="Center"/>
-                                                <Button Margin="10,0"  Content="SET" Command="{Binding SetMarkArgsCommand}"/>
                                             </StackPanel>
-                                            <StackPanel Orientation="Horizontal" Margin="10" HorizontalAlignment="Left" >
+                                            <StackPanel Orientation="Horizontal" Margin="10,5" HorizontalAlignment="Left" >
                                                 <TextBlock Text="EdgeSelect:" VerticalAlignment="Center"/>
                                                 <controls:EnumComboBox EnumType="{x:Type common:EdgeSelect}"  SelectedEnum="{Binding EdgeSelect}" Margin="5" Grid.Column="0" Width="100" HorizontalAlignment="Left" />
                                                 <TextBlock Margin="15,0,0,0" Text="EdgeTransition:" VerticalAlignment="Center"/>
                                                 <controls:EnumComboBox EnumType="{x:Type common:EdgeTransition}" SelectedEnum="{Binding EdgeTransition}" Margin="5" Grid.Column="1"  Width="100" HorizontalAlignment="Left" />
                                             </StackPanel>
-                                            <StackPanel Orientation="Horizontal" Margin="10" HorizontalAlignment="Left">
+                                            <StackPanel Orientation="Horizontal" Margin="10,5" HorizontalAlignment="Left">
                                                 <Button Content="CreateModelROI"  Command="{Binding CreateModelROICommand}"/>
                                                 <Button Content="Set Caliper1" Margin="5,0" Command="{Binding DrawRotatedRectanglesCommand}"/>
                                                 <Button Content="Set" Margin="5,0" Command="{Binding ConfirmRoiToFitLineCommand}"/>
                                                 <Button Content="TestFindCaliper" Command="{Binding TestFindCaliperCommand}" Margin="5" Padding="10,3" Background="DeepSkyBlue" Foreground="White" HorizontalAlignment="Right" />
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="10,5" HorizontalAlignment="Left">
+                                                <Button Content="Show All ROI"  Command="{Binding ShowAllROICommand}"/>
+                                                <Button Content="Hide All ROI" Margin="5,0" Command="{Binding HideAllROICommand}"/>
                                             </StackPanel>
                                         </StackPanel>
                                     </GroupBox>

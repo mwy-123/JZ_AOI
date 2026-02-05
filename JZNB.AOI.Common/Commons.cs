@@ -68,6 +68,11 @@ namespace JZNB.AOI.Common
         public static string TOKEN_UPDATE_CYCLE = "UPDATE_CYCLE";
 
         /// <summary>
+        /// 关闭料盒后更新LoadPort UI
+        /// </summary>
+        public static string TOKEN_UPDATE_LOADPORT_AFTER_CLOSED = "UPDATE_LOADPORT_AFTER_CLOSED";
+
+        /// <summary>
         /// 更新命令状态
         /// </summary>
         public static string TOKEN_UPDATE_COMMAND = "UPDATE_COMMAND";

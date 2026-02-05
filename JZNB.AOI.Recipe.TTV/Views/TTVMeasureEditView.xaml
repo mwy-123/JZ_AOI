@@ -121,23 +121,7 @@
                                         <TextBox Text="{Binding MeasureRangeMaxValue}"
                                                  Width="50" />
 
-                                        <Button Command="{Binding CreatePathCommand}"
-                                                Style="{StaticResource ButtonSuccess}"
-                                                Margin="60 0 0 0"
-                                                Width="100"
-                                                Height="36"
-                                                hc:BorderElement.CornerRadius="4"
-                                                ToolTip="以当前信息生成所有测量点位">
-                                            <StackPanel Orientation="Horizontal">
-                                                <icon:PackIconMaterial Kind="CircleBoxOutline"
-                                                                       Width="16"
-                                                                       Height="16"
-                                                                       VerticalAlignment="Center" />
-                                                <TextBlock Text="生成轨迹"
-                                                           Margin="5,0,0,0"
-                                                           VerticalAlignment="Center" />
-                                            </StackPanel>
-                                        </Button>
+                                        
                                     </StackPanel>
                                     <StackPanel Grid.Row="2"
                                                 Grid.Column="1"
@@ -177,19 +161,19 @@
                                                            VerticalAlignment="Center" />
                                             </StackPanel>
                                         </Button>
-                                        <Button Command="{Binding DeleteLoopCommand}"
-                                                Style="{StaticResource ButtonPrimary}"
-                                                Margin="7 0 0 0"
+                                        <Button Command="{Binding CreatePathCommand}"
+                                                Style="{StaticResource ButtonDanger}"
+                                                Margin="10 0 0 0"
                                                 Width="100"
                                                 Height="36"
                                                 hc:BorderElement.CornerRadius="4"
-                                                ToolTip="切换自定义点位或默认选择全部点位">
+                                                ToolTip="以当前信息生成所有测量点位">
                                             <StackPanel Orientation="Horizontal">
-                                                <icon:PackIconMaterial Kind="SelectAll"
+                                                <icon:PackIconMaterial Kind="CircleBoxOutline"
                                                                        Width="16"
                                                                        Height="16"
                                                                        VerticalAlignment="Center" />
-                                                <TextBlock Text="选择点"
+                                                <TextBlock Text="生成轨迹"
                                                            Margin="5,0,0,0"
                                                            VerticalAlignment="Center" />
                                             </StackPanel>
@@ -214,7 +198,7 @@
                                               AutoGenerateColumns="False">
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="环序号"
-                                                                Width="auto"
+                                                                Width="80"
                                                                 IsReadOnly="True"
                                                                 Binding="{Binding Index}">
                                             </DataGridTextColumn>
@@ -223,18 +207,8 @@
                                                                 Binding="{Binding XAxisPosition}">
                                             </DataGridTextColumn>
                                             <DataGridTextColumn Header="角度间隔"
-                                                                Width="auto"
+                                                                Width="*"
                                                                 Binding="{Binding AngleSpace}">
-                                            </DataGridTextColumn>
-                                            <DataGridTextColumn Header="测量数"
-                                                                Width="auto"
-                                                                IsReadOnly="True"
-                                                                Binding="{Binding MeasuringPointCount}">
-                                            </DataGridTextColumn>
-                                            <DataGridTextColumn Header="总数"
-                                                                Width="auto"
-                                                                IsReadOnly="True"
-                                                                Binding="{Binding AllPointCount}">
                                             </DataGridTextColumn>
                                         </DataGrid.Columns>
                                     </DataGrid>
@@ -361,6 +335,7 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="320" />
                     </Grid.ColumnDefinitions>
+                    <local:TTVMapView/>
 
                     <StackPanel Margin="10"
                                 Grid.Column="1">
@@ -408,18 +383,18 @@
                                                             IsReadOnly="True"
                                                             Width="80"
                                                             Binding="{Binding Index}" />
-                                        <DataGridTextColumn Header="X"
+                                        <DataGridTextColumn Header="X Position"
                                                             Width="100"
                                                             IsReadOnly="True"
-                                                            Binding="{Binding PositionX}" />
-                                        <DataGridTextColumn Header="Y"
+                                                            Binding="{Binding XAxisPosition}" />
+                                        <DataGridTextColumn Header="R Position"
                                                             Width="100"
                                                             IsReadOnly="True"
-                                                            Binding="{Binding PositionY}" />
-                                        <DataGridTextColumn Header="Warpage"
+                                                            Binding="{Binding RAxisPosition}" />
+                                        <DataGridTextColumn Header="Value"
                                                             Width="200"
                                                             IsReadOnly="True"
-                                                            Binding="{Binding WarpageValue}" />
+                                                            Binding="{Binding CurMeasureValue}" />
                                     </DataGrid.Columns>
                                 </DataGrid>
                             </StackPanel>

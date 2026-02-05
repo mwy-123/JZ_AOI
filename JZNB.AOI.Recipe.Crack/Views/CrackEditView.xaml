@@ -29,7 +29,10 @@
                     <local:CrackSelectDieView/>
                 </TabItem>
                 <TabItem Header="{DynamicResource GenerateGolden}">
-
+                    <local:TrainGoldenView/>
+                </TabItem>
+                <TabItem Header="{DynamicResource RegionInterest}">
+                    <local:SetRegionInterestView/>
                 </TabItem>
             </TabControl>
         </Grid>

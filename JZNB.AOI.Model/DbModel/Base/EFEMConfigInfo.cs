@@ -48,11 +48,26 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref _Port, value); OnPropertyChanged(); }
         }
 
+
         /// <summary>
         /// 运动指令超时
         /// </summary>
 
-        private int _MoveTimeout = 60000;
+        private int _InitTimeout = 60000;
+
+        [SugarColumn(IsNullable = false)]
+        public int InitTimeout
+        {
+            get { return _InitTimeout; }
+            set { SetProperty(ref _InitTimeout, value); OnPropertyChanged(); }
+        }
+
+
+        /// <summary>
+        /// 运动指令超时
+        /// </summary>
+
+        private int _MoveTimeout = 10000;
 
         [SugarColumn(IsNullable = false)]
         public int MoveTimeout

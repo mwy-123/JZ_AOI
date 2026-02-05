@@ -1576,7 +1576,7 @@ namespace JZNB.AOI.Service.VisionService
                 }
                 else
                 {
-                    LogService.Instance.Error($"直线交点计算失败");
+                    LogService.Instance.Error($"直线距离计算失败");
                     return (double.NaN, double.NaN);
                 }
             }
@@ -1725,16 +1725,16 @@ namespace JZNB.AOI.Service.VisionService
                 }
 
                 // 调用公共方法计算交点
-                if (FitLinesAndCalculateDistance(allResultRows, allResultCols, out double x, out double y))
+                 if (FitLinesAndCalculateDistance(allResultRows, allResultCols, out double x, out double y))
                 {
-                    LogService.Instance.Info($"直线交点计算成功: X={x:F4}, Y={y:F4}");
+                    LogService.Instance.Info($"直线距离计算成功: X={x:F4}, Y={y:F4}");
                     return (x, y);
                 }
                 else
                 {
-                    LogService.Instance.Error($"直线交点计算失败");
+                    LogService.Instance.Error($"直线距离计算失败");
                     return (double.NaN, double.NaN);
-                }
+                }  
             }
             finally
             {

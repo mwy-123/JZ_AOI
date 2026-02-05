@@ -249,7 +249,10 @@
     <sys:String x:Key="GetMappingFailedStr">获取Mapping失败</sys:String>
     <sys:String x:Key="ClearErrorStr">清除错误</sys:String>
     <sys:String x:Key="CannotFindLoadPositionStr">未找到上料位</sys:String>
-
+    <sys:String x:Key="ModeStr">模式</sys:String>
+    <sys:String x:Key="GetStr">获取</sys:String>
+    <sys:String x:Key="AlignStr">寻边</sys:String>
+    <sys:String x:Key="AlignAngleIsStr">寻边角度是</sys:String>
     <!--dxm-->
 
     <sys:String x:Key="DieGapStr">芯片Gap数据</sys:String>
@@ -429,5 +432,21 @@
     <sys:String x:Key="SelectRow">选择的行数</sys:String>
     <sys:String x:Key="SelectCol">选择的列数</sys:String>
     <sys:String x:Key="CurrentSelectDie">当前所选Die</sys:String>
+    <sys:String x:Key="TemplateTrain">模板训练</sys:String>
+    <sys:String x:Key="ClearSelectDies">清除选中Die</sys:String>
+    <sys:String x:Key="StartTrain">开始训练</sys:String>
+    <sys:String x:Key="ImportTrain">导入训练结果</sys:String>
+    <sys:String x:Key="Run">运行</sys:String>
+    <sys:String x:Key="RevokeLastOperation">撤销上次操作</sys:String>
+    <sys:String x:Key="RestoreInitially">还原到最初</sys:String>
+    <sys:String x:Key="ViewSelectMatrix">查看所选矩阵</sys:String>
+    <sys:String x:Key="LookLastOne">查看上一个</sys:String>
+    <sys:String x:Key="LookNextOne">查看下一个</sys:String>
+    <sys:String x:Key="RegionInterest">感兴趣区域</sys:String>
+    <sys:String x:Key="RegionConfig">区域配置</sys:String>
+    <sys:String x:Key="SetRegion">区域设置</sys:String>
+    <sys:String x:Key="AddRegion">添加区域</sys:String>
+    <sys:String x:Key="DelRegion">删除区域</sys:String>
+    <sys:String x:Key="DelRegionAlg">删除区域算法</sys:String>
     <!--                                              Crack部分                                                 -->
 </ResourceDictionary>

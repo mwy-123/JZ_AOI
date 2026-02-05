@@ -7,6 +7,7 @@ using JZNB.AOI.Logging;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.DbModel.Job;
+using JZNB.AOI.Model.Motion;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.EAP;
 using JZNB.AOI.Service.EFEM;
@@ -281,7 +282,7 @@ namespace JZNB.AOI.Service.Sequence
                             return false;
                         }
                         break;
-                    case eStateFlow.Measure:
+                    case eStateFlow.Measure: 
                         RunMeasureTask();
                         break;
                     case eStateFlow.PlaceToFlipper_ARM1:
@@ -335,8 +336,19 @@ namespace JZNB.AOI.Service.Sequence
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            
             if (EFEMDevice.Stage.Wafer != null)
             {
+                //dxm
+                var position = GlobalData.CommonPositions.FirstOrDefault(p => p.Name == "ChuckCenter")!;
+                if (position != null)
+                {
+                    var pos = new Position { X = position.X, Y = position.Y, Z = position.Z, Theta = position.R };
+                    if (!motion.AxesAbsMove2D(pos))
+                    {
+                        return;
+                    }
+                }
                 MeasureTask = Task<bool>.Run(() =>
                 {
                     return measure.RunMeasure(EFEMDevice.Stage.Wafer.Recipe!);
@@ -450,7 +462,7 @@ namespace JZNB.AOI.Service.Sequence
                 {
                     return false;
                 }
-                if (!efem.Align())
+                if (!efem.Align(angle))
                 {
                     return false;
                 }
@@ -750,28 +762,35 @@ namespace JZNB.AOI.Service.Sequence
         public bool PlaceToStageSequence(eARM arm)
         {
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-          
-            if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
-            {
-                return false;
-            }
-
-            if (!motion.AxisR!.MoveAbsolute(GlobalData.StageLoadPosition!.Theta))
-            {
-                return false;
-            }
-
-            if (!motion.IoControl!.SetPinCylinderUp(true))
-            {
-                return false;
-            }
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);          
 
             eEFEMDevice unoccupyPos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
 
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
             if (armDevice.Wafer != null && !armDevice.Wafer.IsMeasured && EFEMDevice.Stage.Wafer == null)
             {
+                if(GlobalData.CommonConfig.ACSEnable)
+                {
+                    if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
+                    {
+                        return false;
+                    }
+
+                    if (!motion.AxisR!.MoveAbsolute(GlobalData.StageLoadPosition!.Theta))
+                    {
+                        return false;
+                    }
+
+                    if (!motion.IoControl!.SetPinCylinderUp(true))
+                    {
+                        return false;
+                    }
+                    if (!motion.IoControl.SetLLDoorOpen(true))
+                    {
+                        return false;
+                    }
+                }
+                
                 var result = efem!.PlaceToStage(arm, armDevice.Wafer.InSlot);
                 if (result)
                 {
@@ -790,33 +809,36 @@ namespace JZNB.AOI.Service.Sequence
                 var str2 = Utils.TryFindResource("FailedStr", "Failed");
                 string msg = result ? str1 : str2;
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}", ModuleName);
-
-                if(!motion.IoControl.SetTopPinVacuoAttach(true))
+                if(!result)
                 {
-                    return false;
+                    return false; 
+                }
+                if (GlobalData.CommonConfig.ACSEnable)
+                {
+                    if (!motion.IoControl!.SetTopPinVacuoAttach(true))
+                    {
+                        return false;
+                    }
+
+                    if (!motion.IoControl!.SetPinCylinderUp(false))
+                    {
+                        return false;
+                    }
+
+
+                    if (!motion.IoControl.SetTopPinVacuoAttach(false))
+                    {
+                        return false;
+                    }
+
+                    if (!motion.IoControl!.SetAttachWafer_12Inch())
+                    {
+                        return false;
+                    }
+
                 }
 
-                if (!motion.IoControl!.SetPinCylinderUp(false))
-                {
-                    return false;
-                }
-
-                if (!motion.IoControl!.SetAttachWafer_12Inch())
-                {
-                    return false;
-                }
-
-                if (!motion.IoControl!.SetBigFlowVacuoAttach(true))
-                {
-                    return false;
-                }
-
-                if (!motion.IoControl!.SetBigFlowVacuoAttach(false))
-                {
-                    return false;
-                }
-
-                return result;
+                return true;
             }
 
             str = Utils.TryFindResource("EndStr", "End");
@@ -834,44 +856,45 @@ namespace JZNB.AOI.Service.Sequence
                 LogService.Instance.Debug($"MeasureTask.Result is {MeasureTask.Result}");
                 return false;
             }
-
-            if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
+            if (GlobalData.CommonConfig.ACSEnable)
             {
-                return false;
-            }
+                if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
+                {
+                    return false;
+                }
 
-            if (!motion.AxisR!.MoveAbsolute(GlobalData.StageLoadPosition!.Theta))
-            {
-                return false;
-            }
+                if (!motion.AxisR!.MoveAbsolute(GlobalData.StageLoadPosition!.Theta))
+                {
+                    return false;
+                }
 
-            if (!motion.IoControl!.SetDetachWafer_12Inch())
-            {
-                return false;
-            }
+                if (!motion.IoControl!.SetDetachWafer_12Inch())
+                {
+                    return false;
+                }
 
-            if (!motion.IoControl!.SetPinCylinderUp(true))
-            {
-                return false;
-            }
+                if (!motion.IoControl!.SetPinCylinderUp(true))
+                {
+                    return false;
+                }
 
-            if (!motion.IoControl.SetTopPinVacuoAttach(false))
-            {
-                return false;
+                if (!motion.IoControl.SetLLDoorOpen(true))
+                {
+                    return false;
+                }
             }
-
+              
 
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
             eEFEMDevice pos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
             if (armDevice.Wafer == null && EFEMDevice.Stage.Wafer != null)
             {
-                var result = efem!.GoToStage(arm);
-                if (result)
+                if (!efem!.GoToStage(arm))
                 {
                     eap.ReportAlarm(AlarmType.GoToAlarm);
                     return false;
                 }
-                result = efem!.PickFromStage(arm, EFEMDevice.Stage.Wafer.InSlot);
+                var result = efem!.PickFromStage(arm, EFEMDevice.Stage.Wafer.InSlot);
                 if (result)
                 {
                     if (!UpdateWaferPresence(EFEMDevice.Stage.Wafer, pos))

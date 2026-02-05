@@ -725,11 +725,11 @@
                         <DataGrid Margin="0,12,0,0" 
                                   Style="{StaticResource StyledDataGrid}"
                                   RowStyle="{StaticResource DataGridRowStyle}"
-                                  ItemsSource="{Binding SiteMapList}"
-                                  SelectedItem="{Binding SelectSiteMap, Mode=TwoWay}"
+                                  ItemsSource="{Binding DieMarkList}"
+                                  SelectedItem="{Binding CurrentSelectDieMark, Mode=TwoWay}"
                                   AlternationCount="2">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="位置信息" Width="*" Binding="{Binding PosInfo}">
+                                <DataGridTextColumn Header="标记位置X" Width="*" Binding="{Binding MarkRegionInFov.X}">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -738,10 +738,9 @@
                                         </Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
-                                <DataGridTextColumn Header="拼接X" Width="*" Binding="{Binding StitchImgX}"/>
-                                <DataGridTextColumn Header="拼接Y" Width="*" Binding="{Binding StitchImgY}"/>
-                                <DataGridTextColumn Header="行" Width="0.6*" Binding="{Binding Row}"/>
-                                <DataGridTextColumn Header="列" Width="0.6*" Binding="{Binding Col}"/>
+                                <DataGridTextColumn Header="标记位置Y" Width="*" Binding="{Binding MarkRegionInFov.Y}"/>
+                                <DataGridTextColumn Header="宽度" Width="*" Binding="{Binding MarkRegionInFov.Width}"/>
+                                <DataGridTextColumn Header="高度" Width="*" Binding="{Binding MarkRegionInFov.Height}"/>
                             </DataGrid.Columns>
                         </DataGrid>
 
@@ -758,7 +757,7 @@
                             </Grid.ColumnDefinitions>
 
                             <Button Grid.Column="0" Style="{StaticResource IconButtonStyle}" 
-                                    Command="{Binding SetLeftTopCommand}">
+                                    Command="{Binding AddDieMarkCommand}">
                                 <StackPanel Orientation="Horizontal">
                                     <icon:PackIconMaterial Kind="Plus" Width="14" Height="14" 
                                                            Foreground="{DynamicResource SuccessBrush}"/>
@@ -766,7 +765,7 @@
                                 </StackPanel>
                             </Button>
 
-                            <Button Grid.Column="2" Style="{StaticResource IconButtonStyle}">
+                            <Button Grid.Column="2" Style="{StaticResource IconButtonStyle}" Command="{Binding DeleteDieMarkCommand}">
                                 <StackPanel Orientation="Horizontal">
                                     <icon:PackIconMaterial Kind="Delete" Width="14" Height="14" 
                                                            Foreground="{DynamicResource DangerBrush}"/>
@@ -774,7 +773,7 @@
                                 </StackPanel>
                             </Button>
 
-                            <Button Grid.Column="4" Style="{StaticResource IconButtonStyle}">
+                            <Button Grid.Column="4" Style="{StaticResource IconButtonStyle}" Command="{Binding CreateThresholdCommand}">
                                 <StackPanel Orientation="Horizontal">
                                     <icon:PackIconMaterial Kind="ImageFilterBlackWhite" Width="14" Height="14" 
                                                            Foreground="{DynamicResource PrimaryBrush}"/>
@@ -782,7 +781,7 @@
                                 </StackPanel>
                             </Button>
 
-                            <Button Grid.Column="6" Style="{StaticResource IconButtonStyle}">
+                            <Button Grid.Column="6" Style="{StaticResource IconButtonStyle}" Command="{Binding ViewThresholdCommand}">
                                 <StackPanel Orientation="Horizontal">
                                     <icon:PackIconMaterial Kind="Eye" Width="14" Height="14" 
                                                            Foreground="{DynamicResource PrimaryBrush}"/>

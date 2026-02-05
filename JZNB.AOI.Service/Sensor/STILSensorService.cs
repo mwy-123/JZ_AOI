@@ -32,7 +32,7 @@ namespace JZNB.AOI.Service.Sensor
 
         public bool Connect(string ip)
         {
-            if (IsConnected) return false;
+            if (IsConnected) return true;
             bool result = true;
             Init();
             m_sensor = (sensorZenith)m_sensor_manager.OpenEthernetconnection("ZENITH", sensorType, ip, null);

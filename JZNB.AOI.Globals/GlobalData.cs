@@ -184,5 +184,10 @@ namespace JZNB.AOI.Globals
         /// </summary>
         public static List<CommonPosition> CommonPositions { get; set; } = new();
 
+        /// <summary>
+        /// 所有模块初始化OK
+        /// </summary>
+        public static bool IsAllInitOK { get; set; }
+
     }
 }
