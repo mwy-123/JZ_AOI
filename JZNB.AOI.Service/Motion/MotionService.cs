@@ -523,6 +523,11 @@ namespace JZNB.AOI.Service.Motion
         }
         private bool CheckTopPinCylinder()
         {
+            if (!IoControl!.SetPinCylinderUp(false))
+            {
+                LogService.Instance.Warn($"未检测到顶PIN气缸在缩回状态，禁止移动", logModule);
+                return false;
+            }
             if (!IoControl!.GetTopPinCylDownArrive())
             {
                 LogService.Instance.Warn($"未检测到顶PIN气缸在缩回状态，禁止移动", logModule);
