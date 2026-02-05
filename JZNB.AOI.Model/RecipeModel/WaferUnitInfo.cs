@@ -51,7 +51,7 @@ namespace JZNB.AOI.Model.RecipeModel
         public double GrabUnitZPosition { get; set; }
 
         //拍全图的模板Unit的行列号
-        public RowColumn TemplateUnitRowColumn { get; set;}
+        public RowColumn TemplateUnitRowColumn { get; set;} = new RowColumn();
 
         public string RecipeMoudelDirectory { get; set; } = "WaferUnitInfo";
         public string UnitImageSaveName { get; set; } = "UnitImage.bmp";

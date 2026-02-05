@@ -366,6 +366,8 @@ namespace JZNB.AOI.Recipe.ViewModel
             string lensKey = SelectLens.Name;
             _waferUnitInfo.UnitImageCameraKey = cameraKey;
             _waferUnitInfo.UnitImageLensKey = lensKey;
+            if (_waferUnitInfo.TemplateUnitRowColumn == null)
+                _waferUnitInfo.TemplateUnitRowColumn = new RowColumn();
             _waferUnitInfo.TemplateUnitRowColumn.Row = SelectedUnit.Row;
             _waferUnitInfo.TemplateUnitRowColumn.Column = SelectedUnit.Column;
             string waferC = _currentRecipe.WaferMapInfo.WaferMapCameraKey;
