@@ -17,6 +17,6 @@ namespace JZNB.AOI.Model.Recipe
         public double XBase { get; set;}
         public double YBase { get; set; }
         public double RBase { get; set; }
-        public double DistanceBase { get; set; }
+        public double DistanceBase { get; set; } 
     }
 }
