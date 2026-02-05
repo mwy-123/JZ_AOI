@@ -40,33 +40,29 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         private DieShift _dieShift;
         public event Action<MeasureRecipe> SaveRecipeDataEvent;
 
+        #region 公共参数
+        [ObservableProperty]
+        private bool _isHeightMeasure = true;
+
+        //晶圆图参数
+        [ObservableProperty]
+        private ObservableCollection<UnitInfo> _unitInfos = new ObservableCollection<UnitInfo>();
+
+        [ObservableProperty]
+        private UnitInfo _selectedUnit;
+
+        [ObservableProperty]
+        private bool _isEnable;
+
+        [ObservableProperty]
+        private bool _isYAxisReflection = false;
+
+        #endregion
+
+
         #region Select mark
         [ObservableProperty]
         private ImageSource _unitImageSource;
-
-        private CoordinatesType _coordinatesType;
-
-        public CoordinatesType CoordinatesType
-        {
-            get => _coordinatesType;
-            set
-            {
-                if(_coordinatesType != value)
-                {
-                    SetProperty(ref _coordinatesType, value);
-                    if(_coordinatesType != CoordinatesType.UnitCoordinates)
-                    {
-                        ReferenceDiesVisibility = Visibility.Collapsed;
-                        _referencePointEnable = true;
-                    }
-                    else
-                    {
-                        ReferenceDiesVisibility = Visibility.Visible;
-                        _referencePointEnable = false;
-                    }
-                }
-            }
-        }
 
         [ObservableProperty]
         private bool _referencePointEnable;
@@ -237,6 +233,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         }
         private double _imageScaleWidth = 1;
         private double _imageScaleHeight = 1;
+
         [RelayCommand]
         private void SetAllMarkPos()
         {
@@ -307,19 +304,58 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             mat.Dispose();
         }
 
-        private Position2D GetUnitCenter()
+        [RelayCommand]
+        private void CreateROIForMark()
         {
-            Position2D center = new Position2D();
-            //获取对应仿射变换矩阵
-
-
-
-            return center;
+            if(SelectedMark == null)
+            {
+                MessageBox.Show("请选择一个Mark");
+            }
+            if (SelectedMark.Name == string .Empty)
+            {
+                MessageBox.Show("请为Mark命名");
+            }
+            string roiName = SelectedMark.Name;
+            bool isExist = false;
+            for(int i = 0; i < Rectangles.Count; i++)
+            {
+                if(Rectangles[i].Name == roiName)
+                {
+                    isExist = true;
+                    break;
+                }
+            }
+            if(isExist)
+            {
+                MessageBox.Show("该ROI已存在");
+                return;
+            }
+            else
+            {
+                var rect = CreateImageRectangle(roiName);
+            }
         }
 
         [RelayCommand]
         private void AddMark()
         {
+            string markName = "Mark" + UnitAllMarks.Count;
+            var rect = CreateImageRectangle(markName);
+            Rectangles.Add(rect);
+            var mark = new MarkPosition()
+            {
+                Name = markName,
+                CameraKey = SelectedCameraKey,
+                LensKey = SelectedLensKey
+            };
+            UnitAllMarks.Add(mark);
+
+
+        }
+
+        private ImageRectangle CreateImageRectangle(string rectName)
+        {
+            ImageRectangle rect = null;
             //获取拼图的缩放比例
             double imageScale = _currentRecipe.WaferUnitInfo.TilUnitImageScale;
             //获取拼图的像素当量
@@ -340,7 +376,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             var cameraSize = new Position2D();
             try
             {
-                 cameraSize = new Position2D(CameraService.GetCamera(SelectedCameraKey).Config.Width, CameraService.GetCamera(SelectedCameraKey).Config.Height);
+                cameraSize = new Position2D(CameraService.GetCamera(SelectedCameraKey).Config.Width, CameraService.GetCamera(SelectedCameraKey).Config.Height);
 
             }
             catch
@@ -355,27 +391,19 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             var rectSize = new Position2D(cameraSize.X * imageScale, cameraSize.Y * imageScale);
             //换算镜头比例
             var lensScale = new Position2D(cameraScale.X / imageLensScale.X, cameraScale.Y / imageLensScale.Y);
-            rectSize.X = rectSize.X * lensScale.X*_imageScaleWidth;
-            rectSize.Y = rectSize.Y * lensScale.Y * _imageScaleHeight;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      ;
+            rectSize.X = rectSize.X * lensScale.X * _imageScaleWidth;
+            rectSize.Y = rectSize.Y * lensScale.Y * _imageScaleHeight; ;
             // 确保在图像范围内
             double x = rectSize.X;
-            double y = rectSize.Y;                                                                                                                                                                                                                                                                                                                                                                                                      
-            var rect = new ImageRectangle(
-                x: x,   
+            double y = rectSize.Y;
+            rect = new ImageRectangle(
+                x: x,
                 y: y,
                 width: rectSize.X,
                 height: rectSize.Y,
-                name: $"Mark{UnitAllMarks.Count + 1}"
+                name: rectName
             );
-            Rectangles.Add(rect);
-            var mark = new MarkPosition()
-            {
-                Name = rect.Name,
-                CameraKey = SelectedCameraKey,
-                LensKey = SelectedLensKey
-            };
-            UnitAllMarks.Add(mark);
-
+            return rect;
         }
 
         [RelayCommand]
@@ -467,9 +495,9 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         private double _markThreshold;
         [ObservableProperty]
         private CaliperType _markCaliperType;
-        List<RoiItem> SelectedMarkROI = new List<RoiItem>();
 
         Dictionary<string, List<RoiItem>> _allMarksROI = new Dictionary<string, List<RoiItem>>();
+
         private void AddMarkROIToDic(string markName, RoiItem roi)
         {
             if(!_allMarksROI.ContainsKey(markName))
@@ -492,6 +520,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             }
             return roi;
         }
+
         [RelayCommand]
         private void CreateModelROI()
         {
@@ -573,7 +602,6 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             AddMarkROIToDic(SelectedMark.Name, lineRoi3);
             AddMarkROIToDic(SelectedMark.Name, lineRoi4);
         }
-
 
         [RelayCommand]
         private void SetModelAndCaliper()
@@ -689,8 +717,6 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             }
             var top = HalconService.GetMarkeLocal(CurrentFrameData, topCaliper);
         }
-
-
         #endregion
 
         #region Coordinates
@@ -740,8 +766,28 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         [RelayCommand]
         private void DeleteCoordinates()
         {
+            if(selectedCoordTreeItem != null)
+            {
+              
+                CoordinatesInfo coordinates = null;
+                foreach (var coord in Coordinates)
+                {
+                    if(coord == selectedCoordTreeItem.NodeObject)
+                    {
+                        coordinates = coord;
+                        break;
+                    }
+                }
+                if(coordinates != null)
+                {
+                    Coordinates.Remove(coordinates);
+                }
+                CoordTreeItems.Remove(selectedCoordTreeItem);
+                selectedCoordTreeItem = null;
+            }
             
         }
+        private CoordTreeItem selectedCoordTreeItem;
         private CoordTreeItem CreateCoordTreeItem(CoordinatesInfo coord)
         {
             CoordTreeItem coordItem = new CoordTreeItem(coord.Name, coord);
@@ -813,6 +859,10 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         [RelayCommand]
         private void CoordTreeSelectionChanged(CoordTreeItem selectedNode)
         {
+            if(selectedNode == null)
+            {
+                return;
+            }
             Dictionary<string, object> param = new Dictionary<string, object>();
             if (selectedNode.NodePropertyInfo != null)
             {
@@ -925,6 +975,14 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 //编辑界面为空
                 CoordEditView = null;
             }
+            if(selectedNode.Parent == null)
+            {
+                selectedCoordTreeItem = selectedNode;
+            }
+            else
+            {
+                selectedCoordTreeItem = null;
+            }
         }
 
         private void InitCoordTreeItems()
@@ -933,10 +991,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
 
         #endregion
 
-
-        #region 测量
-
-
+        #region Measure Die
 
         [ObservableProperty]
         private ObservableCollection<DieInfo> _measureDies = new ObservableCollection<DieInfo>();
@@ -944,64 +999,8 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         [ObservableProperty]
         private DieInfo _selectedMeasureDie;
 
-        [ObservableProperty]
-        private ObservableCollection<DieInfo> _referenceDies = new ObservableCollection<DieInfo>();
-
-        [ObservableProperty]
-        private DieInfo _relectedReferenceDie;
-
-        [ObservableProperty]
-        private Visibility _referenceDiesVisibility;
-
-
-
-        private CoordinatesInfo _selectedCoordinates;
-        public CoordinatesInfo SelectedCoordinates
-        {
-            get => _selectedCoordinates;
-            set
-            {
-                if(value != _selectedCoordinates)
-                {
-                    SetProperty(ref _selectedCoordinates, value);
-                    LoadCoordinates();
-                }
-            }
-        }
-
-        private void LoadCoordinates()
-        {
-
-        }
-
-
-
-
 
         #endregion
-
-        #region 公共参数
-
-        [ObservableProperty]
-        private bool _isHeightMeasure = true;
-        //晶圆图参数
-        [ObservableProperty]
-        private ObservableCollection<UnitInfo> _unitInfos = new ObservableCollection<UnitInfo>();
-
-        [ObservableProperty]
-        private UnitInfo _selectedUnit;
-
-        [ObservableProperty]
-        private bool _isEnable;
-
-        [ObservableProperty]
-        private bool _isYAxisReflection = false;
-
-        #endregion
-
-
-
-
 
         #region 选测Unit
 
@@ -1017,27 +1016,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             Title = "Die shift edit";
         }
 
-        #region 参考点方法
 
-
-
-
-
-
-
-
-
-
-        #endregion
-
-        #region 测量点方法
-
-
-
-
-
-
-        #endregion
 
         #region 选测Unit方法
         [RelayCommand]
@@ -1127,8 +1106,6 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         #endregion
 
         #region 公共方法
-
-       
         public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe)
         {
             _dieShift = recipeModule as DieShift;
@@ -1147,44 +1124,41 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
      
             CameraService = NavContainer.NavService.Services?.GetService<ICameraService>();
             MotionService = NavContainer.NavService.Services?.GetService<IMotionService>();
-
+            AxisX = MotionService?.AxisX;
+            AxisY = MotionService?.AxisY;
+            AxisZ = MotionService?.AxisZ;
+            AxisR = MotionService?.AxisR;
             CameraKeys.Clear();
             foreach (var camera in CameraService.GetCameraKeys())
             {
                 CameraKeys.Add(camera);
             }
-
-            AxisX = MotionService?.AxisX;
-            AxisY = MotionService?.AxisY;
-            AxisZ = MotionService?.AxisZ;
-            AxisR = MotionService?.AxisR;
             IsEnable = _dieShift.IsEnable;
-
-            
             IsHeightMeasure = _dieShift.IsHeightMeasure;
             IsYAxisReflection = _dieShift.IsYAxisReflection;
-        
-
-            if(_dieShift.MeasureDies != null)
+            UnitAllMarks.Clear();
+            foreach (var mark in _dieShift.MarkPositions)
             {
-                foreach (var die in _dieShift.MeasureDies)
-                {
-                    MeasureDies.Add(die);
-                }
+                UnitAllMarks.Add(mark);
             }
-            
-       
-            ObservableCollection<UnitInfo> units = new ObservableCollection<UnitInfo>();
-            foreach(var unit in _currentRecipe.WaferMapInfo.UnitInfos)
+            CoordTreeItems.Clear();
+            Coordinates.Clear();
+            foreach(var coord in _dieShift.CoordinatesInfos)
             {
-                foreach(var u in unit)
-                {
-                    units.Add(u);
-                }
+                Coordinates.Add(coord);
+                CoordTreeItems.Add(CreateCoordTreeItem(coord));
             }
-            UnitInfos = units;
 
-            if(_dieShift.MeasureUnits != null)
+            MeasureDies.Clear();
+            foreach (var die in _dieShift.MeasureDies)
+            {
+                MeasureDies.Add(die);
+            }
+
+
+
+
+            if (_dieShift.MeasureUnits != null)
             {
                 foreach(var unit in _dieShift.MeasureUnits)
                 {
@@ -1203,16 +1177,15 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             }
             try
             {
-           
-                _dieShift.MeasureDies = MeasureDies.ToList();
-                _dieShift.MeasureUnits = MeasureUnits.ToList();
                 _dieShift.IsEnable = IsEnable;
-              
-          
                 _dieShift.IsHeightMeasure = IsHeightMeasure;
                 _dieShift.IsYAxisReflection = IsYAxisReflection;
 
-                //_dieShift.ShiftRange = ra
+                _dieShift.MeasureUnits = MeasureUnits.ToList();
+                _dieShift.MarkPositions = UnitAllMarks.ToList();
+                _dieShift.CoordinatesInfos = Coordinates.ToList();
+                _dieShift.MeasureDies = MeasureDies.ToList();
+
                 SaveRecipeDataEvent?.Invoke(_currentRecipe);
             }
             catch (Exception ex)

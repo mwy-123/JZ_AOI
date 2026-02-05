@@ -46,6 +46,17 @@ namespace JZNB.AOI.Model.RecipeModel
             }
         }
 
+        //是否测高再拍照
+        private bool _isHeightMeasure = true;
+        public bool IsHeightMeasure
+        {
+            get => _isHeightMeasure;
+            set
+            {
+                SetProperty(ref _isHeightMeasure, value);
+            }
+        }
+
         private MarkType _referenceMarkType;
         public MarkType ReferenceMarkType
         {
@@ -83,12 +94,9 @@ namespace JZNB.AOI.Model.RecipeModel
         public double DeltaYRange { get; set; }
         public double DeltaRRange { get; set; }
         public double DeltaDistanceRange { get; set; }
-
-        
-
         public bool IsYAxisReflection { get; set; } = false;
 
-
+        //所有的Mark点
         private List<MarkPosition> markPositions = new List<MarkPosition>();
         public List<MarkPosition> MarkPositions
         {
@@ -98,17 +106,36 @@ namespace JZNB.AOI.Model.RecipeModel
                 SetProperty(ref markPositions, value);
             }
         }
+        
+        //可选的坐标系（基准）
+        private List<CoordinatesInfo> coordinatesInfos = new List<CoordinatesInfo>();
+        public List<CoordinatesInfo> CoordinatesInfos
+        {
+            get => coordinatesInfos;
+            set
+            {
+                SetProperty(ref coordinatesInfos, value);
+            }
+        }
 
-
-             
-
-        private List<DieInfo> _measureDies;
+        //一个unit内die的信息
+        private List<DieInfo> _measureDies = new List<DieInfo>();
         public List<DieInfo> MeasureDies
         {
             get => _measureDies;
             set
             {
                 SetProperty(ref _measureDies, value);
+            }
+        }
+
+        private List<UnitInfo> _measureUnits = new List<UnitInfo>();
+        public List<UnitInfo> MeasureUnits
+        {
+            get => _measureUnits;
+            set
+            {
+                SetProperty(ref _measureUnits, value);
             }
         }
 
@@ -122,15 +149,7 @@ namespace JZNB.AOI.Model.RecipeModel
             }
         }
 
-        private List<UnitInfo> _measureUnits = new List<UnitInfo>();
-        public List<UnitInfo> MeasureUnits
-        {
-            get => _measureUnits;
-            set
-            {
-                SetProperty(ref _measureUnits, value);
-            }
-        }
+
 
         private string _runningMarksPath = "";
         public void SetRunningMarksPath(string path)
@@ -150,15 +169,6 @@ namespace JZNB.AOI.Model.RecipeModel
             DisplayName = "Die Shift";
         }
 
-        private bool _isHeightMeasure = true;
-        public bool IsHeightMeasure
-        {
-            get => _isHeightMeasure;
-            set
-            {
-                SetProperty(ref _isHeightMeasure, value);
-            }
-        }
 
         public override bool Run(MeasureRecipe recipe)
         {

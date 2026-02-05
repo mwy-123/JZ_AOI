@@ -9,8 +9,9 @@ namespace JZNB.AOI.Model.Recipe
     public class DieShiftArgs
     {
         public string FuncName { get; set;}
-        public MarkPosition UnitReferenceMark1 { get; set; }
-        public MarkPosition UnitReferenceMark2 { get; set; }
+        //坐标系
+        public CoordinatesInfo Coordinates { get; set; }
+   
         public MarkPosition DieMark1 { get; set; }
         public MarkPosition DieMark2 { get; set; }
         public double XBase { get; set;}
