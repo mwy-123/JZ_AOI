@@ -160,7 +160,14 @@ namespace JZNB.AOI.Service.EFEM
             return $"MOV:CLOSE/{loadPort.ToString()};\r";
         }
 
-
+        /// <summary>
+        /// 主动获取有无Foup查询命令
+        /// </summary>
+        /// <returns></returns>
+        protected override string GetFoupStateCommand(eLoadPort loadPort)
+        {
+            return $"GET:STATE/{loadPort};\r";
+        }
 
         /// <summary>
         /// 获取CarrierID命令
@@ -669,6 +676,28 @@ namespace JZNB.AOI.Service.EFEM
                     }
 
                 }
+                else if (message.StartsWith("INF:STATE/LP1/"))
+                {
+                    str = message.Replace("INF:STATE/LP1/", "");
+                    str = str.Substring(0, str.IndexOf("/"));
+                    EFEMDevice.EFEMIOState.LP1FoupOn = str.ToUpper() == "PRESENT";
+                    if (EFEMDevice.EFEMIOState.LP1FoupOn != LP1OldState)
+                    {
+                        ProcessLP1OnOff();
+                    }
+                    LP1OldState = EFEMDevice.EFEMIOState.LP1FoupOn;
+                }
+                else if (message.StartsWith("INF:STATE/LP2/"))
+                {
+                    str = message.Replace("INF:STATE/LP2/", "");
+                    str = str.Substring(0, str.IndexOf("/"));
+                    EFEMDevice.EFEMIOState.LP2FoupOn = str.ToUpper() == "PRESENT";
+                    if (EFEMDevice.EFEMIOState.LP2FoupOn != LP2OldState)
+                    {
+                        ProcessLP2OnOff();
+                    }
+                    LP2OldState = EFEMDevice.EFEMIOState.LP2FoupOn;
+                }
                 else if (message.StartsWith("EVT:POD/LP1/"))
                 {
                     var state = message.Substring(message.LastIndexOf("/") + 1);
@@ -768,6 +797,46 @@ namespace JZNB.AOI.Service.EFEM
                 return false;
             }
         }
+
+
+        /// <summary>
+        /// 发送获取在料状态命令
+        /// </summary>
+        /// <returns></returns>
+        public override bool SendGetFoupStateCommand()
+        {
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
+            try
+            {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                string cmd = GetFoupStateCommand(eLoadPort.LP1);
+                if (!SendCommand(cmd))
+                {
+                    return false;
+                }
+
+
+                cmd = GetFoupStateCommand(eLoadPort.LP2);
+                if (!SendCommand(cmd))
+                {
+                    return false;
+                }
+
+                str = Utils.TryFindResource("SucceedStr", "Succeed");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+                return false;
+            }
+        }
+
 
     }
 

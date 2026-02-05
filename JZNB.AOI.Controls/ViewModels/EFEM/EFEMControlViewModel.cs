@@ -162,7 +162,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             Task.Run(() =>
             {
                 Commons.IsBusy = true;
-                efem.HomeAll();               
+                efem.HomeAll();
             }).ContinueWith(t =>
             {
                 Commons.IsBusy = false;
@@ -188,47 +188,49 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                         efem.PickFromLoadPort(arm, eLoadPort.LP1, SelectedSlot!);
                         break;
                     case ePickPlacePostion.LP2:
-                       efem.PickFromLoadPort(arm, eLoadPort.LP2, SelectedSlot!);
+                        efem.PickFromLoadPort(arm, eLoadPort.LP2, SelectedSlot!);
                         break;
                     case ePickPlacePostion.ALIGNER:
                         efem.PickFromAligner(arm);
                         break;
                     case ePickPlacePostion.STAGE:
-                        if (GlobalData.StageLoadPosition == null)
+                        if (!GlobalData.Simulation)
                         {
-                            break;
-                        }
-                        if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
-                        {
-                            break;
-                        }
+                            if (GlobalData.StageLoadPosition == null)
+                            {
+                                break;
+                            }
+                            if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
+                            {
+                                break;
+                            }
 
-                        if (!motion.AxisR!.MoveAbsolute(GlobalData.StageLoadPosition!.Theta))
-                        {
-                            break;
-                        }
+                            if (!motion.AxisR!.MoveAbsolute(GlobalData.StageLoadPosition!.Theta))
+                            {
+                                break;
+                            }
 
-                        if (!motion.IoControl!.SetDetachWafer_12Inch())
-                        {
-                            break;
-                        }
+                            if (!motion.IoControl!.SetDetachWafer_12Inch())
+                            {
+                                break;
+                            }
 
-                        if (!motion.IoControl!.SetPinCylinderUp(true))
-                        {
-                            break;
-                        }
+                            if (!motion.IoControl!.SetPinCylinderUp(true))
+                            {
+                                break;
+                            }
 
-                        if (!motion.IoControl.SetLLDoorOpen(true))
-                        {
-                            break;
+                            if (!motion.IoControl.SetLLDoorOpen(true))
+                            {
+                                break;
+                            }
                         }
-
                         efem.PickFromStage(arm);
                         break;
                     default:
                         break;
                 }
-               
+
             }).ContinueWith(t =>
             {
                 Commons.IsBusy = false;
@@ -257,62 +259,67 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                         efem.PlaceToLoadPort(arm, eLoadPort.LP2, SelectedSlot!);
                         break;
                     case ePickPlacePostion.ALIGNER:
-                       efem.PlaceToAligner(arm);
+                        efem.PlaceToAligner(arm);
                         break;
                     case ePickPlacePostion.STAGE:
-                        if(GlobalData.StageLoadPosition==null)
+                        if (!GlobalData.Simulation)
                         {
-                            break;
-                        }
-                         
-                        if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
-                        {
-                            break;
-                        }
+                            if (GlobalData.StageLoadPosition == null)
+                            {
+                                break;
+                            }
 
-                        if (!motion.AxisR!.MoveAbsolute(GlobalData.StageLoadPosition!.Theta))
-                        {
-                            break;
-                        }
+                            if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
+                            {
+                                break;
+                            }
 
-                        if (!motion.IoControl!.SetPinCylinderUp(true))
-                        {
-                            break;
-                        }
-                        if (!motion.IoControl.SetLLDoorOpen(true))
-                        {
-                            break;
+                            if (!motion.AxisR!.MoveAbsolute(GlobalData.StageLoadPosition!.Theta))
+                            {
+                                break;
+                            }
+
+                            if (!motion.IoControl!.SetPinCylinderUp(true))
+                            {
+                                break;
+                            }
+                            if (!motion.IoControl.SetLLDoorOpen(true))
+                            {
+                                break;
+                            }
+
                         }
 
                         efem.PlaceToStage(arm);
 
-                        if (!motion.IoControl.SetTopPinVacuoAttach(true))
+                        if (!GlobalData.Simulation)
                         {
-                            break;
+                            if (!motion.IoControl!.SetTopPinVacuoAttach(true))
+                            {
+                                break;
+                            }
+
+                            if (!motion.IoControl!.SetPinCylinderUp(false))
+                            {
+                                break;
+                            }
+
+
+                            if (!motion.IoControl.SetTopPinVacuoAttach(false))
+                            {
+                                break;
+                            }
+
+                            if (!motion.IoControl!.SetAttachWafer_12Inch())
+                            {
+                                break;
+                            }
                         }
-
-                        if (!motion.IoControl!.SetPinCylinderUp(false))
-                        {
-                            break;
-                        }
-
-
-                        if (!motion.IoControl.SetTopPinVacuoAttach(false))
-                        {
-                            break;
-                        }
-
-                        if (!motion.IoControl!.SetAttachWafer_12Inch())
-                        {
-                            break;
-                        }
-
-
                         break;
                     default:
                         break;
                 }
-               
+
             }).ContinueWith(t =>
             {
                 Commons.IsBusy = false;
@@ -608,8 +615,8 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 Commons.IsBusy = true;
                 var lp = (eLoadPort)Enum.Parse(typeof(eLoadPort), SelectedLoadPort!);
                 var mode = (eEFEMMode)Enum.Parse(typeof(eEFEMMode), SelectedMode!);
-                efem!.SetMode(lp,mode);
-                
+                efem!.SetMode(lp, mode);
+
             }).ContinueWith(t =>
             {
                 Commons.IsBusy = false;
@@ -625,7 +632,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             Task.Run(() =>
             {
                 Commons.IsBusy = true;
-                var lp = (eLoadPort)Enum.Parse(typeof(eLoadPort), SelectedLoadPort!);             
+                var lp = (eLoadPort)Enum.Parse(typeof(eLoadPort), SelectedLoadPort!);
                 efem!.GetMode(lp, out _);
 
             }).ContinueWith(t =>
@@ -637,7 +644,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
 
         BaseEFEMService efem;
         IMotionService motion;
-        public EFEMControlViewModel(BaseEFEMService efem,IMotionService motion)
+        public EFEMControlViewModel(BaseEFEMService efem, IMotionService motion)
         {
             this.motion = motion;
             this.efem = efem;

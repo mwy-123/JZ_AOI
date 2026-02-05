@@ -757,24 +757,28 @@ namespace JZNB.AOI.Service.Sequence
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
             if (armDevice.Wafer != null && !armDevice.Wafer.IsMeasured && EFEMDevice.Stage.Wafer == null)
             {
-                if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
+                if(!GlobalData.Simulation)
                 {
-                    return false;
-                }
+                    if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
+                    {
+                        return false;
+                    }
 
-                if (!motion.AxisR!.MoveAbsolute(GlobalData.StageLoadPosition!.Theta))
-                {
-                    return false;
-                }
+                    if (!motion.AxisR!.MoveAbsolute(GlobalData.StageLoadPosition!.Theta))
+                    {
+                        return false;
+                    }
 
-                if (!motion.IoControl!.SetPinCylinderUp(true))
-                {
-                    return false;
+                    if (!motion.IoControl!.SetPinCylinderUp(true))
+                    {
+                        return false;
+                    }
+                    if (!motion.IoControl.SetLLDoorOpen(true))
+                    {
+                        return false;
+                    }
                 }
-                if (!motion.IoControl.SetLLDoorOpen(true))
-                {
-                    return false;
-                }
+                
                 var result = efem!.PlaceToStage(arm, armDevice.Wafer.InSlot);
                 if (result)
                 {
@@ -797,25 +801,29 @@ namespace JZNB.AOI.Service.Sequence
                 {
                     return false; 
                 }
-                if (!motion.IoControl.SetTopPinVacuoAttach(true))
+                if (!GlobalData.Simulation)
                 {
-                    return false;
-                }
+                    if (!motion.IoControl.SetTopPinVacuoAttach(true))
+                    {
+                        return false;
+                    }
 
-                if (!motion.IoControl!.SetPinCylinderUp(false))
-                {
-                    return false;
-                }
+                    if (!motion.IoControl!.SetPinCylinderUp(false))
+                    {
+                        return false;
+                    }
 
 
-                if (!motion.IoControl.SetTopPinVacuoAttach(false))
-                {
-                    return false;
-                }
+                    if (!motion.IoControl.SetTopPinVacuoAttach(false))
+                    {
+                        return false;
+                    }
 
-                if (!motion.IoControl!.SetAttachWafer_12Inch())
-                {
-                    return false;
+                    if (!motion.IoControl!.SetAttachWafer_12Inch())
+                    {
+                        return false;
+                    }
+
                 }
 
                 return true;
@@ -836,30 +844,34 @@ namespace JZNB.AOI.Service.Sequence
                 LogService.Instance.Debug($"MeasureTask.Result is {MeasureTask.Result}");
                 return false;
             }
-            if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
+            if (!GlobalData.Simulation)
             {
-                return false;
-            }
+                if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
+                {
+                    return false;
+                }
 
-            if (!motion.AxisR!.MoveAbsolute(GlobalData.StageLoadPosition!.Theta))
-            {
-                return false;
-            }
+                if (!motion.AxisR!.MoveAbsolute(GlobalData.StageLoadPosition!.Theta))
+                {
+                    return false;
+                }
 
-            if (!motion.IoControl!.SetDetachWafer_12Inch())
-            {
-                return false;
-            }
+                if (!motion.IoControl!.SetDetachWafer_12Inch())
+                {
+                    return false;
+                }
 
-            if (!motion.IoControl!.SetPinCylinderUp(true))
-            {
-                return false;
-            }
+                if (!motion.IoControl!.SetPinCylinderUp(true))
+                {
+                    return false;
+                }
 
-            if (!motion.IoControl.SetLLDoorOpen(true))
-            {
-                return false;
+                if (!motion.IoControl.SetLLDoorOpen(true))
+                {
+                    return false;
+                }
             }
+              
 
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
             eEFEMDevice pos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;

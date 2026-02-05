@@ -58,13 +58,21 @@ namespace JZNB.AOI.Main.ViewModels
         [ObservableProperty]
         private bool isSensorInitOK;
 
+        [NotifyCanExecuteChangedFor(nameof(InitCommand))]
+        [ObservableProperty]
+        private bool isBusy;
 
+        private bool CanExecute()
+        {
+            return !IsBusy;
+        }
 
         List<Task<bool>> tasks = new List<Task<bool>>();
 
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(CanExecute))]
         private void Init(Window window)
         {
+            IsBusy = true;
             var efemTask = Task.Run(() =>
             {
                 #region efem
@@ -292,16 +300,23 @@ namespace JZNB.AOI.Main.ViewModels
 
 
             Task.WhenAll(efemTask, motionTask, redTurretTask,whiteTurretTask, sensorTask).ContinueWith(t =>
-            {
+            {               
                 Task.Delay(1000).Wait();
                 if (IsEFEMInitOK && IsMotionInitOK && IsCameraInitOK && IsRedTurretInitOK && IsWhiteTurretInitOK && IsSensorInitOK)
                 {
+                    GlobalData.IsAllInitOK = true;
                     Utils.InvokeOnUIThread(() =>
                     {
                         window.DialogResult = true;
                         window.Close();
                     });
                 }
+                Utils.InvokeOnUIThread(() =>
+                {
+                    IsBusy = false;
+                });
+
+
             });
         }
     }

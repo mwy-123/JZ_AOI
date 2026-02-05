@@ -410,6 +410,16 @@ namespace JZNB.AOI.Service.EFEM
             return $"GET:STATE/TRACK;\r";
         }
 
+
+        /// <summary>
+        /// 主动获取有无Foup查询命令
+        /// </summary>
+        /// <returns></returns>
+        protected virtual string GetFoupStateCommand(eLoadPort loadPort)
+        {
+            return "";
+        }
+
         /// <summary>
         /// 获取CarrierID命令
         /// </summary>
@@ -1023,6 +1033,21 @@ namespace JZNB.AOI.Service.EFEM
         }
 
 
+
+        /// <summary>
+        /// 发送获取在料状态
+        /// </summary>
+        /// <returns></returns>
+        public virtual bool SendGetFoupStateCommand()
+        {
+            return true;
+        }
+
+
+        /// <summary>
+        /// 检查EFEM是否ready
+        /// </summary>
+        /// <returns></returns>
         public bool IsReady()
         {
             return CheckProperty(nameof(Flag.IsAckReady), GlobalData.EFEM.NoMoveTimeout);

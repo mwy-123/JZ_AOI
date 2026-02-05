@@ -152,6 +152,8 @@ namespace JZNB.AOI.Auto.ViewModel
             this.motion = motion;
             this.motion.IOSafetyEvent += Motion_IOSafetyEvent;
 
+         
+
             StartRunJobQueueTask();
 
             WeakReferenceMessenger.Default.Register<string, string>(this, Commons.TOKEN_RUN_JOB_S2F41, (sender, lot) =>
@@ -180,6 +182,11 @@ namespace JZNB.AOI.Auto.ViewModel
                 GlobalData.JobEvent.Set();
             });
             InitEAPFunc();
+            efem.SendGetFoupStateCommand();
+            if (GlobalData.IsAllInitOK)
+            {
+                eap.ReportInitCompletedEvent();
+            }
 
         }
 
@@ -356,6 +363,7 @@ namespace JZNB.AOI.Auto.ViewModel
                         eap.ReportAlarm(AlarmType.OpenCloseDoorAlarm);
                         return false;
                     }
+                    WeakReferenceMessenger.Default.Send<string, string>("", Commons.TOKEN_UPDATE_LOADPORT_AFTER_CLOSED);
                     if (!efem.Undock(loadPort))
                     {
                         eap.ReportAlarm(AlarmType.DockUndockAlarm);
@@ -662,7 +670,7 @@ namespace JZNB.AOI.Auto.ViewModel
             Commons.IsBusy = true;
 
             var str = "";
-            if (GlobalData.StageLoadPosition == null)
+            if (GlobalData.Simulation || GlobalData.StageLoadPosition == null)
             {
                 Commons.IsBusy = false;
                 GlobalData.JobEvent.Set();
