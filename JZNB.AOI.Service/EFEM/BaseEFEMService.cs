@@ -2155,7 +2155,7 @@ namespace JZNB.AOI.Service.EFEM
                     return false;
                 }
 
-                if (!CheckProperty(nameof(Flag.IsHomeAll), GlobalData.EFEM.MoveTimeout))
+                if (!CheckProperty(nameof(Flag.IsHomeAll), GlobalData.EFEM.InitTimeout))
                 {
                     return false;
                 }
