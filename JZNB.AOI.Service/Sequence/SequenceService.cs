@@ -750,31 +750,31 @@ namespace JZNB.AOI.Service.Sequence
         public bool PlaceToStageSequence(eARM arm)
         {
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
-            {
-                return false;
-            }
-
-            if (!motion.AxisR!.MoveAbsolute(GlobalData.StageLoadPosition!.Theta))
-            {
-                return false;
-            }
-
-            if (!motion.IoControl!.SetPinCylinderUp(true))
-            {
-                return false;
-            }
-            if (!motion.IoControl.SetLLDoorOpen(true))
-            {
-                return false;
-            }
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);          
 
             eEFEMDevice unoccupyPos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
 
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
             if (armDevice.Wafer != null && !armDevice.Wafer.IsMeasured && EFEMDevice.Stage.Wafer == null)
             {
+                if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
+                {
+                    return false;
+                }
+
+                if (!motion.AxisR!.MoveAbsolute(GlobalData.StageLoadPosition!.Theta))
+                {
+                    return false;
+                }
+
+                if (!motion.IoControl!.SetPinCylinderUp(true))
+                {
+                    return false;
+                }
+                if (!motion.IoControl.SetLLDoorOpen(true))
+                {
+                    return false;
+                }
                 var result = efem!.PlaceToStage(arm, armDevice.Wafer.InSlot);
                 if (result)
                 {
@@ -865,13 +865,12 @@ namespace JZNB.AOI.Service.Sequence
             eEFEMDevice pos = arm == eARM.ARM1 ? eEFEMDevice.ARM1 : eEFEMDevice.ARM2;
             if (armDevice.Wafer == null && EFEMDevice.Stage.Wafer != null)
             {
-                var result = efem!.GoToStage(arm);
-                if (result)
+                if (!efem!.GoToStage(arm))
                 {
                     eap.ReportAlarm(AlarmType.GoToAlarm);
                     return false;
                 }
-                result = efem!.PickFromStage(arm, EFEMDevice.Stage.Wafer.InSlot);
+                var result = efem!.PickFromStage(arm, EFEMDevice.Stage.Wafer.InSlot);
                 if (result)
                 {
                     if (!UpdateWaferPresence(EFEMDevice.Stage.Wafer, pos))
