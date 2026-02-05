@@ -476,13 +476,15 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
         partial void OnSelectedImageContextChanged(DieGapImageContext? value)
         {
+            ImageDisplayService.ClearWindow();
             CurImageSource = value?.FrameData;
+            CurrentFrameData = value?.FrameData;
             CurrentImageSourceHint = value == null ? "当前图像：未选择" : $"当前图像：{value.ImageName}";
             LastMeasureSummary = value == null ? "ROI=0" : $"ROI={value.Rois.Count}";
-
+            HideAllROI();
             ImageDisplayService?.ClearROIs();
         }
-
+ 
         private DieGapImageContext AddImageContext(FrameData frame, string imageName, string sourceType, string? sourcePath = null)
         {
             var ctx = new DieGapImageContext
@@ -507,14 +509,19 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         [RelayCommand]
         private void SelectThumbnail(ThumbnailImageItem? item)
         {
+            SelectedImageContext = item.Context;
             if (item?.Context != null)
             {
-                SelectedImageContext = item.Context;
+                CurrentFrameData = item.Context.FrameData;
+                CurrentImageSourceHint = $"当前图像：{item.FileName}";
                 StatusText = $"当前大图: {item.FileName}";
                 return;
             }
 
             if (item?.FrameData == null) return;
+            SelectedImageContext = null;
+
+            CurrentFrameData = item.FrameData;
             CurImageSource = item.FrameData;
             CurrentImageSourceHint = $"当前图像：缩略图 - {item.FileName}";
             StatusText = $"当前大图: {item.FileName}";
@@ -733,11 +740,12 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
             using var bmp = new Bitmap(dlg.FileName);
             LocalImageForRoi = FrameData.FromBitmap((Bitmap)bmp.Clone());
             LocalImageForRoiPath = dlg.FileName;
-
+            ImageDisplayService.ClearWindow();
             var imageName = $"Local_{Path.GetFileName(dlg.FileName)}";
             var ctx = AddImageContext(LocalImageForRoi, imageName, sourceType: "Local", sourcePath: dlg.FileName);
             PushThumbnail(LocalImageForRoi, imageName, ThumbnailImages.Count + 1, ctx);
 
+            CurrentFrameData = LocalImageForRoi;
             CurrentImageSourceHint = $"当前图像：本地 - {Path.GetFileName(dlg.FileName)}";
             StatusText = $"已加载本地图用于ROI：{dlg.FileName}";
 
@@ -755,7 +763,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         {
             LocalImageForRoi = null;
             LocalImageForRoiPath = null;
-
+            CurrentFrameData = null;
             CurrentImageSourceHint = "当前图像：未选择";
             StatusText = "已清除本地缓存（不删除缩略图/上下文）";
         }
@@ -1039,6 +1047,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         private void ClearResults()
         {
             DieGapResults.Clear();
+            ClearAllRoi();
             RefreshReportSummary();
             StatusText = "已清空结果";
         }
