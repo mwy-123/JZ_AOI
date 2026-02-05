@@ -410,6 +410,16 @@ namespace JZNB.AOI.Service.EFEM
             return $"GET:STATE/TRACK;\r";
         }
 
+
+        /// <summary>
+        /// 主动获取有无Foup查询命令
+        /// </summary>
+        /// <returns></returns>
+        protected virtual string GetFoupStateCommand(eLoadPort loadPort)
+        {
+            return "";
+        }
+
         /// <summary>
         /// 获取CarrierID命令
         /// </summary>
@@ -458,6 +468,17 @@ namespace JZNB.AOI.Service.EFEM
         protected virtual string GetSetModeCommand(eLoadPort loadPort, eEFEMMode mode)
         {
             return $"SET:MODE/{loadPort.ToString().Trim('L')}/{mode.ToString()};\r";
+        }
+
+        /// <summary>
+        /// 获取模式指令
+        /// </summary>
+        /// <param name="loadPort">LoadPort</param>
+        /// <param name="mode">模式</param>
+        /// <returns></returns>
+        protected virtual string GetModeCommand(eLoadPort loadPort, eEFEMMode mode)
+        {
+            return $"GET:MODE/{loadPort.ToString().Trim('L')}/{mode.ToString()};\r";
         }
 
         /// <summary>
@@ -611,10 +632,24 @@ namespace JZNB.AOI.Service.EFEM
         {
             try
             {
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}-{message} start", ModuleName);
-                Thread.Sleep(1000);//dxm
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}-{message} {str}", ModuleName);
                 var isStr = Utils.TryFindResource("IsStr", "is");
-                if (message.StartsWith("INF:INIT/ALL"))
+                if (message.StartsWith("ABS:"))
+                {
+                    str = Utils.TryFindResource("ABSMessageReceivedStr", "ABS Message Received");
+                    LogService.Instance.Warn($"{str}", ModuleName);
+                    GlobalData.EmergencyStop = true;
+                    LogService.Instance.Warn($"GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
+                }
+                else if (message.StartsWith("INF:READY/COMM"))
+                {
+                    str = message.Replace("INF", "ACK");
+                    SendCommand(str + ";\r");
+                    Flag.IsAckReady = true;
+                    LogService.Instance.Debug($" Flag.IsAckReady {isStr} {Flag.IsAckReady}", ModuleName);
+                }
+                else if (message.StartsWith("INF:INIT/ALL"))
                 {
                     Flag.IsHomeAll = true;
                     LogService.Instance.Debug($"Flag.IsHomeAll {isStr} {Flag.IsHomeAll}", ModuleName);
@@ -902,7 +937,7 @@ namespace JZNB.AOI.Service.EFEM
 
                 string response = message.Replace("INF:", "ACK:") + ";\r";
                 Client!.SendString(response);
-                var str = Utils.TryFindResource("EndStr", "end");
+                str = Utils.TryFindResource("EndStr", "end");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             }
             catch (Exception ex)
@@ -998,6 +1033,21 @@ namespace JZNB.AOI.Service.EFEM
         }
 
 
+
+        /// <summary>
+        /// 发送获取在料状态
+        /// </summary>
+        /// <returns></returns>
+        public virtual bool SendGetFoupStateCommand()
+        {
+            return true;
+        }
+
+
+        /// <summary>
+        /// 检查EFEM是否ready
+        /// </summary>
+        /// <returns></returns>
         public bool IsReady()
         {
             return CheckProperty(nameof(Flag.IsAckReady), GlobalData.EFEM.NoMoveTimeout);
@@ -1036,7 +1086,7 @@ namespace JZNB.AOI.Service.EFEM
 
                 if (EFEMDevice.EFEMIOState.LP1FoupOn)
                 {
-                    Task.Delay(3000).Wait();// 等待3秒保证E84通讯完成
+                    Task.Delay(5000).Wait();// 等待3秒保证E84通讯完成
                     var tmp = Utils.TryFindResource("LP1FoupOnStr", "LP1 Foup on");
                     LogService.Instance.Info(tmp, ModuleName);
 
@@ -1114,10 +1164,10 @@ namespace JZNB.AOI.Service.EFEM
 
                 if (EFEMDevice.EFEMIOState.LP2FoupOn)
                 {
-                    Task.Delay(3000).Wait();// 等待3秒保证E84通讯完成
-                    var tmp = Utils.TryFindResource("LP1FoupOnStr", "LP1 Foup on");
+                    Task.Delay(5000).Wait();// 等待3秒保证E84通讯完成
+                    var tmp = Utils.TryFindResource("LP2FoupOnStr", "LP2 Foup on");
                     LogService.Instance.Info(tmp, ModuleName);
-                    if (GetCarrierID(eLoadPort.LP2, out string carrierID))
+                    if (!GetCarrierID(eLoadPort.LP2, out string carrierID))
                     {
                         var str1 = Utils.TryFindResource("GetCarrierIDStr", "Get carrierID");
                         var str2 = Utils.TryFindResource("FailedStr", "Failed");
@@ -1157,7 +1207,7 @@ namespace JZNB.AOI.Service.EFEM
                     var tmp = Utils.TryFindResource("LP2FoupOffStr", "LP2 Foup off");
                     LogService.Instance.Info(tmp, ModuleName);
 
-                    eap.ReportMaterialRemoved(loadPortNum, EFEMDevice.LP1.CarrierID);
+                    eap.ReportMaterialRemoved(loadPortNum, EFEMDevice.LP2.CarrierID);
                     eap.ReportReadyToUnload(loadPortNum);//天车可以放下一个了
 
                     str = Utils.TryFindResource("RemoveCarrierIDByKeyStr", "Remove CarrierID By Key");
@@ -2105,7 +2155,7 @@ namespace JZNB.AOI.Service.EFEM
                     return false;
                 }
 
-                if (!CheckProperty(nameof(Flag.IsHomeAll), GlobalData.EFEM.MoveTimeout))
+                if (!CheckProperty(nameof(Flag.IsHomeAll), GlobalData.EFEM.InitTimeout))
                 {
                     return false;
                 }
@@ -2281,13 +2331,14 @@ namespace JZNB.AOI.Service.EFEM
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 LogService.Instance.Debug($"LoadPort:{loadPort}", ModuleName);
+                Flag.IsSetModeNow = true;
                 if (loadPort == eLoadPort.LP1)
                 {
                     Flag.IsSetModeLP1 = false;
                 }
                 else
                 {
-                    Flag.IsSetModeLP1 = false;
+                    Flag.IsSetModeLP2 = false;
                 }
                 string cmd = GetSetModeCommand(loadPort, mode);
                 if (!SendCommand(cmd))
@@ -2312,7 +2363,63 @@ namespace JZNB.AOI.Service.EFEM
                 {
                     var carrierID = loadPort == eLoadPort.LP1 ? LP1CarrierID : LP2CarrierID;
                     eap.ReportAccessModeChanged((int)loadPort, carrierID, (int)mode);
+                }               
+                return result;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"{MethodBase.GetCurrentMethod()?.Name}-{ex}", ModuleName);
+                return false;
+            }
+        }
+
+
+        /// <summary>
+        /// 获取模式
+        /// </summary>
+        /// <param name="loadPort">LoadPort</param>
+        /// <param name="mode">模式</param>
+        /// <returns></returns>
+        public bool GetMode(eLoadPort loadPort, out eEFEMMode mode)
+        {
+            mode = eEFEMMode.AUTO;
+            if (!GlobalData.CommonConfig.EFEMEnable)
+            {
+                return true;
+            }
+            try
+            {
+                var str = Utils.TryFindResource("StartStr", "Start");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+                LogService.Instance.Debug($"LoadPort:{loadPort}", ModuleName);  
+                Flag.IsGetModeNow = true;
+                if (loadPort == eLoadPort.LP1)
+                {
+                    Flag.IsGetModeLP1 = false;
                 }
+                else
+                {
+                    Flag.IsGetModeLP2 = false;
+                }
+                string cmd = GetModeCommand(loadPort, mode);
+                if (!SendCommand(cmd))
+                {
+                    return false;
+                }
+                var result = false;
+                if (loadPort == eLoadPort.LP1)
+                {
+                    result = CheckProperty(nameof(Flag.IsGetModeLP1), GlobalData.EFEM.NoMoveTimeout);
+                }
+                else
+                {
+                    result = CheckProperty(nameof(Flag.IsGetModeLP2), GlobalData.EFEM.NoMoveTimeout);
+                }
+
+                var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
+                var str2 = Utils.TryFindResource("FailedStr", "Failed");
+                string msg = result ? str1 : str2;
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}", ModuleName);               
                 return result;
             }
             catch (Exception ex)
@@ -2428,7 +2535,7 @@ namespace JZNB.AOI.Service.EFEM
                     return false;
                 }
 
-                if (!CheckProperty(nameof(Flag.IsGoToStage), GlobalData.EFEM.NoMoveTimeout))
+                if (!CheckProperty(nameof(Flag.IsGoToStage), GlobalData.EFEM.MoveTimeout))
                 {
                     return false;
                 }

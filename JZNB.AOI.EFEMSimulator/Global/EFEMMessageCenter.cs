@@ -151,7 +151,7 @@ namespace JZNB.AOI.EFEMSimulator.Global
             }
             else if (msg.StartsWith("SET:"))
             {
-                var response = msg.Replace("SET:", "ACK:");
+                var response = msg.Replace("SET:", "INF:");
                 WeakReferenceMessenger.Default.Send(new CommandInfo()
                 {
                     DateTime = DateTime.Now,
@@ -206,7 +206,7 @@ namespace JZNB.AOI.EFEMSimulator.Global
             }
             else if (msg.StartsWith("GET:MAPDT/WTR"))
             {
-                var response = msg.Replace("GET:", "INF:").Trim(new char[] { '\r', '\n', ';' }) + "/EE;\r";
+                var response = msg.Replace("GET:", "INF:").Trim(new char[] { '\r', '\n', ';' }) + "/EE/;\r";
                 WeakReferenceMessenger.Default.Send(new CommandInfo()
                 {
                     DateTime = DateTime.Now,
@@ -215,7 +215,7 @@ namespace JZNB.AOI.EFEMSimulator.Global
                 });
                 Write(response);
 
-                response = msg.Replace("GET:", "EVT:").Trim(new char[] { '\r', '\n', ';' }) + "/EE;\r";
+                response = msg.Replace("GET:", "EVT:").Trim(new char[] { '\r', '\n', ';' }) + "/EE/;\r";
                 WeakReferenceMessenger.Default.Send(new CommandInfo()
                 {
                     DateTime = DateTime.Now,
@@ -228,7 +228,7 @@ namespace JZNB.AOI.EFEMSimulator.Global
             }
             else if (msg.StartsWith("GET:MAPDT/ALIGNER"))
             {
-                var response = msg.Replace("GET:", "INF:").Trim(new char[] { '\r', '\n', ';' }) + "/E;\r";
+                var response = msg.Replace("GET:", "INF:").Trim(new char[] { '\r', '\n', ';' }) + "/E/;\r";
                 WeakReferenceMessenger.Default.Send(new CommandInfo()
                 {
                     DateTime = DateTime.Now,
@@ -237,7 +237,7 @@ namespace JZNB.AOI.EFEMSimulator.Global
                 });
                 Write(response);
 
-                response = msg.Replace("GET:", "EVT:").Trim(new char[] { '\r', '\n', ';' }) + "/E;\r";
+                response = msg.Replace("GET:", "EVT:").Trim(new char[] { '\r', '\n', ';' }) + "/E/;\r";
                 WeakReferenceMessenger.Default.Send(new CommandInfo()
                 {
                     DateTime = DateTime.Now,
@@ -272,7 +272,33 @@ namespace JZNB.AOI.EFEMSimulator.Global
                 Write(response);
 
             }
-            
+
+            else if (msg.StartsWith("GET:MODE"))
+            {
+                var response = msg.Replace("GET:", "INF:").Trim(new char[] { '\r', '\n', ';' }) + ";\r";
+                WeakReferenceMessenger.Default.Send(new CommandInfo()
+                {
+                    DateTime = DateTime.Now,
+                    Direction = eDirection.SEND,
+                    Command = response
+                });
+                Write(response);
+
+            }
+
+            else if (msg.StartsWith("GET:STATE/LP"))
+            {
+                var response = msg.Replace("GET:", "INF:").Trim(new char[] { '\r', '\n', ';' }) + "/NORMAL/IDLE/PRESENT/CLOSED;\r";
+                WeakReferenceMessenger.Default.Send(new CommandInfo()
+                {
+                    DateTime = DateTime.Now,
+                    Direction = eDirection.SEND,
+                    Command = response
+                });
+                Write(response);
+
+            }
+
 
         }
 

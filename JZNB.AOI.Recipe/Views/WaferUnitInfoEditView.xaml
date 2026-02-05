@@ -57,15 +57,6 @@
                                         </StackPanel>
                                     </StackPanel>
                                 </GroupBox>
-                                <GroupBox Margin="10,5" Style="{DynamicResource BaseStyle}" Header="Set Die number" >
-                                    <StackPanel>
-                                        <StackPanel Margin="5,0" Orientation="Horizontal">
-                                            <TextBlock Text="{DynamicResource DieNumber}" VerticalAlignment="Center"/>
-                                            <TextBlock Text=":" Margin="3" VerticalAlignment="Center"/>
-                                            <TextBox ToolTip="{DynamicResource DieNumberTips}" Width="40" Text="{Binding DieNumber}" VerticalAlignment="Center"/>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </GroupBox>
                                 <GroupBox Margin="10,5" Style="{DynamicResource BaseStyle}" Header="{DynamicResource UnitList}">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal">

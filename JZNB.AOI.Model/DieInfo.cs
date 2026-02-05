@@ -240,6 +240,7 @@ namespace JZNB.AOI.Model
         }
 
         private MarkPosition _leftBottomPosition = new MarkPosition("LeftBottomPosition");
+
         /// <summary>
         ///  Die 左下方点位数据
         /// </summary>
@@ -334,7 +335,7 @@ namespace JZNB.AOI.Model
         {
             return Index.ToString();
         }
-        // 使用序列化实现深拷贝的替代方法（如果需要）
+        // 使用序列化实现深拷贝的替代方法
         public DieInfo DeepCopyBySerialization()
         {
             if (this == null) return null;

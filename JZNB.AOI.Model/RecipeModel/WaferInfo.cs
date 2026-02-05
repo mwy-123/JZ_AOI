@@ -8,6 +8,7 @@ namespace JZNB.AOI.Model.RecipeModel
     [Serializable]
     public partial class WaferInfo : RecipeModuleBase
     {
+
         /// <summary>
         /// 晶圆尺寸
         /// </summary>
@@ -25,6 +26,8 @@ namespace JZNB.AOI.Model.RecipeModel
         /// </summary>
         [ObservableProperty]
         private double waferRadius = 150;
+
+        public int DieCount { get; set; } = 1;
 
         private double loadWaferAngle = 0;
         public double LoadWaferAngle

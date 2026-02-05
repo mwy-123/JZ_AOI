@@ -219,7 +219,7 @@ namespace JZNB.AOI.Controls.ViewModels.Common
 
         public void UpdataStageLoadPosition()
         {
-            CommonPosition position = GlobalData.CommonPositions.FirstOrDefault(p => p.Name == "上料位")!;
+            CommonPosition position = GlobalData.CommonPositions.FirstOrDefault(p => p.Name == "LoadPosition")!;
             if (position != null)
             {
                 GlobalData.StageLoadPosition = new Position { X = position.X, Y = position.Y, Z = position.Z, Theta = position.R };

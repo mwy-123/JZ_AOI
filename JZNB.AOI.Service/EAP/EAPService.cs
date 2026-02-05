@@ -861,6 +861,12 @@ namespace JZNB.AOI.Service.EAP
             EAPEntry.Instance.ReportEvent(eEventName.Occupied);
         }
 
+        public void ReportInitCompletedEvent()
+        {
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}", ModuleName);
+            EAPEntry.Instance.ReportEvent(eEventName.InitCompleted);
+        }
+
         public void ReportUnoccupiedEvent(AutoWaferInfo wafer, eEFEMDevice location)
         {
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{wafer.WaferID} {location}", ModuleName);

@@ -40,7 +40,8 @@ namespace JZNB.AOI.Recipe.ViewModel
         [ObservableProperty]
         private double _waferColCount = 0;
 
-
+        [ObservableProperty]
+        private int _dieCount = 1;
 
         public event Action<MeasureRecipe> SaveRecipeDataEvent;
         
@@ -79,6 +80,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             WaferRowCount = _waferInfo.WaferRowCount;
             WaferColCount = _waferInfo.WaferColCount;
             LoadWaferAngle = _waferInfo.LoadWaferAngle;
+            DieCount = _waferInfo.DieCount;
         }
 
         public bool SaveRecipeData()
@@ -89,6 +91,8 @@ namespace JZNB.AOI.Recipe.ViewModel
                 _waferInfo.FiducialType = FiducialType;
                 _waferInfo.CycleCount = CycleCount;
                 _waferInfo.LoadWaferAngle = LoadWaferAngle;
+                _waferInfo.DieCount = DieCount;
+
             }
             catch (Exception ex)
             {

@@ -152,6 +152,8 @@ namespace JZNB.AOI.Auto.ViewModel
             this.motion = motion;
             this.motion.IOSafetyEvent += Motion_IOSafetyEvent;
 
+         
+
             StartRunJobQueueTask();
 
             WeakReferenceMessenger.Default.Register<string, string>(this, Commons.TOKEN_RUN_JOB_S2F41, (sender, lot) =>
@@ -180,6 +182,11 @@ namespace JZNB.AOI.Auto.ViewModel
                 GlobalData.JobEvent.Set();
             });
             InitEAPFunc();
+            efem.SendGetFoupStateCommand();
+            if (GlobalData.IsAllInitOK)
+            {
+                eap.ReportInitCompletedEvent();
+            }
 
         }
 
@@ -356,6 +363,7 @@ namespace JZNB.AOI.Auto.ViewModel
                         eap.ReportAlarm(AlarmType.OpenCloseDoorAlarm);
                         return false;
                     }
+                    WeakReferenceMessenger.Default.Send<string, string>("", Commons.TOKEN_UPDATE_LOADPORT_AFTER_CLOSED);
                     if (!efem.Undock(loadPort))
                     {
                         eap.ReportAlarm(AlarmType.DockUndockAlarm);
@@ -516,6 +524,10 @@ namespace JZNB.AOI.Auto.ViewModel
                 str = Utils.TryFindResource("StartRunSequenceStr", "Start to run sequence");
                 LogService.Instance.Info($"{str}", ModuleName);
 
+                seq!.AlignAngle = recipe.WaferInfo.LoadWaferAngle;
+                str = Utils.TryFindResource("AlignAngleIsStr", "Align Angle Is");
+                LogService.Instance.Info($"{str}:{seq!.AlignAngle}", ModuleName);
+
                 for (int i = 1; i <= recipe.WaferInfo.CycleCount; i++)
                 {
                     str = Utils.TryFindResource("CycleTimeStr", "Cycle Time");
@@ -662,7 +674,7 @@ namespace JZNB.AOI.Auto.ViewModel
             Commons.IsBusy = true;
 
             var str = "";
-            if(GlobalData.StageLoadPosition==null)
+            if (GlobalData.CommonConfig.ACSEnable && GlobalData.StageLoadPosition == null)
             {
                 Commons.IsBusy = false;
                 GlobalData.JobEvent.Set();

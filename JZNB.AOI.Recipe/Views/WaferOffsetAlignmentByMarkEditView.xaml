@@ -97,10 +97,10 @@
                     <Button Content="Offset Alignment" Command="{Binding TestFindOffsetMarkCommand}"  Margin="5,0"/>
                     <TextBlock Margin="3,0" Text="{DynamicResource ScoreStr}" VerticalAlignment="Center"/>
                     <TextBlock Text=":" VerticalAlignment="Center" Margin="3,0"/>
-                    <TextBlock Text="{Binding OffsetMarkScore,StringFormat={}{0:F3}}"  Width="30" VerticalAlignment="Center" Margin="3,0"/>
-                    <TextBlock Text="{Binding OffsetValue.X,StringFormat={}{0:F8}}" Width="30" VerticalAlignment="Center" Margin="3,0"/>
+                    <TextBlock Text="{Binding OffsetMarkScore,StringFormat={}{0:F3}}"  MinWidth="50" VerticalAlignment="Center" Margin="3,0"/>
+                    <TextBlock Text="{Binding OffsetValue.X,StringFormat={}{0:F8}}" MinWidth="80" VerticalAlignment="Center" Margin="3,0"/>
                     <TextBlock Text="-" VerticalAlignment="Center" Margin="3,0"/>
-                    <TextBlock Text="{Binding OffsetValue.Y,StringFormat={}{0:F8}}" Width="30" VerticalAlignment="Center" Margin="3,0"/>
+                    <TextBlock Text="{Binding OffsetValue.Y,StringFormat={}{0:F8}}" MinWidth="80" VerticalAlignment="Center" Margin="3,0"/>
                 </StackPanel>
                 <Grid>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">

@@ -34,7 +34,7 @@
                             MouseLeftButtonUp="ImageContainer_MouseLeftButtonUp"
                             MouseLeave="ImageContainer_MouseLeave">
 
-                        <Image x:Name="MainImage" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Source="{Binding ImageSource, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                        <Image x:Name="MainImage"  HorizontalAlignment="Center" VerticalAlignment="Center" Source="{Binding ImageSource, RelativeSource={RelativeSource AncestorType=UserControl}}">
                             <Image.RenderTransform>
                                 <TransformGroup>
                                     <ScaleTransform x:Name="ImageScaleTransform"/>

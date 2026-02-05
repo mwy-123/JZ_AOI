@@ -124,6 +124,11 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
 
             });
 
+            WeakReferenceMessenger.Default.Register<string,string>(this, Commons.TOKEN_UPDATE_LOADPORT_AFTER_CLOSED, (sender, Data) =>
+            {
+                UpdateLoadPortAfterClosed();
+            });
+
             WeakReferenceMessenger.Default.Register<Tuple<int,int>, string>(this, Commons.TOKEN_UPDATE_CYCLE, (sender, data) =>
             {
                 if (data.Item1 == LoadPortNum)
@@ -387,19 +392,24 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                     return;
                 }
                 CarrierID = "";
-                string mapping = "";
-                for (int i = 0; i < 25; i++)
-                {
-                    mapping += "0";
-                }
-                Mapping = efem.ConvertToSEMIMapping(mapping);
-                UpdateLoadPortDeviceByMapping();
-                UpdateSlotInfoByMapping();
+                UpdateLoadPortAfterClosed();
             }).ContinueWith(t =>
             {
                 Commons.IsBusy = false;
             });
 
+        }
+
+        private void UpdateLoadPortAfterClosed()
+        {
+            string mapping = "";
+            for (int i = 0; i < 25; i++)
+            {
+                mapping += "0";
+            }
+            Mapping = efem.ConvertToSEMIMapping(mapping);
+            UpdateLoadPortDeviceByMapping();
+            UpdateSlotInfoByMapping();
         }
 
 

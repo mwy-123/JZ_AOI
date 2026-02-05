@@ -35,6 +35,15 @@ namespace JZNB.AOI.Model.RecipeModel.Crack
         }
 
 
+        private RectSize dieSize;
+
+        public RectSize DieSize
+        {
+            get { return dieSize; }
+            set { dieSize = value;  OnPropertyChanged(); }
+        }
+
+
         private double dieWidth;
         /// <summary>
         ///  Die 宽度
@@ -88,7 +97,24 @@ namespace JZNB.AOI.Model.RecipeModel.Crack
             set { SetProperty(ref dieRelativeUnitPos, value); }
         }
 
-        [XmlIgnore]
+
+        private Position2D belongUnitStagePos = new Position2D();
+        /// <summary>
+        ///该Die 属于的 Unit的Stage机械坐标
+        /// </summary>
+        public Position2D BelongUnitStagePos
+        {
+            get { return belongUnitStagePos; }
+            set { belongUnitStagePos = value;  OnPropertyChanged(); }
+        }
+
+
+
         public List<FindModelParam> CrackMark { get; set; } = new List<FindModelParam>();
+
+        public DieCrackData()
+        {
+        
+        }
     }
 }
