@@ -62,6 +62,19 @@ namespace JZNB.AOI.Model.DbModel.Base
             set { SetProperty(ref _InitTimeout, value); OnPropertyChanged(); }
         }
 
+        /// <summary>
+        /// 开关门指令超时
+        /// </summary>
+
+        private int _OpenCloseTimeout = 20000;
+
+        [SugarColumn(IsNullable = false)]
+        public int OpenCloseTimeout
+        {
+            get { return _OpenCloseTimeout; }
+            set { SetProperty(ref _OpenCloseTimeout, value); OnPropertyChanged(); }
+        }
+
 
         /// <summary>
         /// 运动指令超时
