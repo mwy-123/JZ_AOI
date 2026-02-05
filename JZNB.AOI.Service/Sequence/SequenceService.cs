@@ -757,7 +757,7 @@ namespace JZNB.AOI.Service.Sequence
             ARMDevice armDevice = arm == eARM.ARM1 ? EFEMDevice.ARM1 : EFEMDevice.ARM2;
             if (armDevice.Wafer != null && !armDevice.Wafer.IsMeasured && EFEMDevice.Stage.Wafer == null)
             {
-                if(!GlobalData.Simulation)
+                if(GlobalData.CommonConfig.ACSEnable)
                 {
                     if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
                     {
@@ -801,7 +801,7 @@ namespace JZNB.AOI.Service.Sequence
                 {
                     return false; 
                 }
-                if (!GlobalData.Simulation)
+                if (GlobalData.CommonConfig.ACSEnable)
                 {
                     if (!motion.IoControl.SetTopPinVacuoAttach(true))
                     {
@@ -844,7 +844,7 @@ namespace JZNB.AOI.Service.Sequence
                 LogService.Instance.Debug($"MeasureTask.Result is {MeasureTask.Result}");
                 return false;
             }
-            if (!GlobalData.Simulation)
+            if (GlobalData.CommonConfig.ACSEnable)
             {
                 if (!motion.AxesAbsMove2D(GlobalData.StageLoadPosition!))
                 {

@@ -230,7 +230,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                         efem.PickFromAligner(arm);
                         break;
                     case ePickPlacePostion.STAGE:
-                        if (!GlobalData.Simulation)
+                        if (GlobalData.CommonConfig.ACSEnable)
                         {
                             if (GlobalData.StageLoadPosition == null)
                             {
@@ -298,7 +298,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                         efem.PlaceToAligner(arm);
                         break;
                     case ePickPlacePostion.STAGE:
-                        if (!GlobalData.Simulation)
+                        if (GlobalData.CommonConfig.ACSEnable)
                         {
                             if (GlobalData.StageLoadPosition == null)
                             {
@@ -328,7 +328,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
 
                         efem.PlaceToStage(arm);
 
-                        if (!GlobalData.Simulation)
+                        if (GlobalData.CommonConfig.ACSEnable)
                         {
                             if (!motion.IoControl!.SetTopPinVacuoAttach(true))
                             {
