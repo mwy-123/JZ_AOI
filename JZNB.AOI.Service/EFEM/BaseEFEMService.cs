@@ -2063,11 +2063,11 @@ namespace JZNB.AOI.Service.EFEM
                 var result = false;
                 if (loadPort == eLoadPort.LP1)
                 {
-                    result = CheckProperty(nameof(Flag.IsOpenLP1), GlobalData.EFEM.MoveTimeout);
+                    result = CheckProperty(nameof(Flag.IsOpenLP1), GlobalData.EFEM.OpenCloseTimeout);
                 }
                 else
                 {
-                    result = CheckProperty(nameof(Flag.IsOpenLP2), GlobalData.EFEM.MoveTimeout);
+                    result = CheckProperty(nameof(Flag.IsOpenLP2), GlobalData.EFEM.OpenCloseTimeout);
                 }
                 var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
                 var str2 = Utils.TryFindResource("FailedStr", "Failed");
