@@ -992,6 +992,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         #endregion
 
         #region Measure Die
+        private ObservableCollection<string> _measureFuncs = new ObservableCollection<string>();
 
         [ObservableProperty]
         private ObservableCollection<DieInfo> _measureDies = new ObservableCollection<DieInfo>();

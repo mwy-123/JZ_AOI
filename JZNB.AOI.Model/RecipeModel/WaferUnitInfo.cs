@@ -17,7 +17,7 @@ namespace JZNB.AOI.Model.RecipeModel
     [Serializable]
     public partial class WaferUnitInfo : RecipeModuleBase
     {
-        public int DieNumber { get; set; } = 1;
+
 
         //重复像素
         private int _overlaPixel;

@@ -58,6 +58,7 @@
     <None Remove="Assets\Images\Crack\View.svg" />
     <None Remove="Assets\Images\cross.svg" />
     <None Remove="Assets\Images\delete.svg" />
+    <None Remove="Assets\Images\DieShiftFunc6.png" />
     <None Remove="Assets\Images\dir.svg" />
     <None Remove="Assets\Images\Disconnect.svg" />
     <None Remove="Assets\Images\DrawRoi.svg" />
@@ -140,6 +141,7 @@
     <Resource Include="Assets\Images\Crack\View.svg" />
     <Resource Include="Assets\Images\cross.svg" />
     <Resource Include="Assets\Images\delete.svg" />
+    <Resource Include="Assets\Images\DieShiftFunc6.png" />
     <Resource Include="Assets\Images\dir.svg" />
     <Resource Include="Assets\Images\Disconnect.svg" />
     <Resource Include="Assets\Images\DrawRoi.svg" />

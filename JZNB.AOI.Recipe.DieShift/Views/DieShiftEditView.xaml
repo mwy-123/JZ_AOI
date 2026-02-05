@@ -264,7 +264,7 @@
                         </Grid>
                     </Grid>
                 </TabItem>
-                <TabItem Header="{DynamicResource SetMeasureArgs}" ToolTip="设置量测的Die和量测的参数">
+                <TabItem Header="{DynamicResource SetMeasureArgs}" ToolTip="设置量测的Die和量测的参数" Height="28" VerticalAlignment="Top">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -273,26 +273,82 @@
                         <StackPanel Grid.Column="0">
                             <GroupBox Style="{DynamicResource BaseStyle}" Margin="5" Header="{DynamicResource Set}">
                                 <StackPanel>
+                                    <StackPanel Orientation="Horizontal" >
+                                        <CheckBox Content="{DynamicResource HeightMeasure}" IsChecked="{Binding IsHeightMeasure}"/>
+                                        <CheckBox Content="{DynamicResource Enable}" IsChecked="{Binding IsEnable}"/>
+                                        <CheckBox Content="{DynamicResource Enable}" IsChecked="{Binding IsEnable}"/>
 
+                                    </StackPanel>
                                 </StackPanel>
                             </GroupBox>
                             <GroupBox Style="{DynamicResource BaseStyle}" Header="{DynamicResource SetMeasureDie}">
-                                <DataGrid Style="{DynamicResource DataGrid.Small}"  Margin="5" ItemsSource="{Binding MeasureDies}" SelectedItem="{Binding SelectedMeasureDie}" AutoGenerateColumns="False">
-                                    <DataGrid.Columns>
-                                        <DataGridTextColumn Header="{DynamicResource IndexStr}"  Binding="{Binding Index}"/>
-                                        <DataGridTemplateColumn Header="{DynamicResource FuncName}">
-                                            <DataGridTemplateColumn.CellTemplate>
-                                                <DataTemplate>
-                                                    <TextBlock Text="{Binding DieShiftArgs.FuncName}"/>
-                                                </DataTemplate>
-                                            </DataGridTemplateColumn.CellTemplate>
-                                            <DataGridTemplateColumn.CellEditingTemplate>
-                                                <DataTemplate>
-                                                    <ComboBox ItemsSource="{Binding DataContext.UnitAllMarks}" SelectedItem="{Binding DieShiftArgs.UnitReferenceMark1}"/>
-                                                </DataTemplate>
-                                            </DataGridTemplateColumn.CellEditingTemplate>
-                                        </DataGridTemplateColumn>
-                                        <DataGridTemplateColumn Header="{DynamicResource ReferencePoint1}"  IsReadOnly="{Binding ReferencePointEnable}">
+                                <StackPanel>
+                                    <ScrollViewer >
+                                        <UniformGrid Columns="3" Rows="2" Margin="5" HorizontalAlignment="Left" VerticalAlignment="Top">
+                                            <!-- Rows="0" 表示自动计算行数 -->
+                                            <Grid Margin="5">
+                                                <StackPanel>
+                                                    <TextBlock Text="中心偏差+角度参考坐标系" FontSize="8"/>
+                                                    <TextBlock Text="DeltaXY_Dis_AngleRefX" FontSize="8"/>
+                                                    <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid Margin="5">
+                                                <StackPanel>
+                                                    <TextBlock Text="中心偏差+角度参考坐标系" FontSize="8"/>
+                                                    <TextBlock Text="DeltaXY_Dis_AngleRefX" FontSize="8"/>
+                                                    <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid Margin="5">
+                                                <StackPanel>
+                                                    <TextBlock Text="中心偏差+角度参考坐标系" FontSize="8"/>
+                                                    <TextBlock Text="DeltaXY_Dis_AngleRefX" FontSize="8"/>
+                                                    <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid Margin="5">
+                                                <StackPanel>
+                                                    <TextBlock Text="中心偏差+角度参考坐标系" FontSize="8"/>
+                                                    <TextBlock Text="DeltaXY_Dis_AngleRefX" FontSize="8"/>
+                                                    <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid Margin="5">
+                                                <StackPanel>
+                                                    <TextBlock Text="中心偏差+角度参考坐标系" FontSize="8"/>
+                                                    <TextBlock Text="DeltaXY_Dis_AngleRefX" FontSize="8"/>
+                                                    <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid Margin="5"> 
+                                                <StackPanel>
+                                                    <TextBlock Text="中心偏差+角度参考坐标系" FontSize="8"/>
+                                                    <TextBlock Text="DeltaXY_Dis_AngleRefX" FontSize="8"/>
+                                                    <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
+                                                </StackPanel>
+                                            </Grid> 
+
+                                            <!-- 更多图片... -->
+                                        </UniformGrid>
+                                    </ScrollViewer>
+                                    <DataGrid Style="{DynamicResource DataGrid.Small}"  Margin="5" ItemsSource="{Binding MeasureDies}" SelectedItem="{Binding SelectedMeasureDie}" AutoGenerateColumns="False">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="{DynamicResource IndexStr}" IsReadOnly="True"  Binding="{Binding Index}"/>
+                                            <DataGridCheckBoxColumn Header="IsEnable" Binding="{Binding DieShiftArgs.IsEnable}"  />
+                                            <DataGridTemplateColumn Header="{DynamicResource FuncName}">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding DieShiftArgs.FuncName}"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                                <DataGridTemplateColumn.CellEditingTemplate>
+                                                    <DataTemplate>
+                                                        <ComboBox ItemsSource="{Binding DataContext.MeasureFuncs}" SelectedItem="{Binding DieShiftArgs.FuncName}"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellEditingTemplate>
+                                            </DataGridTemplateColumn>
+                                            <!--<DataGridTemplateColumn Header="{DynamicResource ReferencePoint1}"  IsReadOnly="{Binding ReferencePointEnable}">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding DieShiftArgs.UnitReferenceMark1}"/>
@@ -303,54 +359,113 @@
                                                     <ComboBox ItemsSource="{Binding DataContext.UnitAllMarks}" SelectedItem="{Binding DieShiftArgs.UnitReferenceMark1}"/>
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellEditingTemplate>
-                                        </DataGridTemplateColumn>
-                                        <DataGridTemplateColumn Header="{DynamicResource ReferencePoint2}" IsReadOnly="{Binding ReferencePointEnable}">
-                                            <DataGridTemplateColumn.CellTemplate>
-                                                <DataTemplate>
-                                                    <TextBlock Text="{Binding DieShiftArgs.UnitReferenceMark2}"/>
-                                                </DataTemplate>
-                                            </DataGridTemplateColumn.CellTemplate>
-                                            <DataGridTemplateColumn.CellEditingTemplate>
-                                                <DataTemplate>
-                                                    <ComboBox ItemsSource="{Binding DataContext.UnitAllMarks}" SelectedItem="{Binding DieShiftArgs.UnitReferenceMark2}"/>
-                                                </DataTemplate>
-                                            </DataGridTemplateColumn.CellEditingTemplate>
-                                        </DataGridTemplateColumn>
-                                        <DataGridTemplateColumn Header="{DynamicResource DieMark1}">
-                                            <DataGridTemplateColumn.CellTemplate>
-                                                <DataTemplate>
-                                                    <TextBlock Text="{Binding DieShiftArgs.DieMark1}"/>
-                                                </DataTemplate>
-                                            </DataGridTemplateColumn.CellTemplate>
-                                            <DataGridTemplateColumn.CellEditingTemplate>
-                                                <DataTemplate>
-                                                    <ComboBox ItemsSource="{Binding DataContext.UnitAllMarks}" SelectedItem="{Binding DieShiftArgs.DieMark1}"/>
-                                                </DataTemplate>
-                                            </DataGridTemplateColumn.CellEditingTemplate>
-                                        </DataGridTemplateColumn>
-                                        <DataGridTemplateColumn Header="{DynamicResource DieMark2}" >
-                                            <DataGridTemplateColumn.CellTemplate>
-                                                <DataTemplate>
-                                                    <TextBlock Text="{Binding DieShiftArgs.DieMark2}"/>
-                                                </DataTemplate>
-                                            </DataGridTemplateColumn.CellTemplate>
-                                            <DataGridTemplateColumn.CellEditingTemplate>
-                                                <DataTemplate>
-                                                    <ComboBox ItemsSource="{Binding DataContext.UnitAllMarks}" SelectedItem="{Binding DieShiftArgs.DieMark2}"/>
-                                                </DataTemplate>
-                                            </DataGridTemplateColumn.CellEditingTemplate>
-                                        </DataGridTemplateColumn>
-                                        <DataGridTextColumn Header="{DynamicResource XBaseValue}" Binding="{Binding DieShiftArgs.XBase,StringFormat={}{F8}}"/>
-                                        <DataGridTextColumn Header="{DynamicResource YBaseValue}" Binding="{Binding DieShiftArgs.YBase,StringFormat={}{F8}}"/>
-                                        <DataGridTextColumn Header="{DynamicResource RBaseValue}" Binding="{Binding DieShiftArgs.RBase,StringFormat={}{F8}}"/>
-                                        <DataGridTextColumn Header="{DynamicResource LBaseValue}" Binding="{Binding DieShiftArgs.DistanceBase,StringFormat={}{F8}}"/>
-                                    </DataGrid.Columns>
-                                </DataGrid>
+                                        </DataGridTemplateColumn>-->
+                                            <DataGridTemplateColumn Header="{DynamicResource Coordinates}" >
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding DieShiftArgs.Coordinates}"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                                <DataGridTemplateColumn.CellEditingTemplate>
+                                                    <DataTemplate>
+                                                        <ComboBox ItemsSource="{Binding DataContext.Coordinates}" SelectedItem="{Binding DieShiftArgs.UnitReferenceMark2}"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellEditingTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Header="{DynamicResource DieMark1}">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding DieShiftArgs.DieMark1}"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                                <DataGridTemplateColumn.CellEditingTemplate>
+                                                    <DataTemplate>
+                                                        <ComboBox ItemsSource="{Binding DataContext.UnitAllMarks}" SelectedItem="{Binding DieShiftArgs.DieMark1}"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellEditingTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Header="{DynamicResource DieMark2}" >
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding DieShiftArgs.DieMark2}"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                                <DataGridTemplateColumn.CellEditingTemplate>
+                                                    <DataTemplate>
+                                                        <ComboBox ItemsSource="{Binding DataContext.UnitAllMarks}" SelectedItem="{Binding DieShiftArgs.DieMark2}"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellEditingTemplate>
+                                            </DataGridTemplateColumn>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Margin="5" Content="{DynamicResource Set}" Command="{Binding SetMeasureDiesCommand}"/>
+                                    </StackPanel>
+                                </StackPanel>
                             </GroupBox>
-
+                           
                         </StackPanel>
                         <Grid  Grid.Column="1">
+                            <GroupBox Style="{DynamicResource BaseStyle}" Header="Set base value">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="5" >
+                                        <TextBlock Text="Mode:" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                                        <ComboBox Margin="5,0" ItemsSource="{Binding SetDieBaseValueModes}" MinWidth="80" SelectedItem="{Binding SetBaseValueMode}"/>
+                                    </StackPanel>
+                                    <GroupBox Header="Set one unit" Style="{DynamicResource BaseStyle}" Visibility="{Binding SetOneUnitVisibility}">
+                                        <StackPanel>
+                                            <DataGrid Style="{DynamicResource DataGrid.Small}"  Margin="5" ItemsSource="{Binding ActiveDies}" SelectedItem="{Binding SelectedMeasureDie}" AutoGenerateColumns="False">
+                                                <DataGrid.Columns>
+                                                    <DataGridTextColumn Header="{DynamicResource IndexStr}" IsReadOnly="True"  Binding="{Binding Index}"/>
+                                                    <DataGridTextColumn Header="{DynamicResource XBaseValue}"  Binding="{Binding DieShiftArgs.XBase}"/>
+                                                    <DataGridTextColumn Header="{DynamicResource YBaseValue}"  Binding="{Binding DieShiftArgs.YBase}"/>
+                                                    <DataGridTextColumn Header="{DynamicResource RBaseValue}"  Binding="{Binding DieShiftArgs.RBase}"/>
+                                                    <DataGridTextColumn Header="{DynamicResource LBaseValue}"  Binding="{Binding DieShiftArgs.DistanceBase}"/>
+                                                </DataGrid.Columns>
+                                            </DataGrid>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button Margin="5" Content="{DynamicResource Set}" Command="{Binding SetOneUnitCommand}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </GroupBox>
+                                    <GroupBox Header="Set all unit" Style="{DynamicResource BaseStyle}" Visibility="{Binding SetAllUnitVisibility}">
+                                        <StackPanel>
+                                            <Grid MaxWidth="600" MaxHeight="600">
+                                                <recipeControls:WaferMap ItemSource="{Binding DrawWaferMapInfo}" SelectedUnit="{Binding SelectedUnit}" />
+                                            </Grid>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                                                <TextBlock Text="Select edit unit" VerticalAlignment="Center"/>
+                                                <TextBlock Text=":" VerticalAlignment="Center"/>
+                                                <ComboBox MinWidth="100" ItemsSource="{Binding AllActiveUnits}" SelectedItem="{Binding SelectedActiveUnit}" />
+                                            </StackPanel>
+                                            <DataGrid Style="{DynamicResource DataGrid.Small}"  Margin="5" ItemsSource="{Binding ActiveDies}" SelectedItem="{Binding SelectedMeasureDie}" AutoGenerateColumns="False">
+                                                <DataGrid.Columns>
+                                                    <DataGridTextColumn Header="{DynamicResource IndexStr}" IsReadOnly="True"  Binding="{Binding Index}"/>
+                                                    <DataGridTextColumn Header="{DynamicResource XBaseValue}"  Binding="{Binding DieShiftArgs.XBase}"/>
+                                                    <DataGridTextColumn Header="{DynamicResource YBaseValue}"  Binding="{Binding DieShiftArgs.YBase}"/>
+                                                    <DataGridTextColumn Header="{DynamicResource RBaseValue}"  Binding="{Binding DieShiftArgs.RBase}"/>
+                                                    <DataGridTextColumn Header="{DynamicResource LBaseValue}"  Binding="{Binding DieShiftArgs.DistanceBase}"/>
+                                                </DataGrid.Columns>
+                                            </DataGrid>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button Margin="5" Content="{DynamicResource Set}" Command="{Binding SetOneUnitCommand}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </GroupBox>
+                                    <GroupBox Header="Load base value" Style="{DynamicResource BaseStyle}" Visibility="{Binding LoadBaseValueVisibility}">
+                                        <StackPanel>
+                                            <Button HorizontalAlignment="Left" Content="{DynamicResource LoadStr}"/>
+                                        </StackPanel>
+                                    </GroupBox>
+                                    <GroupBox Header="Test run and set base value" Style="{DynamicResource BaseStyle}" Visibility="{Binding TestRunSetBaseValueVisibility}">
+                                        <StackPanel>
+                                            <Button HorizontalAlignment="Left" Content="Test run"/>
+                                        </StackPanel>
+                                    </GroupBox>
 
+
+                                </StackPanel>
+                            </GroupBox>
                         </Grid>
                     </Grid>
                 </TabItem>

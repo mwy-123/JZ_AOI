@@ -84,9 +84,11 @@ namespace JZNB.AOI.Model.RecipeModel
                 }
             }
         }
+
         private double _shiftRange;
 
         public string MethodName { get; set;}
+
         /// <summary>
         ///  Dieshift 范围
         /// </summary>
@@ -148,7 +150,6 @@ namespace JZNB.AOI.Model.RecipeModel
                 SetProperty(ref _referenceUnits, value);
             }
         }
-
 
 
         private string _runningMarksPath = "";

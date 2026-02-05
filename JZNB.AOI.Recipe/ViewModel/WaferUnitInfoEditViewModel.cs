@@ -563,7 +563,6 @@ namespace JZNB.AOI.Recipe.ViewModel
             UnitOverlap = _waferUnitInfo.OverlaPixel;
             UnitJumpDistance = _waferUnitInfo.JumpDistance;
             IsFlyGrabUnit = _waferUnitInfo.IsFlyGrab;
-            DieNumber = _waferUnitInfo.DieNumber;
             TilUnitImageScale = _waferUnitInfo.TilUnitImageScale;
             DrawWaferMapInfo = _currentRecipe.WaferMapInfo.GetDrawWaferInfo();
             _cameraService = NavContainer.NavService.Services?.GetService<ICameraService>();
@@ -579,7 +578,6 @@ namespace JZNB.AOI.Recipe.ViewModel
                 _waferUnitInfo.OverlaPixel = UnitOverlap;
                 _waferUnitInfo.JumpDistance = UnitJumpDistance;
                 _waferUnitInfo.IsFlyGrab = IsFlyGrabUnit;
-                _waferUnitInfo.DieNumber = DieNumber;
                 _waferUnitInfo.TilUnitImageScale = TilUnitImageScale;
             }
             catch (Exception ex)

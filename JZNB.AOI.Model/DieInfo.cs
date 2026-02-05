@@ -240,6 +240,7 @@ namespace JZNB.AOI.Model
         }
 
         private MarkPosition _leftBottomPosition = new MarkPosition("LeftBottomPosition");
+
         /// <summary>
         ///  Die 左下方点位数据
         /// </summary>
