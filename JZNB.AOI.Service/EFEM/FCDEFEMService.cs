@@ -678,25 +678,34 @@ namespace JZNB.AOI.Service.EFEM
                 }
                 else if (message.StartsWith("INF:STATE/LP1/"))
                 {
-                    str = message.Replace("INF:STATE/LP1/", "");
-                    str = str.Substring(0, str.IndexOf("/"));
-                    EFEMDevice.EFEMIOState.LP1FoupOn = str.ToUpper() == "PRESENT";
-                    if (EFEMDevice.EFEMIOState.LP1FoupOn != LP1OldState)
+                    var strs = message.Split('/',StringSplitOptions.RemoveEmptyEntries);
+                    if (strs.Length > 5) 
                     {
-                        ProcessLP1OnOff();
+                        str = strs[4];
+                        EFEMDevice.EFEMIOState.LP1FoupOn = str.ToUpper() == "PRESENT";
+                        if (EFEMDevice.EFEMIOState.LP1FoupOn != LP1OldState)
+                        {
+                            ProcessLP1OnOff();
+                        }
+                        LP1OldState = EFEMDevice.EFEMIOState.LP1FoupOn;
+
                     }
-                    LP1OldState = EFEMDevice.EFEMIOState.LP1FoupOn;
+                   
                 }
                 else if (message.StartsWith("INF:STATE/LP2/"))
                 {
-                    str = message.Replace("INF:STATE/LP2/", "");
-                    str = str.Substring(0, str.IndexOf("/"));
-                    EFEMDevice.EFEMIOState.LP2FoupOn = str.ToUpper() == "PRESENT";
-                    if (EFEMDevice.EFEMIOState.LP2FoupOn != LP2OldState)
+                    var strs = message.Split('/', StringSplitOptions.RemoveEmptyEntries);
+                    if (strs.Length > 5)
                     {
-                        ProcessLP2OnOff();
+                        str = strs[4];
+                        EFEMDevice.EFEMIOState.LP2FoupOn = str.ToUpper() == "PRESENT";
+                        if (EFEMDevice.EFEMIOState.LP2FoupOn != LP2OldState)
+                        {
+                            ProcessLP2OnOff();
+                        }
+                        LP2OldState = EFEMDevice.EFEMIOState.LP2FoupOn;
+
                     }
-                    LP2OldState = EFEMDevice.EFEMIOState.LP2FoupOn;
                 }
                 else if (message.StartsWith("EVT:POD/LP1/"))
                 {

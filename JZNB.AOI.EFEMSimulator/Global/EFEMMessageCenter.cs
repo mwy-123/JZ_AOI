@@ -288,7 +288,7 @@ namespace JZNB.AOI.EFEMSimulator.Global
 
             else if (msg.StartsWith("GET:STATE/LP"))
             {
-                var response = msg.Replace("GET:", "INF:").Trim(new char[] { '\r', '\n', ';' }) + "/PRESENT/;\r";
+                var response = msg.Replace("GET:", "INF:").Trim(new char[] { '\r', '\n', ';' }) + "/NORMAL/IDLE/PRESENT/CLOSED;\r";
                 WeakReferenceMessenger.Default.Send(new CommandInfo()
                 {
                     DateTime = DateTime.Now,
