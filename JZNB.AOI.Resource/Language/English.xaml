@@ -247,6 +247,7 @@
     <sys:String x:Key="CannotFindLoadPositionStr">Can not Find Load Position</sys:String>
     <sys:String x:Key="ModeStr">Mode</sys:String>
     <sys:String x:Key="GetStr">Get</sys:String>
+    <sys:String x:Key="AlignStr">Align</sys:String>
 
     <!--dxm-->
 

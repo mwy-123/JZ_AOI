@@ -32,6 +32,18 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             UndockCommand.NotifyCanExecuteChanged();
             OpenLoadPortCommand.NotifyCanExecuteChanged();
             CloseLoadPortCommand.NotifyCanExecuteChanged();
+            LoadCommand.NotifyCanExecuteChanged();
+            UnloadCommand.NotifyCanExecuteChanged();
+            GetCarrierIDCommand.NotifyCanExecuteChanged();
+            GetMappingCommand.NotifyCanExecuteChanged();
+            AlignCommand.NotifyCanExecuteChanged();
+            SetBuzzerCommand.NotifyCanExecuteChanged();
+            SetLedCommand.NotifyCanExecuteChanged();
+            SetModeCommand.NotifyCanExecuteChanged();
+            TrackStateCommand.NotifyCanExecuteChanged();
+            ClearErrorCommand.NotifyCanExecuteChanged();
+            GetModeCommand.NotifyCanExecuteChanged();
+
         }
         private bool CanExecute()
         {
@@ -74,17 +86,24 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         [ObservableProperty]
         private int selectedLedStateIndex;
 
+
+        /// <summary>
+        /// 寻边角度
+        /// </summary>
+        [ObservableProperty]
+        private double alignAngle;
+
         /// <summary>
         /// 选择的工位
         /// </summary>
         [ObservableProperty]
-        private string? selectedPosition;
+        private string selectedPosition = ePickPlacePostion.LP1.ToString();
 
         /// <summary>
         /// 选择的模式
         /// </summary>
         [ObservableProperty]
-        private string? selectedMode;
+        private string selectedMode = eEFEMMode.AUTO.ToString();
 
         /// <summary>
         /// 所有模式
@@ -102,7 +121,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         /// 选择的ARM
         /// </summary>
         [ObservableProperty]
-        private string? _SelectedARM;
+        private string _SelectedARM = eARM.ARM1.ToString();
 
 
         /// <summary>
@@ -115,7 +134,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         /// 选择的LoadPort
         /// </summary>
         [ObservableProperty]
-        private string? selectedLoadPort;
+        private string selectedLoadPort = eLoadPort.LP1.ToString();
 
 
         /// <summary>
@@ -128,7 +147,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         /// 选择的Slot
         /// </summary>
         [ObservableProperty]
-        private string? selectedSlot;
+        private string selectedSlot = "1";
 
         /// <summary>
         /// 显示IO状态
@@ -169,6 +188,23 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             });
 
         }
+
+
+
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void Align()
+        {
+            Task.Run(() =>
+            {
+                Commons.IsBusy = true;
+                efem.Align(AlignAngle);
+            }).ContinueWith(t =>
+            {
+                Commons.IsBusy = false;
+            });
+
+        }
+
 
 
         /// <summary>
