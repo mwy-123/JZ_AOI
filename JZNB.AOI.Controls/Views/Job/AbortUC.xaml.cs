@@ -31,7 +31,7 @@ namespace JZNB.AOI.Controls.Views.Job
 
         private void btnAbortCurrentJob_Click(object sender, RoutedEventArgs e)
         {
-            GlobalData.AbortCurrentJob = true;
+            GlobalData.AbortCurrentJob = true;            
         }
 
         private void btnAbortAllJob_Click(object sender, RoutedEventArgs e)

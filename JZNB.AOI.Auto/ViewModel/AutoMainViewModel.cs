@@ -117,7 +117,7 @@ namespace JZNB.AOI.Auto.ViewModel
         /// Pause是否可以执行
         /// </summary>
         /// <returns></returns>
-        private bool PauseCanExecute()
+        private bool PauseAbortCanExecute()
         {
             return Commons.IsBusy && !Commons.EAPRemote;
         }
@@ -965,7 +965,7 @@ namespace JZNB.AOI.Auto.ViewModel
         /// <summary>
         /// PauseJobCommand执行逻辑
         /// </summary>
-        [RelayCommand(CanExecute = nameof(PauseCanExecute))]
+        [RelayCommand(CanExecute = nameof(PauseAbortCanExecute))]
         private void PauseJob()
         {
             var str = Utils.TryFindResource("StartStr", "Start");
@@ -994,7 +994,7 @@ namespace JZNB.AOI.Auto.ViewModel
         /// <summary>
         /// AbortJobCommand执行逻辑
         /// </summary>
-        [RelayCommand(CanExecute = nameof(CanExecute))]
+        [RelayCommand(CanExecute = nameof(PauseAbortCanExecute))]
         private void AbortJob()
         {
             dialog!.ShowKeyedDialog<IUserControl>("Abort", false);
@@ -1208,6 +1208,9 @@ namespace JZNB.AOI.Auto.ViewModel
             LogService.Instance.Info($"GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
             LogService.Instance.Info($"GlobalData.AbortCurrentJob is {GlobalData.AbortCurrentJob}");
             LogService.Instance.Info($"GlobalData.AbortAllJob is {GlobalData.AbortAllJob}");
+
+            efem.SetBuzzer(eBuzzerState.OFF);
+            motion.IoControl!.SetFourColorLightBuzzer(false);
 
             str = Utils.TryFindResource("EndStr", "End");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
