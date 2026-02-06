@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
 using JZNB.AOI.Common;
+using JZNB.AOI.Logging;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -38,10 +39,12 @@ namespace JZNB.AOI.Globals.EFEM
                     if (value || LP2FoupOn)
                     {
                         GlobalData.TowerState.FoupOn = true;
+                        LogService.Instance.Debug($"GlobalData.TowerState.FoupOn is {GlobalData.TowerState.FoupOn}");
                     }
                     else if (!value && !LP2FoupOn)
                     {
                         GlobalData.TowerState.FoupOff = true;
+                        LogService.Instance.Debug($"GlobalData.TowerState.FoupOff is {GlobalData.TowerState.FoupOff}");
                     }
                 }
                 
@@ -61,10 +64,12 @@ namespace JZNB.AOI.Globals.EFEM
                     if (value || LP2FoupOn)
                     {
                         GlobalData.TowerState.FoupOn = true;
+                        LogService.Instance.Debug($"GlobalData.TowerState.FoupOn is {GlobalData.TowerState.FoupOn}");
                     }
                     else if (!value && !LP2FoupOn)
                     {
                         GlobalData.TowerState.FoupOff = true;
+                        LogService.Instance.Debug($"GlobalData.TowerState.FoupOff is {GlobalData.TowerState.FoupOff}");
                     }
                 }
 

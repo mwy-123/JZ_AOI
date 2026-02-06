@@ -1107,23 +1107,23 @@ namespace JZNB.AOI.Service.EFEM
                     WeakReferenceMessenger.Default.Send(tuple, Commons.TOKEN_UPDATE_CARRIER_ID);
                     eap.ReportMaterialArrived(loadPortNum, carrierID);
 
-                    if (!Lock(eLoadPort.LP1))
-                    {
-                        str = Utils.TryFindResource("LockFailedStr", "Lock Failed");
-                        LogService.Instance.Error(str, ModuleName);
-                        eap.ReportAlarm(AlarmType.LockUnlockAlarm);
-                        return;
-                    }
-                    eap.ReportCarrierClamped(loadPortNum, carrierID);
+                    //if (!Lock(eLoadPort.LP1))
+                    //{
+                    //    str = Utils.TryFindResource("LockFailedStr", "Lock Failed");
+                    //    LogService.Instance.Error(str, ModuleName);
+                    //    eap.ReportAlarm(AlarmType.LockUnlockAlarm);
+                    //    return;
+                    //}
+                    //eap.ReportCarrierClamped(loadPortNum, carrierID);
 
-                    if (!Dock(eLoadPort.LP1))
-                    {
-                        str = Utils.TryFindResource("DockFailedStr", "Dock Failed");
-                        LogService.Instance.Error(str, ModuleName);
-                        eap.ReportAlarm(AlarmType.DockUndockAlarm);
-                        return;
-                    }
-                    eap.ReportCarrierDocked(loadPortNum, carrierID);
+                    //if (!Dock(eLoadPort.LP1))
+                    //{
+                    //    str = Utils.TryFindResource("DockFailedStr", "Dock Failed");
+                    //    LogService.Instance.Error(str, ModuleName);
+                    //    eap.ReportAlarm(AlarmType.DockUndockAlarm);
+                    //    return;
+                    //}
+                    //eap.ReportCarrierDocked(loadPortNum, carrierID);
 
 
                 }
@@ -1184,23 +1184,23 @@ namespace JZNB.AOI.Service.EFEM
                     WeakReferenceMessenger.Default.Send(tuple, Commons.TOKEN_UPDATE_CARRIER_ID);
                     eap.ReportMaterialArrived(loadPortNum, carrierID);
 
-                    if (!Lock(eLoadPort.LP2))
-                    {
-                        str = Utils.TryFindResource("LockFailedStr", "Lock Failed");
-                        LogService.Instance.Error(str, ModuleName);
-                        eap.ReportAlarm(AlarmType.LockUnlockAlarm);
-                        return;
-                    }
-                    eap.ReportCarrierClamped(loadPortNum, carrierID);
+                    //if (!Lock(eLoadPort.LP2))
+                    //{
+                    //    str = Utils.TryFindResource("LockFailedStr", "Lock Failed");
+                    //    LogService.Instance.Error(str, ModuleName);
+                    //    eap.ReportAlarm(AlarmType.LockUnlockAlarm);
+                    //    return;
+                    //}
+                    //eap.ReportCarrierClamped(loadPortNum, carrierID);
 
-                    if (!Dock(eLoadPort.LP2))
-                    {
-                        str = Utils.TryFindResource("DockFailedStr", "Dock Failed");
-                        LogService.Instance.Error(str, ModuleName);
-                        eap.ReportAlarm(AlarmType.DockUndockAlarm);
-                        return;
-                    }
-                    eap.ReportCarrierDocked(loadPortNum, carrierID);
+                    //if (!Dock(eLoadPort.LP2))
+                    //{
+                    //    str = Utils.TryFindResource("DockFailedStr", "Dock Failed");
+                    //    LogService.Instance.Error(str, ModuleName);
+                    //    eap.ReportAlarm(AlarmType.DockUndockAlarm);
+                    //    return;
+                    //}
+                    //eap.ReportCarrierDocked(loadPortNum, carrierID);
                 }
                 else
                 {

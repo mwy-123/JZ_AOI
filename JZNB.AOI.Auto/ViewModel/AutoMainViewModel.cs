@@ -398,7 +398,7 @@ namespace JZNB.AOI.Auto.ViewModel
                     Commons.IsBusy = false;
                     if (cj.State == eControlJobState.COMPLETED.ToString())
                     {
-                        GlobalData.TowerState.Alarm = false;
+                        GlobalData.TowerState.Succeed = true;
                         eap.ReportControlJobCompleted(cj);
                     }
                     else

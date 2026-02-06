@@ -10,8 +10,11 @@ using JZNB.AOI.Model;
 using JZNB.AOI.Model.Base;
 using JZNB.AOI.Service.EAP;
 using JZNB.AOI.Service.EFEM;
+using JZNB.AOI.Service.Motion;
 using Microsoft.IdentityModel.Logging;
 using OpenCvSharp;
+using ScottPlot.Colormaps;
+using ScottPlot.Finance;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -75,12 +78,13 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
         /// 循环当前次数
         /// </summary>
         [ObservableProperty]
-        private string? cycleNumber ="";
+        private string? cycleNumber = "";
 
 
         BaseEFEMService efem;
         EAPService eap;
-        public LoadPortViewModel(BaseEFEMService efem, EAPService eap)
+        IMotionService motion;
+        public LoadPortViewModel(BaseEFEMService efem, EAPService eap, IMotionService motion)
         {
             if (!GlobalData.CommonConfig.EFEMEnable)
             {
@@ -90,6 +94,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             }
             this.efem = efem;
             this.eap = eap;
+            this.motion = motion;
             LotNo = "Lot_" + DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss");
 
             Slots = new ObservableCollection<SlotInfo>();
@@ -124,18 +129,18 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
 
             });
 
-            WeakReferenceMessenger.Default.Register<string,string>(this, Commons.TOKEN_UPDATE_LOADPORT_AFTER_CLOSED, (sender, Data) =>
+            WeakReferenceMessenger.Default.Register<string, string>(this, Commons.TOKEN_UPDATE_LOADPORT_AFTER_CLOSED, (sender, Data) =>
             {
                 UpdateLoadPortAfterClosed();
             });
 
-            WeakReferenceMessenger.Default.Register<Tuple<int,int>, string>(this, Commons.TOKEN_UPDATE_CYCLE, (sender, data) =>
+            WeakReferenceMessenger.Default.Register<Tuple<int, int>, string>(this, Commons.TOKEN_UPDATE_CYCLE, (sender, data) =>
             {
                 if (data.Item1 == LoadPortNum)
-                {                   
-                       CycleNumber = data.Item2.ToString();                 
+                {
+                    CycleNumber = data.Item2.ToString();
                 }
-              
+
             });
 
 
@@ -178,14 +183,24 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 {
                     var state = Enum.Parse<eLedState>(config.RedLedState);
                     efem.SetTowerLed(eTowerLed.RED, state);
+                    SetStageLed(eTowerLed.RED, state);
+
                     state = Enum.Parse<eLedState>(config.GreenLedState);
                     efem.SetTowerLed(eTowerLed.GREEN, state);
+                    SetStageLed(eTowerLed.GREEN, state);
+
                     state = Enum.Parse<eLedState>(config.YellowLedState);
                     efem.SetTowerLed(eTowerLed.YELLOW, state);
+                    SetStageLed(eTowerLed.YELLOW, state);
+
+
                     state = Enum.Parse<eLedState>(config.BlueLedState);
                     efem.SetTowerLed(eTowerLed.BLUE, state);
+                    SetStageLed(eTowerLed.BLUE, state);
+
                     var buzzerState = Enum.Parse<eBuzzerState>(config.BuzzerState);
                     efem.SetBuzzer(buzzerState);
+                    motion.IoControl!.SetFourColorLightBuzzer(buzzerState== eBuzzerState.ON);
                 }
                 str = Utils.TryFindResource("EndStr", "End");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
@@ -197,6 +212,55 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
 
 
 
+        }
+
+        private void SetStageLed(eTowerLed led, eLedState state)
+        {
+            switch (led)
+            {
+                case eTowerLed.GREEN:
+                    if (state == eLedState.ON || state == eLedState.BLINK)
+                    {
+                        motion.IoControl!.SetFourColorLightGreen(true);                       
+                    }
+                    else if (state == eLedState.OFF)
+                    {
+                        motion.IoControl!.SetFourColorLightGreen(false);
+                    }
+                    break;
+                case eTowerLed.RED:
+                    if (state == eLedState.ON || state == eLedState.BLINK)
+                    {
+                        motion.IoControl!.SetFourColorLightRed(true);
+                    }
+                    else if (state == eLedState.OFF)
+                    {
+                        motion.IoControl!.SetFourColorLightRed(false);
+                    }
+                    break;
+                case eTowerLed.BLUE:
+                    if (state == eLedState.ON || state == eLedState.BLINK)
+                    {
+                        motion.IoControl!.SetFourColorLightBlue(true);
+                    }
+                    else if (state == eLedState.OFF)
+                    {
+                        motion.IoControl!.SetFourColorLightBlue(false);
+                    }
+                    break;
+                case eTowerLed.YELLOW:
+                    if (state == eLedState.ON || state == eLedState.BLINK)
+                    {
+                        motion.IoControl!.SetFourColorLightYellow(true);
+                    }
+                    else if (state == eLedState.OFF)
+                    {
+                        motion.IoControl!.SetFourColorLightYellow(false);
+                    }
+                    break;
+                default:
+                    break;
+            }
         }
 
 

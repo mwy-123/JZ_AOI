@@ -1093,8 +1093,8 @@ namespace JZNB.AOI.Common
     /// </summary>
     public enum eLedState
     {
-        OFF,
         ON,
+        OFF,
         BLINK,
         KEEP
     };
