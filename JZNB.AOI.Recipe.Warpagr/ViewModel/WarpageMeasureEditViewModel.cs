@@ -119,7 +119,6 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
             set
             {
                 isCustom = value;
-                warpageMapVM!.isCustom = value;
                 OnPropertyChanged();
 
             }
@@ -139,6 +138,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         #endregion
 
         public string mapPath { get; set; }
+        private bool isMeasure = false;
 
         private WaferMapInfo? _waferMapInfo;
 
@@ -153,9 +153,8 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         public event Action<MeasureRecipe>? SaveRecipeDataEvent;
 
         HeatMapViewModel? heatMapViewModel;
-        WarpageMapViewModel? warpageMapVM;
         IMotionService? motionService;
-        IHeightMeasureSensorService? heightMeasureSensorService;
+        IHeightMeasureSensorService? measureService;
 
         #region 事件
         public event Action? OnLoadMap;
@@ -181,29 +180,29 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
             this.WarpageMeasure = new WarpageMeasure();
             MeasureData = new ObservableCollection<WarpageMeasurePosition>();
             heatMapViewModel = NavService.Services?.GetKeyedService<HeatMapViewModel>("Warpage");
-            warpageMapVM = new WarpageMapViewModel();
             motionService = NavService.Services!.GetRequiredService<IMotionService>();
 
-            heightMeasureSensorService = NavService.Services!.GetRequiredService<IHeightMeasureSensorService>();
+            measureService = NavService.Services!.GetRequiredService<IHeightMeasureSensorService>();
         }
 
         public bool CancelTeach()
         {
-            HTuple mat = new HTuple();
-            string matPath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferMapInfo.Name, _waferMapInfo.WaferMatSaveName);
-            if (!File.Exists(matPath))
-            {
-                LogService.Error($"文件不存在: {matPath}", "DieShiftEdit");
-            }
-            //读取矩阵
-            bool res = HalconService.ReadTupele(matPath, out mat);
-            if (!res)
-            {
-                LogService.Error($"Mat读取失败: {matPath}", "DieShiftEdit");
-            }
+            isMeasure = false;
+            //HTuple mat = new HTuple();
+            //string matPath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferMapInfo.Name, _waferMapInfo.WaferMatSaveName);
+            //if (!File.Exists(matPath))
+            //{
+            //    LogService.Error($"文件不存在: {matPath}", "DieShiftEdit");
+            //}
+            ////读取矩阵
+            //bool res = HalconService.ReadTupele(matPath, out mat);
+            //if (!res)
+            //{
+            //    LogService.Error($"Mat读取失败: {matPath}", "DieShiftEdit");
+            //}
 
-            HalconService.TileImgTrans(mat, 5319 / 2, 5305 / 2, out double y, out double x);
-            mat.Dispose();
+            //HalconService.TileImgTrans(mat, 5319 / 2, 5305 / 2, out double y, out double x);
+            //mat.Dispose();
             return true;
         }
 
@@ -234,9 +233,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
                     unitInfos.Add(unit);
                 }
             }
-            warpageMapVM!.ItemsSource = unitInfos;
-
-            warpageMapVM.InitializeGrid(_waferMapInfo.MapRow, _waferMapInfo.MapColumn);
+          
             LoadMap();
         }
 
@@ -278,29 +275,13 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         {
             try
             {
-                foreach (var item in warpageMapVM!.unitInfos)
+                for (int i = 0; i < WarpageMeasure!.MeasureLoop.Count; i++)
                 {
-                    //移动到测量位置   
-                    motionService!.AxesAbsMove2D(item.StagePosition);
-                    //开始测量
-                    //double measureValue = heightMeasureSensorService!.StartOneAcquisition()[0];
-                    MeasureCurrentValue = new Random().NextDouble();
-                    //存数据到集合
-                    Task taskData = Task.Run(() =>
-                    {
-                        UpdateMeasureData(item.StagePosition, MeasureCurrentValue);
-                    });
-                    Task taskMap = Task.Run(() =>
-                    {
-                        warpageMapVM!.UpdateCellColor(item.Row, item.Column, MeasureCurrentValue);
-                    });
-                    Task taskHeat = Task.Run(() =>
-                    {
-                        heatMapViewModel!.CreateCircleRegion(Convert.ToInt32(item.StagePosition.X), Convert.ToInt32(item.StagePosition.Y), 5, MeasureCurrentValue, 1);
-                    });
-                    Task.WaitAll(taskMap, taskHeat);
+
+                    //motionService.AxesAbsMove2D();
+
+
                 }
-                CalculateMeasureData();
                 return true;
             }
             catch (Exception)
@@ -330,9 +311,11 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
                     int count = curLoopParam.Count;
                     for (int j = 0; j < count; j++)
                     {
-                        
-                        MeasureCurrentValue = new Random().NextDouble();
                         WarpageMeasurePosition point = WarpageMeasure.MeasurePoint[pointIndex];
+                        motionService!.AxisX!.MoveAbsolute(curLoopParam.X);
+                        motionService!.AxisR!.MoveAbsolute(point.R);
+
+                        MeasureCurrentValue = new Random().NextDouble();
 
 
                         if (j == 0)
@@ -447,29 +430,6 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
             {
                 heatMapViewModel!.ClearPoints();
                 UpdateCustomMap();
-                //await ClearAll();
-                //MeasureLoopNumber = WarpageMeasure.WarpageMeasureLoop.Count;
-
-                //double radiusDistance = circleRadius / MeasureLoopNumber;
-                //int index = 0;
-                //for (int i = 0; i < MeasureLoopNumber; i++)
-                //{
-                //    int angleIncrement = 360 / WarpageMeasure.WarpageMeasureLoop[i].PositionCount;
-                //    //生成MAP轨迹
-                //    double radius = 150 - (radiusDistance * i);
-                //    var pts = CalculateCirclePositions(new Position2D(150, 150), radius, angleIncrement);
-
-                //    foreach (var item in pts)
-                //    {
-                //        warpageMapVM!.DrawPositionCircle((item.X) * 2, (item.Y) * 2, 5, index++);
-                //    }
-                //    //生成运动轨迹
-                //    pts = CalculateCirclePositions(new Position2D(187, 254), radius, angleIncrement);
-                //    foreach (var item in pts)
-                //    {
-                //        defaultMeasurePosition.Add(new Position2D(item.X, item.Y));
-                //    }
-                //}
             }
             catch (Exception ex)
             {
@@ -503,6 +463,22 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
             WarpageMeasure!.MeasureLoop.Remove(SelectedRow);
 
         }
+        [RelayCommand]
+        private void StartMeasure()
+        {
+            if (isMeasure) return;
+            isMeasure = true;
+            Task.Run(() =>
+            {
+                while (true)
+                {
+                    if (!isMeasure)
+                        break;
+                    MeasureCurrentValue = measureService.StartOneAcquisition().measureValue;
+                    Thread.Sleep(500);
+                }
+            });
+        }
 
         private bool CanExecute()
         {
@@ -520,6 +496,14 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         private void UpdateDotColor(WarpageMeasurePosition point)
         {
             Task.Run(() => { OnDotColorUpdate?.Invoke(point); });
+        }
+
+        private void CalculateStagePoint()
+        {
+            for (int i = 0; i < WarpageMeasure!.MeasureLoop.Count; i++)
+            {
+
+            }
         }
 
     }

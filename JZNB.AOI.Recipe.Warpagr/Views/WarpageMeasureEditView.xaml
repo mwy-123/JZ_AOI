@@ -293,7 +293,7 @@
                                     </Grid.RowDefinitions>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
@@ -309,6 +309,7 @@
                                                 Margin="0,0,0,10">
                                         <TextBox Text="{Binding MeasureMaxValue,StringFormat=F5}"
                                                  Width="100"
+                                                 IsReadOnly="True"
                                                  HorizontalAlignment="Center" />
                                     </StackPanel>
 
@@ -316,7 +317,7 @@
                                                Grid.Column="2"
                                                Text="最小值:"
                                                VerticalAlignment="Center"
-                                               Margin="0,0,10,10"
+                                               Margin="10,0,10,10"
                                                FontWeight="SemiBold" />
                                     <StackPanel Grid.Row="0"
                                                 Grid.Column="3"
@@ -324,6 +325,7 @@
                                                 Margin="0,0,0,10">
                                         <TextBox Text="{Binding MeasureMinValue,StringFormat=F5}"
                                                  Width="100"
+                                                 IsReadOnly="True"
                                                  HorizontalAlignment="Center" />
                                     </StackPanel>
 
@@ -338,21 +340,27 @@
                                                 Margin="0,0,0,10"
                                                 Orientation="Horizontal">
                                         <TextBox Text="{Binding MeasureDifferentialValue,StringFormat=F5}"
+                                                 IsReadOnly="True"
                                                  Width="100" />
                                     </StackPanel>
                                     <TextBlock Grid.Row="1"
                                                Grid.Column="2"
                                                Text="当前值:"
                                                VerticalAlignment="Center"
-                                               Margin="0,0,10,0"
+                                               Margin="10 0 10 10"
                                                FontWeight="SemiBold" />
                                     <StackPanel Grid.Row="1"
                                                 Grid.Column="3"
+                                                Margin="0,0,0,10"
                                                 Orientation="Horizontal">
                                         <TextBox Text="{Binding MeasureCurrentValue,StringFormat=F5}"
                                                  IsReadOnly="True"
-                                                 TextWrapping="Wrap"
-                                                 MinWidth="100" />
+                                                 Width="100" />
+                                        <Button Content="测量" 
+                                                Style="{StaticResource CommonButton}"
+                                                Command="{Binding StartMeasureCommand }"
+                                                Width="50"
+                                                Margin="10 0 0 0"/>
                                     </StackPanel>
                                 </Grid>
                             </Border>

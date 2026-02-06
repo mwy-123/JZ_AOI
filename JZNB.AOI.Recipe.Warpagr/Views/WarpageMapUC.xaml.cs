@@ -122,7 +122,7 @@ namespace JZNB.AOI.Recipe.Warpage.Views
             {
                 Ellipse pointEllipse = pointUIMap[point];
                 pointEllipse.Fill = Brushes.Green;
-                pointEllipse.Stroke= Brushes.Green;
+                pointEllipse.Stroke = Brushes.Green;
             });
 
         }
@@ -351,7 +351,7 @@ namespace JZNB.AOI.Recipe.Warpage.Views
             // 为每个同心圆在指定角度间隔创建点
             foreach (var loopParam in warpageVM!.WarpageMeasure!.MeasureLoop)
             {
-                double radius = loopParam.X;
+                double radius = (loopParam.X - 189.415) * 2;
                 int count = loopParam.Count;
 
                 for (int i = 0; i < count; i++)
@@ -390,7 +390,7 @@ namespace JZNB.AOI.Recipe.Warpage.Views
                     // 绘制多个同心圆
                     foreach (var loopParam in warpageVM!.WarpageMeasure!.MeasureLoop)
                     {
-                        double radius = loopParam.X;
+                        double radius = (loopParam.X - 189.415) * 2;
                         // 创建同心圆
                         Ellipse circle = new Ellipse
                         {
