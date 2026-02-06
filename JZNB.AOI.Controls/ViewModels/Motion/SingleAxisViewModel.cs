@@ -93,9 +93,13 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         private double axisCurPosR;
 
         IMotionService motion;
-        public SingleAxisViewModel(IMotionService motion)
+        MotionSafetyController? motionSafety;
+
+
+        public SingleAxisViewModel(IMotionService motion, MotionSafetyController motionSafety)
         {
             this.motion = motion;
+            this.motionSafety = motionSafety;
             Unit = new ObservableCollection<string>() { "um", "mm", "°" };
             Pos = new ObservableCollection<string>() { "0.01", "0.1", "0.5", "1", "3", "5", "10", "50", "100" };
         }
@@ -128,6 +132,10 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         {
             if (motion == null || IsJogMode || !motion.IsConnected || !GlobalData.CommonConfig.ACSEnable)
                 return;
+            if (!motionSafety!.CheckTopPinCylinder())
+            {
+                return;
+            }
             try
             {
                 Task.Run(() =>
@@ -138,7 +146,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                     {
                         SelectedUnit = "°";
                     }
-                    else if (SelectedUnit == "°"&& nAxis != eAxisName.R.ToString())
+                    else if (SelectedUnit == "°" && nAxis != eAxisName.R.ToString())
                     {
                         SelectedUnit = "um";
                     }
@@ -197,6 +205,10 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         {
             if (!IsJogMode || motion == null || !motion.IsConnected || !GlobalData.CommonConfig.ACSEnable)
                 return;
+            if (!motionSafety!.CheckTopPinCylinder())
+            {
+                return;
+            }
             Task.Run(() =>
             {
                 string nAxis = strAxis[0].ToString();
@@ -268,7 +280,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                 {
                     while (isTask)
                     {
-                       
+
                         ReadAxisMonitorInfo();
                         Thread.Sleep(50);
                     }

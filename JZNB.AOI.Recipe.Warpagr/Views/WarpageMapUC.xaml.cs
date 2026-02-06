@@ -1,33 +1,18 @@
-﻿using HandyControl.Controls;
-using JZNB.AOI.Common;
-using JZNB.AOI.Globals;
-using JZNB.AOI.Logging;
-using JZNB.AOI.Model;
-using JZNB.AOI.Model.Camera.CaliBoard;
+﻿using JZNB.AOI.Common;
+using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe.Warpage.ViewModel;
 using Microsoft.Extensions.DependencyInjection;
-using Newtonsoft.Json.Linq;
-using OpenCvSharp;
-using OpenTK.Compute.OpenCL;
+using Microsoft.Win32;
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
 using System.Windows.Shapes;
-using Point = System.Windows.Point;
 
 namespace JZNB.AOI.Recipe.Warpage.Views
 {
@@ -36,513 +21,411 @@ namespace JZNB.AOI.Recipe.Warpage.Views
     /// </summary>
     public partial class WarpageMapUC : UserControl
     {
-        private string ModuleName { get; set; } = "WarpageMeasureEditViewModel";
-        private readonly WarpageMapViewModel _viewModel;
-        private Dictionary<string, Tuple<int, int>> _cellDics = new Dictionary<string, Tuple<int, int>>();
-        private List<Rectangle> _rects = new List<Rectangle>();
-        private List<Rectangle> _rectSelect = new List<Rectangle>();
+        /// <summary>
+        /// 当前缩放
+        /// </summary>
+        private double currentScale = 1.0;
+        /// <summary>
+        /// 最小缩放
+        /// </summary>
+        private const double MinScale = 0.5;
+        /// <summary>
+        /// 最大缩放
+        /// </summary>
+        private const double MaxScale = 10.0;
 
-        private List<Ellipse> _positionCircles = new List<Ellipse>();
-        private Brush _gridBrush = new SolidColorBrush(Colors.Gray);
-        private SolidColorBrush _activeBorderBrush = new SolidColorBrush(Colors.LightGreen);
-        private Rectangle? _lastRectangle;
-        private TextBlock _floatingInfoTextBlock;
-        private Rectangle _currentHoveredRect;
+        /// <summary>
+        /// 点的UI元素字典
+        /// </summary>
+        private Dictionary<WarpageMeasurePosition, Ellipse> pointUIMap = new Dictionary<WarpageMeasurePosition, Ellipse>();
 
+        /// <summary>
+        /// 提示信息框
+        /// </summary>
+        private TextBlock? tooltipTextBlock;
+        private Border? tooltipBorder;
 
-        SolidColorBrush normalFillBrush = new SolidColorBrush(Colors.LightGray);
-        SolidColorBrush activeFillBrush = new SolidColorBrush(Colors.PaleGreen);
-
-        public double Scale { get; set; } = 1;
+        private WarpageMeasureEditViewModel? warpageVM;
 
         public WarpageMapUC()
         {
             InitializeComponent();
-            _viewModel = new WarpageMapViewModel();
-            DataContext = _viewModel;
+            InitializeTooltip();
+            warpageVM = NavService.Services!.GetRequiredService<WarpageMeasureEditViewModel>();
 
-            // 订阅ViewModel事件
-            SubscribeToViewModelEvents();
-            //Loaded += WaferMapControl_Loaded;
+            //加载事件
+            warpageVM.OnLoadMap += WarpageMapUCLoaded;
+            warpageVM.OnCustomMapUpdate += UpdateCustomMap;
+            warpageVM.OnDotColorUpdate += UpdateDotColor;
         }
 
-        #region 依赖属性
-
-        public static readonly DependencyProperty ItemsSourceProperty =
-            DependencyProperty.Register(
-                nameof(ItemsSource),
-                typeof(IEnumerable<UnitInfo>),
-                typeof(WarpageMapUC),
-                new FrameworkPropertyMetadata(
-                    null,
-                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
-                    OnItemsSourceChanged));
-
-        public IEnumerable<UnitInfo> ItemsSource
-        {
-            get => (IEnumerable<UnitInfo>)GetValue(ItemsSourceProperty);
-            set => SetValue(ItemsSourceProperty, value);
-        }
-
-        private static void OnItemsSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        {
-            var control = d as WarpageMapUC;
-            if (control == null || control._viewModel == null) return;
-
-            if (e.NewValue is IEnumerable<UnitInfo> items)
-            {
-                control._viewModel.ItemsSource = new ObservableCollection<UnitInfo>(items);
-            }
-            else
-            {
-                control._viewModel.ItemsSource = new ObservableCollection<UnitInfo>();
-            }
-        }
-
-        public static readonly DependencyProperty SelectedUnitProperty =
-            DependencyProperty.Register(
-                nameof(SelectedUnit),
-                typeof(UnitInfo),
-                typeof(WarpageMapUC),
-                new FrameworkPropertyMetadata(
-                    null,
-                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
-                    OnSelectedUnitChanged));
-
-        public UnitInfo SelectedUnit
-        {
-            get => (UnitInfo)GetValue(SelectedUnitProperty);
-            set => SetValue(SelectedUnitProperty, value);
-        }
-
-        private static void OnSelectedUnitChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        {
-            if (d is not WarpageMapUC control)
-                return;
-
-            if (control._viewModel == null)
-                return;
-
-            control._viewModel.SelectedUnit = e.NewValue as UnitInfo;
-        }
-
-        #endregion
-
-        #region ViewModel事件订阅
-
-        private void SubscribeToViewModelEvents()
-        {
-            _viewModel.GridSizeChanged += (rows, cols) =>
-            {
-                DrawGridInsideCircleToRect(rows, cols);
-            };
-
-            _viewModel.OnCellSelectionChanged += (row, col, isSelected) =>
-            {
-                UpdateCellSelection(row, col, isSelected);
-            };
-
-            _viewModel.OnCellColorUpdateRequested += (row, col, value) =>
-            {
-                UpdateCellBackgroundColor(row, col, value);
-            };
-
-            _viewModel.OnDrawCircleRequested += (centerX, centerY, radius, borderThickness) =>
-            {
-                DrawCircleByPosition(centerX, centerY, radius, borderThickness);
-            };
-
-            _viewModel.OnClearAll += () =>
-            {
-                ClearAllPosition();
-            };
-
-            _viewModel.OnUpdataCirCleColor += (index, Pos, value) =>
-            {
-                UpdataCirclesFillColor(index, Pos, value);
-            };
-            _viewModel.OnDrawInit += () =>
-            {
-                DrawInit();
-            };
-        }
-
-        #endregion
-
-        #region 绘图方法
-
-        private void DrawGridInsideCircleToRect(int rows, int cols)
+        #region VM交互更新Map
+        /// <summary>
+        /// 加载MAP图
+        /// </summary>
+        private void WarpageMapUCLoaded()
         {
             Application.Current.Dispatcher.Invoke(() =>
             {
-                // 清除原有矩形
-                foreach (Rectangle rect in _rects)
-                {
-                    WaferMapCanvas.Children.Remove(rect);
-                }
-                WaferMapCanvas.Children.Clear();
-                _rects.Clear();
-                _cellDics.Clear();
-                _viewModel.rects.Clear();
-
-                double circleCenterX = _viewModel.CircleCenter.X;
-                double circleCenterY = _viewModel.CircleCenter.Y;
-                double radius = _viewModel.CircleRadius;
-                double canvasWidth = WaferMapCanvas.ActualWidth;
-                double canvasHeight = WaferMapCanvas.ActualHeight;
-
-                double cellWidth = 600.0 /*canvasWidth *// (cols /*+ 1*/);
-                double cellHeight = 600.0 /*canvasHeight*/ / (rows /*+ 1*/);
-                _viewModel.GridSize = new Point(cellWidth, cellHeight);
-
-
-
-                for (int row = 1; row <= rows; row++)
-                {
-                    for (int col = 1; col <= cols; col++)
-                    {
-                        var unit = _viewModel.GetUnitByRowCol(row, col);
-                        bool isActive = unit?.IsActive ?? false;
-
-                        double cellLeft = (col - 1) * cellWidth;
-                        double cellTop = (row - 1) * cellHeight;
-
-
-                        Rectangle cellRect = new Rectangle
-                        {
-                            Width = cellWidth,
-                            Height = cellHeight,
-                            Stroke = isActive ? _activeBorderBrush : _gridBrush,
-                            StrokeThickness = 0.5,
-                            Fill = isActive ? activeFillBrush : normalFillBrush,
-                            SnapsToDevicePixels = true,
-                            Name = $"cell_{row}_{col}"
-                        };
-
-                        _cellDics.Add(cellRect.Name, new Tuple<int, int>(row, col));
-                        cellRect.MouseLeftButtonDown += CellRect_MouseLeftButtonDown;
-
-                        Canvas.SetLeft(cellRect, cellLeft);
-                        Canvas.SetTop(cellRect, cellTop);
-                        WaferMapCanvas.Children.Add(cellRect);
-                        Canvas.SetZIndex(cellRect, 5);
-                        _rects.Add(cellRect);
-                        _viewModel.rects.Add(cellRect);
-                    }
-
-                }
-                foreach (var item in _viewModel.unitInfos)
-                {
-                    UpdateCellSelection(item.Row, item.Column, true);
-                }
-            });
-        }
-
-        private void CellRect_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-        {
-            if (sender is Rectangle rect && !string.IsNullOrEmpty(rect.Name) && _viewModel.isCustom)
-            {
-                // 调用ViewModel命令
-                _viewModel.CellSelectedCommand.Execute(rect.Name);
-            }
-        }
-
-        private void UpdateCellSelection(int row, int col, bool isSelected)
-        {
-            Application.Current.Dispatcher.Invoke(() =>
-            {
-                var rectName = $"cell_{row}_{col}";
-                var rect = _rects.FirstOrDefault(r => r.Name == rectName);
-
-                if (rect != null)
-                {
-                    if (isSelected)
-                    {
-                        rect.Stroke = Brushes.Red;
-                        rect.StrokeThickness = 1.0;
-                        _lastRectangle = rect;
-
-                    }
-                    else
-                    {
-                        var unit = _viewModel.GetUnitByRowCol(row, col);
-                        bool isActive = unit?.IsActive ?? false;
-                        rect.Stroke = isActive ? _activeBorderBrush : _gridBrush;
-                        rect.StrokeThickness = 0.5;
-                        _lastRectangle = null;
-
-                    }
-                }
-            });
-        }
-
-        private void UpdateCellBackgroundColor(int row, int col, double value)
-        {
-            Application.Current.Dispatcher.Invoke(() =>
-            {
-
-                var rectName = $"cell_{row}_{col}";
-                Color color = Colors.Green;
-                var rect = _viewModel.rects.FirstOrDefault(r => r.Name == rectName);
-
-                if (rect != null)
-                {
-                    rect.Fill = new SolidColorBrush(color);
-                    // 确保浮动TextBlock存在
-                    EnsureFloatingTextBlock();
-                    double warpageValue = value;
-                    // 添加鼠标事件
-                    rect.MouseEnter += (s, e) => ShowFloatingInfo(row, col, warpageValue, rect, e);
-                    rect.MouseLeave += (s, e) => HideFloatingInfo();
-                }
-            });
-        }
-
-        private void EnsureFloatingTextBlock()
-        {
-            if (_floatingInfoTextBlock == null)
-            {
-                _floatingInfoTextBlock = new TextBlock
-                {
-                    Background = Brushes.White,
-                    Foreground = Brushes.Black,
-                    Padding = new Thickness(6, 3, 6, 3),
-                    FontSize = 12,
-                    Visibility = Visibility.Collapsed,
-                    IsHitTestVisible = false, // 避免干扰鼠标事件
-                    RenderTransform = new TranslateTransform()
-                };
-                WaferMapCanvas.Children.Add(_floatingInfoTextBlock);
-                Panel.SetZIndex(_floatingInfoTextBlock, int.MaxValue); // 确保在最前面
-            }
-        }
-
-        private void ShowFloatingInfo(int row, int col, double warpageValue, Rectangle rect, MouseEventArgs e)
-        {
-            _currentHoveredRect = rect;
-            var unitInfo = _viewModel.GetUnitByRowCol(row, col);
-            var mousePosition = e.GetPosition(WaferMapCanvas);
-            _floatingInfoTextBlock.Text =
-                $"行: {row} | 列: {col}\n" +
-                $"X: ({unitInfo.StagePosition.X:F5})\n" +
-                $"Y: ({unitInfo.StagePosition.Y:F5})\n" +
-                $"Value: ({warpageValue:F5})";
-
-            // 设置位置（稍微偏移避免遮挡）
-            Canvas.SetLeft(_floatingInfoTextBlock, mousePosition.X + 15);
-            Canvas.SetTop(_floatingInfoTextBlock, mousePosition.Y + 15);
-
-            _floatingInfoTextBlock.Visibility = Visibility.Visible;
-
-            // 添加淡入动画
-            var fadeIn = new DoubleAnimation
-            {
-                To = 1,
-                Duration = TimeSpan.FromMilliseconds(200)
-            };
-            _floatingInfoTextBlock.BeginAnimation(UIElement.OpacityProperty, fadeIn);
-        }
-
-        private void HideFloatingInfo()
-        {
-            if (_floatingInfoTextBlock != null && _floatingInfoTextBlock.Visibility == Visibility.Visible)
-            {
-                // 淡出动画
-                var fadeOut = new DoubleAnimation
-                {
-                    To = 0,
-                    Duration = TimeSpan.FromMilliseconds(150)
-                };
-
-                fadeOut.Completed += (s, e) =>
-                {
-                    _floatingInfoTextBlock.Visibility = Visibility.Collapsed;
-                    _currentHoveredRect = null;
-                };
-
-                _floatingInfoTextBlock.BeginAnimation(UIElement.OpacityProperty, fadeOut);
-            }
-        }
-        // 在鼠标移动时更新位置
-        private void WaferMapCanvas_MouseMove(object sender, MouseEventArgs e)
-        {
-            if (_floatingInfoTextBlock != null &&
-                _floatingInfoTextBlock.Visibility == Visibility.Visible &&
-                _currentHoveredRect != null)
-            {
-                var mousePosition = e.GetPosition(WaferMapCanvas);
-                Canvas.SetLeft(_floatingInfoTextBlock, mousePosition.X + 15);
-                Canvas.SetTop(_floatingInfoTextBlock, mousePosition.Y + 15);
-            }
-        }
-
-
-
-        public void DrawCircleByPosition(double centerX, double centerY, double radius, int index)
-        {
-            Application.Current.Dispatcher.Invoke(() =>
-            {
-                if (radius <= 0) return;
-
-                double ellipseLeft = centerX - radius;
-                double ellipseTop = centerY - radius;
-
-                Ellipse circle = new Ellipse
-                {
-                    Width = radius * 2,
-                    Height = radius * 2,
-                    Fill = new SolidColorBrush(Colors.Red),
-                    Stroke = new SolidColorBrush(Colors.Red),
-                    StrokeThickness = 1,
-                    Tag = $"circle_{index}"
-                };
-
-                Canvas.SetLeft(circle, ellipseLeft);
-                Canvas.SetTop(circle, ellipseTop);
-                WaferMapCanvas.Children.Add(circle);
-                Canvas.SetZIndex(circle, 10);
-                _positionCircles.Add(circle);
-            });
-        }
-
-        public void UpdataCirclesFillColor(int index, Position2D Pos, double value)
-        {
-            Application.Current.Dispatcher.Invoke(() =>
-            {
+                // 加载图片
                 try
                 {
-                    Ellipse circle = _positionCircles.FirstOrDefault(c => c.Tag != null && c.Tag.ToString() == $"circle_{index}");
-                    circle.Fill = new SolidColorBrush(Colors.Green);
-                    Canvas.SetZIndex(circle, 15);
-                    EnsureFloatingTextBlock();
-                    circle.MouseEnter += (s, e) => ShowFloatingCircleInfo(circle, Pos, value, e);
-                    circle.MouseLeave += (s, e) => HideFloatingInfo();
+                    string path = warpageVM!.mapPath;
+
+                    BitmapImage bitmap = new BitmapImage();
+                    bitmap.BeginInit();
+                    bitmap.UriSource = new Uri(path);
+                    bitmap.EndInit();
+                    mainImage.Source = bitmap;
+
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
-                    LogService.Instance.Info($"更新圆异常circle_{index}");
+                    Debug.WriteLine($"加载图片失败: {ex.Message}");
                 }
-
-
             });
         }
-        private void ShowFloatingCircleInfo(Ellipse rect, Position2D Pos, double value, MouseEventArgs e)
-        {
-            var mousePosition = e.GetPosition(WaferMapCanvas);
 
-
-            _floatingInfoTextBlock.Text =
-                $"Circle_{rect.Tag}\n" +
-                $"X: {Pos.X}\n" +
-                $"Y: {Pos.Y}\n" +
-                $"Value: {value:F5}";
-
-            // 设置位置（稍微偏移避免遮挡）
-            Canvas.SetLeft(_floatingInfoTextBlock, mousePosition.X + 15);
-            Canvas.SetTop(_floatingInfoTextBlock, mousePosition.Y + 15);
-
-            _floatingInfoTextBlock.Visibility = Visibility.Visible;
-
-            // 添加淡入动画
-            var fadeIn = new DoubleAnimation
-            {
-                To = 1,
-                Duration = TimeSpan.FromMilliseconds(200)
-            };
-            _floatingInfoTextBlock.BeginAnimation(UIElement.OpacityProperty, fadeIn);
-        }
-
-        public void ClearAllPosition()
+        /// <summary>
+        /// 更新自定义模式下的MAP
+        /// </summary>
+        private void UpdateCustomMap()
         {
             Application.Current.Dispatcher.Invoke(() =>
             {
-                foreach (var circle in _positionCircles)
-                {
-                    WaferMapCanvas.Children.Remove(circle);
-                }
-                _positionCircles.Clear();
-                foreach (var unitInfo in _viewModel.unitInfos)
-                {
-                    var unit = _viewModel.GetUnitByRowCol(unitInfo.Row, unitInfo.Column);
-                    if (unit == null)
-                    {
-                        LogService.Instance.Warn($"获取ROW:{unitInfo.Row} COL:{unitInfo.Column} Unit数据为空", ModuleName);
-                        continue;
-                    }
-                    var rectName = $"cell_{unit.Row}_{unit.Column}";
-                    var rect = _rects.FirstOrDefault(r => r.Name == rectName);
-                    bool isActive = unit?.IsActive ?? false;
-                    rect!.Stroke = isActive ? _activeBorderBrush : _gridBrush;
-                    rect.Fill = isActive ? activeFillBrush : normalFillBrush;
-                    rect.StrokeThickness = 0.5;
-                }
-                _viewModel.unitInfos.Clear();
+                overlayCanvas.Children.Clear();
+                pointUIMap.Clear();
+                InitializeTooltip();
             });
+            DrawConcentricCircles();
+            UpdatePoints();
+            AddDotInMap();
         }
+
+        /// <summary>
+        /// 在图上添加点
+        /// </summary>
+        private void AddDotInMap()
+        {
+            //在图上添加点
+            foreach (var point in warpageVM!.WarpageMeasure!.MeasurePoint)
+            {
+
+                Point pos = new Point { X = point.X, Y = point.Y };
+                DrawSmallDot(pos, point);
+            }
+        }
+
+        private void UpdateDotColor(WarpageMeasurePosition point)
+        {
+            Application.Current.Dispatcher.Invoke(() =>
+            {
+                Ellipse pointEllipse = pointUIMap[point];
+                pointEllipse.Fill = Brushes.Green;
+                pointEllipse.Stroke= Brushes.Green;
+            });
+
+        }
+
 
         #endregion
 
-        #region 事件处理
-
-        private void WaferMapControl_Loaded(object sender, RoutedEventArgs e)
+        #region 鼠标事件
+        /// <summary>
+        /// 鼠标滚轮事件处理 - 缩放图像
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void MainImage_MouseWheel(object sender, MouseWheelEventArgs e)
         {
-            //Task.Run(() => { DrawInit(); });
-        }
+            if (mainImage.Source == null)
+                return;
 
-        private void DrawInit()
-        {
-            Application.Current.Dispatcher.Invoke(() =>
-            {
-                double canvasWidth = 600 /*Math.Min(this.ActualWidth, this.ActualHeight)*/;
-                double canvasHeight = 600 /*Math.Min(this.ActualWidth, this.ActualHeight)*/;
-                WaferMapCanvas.Width = canvasWidth;
-                WaferMapCanvas.Height = canvasHeight;
-                WaferMapCanvas.Background = Brushes.LightGray;
+            Point mousePosition = e.GetPosition(mainImage);
 
-                _viewModel.InitializeCanvas(canvasWidth, canvasHeight);
-
-                if (_viewModel.Rows > 100 || _viewModel.Cols > 100)
-                {
-                    // 可以根据需要添加其他绘制方法
-                }
-                else if (_viewModel.Rows > 0 && _viewModel.Cols > 0)
-                {
-                    DrawGridInsideCircleToRect(_viewModel.Rows, _viewModel.Cols);
-                }
-            });
-        }
-
-        private void WaferMapCanvas_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
-        {
-            Point mousePosition = e.GetPosition(WaferMapCanvas);
             if (e.Delta > 0)
             {
-                Scale *= 1.1;
+                currentScale *= 1.1;
             }
             else
             {
-                Scale *= 0.9;
+                currentScale *= 0.9;
             }
+
+            // 限制缩放范围
+            currentScale = Math.Max(MinScale, Math.Min(MaxScale, currentScale));
+
             scaleTransform.CenterX = mousePosition.X;
             scaleTransform.CenterY = mousePosition.Y;
-            scaleTransform.ScaleX = Scale;
-            scaleTransform.ScaleY = Scale;
-
+            scaleTransform.ScaleX = currentScale;
+            scaleTransform.ScaleY = currentScale;
         }
 
-        private void WaferMapCanvas_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
+        /// <summary>
+        /// 图片鼠标左键点击创建红点
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void MainImage_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            Scale = 1;
-            scaleTransform.ScaleX = Scale;
-            scaleTransform.ScaleY = Scale;
+            if (warpageVM!.IsDefault)
+            {
+                return;
+            }
+            // 获取相对于图片的点击位置
+            Point clickPoint = e.GetPosition(mainImage);
+            WarpageMeasurePosition customPoint = new WarpageMeasurePosition { Index = pointUIMap.Count, X = clickPoint.X, Y = clickPoint.Y, R = 0 };
+            // 创建红点
+            DrawSmallDot(clickPoint, customPoint);
+            warpageVM.WarpageMeasure!.MeasurePoint.Add(customPoint);
 
+        }
+        /// <summary>
+        /// 小点 鼠标在上方
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void Point_MouseEnter(object sender, MouseEventArgs e)
+        {
+            if (sender is Ellipse ellipse && ellipse.Tag is WarpageMeasurePosition point)
+            {
+                // 获取鼠标位置
+                Point mousePosition = e.GetPosition(mainImage);
+                ShowTooltip(point, mousePosition);
+                // 鼠标悬停时增加点的大小
+            }
+        }
+        /// <summary>
+        /// 小点 鼠标离开
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void Point_MouseLeave(object sender, MouseEventArgs e)
+        {
+            HideTooltip();
+        }
+        /// <summary>
+        /// 小点 鼠标左键点击
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void Point_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (warpageVM!.IsDefault)
+                return;
+
+            if (sender is Ellipse ellipse && ellipse.Tag is WarpageMeasurePosition point)
+            {
+                // 从Canvas移除
+                overlayCanvas.Children.Remove(ellipse);
+
+                // 从字典移除
+                var key = pointUIMap.FirstOrDefault(x => x.Value == ellipse).Key;
+                if (key != null)
+                {
+                    pointUIMap.Remove(key);
+                }
+                e.Handled = true;  // 阻止事件继续传递
+
+            }
+        }
+        #endregion
+
+        #region 私有方法
+        /// <summary>
+        /// 绘制小点
+        /// </summary>
+        /// <param name="position"></param>
+        private void DrawSmallDot(Point position, WarpageMeasurePosition point)
+        {
+            Application.Current.Dispatcher.Invoke(() =>
+            {
+                // 确保Canvas与Image对齐
+                if (overlayCanvas.RenderTransform == null)
+                {
+                    overlayCanvas.RenderTransform = new MatrixTransform();
+                }
+
+                // 获取Image的变换
+                GeneralTransform transform = mainImage.TransformToVisual(overlayCanvas);
+                Point canvasPoint = transform.Transform(position);
+
+                // 创建红色圆形
+                Ellipse redDot = new Ellipse
+                {
+                    Width = 5,
+                    Height = 5,
+                    Fill = Brushes.Red,
+                    Stroke = Brushes.Red,
+                    StrokeThickness = 1,
+                    Cursor = Cursors.Hand,
+                    Tag = point
+                };
+                // 添加事件处理
+                redDot.MouseLeftButtonDown += Point_MouseLeftButtonDown;
+                redDot.MouseEnter += Point_MouseEnter;
+                redDot.MouseLeave += Point_MouseLeave;
+                Canvas.SetZIndex(redDot, 30);
+                // 设置位置（使圆心在点击位置）
+                Canvas.SetLeft(redDot, canvasPoint.X - redDot.Width / 2);
+                Canvas.SetTop(redDot, canvasPoint.Y - redDot.Height / 2);
+
+                // 添加到Canvas
+                overlayCanvas.Children.Add(redDot);
+                pointUIMap.Add(point, redDot);
+            });
+        }
+
+        /// <summary>
+        /// 隐藏提示信息
+        /// </summary>
+        private void HideTooltip()
+        {
+            if (tooltipBorder == null)
+                return;
+            tooltipBorder.Visibility = Visibility.Collapsed;
+        }
+
+        private void ShowTooltip(WarpageMeasurePosition point, Point mousePosition)
+        {
+            // 设置提示文本
+            tooltipTextBlock.Text = $"点 #{point.Index}\n" +
+                                   $"坐标: ({point.X:F1}, {point.Y:F1})\n";
+
+            // 设置提示框位
+            double tooltipX = mousePosition.X + 30;
+            double tooltipY = mousePosition.Y + 10;
+            // 确保提示框不会超出Canvas边界
+            if (tooltipX + tooltipTextBlock.ActualWidth > mainImage.ActualWidth)
+                tooltipX = mousePosition.X - tooltipTextBlock.ActualWidth - 20;
+
+            if (tooltipY + tooltipTextBlock.ActualHeight > mainImage.ActualHeight)
+                tooltipY = mousePosition.Y - tooltipTextBlock.ActualHeight - 20;
+
+            Canvas.SetLeft(tooltipBorder, tooltipX);
+            Canvas.SetTop(tooltipBorder, tooltipY);
+            Canvas.SetZIndex(tooltipBorder, int.MaxValue);
+            tooltipBorder.Visibility = Visibility.Visible;
+
+        }
+
+        /// <summary>
+        /// 初始化提示框
+        /// </summary>
+        private void InitializeTooltip()
+        {
+            // 创建提示框边框
+            tooltipBorder = new Border
+            {
+                Background = Brushes.White,
+                BorderBrush = Brushes.Black,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(3),
+                Padding = new Thickness(5),
+                Visibility = Visibility.Collapsed,
+                Opacity = 0.9
+            };
+
+            //Canvas.SetZIndex(tooltipBorder, int.MaxValue);
+            // 创建提示文本
+            tooltipTextBlock = new TextBlock
+            {
+                FontSize = 12,
+                Foreground = Brushes.Black,
+                TextWrapping = TextWrapping.Wrap
+            };
+
+            tooltipBorder.Child = tooltipTextBlock;
+
+            // 添加到Canvas
+            overlayCanvas.Children.Add(tooltipBorder);
+        }
+
+        /// <summary>
+        /// 更新点
+        /// </summary>
+        private void UpdatePoints()
+        {
+            int pointId = 0;
+            warpageVM!.WarpageMeasure!.MeasurePoint.Clear();
+            // 为每个同心圆在指定角度间隔创建点
+            foreach (var loopParam in warpageVM!.WarpageMeasure!.MeasureLoop)
+            {
+                double radius = loopParam.X;
+                int count = loopParam.Count;
+
+                for (int i = 0; i < count; i++)
+                {
+                    double angle = loopParam.Angle * (i + 1);
+                    double radians = angle * Math.PI / 180;
+
+                    // 计算点坐标
+                    double x = 300 + radius * Math.Cos(radians);
+                    double y = 300 + radius * Math.Sin(radians);
+
+                    // 创建点对象
+                    var point = new WarpageMeasurePosition { Index = pointId++, X = x, Y = y, R = angle };
+                    warpageVM!.WarpageMeasure!.MeasurePoint.Add(point);
+                }
+            }
         }
 
         #endregion
 
-        #region 公共方法
+        // 清除所有红点
+        private void ClearPoints()
+        {
+            overlayCanvas.Children.Clear();
+            pointUIMap.Clear();
+        }
+        /// <summary>
+        /// 绘制同心圆
+        /// </summary>
+        private void DrawConcentricCircles()
+        {
+            try
+            {
+                Application.Current.Dispatcher.Invoke(() =>
+                {
+                    // 绘制多个同心圆
+                    foreach (var loopParam in warpageVM!.WarpageMeasure!.MeasureLoop)
+                    {
+                        double radius = loopParam.X;
+                        // 创建同心圆
+                        Ellipse circle = new Ellipse
+                        {
+                            Width = radius * 2,
+                            Height = radius * 2,
+                            Stroke = Brushes.Gray,
+                            StrokeThickness = 1,
+                            StrokeDashArray = new DoubleCollection(new double[] { 5, 3 }),
 
+                            // 不响应鼠标事件
+                            IsHitTestVisible = false,
 
-        #endregion
+                            // 不需要填充效果,使用透明
+                            Fill = Brushes.Transparent,
+                        };
+                        Canvas.SetZIndex(circle, 20);
+                        // 添加到画布
+                        overlayCanvas.Children.Add(circle);
+                        Canvas.SetLeft(circle, 300 - radius);
+                        Canvas.SetTop(circle, 300 - radius);
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"绘制同心圆失败: {ex.Message}");
+            }
+        }
+
+        private void MainImage_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            currentScale = 1;
+            scaleTransform.ScaleX = currentScale;
+            scaleTransform.ScaleY = currentScale;
+        }
     }
+
 }

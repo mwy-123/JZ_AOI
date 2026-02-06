@@ -69,9 +69,18 @@ namespace JZNB.AOI.Recipe.TTV.ViewModel
         HeatMapViewModel? heatMapViewModel;
 
         #region 事件
-        public event Action? OnTTVMapUpdata;
+        /// <summary>
+        /// 更新TTVMap
+        /// </summary>
+        public event Action? OnTTVMapUpdate;
+        /// <summary>
+        /// 初始化TTVMap
+        /// </summary>
         public event Action? OnTTVMapInitialize;
-        public event Action<TTVCirclePoint>? OnPointMapUpdata;
+        /// <summary>
+        /// 更新点
+        /// </summary>
+        public event Action<TTVCirclePoint>? OnPointMapUpdate;
         #endregion
 
 
@@ -156,23 +165,23 @@ namespace JZNB.AOI.Recipe.TTV.ViewModel
         [RelayCommand]
         private void CreatePath()
         {
-            TTVMapUpdata();
+            TTVMapUpdate();
         }
 
         #endregion
 
         #region 私有方法
-        private void TTVMapUpdata()
+        private void TTVMapUpdate()
         {
-            Task.Run(() => { OnTTVMapUpdata?.Invoke(); });
+            Task.Run(() => { OnTTVMapUpdate?.Invoke(); });
         }
         private void TTVMapInitialize()
         {
             Task.Run(() => { OnTTVMapInitialize?.Invoke(); });
         }
-        private void PointMapUpdata(TTVCirclePoint point)
+        private void PointMapUpdate(TTVCirclePoint point)
         {
-            Task.Run(() => { OnPointMapUpdata?.Invoke(point); });
+            Task.Run(() => { OnPointMapUpdate?.Invoke(point); });
         }
         /// <summary>
         /// 获取选择的点
@@ -231,7 +240,7 @@ namespace JZNB.AOI.Recipe.TTV.ViewModel
                                 MeasureData.Add(new SynchronousMeasureData(point.Id, xPos, rPos, MeasureCurrentValue));
                             });
 
-                            PointMapUpdata(point);
+                            PointMapUpdate(point);
                             double curAngle = point.Angle;
                             double nextAngle = j == curData.CirclePoint.Count - 1 ? curData.CirclePoint[0].Angle : curData.CirclePoint[j + 1].Angle;
 

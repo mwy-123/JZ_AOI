@@ -109,7 +109,7 @@ namespace JZNB.AOI.Main
             RegisterServices();
             ModuleInit();
             NavService.Build();
-            //InitDatabase();//默认屏蔽掉
+            InitDatabase();//默认屏蔽掉
             InitGlobalData();
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
             DispatcherUnhandledException += App_DispatcherUnhandledException;
@@ -200,7 +200,7 @@ namespace JZNB.AOI.Main
                 return;
             }
             var vm = NavService.Services!.GetRequiredService<CommonPositionViewModel>();
-            vm.UpdataStageLoadPosition();
+            vm.UpdateStageLoadPosition();
             #endregion
 
             #region EFEM

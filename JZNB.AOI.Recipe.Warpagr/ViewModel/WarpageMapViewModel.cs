@@ -116,9 +116,9 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         {
             OnClearAll?.Invoke();
         }
-        public void UpdataCircleColor(int index, Position2D Pos, double value)
+        public void UpdateCircleColor(int index, Position2D Pos, double value)
         {
-            OnUpdataCirCleColor?.Invoke(index, Pos,  value);
+            OnUpdateCirCleColor?.Invoke(index, Pos,  value);
         }
         public void DrawInit()
         {
@@ -136,7 +136,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         public event Action<double, double, double, int>? OnDrawCircleRequested;
         public event Action? OnClearAll;
         public event Action<int, int>? GridSizeChanged;
-        public event Action<int, Position2D, double>? OnUpdataCirCleColor;
+        public event Action<int, Position2D, double>? OnUpdateCirCleColor;
         public event Action? OnDrawInit;
 
         #endregion

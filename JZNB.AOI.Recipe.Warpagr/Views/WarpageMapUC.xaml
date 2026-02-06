@@ -5,15 +5,39 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.Warpage.Views"
              mc:Ignorable="d">
-    <Grid PreviewMouseWheel="WaferMapCanvas_PreviewMouseWheel"
-          PreviewMouseRightButtonDown="WaferMapCanvas_PreviewMouseRightButtonDown">
-        <Grid.RenderTransform>
-            <ScaleTransform x:Name="scaleTransform" />
-        </Grid.RenderTransform>
-        
-        <Canvas x:Name="WaferMapCanvas"
-                Background="LightGray"
-                RenderTransformOrigin="0.5,0.5">
-        </Canvas>
+    <Grid>
+       
+        <!-- 图片显示和绘制区域 -->
+        <Border BorderBrush="Gray"
+                BorderThickness="1"
+                Margin="10"
+                Width="610"
+                Height="610"
+                ClipToBounds="True">
+            <Grid x:Name="grid"
+                  ClipToBounds="True">
+                <Grid.RenderTransform>
+                    <ScaleTransform x:Name="scaleTransform" />
+                </Grid.RenderTransform>
+                <!-- 图片显示 -->
+                <Image x:Name="mainImage"
+                       Stretch="Uniform"
+                       Width="600"
+                       Height="600"
+                       MouseLeftButtonDown="MainImage_MouseLeftButtonDown"
+                       MouseWheel="MainImage_MouseWheel"
+                       PreviewMouseRightButtonDown="MainImage_PreviewMouseRightButtonDown"
+                       RenderTransformOrigin="0.5,0.5">
+                </Image>
+
+                <!-- 用于绘制红点的Canvas -->
+                <Canvas x:Name="overlayCanvas"
+                        Width="600"
+                        Height="600"
+                        IsHitTestVisible="True"
+                        RenderTransformOrigin="0.5,0.5">
+                </Canvas>
+            </Grid>
+        </Border>
     </Grid>
 </UserControl>

@@ -6,6 +6,7 @@
              xmlns:hc="https://handyorg.github.io/handycontrol"
              xmlns:axis="clr-namespace:JZNB.AOI.Controls.Views.Motion;assembly=JZNB.AOI.Controls"
              xmlns:icon="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:wafermap="clr-namespace:JZNB.AOI.Controls.Views.Map.Test;assembly=JZNB.AOI.Controls"
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.Warpage.Views"
              mc:Ignorable="d">
 
@@ -73,7 +74,7 @@
                         </DockPanel>
 
                         <TabControl>
-                            <TabItem Header="默认扫描"
+                            <TabItem Header="圆环测量"
                                      IsSelected="{Binding IsDefault}">
                                 <!-- 扫描参数设置 -->
                                 <hc:Card Margin="0,0,0,10"
@@ -177,13 +178,11 @@
 
                                                     <DataGrid Grid.Row="2"
                                                               Padding="0"
-                                                              IsEnabled="{Binding IsEnable}"
                                                               RowHeight="NaN"
                                                               MaxHeight="220"
-                                                              Width="200"
                                                               FontSize="15"
                                                               HorizontalAlignment="Left"
-                                                              ItemsSource="{Binding WarpageMeasure.WarpageMeasureLoop}"
+                                                              ItemsSource="{Binding WarpageMeasure.MeasureLoop}"
                                                               SelectedItem="{Binding SelectedRow}"
                                                               VerticalScrollBarVisibility="Auto"
                                                               AlternatingRowBackground="LightBlue"
@@ -192,13 +191,17 @@
                                                               AutoGenerateColumns="False">
                                                         <DataGrid.Columns>
                                                             <DataGridTextColumn Header="环序号"
-                                                                                Width="*"
+                                                                                Width="100"
                                                                                 IsReadOnly="True"
                                                                                 Binding="{Binding Index}">
                                                             </DataGridTextColumn>
-                                                            <DataGridTextColumn Header="环点数"
+                                                            <DataGridTextColumn Header="X位置"
                                                                                 Width="*"
-                                                                                Binding="{Binding PositionCount}">
+                                                                                Binding="{Binding X}">
+                                                            </DataGridTextColumn>
+                                                            <DataGridTextColumn Header="R位置"
+                                                                                Width="*"
+                                                                                Binding="{Binding Angle}">
                                                             </DataGridTextColumn>
                                                         </DataGrid.Columns>
                                                     </DataGrid>
@@ -210,7 +213,7 @@
                                 </hc:Card>
                             </TabItem>
 
-                            <TabItem Header="自定义扫描"
+                            <TabItem Header="随机测量"
                                      IsSelected="{Binding IsCustom}">
                                 <!-- 扫描参数设置 -->
                                 <hc:Card Margin="0,0,0,10"
@@ -379,9 +382,7 @@
                         <ColumnDefinition Width="320" />
                     </Grid.ColumnDefinitions>
 
-                    <local:WarpageMapUC HorizontalAlignment="Center"
-                                        ItemsSource="{Binding UnitInfos}"
-                                        SelectedUnit="{Binding SelectedUnit}" />
+                    <local:WarpageMapUC />
 
                     <StackPanel Margin="10"
                                 Grid.Column="1">
