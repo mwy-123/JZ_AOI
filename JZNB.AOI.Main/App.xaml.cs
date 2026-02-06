@@ -90,6 +90,7 @@ using System.Windows;
 using System.Windows.Threading;
 using EventInfo = JZNB.AOI.Model.DbModel.Job.EAP.EventInfo;
 using JZNB.AOI.Recipe.Crack;
+using JZNB.AOI.Service.Recipe.DieGapOpreation;
 
 namespace JZNB.AOI.Main
 {
@@ -440,7 +441,8 @@ namespace JZNB.AOI.Main
             NavService.Container.AddKeyedSingleton<IRecipeService, WaferOffsetAlignmentByMarkService>("Offset");
             NavService.Container.AddKeyedSingleton<IRecipeService, CrackService>("Crack");
             NavService.Container.AddKeyedSingleton<IRecipeService, DieShiftService>("DieShift");
-            NavService.Container.AddKeyedSingleton<IRecipeService, WarpageService>("WarpageService");
+            NavService.Container.AddKeyedSingleton<IRecipeService, WarpageService>("Warpage");
+            NavService.Container.AddKeyedSingleton<IRecipeService, DieGapOpreationService>("DieGap");
 
             NavService.Container.AddSingleton<TTVMeasureEditView>();
 
