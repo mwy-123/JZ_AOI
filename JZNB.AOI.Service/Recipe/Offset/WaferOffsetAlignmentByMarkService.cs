@@ -93,7 +93,7 @@ namespace JZNB.AOI.Service.Recipe.Offset
             _alignmentArgs.NowWaferOffset.Y = offset.Y;
 
             str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             return true;
 
         }

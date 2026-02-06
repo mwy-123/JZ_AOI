@@ -149,7 +149,7 @@ namespace JZNB.AOI.Service.Recipe.DieShiftRecipe
             GC.Collect();
 
             str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             return true;
         }
 

@@ -7,11 +7,12 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace JZNB.AOI.Common
 {
-    public class Utils
+    public static class Utils
     {
         /// <summary>
         /// UI线程执行委托
@@ -132,6 +133,18 @@ namespace JZNB.AOI.Common
                 return false;
             }
            
+        }
+
+        public static Window FindParentWindow(this DependencyObject child)
+        {
+            DependencyObject parent = VisualTreeHelper.GetParent(child);
+
+            while (parent != null && !(parent is Window))
+            {
+                parent = VisualTreeHelper.GetParent(parent);
+            }
+
+            return parent as Window;
         }
     }
 }

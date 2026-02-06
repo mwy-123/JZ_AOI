@@ -173,14 +173,14 @@ namespace JZNB.AOI.Main.ViewModels
                 RefreshPermissions();
 
                 // 记录日志
-                LogService.Instance?.Info($"User '{currentUserName}' logged out", "Main");
+                LogService.Instance?.Info($"User '{currentUserName}' logged out", ModuleName);
 
                 // 弹出登录窗口
                 SwitchUser(currentWindow);
             }
             catch (Exception ex)
             {
-                LogService.Instance?.Error($"Logout Error: {ex.Message}", "Main");
+                LogService.Instance?.Error($"Logout Error: {ex.Message}", ModuleName);
             }
         }
 
@@ -356,12 +356,12 @@ namespace JZNB.AOI.Main.ViewModels
                 };
                 WindowChrome.SetWindowChrome(win,chome);
                 win.WindowState = WindowState.Normal;
-                LogService.Instance.Info($"WindowState is {win.WindowState}");
+                LogService.Instance.Info($"WindowState is {win.WindowState}",ModuleName);
             }
             else
             {
                 win.WindowState = WindowState.Maximized;
-                LogService.Instance.Info($"WindowState is {win.WindowState}");
+                LogService.Instance.Info($"WindowState is {win.WindowState}", ModuleName);
             }
                
 

@@ -795,7 +795,7 @@ namespace JZNB.AOI.Service.EFEM
                 }
                 AlignerPresent = Flag.IsAligner_Present;
 
-                LogService.Instance.Info($"ARM1Present is {ARM1Present},ARM2Present is {ARM2Present},AlignerPresent is {AlignerPresent}");
+                LogService.Instance.Info($"ARM1Present is {ARM1Present},ARM2Present is {ARM2Present},AlignerPresent is {AlignerPresent}",ModuleName);
                 str = Utils.TryFindResource("SucceedStr", "Succeed");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 return true;

@@ -200,7 +200,7 @@ namespace JZNB.AOI.Auto.ViewModel
                 LogService.Instance.Warn($"GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
             }
             str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
         }
 
         private void InitEAPFunc()
@@ -232,15 +232,8 @@ namespace JZNB.AOI.Auto.ViewModel
 
             EAPEntry.Instance.S16F15_PRJobMultiCreateFunc = eap.S16F15_PRJobMultiCreate;
 
-
-
-
-
-
-
-
             str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
         }
 
         /// <summary>
@@ -1184,7 +1177,7 @@ namespace JZNB.AOI.Auto.ViewModel
                 #endregion
 
                 str = Utils.TryFindResource("EndStr", "End");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 return true;
             }
             catch (Exception ex)
@@ -1205,15 +1198,21 @@ namespace JZNB.AOI.Auto.ViewModel
             GlobalData.EmergencyStop = false;
             GlobalData.AbortCurrentJob = false;
             GlobalData.AbortAllJob = false;
-            LogService.Instance.Info($"GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
-            LogService.Instance.Info($"GlobalData.AbortCurrentJob is {GlobalData.AbortCurrentJob}");
-            LogService.Instance.Info($"GlobalData.AbortAllJob is {GlobalData.AbortAllJob}");
-
-            efem.SetBuzzer(eBuzzerState.OFF);
-            motion.IoControl!.SetFourColorLightBuzzer(false);
+            LogService.Instance.Info($"GlobalData.EmergencyStop is {GlobalData.EmergencyStop}",ModuleName);
+            LogService.Instance.Info($"GlobalData.AbortCurrentJob is {GlobalData.AbortCurrentJob}", ModuleName);
+            LogService.Instance.Info($"GlobalData.AbortAllJob is {GlobalData.AbortAllJob}", ModuleName);
+            if (GlobalData.CommonConfig.EFEMEnable)
+            {
+                efem.SetBuzzer(eBuzzerState.OFF);
+            }
+            if (GlobalData.CommonConfig.ACSEnable)
+            {
+                motion.IoControl!.SetFourColorLightBuzzer(false);
+            }
+              
 
             str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
         }
 
 

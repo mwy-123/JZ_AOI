@@ -182,25 +182,45 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 if (config != null)
                 {
                     var state = Enum.Parse<eLedState>(config.RedLedState);
-                    efem.SetTowerLed(eTowerLed.RED, state);
+                    if(GlobalData.CommonConfig.EFEMEnable)
+                    {
+                        efem.SetTowerLed(eTowerLed.RED, state);
+                    }
+                  
                     SetStageLed(eTowerLed.RED, state);
 
                     state = Enum.Parse<eLedState>(config.GreenLedState);
-                    efem.SetTowerLed(eTowerLed.GREEN, state);
+                    if (GlobalData.CommonConfig.EFEMEnable)
+                    {
+                        efem.SetTowerLed(eTowerLed.GREEN, state);
+                    }                        
                     SetStageLed(eTowerLed.GREEN, state);
 
                     state = Enum.Parse<eLedState>(config.YellowLedState);
-                    efem.SetTowerLed(eTowerLed.YELLOW, state);
+                    if (GlobalData.CommonConfig.EFEMEnable)
+                    {
+                        efem.SetTowerLed(eTowerLed.YELLOW, state);
+                    }                        
                     SetStageLed(eTowerLed.YELLOW, state);
 
 
                     state = Enum.Parse<eLedState>(config.BlueLedState);
-                    efem.SetTowerLed(eTowerLed.BLUE, state);
+                    if (GlobalData.CommonConfig.EFEMEnable)
+                    {
+                        efem.SetTowerLed(eTowerLed.BLUE, state);
+                    }                    
                     SetStageLed(eTowerLed.BLUE, state);
 
                     var buzzerState = Enum.Parse<eBuzzerState>(config.BuzzerState);
-                    efem.SetBuzzer(buzzerState);
-                    motion.IoControl!.SetFourColorLightBuzzer(buzzerState== eBuzzerState.ON);
+                    if (GlobalData.CommonConfig.EFEMEnable)
+                    {
+                        efem.SetBuzzer(buzzerState);
+                    }
+                    if (GlobalData.CommonConfig.ACSEnable)
+                    {
+                        motion.IoControl!.SetFourColorLightBuzzer(buzzerState == eBuzzerState.ON);
+                    }
+                
                 }
                 str = Utils.TryFindResource("EndStr", "End");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
@@ -216,51 +236,55 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
 
         private void SetStageLed(eTowerLed led, eLedState state)
         {
-            switch (led)
+            if (GlobalData.CommonConfig.ACSEnable)
             {
-                case eTowerLed.GREEN:
-                    if (state == eLedState.ON || state == eLedState.BLINK)
-                    {
-                        motion.IoControl!.SetFourColorLightGreen(true);                       
-                    }
-                    else if (state == eLedState.OFF)
-                    {
-                        motion.IoControl!.SetFourColorLightGreen(false);
-                    }
-                    break;
-                case eTowerLed.RED:
-                    if (state == eLedState.ON || state == eLedState.BLINK)
-                    {
-                        motion.IoControl!.SetFourColorLightRed(true);
-                    }
-                    else if (state == eLedState.OFF)
-                    {
-                        motion.IoControl!.SetFourColorLightRed(false);
-                    }
-                    break;
-                case eTowerLed.BLUE:
-                    if (state == eLedState.ON || state == eLedState.BLINK)
-                    {
-                        motion.IoControl!.SetFourColorLightBlue(true);
-                    }
-                    else if (state == eLedState.OFF)
-                    {
-                        motion.IoControl!.SetFourColorLightBlue(false);
-                    }
-                    break;
-                case eTowerLed.YELLOW:
-                    if (state == eLedState.ON || state == eLedState.BLINK)
-                    {
-                        motion.IoControl!.SetFourColorLightYellow(true);
-                    }
-                    else if (state == eLedState.OFF)
-                    {
-                        motion.IoControl!.SetFourColorLightYellow(false);
-                    }
-                    break;
-                default:
-                    break;
+                switch (led)
+                {
+                    case eTowerLed.GREEN:
+                        if (state == eLedState.ON || state == eLedState.BLINK)
+                        {
+                            motion.IoControl!.SetFourColorLightGreen(true);
+                        }
+                        else if (state == eLedState.OFF)
+                        {
+                            motion.IoControl!.SetFourColorLightGreen(false);
+                        }
+                        break;
+                    case eTowerLed.RED:
+                        if (state == eLedState.ON || state == eLedState.BLINK)
+                        {
+                            motion.IoControl!.SetFourColorLightRed(true);
+                        }
+                        else if (state == eLedState.OFF)
+                        {
+                            motion.IoControl!.SetFourColorLightRed(false);
+                        }
+                        break;
+                    case eTowerLed.BLUE:
+                        if (state == eLedState.ON || state == eLedState.BLINK)
+                        {
+                            motion.IoControl!.SetFourColorLightBlue(true);
+                        }
+                        else if (state == eLedState.OFF)
+                        {
+                            motion.IoControl!.SetFourColorLightBlue(false);
+                        }
+                        break;
+                    case eTowerLed.YELLOW:
+                        if (state == eLedState.ON || state == eLedState.BLINK)
+                        {
+                            motion.IoControl!.SetFourColorLightYellow(true);
+                        }
+                        else if (state == eLedState.OFF)
+                        {
+                            motion.IoControl!.SetFourColorLightYellow(false);
+                        }
+                        break;
+                    default:
+                        break;
+                }
             }
+          
         }
 
 

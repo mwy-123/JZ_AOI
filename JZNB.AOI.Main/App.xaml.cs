@@ -186,9 +186,9 @@ namespace JZNB.AOI.Main
                 return;
             }
             GlobalData.CommonConfig = commonConfig;
-            LogService.Instance.Info($"CheckEFEMIOEnable is {GlobalData.CommonConfig.CheckEFEMIOEnable}");
+            LogService.Instance.Info($"CheckEFEMIOEnable is {GlobalData.CommonConfig.CheckEFEMIOEnable}",ModuleName);
 
-            LogService.Instance.Info($"Customer is {GlobalData.CommonConfig.Customer}");
+            LogService.Instance.Info($"Customer is {GlobalData.CommonConfig.Customer}", ModuleName);
 
             var commonPositions = BaseDBService<CommonPosition>.Instance!.AsQueryable().ToList();
             GlobalData.CommonPositions = commonPositions;
