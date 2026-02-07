@@ -220,6 +220,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         private void AllHome()
         {
             if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion.IsConnected) return;
+
             Task.Run(() =>
             {
                 if (motion.HomeAllAxises())

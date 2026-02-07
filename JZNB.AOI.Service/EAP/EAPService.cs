@@ -30,8 +30,11 @@ namespace JZNB.AOI.Service.EAP
     {
         public string ModuleName { get; set; } = "EAPService";
 
+        public AlarmType LatestAlarm { get; set; } = AlarmType.All;
 
-        private BaseEFEMService efem;
+        public bool IsAlarmHappen { get; set; }
+
+        private BaseEFEMService? efem;
 
         #region S1
         /// <summary>
@@ -1004,12 +1007,22 @@ namespace JZNB.AOI.Service.EAP
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
         }
 
-        public void ReportAlarm(AlarmType alarm)
+        public void ReportAlarm(AlarmType alarm, bool enable = false)
         {
+          
             var str = Utils.TryFindResource("StartStr", "Start");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-            EAPEntry.Instance.ReportAlarm(alarm);
-            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str} {alarm}", ModuleName);
+            if (enable)
+            {
+                EAPEntry.Instance.ReportAlarm(alarm);
+            }
+            else
+            {
+                IsAlarmHappen = true; 
+                LatestAlarm = alarm;
+            }
+
+                str = Utils.TryFindResource("EndStr", "End");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
         }
 
@@ -1226,7 +1239,7 @@ namespace JZNB.AOI.Service.EAP
                 }
 
             }
-            if(eapCJ== null)
+            if (eapCJ == null)
             {
                 LogService.Instance.Error("EAP Control Job is null", ModuleName);
                 return GetS14F9FormatErrorItem();

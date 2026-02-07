@@ -40,6 +40,8 @@ namespace JZNB.AOI.Service.Measure
         OffsetAlignment,
         DieShift,
         Crack,
+        Warpage,
+        DieGap,
         Quit
 
     }
@@ -51,12 +53,16 @@ namespace JZNB.AOI.Service.Measure
         IRecipeService? offsetService;
         IRecipeService? crackService;
         IRecipeService? dieShiftService;
+        IRecipeService? warpageService;
+        IRecipeService? dieGapService;
         public MeasureService()
         {
             thetaService = NavService.Services!.GetKeyedService<IRecipeService>("Theta");
             offsetService = NavService.Services!.GetKeyedService<IRecipeService>("Offset");
             crackService = NavService.Services!.GetKeyedService<IRecipeService>("Crack");
             dieShiftService = NavService.Services!.GetKeyedService<IRecipeService>("DieShift");
+            warpageService = NavService.Services!.GetKeyedService<IRecipeService>("Warpage");
+            dieGapService = NavService.Services!.GetKeyedService<IRecipeService>("DieGap");
         }
         private Queue<eMeasureFlow> measureQueue = new Queue<eMeasureFlow>();
 
@@ -70,6 +76,10 @@ namespace JZNB.AOI.Service.Measure
             measureQueue.Enqueue(eMeasureFlow.DieShift);
             measureQueue.Enqueue(eMeasureFlow.CheckFlowState);
             measureQueue.Enqueue(eMeasureFlow.Crack);
+            measureQueue.Enqueue(eMeasureFlow.CheckFlowState);
+            measureQueue.Enqueue(eMeasureFlow.Warpage);
+            measureQueue.Enqueue(eMeasureFlow.CheckFlowState);
+            measureQueue.Enqueue(eMeasureFlow.DieGap);
 
             measureQueue.Enqueue(eMeasureFlow.Quit);
 
@@ -126,13 +136,25 @@ namespace JZNB.AOI.Service.Measure
                             return false;
                         }
                         break;
+                    case eMeasureFlow.Warpage:
+                        if (!warpageService!.Run(recipe))
+                        {
+                            return false;
+                        }
+                        break;
+                    case eMeasureFlow.DieGap:
+                        if (!dieGapService!.Run(recipe))
+                        {
+                            return false;
+                        }
+                        break;
                     default:
                         break;
                 }
             }
 
             str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
             return true;
         }
     }

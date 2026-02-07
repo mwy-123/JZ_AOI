@@ -1,4 +1,5 @@
-﻿using JZNB.AOI.Common;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using JZNB.AOI.Common;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -45,38 +46,35 @@ namespace JZNB.AOI.Model.RecipeModel
             }
         }
 
-
-
-        private ObservableCollection<WarpageMeasureLoop> _warpageMeasureLoop = new();
-
+        private ObservableCollection<WarpageMeasurePosition> measurePoint = new();
         /// <summary>
-        /// 默认测量方式
+        /// 所有测量点
         /// </summary>
-        public ObservableCollection<WarpageMeasureLoop> WarpageMeasureLoop
+        public ObservableCollection<WarpageMeasurePosition> MeasurePoint
         {
-            get => _warpageMeasureLoop;
+            get => measurePoint;
             set
             {
-                if (value != _warpageMeasureLoop)
+                if (value != measurePoint)
                 {
-                    _warpageMeasureLoop = value;
+                    measurePoint = value;
                     OnPropertyChanged();
                 }
             }
         }
 
-        private List<UnitInfo> _unitInfos = new List<UnitInfo>();
+        private ObservableCollection<WarpageLoopParam> measureLoop = new();
         /// <summary>
-        /// 自定义方式测量点信息列表
+        /// 绘制圆环参数
         /// </summary>
-        public List<UnitInfo> UnitInfos
+        public ObservableCollection<WarpageLoopParam> MeasureLoop
         {
-            get => _unitInfos;
+            get => measureLoop;
             set
             {
-                if (value != _unitInfos)
+                if (value != measureLoop)
                 {
-                    _unitInfos = value;
+                    measureLoop = value;
                     OnPropertyChanged();
                 }
             }
@@ -99,57 +97,50 @@ namespace JZNB.AOI.Model.RecipeModel
     }
     public partial class WarpageMeasurePosition : ViewModelBase
     {
-
+        [ObservableProperty]
         private int _index = 0;
-        public int Index
-        {
-            get { return _index; }
-            set { _index = value; OnPropertyChanged(); }
-        }
 
-        private double _positionX = 0;
-        public double PositionX
-        {
-            get { return _positionX; }
-            set { _positionX = value; OnPropertyChanged(); }
+        [ObservableProperty]
+        private double _x = 0;
 
-        }
-        private double _positionY = 0;
-        public double PositionY
-        {
-            get { return _positionY; }
-            set { _positionY = value; OnPropertyChanged(); }
+        [ObservableProperty]
+        private double _y = 0;
 
-        }
+        [ObservableProperty]
+        private double _r = 0;
+
+        [ObservableProperty]
         private double _warpageValue = 0;
-        public double WarpageValue
-        {
-            get { return _warpageValue; }
-            set { _warpageValue = value; OnPropertyChanged(); }
-        }
+
     }
 
-    public partial class WarpageMeasureLoop : ViewModelBase
+    public partial class WarpageLoopParam : ViewModelBase
     {
         /// <summary>
         /// 环号
         /// </summary>
-        private int _index = 0;
-        public int Index
-        {
-            get { return _index; }
-            set { _index = value; OnPropertyChanged(); }
-        }
-
+        [ObservableProperty]
+        private int index = 0;
         /// <summary>
-        /// 每环测量点数
+        /// x轴位置
         /// </summary>
-        private int _positionCount = 0;
-        public int PositionCount
-        {
-            get { return _positionCount; }
-            set { _positionCount = value; OnPropertyChanged(); }
+        [ObservableProperty]
+        private double x = 0;
+        /// <summary>
+        /// r轴角度
+        /// </summary>
+        [ObservableProperty]
+        private double angle = 0;
 
+        private int count = 0;
+        public int Count
+        {
+            get
+            {
+                count = (int)(360 / Angle);
+                return count;
+            }
+            set { count = value; OnPropertyChanged(); }
         }
     }
 

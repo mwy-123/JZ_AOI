@@ -42,6 +42,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using static SkiaSharp.HarfBuzz.SKShaper;
 
 namespace JZNB.AOI.Auto.ViewModel
 {
@@ -117,7 +118,7 @@ namespace JZNB.AOI.Auto.ViewModel
         /// Pause是否可以执行
         /// </summary>
         /// <returns></returns>
-        private bool PauseCanExecute()
+        private bool PauseAbortCanExecute()
         {
             return Commons.IsBusy && !Commons.EAPRemote;
         }
@@ -152,7 +153,7 @@ namespace JZNB.AOI.Auto.ViewModel
             this.motion = motion;
             this.motion.IOSafetyEvent += Motion_IOSafetyEvent;
 
-         
+
 
             StartRunJobQueueTask();
 
@@ -200,7 +201,7 @@ namespace JZNB.AOI.Auto.ViewModel
                 LogService.Instance.Warn($"GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
             }
             str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
         }
 
         private void InitEAPFunc()
@@ -232,15 +233,8 @@ namespace JZNB.AOI.Auto.ViewModel
 
             EAPEntry.Instance.S16F15_PRJobMultiCreateFunc = eap.S16F15_PRJobMultiCreate;
 
-
-
-
-
-
-
-
             str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
         }
 
         /// <summary>
@@ -335,7 +329,8 @@ namespace JZNB.AOI.Auto.ViewModel
                     }
 
                 }
-                if (result)
+
+                if (result && !GlobalData.AbortCurrentJob && !GlobalData.AbortAllJob)
                 {
                     cj.State = eControlJobState.COMPLETED.ToString();
                     LogService.Instance.Info($"{cj.CJName}:{cj.State}", ModuleName);
@@ -346,6 +341,10 @@ namespace JZNB.AOI.Auto.ViewModel
                     cj.State = eControlJobState.ABORTED.ToString();
                     LogService.Instance.Info($"{cj.CJName}:{cj.State}", ModuleName);
                     eap.ReportControlJobAborted(cj);
+                    if (!eap.IsAlarmHappen)//JOB失败此时如果没有报警，就报警JOBALARM
+                    {
+                        eap.ReportAlarm(AlarmType.JobAlarm);
+                    }
                 }
 
 
@@ -377,7 +376,8 @@ namespace JZNB.AOI.Auto.ViewModel
 
                     eap.ReportReadyToLoad(cj.LoadPortNum);//天车可以取走了
                 }
-
+                GlobalData.AbortCurrentJob = false;
+                LogService.Instance.Info($"GlobalData.AbortCurrentJob is {GlobalData.AbortCurrentJob}", ModuleName);
                 str = Utils.TryFindResource("EndStr", "End");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
@@ -391,6 +391,12 @@ namespace JZNB.AOI.Auto.ViewModel
             }
             finally
             {
+                if (GlobalData.AbortAllJob)
+                {
+                    LogService.Instance.Debug($"GlobalData.AbortAllJob is {GlobalData.AbortAllJob}");
+                    UpdateQueuedJobStateToAbort();
+                }
+
                 if (GlobalData.CJList.Count == 0)
                 {
                     var str = Utils.TryFindResource("AllJobsCompleteStr", "All jobs completed");
@@ -398,21 +404,24 @@ namespace JZNB.AOI.Auto.ViewModel
                     Commons.IsBusy = false;
                     if (cj.State == eControlJobState.COMPLETED.ToString())
                     {
-                        GlobalData.TowerState.Alarm = false;
                         eap.ReportControlJobCompleted(cj);
                     }
                     else
                     {
-                        GlobalData.TowerState.Alarm = true;
                         eap.ReportControlJobAborted(cj);
                     }
-                    if (GlobalData.AbortAllJob)
+
+                    if (eap.IsAlarmHappen)
                     {
-                        LogService.Instance.Debug($"GlobalData.AbortAllJob is {GlobalData.AbortAllJob}");
-                        foreach (var job in GlobalData.CJList)
-                        {
-                            job.State = eControlJobState.ABORTED.ToString();
-                        }
+                        GlobalData.TowerState.Alarm = true;
+                        LogService.Instance.Debug($"GlobalData.TowerState.Alarm is {GlobalData.TowerState.Alarm}");
+                        eap.ReportAlarm(eap.LatestAlarm, true);
+                        LogService.Instance.Debug($"LatestAlarm is {eap.LatestAlarm}");
+                    }
+                    else
+                    {
+                        GlobalData.TowerState.Succeed = true;
+                        LogService.Instance.Debug($"GlobalData.TowerState.Succeed is {GlobalData.TowerState.Succeed}");
                     }
 
                     GlobalData.JobEvent.Reset();
@@ -422,6 +431,37 @@ namespace JZNB.AOI.Auto.ViewModel
 
             }
 
+        }
+
+        private void UpdateQueuedJobStateToAbort()
+        {
+            var str = Utils.TryFindResource("StartStr", "Start");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            for (int i = 0; i < GlobalData.CJList.Count; i++)
+            {
+                GlobalData.CJList.TryTake(out ControlJob? job);
+                if (job != null && job.State == eControlJobState.QUEUED.ToString())
+                {
+                    job.State = eControlJobState.ABORTED.ToString();
+                    if (!UpdateControlJobState(job))
+                    {
+                        eap.ReportAlarm(AlarmType.ComToDBAlarm);
+                    }
+                    foreach (var pj in job.PJList!)
+                    {
+                        pj.State = eProcessJobState.ABORTED.ToString();
+                        if (!UpdateProcessJobState(pj))
+                        {
+                            eap.ReportAlarm(AlarmType.ComToDBAlarm);
+                        }
+                    }
+                    eap.ReportControlJobAborted(job);
+
+                }
+            }
+
+            str = Utils.TryFindResource("EndStr", "End");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
         }
 
         /// <summary>
@@ -539,37 +579,38 @@ namespace JZNB.AOI.Auto.ViewModel
                     LogService.Instance.Info($"{str}", ModuleName);
                     var tuple = new Tuple<int, int>(pj.CJ.LoadPortNum, i);
                     WeakReferenceMessenger.Default.Send<Tuple<int, int>, string>(tuple, Commons.TOKEN_UPDATE_CYCLE);
-                    if (!seq!.RunSequence(rules))
+
+                    var result = seq!.RunSequence(rules);
+                    if (result && !GlobalData.AbortCurrentJob && !GlobalData.AbortAllJob)
+                    {
+                        str = Utils.TryFindResource("RunSequenceCompletedStr", "Run Sequence Completed");
+                        LogService.Instance.Info($"{str}", ModuleName);
+
+                        pj.State = eProcessJobState.COMPLETED.ToString();
+                        LogService.Instance.Info($"{pj.PJName}:{pj.State}", ModuleName);
+                        eap.ReportProcessJobComplete(pj);
+                        if (!UpdateProcessJobState(pj))
+                        {
+                            eap.ReportAlarm(AlarmType.ComToDBAlarm);
+                            return false;
+                        }
+
+                    }
+                    else
                     {
                         str = Utils.TryFindResource("RunSequenceFailedStr", "Run Sequence Failed");
                         LogService.Instance.Info($"{str}", ModuleName);
 
                         pj.State = eProcessJobState.ABORTED.ToString();
                         LogService.Instance.Info($"{pj.PJName}:{pj.State}", ModuleName);
+                        eap.ReportProcessJobAbort(pj);
                         if (!UpdateProcessJobState(pj))
                         {
                             eap.ReportAlarm(AlarmType.ComToDBAlarm);
                             return false;
                         }
-                        eap.ReportProcessJobAbort(pj);
-                        return false;
                     }
-
-                    str = Utils.TryFindResource("RunSequenceCompletedStr", "Run Sequence Completed");
-                    LogService.Instance.Info($"{str}", ModuleName);
-
-                    pj.State = eProcessJobState.COMPLETED.ToString();
-                    LogService.Instance.Info($"{pj.PJName}:{pj.State}", ModuleName);
-                    if (!UpdateProcessJobState(pj))
-                    {
-                        eap.ReportAlarm(AlarmType.ComToDBAlarm);
-                        return false;
-                    }
-                    eap.ReportProcessJobComplete(pj);
                 }
-
-
-
                 str = Utils.TryFindResource("EndStr", "End");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
@@ -965,7 +1006,7 @@ namespace JZNB.AOI.Auto.ViewModel
         /// <summary>
         /// PauseJobCommand执行逻辑
         /// </summary>
-        [RelayCommand(CanExecute = nameof(PauseCanExecute))]
+        [RelayCommand(CanExecute = nameof(PauseAbortCanExecute))]
         private void PauseJob()
         {
             var str = Utils.TryFindResource("StartStr", "Start");
@@ -994,7 +1035,7 @@ namespace JZNB.AOI.Auto.ViewModel
         /// <summary>
         /// AbortJobCommand执行逻辑
         /// </summary>
-        [RelayCommand(CanExecute = nameof(CanExecute))]
+        [RelayCommand(CanExecute = nameof(PauseAbortCanExecute))]
         private void AbortJob()
         {
             dialog!.ShowKeyedDialog<IUserControl>("Abort", false);
@@ -1184,7 +1225,7 @@ namespace JZNB.AOI.Auto.ViewModel
                 #endregion
 
                 str = Utils.TryFindResource("EndStr", "End");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
                 return true;
             }
             catch (Exception ex)
@@ -1205,12 +1246,21 @@ namespace JZNB.AOI.Auto.ViewModel
             GlobalData.EmergencyStop = false;
             GlobalData.AbortCurrentJob = false;
             GlobalData.AbortAllJob = false;
-            LogService.Instance.Info($"GlobalData.EmergencyStop is {GlobalData.EmergencyStop}");
-            LogService.Instance.Info($"GlobalData.AbortCurrentJob is {GlobalData.AbortCurrentJob}");
-            LogService.Instance.Info($"GlobalData.AbortAllJob is {GlobalData.AbortAllJob}");
+            LogService.Instance.Info($"GlobalData.EmergencyStop is {GlobalData.EmergencyStop}", ModuleName);
+            LogService.Instance.Info($"GlobalData.AbortCurrentJob is {GlobalData.AbortCurrentJob}", ModuleName);
+            LogService.Instance.Info($"GlobalData.AbortAllJob is {GlobalData.AbortAllJob}", ModuleName);
+            if (GlobalData.CommonConfig.EFEMEnable)
+            {
+                efem.SetBuzzer(eBuzzerState.OFF);
+            }
+            if (GlobalData.CommonConfig.ACSEnable)
+            {
+                motion.IoControl!.SetFourColorLightBuzzer(false);
+            }
+
 
             str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}");
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
         }
 
 

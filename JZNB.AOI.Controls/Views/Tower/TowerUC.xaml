@@ -37,7 +37,7 @@
             Stroke="Black" StrokeThickness="1"
             RadiusX="2" RadiusY="2"
             Margin="1"/>
-        <Button Grid.Column="1" Grid.RowSpan="4" VerticalAlignment="Center" x:Name="btnBuzzer">
+        <Button Grid.Column="1" Grid.RowSpan="4" VerticalAlignment="Center" x:Name="btnBuzzer" Click="btnBuzzer_Click">
             <Image Name="BuzzerImage" Grid.Row="0" Source="{StaticResource BuzzerOffImage}" Stretch="Uniform"  Margin="1"/>
         </Button>
     </Grid>

@@ -27,10 +27,12 @@ namespace JZNB.AOI.Controls.ViewModels.Common
         private CommonPosition? selectedCommonPosition;
 
         IMotionService? motion;
-        public CommonPositionViewModel(IMotionService motion)
+        MotionSafetyController? motionSafety;
+        public CommonPositionViewModel(IMotionService motion , MotionSafetyController? motionSafety)
         {
             CommonPositionItem = new ObservableCollection<CommonPosition>();
             this.motion = motion;
+            this.motionSafety = motionSafety;
             List<CommonPosition> positions = GlobalData.CommonPositions.Select(p => new CommonPosition
             {
                 Name = p.Name,
@@ -44,6 +46,7 @@ namespace JZNB.AOI.Controls.ViewModels.Common
             {
                 CommonPositionItem.Add(point);
             }
+
         }
 
         [RelayCommand]
@@ -109,7 +112,7 @@ namespace JZNB.AOI.Controls.ViewModels.Common
             if (result > 0)
             {
                 GlobalData.CommonPositions = BaseDBService<CommonPosition>.Instance!.AsQueryable().ToList();
-                UpdataStageLoadPosition();
+                UpdateStageLoadPosition();
                 LogService.Info("Save SaveCurPosition success", logModule);
             }
             else
@@ -131,7 +134,7 @@ namespace JZNB.AOI.Controls.ViewModels.Common
             if (BaseDBService<CommonPosition>.Instance!.AsInsertable(CommonPositionItem!.ToList()).ExecuteCommand() > 0)
             {
                 GlobalData.CommonPositions = BaseDBService<CommonPosition>.Instance!.AsQueryable().ToList();
-                UpdataStageLoadPosition();
+                UpdateStageLoadPosition();
                 LogService.Info("Save SaveAllPosition success", logModule);
             }
             else
@@ -146,7 +149,10 @@ namespace JZNB.AOI.Controls.ViewModels.Common
             Task.Run(() =>
             {
                 if (position == null) return;
-
+                if (!motionSafety!.CheckTopPinCylinder())
+                {
+                    return;
+                }
                 Position pos = new Position
                 {
                     X = position.X,
@@ -163,7 +169,10 @@ namespace JZNB.AOI.Controls.ViewModels.Common
             Task.Run(() =>
             {
                 if (position == null) return;
-
+                if (!motionSafety!.CheckTopPinCylinder())
+                {
+                    return;
+                }
                 Position2D pos2D = new Position
                 {
                     X = position.X,
@@ -179,6 +188,10 @@ namespace JZNB.AOI.Controls.ViewModels.Common
             Task.Run(() =>
             {
                 if (position == null) return;
+                if (!motionSafety!.CheckTopPinCylinder())
+                {
+                    return;
+                }
                 motion!.AxisX!.MoveAbsolute(position.X);
             });
 
@@ -189,7 +202,10 @@ namespace JZNB.AOI.Controls.ViewModels.Common
             Task.Run(() =>
             {
                 if (position == null) return;
-
+                if (!motionSafety!.CheckTopPinCylinder())
+                {
+                    return;
+                }
                 motion!.AxisY!.MoveAbsolute(position.Y);
             });
 
@@ -200,7 +216,10 @@ namespace JZNB.AOI.Controls.ViewModels.Common
             Task.Run(() =>
             {
                 if (position == null) return;
-
+                if (!motionSafety!.CheckTopPinCylinder())
+                {
+                    return;
+                }
                 motion!.AxisZ!.MoveAbsolute(position.Z);
             });
 
@@ -211,13 +230,16 @@ namespace JZNB.AOI.Controls.ViewModels.Common
             Task.Run(() =>
             {
                 if (position == null) return;
-
+                if (!motionSafety!.CheckTopPinCylinder())
+                {
+                    return;
+                }
                 motion!.AxisR!.MoveAbsolute(position.R);
             });
 
         }
 
-        public void UpdataStageLoadPosition()
+        public void UpdateStageLoadPosition()
         {
             CommonPosition position = GlobalData.CommonPositions.FirstOrDefault(p => p.Name == "LoadPosition")!;
             if (position != null)

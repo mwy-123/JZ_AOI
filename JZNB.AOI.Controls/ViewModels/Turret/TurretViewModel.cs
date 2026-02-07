@@ -113,7 +113,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
                 this.mfTurret = iTurret.GetTurret((CameraType)Enum.Parse(typeof(CameraType), SelectedSwitcher));
                 this.turretParam = mfTurret?.TurretConfig;
                 if (turretParam == null || turretParam.LensList == null) return;
-                UpdataPos();
+                UpdatePos();
                 Load();
             }
             catch
@@ -285,7 +285,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
                              .Where(it => it.Magnification == magnification && it.TurretId == turretParam.TurretId)
                              .ExecuteCommand() == 1)
                     {
-                        UpdataPos();
+                        UpdatePos();
                         LogService.Instance.Warn("Set 5X Lens Succeed", logModule);
                     }
                 });
@@ -347,7 +347,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
                 isTask = false;
             }
         }
-        private void UpdataPos()
+        private void UpdatePos()
         {
             try
             {

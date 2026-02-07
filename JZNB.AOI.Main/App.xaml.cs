@@ -90,6 +90,7 @@ using System.Windows;
 using System.Windows.Threading;
 using EventInfo = JZNB.AOI.Model.DbModel.Job.EAP.EventInfo;
 using JZNB.AOI.Recipe.Crack;
+using JZNB.AOI.Service.Recipe.DieGapOpreation;
 
 namespace JZNB.AOI.Main
 {
@@ -186,9 +187,9 @@ namespace JZNB.AOI.Main
                 return;
             }
             GlobalData.CommonConfig = commonConfig;
-            LogService.Instance.Info($"CheckEFEMIOEnable is {GlobalData.CommonConfig.CheckEFEMIOEnable}");
+            LogService.Instance.Info($"CheckEFEMIOEnable is {GlobalData.CommonConfig.CheckEFEMIOEnable}",ModuleName);
 
-            LogService.Instance.Info($"Customer is {GlobalData.CommonConfig.Customer}");
+            LogService.Instance.Info($"Customer is {GlobalData.CommonConfig.Customer}", ModuleName);
 
             var commonPositions = BaseDBService<CommonPosition>.Instance!.AsQueryable().ToList();
             GlobalData.CommonPositions = commonPositions;
@@ -200,7 +201,7 @@ namespace JZNB.AOI.Main
                 return;
             }
             var vm = NavService.Services!.GetRequiredService<CommonPositionViewModel>();
-            vm.UpdataStageLoadPosition();
+            vm.UpdateStageLoadPosition();
             #endregion
 
             #region EFEM
@@ -440,7 +441,8 @@ namespace JZNB.AOI.Main
             NavService.Container.AddKeyedSingleton<IRecipeService, WaferOffsetAlignmentByMarkService>("Offset");
             NavService.Container.AddKeyedSingleton<IRecipeService, CrackService>("Crack");
             NavService.Container.AddKeyedSingleton<IRecipeService, DieShiftService>("DieShift");
-            NavService.Container.AddKeyedSingleton<IRecipeService, WarpageService>("WarpageService");
+            NavService.Container.AddKeyedSingleton<IRecipeService, WarpageService>("Warpage");
+            NavService.Container.AddKeyedSingleton<IRecipeService, DieGapOpreationService>("DieGap");
 
             NavService.Container.AddSingleton<TTVMeasureEditView>();
 
@@ -852,7 +854,7 @@ namespace JZNB.AOI.Main
             info.add(new AxisInfo() { AxisName = eAxisName.X.toString(), AxisNumber = 1, HomeBufferIndex = 0, PositiveSoftLimit = 466, NegativeSoftLimit = -50 });
             info.add(new AxisInfo() { AxisName = eAxisName.Y.toString(), AxisNumber = 0, HomeBufferIndex = 1, PositiveSoftLimit = 463, NegativeSoftLimit = -55 });
             info.add(new AxisInfo() { AxisName = eAxisName.Y2.toString(), AxisNumber = 2, HomeBufferIndex = 1 });
-            info.add(new AxisInfo() { AxisName = eAxisName.Z.toString(), AxisNumber = 4, HomeBufferIndex = 2, PositiveSoftLimit = 28, NegativeSoftLimit = -43 });
+            info.add(new AxisInfo() { AxisName = eAxisName.Z.toString(), AxisNumber = 4, HomeBufferIndex = 2, PositiveSoftLimit = 28, NegativeSoftLimit = -45 });
             info.add(new AxisInfo() { AxisName = eAxisName.R.toString(), AxisNumber = 6, HomeBufferIndex = 5/*, PositiveSoftLimit = 360, NegativeSoftLimit = -360*/ });
             if (BaseDBService<AxisInfo>.Instance!.AsInsertable(info).ExecuteCommand() == 0)
             {

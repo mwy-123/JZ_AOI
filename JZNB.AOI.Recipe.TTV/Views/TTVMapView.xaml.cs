@@ -66,9 +66,9 @@ namespace JZNB.AOI.Recipe.TTV.Views
             //DrawExcircle();
             //DrawAngleLines();
             //DrawAngleLabels();
-            ttvVM.OnTTVMapUpdata += UpdataTTVMap;
+            ttvVM.OnTTVMapUpdate += UpdateTTVMap;
             ttvVM.OnTTVMapInitialize += InitializeTTVMap;
-            ttvVM.OnPointMapUpdata += UpdataPointMap;
+            ttvVM.OnPointMapUpdate += UpdatePointMap;
         }
 
         /// <summary>
@@ -92,12 +92,12 @@ namespace JZNB.AOI.Recipe.TTV.Views
         /// <summary>
         /// 更新
         /// </summary>
-        private void UpdataTTVMap()
+        private void UpdateTTVMap()
         {
             try
             {
                 loopDatas = ttvVM!.TTVMeasure!.MeasureLoopData;
-                UpdataPoints();     // 更新点集合
+                UpdatePoints();     // 更新点集合
                 InitializeBaseMap();
             }
             catch (Exception ex)
@@ -125,7 +125,7 @@ namespace JZNB.AOI.Recipe.TTV.Views
 
         }
 
-        private void UpdataPointMap(TTVCirclePoint point)
+        private void UpdatePointMap(TTVCirclePoint point)
         {
             Application.Current.Dispatcher.Invoke(() =>
             {
@@ -203,9 +203,9 @@ namespace JZNB.AOI.Recipe.TTV.Views
 
 
         /// <summary>
-        /// // 初始化点集合
+        /// 更新点集合
         /// </summary>
-        private void UpdataPoints()
+        private void UpdatePoints()
         {
             int pointId = 0;
             circlePoints.Clear();
@@ -351,34 +351,6 @@ namespace JZNB.AOI.Recipe.TTV.Views
                         pointUIMap[point] = pointEllipse;
                     }
                 }
-
-                //foreach (var point in circlePoints)
-                //{
-                //    // 创建点UI元素
-                //    Ellipse pointEllipse = new Ellipse
-                //    {
-                //        Width = 8,
-                //        Height = 8,
-                //        Fill = point.IsSelected ? Brushes.Red : Brushes.LightGray,
-                //        Stroke = point.IsSelected ? Brushes.DarkRed : Brushes.DarkGray,
-                //        StrokeThickness = 1,
-                //        Cursor = Cursors.Hand,
-                //        Tag = point // 存储点对象引用
-                //    };
-
-                //    // 添加事件处理
-                //    pointEllipse.MouseLeftButtonDown += Point_MouseLeftButtonDown;
-                //    pointEllipse.MouseEnter += Point_MouseEnter;
-                //    pointEllipse.MouseLeave += Point_MouseLeave;
-
-                //    // 添加到画布
-                //    MainCanvas.Children.Add(pointEllipse);
-                //    Canvas.SetLeft(pointEllipse, point.X - 4);
-                //    Canvas.SetTop(pointEllipse, point.Y - 4);
-
-                //    // 存储到字典
-                //    pointUIMap[point] = pointEllipse;
-                //}
             });
         }
 
@@ -430,7 +402,7 @@ namespace JZNB.AOI.Recipe.TTV.Views
                     ShowTooltip(point, mousePosition);
                 }
 
-                // 更新选中计数（如果需要）
+                // 更新选中计数
                 UpdateSelectedCount();
 
                 e.Handled = true;
@@ -441,7 +413,7 @@ namespace JZNB.AOI.Recipe.TTV.Views
         {
             // 如果需要统计显示，可以在这里更新UI
             int selectedCount = circlePoints.Count(p => p.IsSelected);
-            // 可以在这里更新某个TextBlock的显示
+          
         }
 
         // 获取所有选中的点

@@ -1,6 +1,11 @@
 ﻿using CommunityToolkit.Mvvm.Messaging;
 using JZNB.AOI.Common;
+using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
+using JZNB.AOI.NavContainer;
+using JZNB.AOI.Service.EFEM;
+using JZNB.AOI.Service.Motion;
+using Microsoft.Extensions.DependencyInjection;
 using NetTaste;
 using OpenCvSharp;
 using System;
@@ -289,6 +294,21 @@ namespace JZNB.AOI.Controls.Views.Tower
 
         }
 
+        private void btnBuzzer_Click(object sender, RoutedEventArgs e)
+        {
+            if(GlobalData.CommonConfig.EFEMEnable)
+            {
+                BaseEFEMService efem = NavService.Services!.GetRequiredService<BaseEFEMService>();
+                efem.SetBuzzer(eBuzzerState.OFF);
+            }
 
+            if (GlobalData.CommonConfig.ACSEnable)
+            {
+                IMotionService motion = NavService.Services!.GetRequiredService<IMotionService>();
+                motion.IoControl!.SetFourColorLightBuzzer(false);
+            }
+
+               
+        }
     }
 }

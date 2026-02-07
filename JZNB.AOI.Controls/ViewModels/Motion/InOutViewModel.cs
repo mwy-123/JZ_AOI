@@ -52,8 +52,6 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         {
             this.motion = motion;
             IOState = acsIOState;
-
-            //UpdataIo();
         }
 
         [RelayCommand]

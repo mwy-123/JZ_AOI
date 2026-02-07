@@ -32,11 +32,18 @@ namespace JZNB.AOI.Controls.Views.Job
         private void btnAbortCurrentJob_Click(object sender, RoutedEventArgs e)
         {
             GlobalData.AbortCurrentJob = true;
+            var win = Utils.FindParentWindow(this);
+            win?.Close();
         }
 
         private void btnAbortAllJob_Click(object sender, RoutedEventArgs e)
         {
             GlobalData.AbortAllJob = true;
+            var win = Utils.FindParentWindow(this);
+            win?.Close();
         }
+
+      
+
     }
 }

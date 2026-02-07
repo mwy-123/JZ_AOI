@@ -6,6 +6,7 @@
              xmlns:hc="https://handyorg.github.io/handycontrol"
              xmlns:axis="clr-namespace:JZNB.AOI.Controls.Views.Motion;assembly=JZNB.AOI.Controls"
              xmlns:icon="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:wafermap="clr-namespace:JZNB.AOI.Controls.Views.Map.Test;assembly=JZNB.AOI.Controls"
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.Warpage.Views"
              mc:Ignorable="d">
 
@@ -73,7 +74,7 @@
                         </DockPanel>
 
                         <TabControl>
-                            <TabItem Header="默认扫描"
+                            <TabItem Header="圆环测量"
                                      IsSelected="{Binding IsDefault}">
                                 <!-- 扫描参数设置 -->
                                 <hc:Card Margin="0,0,0,10"
@@ -177,13 +178,11 @@
 
                                                     <DataGrid Grid.Row="2"
                                                               Padding="0"
-                                                              IsEnabled="{Binding IsEnable}"
                                                               RowHeight="NaN"
                                                               MaxHeight="220"
-                                                              Width="200"
                                                               FontSize="15"
                                                               HorizontalAlignment="Left"
-                                                              ItemsSource="{Binding WarpageMeasure.WarpageMeasureLoop}"
+                                                              ItemsSource="{Binding WarpageMeasure.MeasureLoop}"
                                                               SelectedItem="{Binding SelectedRow}"
                                                               VerticalScrollBarVisibility="Auto"
                                                               AlternatingRowBackground="LightBlue"
@@ -192,13 +191,17 @@
                                                               AutoGenerateColumns="False">
                                                         <DataGrid.Columns>
                                                             <DataGridTextColumn Header="环序号"
-                                                                                Width="*"
+                                                                                Width="100"
                                                                                 IsReadOnly="True"
                                                                                 Binding="{Binding Index}">
                                                             </DataGridTextColumn>
-                                                            <DataGridTextColumn Header="环点数"
+                                                            <DataGridTextColumn Header="X位置"
                                                                                 Width="*"
-                                                                                Binding="{Binding PositionCount}">
+                                                                                Binding="{Binding X}">
+                                                            </DataGridTextColumn>
+                                                            <DataGridTextColumn Header="R位置"
+                                                                                Width="*"
+                                                                                Binding="{Binding Angle}">
                                                             </DataGridTextColumn>
                                                         </DataGrid.Columns>
                                                     </DataGrid>
@@ -210,7 +213,7 @@
                                 </hc:Card>
                             </TabItem>
 
-                            <TabItem Header="自定义扫描"
+                            <TabItem Header="随机测量"
                                      IsSelected="{Binding IsCustom}">
                                 <!-- 扫描参数设置 -->
                                 <hc:Card Margin="0,0,0,10"
@@ -290,7 +293,7 @@
                                     </Grid.RowDefinitions>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
@@ -306,6 +309,7 @@
                                                 Margin="0,0,0,10">
                                         <TextBox Text="{Binding MeasureMaxValue,StringFormat=F5}"
                                                  Width="100"
+                                                 IsReadOnly="True"
                                                  HorizontalAlignment="Center" />
                                     </StackPanel>
 
@@ -313,7 +317,7 @@
                                                Grid.Column="2"
                                                Text="最小值:"
                                                VerticalAlignment="Center"
-                                               Margin="0,0,10,10"
+                                               Margin="10,0,10,10"
                                                FontWeight="SemiBold" />
                                     <StackPanel Grid.Row="0"
                                                 Grid.Column="3"
@@ -321,6 +325,7 @@
                                                 Margin="0,0,0,10">
                                         <TextBox Text="{Binding MeasureMinValue,StringFormat=F5}"
                                                  Width="100"
+                                                 IsReadOnly="True"
                                                  HorizontalAlignment="Center" />
                                     </StackPanel>
 
@@ -335,21 +340,27 @@
                                                 Margin="0,0,0,10"
                                                 Orientation="Horizontal">
                                         <TextBox Text="{Binding MeasureDifferentialValue,StringFormat=F5}"
+                                                 IsReadOnly="True"
                                                  Width="100" />
                                     </StackPanel>
                                     <TextBlock Grid.Row="1"
                                                Grid.Column="2"
                                                Text="当前值:"
                                                VerticalAlignment="Center"
-                                               Margin="0,0,10,0"
+                                               Margin="10 0 10 10"
                                                FontWeight="SemiBold" />
                                     <StackPanel Grid.Row="1"
                                                 Grid.Column="3"
+                                                Margin="0,0,0,10"
                                                 Orientation="Horizontal">
                                         <TextBox Text="{Binding MeasureCurrentValue,StringFormat=F5}"
                                                  IsReadOnly="True"
-                                                 TextWrapping="Wrap"
-                                                 MinWidth="100" />
+                                                 Width="100" />
+                                        <Button Content="测量" 
+                                                Style="{StaticResource CommonButton}"
+                                                Command="{Binding StartMeasureCommand }"
+                                                Width="50"
+                                                Margin="10 0 0 0"/>
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -379,9 +390,7 @@
                         <ColumnDefinition Width="320" />
                     </Grid.ColumnDefinitions>
 
-                    <local:WarpageMapUC HorizontalAlignment="Center"
-                                        ItemsSource="{Binding UnitInfos}"
-                                        SelectedUnit="{Binding SelectedUnit}" />
+                    <local:WarpageMapUC />
 
                     <StackPanel Margin="10"
                                 Grid.Column="1">
