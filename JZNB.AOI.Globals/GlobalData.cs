@@ -27,10 +27,25 @@ namespace JZNB.AOI.Globals
         /// </summary>
         public static bool EmergencyStop { get; set; }
 
+
+        /// <summary>
+        /// CancelCarrier
+        /// </summary>
+        public static bool CancelCarrier = false;
+
+
+
+        /// <summary>
+        /// CarrierRelease
+        /// </summary>
+        public static bool CarrierRelease = false;
+
         /// <summary>
         /// 停止当前Job
         /// </summary>
         public static bool AbortCurrentJob = false;
+
+
 
         /// <summary>
         /// 停止所有Job

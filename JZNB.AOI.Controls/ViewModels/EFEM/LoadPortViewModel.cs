@@ -156,7 +156,45 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                     LogService.Instance.Error($"{str}", ModuleName);
                     return;
                 }
-                Load();
+                switch (action)
+                {
+                    case eCarrierAction.ProceedWithCarrier:
+                        Load();
+                        break;
+                    case eCarrierAction.CancelCarrier:
+                        GlobalData.CancelCarrier = true;
+                        LogService.Debug($"GlobalData.CancelCarrier is {GlobalData.CancelCarrier}", ModuleName);
+                       
+                        if (!Commons.IsBusy)
+                        {
+                            Unload();
+                        }
+                        break;
+                    case eCarrierAction.CarrierRelease:
+                        GlobalData.CarrierRelease = true;
+                        LogService.Debug($"GlobalData.CarrierRelease is {GlobalData.CarrierRelease}", ModuleName);
+                        if (!efem.Undock(LoadPort))
+                        {
+                            var str1 = Utils.TryFindResource("UndockStr", "Dock");
+                            var str2 = Utils.TryFindResource("FailedStr", "Failed");
+                            LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
+                            eap.ReportAlarm(AlarmType.DockUndockAlarm);
+                            return;
+                        }
+                        if (!efem.Unlock(LoadPort))
+                        {
+                            var str1 = Utils.TryFindResource("UnlockStr", "Unlock");
+                            var str2 = Utils.TryFindResource("FailedStr", "Failed");
+                            LogService.Instance.Error($"{str1} {LoadPort} {str2}", ModuleName);
+                            eap.ReportAlarm(AlarmType.LockUnlockAlarm);
+                            return;
+                        }
+                        UpdateLoadPortAfterClosed();
+                        eap.ReportReadyToLoad(LoadPortNum);//天车可以取走了
+                        
+                        break;
+                }
+
 
             });
 
@@ -182,25 +220,25 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                 if (config != null)
                 {
                     var state = Enum.Parse<eLedState>(config.RedLedState);
-                    if(GlobalData.CommonConfig.EFEMEnable)
+                    if (GlobalData.CommonConfig.EFEMEnable)
                     {
                         efem.SetTowerLed(eTowerLed.RED, state);
                     }
-                  
+
                     SetStageLed(eTowerLed.RED, state);
 
                     state = Enum.Parse<eLedState>(config.GreenLedState);
                     if (GlobalData.CommonConfig.EFEMEnable)
                     {
                         efem.SetTowerLed(eTowerLed.GREEN, state);
-                    }                        
+                    }
                     SetStageLed(eTowerLed.GREEN, state);
 
                     state = Enum.Parse<eLedState>(config.YellowLedState);
                     if (GlobalData.CommonConfig.EFEMEnable)
                     {
                         efem.SetTowerLed(eTowerLed.YELLOW, state);
-                    }                        
+                    }
                     SetStageLed(eTowerLed.YELLOW, state);
 
 
@@ -208,7 +246,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                     if (GlobalData.CommonConfig.EFEMEnable)
                     {
                         efem.SetTowerLed(eTowerLed.BLUE, state);
-                    }                    
+                    }
                     SetStageLed(eTowerLed.BLUE, state);
 
                     var buzzerState = Enum.Parse<eBuzzerState>(config.BuzzerState);
@@ -220,7 +258,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                     {
                         motion.IoControl!.SetFourColorLightBuzzer(buzzerState == eBuzzerState.ON);
                     }
-                
+
                 }
                 str = Utils.TryFindResource("EndStr", "End");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
@@ -284,7 +322,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                         break;
                 }
             }
-          
+
         }
 
 
@@ -413,7 +451,7 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
                     return;
                 }
                 Mapping = efem.ConvertToSEMIMapping(mapping);
-                eap.ReportCarrierMapAvailable(LoadPortNum, CarrierID!, mapping);
+                eap.ReportCarrierMapAvailable(LoadPortNum, CarrierID!, Mapping);
                 UpdateLoadPortDeviceByMapping();
                 UpdateSlotInfoByMapping();
 
@@ -484,6 +522,8 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             }).ContinueWith(t =>
             {
                 Commons.IsBusy = false;
+                GlobalData.CancelCarrier = false;
+                LogService.Debug($"GlobalData.CancelCarrier is {GlobalData.CancelCarrier}", ModuleName);
             });
 
         }
@@ -493,9 +533,9 @@ namespace JZNB.AOI.Controls.ViewModels.EFEM
             string mapping = "";
             for (int i = 0; i < 25; i++)
             {
-                mapping += "0";
+                mapping += "1";//SEMI标准1为空
             }
-            Mapping = efem.ConvertToSEMIMapping(mapping);
+            Mapping = mapping;
             UpdateLoadPortDeviceByMapping();
             UpdateSlotInfoByMapping();
         }

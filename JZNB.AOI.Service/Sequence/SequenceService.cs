@@ -477,7 +477,7 @@ namespace JZNB.AOI.Service.Sequence
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
-            if (GlobalData.AbortCurrentJob || GlobalData.AbortAllJob)
+            if (GlobalData.AbortCurrentJob || GlobalData.AbortAllJob || GlobalData.CancelCarrier)
             {
                 str = Utils.TryFindResource("ClearQueueStr", "Clear queue");
                 LogService.Instance.Info(str, ModuleName);

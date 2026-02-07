@@ -5,7 +5,9 @@ using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.EFEM;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Base;
+using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.EAP;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Logging;
 using System;
 using System.Collections.Concurrent;
@@ -21,6 +23,9 @@ namespace JZNB.AOI.Service.EFEM
 {
     public abstract class BaseEFEMService
     {
+        public Task LP1Task { get; set; } = Task.CompletedTask;
+        public Task LP2Task { get; set; } = Task.CompletedTask;
+
         /// <summary>
         /// 连接状态改变委托
         /// </summary>
@@ -75,6 +80,7 @@ namespace JZNB.AOI.Service.EFEM
         public BaseEFEMService(EAPService eap)
         {
             this.eap = eap;
+            eap.EFEM = this;
         }
 
         /// <summary>
@@ -1079,7 +1085,7 @@ namespace JZNB.AOI.Service.EFEM
         public void ProcessLP1OnOff()
         {
             int loadPortNum = 1;
-            Task.Run(() =>
+            LP1Task = Task.Run(() =>
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
@@ -1157,67 +1163,67 @@ namespace JZNB.AOI.Service.EFEM
         public void ProcessLP2OnOff()
         {
             int loadPortNum = 2;
-            Task.Run(() =>
-            {
-                var str = Utils.TryFindResource("StartStr", "Start");
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
+            LP2Task = Task.Run(() =>
+             {
+                 var str = Utils.TryFindResource("StartStr", "Start");
+                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
 
-                if (EFEMDevice.EFEMIOState.LP2FoupOn)
-                {
-                    Task.Delay(5000).Wait();// 等待3秒保证E84通讯完成
-                    var tmp = Utils.TryFindResource("LP2FoupOnStr", "LP2 Foup on");
-                    LogService.Instance.Info(tmp, ModuleName);
-                    if (!GetCarrierID(eLoadPort.LP2, out string carrierID))
-                    {
-                        var str1 = Utils.TryFindResource("GetCarrierIDStr", "Get carrierID");
-                        var str2 = Utils.TryFindResource("FailedStr", "Failed");
-                        LogService.Instance.Error($"{str1} {eLoadPort.LP2} {str2}", ModuleName);
-                        eap.ReportCarrierIDReadFailed(loadPortNum);
-                        eap.ReportAlarm(AlarmType.ReadCarrierIDAlarm);
-                        return;
-                    }
-                    eap.ReportCarrierIDAvailable(loadPortNum, carrierID);
-                    LP2CarrierID = carrierID;
-                    EFEMDevice.LP2.CarrierID = carrierID;
-                    AddCarrierToCache(loadPortNum, carrierID);
-                    var tuple = new Tuple<eLoadPort, string>(eLoadPort.LP2, carrierID);
-                    WeakReferenceMessenger.Default.Send(tuple, Commons.TOKEN_UPDATE_CARRIER_ID);
-                    eap.ReportMaterialArrived(loadPortNum, carrierID);
+                 if (EFEMDevice.EFEMIOState.LP2FoupOn)
+                 {
+                     Task.Delay(5000).Wait();// 等待3秒保证E84通讯完成
+                     var tmp = Utils.TryFindResource("LP2FoupOnStr", "LP2 Foup on");
+                     LogService.Instance.Info(tmp, ModuleName);
+                     if (!GetCarrierID(eLoadPort.LP2, out string carrierID))
+                     {
+                         var str1 = Utils.TryFindResource("GetCarrierIDStr", "Get carrierID");
+                         var str2 = Utils.TryFindResource("FailedStr", "Failed");
+                         LogService.Instance.Error($"{str1} {eLoadPort.LP2} {str2}", ModuleName);
+                         eap.ReportCarrierIDReadFailed(loadPortNum);
+                         eap.ReportAlarm(AlarmType.ReadCarrierIDAlarm);
+                         return;
+                     }
+                     eap.ReportCarrierIDAvailable(loadPortNum, carrierID);
+                     LP2CarrierID = carrierID;
+                     EFEMDevice.LP2.CarrierID = carrierID;
+                     AddCarrierToCache(loadPortNum, carrierID);
+                     var tuple = new Tuple<eLoadPort, string>(eLoadPort.LP2, carrierID);
+                     WeakReferenceMessenger.Default.Send(tuple, Commons.TOKEN_UPDATE_CARRIER_ID);
+                     eap.ReportMaterialArrived(loadPortNum, carrierID);
 
-                    //if (!Lock(eLoadPort.LP2))
-                    //{
-                    //    str = Utils.TryFindResource("LockFailedStr", "Lock Failed");
-                    //    LogService.Instance.Error(str, ModuleName);
-                    //    eap.ReportAlarm(AlarmType.LockUnlockAlarm);
-                    //    return;
-                    //}
-                    //eap.ReportCarrierClamped(loadPortNum, carrierID);
+                     //if (!Lock(eLoadPort.LP2))
+                     //{
+                     //    str = Utils.TryFindResource("LockFailedStr", "Lock Failed");
+                     //    LogService.Instance.Error(str, ModuleName);
+                     //    eap.ReportAlarm(AlarmType.LockUnlockAlarm);
+                     //    return;
+                     //}
+                     //eap.ReportCarrierClamped(loadPortNum, carrierID);
 
-                    //if (!Dock(eLoadPort.LP2))
-                    //{
-                    //    str = Utils.TryFindResource("DockFailedStr", "Dock Failed");
-                    //    LogService.Instance.Error(str, ModuleName);
-                    //    eap.ReportAlarm(AlarmType.DockUndockAlarm);
-                    //    return;
-                    //}
-                    //eap.ReportCarrierDocked(loadPortNum, carrierID);
-                }
-                else
-                {
-                    var tmp = Utils.TryFindResource("LP2FoupOffStr", "LP2 Foup off");
-                    LogService.Instance.Info(tmp, ModuleName);
+                     //if (!Dock(eLoadPort.LP2))
+                     //{
+                     //    str = Utils.TryFindResource("DockFailedStr", "Dock Failed");
+                     //    LogService.Instance.Error(str, ModuleName);
+                     //    eap.ReportAlarm(AlarmType.DockUndockAlarm);
+                     //    return;
+                     //}
+                     //eap.ReportCarrierDocked(loadPortNum, carrierID);
+                 }
+                 else
+                 {
+                     var tmp = Utils.TryFindResource("LP2FoupOffStr", "LP2 Foup off");
+                     LogService.Instance.Info(tmp, ModuleName);
 
-                    eap.ReportMaterialRemoved(loadPortNum, EFEMDevice.LP2.CarrierID);
-                    eap.ReportReadyToUnload(loadPortNum);//天车可以放下一个了
+                     eap.ReportMaterialRemoved(loadPortNum, EFEMDevice.LP2.CarrierID);
+                     eap.ReportReadyToUnload(loadPortNum);//天车可以放下一个了
 
-                    str = Utils.TryFindResource("RemoveCarrierIDByKeyStr", "Remove CarrierID By Key");
-                    LogService.Instance.Info($"{str}:{loadPortNum}", ModuleName);
-                    if (GlobalData.EAPCarrierIDDict.ContainsKey(loadPortNum))
-                    {
-                        GlobalData.EAPCarrierIDDict.Remove(loadPortNum);
-                    }
-                }
-            });
+                     str = Utils.TryFindResource("RemoveCarrierIDByKeyStr", "Remove CarrierID By Key");
+                     LogService.Instance.Info($"{str}:{loadPortNum}", ModuleName);
+                     if (GlobalData.EAPCarrierIDDict.ContainsKey(loadPortNum))
+                     {
+                         GlobalData.EAPCarrierIDDict.Remove(loadPortNum);
+                     }
+                 }
+             });
         }
 
         /// <summary>
@@ -2363,7 +2369,7 @@ namespace JZNB.AOI.Service.EFEM
                 {
                     var carrierID = loadPort == eLoadPort.LP1 ? LP1CarrierID : LP2CarrierID;
                     eap.ReportAccessModeChanged((int)loadPort, carrierID, (int)mode);
-                }               
+                }
                 return result;
             }
             catch (Exception ex)
@@ -2391,7 +2397,7 @@ namespace JZNB.AOI.Service.EFEM
             {
                 var str = Utils.TryFindResource("StartStr", "Start");
                 LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
-                LogService.Instance.Debug($"LoadPort:{loadPort}", ModuleName);  
+                LogService.Instance.Debug($"LoadPort:{loadPort}", ModuleName);
                 Flag.IsGetModeNow = true;
                 if (loadPort == eLoadPort.LP1)
                 {
@@ -2419,7 +2425,7 @@ namespace JZNB.AOI.Service.EFEM
                 var str1 = Utils.TryFindResource("SucceedStr", "Succeed");
                 var str2 = Utils.TryFindResource("FailedStr", "Failed");
                 string msg = result ? str1 : str2;
-                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}", ModuleName);               
+                LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {msg}", ModuleName);
                 return result;
             }
             catch (Exception ex)

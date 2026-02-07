@@ -166,7 +166,8 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 StatusText = "加载UnitMap失败";
                 return;
             }
-
+            var unitRW = _currentRecipe.WaferUnitInfo.TemplateUnitRowColumn;
+            var unit = _currentRecipe.WaferMapInfo.GetUnitByRowCol(unitRW);
             var waferUnitInfo = _currentRecipe.WaferUnitInfo;
             string dir = Path.Combine(_currentRecipe.RecipeAttachmentPath, waferUnitInfo.Name);
             Directory.CreateDirectory(dir);
@@ -476,7 +477,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
         partial void OnSelectedImageContextChanged(DieGapImageContext? value)
         {
-            ImageDisplayService.ClearWindow();
+            ImageDisplayService?.ClearWindow();
             CurImageSource = value?.FrameData;
             CurrentFrameData = value?.FrameData;
             CurrentImageSourceHint = value == null ? "当前图像：未选择" : $"当前图像：{value.ImageName}";
@@ -853,7 +854,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
             caliper.ToolType = MarkCaliperType;
             caliper.ShapeModeHandlePath = tempelateSavePath;
             caliper.ShapeModeRoi = modelRoi;
-
+           
             if (line1Roi == null || line2Roi == null)
             {
                 LogService.Error($"{line1Roi}/{line2Roi}不存在", "DieShiftEdit");
@@ -903,12 +904,36 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         [RelayCommand]
         private void ShowAllROI()
         {
-            ShowAllRoi();
+            try
+            {
+                if (ROILayers != null && ImageDisplayService != null)
+                {
+                    ShowAllRoi();
+                }
+                
+            }
+            catch (Exception ex)
+            {
+                return;
+            }
+            
         }
         [RelayCommand]
         private void HideAllROI()
         {
-            HideAllRoi();
+            try
+            {
+                if (ROILayers!=null&&ImageDisplayService!=null)
+                {
+                    HideAllRoi();
+                }
+                
+            }
+            catch (Exception ex)
+            {
+                return;
+            }
+            
         }
         private RoiItem GetROIByName(string roiName)
         {

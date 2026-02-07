@@ -286,7 +286,19 @@ namespace JZNB.AOI.EFEMSimulator.Global
 
             }
 
-            else if (msg.StartsWith("GET:STATE/LP"))
+            else if (msg.StartsWith("GET:STATE/LP1"))
+            {
+                var response = msg.Replace("GET:", "INF:").Trim(new char[] { '\r', '\n', ';' }) + "/NORMAL/IDLE/EMPTY/CLOSED;\r";
+                WeakReferenceMessenger.Default.Send(new CommandInfo()
+                {
+                    DateTime = DateTime.Now,
+                    Direction = eDirection.SEND,
+                    Command = response
+                });
+                Write(response);
+
+            }
+            else if (msg.StartsWith("GET:STATE/LP2"))
             {
                 var response = msg.Replace("GET:", "INF:").Trim(new char[] { '\r', '\n', ';' }) + "/NORMAL/IDLE/PRESENT/CLOSED;\r";
                 WeakReferenceMessenger.Default.Send(new CommandInfo()

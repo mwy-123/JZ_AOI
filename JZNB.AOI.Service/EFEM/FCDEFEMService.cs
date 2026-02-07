@@ -319,7 +319,7 @@ namespace JZNB.AOI.Service.EFEM
                 }
                 else if (mapping[i] == 'E')
                 {
-                    semimapping += '0';
+                    semimapping += '1';
                 }
                 else
                 {
