@@ -7,6 +7,7 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Model.DbModel.Base;
 using JZNB.AOI.NavContainer;
+using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.DbService;
 using JZNB.AOI.Service.EFEM;
 using JZNB.AOI.Service.Motion;

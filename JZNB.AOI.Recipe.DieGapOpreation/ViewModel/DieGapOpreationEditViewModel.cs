@@ -360,11 +360,25 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                     LogService.Error($"获取机械坐标失败: {matPath}", "DieGapEdit");
                 }
                 var lensOffset = new Position3D();
+                var heightOffset = new Position3D();
+                double z = _currentRecipe.WaferUnitInfo.GrabUnitZPosition;
+                var camea = SelectedCamera?.GetKey();
                 lensOffset = SynthesisService.GetOffsetByKey(SelectedCamera?.GetKey(), SelectLens?.Name, _currentRecipe.WaferUnitInfo.UnitImageCameraKey, _currentRecipe.WaferUnitInfo.UnitImageLensKey);
-
-                x = x - lensOffset.X;
-                y = y - lensOffset.Y;
-                var site = DieGapSiteItem.FromStage(_pendingPickType.Value, x: x, y: y, z: GetCurrentZ());
+                heightOffset = SynthesisService.GetOffsetHeighMeasure(SelectedCamera?.GetKey(), SelectLens?.Name);
+                if (_pendingPickType.Value== DieGapSiteType.Height)
+                {
+                    x = x - lensOffset.X- heightOffset.X+ _currentRecipe.WaferOffsetAlignmentByMark.NowWaferOffset.X;
+                    y = y - lensOffset.Y- heightOffset.Y+ _currentRecipe.WaferOffsetAlignmentByMark.NowWaferOffset.Y;
+                    z = z - heightOffset.Z;
+                }
+                else
+                {
+                    x = x - lensOffset.X+ _currentRecipe.WaferOffsetAlignmentByMark.NowWaferOffset.X;
+                    y = y - lensOffset.Y+ _currentRecipe.WaferOffsetAlignmentByMark.NowWaferOffset.Y;
+                    z = z - lensOffset.Z;
+                }
+                
+                var site = DieGapSiteItem.FromStage(_pendingPickType.Value, x: x, y: y, z: z);
                 site.UnitRow = unitRow;
                 site.UnitCol = unitCol;
                 site.Status = "Picked(UnitMap)";
@@ -572,7 +586,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         {
             if (SelectedCamera == null)
             {
-                StatusText = "未选择相机";
+                LogService.Instance.Error($"未选择相机", "DieGap");
                 return;
             }
 
@@ -581,12 +595,12 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
             if (captureSites.Count == 0)
             {
-                StatusText = "没有拍照点";
+                LogService.Instance.Error($"未添加拍照点", "DieGap");
                 return;
             }
 
             // 1) 测高：取第一个成功测高点
-            double? heightZ = null;
+            List<double> heightZ = new List<double>();
             foreach (var hs in heightSites)
             {
                 if (!MoveToXYZ(hs.X, hs.Y, hs.Z))
@@ -597,23 +611,25 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
                 if (TryMeasureHeightZ(out var z))
                 {
-                    heightZ = z;
-                    hs.Z = z;
+                    heightZ.Add(z);
                     hs.Status = "HeightOK";
-                    break;
+                    
                 }
-
-                hs.Status = "HeightFail";
-            }
-
-            // 2) Z补偿
-            if (heightZ.HasValue)
-            {
-                foreach (var cs in captureSites)
+                else
                 {
-                    cs.Z = heightZ.Value;
+                    hs.Status = "HeightFail";
+                    return;
                 }
-            } 
+                
+            }
+            for (int i = 0; i < captureSites.Count; i++)
+            {
+                captureSites[i].Z+=heightZ[i];
+            }
+            //foreach (var cs in captureSites)
+            //{
+            //    cs.Z = cs.Z + heightZ.Value;
+            //}
 
             // 3) 拍照
             int idx = 1;
@@ -1206,16 +1222,16 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         private bool TryMeasureHeightZ(out double z)
         {
             z = GetCurrentZ();
-
+            double heighBaseValue = SynthesisService.GetHeightMeasureBaseValue();
             if (_heightMeasureSensorService == null)
             {
-                StatusText = "测高服务为空（未注册 IHeightMeasureSensorService）";
+                LogService.Instance.Error($"heightMeasure:errer IHeightMeasureSensorService", "DieGap");
                 return false;
             }
 
             if (!_heightMeasureSensorService.IsConnected)
             {
-                StatusText = "测高失败：传感器未连接";
+                LogService.Instance.Error($"heightMeasure:errer disconnected", "DieGap");
                 return false;
             }
 
@@ -1224,12 +1240,16 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 var data = _heightMeasureSensorService.StartOneAcquisition();
                 if (data == null)
                 {
-                    StatusText = "测高失败：StartOneAcquisition 无数据";
+                    LogService.Instance.Error($"heightMeasure:errer no data", "DieGap");
                     return false;
                 }
 
                 // 需求：使用返回list的第一个值作为高度值（其余数据暂不处理）
-                z = data.measureValue;
+                if (Math.Abs(heighBaseValue - data.measureValue)>100 )
+                {
+                    LogService.Instance.Error($"heightMeasure:errer set default value:{data.measureValue}", "DieGap");
+                }
+                z = (heighBaseValue - data.measureValue) / 1000;
                 return true;  
             }
             catch (Exception ex)

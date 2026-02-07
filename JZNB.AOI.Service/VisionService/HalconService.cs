@@ -1727,7 +1727,7 @@ namespace JZNB.AOI.Service.VisionService
                 // 调用公共方法计算交点
                  if (FitLinesAndCalculateDistance(allResultRows, allResultCols, out double x, out double y))
                 {
-                    LogService.Instance.Info($"直线距离计算成功: X={x:F4}, Y={y:F4}");
+                    //LogService.Instance.Info($"直线距离计算成功: X={x:F4}");
                     return (x, y);
                 }
                 else

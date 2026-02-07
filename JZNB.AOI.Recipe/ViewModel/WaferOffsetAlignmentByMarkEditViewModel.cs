@@ -316,7 +316,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             var offsetMark  = OffsetAlignmentMarks.Where(x=>x.IsCheckMark == false).FirstOrDefault();
             if (offsetMark != null)
             {
-                //MotionService.AxesAbsMove3D(offsetMark);
+                MotionService.AxesAbsMove3D(offsetMark);
                 var img = CameraService.GetImageByCameraKey(offsetMark.CameraKey);
                 double score = 0;
                 ShapeMatchResult result = null;
@@ -415,7 +415,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 OffsetAlignmentMarks.Add(mark);
             }
-            
+            OffsetValue = waferOffsetAlignmentByMark.NowWaferOffset;
             OffsetRange = waferOffsetAlignmentByMark.OffsetRange;
             IsCheckOffset = waferOffsetAlignmentByMark.IsCheckOffset;
 
