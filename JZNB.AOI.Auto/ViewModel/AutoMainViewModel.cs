@@ -184,6 +184,8 @@ namespace JZNB.AOI.Auto.ViewModel
             });
             InitEAPFunc();
             efem.SendGetFoupStateCommand();
+            efem.LP1Task.Wait();
+            efem.LP2Task.Wait();
             if (GlobalData.IsAllInitOK)
             {
                 eap.ReportInitCompletedEvent();
@@ -363,18 +365,22 @@ namespace JZNB.AOI.Auto.ViewModel
                         return false;
                     }
                     WeakReferenceMessenger.Default.Send<string, string>("", Commons.TOKEN_UPDATE_LOADPORT_AFTER_CLOSED);
-                    if (!efem.Undock(loadPort))
+                    if(!Commons.EAPRemote)
                     {
-                        eap.ReportAlarm(AlarmType.DockUndockAlarm);
-                        return false;
-                    }
-                    if (!efem.Unlock(loadPort))
-                    {
-                        eap.ReportAlarm(AlarmType.LockUnlockAlarm);
-                        return false;
-                    }
+                        if (!efem.Undock(loadPort))
+                        {
+                            eap.ReportAlarm(AlarmType.DockUndockAlarm);
+                            return false;
+                        }
+                        if (!efem.Unlock(loadPort))
+                        {
+                            eap.ReportAlarm(AlarmType.LockUnlockAlarm);
+                            return false;
+                        }
 
-                    eap.ReportReadyToLoad(cj.LoadPortNum);//天车可以取走了
+                        eap.ReportReadyToLoad(cj.LoadPortNum);//天车可以取走了
+                    }
+                    
                 }
                 GlobalData.AbortCurrentJob = false;
                 LogService.Instance.Info($"GlobalData.AbortCurrentJob is {GlobalData.AbortCurrentJob}", ModuleName);
@@ -391,6 +397,8 @@ namespace JZNB.AOI.Auto.ViewModel
             }
             finally
             {
+                GlobalData.CancelCarrier = false;
+                LogService.Debug($"GlobalData.CancelCarrier is {GlobalData.CancelCarrier}", ModuleName);
                 if (GlobalData.AbortAllJob)
                 {
                     LogService.Instance.Debug($"GlobalData.AbortAllJob is {GlobalData.AbortAllJob}");

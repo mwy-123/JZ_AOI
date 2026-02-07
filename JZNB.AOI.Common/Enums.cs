@@ -666,6 +666,7 @@ namespace JZNB.AOI.Common
     {
         ProceedWithCarrier,
         ProceedWithSlotMap,
+        CancelCarrier,
         CarrierRelease
     }
 

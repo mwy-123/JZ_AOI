@@ -34,7 +34,14 @@ namespace JZNB.AOI.Service.EAP
 
         public bool IsAlarmHappen { get; set; }
 
-        private BaseEFEMService? efem;
+        public BaseEFEMService? EFEM { get; set; }
+
+        public EAPService()
+        {
+            
+        }
+
+   
 
         #region S1
         /// <summary>
@@ -507,13 +514,16 @@ namespace JZNB.AOI.Service.EAP
 
             Task.Run(() =>
             {
+                Task.Delay(1000).Wait();
+                EFEM!.LP1Task.Wait();
+                EFEM!.LP2Task.Wait();
                 var count = wrapper.PrimaryMessage.SecsItem!.Items.Count();
                 if (count != 5)
                 {
                     LogService.Instance.Error("Format is not correct", ModuleName);
                     return;
                 }
-                var cmd = wrapper.PrimaryMessage.SecsItem!.Items[1].GetString();
+                var cmd = wrapper.PrimaryMessage.SecsItem!.Items[1].GetString();              
                 var carrierID = wrapper.PrimaryMessage.SecsItem!.Items[2].GetString();
                 if (!GlobalData.EAPCarrierIDDict.Values.Contains(carrierID))
                 {
@@ -601,7 +611,7 @@ namespace JZNB.AOI.Service.EAP
                 {
                     var num = wrapper.PrimaryMessage.SecsItem.Items[1][i].FirstValue<byte>();
 
-                    if (!efem!.SetMode((eLoadPort)(num), mode))
+                    if (!EFEM!.SetMode((eLoadPort)(num), mode))
                     {
                         result = false;
                         items.add(Item.L
@@ -646,6 +656,7 @@ namespace JZNB.AOI.Service.EAP
         /// <param name="wrapper"></param>
         private void GetSlotMaps(PrimaryMessageWrapper wrapper)
         {
+            GlobalData.EAPSlotMaps.clear();
             var count = wrapper.PrimaryMessage.SecsItem!.Items[4].Count;
             if (count != 5)
             {
