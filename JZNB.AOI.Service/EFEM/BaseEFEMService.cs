@@ -1781,7 +1781,15 @@ namespace JZNB.AOI.Service.EFEM
             mapping = "";
             if (!GlobalData.CommonConfig.EFEMEnable)
             {
-                mapping = "1111111111111111111111111";
+                if (GlobalData.EFEM.Brand=="FCD")
+                {
+                    mapping = "PPPPPPPPPPPPPPPPPPPPPPPPP";
+                }
+                else
+                {
+                    mapping = "1111111111111111111111111";
+                }
+               
                 return true;
             }
             try

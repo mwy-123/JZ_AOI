@@ -293,6 +293,7 @@
                                     <Button Content="清空ROI" Command="{Binding ClearRoiCommand}" Width="70" Margin="0,0,6,0"/>
 
                                     <Button Content="清空结果" Command="{Binding ClearResultsCommand}" Width="70" Margin="0,0,6,0"/>
+                                  
                                     <TextBlock Text="{Binding LastMeasureSummary}" VerticalAlignment="Center" Margin="12,0,0,0"/>
                                 </WrapPanel>
                                 <Grid Grid.Row="1">

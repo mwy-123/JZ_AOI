@@ -900,21 +900,62 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         private void TestFindCaliper()
         {
 
+            try
+            {
+                if (CurrentFrameData == null)
+                {
+                    CurrentFrameData = SelectedCamera?.GrabOne(3000);
+                }
+
+                if (CurrentFrameData == null)
+                    return;
+
+                if (TryDetectGapByCaliper(CurrentFrameData, out var distMm, out var msg))
+                {
+                    LogService.Instance.Info($"直线距离计算成功: dis={distMm:F4}");
+                }
+                else
+                {
+                    LogService.Instance.Error($"直线距离计算失败: {msg}", "DieGapOpreationEdit");
+                }
+            }
+            finally
+            {
+                HideAllRoi();
+            }
+        }
+        private bool TryDetectGapByCaliper(FrameData frame, out double distanceMm, out string message)
+        {
+            distanceMm = 0;
+            message = string.Empty;
+
             var topCaliper = caliper.GetCaliperInfo();
             if (topCaliper == null)
             {
-                return;
+                message = "Caliper参数为空（请先Set/CreateModelROI并Set Caliper）";
+                return false;
             }
-            if (CurrentFrameData == null)
+
+            if (frame == null || frame.Data == null)
             {
-                CurrentFrameData = SelectedCamera.GrabOne(3000);
+                message = "FrameData为空";
+                return false;
             }
-            var top = HalconService.GetMarkeLocalgap(CurrentFrameData, topCaliper);
-            if (top.x>0)
+
+            var top = HalconService.GetMarkeLocalgap(frame, topCaliper);
+            var pixel_size=_cameraService.GetPixelEquivalentByCameraAndLens(SelectedCamera?.GetKey(), SelectLens?.Name);
+            top.x=top.x* pixel_size.X; 
+            //top.x= Math.Round(top.x * pixel_size, 4); // 转换为实际距离（mm），并保留4位小数
+            // 兼容：如果返回值<=0视为失败（沿用你原先判断）
+            if (top.x > 0)
             {
-                LogService.Instance.Info($"直线距离计算成功: dis={top.x:F4}");
+                distanceMm = top.x;
+                message = $"直线距离={distanceMm:F4}";
+                return true;
             }
-            HideAllRoi();
+
+            message = $"测距失败(返回={top.x:F4})";
+            return false;
         }
 
         [RelayCommand]
@@ -1022,7 +1063,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                     });
                     continue;
                 }
-
+                 
                 var rows = ComputeDieEdgesAndPairs(ctx, runType: "RunTest");
                 foreach (var r in rows) DieGapResults.Add(r);
             }
@@ -1090,9 +1131,9 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
             DieGapResults.Clear();
             ClearAllRoi();
             RefreshReportSummary();
+            ThumbnailImages.Clear();
             StatusText = "已清空结果";
         }
-
         #endregion
 
         #region 检测/流程/外部图（左侧表格按钮）
@@ -1112,13 +1153,129 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         [RelayCommand]
         private void ExecuteFlow()
         {
+            // 1) 测高 + 补偿 + 拍照
             ExecuteCapture();
-            StatusText = "执行流程完成（测高+拍照）。下一步：选缩略图绘制ROI并TEST/RunTest。";
+
+            var captureSites = Sites.Where(s => s.SiteType == DieGapSiteType.Capture).ToList();
+            if (captureSites.Count == 0)
+            {
+                StatusText = "执行流程完成：没有拍照点，无法检测";
+                return;
+            }
+
+            // 2) 拍照后直接检测，并写入报表
+            int okCount = 0;
+            int failCount = 0;
+
+            foreach (var cs in captureSites)
+            {
+                if (cs.Image == null || cs.Image.Data == null)
+                {
+                    cs.Status = "DetectSkip(NoImage)";
+                    DieGapResults.Add(new DieGapMeasureRow
+                    {
+                        Time = DateTime.Now,
+                        SiteType = "FlowDetect",
+                        PairName = string.Empty,
+                        UnitRow = cs.UnitRow,
+                        UnitCol = cs.UnitCol,
+                        X = cs.X,
+                        Y = cs.Y,
+                        Z = cs.Z,
+                        ImageName = $"Capture_X{cs.X:F3}_Y{cs.Y:F3}",
+                        RoiCount = SelectedImageContext?.Rois?.Count ?? 0,
+                        Result = "NA",
+                        Remark = "无图像，跳过检测"
+                    });
+                    failCount++;
+                    continue;
+                }
+
+                try
+                {
+                    // 切换显示源（可选，但有助于确保界面与检测一致）
+                    CurrentFrameData = cs.Image;
+
+                    if (TryDetectGapByCaliper(cs.Image, out var distMm, out var msg))
+                    {
+                        cs.Status = cs.Status == "Captured" ? "Captured+Detected" : cs.Status;
+
+                        DieGapResults.Add(new DieGapMeasureRow
+                        {
+                            Time = DateTime.Now,
+                            SiteType = "FlowDetect",
+                            PairName = string.Empty,
+                            UnitRow = cs.UnitRow,
+                            UnitCol = cs.UnitCol,
+                            X = cs.X,
+                            Y = cs.Y,
+                            Z = cs.Z,
+                            ImageName = $"Capture_X{cs.X:F3}_Y{cs.Y:F3}",
+                            RoiCount = SelectedImageContext?.Rois?.Count ?? 0,
+                            GapMm = distMm,
+                            DxMm = 0,
+                            DyMm = 0,
+                            Result = "OK",
+                            Remark = msg
+                        });
+
+                        okCount++;
+                    }
+                    else
+                    {
+                        cs.Status = "DetectFail";
+
+                        DieGapResults.Add(new DieGapMeasureRow
+                        {
+                            Time = DateTime.Now,
+                            SiteType = "FlowDetect",
+                            PairName = string.Empty,
+                            UnitRow = cs.UnitRow,
+                            UnitCol = cs.UnitCol,
+                            X = cs.X,
+                            Y = cs.Y,
+                            Z = cs.Z,
+                            ImageName = $"Capture_X{cs.X:F3}_Y{cs.Y:F3}",
+                            RoiCount = SelectedImageContext?.Rois?.Count ?? 0,
+                            Result = "NG",
+                            Remark = msg
+                        });
+
+                        failCount++;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    cs.Status = "DetectFail";
+
+                    DieGapResults.Add(new DieGapMeasureRow
+                    {
+                        Time = DateTime.Now,
+                        SiteType = "FlowDetect",
+                        PairName = string.Empty,
+                        UnitRow = cs.UnitRow,
+                        UnitCol = cs.UnitCol,
+                        X = cs.X,
+                        Y = cs.Y,
+                        Z = cs.Z,
+                        ImageName = $"Capture_X{cs.X:F3}_Y{cs.Y:F3}",
+                        RoiCount = SelectedImageContext?.Rois?.Count ?? 0,
+                        Result = "NG",
+                        Remark = $"检测异常: {ex.Message}"
+                    });
+
+                    LogService.Error($"检测失败: {ex.Message}", "DieGapOpreationEdit");
+                    failCount++;
+                }
+            }
+
+            RefreshReportSummary();
+            StatusText = $"执行流程完成（测高+补偿+拍照+检测）：OK={okCount} Fail={failCount}";
         }
 
         public async Task<DieGapRunResponse> RunDieGapFullFlowAsync(
-            DieGapRunRequest? request = null,
-            CancellationToken cancellationToken = default)
+     DieGapRunRequest? request = null,
+     CancellationToken cancellationToken = default)
         {
             request ??= new DieGapRunRequest();
 
@@ -1126,8 +1283,10 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
+                // 0) 清理
                 if (request.ClearOldResults)
                 {
+                    // ✅ 结果只对应 Caliper/FlowDetect（不再混用 RunTest 占位算法）
                     DieGapResults.Clear();
                     RefreshReportSummary();
                 }
@@ -1138,9 +1297,13 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                     ThumbnailImages.Clear();
                     SelectedImageContext = null;
                     CurImageSource = null;
+                    CurrentFrameData = null;
                     CurrentImageSourceHint = "当前图像：未选择";
                 }
 
+                cancellationToken.ThrowIfCancellationRequested();
+
+                // 1) 若要求相机抓图+检测：直接跑当前流程 ExecuteFlow()
                 if (request.RequireCameraCapture)
                 {
                     if (SelectedCamera == null)
@@ -1149,24 +1312,35 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                     if (Sites.All(s => s.SiteType != DieGapSiteType.Capture))
                         return DieGapRunResponse.Fail("没有拍照点(Sites中无Capture点)，无法执行相机采图");
 
+                    // Caliper 参数校验：ExecuteFlow 里会调用 TryDetectGapByCaliper
+                    if (caliper.GetCaliperInfo() == null)
+                        return DieGapRunResponse.Fail("Caliper参数为空：请先完成 CreateModelROI/SetCaliper/Set");
+
                     await Task.Run(() =>
                     {
                         cancellationToken.ThrowIfCancellationRequested();
-                        ExecuteCapture();
+                        ExecuteFlow(); // ✅ 测高+补偿+拍照+检测，并写入 DieGapResults
+                    }, cancellationToken).ConfigureAwait(false);
+                }
+                else
+                {
+                    // 2) 不抓图：对已有 CapturedImages 做一次 Caliper 检测并写入报表
+                    if (CapturedImages.Count == 0)
+                        return DieGapRunResponse.Fail("RequireCameraCapture=false 且 CapturedImages=0：无可检测图片");
+
+                    if (caliper.GetCaliperInfo() == null)
+                        return DieGapRunResponse.Fail("Caliper参数为空：请先完成 CreateModelROI/SetCaliper/Set");
+
+                    await Task.Run(() =>
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        RunCaliperDetectForCapturedImages(cancellationToken);
                     }, cancellationToken).ConfigureAwait(false);
                 }
 
                 cancellationToken.ThrowIfCancellationRequested();
 
-                if (CapturedImages.Count == 0)
-                    return DieGapRunResponse.Fail("无可测试图片（CapturedImages=0）");
-
-                await Task.Run(() =>
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    RunTest();
-                }, cancellationToken).ConfigureAwait(false);
-
+                RefreshReportSummary();
                 var rows = DieGapResults.ToList();
                 return DieGapRunResponse.Ok(rows, StatusText);
             }
@@ -1180,6 +1354,71 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 StatusText = $"DieGap流程异常：{ex.Message}";
                 return DieGapRunResponse.Fail(ex.Message, ex);
             }
+        }
+
+        /// <summary>
+        /// 对现有 CapturedImages 逐张执行 Caliper 测距并写入 DieGapResults（不移动，不抓图）
+        /// </summary>
+        private void RunCaliperDetectForCapturedImages(CancellationToken cancellationToken)
+        {
+            int okCount = 0;
+            int failCount = 0;
+
+            foreach (var ctx in CapturedImages)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (ctx?.FrameData == null || ctx.FrameData.Data == null)
+                {
+                    DieGapResults.Add(new DieGapMeasureRow
+                    {
+                        Time = DateTime.Now,
+                        SiteType = "CaliperDetect",
+                        PairName = string.Empty,
+                        ImageName = ctx?.ImageName ?? string.Empty,
+                        RoiCount = ctx?.Rois?.Count ?? 0,
+                        Result = "NA",
+                        Remark = "FrameData为空，跳过"
+                    });
+                    failCount++;
+                    continue;
+                }
+
+                // 可选：同步 UI 当前显示图（如果该接口可能在UI线程调用，建议用 Dispatcher；这里保持最小改动不强制切线程）
+                CurrentFrameData = ctx.FrameData;
+
+                if (TryDetectGapByCaliper(ctx.FrameData, out var distMm, out var msg))
+                {
+                    DieGapResults.Add(new DieGapMeasureRow
+                    {
+                        Time = DateTime.Now,
+                        SiteType = "CaliperDetect",
+                        PairName = string.Empty,
+                        ImageName = ctx.ImageName,
+                        RoiCount = ctx.Rois.Count,
+                        GapMm = distMm,
+                        Result = "OK",
+                        Remark = msg
+                    });
+                    okCount++;
+                }
+                else
+                {
+                    DieGapResults.Add(new DieGapMeasureRow
+                    {
+                        Time = DateTime.Now,
+                        SiteType = "CaliperDetect",
+                        PairName = string.Empty,
+                        ImageName = ctx.ImageName,
+                        RoiCount = ctx.Rois.Count,
+                        Result = "NG",
+                        Remark = msg
+                    });
+                    failCount++;
+                }
+            }
+
+            StatusText = $"Caliper检测完成：OK={okCount} Fail={failCount}";
         }
 
         [RelayCommand]
