@@ -6,7 +6,7 @@
              xmlns:hc="https://handyorg.github.io/handycontrol"
              xmlns:icon="http://metro.mahapps.com/winfx/xaml/iconpacks"
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.TTV.Views"
-             xmlns:heatmap="clr-namespace:JZNB.AOI.Recipe.Warpage.Views;assembly=JZNB.AOI.Recipe.Warpage"
+             xmlns:heatmap="clr-namespace:JZNB.AOI.Controls.Views.Map.Warpage;assembly=JZNB.AOI.Controls"
              xmlns:viewmodel="clr-namespace:JZNB.AOI.Recipe.TTV.ViewModel"
              d:DataContext="{d:DesignInstance Type=viewmodel:TTVMeasureEditViewModel}"
              mc:Ignorable="d">

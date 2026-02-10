@@ -109,7 +109,7 @@ namespace JZNB.AOI.Main.ViewModels
 
                 str = Utils.TryFindResource("WaitForReadyStr", "Wait For Ready");
                 Utils.InvokeOnUIThread(() => EFEMInitMessage = str);
-                if(!efem.IsReady())
+                if (!efem.IsReady())
                 {
                     str = Utils.TryFindResource("EFEMIsNotReadyStr", "EFEM Is Not Ready");
                     LogService.Error(str, "EFEM");
@@ -135,95 +135,93 @@ namespace JZNB.AOI.Main.ViewModels
             {
                 MotionInitMessage = "Motion Init";
                 IsMotionInitOK = false;
-                if (GlobalData.CommonConfig.ACSEnable)
+
+                GlobalData.MotionParams = BaseDBService<MotionParam>.Instance!.AsQueryable().ToList();
+                GlobalData.AxisInfos = BaseDBService<AxisInfo>.Instance!.AsQueryable().ToList();
+                var motion = NavService.Services?.GetRequiredService<IMotionService>();
+                if (!motion!.Connect("10.0.0.100"))
                 {
-                    GlobalData.MotionParams = BaseDBService<MotionParam>.Instance!.AsQueryable().ToList();
-                    GlobalData.AxisInfos = BaseDBService<AxisInfo>.Instance!.AsQueryable().ToList();
-                    var motion = NavService.Services?.GetRequiredService<IMotionService>();
-                    if (!motion!.Connect("10.0.0.100"))
-                    {
-                        LogService.Error("ACS Connected Failed", "ACS");
-                        return;
-                    }
-
-                    var tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.X.toString());
-                    if (tmp == null)
-                    {
-                        LogService.Error("Can not find axis X infomation");
-                        return;
-                    }
-
-                    var axisX = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
-
-
-                    tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.Y.toString());
-                    if (tmp == null)
-                    {
-                        LogService.Error("Can not find axis Y infomation");
-                        return;
-                    }
-
-                    var axisY1 = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
-
-                    tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.Y2.toString());
-                    if (tmp == null)
-                    {
-                        LogService.Error("Can not find axis Y infomation");
-                        return;
-                    }
-                    var axisY2 = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
-
-                    tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.Z.toString());
-                    if (tmp == null)
-                    {
-                        LogService.Error("Can not find axis Z infomation");
-                        return;
-                    }
-
-                    var axisZ = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
-
-                    tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.R.toString());
-                    if (tmp == null)
-                    {
-                        LogService.Error("Can not find axis R infomation");
-                        return;
-                    }
-
-                    var axisR = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
-                    motion.SetAllAxises(axisX, axisY1, axisY2, axisZ, axisR);
-
-
-
-                    var para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.X.toString() && m.Type == eType.HIGH.toString());
-                    if (para == null)
-                    {
-                        LogService.Error("Can not find axis X parameter");
-                        return;
-                    }
-                    motion!.AxisX!.SetParam(para);
-                    para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Y.toString() && m.Type == eType.HIGH.toString());
-                    if (para == null)
-                    {
-                        LogService.Error("Can not find axis Y parameter");
-                        return;
-                    }
-                    motion!.AxisY!.SetParam(para);
-                    motion!.AxisY2!.SetParam(para);
-                    para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Z.toString() && m.Type == eType.HIGH.toString());
-                    if (para == null)
-                    {
-                        LogService.Error("Can not find axis Z parameter");
-                        return;
-                    }
-                    motion!.AxisZ!.SetParam(para);
-                    para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.R.toString() && m.Type == eType.HIGH.toString());
-                    if (para == null)
-                    {
-                        LogService.Error("Can not find axis R parameter");
-                        return;
-                    }
-                    motion!.AxisR!.SetParam(para);
+                    LogService.Error("ACS Connected Failed", "ACS");
+                    return;
                 }
+
+                var tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.X.toString());
+                if (tmp == null)
+                {
+                    LogService.Error("Can not find axis X infomation");
+                    return;
+                }
+
+                var axisX = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
+
+
+                tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.Y.toString());
+                if (tmp == null)
+                {
+                    LogService.Error("Can not find axis Y infomation");
+                    return;
+                }
+
+                var axisY1 = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
+
+                tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.Y2.toString());
+                if (tmp == null)
+                {
+                    LogService.Error("Can not find axis Y infomation");
+                    return;
+                }
+                var axisY2 = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
+
+                tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.Z.toString());
+                if (tmp == null)
+                {
+                    LogService.Error("Can not find axis Z infomation");
+                    return;
+                }
+
+                var axisZ = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
+
+                tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eAxisName.R.toString());
+                if (tmp == null)
+                {
+                    LogService.Error("Can not find axis R infomation");
+                    return;
+                }
+
+                var axisR = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
+                motion.SetAllAxises(axisX, axisY1, axisY2, axisZ, axisR);
+
+
+
+                var para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.X.toString() && m.Type == eType.HIGH.toString());
+                if (para == null)
+                {
+                    LogService.Error("Can not find axis X parameter");
+                    return;
+                }
+                motion!.AxisX!.SetParam(para);
+                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Y.toString() && m.Type == eType.HIGH.toString());
+                if (para == null)
+                {
+                    LogService.Error("Can not find axis Y parameter");
+                    return;
+                }
+                motion!.AxisY!.SetParam(para);
+                motion!.AxisY2!.SetParam(para);
+                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Z.toString() && m.Type == eType.HIGH.toString());
+                if (para == null)
+                {
+                    LogService.Error("Can not find axis Z parameter");
+                    return;
+                }
+                motion!.AxisZ!.SetParam(para);
+                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.R.toString() && m.Type == eType.HIGH.toString());
+                if (para == null)
+                {
+                    LogService.Error("Can not find axis R parameter");
+                    return;
+                }
+                motion!.AxisR!.SetParam(para);
 
                 MotionInitMessage = "Motion Init Succeed";
                 IsMotionInitOK = true;
@@ -246,7 +244,7 @@ namespace JZNB.AOI.Main.ViewModels
             var redTurretTask = Task.Run(() =>
             {
                 RedTurretInitMessage = "Red Turret Init";
-               
+
                 ITurretService? turret = null;
                 if (GlobalData.CommonConfig.RedSwitcherEnable)
                 {
@@ -300,8 +298,8 @@ namespace JZNB.AOI.Main.ViewModels
             #endregion
 
 
-            Task.WhenAll(efemTask, motionTask, redTurretTask,whiteTurretTask, sensorTask).ContinueWith(t =>
-            {               
+            Task.WhenAll(efemTask, motionTask, redTurretTask, whiteTurretTask, sensorTask).ContinueWith(t =>
+            {
                 Task.Delay(1000).Wait();
                 if (IsEFEMInitOK && IsMotionInitOK && IsCameraInitOK && IsRedTurretInitOK && IsWhiteTurretInitOK && IsSensorInitOK)
                 {

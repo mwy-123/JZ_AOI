@@ -11,6 +11,7 @@ using JZNB.AOI.Controls.ViewModels.Data;
 using JZNB.AOI.Controls.ViewModels.EAP;
 using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Job;
+using JZNB.AOI.Controls.ViewModels.Map;
 using JZNB.AOI.Controls.ViewModels.Motion;
 using JZNB.AOI.Controls.ViewModels.Recipe;
 using JZNB.AOI.Controls.ViewModels.Sensor;
@@ -22,6 +23,8 @@ using JZNB.AOI.Controls.Views.CameraDebugCali;
 using JZNB.AOI.Controls.Views.Common;
 using JZNB.AOI.Controls.Views.EFEM;
 using JZNB.AOI.Controls.Views.Job;
+using JZNB.AOI.Controls.Views.Map;
+using JZNB.AOI.Controls.Views.Map.Warpage;
 using JZNB.AOI.Controls.Views.Recipe;
 using JZNB.AOI.Controls.Views.User;
 using JZNB.AOI.Globals;
@@ -49,12 +52,14 @@ using JZNB.AOI.Model.DbModel.Tower;
 using JZNB.AOI.Model.Light;
 using JZNB.AOI.Model.Map;
 using JZNB.AOI.Model.Motion;
+using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe;
+using JZNB.AOI.Recipe.Crack;
 using JZNB.AOI.Recipe.DieGapOpreation;
-using JZNB.AOI.Recipe.SOH;
 using JZNB.AOI.Recipe.DieShiftModule;
+using JZNB.AOI.Recipe.SOH;
 using JZNB.AOI.Recipe.TTV;
 using JZNB.AOI.Recipe.TTV.ViewModel;
 using JZNB.AOI.Recipe.TTV.Views;
@@ -71,6 +76,7 @@ using JZNB.AOI.Service.Measure;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.Recipe;
 using JZNB.AOI.Service.Recipe.Crack;
+using JZNB.AOI.Service.Recipe.DieGapOpreation;
 using JZNB.AOI.Service.Recipe.DieShiftRecipe;
 using JZNB.AOI.Service.Recipe.Offset;
 using JZNB.AOI.Service.Recipe.Theta;
@@ -89,8 +95,6 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Threading;
 using EventInfo = JZNB.AOI.Model.DbModel.Job.EAP.EventInfo;
-using JZNB.AOI.Recipe.Crack;
-using JZNB.AOI.Service.Recipe.DieGapOpreation;
 
 namespace JZNB.AOI.Main
 {
@@ -445,6 +449,9 @@ namespace JZNB.AOI.Main
             NavService.Container.AddKeyedSingleton<IRecipeService, DieGapOpreationService>("DieGap");
 
             NavService.Container.AddSingleton<TTVMeasureEditView>();
+           
+
+
 
         }
         void RegisterEFEMService()

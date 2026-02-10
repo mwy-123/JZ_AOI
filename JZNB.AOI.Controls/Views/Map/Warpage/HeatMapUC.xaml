@@ -1,9 +1,9 @@
-﻿<UserControl x:Class="JZNB.AOI.Recipe.Warpage.Views.HeatMapUC"
+﻿<UserControl x:Class="JZNB.AOI.Controls.Views.Map.Warpage.HeatMapUC"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:local="clr-namespace:JZNB.AOI.Recipe.Warpage.Views"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Map.Warpage"
              mc:Ignorable="d"
              MinHeight="300"
              MinWidth="300">

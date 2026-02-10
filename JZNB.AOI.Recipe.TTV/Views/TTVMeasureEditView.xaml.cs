@@ -1,4 +1,5 @@
-﻿using JZNB.AOI.NavContainer;
+﻿using JZNB.AOI.Controls.ViewModels.Map;
+using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe.TTV.ViewModel;
 using JZNB.AOI.Recipe.Warpage.ViewModel;
 using Microsoft.Extensions.DependencyInjection;

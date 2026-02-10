@@ -1,5 +1,7 @@
 ﻿using JZNB.AOI.Controls.ViewModels.EFEM;
+using JZNB.AOI.Controls.ViewModels.Map;
 using JZNB.AOI.Controls.Views.User;
+using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe.Warpage.ViewModel;
 using JZNB.AOI.Recipe.Warpage.Views;
@@ -22,9 +24,14 @@ namespace JZNB.AOI.Recipe.Warpage
 
         private static void Register()
         {
+            
+            NavService.Container.AddSingleton<WarpageMapViewModel>();
             NavService.Container.AddKeyedSingleton<HeatMapViewModel>("Warpage");
-            NavService.Container.AddSingleton<WarpageMeasureEditView>();
+
+            NavService.Container.AddSingleton<WarpageMeasureEvent>();
+            NavService.Container.AddSingleton<WarpageMeasureEditView>(); 
             NavService.Container.AddSingleton<WarpageMeasureEditViewModel>();
+            NavService.Container.AddSingleton<WarpageViewModel>();
         }
 
         private static void Initialize()

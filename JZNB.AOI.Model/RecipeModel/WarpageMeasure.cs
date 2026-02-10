@@ -28,19 +28,19 @@ namespace JZNB.AOI.Model.RecipeModel
                 }
             }
         }
-        private bool _isDefault;
+        private bool isLoopMeasure;
 
         /// <summary>
-        /// 是否启用默认测量方式
+        /// 是否选中圆环测量方式
         /// </summary>
-        public bool IsDefault
+        public bool IsLoopMeasure
         {
-            get => _isDefault;
+            get => isLoopMeasure;
             set
             {
-                if (value != _isDefault)
+                if (value != isLoopMeasure)
                 {
-                    _isDefault = value;
+                    isLoopMeasure = value;
                     OnPropertyChanged();
                 }
             }
@@ -103,6 +103,18 @@ namespace JZNB.AOI.Model.RecipeModel
         [ObservableProperty]
         private double _x = 0;
 
+        /// <summary>
+        /// 图像坐标
+        /// </summary>
+        [ObservableProperty]
+        private System.Windows.Point imagePoint = new System.Windows.Point();
+
+        /// <summary>
+        /// 机械坐标
+        /// </summary>
+        [ObservableProperty]
+        private Position2D stagePoint = new Position2D();
+
         [ObservableProperty]
         private double _y = 0;
 
@@ -142,6 +154,48 @@ namespace JZNB.AOI.Model.RecipeModel
             }
             set { count = value; OnPropertyChanged(); }
         }
+    }
+
+    public partial class WarpageMeasureEvent : ViewModelBase
+    {
+
+        /// <summary>
+        /// 通知界面更新
+        /// </summary>
+        public event Action<WarpageMeasurePosition, double, double, double, double>? OnNoticeUpdateMap;
+
+        /// <summary>
+        /// 更新圆环map
+        /// </summary>
+        public event Action? OnUpdateLoopMap;
+
+        /// <summary>
+        /// 清除圆环画布和热力图画布
+        /// </summary>
+        public event Action? OnClearAllCanvas;
+
+        /// <summary>
+        /// 通知界面更新
+        /// </summary>
+        /// <param name="point">需要更新的点</param>
+        /// <param name="endAngle">结束角度</param>
+        /// <param name="outerRadius"> 外圆半径</param>
+        /// <param name="innerRadius"> 内圆半径</param>
+        public void NoticeUpdateMap(WarpageMeasurePosition point, double startAngle, double endAngle, double outerRadius, double innerRadius)
+        {
+            OnNoticeUpdateMap?.Invoke(point, startAngle, endAngle, outerRadius, innerRadius);
+        }
+
+        public void UpdateLoopMap()
+        {
+            OnUpdateLoopMap?.Invoke();
+        }
+
+        public void ClearAllCanvas()
+        {
+            OnClearAllCanvas?.Invoke();
+        }
+
     }
 
 }
