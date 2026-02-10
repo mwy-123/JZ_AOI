@@ -175,6 +175,11 @@ namespace JZNB.AOI.Model.RecipeModel
         public event Action? OnClearAllCanvas;
 
         /// <summary>
+        /// 更新圆环map
+        /// </summary>
+        public event Action? OnUpdateDotMap;
+
+        /// <summary>
         /// 通知界面更新
         /// </summary>
         /// <param name="point">需要更新的点</param>
@@ -194,6 +199,10 @@ namespace JZNB.AOI.Model.RecipeModel
         public void ClearAllCanvas()
         {
             OnClearAllCanvas?.Invoke();
+        }
+        public void UpdateDotMap()
+        {
+            OnUpdateDotMap?.Invoke();
         }
 
     }

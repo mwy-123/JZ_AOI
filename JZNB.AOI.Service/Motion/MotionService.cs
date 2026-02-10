@@ -94,7 +94,7 @@ namespace JZNB.AOI.Service.Motion
             }
             catch (Exception ex)
             {
-                LogService.Instance.Warn("ACS通讯异常" + ex.Message);
+                LogService.Instance.Error("ACS通讯异常" + ex.Message);
                 return false;
             }
         }

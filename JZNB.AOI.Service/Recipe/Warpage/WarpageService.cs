@@ -177,7 +177,8 @@ namespace JZNB.AOI.Service.Recipe.Warpage
         {
             try
             {
-                warpageModel!.ClearAllCanvas();
+                //warpageModel!.ClearAllCanvas();
+                warpageModel!.UpdateDotMap();
                 foreach (var point in warpage!.MeasurePoint)
                 {
                     //轴移动

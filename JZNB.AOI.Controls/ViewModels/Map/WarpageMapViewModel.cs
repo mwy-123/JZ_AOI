@@ -127,8 +127,8 @@ namespace JZNB.AOI.Controls.ViewModels.Map
             // 创建点
             var point = new MeasurePointViewModel
             {
-                Index = MeasurePoints.Count + 1,
-                Name = $"Point_{MeasurePoints.Count + 1}",
+                Index = MeasurePoints.Count,
+                Name = $"Point_{MeasurePoints.Count}",
                 X = clickPoint.X - 5.5,
                 Y = clickPoint.Y - 5.5,
                 ImagePoint = clickPoint,
@@ -158,7 +158,7 @@ namespace JZNB.AOI.Controls.ViewModels.Map
             // 重新索引
             for (int i = 0; i < MeasurePoints.Count; i++)
             {
-                MeasurePoints[i].Index = i + 1;
+                MeasurePoints[i].Index = i;
             }
         }
 
@@ -234,15 +234,6 @@ namespace JZNB.AOI.Controls.ViewModels.Map
             });
         }
 
-        /// <summary>
-        /// 更新圆环模式
-        /// </summary>
-        public void UpdateLoopMap()
-        {
-            //ClearCanvas();
-            //DrawConcentricCircles();
-            //UpdateMeasurePoints();
-        }
 
         // 绘制同心圆
         public void DrawConcentricCircles(double radius)
