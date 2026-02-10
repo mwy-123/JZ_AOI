@@ -97,6 +97,8 @@ namespace JZNB.AOI.Recipe.ViewModel
         //走点位拍图同步
         private bool GetMapImageMotion(List<List<Position3D>> grabPos,string cameraKey ,string savePath)
         {
+            string subPath = Path.Combine(savePath,"imgs");
+            Directory.CreateDirectory(subPath);
             string dataFileName = "PuzzlePoints.txt";
             int count = 0;
             foreach (var rowPos in grabPos)
@@ -111,6 +113,9 @@ namespace JZNB.AOI.Recipe.ViewModel
 
                     string imgName = count.ToString() + ".jpg";
                     var bmp = img.ToBitmap();
+                    string stageName = $"X_{position.X.ToString("0.0000000")}_Y_{position.Y.ToString("0.0000000")}" + ".bmp";
+                    bmp.Save(Path.Combine(subPath, stageName), ImageFormat.Bmp);
+
                     bmp.Save(Path.Combine(savePath, imgName), ImageFormat.Jpeg);
                     string text = count.ToString() + "," + position.X + "," + position.Y;
 

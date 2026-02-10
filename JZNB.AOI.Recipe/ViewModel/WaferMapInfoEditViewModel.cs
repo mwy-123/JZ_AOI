@@ -1103,7 +1103,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             string imgPath = _waferMapInfo.WaferImageFullPath;
 
             var minLine = Math.Min(rect.Width, rect.Height);
-            _crossSize = (int)(minLine);
+            _crossSize = (int)(minLine/2);
 
             string tempelateSavePath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferMapInfo.Name, _waferMapInfo.UnitTemplateSaveName+ modelExt);
             if (!Directory.Exists(Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferMapInfo.Name)))
