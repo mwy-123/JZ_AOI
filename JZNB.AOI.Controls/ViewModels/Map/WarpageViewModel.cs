@@ -1,11 +1,15 @@
-﻿using JZNB.AOI.Common;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using JZNB.AOI.Common;
 using JZNB.AOI.Controls.Views.Map.Warpage;
+using JZNB.AOI.Globals;
 using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.NavContainer;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Identity.Client;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -21,6 +25,22 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         MeasureRecipe? measureRecipe;
         WarpageMeasure? warpageMeasure;
         WarpageMeasureEvent? warpageModel;
+
+        /// <summary>
+        /// 归一化测量值
+        /// </summary>
+        private double normalizeMeasureValue = 0;
+
+        /// <summary>
+        /// 标准测量值
+        /// </summary>
+        private double standardValue = 0;
+
+        /// <summary>
+        /// 测量数据
+        /// </summary>
+        [ObservableProperty]
+        private ObservableCollection<WarpageMeasurePosition>? measureData = new();
 
         private bool _isAllowClick;
         /// <summary>
@@ -46,6 +66,7 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         public void LoadRecipe(MeasureRecipe recipe)
         {
             this.measureRecipe = recipe;
+            double d = GlobalData.RotationCenterCaliResult.CenterX;
             warpageMapVM!.waferMatPath = Path.Combine(recipe.RecipeAttachmentPath, recipe.WaferMapInfo!.Name, recipe.WaferMapInfo.WaferMatSaveName);
             warpageMeasure = recipe.WarpageMeasure;
             string mapPath = Path.Combine(recipe.RecipeAttachmentPath, recipe.WaferMapInfo.Name, recipe.WaferMapInfo.WaferImageSaveName);
@@ -152,11 +173,23 @@ namespace JZNB.AOI.Controls.ViewModels.Map
 
         private void NoticeUpdateMap(WarpageMeasurePosition point, double curAngle, double nextAngle, double outerRadius, double innerRadius)
         {
+            if (point.Index == 0)
+            {
+                standardValue = point.WarpageValue;
+                Application.Current.Dispatcher.Invoke(() => {MeasureData!.Clear(); });
+                
+            }
+                
+
             warpageMapVM!.UpdatePointColor(point.Index, true);
-            Double MeasureCurrentValue = new Random().NextDouble();
+
+            // NormalizeMeasureValue(point.WarpageValue);
+            normalizeMeasureValue=new Random().NextDouble();
+            UpdateMeasureData(point.StagePoint, point.WarpageValue);
+
             if (nextAngle == 0 && outerRadius == 0 && innerRadius == 0)
             {
-                heatMapVM!.CreateCircleRegion(point.ImagePoint, 5, MeasureCurrentValue);
+                heatMapVM!.CreateCircleRegion(point.ImagePoint, 5, normalizeMeasureValue);
             }
             else
             {
@@ -168,11 +201,11 @@ namespace JZNB.AOI.Controls.ViewModels.Map
                     StartAngle = curAngle,
                     EndAngle = nextAngle,
                     InnerRadius = innerRadius / 2,
-                    BaseHeatValue = MeasureCurrentValue,
-                    Vertex1Heat = MeasureCurrentValue,
-                    Vertex2Heat = MeasureCurrentValue,
-                    Vertex3Heat = MeasureCurrentValue,
-                    Vertex4Heat = MeasureCurrentValue
+                    BaseHeatValue = normalizeMeasureValue,
+                    Vertex1Heat = normalizeMeasureValue,
+                    Vertex2Heat = normalizeMeasureValue,
+                    Vertex3Heat = normalizeMeasureValue,
+                    Vertex4Heat = normalizeMeasureValue
                 };
                 List<FanRing> fanRings = new List<FanRing>();
                 fanRings.Add(fan2);
@@ -189,5 +222,30 @@ namespace JZNB.AOI.Controls.ViewModels.Map
             }
             AddMeasurePoint();
         }
+
+        private void UpdateMeasureData(Position2D position2D, double WarpageValue)
+        {
+            Application.Current.Dispatcher.Invoke(() =>
+            {
+                if (MeasureData != null)
+                {
+                    MeasureData.Add(new WarpageMeasurePosition() { Index = MeasureData.Count, X = position2D.X, Y = position2D.Y, WarpageValue = WarpageValue });
+
+                }
+            });
+
+        }
+        private void NormalizeMeasureValue(double realityMeasureValue)
+        {
+            double differentialValue = realityMeasureValue - standardValue;
+
+            if (true)
+            {
+                
+            }
+
+            normalizeMeasureValue = 0;
+        }
+
     }
 }

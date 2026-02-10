@@ -4,8 +4,11 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.RecipeModel;
+using JZNB.AOI.Service.Measure;
 using JZNB.AOI.Service.Motion;
+using JZNB.AOI.Service.Sensor;
 using SqlSugar;
+using SqlSugar.SplitTableExtensions;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -23,12 +26,14 @@ namespace JZNB.AOI.Service.Recipe.Warpage
         public MeasureRecipe? Recipe { get; set; }
         WarpageMeasure? warpage;
         IMotionService? motionService;
+        IHeightMeasureSensorService? heightMeasure;
 
         WarpageMeasureEvent? warpageModel;
 
-        public WarpageService(IMotionService motion, WarpageMeasureEvent warpageModel)
+        public WarpageService(IMotionService motion, IHeightMeasureSensorService heightMeasure, WarpageMeasureEvent warpageModel)
         {
-            motionService = motion;
+            this.motionService = motion;
+            this.heightMeasure = heightMeasure;
             this.warpageModel = warpageModel;
         }
         public bool Run(MeasureRecipe recipe)
@@ -95,20 +100,20 @@ namespace JZNB.AOI.Service.Recipe.Warpage
                         else
                         {
                             // 逆时针：从起始点开始反向遍历
-                            // 对于第一点，使用起始点
-                            // 对于后续点，向前移动
                             actualIndex = startPointIndex + count - j - 1;
                         }
 
                         WarpageMeasurePosition point = warpage.MeasurePoint[actualIndex];
 
                         // 计算目标角度（考虑方向）
-                        double targetAngle = /*isClockwise ?*/ point.R /*: 360 - point.R*/;
-                        //if (targetAngle >= 360) targetAngle -= 360;
+                        double targetAngle = point.R;
+                    
 
                         // 执行移动
                         motionService!.AxisX!.MoveAbsolute(curLoopParam.X);
                         motionService!.AxisR!.MoveAbsolute(targetAngle);
+
+                        point.WarpageValue= heightMeasure!.StartOneAcquisition().measureValue;
 
                         // 记录第一个点的角度
                         if (j == 0)
@@ -133,10 +138,6 @@ namespace JZNB.AOI.Service.Recipe.Warpage
                             startAngle = j == count - 1 ? firstAngle : warpage.MeasurePoint[nextIndex].R;
                         }
 
-                        //WarpageMeasurePosition nextPoint = warpage.MeasurePoint[nextIndex];
-                        //nextAngle = isClockwise ? nextPoint.R : 360 - nextPoint.R;
-                        //if (nextAngle >= 360) nextAngle -= 360;
-
                         // 通知更新
                         warpageModel!.NoticeUpdateMap(point, startAngle, endAngle, curLoopParam.X, innerRadius);
 
@@ -146,20 +147,6 @@ namespace JZNB.AOI.Service.Recipe.Warpage
                     // 更新 pointIndex，为下一圈做准备
                     pointIndex += count;
 
-                    //for (int j = 0; j < count; j++)
-                    //{
-                    //    WarpageMeasurePosition point = warpage.MeasurePoint[pointIndex];
-                    //    motionService!.AxisX!.MoveAbsolute(curLoopParam.X);
-                    //    motionService!.AxisR!.MoveAbsolute(point.R);
-
-                    //    if (j == 0)
-                    //        firstAngle = point.R;
-                    //    double nextAngle = j == count - 1 ? firstAngle : warpage.MeasurePoint[pointIndex + 1].R;
-                    //    warpageModel!.NoticeUpdateMap(point, nextAngle, curLoopParam.X, innerRadius);
-
-                    //    pointIndex++;
-                    //    Thread.Sleep(500);
-                    //}
                 }
                 return true;
 

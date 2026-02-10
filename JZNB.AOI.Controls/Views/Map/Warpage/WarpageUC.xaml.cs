@@ -28,6 +28,7 @@ namespace JZNB.AOI.Controls.Views.Map.Warpage
             InitializeComponent();
             if (System.ComponentModel.DesignerProperties.GetIsInDesignMode(this))
                 return;
+            DataContext= NavService.Services!.GetRequiredService<WarpageViewModel>();
             WarpageHeatMap.DataContext = NavService.Services!.GetKeyedService<HeatMapViewModel>("Warpage")!;
         }
     }

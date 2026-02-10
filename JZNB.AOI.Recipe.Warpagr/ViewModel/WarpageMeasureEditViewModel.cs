@@ -141,11 +141,11 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
 
             measureService = NavService.Services!.GetRequiredService<IHeightMeasureSensorService>();
             recipeService = NavService.Services!.GetKeyedService<IRecipeService>("Warpage");
-         
-            warpageVM= NavService.Services!.GetRequiredService<WarpageViewModel>();
+
+            warpageVM = NavService.Services!.GetRequiredService<WarpageViewModel>();
         }
         #region 实现接口
-        
+
         public bool CancelTeach()
         {
             isMeasure = false;
@@ -182,7 +182,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
                     unitInfos.Add(unit);
                 }
             }
-           
+
             warpageVM!.LoadRecipe(CurrentRecipe);
 
         }
@@ -233,7 +233,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         }
         #endregion
 
-        
+
         private void CalculateMeasureData()
         {
             MeasureMaxValue = MeasureData.Max(x => x.WarpageValue);
@@ -241,7 +241,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
             MeasureDifferentialValue = MeasureMaxValue - MeasureMinValue;
         }
 
-        
+
 
         private void UpdateMeasureData(Position2D position2D, double WarpageValue)
         {
@@ -255,7 +255,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
             });
 
         }
-       
+
 
         [RelayCommand(CanExecute = nameof(CanExecute))]
         private async Task CreatePath()
@@ -281,7 +281,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
              {
                  WarpageMeasure!.MeasurePoint.Clear();
                  warpageVM!.ClearAllCanver();
-                 
+
              });
         }
 
