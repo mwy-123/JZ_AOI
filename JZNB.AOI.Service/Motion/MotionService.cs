@@ -85,8 +85,8 @@ namespace JZNB.AOI.Service.Motion
                 else
                     Protocol = (int)EthernetCommOption.ACSC_SOCKET_STREAM_PORT;
                 Thread.Sleep(500);
-                //Channel.OpenCommEthernet(ip, Protocol);
-                Channel.OpenCommSimulator(); //模拟通讯
+                Channel.OpenCommEthernet(ip, Protocol);
+                //Channel.OpenCommSimulator(); //模拟通讯
                 ClosePEGAndLocationMapping();
                 IoControl = new IoControl(Channel);
 
@@ -94,7 +94,7 @@ namespace JZNB.AOI.Service.Motion
             }
             catch (Exception ex)
             {
-                LogService.Instance.Warn("ACS通讯异常" + ex.Message);
+                LogService.Instance.Error("ACS通讯异常" + ex.Message);
                 return false;
             }
         }

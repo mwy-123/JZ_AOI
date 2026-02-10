@@ -40,6 +40,7 @@ namespace JZNB.AOI.Controls.ViewModels.Map
             warpageModel.OnNoticeUpdateMap += NoticeUpdateMap;
             warpageModel.OnUpdateLoopMap += UpdateLoopMap;
             warpageModel.OnClearAllCanvas += ClearAllCanver;
+            warpageModel.OnUpdateDotMap += UpdateDotMap;
         }
 
         public void LoadRecipe(MeasureRecipe recipe)
@@ -68,7 +69,7 @@ namespace JZNB.AOI.Controls.ViewModels.Map
             // 绘制新的同心圆
             foreach (var loopParam in warpageMeasure!.MeasureLoop)
             {
-                double radius = Math.Round(Math.Abs(loopParam.X - 189.415) * 2);
+                double radius = Math.Round(Math.Abs(loopParam.X - 189.415) * 2, 4);
                 warpageMapVM!.DrawConcentricCircles(radius);
             }
         }
@@ -80,7 +81,7 @@ namespace JZNB.AOI.Controls.ViewModels.Map
             warpageMapVM!.MeasurePoints.Clear();
             foreach (var loopParam in warpageMeasure!.MeasureLoop)
             {
-                double radius = Math.Round(Math.Abs(loopParam.X - 189.415) * 2);
+                double radius = Math.Round(Math.Abs(loopParam.X - 189.415) * 2, 4);
                 int count = loopParam.Count;
 
                 for (int i = 0; i < count; i++)
@@ -89,8 +90,9 @@ namespace JZNB.AOI.Controls.ViewModels.Map
                     double radians = angle * Math.PI / 180;
 
                     // 计算点坐标
-                    double x = Math.Round(300 + radius * Math.Cos(radians));
-                    double y = Math.Round(300 + radius * Math.Sin(radians));
+                    double x = Math.Round(300 + radius * Math.Cos(radians), 4);
+                    double y = Math.Round(300 + radius * Math.Sin(radians), 4);
+                    Position2D position = new Position2D(x, y);
                     // 创建点
                     MeasurePointViewModel point = new MeasurePointViewModel
                     {
@@ -98,6 +100,7 @@ namespace JZNB.AOI.Controls.ViewModels.Map
                         Name = $"P_{pointId}",
                         X = x,
                         Y = y,
+                        StagePoint = position,
                         Angle = angle,
                         Radius = radius,
                         IsMeasured = false,
@@ -124,7 +127,7 @@ namespace JZNB.AOI.Controls.ViewModels.Map
                 warpageMeasure!.MeasurePoint.Add(new WarpageMeasurePosition
                 {
                     Index = point.Index,
-                    R=point.Angle,
+                    R = point.Angle,
                     ImagePoint = point.ImagePoint,
                     StagePoint = point.StagePoint
                 });
@@ -157,7 +160,7 @@ namespace JZNB.AOI.Controls.ViewModels.Map
             }
             else
             {
-               
+
                 outerRadius = Math.Abs(outerRadius - 189.415) * 2;
                 innerRadius = innerRadius == 0 ? 0 : Math.Abs(innerRadius - 189.415) * 2;
                 var fan2 = new FanRing(point.Index, 150, 150, outerRadius / 2)
@@ -177,5 +180,14 @@ namespace JZNB.AOI.Controls.ViewModels.Map
             }
         }
 
+        private void UpdateDotMap()
+        {
+            heatMapVM!.ClearPoints();
+            for (int i = 0; i < warpageMapVM!.MeasurePoints.Count; i++)
+            {
+                warpageMapVM!.UpdatePointColor(i, false);
+            }
+            AddMeasurePoint();
+        }
     }
 }
