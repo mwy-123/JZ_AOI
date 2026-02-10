@@ -1603,19 +1603,21 @@ namespace JZNB.AOI.Service.VisionService
             }
         }
 
-        public static (double x, double y) GetMarkeLocalgap(FrameData FrameData, CaliperInfo caliperInfo/*, HWindow hWindow*/)
+        public static (double x, double y,HObject cont1,HObject cont2) GetMarkeLocalgap(FrameData FrameData, CaliperInfo caliperInfo/*, HWindow hWindow*/)
         {
+            HObject contour1 = null;
+            HObject contour2 = null;
             // 参数验证
             if (caliperInfo == null)
             {
                 LogService.Instance.Error("CaliperInfo 不能为空");
-                return (double.NaN, double.NaN);
+                return (double.NaN, double.NaN, contour1, contour2);
             }
 
             if (caliperInfo.RakeParams == null || caliperInfo.RakeParams.Count < 2)
             {
                 LogService.Instance.Error("卡尺ROI数量不足，需要至少2个卡尺来拟合两条直线");
-                return (double.NaN, double.NaN);
+                return (double.NaN, double.NaN, contour1, contour2);
             }
 
             // 从 CaliperInfo 中提取参数
@@ -1654,7 +1656,7 @@ namespace JZNB.AOI.Service.VisionService
                 matchAngle.Dispose();
                 matchScore.Dispose();
                 Image.Dispose();
-                return (double.NaN, double.NaN);
+                return (double.NaN, double.NaN, contour1, contour2);
             }
 
             // 获取匹配到的位置和角度
@@ -1705,7 +1707,7 @@ namespace JZNB.AOI.Service.VisionService
                     if (rakeParam.RakeInfo == null)
                     {
                         LogService.Instance.Error("当前卡尺参数为空");
-                        return (double.NaN, double.NaN);
+                        return (double.NaN, double.NaN, contour1, contour2);
                     }
 
                     RakeCaliperInfo rakeCaliperInfo = (RakeCaliperInfo)rakeParam.RakeInfo!.Clone();
@@ -1725,15 +1727,15 @@ namespace JZNB.AOI.Service.VisionService
                 }
 
                 // 调用公共方法计算交点
-                 if (FitLinesAndCalculateDistance(allResultRows, allResultCols, out double x, out double y))
+                 if (FitLinesAndCalculateDistance(allResultRows, allResultCols, out double x, out double y,out  contour1,out  contour2))
                 {
                     //LogService.Instance.Info($"直线距离计算成功: X={x:F4}");
-                    return (x, y);
+                    return (x, y, contour1, contour2);
                 }
                 else
                 {
                     LogService.Instance.Error($"直线距离计算失败");
-                    return (double.NaN, double.NaN);
+                    return (double.NaN, double.NaN, contour1, contour2);
                 }  
             }
             finally
@@ -1934,12 +1936,13 @@ namespace JZNB.AOI.Service.VisionService
             List<HTuple> allResultRows,
             List<HTuple> allResultCols,
             out double x,
-            out double y)
+            out double y,out HObject cout1,out HObject cout2)
         {
             // 输出初始化
             x = double.NaN;
             y = double.NaN;
-
+            cout1 = null;
+            cout2 = null;
             // ========== 参数检查 ==========
             if (allResultRows == null || allResultCols == null)
                 return false;
@@ -2041,6 +2044,9 @@ namespace JZNB.AOI.Service.VisionService
                 // 平均距离（像素）
                 x = sumDistance / sampleCount;
                 y = 0; // 占位
+
+                cout1 = contour1;
+                cout2 = contour2;
                 return true;
             }
             catch (HalconException)

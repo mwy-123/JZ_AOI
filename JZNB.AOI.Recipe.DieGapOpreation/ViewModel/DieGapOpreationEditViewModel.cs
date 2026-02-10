@@ -953,7 +953,9 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 message = $"直线距离={distanceMm:F4}";
                 return true;
             }
-
+            ImageDisplayService.AddTextAnnotation($"测距成功: {top.x:F4}", 100, 100);
+            ImageDisplayService.AddContour(top.cont1);
+            ImageDisplayService.AddContour(top.cont2);
             message = $"测距失败(返回={top.x:F4})";
             return false;
         }
@@ -1257,7 +1259,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                         UnitCol = cs.UnitCol,
                         X = cs.X,
                         Y = cs.Y,
-                        Z = cs.Z,
+                        Z = cs.Z, 
                         ImageName = $"Capture_X{cs.X:F3}_Y{cs.Y:F3}",
                         RoiCount = SelectedImageContext?.Rois?.Count ?? 0,
                         Result = "NG",
