@@ -330,7 +330,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
                 int unitRow = (int)Math.Round(row);
                 int unitCol = (int)Math.Round(col);
-
+                    
                 if (!CanAddUnitMapPoint(_pendingPickType.Value, unitRow, unitCol, out string reason))
                 {
                     StatusText = reason;
@@ -338,8 +338,8 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 }
 
                 // （不再做吸附/修正，Height/Capture可不同位置）
-
-                // 更新十字中心到最终位置
+                 
+                // 更新十字中心到最终位置 
                 UnitMapDisplayService!.SetCrosshair(true);
                 UnitMapDisplayService.SetCrosshairCenter(row, col);
 
@@ -381,6 +381,11 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 var site = DieGapSiteItem.FromStage(_pendingPickType.Value, x: x, y: y, z: z);
                 site.UnitRow = unitRow;
                 site.UnitCol = unitCol;
+
+                // ✅ 保存UnitMap坐标中心（用于模板复制到其它Unit）
+                site.PickMapRow = (int)Math.Round(row);
+                site.PickMapCol = (int)Math.Round(col);
+
                 site.Status = "Picked(UnitMap)";
 
                 Sites.Add(site);
@@ -953,7 +958,9 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 message = $"直线距离={distanceMm:F4}";
                 return true;
             }
-
+            ImageDisplayService.AddTextAnnotation($"测距失败: {top.x:F4}", 100, 100);
+            ImageDisplayService.AddContour(top.cont1);
+            ImageDisplayService.AddContour(top.cont2);
             message = $"测距失败(返回={top.x:F4})";
             return false;
         }
@@ -1257,7 +1264,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                         UnitCol = cs.UnitCol,
                         X = cs.X,
                         Y = cs.Y,
-                        Z = cs.Z,
+                        Z = cs.Z, 
                         ImageName = $"Capture_X{cs.X:F3}_Y{cs.Y:F3}",
                         RoiCount = SelectedImageContext?.Rois?.Count ?? 0,
                         Result = "NG",
@@ -1583,6 +1590,414 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
                 GetCurrentZ()));
         }
 
+        // ====== WaferMapping（最后一步）：多选Units ======
+        public ObservableCollection<UnitInfo> SelectedWaferMapUnits { get; } = new();
+
+        partial void OnSelectedWaferMapUnitChanged(UnitInfo? value)
+        {
+            if (value == null) return;
+
+            // 可选：不允许选择 inactive
+            if (!value.IsActive)
+            {
+                StatusText = $"Unit({value.Row},{value.Column})未激活，忽略";
+                return;
+            }
+
+            // toggle：存在则移除，不存在则加入
+            var existing = SelectedWaferMapUnits.FirstOrDefault(u => u.Row == value.Row && u.Column == value.Column);
+            if (existing != null)
+            {
+                SelectedWaferMapUnits.Remove(existing);
+                StatusText = $"取消选择Unit: R={value.Row} C={value.Column}（已选 {SelectedWaferMapUnits.Count}）";
+            }
+            else
+            {
+                SelectedWaferMapUnits.Add(value);
+                StatusText = $"选择Unit: R={value.Row} C={value.Column}（已选 {SelectedWaferMapUnits.Count}）";
+            }
+        }
+
+        [RelayCommand]
+        private void ClearSelectedUnits()
+        {
+            SelectedWaferMapUnits.Clear();
+            StatusText = "已清空已选Units";
+        }
+
+        #region WaferMapping - Batch by Teach Template (Session Only)
+
+        // teach模板（会话内）
+        private bool _hasTeachPickTemplate;
+        private int _teachHeightDeltaMapRow;
+        private int _teachHeightDeltaMapCol;
+        private int _teachCaptureDeltaMapRow;
+        private int _teachCaptureDeltaMapCol;
+
+        private bool TryBuildTeachTemplateFromCurrentSites(out string reason)
+        {
+            reason = string.Empty;
+
+            // 仅取一组：首个 Height + 首个 Capture
+            var h = Sites.FirstOrDefault(s => s.SiteType == DieGapSiteType.Height);
+            var c = Sites.FirstOrDefault(s => s.SiteType == DieGapSiteType.Capture);
+
+            if (h == null || c == null)
+            {
+                reason = "Teach点位不完整：Sites里缺少Height或Capture点";
+                return false;
+            }
+
+            // 要求来自 UnitMap teach（必须记录 PickMapRow/PickMapCol）
+            if ((h.PickMapRow == 0 && h.PickMapCol == 0) || (c.PickMapRow == 0 && c.PickMapCol == 0))
+            {
+                reason = "Teach点位缺少PickMapRow/PickMapCol：请用UnitMap选点并【确认添加】完成Teach";
+                return false;
+            }
+
+            _teachHeightDeltaMapRow = h.PickMapRow - h.UnitRow;
+            _teachHeightDeltaMapCol = h.PickMapCol - h.UnitCol;
+
+            _teachCaptureDeltaMapRow = c.PickMapRow - c.UnitRow;
+            _teachCaptureDeltaMapCol = c.PickMapCol - c.UnitCol;
+
+            _hasTeachPickTemplate = true;
+            return true;
+        }
+
+        /// <summary>
+        /// 将 UnitMap(row,col) 转换为 Stage坐标（复用 ConfirmPickOnUnitMap 的offset口径）
+        /// </summary>
+        private bool TryMapPixelToStage(
+            double mapRow,
+            double mapCol,
+            DieGapSiteType type,
+            out Position3D stagePos,
+            out string reason)
+        {
+            stagePos = new Position3D();
+            reason = string.Empty;
+
+            if (_currentRecipe == null)
+            {
+                reason = "_currentRecipe为空：未LoadRecipeData";
+                return false;
+            }
+
+            if (SelectedCamera == null)
+            {
+                reason = "未选择相机";
+                return false;
+            }
+
+            if (SelectLens == null || string.IsNullOrWhiteSpace(SelectLens.Name))
+            {
+                reason = "未选择镜头(SelectLens为空)";
+                return false;
+            }
+
+            string matPath = Path.Combine(
+                _currentRecipe.RecipeAttachmentPath,
+                _currentRecipe.WaferUnitInfo.RecipeMoudelDirectory,
+                _currentRecipe.WaferUnitInfo.UnitMatSaveName);
+
+            if (!File.Exists(matPath))
+            {
+                reason = $"Mat文件不存在: {matPath}";
+                return false;
+            }
+
+            if (!HalconService.ReadTupele(matPath, out HTuple mat))
+            {
+                reason = $"Mat读取失败: {matPath}";
+                return false;
+            }
+
+            if (!HalconService.TileImgTrans(mat, mapRow, mapCol, out double y, out double x))
+            {
+                reason = $"TileImgTrans失败: row={mapRow}, col={mapCol}";
+                return false;
+            }
+
+            string cameraKey = SelectedCamera.GetKey();
+            string lensKey = SelectLens.Name;
+
+            var lensOffset = SynthesisService.GetOffsetByKey(
+                cameraKey,
+                lensKey,
+                _currentRecipe.WaferUnitInfo.UnitImageCameraKey,
+                _currentRecipe.WaferUnitInfo.UnitImageLensKey);
+
+            var heightOffset = SynthesisService.GetOffsetHeighMeasure(cameraKey, lensKey);
+
+            double z = _currentRecipe.WaferUnitInfo.GrabUnitZPosition;
+
+            if (type == DieGapSiteType.Height)
+            {
+                x = x - lensOffset.X - heightOffset.X + _currentRecipe.WaferOffsetAlignmentByMark.NowWaferOffset.X;
+                y = y - lensOffset.Y - heightOffset.Y + _currentRecipe.WaferOffsetAlignmentByMark.NowWaferOffset.Y;
+                z = z - heightOffset.Z;
+            }
+            else
+            {
+                x = x - lensOffset.X + _currentRecipe.WaferOffsetAlignmentByMark.NowWaferOffset.X;
+                y = y - lensOffset.Y + _currentRecipe.WaferOffsetAlignmentByMark.NowWaferOffset.Y;
+                z = z - lensOffset.Z;
+            }
+
+            stagePos = new Position3D { X = x, Y = y, Z = z };
+            return true;
+        }
+
+        private bool TryGenerateSitesForSelectedUnitsFromTeachTemplate(out string reason)
+        {
+            reason = string.Empty;
+
+            // 1) 模板准备（会话内只需要生成一次）
+            if (!_hasTeachPickTemplate && !TryBuildTeachTemplateFromCurrentSites(out reason))
+                return false;
+
+            // 2) 必须选择 unit
+            if (SelectedWaferMapUnits.Count == 0)
+            {
+                reason = "未选择任何Unit";
+                return false;
+            }
+
+            // 3) 用 teach 模板生成本次 batch 的 Sites（清掉原 teach Sites，避免混在一起）
+            Sites.Clear();
+
+            foreach (var u in SelectedWaferMapUnits.Where(x => x.IsActive))
+            {
+                int unitRow = u.Row;
+                int unitCol = u.Column;
+
+                // Height
+                int hRow = unitRow + _teachHeightDeltaMapRow;
+                int hCol = unitCol + _teachHeightDeltaMapCol;
+
+                if (!TryMapPixelToStage(hRow, hCol, DieGapSiteType.Height, out var hStage, out var hErr))
+                {
+                    reason = $"Unit({unitRow},{unitCol}) Height坐标换算失败: {hErr}";
+                    return false;
+                }
+
+                var heightSite = DieGapSiteItem.FromStage(DieGapSiteType.Height, hStage.X, hStage.Y, hStage.Z);
+                heightSite.UnitRow = unitRow;
+                heightSite.UnitCol = unitCol;
+                heightSite.PickMapRow = hRow;
+                heightSite.PickMapCol = hCol;
+                heightSite.Status = "Batch(FromTeachTemplate)";
+                Sites.Add(heightSite);
+
+                // Capture
+                int cRow = unitRow + _teachCaptureDeltaMapRow;
+                int cCol = unitCol + _teachCaptureDeltaMapCol;
+
+                if (!TryMapPixelToStage(cRow, cCol, DieGapSiteType.Capture, out var cStage, out var cErr))
+                {
+                    reason = $"Unit({unitRow},{unitCol}) Capture坐标换算失败: {cErr}";
+                    return false;
+                }
+
+                var captureSite = DieGapSiteItem.FromStage(DieGapSiteType.Capture, cStage.X, cStage.Y, cStage.Z);
+                captureSite.UnitRow = unitRow;
+                captureSite.UnitCol = unitCol;
+                captureSite.PickMapRow = cRow;
+                captureSite.PickMapCol = cCol;
+                captureSite.Status = "Batch(FromTeachTemplate)";
+                Sites.Add(captureSite);
+            }
+
+            return true;
+        }
+
+        [RelayCommand]
+        private void ExecuteBatchForSelectedUnits()
+        {
+            // 0) teach的卡尺必须存在（复用你当前 caliper 字段）
+            if (caliper.GetCaliperInfo() == null)
+            {
+                StatusText = "Caliper参数为空：请先完成单Unit Teach（ConfirmRoiToFitLine）";
+                return;
+            }
+
+            // 1) 生成 batch Sites（每个 unit 两个点：Height+Capture）
+            if (!TryGenerateSitesForSelectedUnitsFromTeachTemplate(out var reason))
+            {
+                StatusText = $"批量点位生成失败：{reason}";
+                return;
+            }
+
+            if (SelectedCamera == null)
+            {
+                StatusText = "未选择相机"; 
+                return;
+            }
+            
+            // 2) 清理旧结果/旧图片（可按需求保留，这里按“批量一次一份结果”）
+            DieGapResults.Clear();
+            RefreshReportSummary();
+
+            CapturedImages.Clear();
+            ThumbnailImages.Clear();
+            SelectedImageContext = null;
+
+            // 3) 按 unit 闭环执行：测高->补偿->拍照->测量
+            var groups = Sites
+                .GroupBy(s => (s.UnitRow, s.UnitCol))
+                .OrderBy(g => g.Key.UnitRow)
+                .ThenBy(g => g.Key.UnitCol)
+                .ToList();
+
+            int ok = 0, ng = 0;
+
+            foreach (var g in groups)
+            {
+                var h = g.FirstOrDefault(x => x.SiteType == DieGapSiteType.Height);
+                var c = g.FirstOrDefault(x => x.SiteType == DieGapSiteType.Capture);
+
+                if (h == null || c == null)
+                {
+                    ng++;
+                    DieGapResults.Add(new DieGapMeasureRow
+                    {
+                        Time = DateTime.Now,
+                        SiteType = "BatchFlow",
+                        UnitRow = g.Key.UnitRow,
+                        UnitCol = g.Key.UnitCol,
+                        Result = "NG",
+                        Remark = "缺少Height/Capture点"
+                    });
+                    continue;
+                }
+
+                // Height
+                if (!MoveToXYZ(h.X, h.Y, h.Z))
+                {
+                    ng++;
+                    DieGapResults.Add(new DieGapMeasureRow
+                    {
+                        Time = DateTime.Now,
+                        SiteType = "BatchFlow",
+                        UnitRow = h.UnitRow,
+                        UnitCol = h.UnitCol,
+                        X = h.X,
+                        Y = h.Y,
+                        Z = h.Z,
+                        Result = "NG",
+                        Remark = "Height点移动失败"
+                    });
+                    continue;
+                }
+
+                if (!TryMeasureHeightZ(out var dz))
+                {
+                    ng++;
+                    DieGapResults.Add(new DieGapMeasureRow
+                    {
+                        Time = DateTime.Now,
+                        SiteType = "BatchFlow",
+                        UnitRow = h.UnitRow,
+                        UnitCol = h.UnitCol,
+                        X = h.X,
+                        Y = h.Y,
+                        Z = h.Z,
+                        Result = "NG",
+                        Remark = "测高失败"
+                    });
+                    continue;
+                }
+
+                // Capture (Z补偿)
+                c.Z += dz;
+
+                if (!MoveToXYZ(c.X, c.Y, c.Z))
+                {
+                    ng++;
+                    DieGapResults.Add(new DieGapMeasureRow
+                    {
+                        Time = DateTime.Now,
+                        SiteType = "BatchFlow",
+                        UnitRow = c.UnitRow,
+                        UnitCol = c.UnitCol,
+                        X = c.X,
+                        Y = c.Y,
+                        Z = c.Z,
+                        Result = "NG",
+                        Remark = "Capture点移动失败"
+                    });
+                    continue;
+                }
+
+                var frame = _cameraService.GetImageByCameraKey(SelectedCamera.GetKey());
+                if (frame == null || frame.Data == null)
+                {
+                    ng++;
+                    DieGapResults.Add(new DieGapMeasureRow
+                    {
+                        Time = DateTime.Now,
+                        SiteType = "BatchFlow",
+                        UnitRow = c.UnitRow,
+                        UnitCol = c.UnitCol,
+                        X = c.X,
+                        Y = c.Y,
+                        Z = c.Z,
+                        Result = "NG",
+                        Remark = "拍照失败"
+                    });
+                    continue;
+                }
+
+                c.Image = frame;
+
+                var imageName = $"U{c.UnitRow}_{c.UnitCol}_X{c.X:F3}_Y{c.Y:F3}";
+                var ctx = AddImageContext(frame, imageName, sourceType: "Camera");
+                PushThumbnail(frame, imageName, ThumbnailImages.Count + 1, ctx);
+                CurrentFrameData = frame;
+
+                if (TryDetectGapByCaliper(frame, out var distMm, out var msg))
+                {
+                    ok++;
+                    DieGapResults.Add(new DieGapMeasureRow
+                    {
+                        Time = DateTime.Now,
+                        SiteType = "BatchFlow",
+                        UnitRow = c.UnitRow,
+                        UnitCol = c.UnitCol,
+                        X = c.X,
+                        Y = c.Y,
+                        Z = c.Z,
+                        ImageName = imageName,
+                        GapMm = distMm,
+                        Result = "OK",
+                        Remark = msg
+                    });
+                }
+                else
+                {
+                    ng++;
+                    DieGapResults.Add(new DieGapMeasureRow
+                    {
+                        Time = DateTime.Now,
+                        SiteType = "BatchFlow",
+                        UnitRow = c.UnitRow,
+                        UnitCol = c.UnitCol,
+                        X = c.X,
+                        Y = c.Y,
+                        Z = c.Z,
+                        ImageName = imageName,
+                        Result = "NG",
+                        Remark = msg
+                    });
+                }
+            }
+
+            RefreshReportSummary();
+            StatusText = $"批量执行完成：OK={ok} NG={ng} Units={groups.Count}";
+        }
+
+        #endregion
         #endregion
 
         #region 报表/导出
@@ -1692,6 +2107,12 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         {
             return new DieGapSiteItem { SiteType = type, X = x, Y = y, Z = z };
         }
+
+        /// <summary>UnitMap(Tile图)坐标系下的选点row（像素/格点坐标）</summary>
+        [ObservableProperty] private int pickMapRow;
+
+        /// <summary>UnitMap(Tile图)坐标系下的选点col（像素/格点坐标）</summary>
+        [ObservableProperty] private int pickMapCol;
     }
 
     public sealed partial class DieGapImageContext : ObservableObject

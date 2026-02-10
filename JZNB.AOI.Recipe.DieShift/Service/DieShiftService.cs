@@ -313,7 +313,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
                 var heightPos = new Position3D();
                 heightPos.X = changedMarkPos.X - mark.HeightMeasurePos.X;
                 heightPos.Y = changedMarkPos.Y - mark.HeightMeasurePos.Y;
-                heightPos.Z = changedMarkPos.Z;
+                heightPos.Z = changedMarkPos.Z; 
                 motionService.AxesAbsMove3D(heightPos);
                 var heightResult = heightMeasure.StartOneAcquisition();
                 heightMeasure.StopAcquisition();
