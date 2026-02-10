@@ -6,8 +6,10 @@ using JZNB.AOI.Algo;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Job;
+using JZNB.AOI.Controls.ViewModels.Map;
 using JZNB.AOI.Controls.ViewModels.Recipe;
 using JZNB.AOI.Controls.Views.Common;
+using JZNB.AOI.Controls.Views.Map;
 using JZNB.AOI.EAP;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
@@ -137,11 +139,12 @@ namespace JZNB.AOI.Auto.ViewModel
         IDialogService? dialog;
         BaseEFEMService efem;
         WaferPresenceViewModel? wpVM;
+        WarpageViewModel? warpageVM;
 
         EAPService eap;
         IMotionService motion;
         public AutoMainViewModel(BaseEFEMService efem, ISequenceService seq, IDialogService dialog,
-            WaferPresenceViewModel wpvm, EAPService eap, IMotionService motion)
+            WaferPresenceViewModel wpvm, EAPService eap, IMotionService motion, WarpageViewModel? warpageVM)
         {
             //RecipeVM = NavService.Services?.GetRequiredService<RecipeViewModel>()!;
             RecipeVM = NavService.Services?.GetRequiredService<SelectRecipeTreeViewModel>()!;
@@ -151,8 +154,9 @@ namespace JZNB.AOI.Auto.ViewModel
             this.wpVM = wpvm;
             this.eap = eap;
             this.motion = motion;
-            this.motion.IOSafetyEvent += Motion_IOSafetyEvent;
+            this.warpageVM = warpageVM;
 
+            this.motion.IOSafetyEvent += Motion_IOSafetyEvent;
 
 
             StartRunJobQueueTask();
@@ -191,6 +195,7 @@ namespace JZNB.AOI.Auto.ViewModel
                 eap.ReportInitCompletedEvent();
             }
 
+            
         }
 
         private void Motion_IOSafetyEvent(bool safety)
@@ -365,7 +370,7 @@ namespace JZNB.AOI.Auto.ViewModel
                         return false;
                     }
                     WeakReferenceMessenger.Default.Send<string, string>("", Commons.TOKEN_UPDATE_LOADPORT_AFTER_CLOSED);
-                    if(!Commons.EAPRemote)
+                    if (!Commons.EAPRemote)
                     {
                         if (!efem.Undock(loadPort))
                         {
@@ -380,7 +385,7 @@ namespace JZNB.AOI.Auto.ViewModel
 
                         eap.ReportReadyToLoad(cj.LoadPortNum);//天车可以取走了
                     }
-                    
+
                 }
                 GlobalData.AbortCurrentJob = false;
                 LogService.Instance.Info($"GlobalData.AbortCurrentJob is {GlobalData.AbortCurrentJob}", ModuleName);
@@ -993,7 +998,8 @@ namespace JZNB.AOI.Auto.ViewModel
                     LogService.Instance.Warn($"{str}", ModuleName);
                     return;
                 }
-
+                warpageVM!.LoadRecipe(RecipeVM!.SelectedRecipe);
+                //wpMapVM.LoadMapImage();
                 PrepareJob();
                 WeakReferenceMessenger.Default.Send<string, string>("", Commons.TOKEN_CLEAR_SELECT);
                 str = Utils.TryFindResource("EndStr", "End");

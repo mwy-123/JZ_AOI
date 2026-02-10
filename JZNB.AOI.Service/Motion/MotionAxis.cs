@@ -57,6 +57,9 @@ namespace JZNB.AOI.Service.Motion
 
             try
             {
+                if (!GlobalData.CommonConfig.ACSEnable) return true;
+                if (!IsConnected) return false;
+
                 if (!(bool)SingleAxisHomeSafetyEvent!.Invoke())
                     return false;
 
@@ -109,6 +112,7 @@ namespace JZNB.AOI.Service.Motion
         /// <returns></returns>
         public bool MoveAbsolute(double pos)
         {
+            if (!GlobalData.CommonConfig.ACSEnable) return true;
             if (!IsConnected) return false;
             try
             {
@@ -147,6 +151,7 @@ namespace JZNB.AOI.Service.Motion
         /// <returns></returns>
         public bool MoveRelative(double pos)
         {
+            if (!GlobalData.CommonConfig.ACSEnable) return true;
             if (!IsConnected) return false;
             try
             {
@@ -178,6 +183,7 @@ namespace JZNB.AOI.Service.Motion
 
         public bool MoveJog(bool dir)
         {
+            if (!GlobalData.CommonConfig.ACSEnable) return true;
             if (!IsConnected) return false;
             try
             {
@@ -219,6 +225,8 @@ namespace JZNB.AOI.Service.Motion
         {
             try
             {
+                if (!GlobalData.CommonConfig.ACSEnable) return true;
+                if (!IsConnected) return false;
                 LogService.Instance.Info($"Axis {AxisName} SetParam Start");
                 this.MotionInfo = param;
                 Channel!.SetJerk(Axis, param.Jerk);
@@ -241,6 +249,7 @@ namespace JZNB.AOI.Service.Motion
 
         public double GetPosition()
         {
+           
             if (!IsConnected) return 0;
             try
             {

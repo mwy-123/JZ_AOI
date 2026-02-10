@@ -4,6 +4,7 @@ using CsvHelper.Configuration;
 using Dm;
 using HandyControl.Controls;
 using JZNB.AOI.Common;
+using JZNB.AOI.Controls.ViewModels.Map;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.NavContainer;
@@ -257,7 +258,7 @@ namespace JZNB.AOI.Recipe.TTV.ViewModel
                             };
                             List<FanRing> fanRings = new List<FanRing>();
                             fanRings.Add(fan2);
-                            heatMapViewModel!.CreateSectorRegionAsync(fanRings);
+                            heatMapViewModel!.CreateSectorRegion(fanRings);
                             Thread.Sleep(500);
                         }
                     }

@@ -76,6 +76,7 @@ namespace JZNB.AOI.Service.Motion
         {
             try
             {
+                if (!GlobalData.CommonConfig.ACSEnable) return true;
                 if (IsConnected) return true;
                 //if (string.IsNullOrEmpty(strIp)) return false;
                 int Protocol;
@@ -84,8 +85,8 @@ namespace JZNB.AOI.Service.Motion
                 else
                     Protocol = (int)EthernetCommOption.ACSC_SOCKET_STREAM_PORT;
                 Thread.Sleep(500);
-                Channel.OpenCommEthernet(ip, Protocol);
-                //Channel.OpenCommSimulator(); //模拟通讯
+                //Channel.OpenCommEthernet(ip, Protocol);
+                Channel.OpenCommSimulator(); //模拟通讯
                 ClosePEGAndLocationMapping();
                 IoControl = new IoControl(Channel);
 
@@ -210,11 +211,12 @@ namespace JZNB.AOI.Service.Motion
         {
             try
             {
+                if (!GlobalData.CommonConfig.ACSEnable) return true;
                 if (!IsConnected)
                     return false;
                 if (!CheckAxisSoftLimit(eAxisName.X.ToString(), pos.X)) return false;
                 if (!CheckAxisSoftLimit(eAxisName.Y.ToString(), pos.Y)) return false;
-                if(!CheckTopPinCylinder()) return false;
+                if (!CheckTopPinCylinder()) return false;
 
                 LogService.Instance.Info($"AxesAbsMove2D Start,Target Position X:{pos.X} Y:{pos.Y}", logModule);
                 double distanceX = Math.Abs(pos.X - AxisX!.GetPosition());
@@ -247,6 +249,7 @@ namespace JZNB.AOI.Service.Motion
         {
             try
             {
+                if (!GlobalData.CommonConfig.ACSEnable) return true;
                 if (!IsConnected)
                     return false;
                 if (!CheckAxisSoftLimit(eAxisName.X.ToString(), pos.X)) return false;
@@ -288,6 +291,7 @@ namespace JZNB.AOI.Service.Motion
         {
             try
             {
+                if (!GlobalData.CommonConfig.ACSEnable) return true;
                 if (!IsConnected)
                     return false;
                 if (!CheckAxisSoftLimit(eAxisName.X.ToString(), pos.X)) return false;
@@ -335,6 +339,7 @@ namespace JZNB.AOI.Service.Motion
         {
             try
             {
+                if (!GlobalData.CommonConfig.ACSEnable) return true;
                 if (!IsConnected)
                     return false;
                 if (!CheckTopPinCylinder()) return false;
@@ -417,6 +422,7 @@ namespace JZNB.AOI.Service.Motion
         {
             try
             {
+                if (!GlobalData.CommonConfig.ACSEnable) return true;
                 if (!IsConnected)
                     return false;
                 if (!CheckTopPinCylinder()) return false;

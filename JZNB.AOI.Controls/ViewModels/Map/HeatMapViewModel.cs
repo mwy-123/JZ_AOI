@@ -11,7 +11,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace JZNB.AOI.Recipe.Warpage.ViewModel
+namespace JZNB.AOI.Controls.ViewModels.Map
 {
     public partial class HeatMapViewModel : ViewModelBase
     {
@@ -59,16 +59,16 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
 
         #region 
 
-        public void InsertPoint(int x, int y, int radius, double value, double weight = 1.0)
+        public void InsertPoint(Point point, double radius, double value, double weight = 1.0)
         {
 
-            x = Math.Clamp(x, 0, _width - 1);
-            y = Math.Clamp(y, 0, _height - 1);
+            point.X = Math.Clamp(point.X, 0, _width - 1);
+            point.Y = Math.Clamp(point.Y, 0, _height - 1);
             radius = Math.Max(1, Math.Min(Math.Max(_width, _height), radius));
             value = Math.Clamp(value, 0.0, 1.0);
             weight = Math.Max(0.0, weight);
 
-            _points.Add(new HeatPoint(x, y, radius, value, weight));
+            _points.Add(new HeatPoint(point.X, point.Y, radius, value, weight));
             UpdateHeatData();
             var wb = UpdateHeatmapBitmap();
             HeatmapBitmap = wb;
@@ -90,21 +90,21 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
                 // 先重置点权重数组
                 Array.Clear(pointWeights, 0, pointWeights.Length);
 
-                int y0 = Math.Max(0, pt.Y - pt.Radius);
-                int y1 = Math.Min(_height - 1, pt.Y + pt.Radius);
-                int x0 = Math.Max(0, pt.X - pt.Radius);
-                int x1 = Math.Min(_width - 1, pt.X + pt.Radius);
+                double y0 = Math.Max(0, pt.Y - pt.Radius);
+                double y1 = Math.Min(_height - 1, pt.Y + pt.Radius);
+                double x0 = Math.Max(0, pt.X - pt.Radius);
+                double x1 = Math.Min(_width - 1, pt.X + pt.Radius);
 
-                int r2 = pt.Radius * pt.Radius;
+                double r2 = pt.Radius * pt.Radius;
 
                 // 为当前点的所有像素计算衰减权重（高斯衰减）
-                for (int yy = y0; yy <= y1; yy++)
+                for (int yy = (int)y0; yy <= y1; yy++)
                 {
-                    int dy = yy - pt.Y;
-                    for (int xx = x0; xx <= x1; xx++)
+                    double dy = yy - pt.Y;
+                    for (int xx = (int)x0; xx <= x1; xx++)
                     {
-                        int dx = xx - pt.X;
-                        int distanceSquared = dx * dx + dy * dy;
+                        double dx = xx - pt.X;
+                        double distanceSquared = dx * dx + dy * dy;
 
                         if (distanceSquared <= r2)
                         {
@@ -203,18 +203,31 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
 
         #region Circular insertion async
 
-        public void CreateCircleRegion(int x, int y, int radius, double value, double weight = 1.0)
+        /// <summary>
+        /// 创建圆形区域
+        /// </summary>
+        /// <param name="x"></param>
+        /// <param name="y"></param>
+        /// <param name="radius"></param>
+        /// <param name="value"></param>
+        /// <param name="weight"></param>
+        public void CreateCircleRegion(Point point, double radius, double value, double weight = 1.0)
         {
 
             int delayMs = 100;
             _insertionCts = new CancellationTokenSource();
             var token = _insertionCts.Token;
-            Application.Current.Dispatcher.Invoke(() => InsertPoint(x - WaferCenterX, y - WaferCenterY, radius, value, weight));
+            point = new Point(point.X / 2, point.Y / 2);
+            Application.Current.Dispatcher.Invoke(() => InsertPoint(point, radius, value, weight));
             //await Task.Delay(delayMs, token);
 
         }
 
-        public void CreateSectorRegionAsync(List<FanRing> fanRingList)
+        /// <summary>
+        /// 创建扇形区域
+        /// </summary>
+        /// <param name="fanRingList"></param>
+        public void CreateSectorRegion(List<FanRing> fanRingList)
         {
             int delayMs = 100;
             _insertionCts = new CancellationTokenSource();
@@ -229,7 +242,8 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
 
         public void ClearPoints()
         {
-            Application.Current.Dispatcher.Invoke(() => {
+            Application.Current.Dispatcher.Invoke(() =>
+            {
                 _insertionCts?.Cancel();
                 _insertionCts = null;
                 _fanRingList.Clear();
@@ -238,18 +252,11 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
                 var wb = UpdateHeatmapBitmap();
                 HeatmapBitmap = wb;
             });
-            
+
         }
 
         #endregion
 
-        #region INotify
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-        protected void OnPropertyChanged([CallerMemberName] string? name = null) =>
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-
-        #endregion
         #region 多扇环批量绘制与动态更新核心方法
 
 
@@ -431,13 +438,13 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
 
     public class HeatPoint
     {
-        public int X { get; }
-        public int Y { get; }
-        public int Radius { get; }
+        public double X { get; }
+        public double Y { get; }
+        public double Radius { get; }
         public double Value { get; }
         public double Weight { get; }
 
-        public HeatPoint(int x, int y, int radius, double value)
+        public HeatPoint(double x, double y, double radius, double value)
         {
             X = x;
             Y = y;
@@ -446,7 +453,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
             Weight = 1.0; // 默认权重
         }
 
-        public HeatPoint(int x, int y, int radius, double value, double weight)
+        public HeatPoint(double x, double y, double radius, double value, double weight)
         {
             X = x;
             Y = y;

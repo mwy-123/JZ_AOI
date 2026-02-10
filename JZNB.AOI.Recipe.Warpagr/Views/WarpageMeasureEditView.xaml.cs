@@ -27,7 +27,7 @@ namespace JZNB.AOI.Recipe.Warpage.Views
         public WarpageMeasureEditView()
         {
             InitializeComponent();
-            WarpageHeatMap.DataContext= NavService.Services?.GetKeyedService<HeatMapViewModel>("Warpage")!;
+            
         }
     }
 }

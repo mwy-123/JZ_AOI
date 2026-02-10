@@ -1,33 +1,40 @@
 <UserControl x:Class="JZNB.AOI.Auto.Views.AutoMainUC"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:hc="https://handyorg.github.io/handycontrol"
              xmlns:local="clr-namespace:JZNB.AOI.Auto.Views"
              xmlns:efem="clr-namespace:JZNB.AOI.Controls.Views.EFEM;assembly=JZNB.AOI.Controls"
              xmlns:rcp="clr-namespace:JZNB.AOI.Controls.Views.Recipe;assembly=JZNB.AOI.Controls"
              xmlns:job="clr-namespace:JZNB.AOI.Controls.Views.Job;assembly=JZNB.AOI.Controls"
              xmlns:map="clr-namespace:JZNB.AOI.Controls.Views.Map;assembly=JZNB.AOI.Controls"
-             mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="1400">
+             xmlns:warpage="clr-namespace:JZNB.AOI.Controls.Views.Map.Warpage;assembly=JZNB.AOI.Controls"
+             mc:Ignorable="d"
+             d:DesignHeight="450"
+             d:DesignWidth="1400">
     <Grid>
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <!--Map And Job Manager-->
-            <Border BorderBrush="Gray" BorderThickness="1" Grid.Column="0">
+            <Border BorderBrush="Gray"
+                    BorderThickness="1"
+                    Grid.Column="0">
                 <TabControl>
                     <TabItem Header="{DynamicResource MapStr}">
-                        <map:WaferMapUC Diameter="600" Rows="21" Columns="21" CanZoom="True" />
+                        <map:WaferMapUC Diameter="600"
+                                        Rows="21"
+                                        Columns="21"
+                                        CanZoom="True" />
                     </TabItem>
 
                     <TabItem Header="{DynamicResource DieShiftMapStr}">
-                        <map:DieShiftMapUC/>
+                        <map:DieShiftMapUC />
                     </TabItem>
 
                     <TabItem Header="{DynamicResource MonitorStr}">
@@ -35,7 +42,8 @@
                     </TabItem>
 
                     <TabItem Header="{DynamicResource AnimationStr}">
-                        <Border Margin="5" MaxHeight="320" >
+                        <Border Margin="5"
+                                MaxHeight="320">
                             <Viewbox>
                                 <efem:AnimationEFEMUC />
                             </Viewbox>
@@ -43,24 +51,28 @@
                     </TabItem>
 
                     <!-- DieGapData -->
-                    <TabItem Header="{DynamicResource DieGapStr}" Height="28" VerticalAlignment="Top">
+                    <TabItem Header="{DynamicResource DieGapStr}"
+                             Height="28"
+                             VerticalAlignment="Top">
                         <Grid Margin="8">
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
 
-                            <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                            <DockPanel Grid.Row="0"
+                                       Margin="0,0,0,8">
                                 <TextBlock Text="{Binding DieGapReportSummary}"
                                            FontSize="13"
                                            FontWeight="SemiBold"
                                            VerticalAlignment="Center"
-                                           DockPanel.Dock="Left"/>
+                                           DockPanel.Dock="Left" />
 
-                                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                                <StackPanel Orientation="Horizontal"
+                                            DockPanel.Dock="Right">
                                     <Button Content="Clear"
                                             Command="{Binding ClearDieGapReportCommand}"
-                                            Width="90"/>
+                                            Width="90" />
                                 </StackPanel>
                             </DockPanel>
 
@@ -70,29 +82,63 @@
                                       CanUserAddRows="False"
                                       IsReadOnly="True">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Time" Binding="{Binding Time, StringFormat={}{0:HH:mm:ss}}" Width="90"/>
-                                    <DataGridTextColumn Header="Type" Binding="{Binding SiteType}" Width="70"/>
-                                    <DataGridTextColumn Header="Pair" Binding="{Binding PairName}" Width="90"/>
+                                    <DataGridTextColumn Header="Time"
+                                                        Binding="{Binding Time, StringFormat={}{0:HH:mm:ss}}"
+                                                        Width="90" />
+                                    <DataGridTextColumn Header="Type"
+                                                        Binding="{Binding SiteType}"
+                                                        Width="70" />
+                                    <DataGridTextColumn Header="Pair"
+                                                        Binding="{Binding PairName}"
+                                                        Width="90" />
 
-                                    <DataGridTextColumn Header="R" Binding="{Binding UnitRow}" Width="40"/>
-                                    <DataGridTextColumn Header="C" Binding="{Binding UnitCol}" Width="40"/>
+                                    <DataGridTextColumn Header="R"
+                                                        Binding="{Binding UnitRow}"
+                                                        Width="40" />
+                                    <DataGridTextColumn Header="C"
+                                                        Binding="{Binding UnitCol}"
+                                                        Width="40" />
 
-                                    <DataGridTextColumn Header="X" Binding="{Binding X, StringFormat={}{0:F3}}" Width="80"/>
-                                    <DataGridTextColumn Header="Y" Binding="{Binding Y, StringFormat={}{0:F3}}" Width="80"/>
-                                    <DataGridTextColumn Header="Z" Binding="{Binding Z, StringFormat={}{0:F3}}" Width="80"/>
+                                    <DataGridTextColumn Header="X"
+                                                        Binding="{Binding X, StringFormat={}{0:F3}}"
+                                                        Width="80" />
+                                    <DataGridTextColumn Header="Y"
+                                                        Binding="{Binding Y, StringFormat={}{0:F3}}"
+                                                        Width="80" />
+                                    <DataGridTextColumn Header="Z"
+                                                        Binding="{Binding Z, StringFormat={}{0:F3}}"
+                                                        Width="80" />
 
-                                    <DataGridTextColumn Header="Image" Binding="{Binding ImageName}" Width="180"/>
-                                    <DataGridTextColumn Header="ROI Count" Binding="{Binding RoiCount}" Width="80"/>
+                                    <DataGridTextColumn Header="Image"
+                                                        Binding="{Binding ImageName}"
+                                                        Width="180" />
+                                    <DataGridTextColumn Header="ROI Count"
+                                                        Binding="{Binding RoiCount}"
+                                                        Width="80" />
 
-                                    <DataGridTextColumn Header="Gap(mm)" Binding="{Binding GapMm, StringFormat={}{0:F6}}" Width="100"/>
-                                    <DataGridTextColumn Header="dX(mm)" Binding="{Binding DxMm, StringFormat={}{0:F6}}" Width="100"/>
-                                    <DataGridTextColumn Header="dY(mm)" Binding="{Binding DyMm, StringFormat={}{0:F6}}" Width="100"/>
+                                    <DataGridTextColumn Header="Gap(mm)"
+                                                        Binding="{Binding GapMm, StringFormat={}{0:F6}}"
+                                                        Width="100" />
+                                    <DataGridTextColumn Header="dX(mm)"
+                                                        Binding="{Binding DxMm, StringFormat={}{0:F6}}"
+                                                        Width="100" />
+                                    <DataGridTextColumn Header="dY(mm)"
+                                                        Binding="{Binding DyMm, StringFormat={}{0:F6}}"
+                                                        Width="100" />
 
-                                    <DataGridTextColumn Header="Result" Binding="{Binding Result}" Width="70"/>
-                                    <DataGridTextColumn Header="Remark" Binding="{Binding Remark}" Width="*"/>
+                                    <DataGridTextColumn Header="Result"
+                                                        Binding="{Binding Result}"
+                                                        Width="70" />
+                                    <DataGridTextColumn Header="Remark"
+                                                        Binding="{Binding Remark}"
+                                                        Width="*" />
                                 </DataGrid.Columns>
                             </DataGrid>
                         </Grid>
+                    </TabItem>
+
+                    <TabItem Header="Warpage Map">
+                        <warpage:WarpageUC />
                     </TabItem>
                 </TabControl>
             </Border>
@@ -102,36 +148,58 @@
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition />
-                        <ColumnDefinition/>
+                        <ColumnDefinition />
                     </Grid.ColumnDefinitions>
 
-                    <Border BorderBrush="Gray" BorderThickness="1">
-                        <TabControl x:Name="tabLP" Style="{StaticResource TabControlInLine}"  SelectionChanged="tabLP_SelectionChanged">
+                    <Border BorderBrush="Gray"
+                            BorderThickness="1">
+                        <TabControl x:Name="tabLP"
+                                    Style="{StaticResource TabControlInLine}"
+                                    SelectionChanged="tabLP_SelectionChanged">
                             <TabItem Header="LP1">
                                 <efem:LoadPortUC x:Name="LP1" />
                             </TabItem>
                             <TabItem Header="LP2">
-                                <efem:LoadPortUC x:Name="LP2"/>
+                                <efem:LoadPortUC x:Name="LP2" />
                             </TabItem>
                         </TabControl>
                     </Border>
-                    <Border Grid.Column="1" BorderBrush="Gray" BorderThickness="1">
-                        <rcp:SelectRecipeTreeView MinWidth="300"/>
+                    <Border Grid.Column="1"
+                            BorderBrush="Gray"
+                            BorderThickness="1">
+                        <rcp:SelectRecipeTreeView MinWidth="300" />
                     </Border>
 
                 </Grid>
             </Border>
 
-            <Border Grid.Column="2"  BorderBrush="Gray" BorderThickness="1" Padding="5">
+            <Border Grid.Column="2"
+                    BorderBrush="Gray"
+                    BorderThickness="1"
+                    Padding="5">
                 <UniformGrid Columns="1">
-                    <Button Content="{StaticResource AddStr}" Style="{StaticResource SubMenuButton}" Command="{Binding AddJobCommand}"/>
-                    <Button Content="{StaticResource RunStr}" Style="{StaticResource SubMenuButton}" Command="{Binding RunJobCommand}"/>
-                    <Button Content="{StaticResource PauseStr}" Style="{StaticResource SubMenuButton}" Command="{Binding PauseJobCommand}"/>
-                    <Button Content="{StaticResource ResumeStr}" Style="{StaticResource SubMenuButton}" Command="{Binding ResumeJobCommand}"/>
-                    <Button Content="{StaticResource AbortStr}" Style="{StaticResource SubMenuButton}" Command="{Binding AbortJobCommand}"/>
-                    <Button Content="{StaticResource ResetStr}" Style="{StaticResource SubMenuButton}" Command="{Binding ResetCommand}"/>
-                    <Button Content="{StaticResource RecoverStr}" Style="{StaticResource SubMenuButton}" Command="{Binding RecoverCommand}" 
-                            CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"/>
+                    <Button Content="{StaticResource AddStr}"
+                            Style="{StaticResource SubMenuButton}"
+                            Command="{Binding AddJobCommand}" />
+                    <Button Content="{StaticResource RunStr}"
+                            Style="{StaticResource SubMenuButton}"
+                            Command="{Binding RunJobCommand}" />
+                    <Button Content="{StaticResource PauseStr}"
+                            Style="{StaticResource SubMenuButton}"
+                            Command="{Binding PauseJobCommand}" />
+                    <Button Content="{StaticResource ResumeStr}"
+                            Style="{StaticResource SubMenuButton}"
+                            Command="{Binding ResumeJobCommand}" />
+                    <Button Content="{StaticResource AbortStr}"
+                            Style="{StaticResource SubMenuButton}"
+                            Command="{Binding AbortJobCommand}" />
+                    <Button Content="{StaticResource ResetStr}"
+                            Style="{StaticResource SubMenuButton}"
+                            Command="{Binding ResetCommand}" />
+                    <Button Content="{StaticResource RecoverStr}"
+                            Style="{StaticResource SubMenuButton}"
+                            Command="{Binding RecoverCommand}"
+                            CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}" />
                 </UniformGrid>
             </Border>
         </Grid>

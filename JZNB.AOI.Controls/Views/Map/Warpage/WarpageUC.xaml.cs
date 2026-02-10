@@ -1,8 +1,5 @@
-﻿using CommunityToolkit.Mvvm.Messaging;
-using JZNB.AOI.Common;
-using JZNB.AOI.Controls.ViewModels.EFEM;
+﻿using JZNB.AOI.Controls.ViewModels.Map;
 using JZNB.AOI.NavContainer;
-using JZNB.AOI.Recipe.Warpage.ViewModel;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -19,19 +16,19 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace JZNB.AOI.Recipe.Warpage.Views
+namespace JZNB.AOI.Controls.Views.Map.Warpage
 {
     /// <summary>
-    /// HeatMapUC.xaml 的交互逻辑
+    /// WarpageUC.xaml 的交互逻辑
     /// </summary>
-    public partial class HeatMapUC : UserControl
+    public partial class WarpageUC : UserControl
     {
-        public HeatMapUC()
+        public WarpageUC()
         {
             InitializeComponent();
             if (System.ComponentModel.DesignerProperties.GetIsInDesignMode(this))
                 return;
-            
+            WarpageHeatMap.DataContext = NavService.Services!.GetKeyedService<HeatMapViewModel>("Warpage")!;
         }
     }
 }
