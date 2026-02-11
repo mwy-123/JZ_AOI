@@ -59,7 +59,6 @@ namespace JZNB.AOI.Service.Motion
         }
         private bool CheckAxisMotionSafety_Z(double targetPosition)
         {
-
             if (!CheckAxisSoftLimit(eAxisName.Z.ToString(), targetPosition)) return false;
             return true;
         }
@@ -161,13 +160,12 @@ namespace JZNB.AOI.Service.Motion
         }
 
         #endregion
-        public bool CheckTopPinCylinder()
+        public bool CheckTopPinCylinder(double pos = 0)
         {
-            //if (!motionService!.IoControl!.SetPinCylinderUp(false))
-            //{
-            //    LogService.Instance.Warn($"未检测到顶PIN气缸在缩回状态，禁止移动", ModuleName);
-            //    return false;
-            //}
+            if (pos != 0 && pos < 2)
+            {
+                return true;
+            }
             if (!motionService!.IoControl!.GetTopPinCylDownArrive())
             {
                 LogService.Instance.Warn($"未检测到顶PIN气缸在缩回状态，禁止移动", ModuleName);

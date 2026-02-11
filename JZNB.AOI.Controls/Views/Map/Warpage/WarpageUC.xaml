@@ -27,7 +27,6 @@
                           Margin="10"
                           Padding="0"
                           FontSize="15"
-                          MaxHeight="500"
                           HorizontalAlignment="Left"
                           VerticalAlignment="Top"
                           VerticalScrollBarVisibility="Auto"
@@ -38,22 +37,17 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Index"
                                             IsReadOnly="True"
-                                            Width="80"
                                             Binding="{Binding Index}" />
                         <DataGridTextColumn Header="X"
-                                            Width="100"
                                             IsReadOnly="True"
                                             Binding="{Binding X,StringFormat=F5}" />
                         <DataGridTextColumn Header="Y"
-                                            Width="100"
                                             IsReadOnly="True"
                                             Binding="{Binding Y,StringFormat=F5}" />
                         <DataGridTextColumn Header="R"
-                                            Width="100"
                                             IsReadOnly="True"
                                             Binding="{Binding R,StringFormat=F5}" />
                         <DataGridTextColumn Header="Warpage"
-                                            Width="200"
                                             IsReadOnly="True"
                                             Binding="{Binding WarpageValue,StringFormat=F5}" />
                     </DataGrid.Columns>

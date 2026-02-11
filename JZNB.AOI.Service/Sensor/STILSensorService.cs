@@ -27,6 +27,7 @@ namespace JZNB.AOI.Service.Sensor
         public ManualResetEvent m_exit_event_do = new ManualResetEvent(false);
         private cAcqParam l_AcqParam = new cAcqParam();
 
+        private string modelName = "STILSensorService";
 
         public bool IsConnected { get; set; } = false;
 
@@ -56,7 +57,7 @@ namespace JZNB.AOI.Service.Sensor
             else
             {
                 LogService.Instance.Info("cExample : Error : Open (No sensor or bad sensor)");
-                  result = false;
+                result = false;
             }
             return IsConnected = result;
         }
@@ -68,14 +69,33 @@ namespace JZNB.AOI.Service.Sensor
         }
         public STILSensorInfo StartOneAcquisition()
         {
-            SetParameter(0, enTriggerType.NONE, enTriggerSource.TRIGGER_SOURCE_INTERNAL);
-            if (!StartAcquisition())
-                return null;
-            Execute();
-            if (!IsEndedExecute())
-                return null;
-            STILSensorInfo sTILSensorInfo= new STILSensorInfo{ measureValue= DataOutput[0],effectivePercentage= DataOutput[1] };
-            return sTILSensorInfo;
+            //LogService.Instance.Info("StartOneAcquisition", modelName);
+            try
+            {
+                SetParameter(0, enTriggerType.NONE, enTriggerSource.TRIGGER_SOURCE_INTERNAL);
+                if (!StartAcquisition())
+                {
+                    StopAcquisition();
+                    return new STILSensorInfo();
+                }
+
+                Execute();
+                if (!IsEndedExecute())
+                {
+                    StopAcquisition();
+                    return new STILSensorInfo();
+                }
+                STILSensorInfo sTILSensorInfo = new STILSensorInfo { measureValue = DataOutput[0], effectivePercentage = DataOutput[1] };
+                StopAcquisition();
+                return sTILSensorInfo;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Info("StartOneAcquisition" + ex.Message, modelName);
+                return new STILSensorInfo();
+            }
+
+
         }
 
         public bool StopAcquisition()

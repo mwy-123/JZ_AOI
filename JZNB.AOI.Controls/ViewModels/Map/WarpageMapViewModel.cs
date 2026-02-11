@@ -123,7 +123,7 @@ namespace JZNB.AOI.Controls.ViewModels.Map
 
             // 像素坐标转换为机械坐标
             var stagePoint = GetStageCoordinate(pixelPoint);
-
+            stagePoint = new Position2D(stagePoint.X, stagePoint.Y - 65);
             // 创建点
             var point = new MeasurePointViewModel
             {

@@ -309,7 +309,9 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         {
             await Task.Run(() =>
               {
+                  Application.Current.Dispatcher.Invoke(() => {
                   WarpageMeasure!.MeasureLoop.Clear();
+                  
                   LoopCount = 30;
                   for (int i = 0; i < LoopCount; i++)
                   {
@@ -322,6 +324,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
 
                       WarpageMeasure!.MeasureLoop.Add(warpageLoop);
                   }
+                  });
               });
         }
 
