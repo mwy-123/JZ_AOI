@@ -183,21 +183,6 @@ namespace JZNB.AOI.Controls.ViewModels.Map
             Tooltip.IsVisible = false;
         }
 
-        // 重置缩放
-        private void OnResetZoom()
-        {
-            Scale = 1.0;
-        }
-
-        /// <summary>
-        /// 加载reicpe
-        /// </summary>
-        /// <param name="recipe"></param>
-        public void LoadRecipe(MeasureRecipe recipe)
-        {
-
-        }
-
         /// <summary>
         /// 加载地图图片
         /// </summary>

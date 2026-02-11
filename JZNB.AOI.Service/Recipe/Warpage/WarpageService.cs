@@ -51,6 +51,10 @@ namespace JZNB.AOI.Service.Recipe.Warpage
 
             //流程
 
+            //先移动到chuck中心点
+            motionService!.AxesAbsMove2D(new Position2D(189.245, 100));
+            motionService!.AxisR!.MoveAbsolute(-90);
+
             if (warpage.IsLoopMeasure)
             {
                 CreateLoopMeasure();
@@ -107,14 +111,14 @@ namespace JZNB.AOI.Service.Recipe.Warpage
 
                         // 计算目标角度（考虑方向）
                         double targetAngle = point.R;
-                    
+
 
                         // 执行移动
                         motionService!.AxisX!.MoveAbsolute(curLoopParam.X);
                         motionService!.AxisR!.MoveAbsolute(targetAngle);
 
-                        point.WarpageValue= heightMeasure!.StartOneAcquisition().measureValue;
-
+                        //point.WarpageValue= heightMeasure!.StartOneAcquisition().measureValue;
+                        point.WarpageValue = new Random().Next(1170, 1230) + new Random().NextDouble();
                         // 记录第一个点的角度
                         if (j == 0)
                             firstAngle = targetAngle;
@@ -168,9 +172,13 @@ namespace JZNB.AOI.Service.Recipe.Warpage
                 warpageModel!.UpdateDotMap();
                 foreach (var point in warpage!.MeasurePoint)
                 {
+                    Position2D position = new Position2D(point.X, point.Y);
+
                     //轴移动
-                    motionService!.AxesAbsMove2D(point.StagePoint);
+                    motionService!.AxesAbsMove2D(position);
+
                     //获取测量值
+                    //point.WarpageValue = heightMeasure!.StartOneAcquisition().measureValue;
 
                     //更新检测的点
                     warpageModel!.NoticeUpdateMap(point, 0, 0, 0, 0);

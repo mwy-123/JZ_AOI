@@ -73,5 +73,16 @@ namespace JZNB.AOI.Controls.Views.Map.Warpage
                 vm.OnImageClick(position);
             }
         }
+
+        private void MainImage_MouseRightButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (DataContext is WarpageMapViewModel vm)
+            {
+                vm.Scale = 1;
+                scaleTransform.ScaleX = vm.Scale;
+                scaleTransform.ScaleY = vm.Scale;
+            }
+               
+        }
     }
 }

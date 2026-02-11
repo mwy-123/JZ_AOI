@@ -449,7 +449,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddKeyedSingleton<IRecipeService, DieGapOpreationService>("DieGap");
 
             NavService.Container.AddSingleton<TTVMeasureEditView>();
-           
+            NavService.Container.AddSingleton<WarpageDataViewModel>();
 
 
 

@@ -27,14 +27,17 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         WarpageMeasureEvent? warpageModel;
 
         /// <summary>
-        /// 归一化测量值
-        /// </summary>
-        private double normalizeMeasureValue = 0;
-
-        /// <summary>
         /// 标准测量值
         /// </summary>
         private double standardValue = 0;
+
+        /// <summary>
+        /// 是否圆环模式测量
+        /// </summary>
+        private bool isDotMeasure = true;
+
+        private double min = 1200;
+        private double max = 1210;
 
         /// <summary>
         /// 测量数据
@@ -137,22 +140,38 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         public void UpdatePointColor(int pointIndex, bool isMeasured)
         {
             warpageMapVM!.UpdatePointColor(pointIndex, isMeasured);
-
         }
 
         public void AddMeasurePoint()
         {
             warpageMeasure!.MeasurePoint.Clear();
-            foreach (var point in warpageMapVM!.MeasurePoints)
+            if (isDotMeasure)
             {
-                warpageMeasure!.MeasurePoint.Add(new WarpageMeasurePosition
+                foreach (var point in warpageMapVM!.MeasurePoints)
                 {
-                    Index = point.Index,
-                    R = point.Angle,
-                    ImagePoint = point.ImagePoint,
-                    StagePoint = point.StagePoint
-                });
-
+                    warpageMeasure!.MeasurePoint.Add(new WarpageMeasurePosition
+                    {
+                        Index = point.Index,
+                        X = point.X,
+                        Y = point.Y,
+                        R = -90,
+                        ImagePoint = point.ImagePoint
+                    });
+                }
+            }
+            else
+            {
+                foreach (var point in warpageMapVM!.MeasurePoints)
+                {
+                    warpageMeasure!.MeasurePoint.Add(new WarpageMeasurePosition
+                    {
+                        Index = point.Index,
+                        X = point.Radius,
+                        Y = 189.415,
+                        R = point.Angle,
+                        ImagePoint = point.ImagePoint
+                    });
+                }
             }
         }
 
@@ -173,21 +192,20 @@ namespace JZNB.AOI.Controls.ViewModels.Map
 
         private void NoticeUpdateMap(WarpageMeasurePosition point, double curAngle, double nextAngle, double outerRadius, double innerRadius)
         {
+            isDotMeasure = nextAngle == 0 && outerRadius == 0 && innerRadius == 0;
             if (point.Index == 0)
             {
                 standardValue = point.WarpageValue;
-                Application.Current.Dispatcher.Invoke(() => {MeasureData!.Clear(); });
-                
-            }
-                
+                Application.Current.Dispatcher.Invoke(() => { MeasureData!.Clear(); });
 
+            }
             warpageMapVM!.UpdatePointColor(point.Index, true);
 
-            // NormalizeMeasureValue(point.WarpageValue);
-            normalizeMeasureValue=new Random().NextDouble();
-            UpdateMeasureData(point.StagePoint, point.WarpageValue);
+            double normalizeMeasureValue = NormalizeMeasureValue(point.WarpageValue);
 
-            if (nextAngle == 0 && outerRadius == 0 && innerRadius == 0)
+            UpdateMeasureData(point);
+
+            if (isDotMeasure)
             {
                 heatMapVM!.CreateCircleRegion(point.ImagePoint, 5, normalizeMeasureValue);
             }
@@ -223,29 +241,92 @@ namespace JZNB.AOI.Controls.ViewModels.Map
             AddMeasurePoint();
         }
 
-        private void UpdateMeasureData(Position2D position2D, double WarpageValue)
+        private void UpdateMeasureData(WarpageMeasurePosition point)
         {
             Application.Current.Dispatcher.Invoke(() =>
             {
                 if (MeasureData != null)
                 {
-                    MeasureData.Add(new WarpageMeasurePosition() { Index = MeasureData.Count, X = position2D.X, Y = position2D.Y, WarpageValue = WarpageValue });
+                    MeasureData.Add(new WarpageMeasurePosition() { Index = MeasureData.Count, X = point.X, Y = point.Y, R = point.R, WarpageValue = point.WarpageValue });
 
                 }
             });
-
         }
-        private void NormalizeMeasureValue(double realityMeasureValue)
-        {
-            double differentialValue = realityMeasureValue - standardValue;
 
-            if (true)
+
+        private double NormalizeMeasureValue(double realityMeasureValue)
+        {
+            // 防止max和min相等导致除零错误
+            if (Math.Abs(warpageMeasure!.AllowanceUpperLimit - warpageMeasure.AllowanceLowerLimit) < double.Epsilon)
             {
-                
+                return 0.5; // 区间无差异时返回中间值
             }
 
-            normalizeMeasureValue = 0;
-        }
+            double range = warpageMeasure!.AllowanceUpperLimit - warpageMeasure.AllowanceLowerLimit;
+            // 计算2倍区间的上下边界
+            double lowerBound = (standardValue + warpageMeasure.AllowanceLowerLimit) - 2 * range;
+            double upperBound = (standardValue + warpageMeasure!.AllowanceUpperLimit) + 2 * range;
 
+            // 1. 超出下边界：归一化到0
+            if (realityMeasureValue <= lowerBound)
+            {
+                return 0.1;
+            }
+            // 2. 超出上边界：归一化到1
+            else if (realityMeasureValue >= upperBound)
+            {
+                return 1.0;
+            }
+            // 3. 区间内：线性归一化到[0,1]
+            else
+            {
+                // Min-Max归一化核心公式：(值 - 最小值) / (最大值 - 最小值)
+                // 这里调整为基于2倍区间的边界，让值映射到[0,1]
+                return (realityMeasureValue - lowerBound) / (upperBound - lowerBound);
+            }
+
+            // 1. 预计算核心差值和各区间阈值，避免重复计算
+            //double value = 0;
+            //double range = warpageMeasure!.AllowanceUpperLimit - warpageMeasure.AllowanceLowerLimit;
+
+            //double lowerLimit = standardValue + warpageMeasure.AllowanceLowerLimit;
+
+            //double threshold1 = lowerLimit - 2 * range;  // 第一档阈值
+            //double threshold2 = lowerLimit - 1 * range;  // 第二档阈值
+            //double threshold3 = lowerLimit + 0 * range;  // 第三档阈值
+            //double threshold4 = lowerLimit + 1 * range;  // 第四档阈值
+            //double threshold5 = lowerLimit + 2 * range;  // 第五档阈值
+
+            //// 2. 简化的区间判断（直接、无冗余）
+            //if (realityMeasureValue < threshold1)
+            //{
+            //    value = 0.1;
+            //}
+            //else if (realityMeasureValue < threshold2)
+            //{
+            //    value = 0.2;
+            //}
+            //else if (realityMeasureValue < threshold3)
+            //{
+            //    value = 0.4;
+            //}
+            //else if (realityMeasureValue < threshold4)
+            //{
+            //    value = 0.5;
+            //}
+            //else if (realityMeasureValue < threshold5)
+            //{
+            //    value = 0.7;
+            //}
+            //else if (realityMeasureValue < double.PositiveInfinity)
+            //{
+            //    value = 0.9;
+            //}
+            //else
+            //{
+            //    value = 1.0;
+            //}
+            //return value;
+        }
     }
 }

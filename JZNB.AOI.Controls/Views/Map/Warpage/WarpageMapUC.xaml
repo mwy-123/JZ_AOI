@@ -48,6 +48,7 @@
                 <Image x:Name="mainImage"
                        MouseWheel="MainImage_MouseWheel"
                        MouseLeftButtonDown="MainImage_MouseLeftButtonDown"
+                       MouseRightButtonDown="MainImage_MouseRightButtonDown"
                        Source="{Binding MapImage}"
                        Stretch="Uniform"
                        RenderTransformOrigin="0.5,0.5">

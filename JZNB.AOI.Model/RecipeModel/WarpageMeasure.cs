@@ -12,7 +12,6 @@ namespace JZNB.AOI.Model.RecipeModel
     public class WarpageMeasure : RecipeModuleBase
     {
         private bool _isEnable;
-
         /// <summary>
         /// 是否启用 WarpageMeasure 功能
         /// </summary>
@@ -28,8 +27,8 @@ namespace JZNB.AOI.Model.RecipeModel
                 }
             }
         }
-        private bool isLoopMeasure;
 
+        private bool isLoopMeasure;
         /// <summary>
         /// 是否选中圆环测量方式
         /// </summary>
@@ -41,6 +40,39 @@ namespace JZNB.AOI.Model.RecipeModel
                 if (value != isLoopMeasure)
                 {
                     isLoopMeasure = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        private double allowanceUpperLimit;
+        /// <summary>
+        /// 容差上限
+        /// </summary>
+        public double AllowanceUpperLimit
+        {
+            get => allowanceUpperLimit;
+            set
+            {
+                if (value != allowanceUpperLimit)
+                {
+                    allowanceUpperLimit = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+        private double allowanceLowerLimit;
+        /// <summary>
+        /// 容差下限
+        /// </summary>
+        public double AllowanceLowerLimit
+        {
+            get => allowanceLowerLimit;
+            set
+            {
+                if (value != allowanceLowerLimit)
+                {
+                    allowanceLowerLimit = value;
                     OnPropertyChanged();
                 }
             }
@@ -108,12 +140,6 @@ namespace JZNB.AOI.Model.RecipeModel
         /// </summary>
         [ObservableProperty]
         private System.Windows.Point imagePoint = new System.Windows.Point();
-
-        /// <summary>
-        /// 机械坐标
-        /// </summary>
-        [ObservableProperty]
-        private Position2D stagePoint = new Position2D();
 
         [ObservableProperty]
         private double _y = 0;

@@ -118,7 +118,7 @@
                                                                        Margin="0,0,10,0"
                                                                        FontWeight="SemiBold"
                                                                        ToolTip="当前测量值的范围" />
-                                                            <TextBox Text="{Binding MeasureRangeMinValue}"
+                                                            <TextBox Text="{Binding AllowanceLowerLimit}"
                                                                      Width="50" />
                                                             <TextBlock Grid.Row="2"
                                                                        Grid.Column="0"
@@ -126,7 +126,7 @@
                                                                        VerticalAlignment="Center"
                                                                        Margin="5,0,5,0"
                                                                        FontWeight="SemiBold" />
-                                                            <TextBox Text="{Binding MeasureRangeMaxValue}"
+                                                            <TextBox Text="{Binding AllowanceUpperLimit}"
                                                                      Width="50" />
                                                         </StackPanel>
                                                         <StackPanel Orientation="Horizontal">
@@ -279,7 +279,32 @@
                                                     Padding="10"
                                                     Margin="5">
                                                 <Grid>
-                                                    <StackPanel Orientation="Horizontal">
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition />
+                                                        <RowDefinition />
+                                                    </Grid.RowDefinitions>
+
+                                                    <StackPanel Margin="0,0,0,10"
+                                                                Orientation="Horizontal">
+                                                        <TextBlock Grid.Row="0"
+                                                                   Text="容差范围:"
+                                                                   VerticalAlignment="Center"
+                                                                   Margin="0,0,10,0"
+                                                                   FontWeight="SemiBold"
+                                                                   ToolTip="当前测量值的范围" />
+                                                        <TextBox Text="{Binding AllowanceLowerLimit}"
+                                                                 Width="50" />
+                                                        <TextBlock Grid.Row="2"
+                                                                   Grid.Column="0"
+                                                                   Text="-"
+                                                                   VerticalAlignment="Center"
+                                                                   Margin="5,0,5,0"
+                                                                   FontWeight="SemiBold" />
+                                                        <TextBox Text="{Binding AllowanceUpperLimit}"
+                                                                 Width="50" />
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Row="1"
+                                                                Orientation="Horizontal">
                                                         <CheckBox IsChecked="{Binding IsAllowClick}"
                                                                   Content="启用编辑"
                                                                   Margin="10 0 0 0"
@@ -438,12 +463,7 @@
                       Background="LightGray"
                       ShowsPreview="True" />
 
-        <TabControl Grid.Column="2"
-                    Width="Auto">
-            <TabItem Header="实时图">
-                <map:WarpageUC />
-            </TabItem>
-            
-        </TabControl>
+        <map:WarpageUC Grid.Column="2" />
+
     </Grid>
 </UserControl>
