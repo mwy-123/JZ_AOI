@@ -926,7 +926,7 @@ namespace JZNB.AOI.Controls.Views.Camera
                 double halfHeight = halfWidth * 0.6;
 
                 // 创建矩形 ROI（使用默认位置或图像中心）
-                RoiItem rectangle = new RoiItem
+                RoiItem rectangle = new RoiItem                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
                 {
                     RoiName = roiName,
                     IsVisible = true,

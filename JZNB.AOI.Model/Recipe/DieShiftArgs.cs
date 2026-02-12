@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Dm.util;
+using JZNB.AOI.Common;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -13,11 +15,35 @@ namespace JZNB.AOI.Model.Recipe
 
         //坐标系
         public CoordinatesInfo Coordinates { get; set; }
+
+        public List<Position2D> ReferencePoints = new List<Position2D>();
         public MarkPosition DieMark1 { get; set; }
         public MarkPosition DieMark2 { get; set; }
+
         public double XBase { get; set;}
         public double YBase { get; set; }
         public double RBase { get; set; }
         public double DistanceBase { get; set; } 
+
+        public List<MarkPosition> GetAllMarks()
+        {
+            List<MarkPosition> marks = new List<MarkPosition>();
+            
+            if(Coordinates.CoordinatesType == CoordinatesType.UnitCoordinates)
+            {
+                if(Coordinates.ReferencePoint1.Mark1 != null)
+                    marks.Add(Coordinates.ReferencePoint1.Mark1);
+                if(Coordinates.ReferencePoint1.Mark2 != null)
+                    marks.Add(Coordinates.ReferencePoint1.Mark2);
+                if (Coordinates.ReferencePoint2.Mark2 != null)
+                    marks.Add(Coordinates.ReferencePoint2.Mark1);
+                if (Coordinates.ReferencePoint2.Mark2 != null)
+                    marks.Add(Coordinates.ReferencePoint2.Mark2);
+            }
+            marks.Add(DieMark1);
+            marks.Add(DieMark2);
+            return marks;
+        }
+
     }
 }

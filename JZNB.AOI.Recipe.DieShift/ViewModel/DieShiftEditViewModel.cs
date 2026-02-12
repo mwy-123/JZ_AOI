@@ -346,7 +346,8 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             {
                 Name = markName,
                 CameraKey = SelectedCameraKey,
-                LensKey = SelectedLensKey
+                LensKey = SelectedLensKey,
+                IsActive = true,
             };
             UnitAllMarks.Add(mark);
 
@@ -997,9 +998,9 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         [ObservableProperty]
         private ObservableCollection<DieInfo> _measureDies = new ObservableCollection<DieInfo>();
 
+
         [ObservableProperty]
         private DieInfo _selectedMeasureDie;
-
 
         #endregion
 

@@ -30,8 +30,7 @@ namespace JZNB.AOI.Model.RecipeModel
             get => _mapColumn;
             set => SetProperty(ref _mapColumn, value);
         }
-
-        public int DieNumber { get; set; } = 1;
+        
         //重复像素
         private int _overlaPixel;
         public int OverlaPixel
@@ -116,6 +115,8 @@ namespace JZNB.AOI.Model.RecipeModel
         
         public string WaferMapLensKey { get; set; }
 
+        public double PositionZ { get; set; }
+
         public UnitInfo GetUnitByRowCol(int row, int col)
         {
             UnitInfo res = null; 
@@ -151,7 +152,10 @@ namespace JZNB.AOI.Model.RecipeModel
 
             return res;
         }
-
+        public List<UnitInfo> GetActiveUnits()
+        {
+            return UnitInfos.SelectMany(x => x).Where(x => x.IsActive).ToList();
+        }
         public static UnitInfo GetUnitByRowCol(WaferMapInfo map, RowColumn rc)
         {
             UnitInfo res = null;

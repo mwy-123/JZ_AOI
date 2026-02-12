@@ -171,5 +171,6 @@
     <sys:String x:Key="SetMeasureArgs">Set measure args</sys:String>
     <sys:String x:Key="Coordinates">Coordinates</sys:String>
     <sys:String x:Key="DieCount">Die count</sys:String>
+    <sys:String x:Key="Confirm">Confirm</sys:String>
     
 </ResourceDictionary>

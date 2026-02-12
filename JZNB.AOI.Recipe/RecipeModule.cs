@@ -33,6 +33,8 @@ namespace JZNB.AOI.Recipe
             NavService.Container.AddTransient<WaferUnitInfoEditViewModel>();
             NavService.Container.AddTransient<HeightMeasureInfoEditView>();
             NavService.Container.AddTransient<HeightMeasureInfoEditViewModel>();
+            NavService.Container.AddTransient<RepositionEditView>();
+            NavService.Container.AddTransient<RepositionEditViewModel>();
         }
 
         private static void Initialize()

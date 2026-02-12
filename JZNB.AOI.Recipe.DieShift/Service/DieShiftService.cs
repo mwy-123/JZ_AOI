@@ -17,6 +17,7 @@ using System.Collections.Concurrent;
 using System.Drawing.Imaging;
 using System.IO;
 
+
 namespace JZNB.AOI.Recipe.DieShiftModule.Service
 {
     public class DieShiftService
@@ -96,41 +97,20 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
 
             List<Position2D> marks;
 
-            List<MeasureUnitResult> unitResults = new List<MeasureUnitResult>();
 
 
             //GrabAndGetRes(refencePos, measureUnit, recipe.RecipeName, recipe.DieShift.IsYAxisReflection, _cameraService, _motionService, _caliperService, out unitResults, out marks);
 
             //异步获取Mark图像并且处理
             AsycnGrabAndGetRes(refencePos, measureUnit,_recipe.RecipeName,_nowDieShift.IsYAxisReflection);
-            /*foreach (var pos in marks)
-            {
-                allmarks.Add(pos);
-            }*/
-/*            List<DieShiftResultInfo> resultsForCSV = new List<DieShiftResultInfo>();
-            //todo 打印结果
-            foreach (var unit in unitResults)
-            {
-                foreach (var die in unit.Dies)
-                {
-                    var resultsInfo = new DieShiftResultInfo();
-                    resultsInfo.ID = unit.ID;
-                    resultsInfo.Row = unit.Row;
-                    resultsInfo.Col = unit.Col;
-                    resultsInfo.DieNo = die.ID;
-                    resultsInfo.DeltaR = die.Result.Angle;
-                    resultsInfo.DeltaX = die.Result.Midpoint.X;
-                    resultsInfo.DeltaY = die.Result.Midpoint.Y;
-                    resultsForCSV.Add(resultsInfo);
-                }
-            }*/
-    ;
+
             string imageSaveDir = Path.Combine("D:\\AB1Config\\RunningTimes\\Job", recipe.RecipeName, "DieShift", timeStr);
             string csvName = "resultsCSV.csv";
             string markcsvName = "marks.json";
             string path = Path.Combine(imageSaveDir, csvName);
             string markpath = Path.Combine(imageSaveDir, markcsvName);
-            //CsvHelper.ExportToCsv<DieShiftResultInfo>(resultsForCSV, path);
+            //SynthesisService.ChangeLens(recipe.WaferMapInfo.WaferMapLensKey);
+            //CsvHelper.ex<DieShiftResultInfo>(resultsForCSV, path);
             JsonSerializerHelper.SerializeToFile<Position2D>(allmarks, markpath);
             _nowDieShift.SetRunningMarksPath(markpath);
            
@@ -138,12 +118,321 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
             return true;
         }
 
+        public bool RunNew(MeasureRecipe recipe)
+        {
+            if (recipe == null || _nowDieShift == null)
+            {
+                LogService.Instance.Error("DieShiftService:Run:recipe or DieShift is null", "DieShiftService");
+                return false;
+            }
+            newJobTime = DateTime.Now;
+            timeStr = newJobTime.ToString("yy_MM_dd_HH_mm_ss");
+            string savePath = Path.Combine(_recipe.RecipeRunningDirPath,"Job", recipe.RecipeName, "DieShift", timeStr);
+
+            //深拷贝量测Die
+            var measureDies = new List<DieInfo>();
+            foreach(var die in _nowDieShift.MeasureDies)
+            {
+                measureDies.Add( die.DeepCopyBySerialization() );
+            }
+
+            //查找是否有全局坐标系
+            var waferCoordinateDies = measureDies.Where(die => die.DieShiftArgs.Coordinates.CoordinatesType == CoordinatesType.WaferCoordinates);
+            foreach(var waferCoordinateDie in waferCoordinateDies)
+            {
+                List<ReferencePoint> points = new List<ReferencePoint>();
+                points.Add(waferCoordinateDie.DieShiftArgs.Coordinates.ReferencePoint1);
+                points.Add(waferCoordinateDie.DieShiftArgs.Coordinates.ReferencePoint2);
+                List<Position2D> stagePos =new List<Position2D>();
+                foreach(var point in points)
+                {
+                    var unit = point.UnitInfo;
+            
+                    //识别两个Mark取中点
+                    MoveMarkGetHeight(point.Mark1, point.UnitInfo);
+                    MoveMarkGetHeight(point.Mark2, point.UnitInfo);
+                    string unitSaveName1 = $"{point.Mark1.Name}";
+                    string unitSaveName2 = $"{point.Mark2.Name}";
+
+                    var markPos1 = new Position2D();
+                    MoveAndGrab(point.Mark1, Path.Combine(savePath, "Reference", unitSaveName1),_motionService,_cameraService, out markPos1);
+
+                    var markPos2 = new Position2D();
+                    MoveAndGrab(point.Mark2, Path.Combine(savePath, "Reference", unitSaveName2), _motionService, _cameraService, out markPos2);
+                    if(point.ReferencePointType == ReferencePointType.ReferenceByDie)
+                    {
+                        var pos = new Position2D((markPos1.X+ markPos2.X)/2, (markPos1.Y + markPos2.Y) / 2);
+                        stagePos.Add(pos);
+                    }
+                    else
+                    {
+                        stagePos.Add(markPos1);
+                    }
+
+                }
+                waferCoordinateDie.DieShiftArgs.ReferencePoints = stagePos;
+            }
+            //深拷贝所有的量测Unit和Die，并且把坐标系赋值给
+            var measureUnit = GetOffsetUnitsSetDies(recipe, _nowDieShift.MeasureUnits);
+            foreach(var unit in measureUnit)
+            {
+                foreach(var die in unit.DieInfos)
+                {
+                    foreach(var measureDie in measureDies)
+                    {
+                        if(die.Index == measureDie.Index)
+                        {
+                            var copyDie = measureDie.DeepCopyBySerialization();
+                            copyDie.DieShiftArgs.XBase = die.DieShiftArgs.XBase;
+                            copyDie.DieShiftArgs.YBase = die.DieShiftArgs.YBase;
+                            copyDie.DieShiftArgs.RBase = die.DieShiftArgs.RBase;
+                            copyDie.DieShiftArgs.DistanceBase = die.DieShiftArgs.DistanceBase;
+                            die.DieShiftArgs = copyDie.DieShiftArgs;
+                        }
+                    }
+                }
+            }
+      
+           
+
+            // 给所有mark测高
+            HeightMeasureAllMarks(measureUnit);
+
+            //采集所有die并且获取结果
+            MeasureAllDies(measureUnit,savePath);
+            string imageSaveDir = Path.Combine("D:\\AB1Config\\RunningTimes\\Job", recipe.RecipeName, "DieShift", timeStr);
+            string csvName = "resultsCSV.csv";
+            string path = Path.Combine(imageSaveDir, csvName);
+            AOI.Service.VisionService.CsvHelper.ExportToCsv<DieShiftResultInfo>(_results, path);
+            GC.Collect();
+            return true;
+        }
+
+        
+        private void MoveMarkGetHeight(MarkPosition mark, UnitInfo unit = null)
+        {
+            if(mark.IsActive == false)
+            {
+                return;
+            }
+            var offsetHeightMeasure = _recipe.HeightMeasureInfo.GetHeightMeasureOffsetInfo(mark.CameraKey, mark.LensKey);
+            var waferOffset = _recipe.WaferOffsetAlignmentByMark.NowWaferOffset;
+            Position3D heightMeasurePos = new Position3D();
+            if (unit == null)
+            {
+                //绝对坐标
+                heightMeasurePos = mark.SetOffsetValue3D(offsetHeightMeasure.Offset);
+                heightMeasurePos.X = heightMeasurePos.X + waferOffset.X;
+                heightMeasurePos.Y = heightMeasurePos.Y + waferOffset.Y;
+                heightMeasurePos.Z = mark.Z;
+                //获取测高位置
+
+            }
+            else
+            {
+                //相对坐标
+                var unitStagePos = unit.StagePosition;
+                var markStagePos = unitStagePos.SetOffSetValue2D(mark) as Position3D;
+                markStagePos.Z = mark.Z;
+                heightMeasurePos = markStagePos.SetOffsetValue3D(offsetHeightMeasure.Offset);
+            }
+            if (SynthesisService.HeightMeasure(heightMeasurePos, _motionService, _heightMeasureSensorService, out double heightValue, mark.HeightMeasurePos.X, mark.HeightMeasurePos.Y))
+            {
+                double detHeight = heightValue - offsetHeightMeasure.BaseValue;
+                mark.Z = mark.Z - detHeight / 1000;
+            }
+            else
+            {
+                LogError($"{heightMeasurePos.toString()}测高失败！");
+            }
+        }
+
+        private bool HeightMeasureAllMarks(List<UnitInfo> measureUnits)
+        { 
+            List<MarkPosition> allMarks = new List<MarkPosition>();
+           
+            foreach(var unit in measureUnits)
+            {
+                foreach(var die in unit.DieInfos)
+                {
+                    List<MarkPosition> dieAllMarks = die.DieShiftArgs.GetAllMarks();
+
+                    foreach(var mark in dieAllMarks)
+                    {
+                        MoveMarkGetHeight(mark, unit);
+                    }
+                }
+            }
+
+
+
+
+            return true;
+        }
+
+        //
+        private bool GetReferencePoints(CoordinatesInfo Coordinates,string savePath, UnitInfo unit,out List<Position2D> points)
+        {
+            points = new List<Position2D>();
+            List<ReferencePoint> referencePoints = new List<ReferencePoint>();
+            referencePoints.Add(Coordinates.ReferencePoint1);
+            referencePoints.Add(Coordinates.ReferencePoint2);
+            foreach(var point in referencePoints)
+            {
+                string unitSaveName1 = $"{point.Mark1.Name}";
+                string unitSaveName2 = $"{point.Mark2.Name}";
+                var markPos1 = new Position2D();
+                MoveAndGrab(point.Mark1, Path.Combine(savePath, "Reference", unitSaveName1), _motionService, _cameraService, out markPos1);
+
+                var markPos2 = new Position2D();
+                MoveAndGrab(point.Mark2, Path.Combine(savePath, "Reference", unitSaveName2), _motionService, _cameraService, out markPos2);
+
+                if (point.ReferencePointType == ReferencePointType.ReferenceByDie)
+                {
+                    //识别两个mark取中点
+                    var pos = new Position2D((markPos1.X + markPos2.X) / 2, (markPos1.Y + markPos2.Y) / 2);
+                    points.Add(pos);
+
+                }
+                else
+                {
+                    points.Add(markPos1);
+                }
+            }
+
+
+
+            return true;
+        }
+
+        
+        //同步量测所有的Die
+        private bool MeasureAllDies(List<UnitInfo> measureUnits,string savePath)
+        {
+            foreach (var unit in measureUnits)
+            {
+                foreach(var die in unit.DieInfos)
+                {
+                    List<Position2D> refPoints = new List<Position2D>();
+                    List<Position2D> diePoints = new List<Position2D>();
+                    if (die.DieShiftArgs.Coordinates.CoordinatesType == CoordinatesType.UnitCoordinates)
+                    {
+                        //先测基准点
+                        if (GetReferencePoints(die.DieShiftArgs.Coordinates, savePath, unit,out refPoints))
+                        {
+
+                        }
+                        else
+                        {
+                            //todo 异常处理
+                        }
+                    }
+                    else
+                    {
+                        //前面已经测过了直接获取
+                        refPoints = die.DieShiftArgs.ReferencePoints;
+                    }    
+
+              
+                    if(die.DieShiftArgs.DieMark1 != null)
+                    {
+                        var markPos1 = new Position2D();
+                        MoveAndGrab(die.DieShiftArgs.DieMark1, Path.Combine(savePath, "Measure", $"{unit}_{die.Index}_{die.DieShiftArgs.DieMark1.Name}"), _motionService, _cameraService, out markPos1);
+                        diePoints.Add(markPos1);
+                    }
+
+                    if(die.DieShiftArgs.DieMark2 != null)
+                    {
+                        var markPos2 = new Position2D();
+                        MoveAndGrab(die.DieShiftArgs.DieMark2, Path.Combine(savePath, "Measure", $"{unit}_{die.Index}_{die.DieShiftArgs.DieMark2.Name}"), _motionService, _cameraService, out markPos2);
+                        diePoints.Add(markPos2);
+                    }
+
+                    //得到这个Die的结果
+                    var result = new TransformResult();
+                    if(CalculateDieShift(refPoints, diePoints, die.DieShiftArgs,out result))
+                    {
+                        
+                        var res =GetDieShiftResult(result,unit,die);
+                        _results.Add(res);
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        private List<DieShiftResultInfo> _results=new List<DieShiftResultInfo>();
+        private bool CalculateDieShift(List<Position2D> refPoints, List<Position2D> diePonits, DieShiftArgs args,out TransformResult result)
+        {
+            result = new TransformResult();
+            switch (args.FuncName)
+            {
+                case "Disrance":
+                    if(refPoints.Count == 0 && diePonits.Count == 0)
+                    {
+                        LogError("Disrance计算没有有效的数据！");
+                        return false;
+                    }
+                    DieShiftCalculate.CalculateDistance(refPoints.FirstOrDefault(), diePonits.FirstOrDefault(), out result);
+                    //得到偏移量
+                    break;
+                case "Rotate":
+                    //得到旋转角度
+                    break;
+                case "Scale":
+                    //得到缩放比例
+                    break;
+                default:
+                    break;
+            }
+
+            return true;
+        }
+        private void LogError(string message)
+        {
+            LogService.Instance.Error(message, "DieShiftService");
+        }
+        private void LogInfo(string message)
+        {
+            LogService.Instance.Info(message, "DieShiftService");
+        }
         public void Cancel()
         {
             if(_grabCTS != null)
                 _grabCTS.Cancel();
             if(_processCTS != null)
                 _processCTS.Cancel();
+        }
+
+
+
+        //设置偏移量
+        private List<UnitInfo> GetOffsetUnitsSetDies(MeasureRecipe recipe, List<UnitInfo> units)
+        {
+            List<UnitInfo> newUnits = new List<UnitInfo>();
+            Position2D offset = recipe.WaferOffsetAlignmentByMark.NowWaferOffset;
+            foreach (var unit in units)
+            {
+                if (unit == null)
+                {
+                    continue;
+                }
+                UnitInfo newUnit = unit.DeepCopyBySerialization();
+                newUnit.StagePosition.X = unit.StagePosition.X - offset.X;
+                newUnit.StagePosition.Y = unit.StagePosition.Y - offset.Y;
+                List<DieInfo> dies = new List<DieInfo>();
+
+                foreach (var die in recipe.DieShift.MeasureDies)
+                {
+                    var newDie = die.DeepCopyBySerialization();
+                    dies.Add(newDie);
+                }
+                newUnit.DieInfos = dies;
+                newUnits.Add(newUnit);
+            }
+
+            return newUnits;
         }
 
         //设置偏移量
@@ -606,7 +895,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
                         marks.Add(leftTopStgaePos);
                         marks.Add(rightBottomStgaePos);
 
-                        dieShiftResult = HalconService.CalculateLineInNewCoordinate(basePoss, measurePoints, yAxisReflection);
+                        dieShiftResult = DieShiftCalculate.CalculateLineInNewCoordinate(basePoss, measurePoints, yAxisReflection);
                     }
           
                     else if (_nowDieShift.MeasureMarkType == MarkType.RightTopTwoCorner)
@@ -615,7 +904,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
                         measurePoints.Add(new Point(leftBottomStgaePos.X, leftBottomStgaePos.Y));
                         marks.Add(rightTopStgaePos);
                         marks.Add(leftBottomStgaePos);
-                        dieShiftResult = HalconService.CalculateLineInNewCoordinate(basePoss, measurePoints, yAxisReflection);
+                        dieShiftResult = DieShiftCalculate.CalculateLineInNewCoordinate(basePoss, measurePoints, yAxisReflection);
                     }
                     else if (_nowDieShift.MeasureMarkType == MarkType.FourCorner)
                     {
@@ -853,7 +1142,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
                         //计算该Die的坐标
                         measurePoints.Add(new Point(leftTopStgaePos.X, leftTopStgaePos.Y));
                         measurePoints.Add(new Point(rightBottomStgaePos.X, rightBottomStgaePos.Y));
-                        var dieResult = HalconService.CalculateLineInNewCoordinate(basePoints, measurePoints, yAxisReflection);
+                        var dieResult = DieShiftCalculate.CalculateLineInNewCoordinate(basePoints, measurePoints, yAxisReflection);
                         markInfo.Die.IsProcessedDieShift = true;
                         DieShiftResultInfo resultInfo = GetDieShiftResult(dieResult, markInfo, _nowDieShift.MeasureMarkType);
                         TriggerDieResultEvent(resultInfo);
@@ -891,7 +1180,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
                         measurePoints.Add(new Point(rightTopStgaePos.X, rightTopStgaePos.Y));
                         measurePoints.Add(new Point(leftBottomStgaePos.X, leftBottomStgaePos.Y));
                         //计算该Die的坐标
-                        var dieResult = HalconService.CalculateLineInNewCoordinate(basePoints, measurePoints, yAxisReflection);
+                        var dieResult = DieShiftCalculate.CalculateLineInNewCoordinate(basePoints, measurePoints, yAxisReflection);
                         markInfo.Die.IsProcessedDieShift = true;
                         DieShiftResultInfo resultInfo = GetDieShiftResult(dieResult, markInfo, _nowDieShift.MeasureMarkType);
                         TriggerDieResultEvent(resultInfo);
@@ -905,6 +1194,45 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
             }
             
         }
+        //新版将结果输出成可打印的数据
+        private DieShiftResultInfo GetDieShiftResult(TransformResult result,UnitInfo unit,DieInfo die)
+        {
+            DieShiftResultInfo resultInfo = new DieShiftResultInfo();
+            resultInfo.Time = DateTime.Now;
+            resultInfo.Row = unit.Row;
+            resultInfo.Col = unit.Column;
+            resultInfo.DieNo = die.Index;
+            resultInfo.Methods = die.DieShiftArgs.FuncName;
+            resultInfo.MeasurePoint1 = die.DieShiftArgs.DieMark1.Name;
+            resultInfo.MeasurePoint2 = die.DieShiftArgs.DieMark2.Name;
+
+            resultInfo.ReferencePoint1 = die.DieShiftArgs.Coordinates.Name;
+            //resultInfo.ReferencePoint2 = die.DieShiftArgs.DieMark2;
+            resultInfo.DeltaXBase = die.DieShiftArgs.XBase;
+            resultInfo.DeltaYBase = die.DieShiftArgs.YBase;
+            resultInfo.DeltaRBase = die.DieShiftArgs.RBase;
+            resultInfo.DeltaDistance = die.DieShiftArgs.DistanceBase;
+            resultInfo.DeltaXRange = _nowDieShift.DeltaXRange;
+            resultInfo.DeltaYRange = _nowDieShift.DeltaYRange;
+            resultInfo.DeltaRRange = _nowDieShift.DeltaRRange;
+            resultInfo.DeltaDistanceRange = _nowDieShift.DeltaDistanceRange;
+            resultInfo.DeltaX = result.X;
+            resultInfo.DeltaY = result.Y;
+            resultInfo.DeltaR = result.Angle;
+            resultInfo.DeltaDistance = result.Distance;
+            resultInfo.XOffset = resultInfo.GetXOffset(false);
+            resultInfo.YOffset = resultInfo.GetYOffset(false);
+            resultInfo.ROffset = resultInfo.GetROffset(false);
+            resultInfo.DistanceOffset = resultInfo.GetDistanceOffset(false);
+            resultInfo.Result = resultInfo.GetResult();
+
+            /*markInfo.Die.DieShiftOffsetValue.X = resultInfo.GetXOffset(false);*/
+            /*markInfo.Die.DieShiftOffsetValue.Y = resultInfo.GetYOffset(false);*/
+            /*markInfo.Die.DieShiftOffsetValue.R = resultInfo.GetROffset(false);*/
+            /*markInfo.Die.DieShiftOffsetValue.Distance = resultInfo.GetDistanceOffset(false);*/
+            return resultInfo;
+        }
+        //将结果输出成可打印的数据
         private DieShiftResultInfo GetDieShiftResult(TransformResult result, MarkPositionInfo markInfo,MarkType markType)
         {
             DieShiftResultInfo resultInfo = new DieShiftResultInfo();
@@ -933,8 +1261,8 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
             resultInfo.DeltaYRange = _nowDieShift.DeltaYRange;
             resultInfo.DeltaRRange = _nowDieShift.DeltaRRange;
             resultInfo.DeltaDistanceRange = _nowDieShift.DeltaDistanceRange;
-            resultInfo.DeltaX = result.Midpoint.X;
-            resultInfo.DeltaY = result.Midpoint.Y;
+            resultInfo.DeltaX = result.X;
+            resultInfo.DeltaY = result.Y;
             resultInfo.DeltaR = result.Angle;
             resultInfo.DeltaDistance = result.Distance;
             resultInfo.XOffset = resultInfo.GetXOffset(false);
@@ -1163,5 +1491,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
             Image = image;
         }
     }
+
+
 
 }

@@ -169,6 +169,7 @@
     <sys:String x:Key="SetMeasureArgs">设置量测参数</sys:String>
     <sys:String x:Key="Coordinates">坐标系</sys:String>
     <sys:String x:Key="DieCount">Die 数量</sys:String>
+    <sys:String x:Key="Confirm">确认</sys:String>
 
 
 </ResourceDictionary> 

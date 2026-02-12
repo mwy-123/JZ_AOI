@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.14.36221.1
+# Visual Studio Version 18
+VisualStudioVersion = 18.2.11415.280 d18.0
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Common", "Common", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
 EndProject
@@ -54,9 +54,6 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JZNB.AOI.Globals", "JZNB.AOI.Globals\JZNB.AOI.Globals.csproj", "{6ED845A4-2C14-4455-8A58-A54022E89FD5}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Simulator", "Simulator", "{FA248821-192E-48BD-BDE7-BC55AF3CE67F}"
-	ProjectSection(SolutionItems) = preProject
-		JZNB.AOI.Service\VisionService\SynthesisService.cs = JZNB.AOI.Service\VisionService\SynthesisService.cs
-	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JZNB.AOI.EFEMSimulator", "JZNB.AOI.EFEMSimulator\JZNB.AOI.EFEMSimulator.csproj", "{28C35FBC-DC14-4858-8F3F-2FA7277FD88A}"
 EndProject

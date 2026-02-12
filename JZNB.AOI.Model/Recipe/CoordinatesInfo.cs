@@ -14,6 +14,7 @@ namespace JZNB.AOI.Model.Recipe
     public class CoordinatesInfo: ObservableObject
     {
         public string Name { get; set; }
+
         public CoordinatesType CoordinatesType { get; set; }
         private ReferencePoint _referencePoint1 = new ReferencePoint("Point1");
         public ReferencePoint ReferencePoint1
