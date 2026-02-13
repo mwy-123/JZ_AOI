@@ -1,20 +1,9 @@
 ﻿using JZNB.AOI.Model;
 using JZNB.AOI.Model.Recipe;
-using OpenCvSharp;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Security.Cryptography.Xml;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
 using System.Windows.Shapes;
 using Point = System.Windows.Point;
 using Rect = System.Windows.Rect;
@@ -760,6 +749,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
             }
             lastSelectedDie = selectedDie;
         }
+
         private void ChangeSelectedUnit(WaferDie die)
         {
             if (die != null)

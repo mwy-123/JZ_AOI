@@ -16,6 +16,7 @@ namespace JZNB.AOI.Model.RecipeModel
     public class Reposition : RecipeModuleBase
     {
         private RepositionMark unitMark = new RepositionMark("UnitMark");
+        [XmlIgnore]
         public RepositionMark UnitMark
         {
             get

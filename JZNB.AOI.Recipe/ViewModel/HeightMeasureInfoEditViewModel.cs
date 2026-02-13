@@ -205,8 +205,8 @@ namespace JZNB.AOI.Recipe.ViewModel
                 LogService.Error("HeightMeasureInfoEditViewModel LoadRecipeData Error: wafer info dose not match recipe");
                 return;
             }
-            _heightMeasureSensorService = NavContainer.NavService.Services.GetService<IHeightMeasureSensorService>(); 
-
+            _heightMeasureSensorService = NavContainer.NavService.Services.GetService<IHeightMeasureSensorService>();
+            DrawWaferMapInfo = _currentRecipe.WaferMapInfo.GetDrawWaferInfo();
             SetDicInfo(_heightMeasureInfo.HeightMeasureOffsetInfos);
             SetListInfo();
         }
