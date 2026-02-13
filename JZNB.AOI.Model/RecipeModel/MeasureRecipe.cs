@@ -161,7 +161,6 @@ namespace JZNB.AOI.Model.RecipeModel
             try
             {
                 MeasureRecipe recipe = XmlSerializationHelper.DeserializeFromXml<MeasureRecipe>(filePath);
-              //  recipe.LoadMarkTempelate();
                 recipe.RecipeFullPath = filePath;
                 return recipe;
             }
