@@ -451,7 +451,8 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<TTVMeasureEditView>();
             NavService.Container.AddSingleton<WarpageDataViewModel>();
 
-
+            NavService.Container.AddSingleton<TTVAxisViewModel>();
+            NavService.Container.AddSingleton<TTVAxisStateViewModel>();
 
         }
         void RegisterEFEMService()

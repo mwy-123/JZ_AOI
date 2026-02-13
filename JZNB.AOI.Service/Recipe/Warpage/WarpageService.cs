@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using HalconDotNet;
+using JZNB.AOI.Algo;
 using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
@@ -7,6 +8,7 @@ using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.Service.Measure;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.Sensor;
+using MaterialDesignColors;
 using SqlSugar;
 using SqlSugar.SplitTableExtensions;
 using System;
@@ -17,6 +19,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
+using static JZNB.AOI.Algo.WarpageCal;
 
 namespace JZNB.AOI.Service.Recipe.Warpage
 {
@@ -29,6 +32,10 @@ namespace JZNB.AOI.Service.Recipe.Warpage
         IHeightMeasureSensorService? heightMeasure;
 
         WarpageMeasureEvent? warpageModel;
+
+        private double initAngle = 0;
+
+        private List<Point3D> measurePoints = new();
 
         public WarpageService(IMotionService motion, IHeightMeasureSensorService heightMeasure, WarpageMeasureEvent warpageModel)
         {
@@ -52,8 +59,10 @@ namespace JZNB.AOI.Service.Recipe.Warpage
             //流程
 
             //先移动到chuck中心点
-            motionService!.AxesAbsMove2D(new Position2D(189.245, 179));
-            //motionService!.AxisR!.MoveAbsolute(-90);
+            motionService!.AxesAbsMove2D(new Position2D(189.415, 254.2591));
+            motionService!.AxisR!.MoveAbsolute(-90);
+            initAngle = motionService.AxisR!.GetPosition();
+
 
             if (warpage.IsLoopMeasure)
             {
@@ -78,6 +87,7 @@ namespace JZNB.AOI.Service.Recipe.Warpage
             {
                 warpageModel!.ClearAllCanvas();
                 warpageModel!.UpdateLoopMap();
+                measurePoints.Clear();
                 int pointIndex = 0;
                 for (int i = 0; i < warpage!.MeasureLoop.Count; i++)
                 {
@@ -109,14 +119,23 @@ namespace JZNB.AOI.Service.Recipe.Warpage
 
                         WarpageMeasurePosition point = warpage.MeasurePoint[actualIndex];
 
-                        // 计算目标角度（考虑方向）
+                        // 计算目标角度
                         double targetAngle = point.R;
 
                         // 执行移动
                         motionService!.AxisX!.MoveAbsolute(curLoopParam.X);
                         motionService!.AxisR!.MoveAbsolute(targetAngle);
 
-                        point.WarpageValue= heightMeasure!.StartOneAcquisition().measureValue;
+                        //point.WarpageValue = heightMeasure!.StartOneAcquisition().measureValue;
+
+                        //point.WarpageValue = 1220 - ((i + 1) * 2)+ new Random().NextDouble();
+
+                        point.WarpageValue = new Random().Next(1000, 1500) + new Random().NextDouble();
+                        
+                        Position2D position = CalculateRotateCoordinate(targetAngle, new Position2D(curLoopParam.X, 254.2591));
+                        Point3D point3D = new Point3D(position.X, position.Y, point.WarpageValue);
+                        measurePoints.Add(point3D);
+
                         // 记录第一个点的角度
                         if (j == 0)
                             firstAngle = targetAngle;
@@ -143,13 +162,16 @@ namespace JZNB.AOI.Service.Recipe.Warpage
                         // 通知更新
                         warpageModel!.NoticeUpdateMap(point, startAngle, endAngle, curLoopParam.X, innerRadius);
 
-                        Thread.Sleep(10);
+                        //Thread.Sleep(10);
                     }
 
                     // 更新 pointIndex，为下一圈做准备
                     pointIndex += count;
-
                 }
+                WarpageResult result = WarpageCal.CalWarpageOneSide(measurePoints);
+
+                warpageModel.UpdateHeatMap();
+
                 return true;
 
             }
@@ -176,8 +198,8 @@ namespace JZNB.AOI.Service.Recipe.Warpage
                     motionService!.AxesAbsMove2D(position);
 
                     //获取测量值
-                    point.WarpageValue = heightMeasure!.StartOneAcquisition().measureValue;
-
+                    //point.WarpageValue = heightMeasure!.StartOneAcquisition().measureValue;
+                    point.WarpageValue = new Random().Next(1000, 1500) + new Random().NextDouble();
                     //更新检测的点
                     warpageModel!.NoticeUpdateMap(point, 0, 0, 0, 0);
 
@@ -191,6 +213,28 @@ namespace JZNB.AOI.Service.Recipe.Warpage
                 return false;
             }
 
+        }
+
+        /// <summary>
+        /// 计算旋转坐标
+        /// </summary>
+        private Position2D CalculateRotateCoordinate(double angle, Position2D position)
+        {
+            //x1:旋转中心x，y1:旋转中心y, r1:初始机台r读数(需转弧度)，r2:机台旋转后r读数(为弧度)
+            HTuple x1, y1, r1, r2, mat, invertmat, xnew, ynew;
+            x1 = 189.415;
+            y1 = 254.2591;
+            r1 = initAngle * Math.PI / 180.0;
+            r2 = angle * Math.PI / 180.0;
+            xnew = position.X;
+            ynew = position.Y;
+
+            HOperatorSet.VectorAngleToRigid(x1, y1, r1, x1, y1, r2, out mat);
+            //矩阵取逆
+            HOperatorSet.HomMat2dInvert(mat, out invertmat);
+            //将旋转后的xy点，传入
+            HOperatorSet.AffineTransPoint2d(invertmat, xnew, ynew, out xnew, out ynew);
+            return new Position2D(xnew, ynew);
         }
     }
 }

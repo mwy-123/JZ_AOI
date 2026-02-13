@@ -149,6 +149,30 @@
                                 </Ellipse.Style>
                             </Ellipse>
                         </DataTemplate>
+                        
+                        <!-- 直线模板 -->
+                        <DataTemplate DataType="{x:Type warpageVM:LineViewModel}">
+                            <Line X1="{Binding X1}"
+                                  Y1="{Binding Y1}"
+                                  X2="{Binding X2}"
+                                  Y2="{Binding Y2}"
+                                  Stroke="{Binding Stroke}"
+                                  StrokeThickness="{Binding StrokeThickness}"
+                                  IsHitTestVisible="False">
+                                <Line.Style>
+                                    <Style TargetType="Line">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsDashed}"
+                                                         Value="True">
+                                                <Setter Property="StrokeDashArray"
+                                                        Value="4,2" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Line.Style>
+                            </Line>
+                        </DataTemplate>
+
                     </ItemsControl.Resources>
                 </ItemsControl>
             </Grid>

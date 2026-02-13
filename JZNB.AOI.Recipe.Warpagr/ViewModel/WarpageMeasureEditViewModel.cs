@@ -86,6 +86,9 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         /// </summary>
         private double angleSpace = 10;
 
+        [ObservableProperty]
+        private bool isRowMeasure;
+
         /// <summary>
         /// 是否选中圆环测量方式
         /// </summary>
@@ -112,9 +115,11 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         /// </summary>
         [ObservableProperty]
         private WarpageLoopParam? selectedRow;
+        [ObservableProperty]
+        private WarpageRowParam? selectedRow_Row;
         #endregion
 
-      
+
         private bool isMeasure = false;
 
         public WaferMapInfo? waferMapInfo;
@@ -276,8 +281,17 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         [RelayCommand(CanExecute = nameof(CanExecute))]
         private void AddLoop()
         {
-            WarpageLoopParam loopParam = new WarpageLoopParam { Index = WarpageMeasure!.MeasureLoop.Count + 1, X = 0, Angle = 0 };
-            WarpageMeasure.MeasureLoop.Add(loopParam);
+            if (IsLoopMeasure)
+            {
+                WarpageLoopParam loopParam = new WarpageLoopParam { Index = WarpageMeasure!.MeasureLoop.Count + 1, X = 0, Angle = 0 };
+                WarpageMeasure.MeasureLoop.Add(loopParam);
+            }
+            if (IsRowMeasure)
+            {
+                WarpageRowParam rowParam = new WarpageRowParam { Index = WarpageMeasure!.MeasureRow.Count + 1, X = 0, Y = 0 };
+                WarpageMeasure.MeasureRow.Add(rowParam);
+            }
+            
         }
 
         [RelayCommand(CanExecute = nameof(CanExecute))]

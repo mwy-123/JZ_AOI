@@ -4,6 +4,7 @@ using HalconDotNet;
 using JZNB.AOI.Common;
 using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.Service.VisionService;
+using LiveCharts;
 using LiveCharts.Maps;
 using System;
 using System.Collections.Generic;
@@ -11,6 +12,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
@@ -59,7 +61,7 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         public double CanvasWidth { get; set; } = 600;
         public double CanvasHeight { get; set; } = 600;
 
-        
+
         private bool _isAllowClick;
         /// <summary>
         /// 是否允许点击
@@ -198,6 +200,12 @@ namespace JZNB.AOI.Controls.ViewModels.Map
                 bitmap.EndInit();
                 bitmap.Freeze();
 
+                double x = bitmap.PixelWidth;
+                double y = bitmap.PixelHeight;
+
+                Point point = new Point(0 , 0);
+
+                var stagePoint = GetStageCoordinate(point);
                 MapImage = bitmap;
             }
             catch (Exception ex)
@@ -220,7 +228,10 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         }
 
 
-        // 绘制同心圆
+        /// <summary>
+        /// 绘制同心圆
+        /// </summary>
+        /// <param name="radius"></param>
         public void DrawConcentricCircles(double radius)
         {
             Application.Current.Dispatcher.Invoke(() =>
@@ -237,6 +248,30 @@ namespace JZNB.AOI.Controls.ViewModels.Map
                     ZIndex = 20
                 };
                 CanvasItems.Add(circle);
+            });
+        }
+
+        /// <summary>
+        /// 绘制水平线
+        /// </summary>
+        /// <param name="radius"></param>
+        public void DrawLine(double x)
+        {
+            Application.Current.Dispatcher.Invoke(() =>
+            {
+                var line = new LineViewModel
+                {
+                    X1 = x,
+                    Y1 = 0,
+                    X2 = x,
+                    Y2 = 600,
+                    Stroke = Brushes.Red,
+                    StrokeThickness = 1,
+                    IsDashed = false,
+                    ZIndex = 20
+                };
+                CanvasItems.Add(line);
+
             });
         }
 
@@ -489,6 +524,57 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         {
             get => _content;
             set { _content = value; OnPropertyChanged(); }
+        }
+    }
+    public class LineViewModel : CanvasItemViewModel
+    {
+        private double _x1;
+        public double X1
+        {
+            get => _x1;
+            set { _x1 = value; OnPropertyChanged(); }
+        }
+
+        private double _y1;
+        public double Y1
+        {
+            get => _y1;
+            set { _y1 = value; OnPropertyChanged(); }
+        }
+
+        private double _x2;
+        public double X2
+        {
+            get => _x2;
+            set { _x2 = value; OnPropertyChanged(); }
+        }
+
+        private double _y2;
+        public double Y2
+        {
+            get => _y2;
+            set { _y2 = value; OnPropertyChanged(); }
+        }
+
+        private Brush _stroke = Brushes.Gray;
+        public Brush Stroke
+        {
+            get => _stroke;
+            set { _stroke = value; OnPropertyChanged(); }
+        }
+
+        private double _strokeThickness = 1;
+        public double StrokeThickness
+        {
+            get => _strokeThickness;
+            set { _strokeThickness = value; OnPropertyChanged(); }
+        }
+
+        private bool _isDashed;
+        public bool IsDashed
+        {
+            get => _isDashed;
+            set { _isDashed = value; OnPropertyChanged(); }
         }
     }
 }

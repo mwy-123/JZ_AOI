@@ -32,12 +32,14 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         private double standardValue = 0;
 
         /// <summary>
-        /// 是否圆环模式测量
+        /// 是否点模式测量
         /// </summary>
         private bool isDotMeasure = true;
 
-        private double min = 1200;
-        private double max = 1210;
+        /// <summary>
+        /// warpage值
+        /// </summary>
+        private List<double> planesWar = new List<double>();
 
         /// <summary>
         /// 测量数据
@@ -69,11 +71,13 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         public void LoadRecipe(MeasureRecipe recipe)
         {
             this.measureRecipe = recipe;
+
             double d = GlobalData.RotationCenterCaliResult.CenterX;
             warpageMapVM!.waferMatPath = Path.Combine(recipe.RecipeAttachmentPath, recipe.WaferMapInfo!.Name, recipe.WaferMapInfo.WaferMatSaveName);
             warpageMeasure = recipe.WarpageMeasure;
             string mapPath = Path.Combine(recipe.RecipeAttachmentPath, recipe.WaferMapInfo.Name, recipe.WaferMapInfo.WaferImageSaveName);
             warpageMapVM!.LoadMapImage(mapPath);
+            isDotMeasure = !warpageMeasure.IsLoopMeasure;
         }
 
         /// <summary>
@@ -81,13 +85,18 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         /// </summary>
         public void UpdateLoopMap()
         {
+            planesWar.Clear();
+
             warpageMapVM!.ClearCanvas();
-            DrawConcentricCircles();
-            UpdateMeasurePoints();
-            AddMeasurePoint();
+            DrawLine();
+            //DrawConcentricCircles();
+            //UpdateMeasurePoints();
+            //AddMeasurePoint();
         }
 
-        // 绘制同心圆
+        /// <summary>
+        /// 绘制同心圆
+        /// </summary>
         private void DrawConcentricCircles()
         {
             // 绘制新的同心圆
@@ -96,6 +105,36 @@ namespace JZNB.AOI.Controls.ViewModels.Map
                 double radius = Math.Round(Math.Abs(loopParam.X - 189.415) * 2, 4);
                 warpageMapVM!.DrawConcentricCircles(radius);
             }
+        }
+
+        /// <summary>
+        /// 绘制水平线
+        /// </summary>
+        private void DrawLine()
+        {
+            int pointId = 0;
+            foreach (var rowParam in warpageMeasure!.MeasureRow)
+            {
+                double x = Math.Round(300 + (rowParam.X - 186.7458) * (600/306.1453), 4);
+                warpageMapVM!.DrawLine(x);
+                for (int i = 0; i < 600 / rowParam.Y; i++)
+                {
+                    MeasurePointViewModel point = new MeasurePointViewModel
+                    {
+                        Index = pointId++,
+                        Name = $"P_{pointId}",
+                        X = x - 2.5,
+                        Y = (i ) * rowParam.X - 2.5,
+                        //StagePoint = position,
+                        //Angle = angle,
+                        //Radius = radius,
+                        IsMeasured = false,
+                        ZIndex = 30
+                    };
+                    warpageMapVM!.UpdateMeasurePoints(point);
+                }
+            }
+
         }
 
         // 更新测量点
@@ -145,7 +184,7 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         public void AddMeasurePoint()
         {
             warpageMeasure!.MeasurePoint.Clear();
-            if (isDotMeasure)
+            if (!warpageMeasure.IsLoopMeasure)
             {
                 foreach (var point in warpageMapVM!.MeasurePoints)
                 {
@@ -192,24 +231,24 @@ namespace JZNB.AOI.Controls.ViewModels.Map
 
         private void NoticeUpdateMap(WarpageMeasurePosition point, double curAngle, double nextAngle, double outerRadius, double innerRadius)
         {
-            isDotMeasure = nextAngle == 0 && outerRadius == 0 && innerRadius == 0;
+            //isDotMeasure = nextAngle == 0 && outerRadius == 0 && innerRadius == 0;
             if (point.Index == 0)
             {
                 standardValue = point.WarpageValue;
                 Application.Current.Dispatcher.Invoke(() => { MeasureData!.Clear(); });
-
             }
+
             warpageMapVM!.UpdatePointColor(point.Index, true);
+            planesWar.Add(point.WarpageValue);
 
             double normalizeMeasureValue = NormalizeMeasureValue(point.WarpageValue);
-
             warpageMapVM!.MeasurePoints.FirstOrDefault(p => p.Index == point.Index)!.WarpageValue = point.WarpageValue;
 
             UpdateMeasureData(point);
 
-            if (isDotMeasure)
+            if (!warpageMeasure!.IsLoopMeasure)
             {
-                heatMapVM!.CreateCircleRegion(point.ImagePoint, 5, normalizeMeasureValue);
+                heatMapVM!.CreateCircleRegion(point.ImagePoint, 20, normalizeMeasureValue);
             }
             else
             {
