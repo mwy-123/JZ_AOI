@@ -45,7 +45,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
         }
         private DateTime newJobTime;
         string timeStr;
-        public bool Run(MeasureRecipe recipe)
+        public bool RunNew(MeasureRecipe recipe)
         {
             if (recipe == null || _nowDieShift == null)
             {
@@ -118,7 +118,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
             return true;
         }
 
-        public bool RunNew(MeasureRecipe recipe)
+        public bool Run(MeasureRecipe recipe)
         {
             if (recipe == null || _nowDieShift == null)
             {

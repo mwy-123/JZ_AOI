@@ -993,6 +993,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         #endregion
 
         #region Measure Die
+        [ObservableProperty]
         private ObservableCollection<string> _measureFuncs = new ObservableCollection<string>();
 
         [ObservableProperty]
@@ -1001,6 +1002,17 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
 
         [ObservableProperty]
         private DieInfo _selectedMeasureDie;
+
+        private void InitMeasureFuncs()
+        {
+            MeasureFuncs.Clear();
+            MeasureFuncs.Add("Distance");
+            MeasureFuncs.Add("Angle");
+            MeasureFuncs.Add("CenterOffset");
+            MeasureFuncs.Add("CenterOffsetAngle");
+            MeasureFuncs.Add("DeltaXYAngleRef");
+            MeasureFuncs.Add("Distance");
+        }
 
         #endregion
 
@@ -1158,7 +1170,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             }
 
 
-
+            InitMeasureFuncs();
 
             if (_dieShift.MeasureUnits != null)
             {
