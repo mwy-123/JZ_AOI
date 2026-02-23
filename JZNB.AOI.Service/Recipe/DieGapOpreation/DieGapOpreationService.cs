@@ -28,7 +28,7 @@ namespace JZNB.AOI.Service.Recipe.DieGapOpreation
             _motionService = NavService.Services?.GetService<IMotionService>();
         }
 
-        public bool Run(MeasureRecipe recipe)
+        public bool Run(MeasureRecipe recipe, CancellationTokenSource cts)
         {
             return true;
         }

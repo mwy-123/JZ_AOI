@@ -43,7 +43,8 @@ namespace JZNB.AOI.Service.Recipe.Warpage
             this.heightMeasure = heightMeasure;
             this.warpageModel = warpageModel;
         }
-        public bool Run(MeasureRecipe recipe)
+        public WarpageService() { }
+        public bool Run(MeasureRecipe recipe, CancellationTokenSource cts)
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);

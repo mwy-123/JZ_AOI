@@ -29,7 +29,7 @@ namespace JZNB.AOI.Service.Recipe.Theta
             _motionService = NavService.Services?.GetService<IMotionService>();
         }
 
-        public bool Run(MeasureRecipe recipe)
+        public bool Run(MeasureRecipe recipe, CancellationTokenSource cts)
         {
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
