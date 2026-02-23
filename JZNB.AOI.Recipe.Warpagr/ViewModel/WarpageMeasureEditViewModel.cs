@@ -202,7 +202,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
                 bool result = false;
                 WarpageMeasure!.AllowanceUpperLimit = AllowanceUpperLimit;
                 WarpageMeasure.AllowanceLowerLimit = AllowanceLowerLimit;
-                result = recipeService!.Run(CurrentRecipe);
+                result = recipeService!.Run(CurrentRecipe,new CancellationTokenSource());
                 CalculateMeasureData();
                 return result;
             }
