@@ -14,6 +14,7 @@
     <ProjectReference Include="..\JZNB.AOI.Log\JZNB.AOI.Log.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Model\JZNB.AOI.Model.csproj" />
     <ProjectReference Include="..\JZNB.AOI.NavContainer\JZNB.AOI.NavContainer.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.Recipe.DieGapOpreation\JZNB.AOI.Recipe.DieGapOpreation.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Resource\JZNB.AOI.Resource.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Service\JZNB.AOI.Service.csproj" />
     <ProjectReference Include="..\JZNB.AOI.ViewTool\JZNB.AOI.ViewTool.csproj" />
