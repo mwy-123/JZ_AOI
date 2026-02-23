@@ -1,8 +1,8 @@
 ﻿<UserControl x:Class="JZNB.AOI.Controls.Views.Map.Warpage.WarpageUC"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Map.Warpage"
              mc:Ignorable="d">
     <Grid>
@@ -17,40 +17,39 @@
                     <local:WarpageMapUC />
 
                     <StackPanel Margin="10"
-                Grid.Column="1">
+                                Grid.Column="1">
                         <local:HeatMapUC x:Name="WarpageHeatMap" />
                     </StackPanel>
                 </Grid>
             </TabItem>
             <TabItem Header="实时数据">
                 <DataGrid ItemsSource="{Binding MeasureData}"
-                           Margin="10"
-                           Padding="0"
-                           FontSize="15"
-                           MaxHeight="500"
-                           HorizontalAlignment="Left"
-                           VerticalScrollBarVisibility="Auto"
-                           AlternatingRowBackground="LightBlue"
-                           RowBackground="LightGray"
-                           GridLinesVisibility="Vertical"
-                           AutoGenerateColumns="False">
+                          Margin="10"
+                          Padding="0"
+                          FontSize="15"
+                          HorizontalAlignment="Left"
+                          VerticalAlignment="Top"
+                          VerticalScrollBarVisibility="Auto"
+                          AlternatingRowBackground="LightBlue"
+                          RowBackground="LightGray"
+                          GridLinesVisibility="Vertical"
+                          AutoGenerateColumns="False">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Index"
-                                             IsReadOnly="True"
-                                             Width="80"
-                                             Binding="{Binding Index}" />
+                                            IsReadOnly="True"
+                                            Binding="{Binding Index}" />
                         <DataGridTextColumn Header="X"
-                                             Width="100"
-                                             IsReadOnly="True"
-                                             Binding="{Binding X}" />
+                                            IsReadOnly="True"
+                                            Binding="{Binding X,StringFormat=F5}" />
                         <DataGridTextColumn Header="Y"
-                                             Width="100"
-                                             IsReadOnly="True"
-                                             Binding="{Binding Y}" />
+                                            IsReadOnly="True"
+                                            Binding="{Binding Y,StringFormat=F5}" />
+                        <DataGridTextColumn Header="R"
+                                            IsReadOnly="True"
+                                            Binding="{Binding R,StringFormat=F5}" />
                         <DataGridTextColumn Header="Warpage"
-                                             Width="200"
-                                             IsReadOnly="True"
-                                             Binding="{Binding WarpageValue}" />
+                                            IsReadOnly="True"
+                                            Binding="{Binding WarpageValue,StringFormat=F5}" />
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>

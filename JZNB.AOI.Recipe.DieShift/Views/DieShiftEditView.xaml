@@ -274,9 +274,9 @@
                             <GroupBox Style="{DynamicResource BaseStyle}" Margin="5" Header="{DynamicResource Set}">
                                 <StackPanel>
                                     <StackPanel Orientation="Horizontal" >
-                                        <CheckBox Content="{DynamicResource HeightMeasure}" IsChecked="{Binding IsHeightMeasure}"/>
-                                        <CheckBox Content="{DynamicResource Enable}" IsChecked="{Binding IsEnable}"/>
-                                        <CheckBox Content="{DynamicResource Enable}" IsChecked="{Binding IsEnable}"/>
+                                        <CheckBox Margin="5,0" Content="{DynamicResource HeightMeasure}" IsChecked="{Binding IsHeightMeasure}"/>
+                                        <CheckBox Margin="5,0" Content="{DynamicResource Enable}" IsChecked="{Binding IsEnable}"/>
+                                        <CheckBox Margin="5,0" Content="YAxisReflection" IsChecked="{Binding IsYAxisReflection}"/>
 
                                     </StackPanel>
                                 </StackPanel>
@@ -288,43 +288,43 @@
                                             <!-- Rows="0" 表示自动计算行数 -->
                                             <Grid Margin="5">
                                                 <StackPanel>
-                                                    <TextBlock Text="中心偏差+角度参考坐标系" FontSize="8"/>
-                                                    <TextBlock Text="DeltaXY_Dis_AngleRefX" FontSize="8"/>
+                                                    <TextBlock Text="相对距离" FontSize="8"/>
+                                                    <TextBlock Text="Distance(X,Y)" FontSize="8"/>
+                                                    <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid Margin="5">
+                                                <StackPanel>
+                                                    <TextBlock Text="相对角度" FontSize="8"/>
+                                                    <TextBlock Text="Angle(R)" FontSize="8"/>
+                                                    <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid Margin="5">
+                                                <StackPanel>
+                                                    <TextBlock Text="中心偏差" FontSize="8"/>
+                                                    <TextBlock Text="CenterOffset" FontSize="8"/>
+                                                    <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid Margin="5">
+                                                <StackPanel>
+                                                    <TextBlock Text="中心偏差+角度" FontSize="8"/>
+                                                    <TextBlock Text="CenterOffset+Angle(X,Y,R)" FontSize="8"/>
                                                     <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
                                                 </StackPanel>
                                             </Grid>
                                             <Grid Margin="5">
                                                 <StackPanel>
                                                     <TextBlock Text="中心偏差+角度参考坐标系" FontSize="8"/>
-                                                    <TextBlock Text="DeltaXY_Dis_AngleRefX" FontSize="8"/>
-                                                    <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
-                                                </StackPanel>
-                                            </Grid>
-                                            <Grid Margin="5">
-                                                <StackPanel>
-                                                    <TextBlock Text="中心偏差+角度参考坐标系" FontSize="8"/>
-                                                    <TextBlock Text="DeltaXY_Dis_AngleRefX" FontSize="8"/>
-                                                    <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
-                                                </StackPanel>
-                                            </Grid>
-                                            <Grid Margin="5">
-                                                <StackPanel>
-                                                    <TextBlock Text="中心偏差+角度参考坐标系" FontSize="8"/>
-                                                    <TextBlock Text="DeltaXY_Dis_AngleRefX" FontSize="8"/>
-                                                    <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
-                                                </StackPanel>
-                                            </Grid>
-                                            <Grid Margin="5">
-                                                <StackPanel>
-                                                    <TextBlock Text="中心偏差+角度参考坐标系" FontSize="8"/>
-                                                    <TextBlock Text="DeltaXY_Dis_AngleRefX" FontSize="8"/>
+                                                    <TextBlock Text="DeltaXY_Dis_AngleRef" FontSize="8"/>
                                                     <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
                                                 </StackPanel>
                                             </Grid>
                                             <Grid Margin="5"> 
                                                 <StackPanel>
                                                     <TextBlock Text="中心偏差+角度参考坐标系" FontSize="8"/>
-                                                    <TextBlock Text="DeltaXY_Dis_AngleRefX" FontSize="8"/>
+                                                    <TextBlock Text="DeltaXY_Dis_AngleRef" FontSize="8"/>
                                                     <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
                                                 </StackPanel>
                                             </Grid> 

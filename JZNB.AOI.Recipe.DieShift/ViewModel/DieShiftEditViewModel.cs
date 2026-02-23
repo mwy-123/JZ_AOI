@@ -346,7 +346,8 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             {
                 Name = markName,
                 CameraKey = SelectedCameraKey,
-                LensKey = SelectedLensKey
+                LensKey = SelectedLensKey,
+                IsActive = true,
             };
             UnitAllMarks.Add(mark);
 
@@ -992,14 +993,26 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         #endregion
 
         #region Measure Die
+        [ObservableProperty]
         private ObservableCollection<string> _measureFuncs = new ObservableCollection<string>();
 
         [ObservableProperty]
         private ObservableCollection<DieInfo> _measureDies = new ObservableCollection<DieInfo>();
 
+
         [ObservableProperty]
         private DieInfo _selectedMeasureDie;
 
+        private void InitMeasureFuncs()
+        {
+            MeasureFuncs.Clear();
+            MeasureFuncs.Add("Distance");
+            MeasureFuncs.Add("Angle");
+            MeasureFuncs.Add("CenterOffset");
+            MeasureFuncs.Add("CenterOffsetAngle");
+            MeasureFuncs.Add("DeltaXYAngleRef");
+            MeasureFuncs.Add("Distance");
+        }
 
         #endregion
 
@@ -1157,7 +1170,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             }
 
 
-
+            InitMeasureFuncs();
 
             if (_dieShift.MeasureUnits != null)
             {

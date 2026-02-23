@@ -83,4 +83,34 @@ namespace JZNB.AOI.Model
         }
 
     }
+
+    public class RepositionMark: MarkPosition
+    {
+        private Position2D offsetFromUnitCenter = new Position2D();
+        // 新makr位置- Offset = 新unit位置
+        public Position2D OffsetFromUnitCenter
+        {
+            get
+            {
+                return offsetFromUnitCenter;
+            }
+            set
+            {
+                SetProperty(ref offsetFromUnitCenter, value);
+            }
+        }
+        public RepositionMark(string name)
+        {
+            Name = name;
+        }
+        public RepositionMark()
+        {
+        }
+        public override string ToString()
+        {
+            return Name;
+        }
+
+    }
+
 }

@@ -68,7 +68,7 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         [ObservableProperty]
         private Position2D _offsetValue = new Position2D();
-
+        
         public WaferOffsetAlignmentByMarkEditViewModel()
         {
             Title = "Wafer Offset Alignment By Mark";

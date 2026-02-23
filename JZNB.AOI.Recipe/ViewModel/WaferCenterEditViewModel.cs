@@ -1,6 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using JZ.AOI.Common;
 using JZNB.AOI.Common;
 using JZNB.AOI.ViewTool.RecipeTool;
 using JZNB.AOI.Service.Camera;
@@ -21,7 +20,6 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         [ObservableProperty]
         private Position _selectedArcPosition;
-
 
         private CameraService _cameraService;
         public WaferCenterEditViewModel()

@@ -45,12 +45,6 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         private double _value;
         public double Value { get => _value; set { _value = value; OnPropertyChanged(); } }
 
-        public int LogicalWidth => _width;
-        public int LogicalHeight => _height;
-
-        // Circle mask (centered by default)
-        public int WaferCenterX => 187 - 150;
-        public int WaferCenterY => 254 - 150;
         public int CircleCenterX => 150;
         public int CircleCenterY => 150;
         public int CircleRadius => Math.Min(_width, _height) / 2;
@@ -176,27 +170,76 @@ namespace JZNB.AOI.Controls.ViewModels.Map
 
         private (byte r, byte g, byte b) HeatValueToRgb(double value)
         {
+            // 确保值在 0~1 范围内，防止越界
             value = Math.Clamp(value, 0.0, 1.0);
-            double hue = 240.0 - value * 240.0;
-            double s = 1.0, v = 1.0;
 
-            double c = v * s;
-            double hh = hue / 60.0;
-            double x = c * (1 - Math.Abs(hh % 2 - 1));
-            double m = v - c;
+            double r = 0, g = 0, b = 0;
 
-            double rr = 0, gg = 0, bb = 0;
-            if (hh >= 0 && hh < 1) { rr = c; gg = x; bb = 0; }
-            else if (hh < 2) { rr = x; gg = c; bb = 0; }
-            else if (hh < 3) { rr = 0; gg = c; bb = x; }
-            else if (hh < 4) { rr = 0; gg = x; bb = c; }
-            else if (hh < 5) { rr = x; gg = 0; bb = c; }
-            else { rr = c; gg = 0; bb = x; }
+            // 标准热力图色阶分段逻辑（线性渐变）
+            if (value < 0.2)
+            {
+                // 深蓝 → 青色 (0.0: #00008B → 0.2: #00FFFF)
+                b = 1.0;
+                g = value / 0.2; // 0→1
+                r = 0.0;
+            }
+            else if (value < 0.4)
+            {
+                // 青色 → 绿色 (0.2: #00FFFF → 0.4: #00FF00)
+                g = 1.0;
+                b = 1.0 - (value - 0.2) / 0.2; // 1→0
+                r = 0.0;
+            }
+            else if (value < 0.6)
+            {
+                // 绿色 → 黄色 (0.4: #00FF00 → 0.6: #FFFF00)
+                g = 1.0;
+                r = (value - 0.4) / 0.2; // 0→1
+                b = 0.0;
+            }
+            else if (value < 0.8)
+            {
+                // 黄色 → 橙色 (0.6: #FFFF00 → 0.8: #FFA500)
+                r = 1.0;
+                g = 1.0 - (value - 0.6) / 0.2; // 1→0.65（橙色的G值）
+                b = 0.0;
+            }
+            else
+            {
+                // 橙色 → 亮红 (0.8: #FFA500 → 1.0: #FF0000)
+                r = 1.0;
+                g = 0.65 - (value - 0.8) / 0.2 * 0.65; // 0.65→0
+                b = 0.0;
+            }
 
-            byte R = (byte)Math.Round((rr + m) * 255);
-            byte G = (byte)Math.Round((gg + m) * 255);
-            byte B = (byte)Math.Round((bb + m) * 255);
+            // 将 0~1 范围的颜色值转换为 0~255 的 byte 类型（四舍五入）
+            byte R = (byte)Math.Round(r * 255);
+            byte G = (byte)Math.Round(g * 255);
+            byte B = (byte)Math.Round(b * 255);
+
             return (R, G, B);
+
+            //value = Math.Clamp(value, 0.0, 1.0);
+            //double hue = 240.0 - value * 240.0;
+            //double s = 1.0, v = 1.0;
+
+            //double c = v * s;
+            //double hh = hue / 60.0;
+            //double x = c * (1 - Math.Abs(hh % 2 - 1));
+            //double m = v - c;
+
+            //double rr = 0, gg = 0, bb = 0;
+            //if (hh >= 0 && hh < 1) { rr = c; gg = x; bb = 0; }
+            //else if (hh < 2) { rr = x; gg = c; bb = 0; }
+            //else if (hh < 3) { rr = 0; gg = c; bb = x; }
+            //else if (hh < 4) { rr = 0; gg = x; bb = c; }
+            //else if (hh < 5) { rr = x; gg = 0; bb = c; }
+            //else { rr = c; gg = 0; bb = x; }
+
+            //byte R = (byte)Math.Round((rr + m) * 255);
+            //byte G = (byte)Math.Round((gg + m) * 255);
+            //byte B = (byte)Math.Round((bb + m) * 255);
+            //return (R, G, B);
         }
 
         #endregion
@@ -258,7 +301,6 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         #endregion
 
         #region 多扇环批量绘制与动态更新核心方法
-
 
         private readonly double _fanBaseHeatValue = 0.8; // 扇环基础热力值（0.0~1.0，对应橙红色）
         /// <summary>

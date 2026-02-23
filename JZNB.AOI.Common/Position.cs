@@ -92,6 +92,16 @@ namespace JZNB.AOI.Common
             Y = y;
         }
 
+        public virtual Position2D SetOffSetValue2D(Position2D offset,bool isAdd = false)
+        {
+            var pos = new Position2D(X - offset.X, Y - offset.Y);
+            if (isAdd)
+            {
+                pos = new Position2D(X + offset.X, Y + offset.Y);
+            }
+            
+            return pos;
+        }
        
     }
 
@@ -116,6 +126,19 @@ namespace JZNB.AOI.Common
             Z = z;
         }
 
+        public Position3D SetOffsetValue3D(Position3D offset, bool isAdd = false)
+        {
+            var pos = new Position3D(X - offset.X, Y - offset.Y, Z - offset.Z);
+            if (isAdd)
+            {
+                pos = new Position3D(X + offset.X, Y + offset.Y, Z + offset.Z);
+            }
+            return pos;
+        }
+        public Position3D DeepCopy()
+        {
+            return new Position3D(X, Y, Z);
+        }
         public override string ToString()
         {
             return $"{X.ToString("0.00000")},{Y.ToString("0.00000")},{Z.ToString("0.00000")}";

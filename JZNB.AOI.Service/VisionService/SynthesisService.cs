@@ -5,6 +5,7 @@ using JZNB.AOI.Logging;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.RecipeModel;
+using JZNB.AOI.Model.Sensor;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
@@ -31,6 +32,69 @@ namespace JZNB.AOI.Service.VisionService
             _motionService = NavService.Services?.GetService<IMotionService>();
         }
         BlockingCollection<FrameData> _images = new BlockingCollection<FrameData>();
+
+        /// <summary>
+        /// 去一个点测高，out 测高值
+        /// </summary>
+        /// <param name="mark">去测高的位置</param>
+        /// <param name="motionService"></param>
+        /// <param name="heightMeasure"></param>
+        /// <param name="heightValue"></param>
+        /// <param name="offsetX">如果有偏移量方向X(向量)，可以在测高失败的时候往那个方向移动然后再测高</param>
+        /// <param name="offsetY">如果有偏移量方向Y(向量)，可以在测高失败的时候往那个方向移动然后再测高</param>
+        /// <returns></returns>
+        public static bool HeightMeasure(Position3D mark, IMotionService motionService, IHeightMeasureSensorService heightMeasure,out double heightValue,double offsetX = 0,double offsetY = 0, double offsetStep = 0.1, int offsetTimes = 10)
+        {
+            heightValue = 0;
+            var measurePos = mark.DeepCopy();
+            if(offsetX < 0)
+            {
+                offsetStep = -offsetStep;
+            }
+            if(offsetY < 0)
+            {
+                offsetStep = -offsetStep;
+            }
+            if (!heightMeasure.IsConnected)
+                return false;
+            try
+            {
+                measurePos.X = measurePos.X - offsetX;
+                measurePos.Y = measurePos.Y - offsetY;
+                int count = 0;
+                while(count < offsetTimes)
+                {
+                    measurePos.X = offsetStep * count;
+                    motionService.AxesAbsMove3D(mark);
+                    var res = heightMeasure.StartOneAcquisition();
+                    //判断条件
+                    if(res.effectivePercentage > 0 &&  Math.Abs(res.measureValue - 1800)<200) 
+                    {
+                        heightValue = res.measureValue;
+                        count = offsetTimes;
+                        return true;
+
+                    }
+                    count++;
+
+                }
+                if(count == offsetTimes)
+                {
+                    LogService.Instance.Error("测高失败！", "HeightMeasure");
+                    return false;
+                }
+
+
+
+            }
+            catch(Exception ex)
+            {
+                LogService.Instance.Error(ex.ToString(), "HeightMeasure");
+            }
+            
+
+            return true;
+        }
 
 
         private void GrabAll(string cameraKey,List<MarkPosition> marks)
@@ -210,6 +274,7 @@ namespace JZNB.AOI.Service.VisionService
             var grabCamera = _cameraService.GetCamera(cameraKey);
             //grabCamera.
         }
+
         /// <summary>
         /// 获取两个相机的位置关系，old - target 用法:targetPos - offset
         /// </summary>
@@ -240,12 +305,15 @@ namespace JZNB.AOI.Service.VisionService
             res.Z = oldPos.Z - targetPos.Z;
             return res;
         }
-        // 减
+        /// <summary>
+        /// 相机镜头相对测高传感器感应位置的偏移量
+        /// </summary>
+        /// <param name="cameraKey"></param>
+        /// <param name="lensKey"></param>
+        /// <returns></returns>
         public static Position3D GetOffsetHeighMeasure(string cameraKey, string lensKey)
         {
-            ///
-            ///        public static Position3D White10X = new Position3D(42.6015, 237.9857, -33.184);
-        //public static Position3D HeightMeasurePos = new Position3D(42.6015, 173.2717, -33.184);
+    
             SystemCaliData systemCaliData = GlobalData.SystemCaliData;
             var heightPos = systemCaliData.GetCalisohPos().MarkPosition;
             var cameraPos = systemCaliData.GetCaliPos(cameraKey, lensKey);
@@ -253,9 +321,6 @@ namespace JZNB.AOI.Service.VisionService
             offset.X = cameraPos.X - heightPos.X;
             offset.Y = cameraPos.Y - heightPos.Y;
             offset.Z = cameraPos.Z - heightPos.Z;
-          // offset.Z =  heightPos.Z;
-
-
 
             return offset;
         }

@@ -11,10 +11,10 @@ namespace JZNB.AOI.Model.Sensor
         /// <summary>
         /// 测量值
         /// </summary>
-        public double measureValue { get; set; }
+        public double measureValue { get; set; } = 0;
         /// <summary>
         /// 有效百分比
         /// </summary>
-        public double effectivePercentage { get; set; }
+        public double effectivePercentage { get; set; } = 0;
     }
 }

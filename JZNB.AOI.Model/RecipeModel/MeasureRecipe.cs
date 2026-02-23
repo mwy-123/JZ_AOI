@@ -67,18 +67,27 @@ namespace JZNB.AOI.Model.RecipeModel
             get { return _waferMapInfo; }
             set { _waferMapInfo = value; }
         }
-        private WaferUnitInfo _waferUnitInfo = new WaferUnitInfo();
-        public WaferUnitInfo WaferUnitInfo
-        {
-            get { return _waferUnitInfo; }
-            set { _waferUnitInfo = value; }
-        }
 
         private HeightMeasureInfo _heightMeasureInfo = new HeightMeasureInfo();
         public HeightMeasureInfo HeightMeasureInfo
         {
             get { return _heightMeasureInfo; }
             set { _heightMeasureInfo = value; }
+        }
+
+
+        private Reposition reposition = new Reposition();
+        public Reposition Reposition
+        {
+            get { return reposition; }
+            set { reposition = value; }
+        }
+
+        private WaferUnitInfo _waferUnitInfo = new WaferUnitInfo();
+        public WaferUnitInfo WaferUnitInfo
+        {
+            get { return _waferUnitInfo; }
+            set { _waferUnitInfo = value; }
         }
 
 
@@ -152,7 +161,6 @@ namespace JZNB.AOI.Model.RecipeModel
             try
             {
                 MeasureRecipe recipe = XmlSerializationHelper.DeserializeFromXml<MeasureRecipe>(filePath);
-              //  recipe.LoadMarkTempelate();
                 recipe.RecipeFullPath = filePath;
                 return recipe;
             }

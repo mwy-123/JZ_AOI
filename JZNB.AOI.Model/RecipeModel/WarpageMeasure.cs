@@ -12,7 +12,6 @@ namespace JZNB.AOI.Model.RecipeModel
     public class WarpageMeasure : RecipeModuleBase
     {
         private bool _isEnable;
-
         /// <summary>
         /// 是否启用 WarpageMeasure 功能
         /// </summary>
@@ -28,8 +27,8 @@ namespace JZNB.AOI.Model.RecipeModel
                 }
             }
         }
-        private bool isLoopMeasure;
 
+        private bool isLoopMeasure;
         /// <summary>
         /// 是否选中圆环测量方式
         /// </summary>
@@ -41,6 +40,39 @@ namespace JZNB.AOI.Model.RecipeModel
                 if (value != isLoopMeasure)
                 {
                     isLoopMeasure = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        private double allowanceUpperLimit;
+        /// <summary>
+        /// 容差上限
+        /// </summary>
+        public double AllowanceUpperLimit
+        {
+            get => allowanceUpperLimit;
+            set
+            {
+                if (value != allowanceUpperLimit)
+                {
+                    allowanceUpperLimit = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+        private double allowanceLowerLimit;
+        /// <summary>
+        /// 容差下限
+        /// </summary>
+        public double AllowanceLowerLimit
+        {
+            get => allowanceLowerLimit;
+            set
+            {
+                if (value != allowanceLowerLimit)
+                {
+                    allowanceLowerLimit = value;
                     OnPropertyChanged();
                 }
             }
@@ -80,6 +112,23 @@ namespace JZNB.AOI.Model.RecipeModel
             }
         }
 
+        private ObservableCollection<WarpageRowParam> measureRow = new();
+        /// <summary>
+        /// 绘制圆环参数
+        /// </summary>
+        public ObservableCollection<WarpageRowParam> MeasureRow
+        {
+            get => measureRow;
+            set
+            {
+                if (value != measureRow)
+                {
+                    measureRow = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
         public WarpageMeasure()
         {
             Name = "WarpageMeasure";
@@ -108,12 +157,6 @@ namespace JZNB.AOI.Model.RecipeModel
         /// </summary>
         [ObservableProperty]
         private System.Windows.Point imagePoint = new System.Windows.Point();
-
-        /// <summary>
-        /// 机械坐标
-        /// </summary>
-        [ObservableProperty]
-        private Position2D stagePoint = new Position2D();
 
         [ObservableProperty]
         private double _y = 0;
@@ -155,6 +198,35 @@ namespace JZNB.AOI.Model.RecipeModel
             set { count = value; OnPropertyChanged(); }
         }
     }
+    public partial class WarpageRowParam : ViewModelBase
+    {
+        /// <summary>
+        /// 环号
+        /// </summary>
+        [ObservableProperty]
+        private int index = 0;
+        /// <summary>
+        /// Y轴位置
+        /// </summary>
+        [ObservableProperty]
+        private double y = 0;
+        /// <summary>
+        /// x轴间隔
+        /// </summary>
+        [ObservableProperty]
+        private double x = 0;
+
+        private int count = 0;
+        public int Count
+        {
+            get
+            {
+                count = (int)(300 / X);
+                return count;
+            }
+            set { count = value; OnPropertyChanged(); }
+        }
+    }
 
     public partial class WarpageMeasureEvent : ViewModelBase
     {
@@ -168,6 +240,11 @@ namespace JZNB.AOI.Model.RecipeModel
         /// 更新圆环map
         /// </summary>
         public event Action? OnUpdateLoopMap;
+
+        /// <summary>
+        /// 更新热力图
+        /// </summary>
+        public event Action? OnUpdateHeatMap;
 
         /// <summary>
         /// 清除圆环画布和热力图画布
@@ -203,6 +280,10 @@ namespace JZNB.AOI.Model.RecipeModel
         public void UpdateDotMap()
         {
             OnUpdateDotMap?.Invoke();
+        }
+        public void UpdateHeatMap()
+        {
+            OnUpdateHeatMap?.Invoke();
         }
 
     }

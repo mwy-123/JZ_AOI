@@ -23,7 +23,12 @@ namespace JZNB.AOI.Model.RecipeModel
             Name = "HeightMeasureInfo";
             DisplayName = "Height Measure Info";
         }
-
+        public HeightMeasureOffsetInfo GetHeightMeasureOffsetInfo(string cameraKey,string lensKey)
+        {
+            HeightMeasureOffsetInfo heightMeasureOffsetInfo =null;
+            heightMeasureOffsetInfo = HeightMeasureOffsetInfos.FirstOrDefault(x => x.CameraKey == cameraKey && x.LensKey == lensKey);
+            return heightMeasureOffsetInfo;
+        }
         public override bool Run(MeasureRecipe recipe)
         {
             return true;

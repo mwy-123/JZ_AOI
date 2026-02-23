@@ -12,6 +12,9 @@
             <TabItem Header="Die Shift Data">
                 <data:DieShiftDataUC />
             </TabItem>
+            <TabItem Header="Warpage Data">
+                <data:WarpageDataUC />
+            </TabItem>
         </TabControl>
     </Grid>
 </UserControl>

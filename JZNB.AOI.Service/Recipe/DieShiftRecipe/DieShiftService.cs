@@ -44,7 +44,7 @@ namespace JZNB.AOI.Service.Recipe.DieShiftRecipe
       
         private DateTime newJobTime;
         string timeStr;
-        public bool Run(MeasureRecipe recipe)
+        public bool Run(MeasureRecipe recipe, CancellationTokenSource cts)
         {
 
             var str = Utils.TryFindResource("StartStr", "Start");
@@ -618,7 +618,7 @@ namespace JZNB.AOI.Service.Recipe.DieShiftRecipe
                         marks.Add(leftTopStgaePos);
                         marks.Add(rightBottomStgaePos);
 
-                        dieShiftResult = HalconService.CalculateLineInNewCoordinate(basePoss, measurePoints, yAxisReflection);
+                       // dieShiftResult = DieShiftc.CalculateLineInNewCoordinate(basePoss, measurePoints, yAxisReflection);
                     }
           
                     else if (_nowDieShift.MeasureMarkType == MarkType.RightTopTwoCorner)
@@ -627,7 +627,7 @@ namespace JZNB.AOI.Service.Recipe.DieShiftRecipe
                         measurePoints.Add(new Point(leftBottomStgaePos.X, leftBottomStgaePos.Y));
                         marks.Add(rightTopStgaePos);
                         marks.Add(leftBottomStgaePos);
-                        dieShiftResult = HalconService.CalculateLineInNewCoordinate(basePoss, measurePoints, yAxisReflection);
+                        //dieShiftResult = HalconService.CalculateLineInNewCoordinate(basePoss, measurePoints, yAxisReflection);
                     }
                     else if (_nowDieShift.MeasureMarkType == MarkType.FourCorner)
                     {
@@ -865,10 +865,10 @@ namespace JZNB.AOI.Service.Recipe.DieShiftRecipe
                         //计算该Die的坐标
                         measurePoints.Add(new Point(leftTopStgaePos.X, leftTopStgaePos.Y));
                         measurePoints.Add(new Point(rightBottomStgaePos.X, rightBottomStgaePos.Y));
-                        var dieResult = HalconService.CalculateLineInNewCoordinate(basePoints, measurePoints, yAxisReflection);
+                        //var dieResult = HalconService.CalculateLineInNewCoordinate(basePoints, measurePoints, yAxisReflection);
                         markInfo.Die.IsProcessedDieShift = true;
-                        DieShiftResultInfo resultInfo = GetDieShiftResult(dieResult, markInfo, _nowDieShift.MeasureMarkType);
-                        TriggerDieResultEvent(resultInfo);
+                       // DieShiftResultInfo resultInfo = GetDieShiftResult(dieResult, markInfo, _nowDieShift.MeasureMarkType);
+                        //TriggerDieResultEvent(resultInfo);
                         ReportUnitResult(markInfo);
                     }
                 }
@@ -903,10 +903,10 @@ namespace JZNB.AOI.Service.Recipe.DieShiftRecipe
                         measurePoints.Add(new Point(rightTopStgaePos.X, rightTopStgaePos.Y));
                         measurePoints.Add(new Point(leftBottomStgaePos.X, leftBottomStgaePos.Y));
                         //计算该Die的坐标
-                        var dieResult = HalconService.CalculateLineInNewCoordinate(basePoints, measurePoints, yAxisReflection);
+                        //var dieResult = HalconService.CalculateLineInNewCoordinate(basePoints, measurePoints, yAxisReflection);
                         markInfo.Die.IsProcessedDieShift = true;
-                        DieShiftResultInfo resultInfo = GetDieShiftResult(dieResult, markInfo, _nowDieShift.MeasureMarkType);
-                        TriggerDieResultEvent(resultInfo);
+                       // DieShiftResultInfo resultInfo = GetDieShiftResult(dieResult, markInfo, _nowDieShift.MeasureMarkType);
+                       // TriggerDieResultEvent(resultInfo);
                         ReportUnitResult(markInfo);
                     }
                 }
@@ -945,8 +945,8 @@ namespace JZNB.AOI.Service.Recipe.DieShiftRecipe
             resultInfo.DeltaYRange = _nowDieShift.DeltaYRange;
             resultInfo.DeltaRRange = _nowDieShift.DeltaRRange;
             resultInfo.DeltaDistanceRange = _nowDieShift.DeltaDistanceRange;
-            resultInfo.DeltaX = result.Midpoint.X;
-            resultInfo.DeltaY = result.Midpoint.Y;
+            resultInfo.DeltaX = result.X;
+            resultInfo.DeltaY = result.Y;
             resultInfo.DeltaR = result.Angle;
             resultInfo.DeltaDistance = result.Distance;
             resultInfo.XOffset = resultInfo.GetXOffset(false);
