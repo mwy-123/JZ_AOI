@@ -346,7 +346,8 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             {
                 Name = markName,
                 CameraKey = SelectedCameraKey,
-                LensKey = SelectedLensKey
+                LensKey = SelectedLensKey,
+                IsActive = true,
             };
             UnitAllMarks.Add(mark);
 
@@ -992,14 +993,116 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         #endregion
 
         #region Measure Die
+        [ObservableProperty]
         private ObservableCollection<string> _measureFuncs = new ObservableCollection<string>();
 
         [ObservableProperty]
         private ObservableCollection<DieInfo> _measureDies = new ObservableCollection<DieInfo>();
 
         [ObservableProperty]
+        private Visibility _setOneUnitVisibility;
+
+        [ObservableProperty]
+        private Visibility _loadBaseValueVisibility;
+
+        [ObservableProperty]
+        private Visibility _setAllUnitVisibility;
+
+        [ObservableProperty]
+        private Visibility _testRunSetBaseValueVisibility;
+
+
+        [ObservableProperty]
+        private ObservableCollection<string> _setDieBaseValueModes = new ObservableCollection<string>();
+
+        private string setBaseValueMode;
+        public string SetBaseValueMode
+        {
+            get => setBaseValueMode;
+            set
+            {
+                if(setBaseValueMode != value)
+                {
+                    setBaseValueMode = value;
+                    OnPropertyChanged();
+                    SetOneUnitVisibility = Visibility.Collapsed;
+                    LoadBaseValueVisibility = Visibility.Collapsed;
+                    SetAllUnitVisibility = Visibility.Collapsed;
+                    TestRunSetBaseValueVisibility = Visibility.Collapsed;
+                    switch (value)
+                    {
+                        case "Set one unit":
+                            SetOneUnitVisibility = Visibility.Visible;
+                            break;
+                        case "Set all unit":
+                            SetAllUnitVisibility = Visibility.Visible;
+                            break;
+                        case "Load base value":
+                            LoadBaseValueVisibility = Visibility.Visible;
+                            break;
+                        case "Test run and set base value":
+                            TestRunSetBaseValueVisibility = Visibility.Visible;
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+            }
+        }
+
+        [ObservableProperty]
         private DieInfo _selectedMeasureDie;
 
+        [ObservableProperty]
+        private ObservableCollection<DieInfo> _activeDies = new ObservableCollection<DieInfo>();
+
+        [ObservableProperty]
+        private UnitInfo _selectedActiveDie;
+
+
+        [ObservableProperty]
+        private ObservableCollection<UnitInfo> _allActiveUnits = new ObservableCollection<UnitInfo>();
+
+        [ObservableProperty]
+        private UnitInfo _selectedActiveUnit;
+
+
+        [RelayCommand]
+        private void SetOneUnit()
+        {
+
+        }
+        [RelayCommand]
+        private void SetAllUnit()
+        {
+
+
+        }
+        [RelayCommand]
+        private void LoadBaseValue()
+        {
+
+
+        }
+        [RelayCommand]
+        private void TestRunSetBaseValue()
+        {
+
+
+        }
+
+
+        private void InitMeasureFuncs()
+        {
+            MeasureFuncs.Clear();
+            MeasureFuncs.Add("Distance");
+            MeasureFuncs.Add("Angle");
+            MeasureFuncs.Add("CenterOffset");
+            MeasureFuncs.Add("CenterOffsetAngle");
+            MeasureFuncs.Add("DeltaXYAngleRef");
+            MeasureFuncs.Add("Distance");
+        }
 
         #endregion
 
@@ -1157,7 +1260,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             }
 
 
-
+            InitMeasureFuncs();
 
             if (_dieShift.MeasureUnits != null)
             {
@@ -1166,6 +1269,8 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                     MeasureUnits.Add(unit);
                 }
             }
+            SetDieBaseValueModes = new ObservableCollection<string> { "Set one unit", "Set all unit", "Load base value", "Test run and set base value" };
+            SetBaseValueMode = SetDieBaseValueModes[0];
 
             //WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(this, Commons.TOKEN_DRAW_ROI_COMPLETED, ResloveRoi);
         }

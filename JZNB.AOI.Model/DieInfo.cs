@@ -276,7 +276,7 @@ namespace JZNB.AOI.Model
         private DieCrackData crackSelectDieData = new();
         /// <summary>
         /// Crack Die需要的数据
-        /// 计算Die宽高  包括Die中心相对于Unit中心位置距离
+        /// 计算Die宽高  包括Die中心相对s于Unit中心位置距离
         /// </summary>
         public DieCrackData CrackSelectDieData
         {

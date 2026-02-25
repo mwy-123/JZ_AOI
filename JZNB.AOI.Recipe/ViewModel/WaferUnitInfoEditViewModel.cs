@@ -305,7 +305,7 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         [RelayCommand]
         private void MoveToSeletedUnit()
-            {
+        {
             if(SelectedUnit != null)
             {
                 string cameraKey = SelectedCamera.GetKey();
@@ -316,14 +316,14 @@ namespace JZNB.AOI.Recipe.ViewModel
 
                 var offset = SynthesisService.GetOffsetByKey(cameraKey, lensKey, waferC, waferl);
                 var waferOffset = _currentRecipe.WaferOffsetAlignmentByMark.NowWaferOffset;
-                Position2D centerPos = new Position2D();
+                Position3D centerPos = new Position3D();
                 centerPos.X = SelectedUnit.StagePosition.X + _currentRecipe.WaferOffsetAlignmentByMark.NowWaferOffset.X;
                 centerPos.Y = SelectedUnit.StagePosition.Y + _currentRecipe.WaferOffsetAlignmentByMark.NowWaferOffset.Y;
                 centerPos.X = centerPos.X - offset.X;
                 centerPos.Y = centerPos.Y - offset.Y;
+                centerPos.Z = _currentRecipe.WaferMapInfo.PositionZ - offset.Z;
 
-
-                _motionService.AxesAbsMove2D(centerPos);
+                _motionService.AxesAbsMove3D(centerPos);
             }
         }
 

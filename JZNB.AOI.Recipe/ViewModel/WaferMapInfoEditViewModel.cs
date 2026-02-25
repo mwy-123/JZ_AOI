@@ -793,9 +793,8 @@ namespace JZNB.AOI.Recipe.ViewModel
             _motionService.GoToPosition(pos);
         }
 
-
-
         private Position2D _unitSizeLeftTop = new Position2D();
+
         [RelayCommand]
         private void SetUnitSizeLeftTop()
         {
@@ -886,6 +885,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 string cameraKey = SelectedCamera.GetKey();
                 string lensKey = SelectLens.Name;
+                _waferMapInfo.PositionZ = AxisZ.GetPosition();
                 //获取像素当量 mm
                 var scalec = CameraService.GetPixelEquivalentByCameraAndLens(cameraKey, lensKey);
                 if (scalec.X == 0 || scalec.Y == 0)
@@ -1189,8 +1189,7 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         [RelayCommand]
         private void CreateWaferMap()
-         {
-
+        {
             string whiteCamera = _cameraService.GetAllCameras().Where(x => x.Config.CameraType == CameraType.WhiteLightCamera).FirstOrDefault().Config.Name;
             string lensKey = _cameraService.GetCamera(whiteCamera).MFTurret.TurretConfig.LensList.Where(x => x.Magnification == Magnification.Lens_2X).FirstOrDefault().Name;
 
@@ -1207,7 +1206,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             MapColumn = (int)Math.Floor((waferDiameter /  UnitStep.X));
             MapRow = (int)Math.Floor((waferDiameter / UnitStep.Y));
             //根据unit大小和中心点位置和半径创建wafer map
-            var allUnits = GetAllUnitsStartCenter(MapRow, MapColumn, _currentRecipe.WaferInfo.WaferRadius,UnitStep,newWaferCenter);
+            var allUnits = GetAllUnitsStartCenter(MapRow, MapColumn, _currentRecipe.WaferInfo.WaferRadius, UnitStep,newWaferCenter);
             List<UnitInfo> acUn = new List<UnitInfo>();
 
             foreach (var item in allUnits)
@@ -1224,14 +1223,12 @@ namespace JZNB.AOI.Recipe.ViewModel
                             unit.StagePosition.X = actUnit.StagePosition.X;
                             unit.StagePosition.Y = actUnit.StagePosition.Y;
                             unit.IsActive = true;
+                            unit.DieInfos = CreateUnitAllDie(_currentRecipe.WaferInfo.DieCount, unit);
                             acUn.Add(unit);
-                            //_activeUnits.Remove(actUnit);
                             break;
                         }
                     }
-            
                 }
-               
             }
 
             UnitInfos = allUnits;
@@ -1248,7 +1245,18 @@ namespace JZNB.AOI.Recipe.ViewModel
 
             DrawWaferMapInfo = info;
         }
-
+        private List<DieInfo> CreateUnitAllDie(int dieCount,UnitInfo unit)
+        {
+            List<DieInfo> dies = new List<DieInfo>();
+            for (int i = 0; i < dieCount; i++)
+            {
+                DieInfo die = new DieInfo();
+                die.Index = i;
+                die.UnitInfo = unit;
+                dies.Add(die);
+            }
+            return dies;
+        }
         //获取所有Unit从中间开始排列
         private List<List<UnitInfo>> GetAllUnitsStartCenter(int row,int col,double radius,Position2D unitStep, Position2D waferCenter)
         {
@@ -1586,7 +1594,6 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
             UnitInfos = _waferMapInfo.UnitInfos;
             IsUseShapeModel = _waferMapInfo.IsUseShapeModel;
-            DieNumber = _waferMapInfo.DieNumber;
             UnitSize = _waferMapInfo.UnitSize;
             UnitStep = _waferMapInfo.UnitStep;
           
@@ -1618,7 +1625,6 @@ namespace JZNB.AOI.Recipe.ViewModel
                 _waferMapInfo.MapColumn = MapColumn;
                 _waferMapInfo.UnitInfos = UnitInfos.ToList();
                 _waferMapInfo.IsUseShapeModel = IsUseShapeModel;
-                _waferMapInfo.DieNumber = DieNumber ;
             }
             catch (Exception ex)
             {

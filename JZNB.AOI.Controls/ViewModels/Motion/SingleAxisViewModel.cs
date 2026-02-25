@@ -132,16 +132,14 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         {
             if (motion == null || IsJogMode || !motion.IsConnected || !GlobalData.CommonConfig.ACSEnable)
                 return;
-            if (!motionSafety!.CheckTopPinCylinder())
-            {
-                return;
-            }
+
             try
             {
                 Task.Run(() =>
                 {
 
                     string nAxis = strAxis[0].ToString();
+
                     if (nAxis == eAxisName.R.ToString())
                     {
                         SelectedUnit = "°";
@@ -169,6 +167,12 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                         "°" => dbpos,
                         _ => dbpos
                     };
+
+                    if (!motionSafety!.CheckTopPinCylinder(dbMovePos))
+                    {
+                        return;
+                    }
+
                     if (IsRelativeMode)
                     {
                         double pos = axisDir ? dbMovePos : dbMovePos * (-1);

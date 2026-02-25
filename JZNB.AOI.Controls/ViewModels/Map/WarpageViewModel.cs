@@ -27,14 +27,19 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         WarpageMeasureEvent? warpageModel;
 
         /// <summary>
-        /// 归一化测量值
-        /// </summary>
-        private double normalizeMeasureValue = 0;
-
-        /// <summary>
         /// 标准测量值
         /// </summary>
         private double standardValue = 0;
+
+        /// <summary>
+        /// 是否点模式测量
+        /// </summary>
+        private bool isDotMeasure = true;
+
+        /// <summary>
+        /// warpage值
+        /// </summary>
+        private List<double> planesWar = new List<double>();
 
         /// <summary>
         /// 测量数据
@@ -66,11 +71,13 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         public void LoadRecipe(MeasureRecipe recipe)
         {
             this.measureRecipe = recipe;
+
             double d = GlobalData.RotationCenterCaliResult.CenterX;
             warpageMapVM!.waferMatPath = Path.Combine(recipe.RecipeAttachmentPath, recipe.WaferMapInfo!.Name, recipe.WaferMapInfo.WaferMatSaveName);
             warpageMeasure = recipe.WarpageMeasure;
             string mapPath = Path.Combine(recipe.RecipeAttachmentPath, recipe.WaferMapInfo.Name, recipe.WaferMapInfo.WaferImageSaveName);
             warpageMapVM!.LoadMapImage(mapPath);
+            isDotMeasure = !warpageMeasure.IsLoopMeasure;
         }
 
         /// <summary>
@@ -78,13 +85,18 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         /// </summary>
         public void UpdateLoopMap()
         {
+            planesWar.Clear();
+
             warpageMapVM!.ClearCanvas();
-            DrawConcentricCircles();
-            UpdateMeasurePoints();
-            AddMeasurePoint();
+            DrawLine();
+            //DrawConcentricCircles();
+            //UpdateMeasurePoints();
+            //AddMeasurePoint();
         }
 
-        // 绘制同心圆
+        /// <summary>
+        /// 绘制同心圆
+        /// </summary>
         private void DrawConcentricCircles()
         {
             // 绘制新的同心圆
@@ -93,6 +105,36 @@ namespace JZNB.AOI.Controls.ViewModels.Map
                 double radius = Math.Round(Math.Abs(loopParam.X - 189.415) * 2, 4);
                 warpageMapVM!.DrawConcentricCircles(radius);
             }
+        }
+
+        /// <summary>
+        /// 绘制水平线
+        /// </summary>
+        private void DrawLine()
+        {
+            int pointId = 0;
+            foreach (var rowParam in warpageMeasure!.MeasureRow)
+            {
+                double x = Math.Round(300 + (rowParam.X - 186.7458) * (600/306.1453), 4);
+                warpageMapVM!.DrawLine(x);
+                for (int i = 0; i < 600 / rowParam.Y; i++)
+                {
+                    MeasurePointViewModel point = new MeasurePointViewModel
+                    {
+                        Index = pointId++,
+                        Name = $"P_{pointId}",
+                        X = x - 2.5,
+                        Y = (i ) * rowParam.X - 2.5,
+                        //StagePoint = position,
+                        //Angle = angle,
+                        //Radius = radius,
+                        IsMeasured = false,
+                        ZIndex = 30
+                    };
+                    warpageMapVM!.UpdateMeasurePoints(point);
+                }
+            }
+
         }
 
         // 更新测量点
@@ -137,22 +179,38 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         public void UpdatePointColor(int pointIndex, bool isMeasured)
         {
             warpageMapVM!.UpdatePointColor(pointIndex, isMeasured);
-
         }
 
         public void AddMeasurePoint()
         {
             warpageMeasure!.MeasurePoint.Clear();
-            foreach (var point in warpageMapVM!.MeasurePoints)
+            if (!warpageMeasure.IsLoopMeasure)
             {
-                warpageMeasure!.MeasurePoint.Add(new WarpageMeasurePosition
+                foreach (var point in warpageMapVM!.MeasurePoints)
                 {
-                    Index = point.Index,
-                    R = point.Angle,
-                    ImagePoint = point.ImagePoint,
-                    StagePoint = point.StagePoint
-                });
-
+                    warpageMeasure!.MeasurePoint.Add(new WarpageMeasurePosition
+                    {
+                        Index = point.Index,
+                        X = point.StagePoint.X,
+                        Y = point.StagePoint.Y,
+                        R = -90,
+                        ImagePoint = point.ImagePoint
+                    });
+                }
+            }
+            else
+            {
+                foreach (var point in warpageMapVM!.MeasurePoints)
+                {
+                    warpageMeasure!.MeasurePoint.Add(new WarpageMeasurePosition
+                    {
+                        Index = point.Index,
+                        X = point.Radius,
+                        Y = 189.415,
+                        R = point.Angle,
+                        ImagePoint = point.ImagePoint
+                    });
+                }
             }
         }
 
@@ -173,23 +231,24 @@ namespace JZNB.AOI.Controls.ViewModels.Map
 
         private void NoticeUpdateMap(WarpageMeasurePosition point, double curAngle, double nextAngle, double outerRadius, double innerRadius)
         {
+            //isDotMeasure = nextAngle == 0 && outerRadius == 0 && innerRadius == 0;
             if (point.Index == 0)
             {
                 standardValue = point.WarpageValue;
-                Application.Current.Dispatcher.Invoke(() => {MeasureData!.Clear(); });
-                
+                Application.Current.Dispatcher.Invoke(() => { MeasureData!.Clear(); });
             }
-                
 
             warpageMapVM!.UpdatePointColor(point.Index, true);
+            planesWar.Add(point.WarpageValue);
 
-            // NormalizeMeasureValue(point.WarpageValue);
-            normalizeMeasureValue=new Random().NextDouble();
-            UpdateMeasureData(point.StagePoint, point.WarpageValue);
+            double normalizeMeasureValue = NormalizeMeasureValue(point.WarpageValue);
+            warpageMapVM!.MeasurePoints.FirstOrDefault(p => p.Index == point.Index)!.WarpageValue = point.WarpageValue;
 
-            if (nextAngle == 0 && outerRadius == 0 && innerRadius == 0)
+            UpdateMeasureData(point);
+
+            if (!warpageMeasure!.IsLoopMeasure)
             {
-                heatMapVM!.CreateCircleRegion(point.ImagePoint, 5, normalizeMeasureValue);
+                heatMapVM!.CreateCircleRegion(point.ImagePoint, 20, normalizeMeasureValue);
             }
             else
             {
@@ -223,29 +282,49 @@ namespace JZNB.AOI.Controls.ViewModels.Map
             AddMeasurePoint();
         }
 
-        private void UpdateMeasureData(Position2D position2D, double WarpageValue)
+        private void UpdateMeasureData(WarpageMeasurePosition point)
         {
             Application.Current.Dispatcher.Invoke(() =>
             {
                 if (MeasureData != null)
                 {
-                    MeasureData.Add(new WarpageMeasurePosition() { Index = MeasureData.Count, X = position2D.X, Y = position2D.Y, WarpageValue = WarpageValue });
+                    MeasureData.Add(new WarpageMeasurePosition() { Index = MeasureData.Count, X = point.X, Y = point.Y, R = point.R, WarpageValue = point.WarpageValue });
 
                 }
             });
-
         }
-        private void NormalizeMeasureValue(double realityMeasureValue)
-        {
-            double differentialValue = realityMeasureValue - standardValue;
 
-            if (true)
+
+        private double NormalizeMeasureValue(double realityMeasureValue)
+        {
+            // 防止max和min相等导致除零错误
+            if (Math.Abs(warpageMeasure!.AllowanceUpperLimit - warpageMeasure.AllowanceLowerLimit) < double.Epsilon)
             {
-                
+                return 0.5; // 区间无差异时返回中间值
             }
 
-            normalizeMeasureValue = 0;
-        }
+            double range = warpageMeasure!.AllowanceUpperLimit - warpageMeasure.AllowanceLowerLimit;
+            // 计算2倍区间的上下边界
+            double lowerBound = (1200 + warpageMeasure.AllowanceLowerLimit) - 2 * range;
+            double upperBound = (1200 + warpageMeasure!.AllowanceUpperLimit) + 2 * range;
 
+            // 1. 超出下边界：归一化到0
+            if (realityMeasureValue <= lowerBound)
+            {
+                return 0.1;
+            }
+            // 2. 超出上边界：归一化到1
+            else if (realityMeasureValue >= upperBound)
+            {
+                return 1.0;
+            }
+            // 3. 区间内：线性归一化到[0,1]
+            else
+            {
+                // Min-Max归一化核心公式：(值 - 最小值) / (最大值 - 最小值)
+                // 这里调整为基于2倍区间的边界，让值映射到[0,1]
+                return (realityMeasureValue - lowerBound) / (upperBound - lowerBound);
+            }
+        }
     }
 }

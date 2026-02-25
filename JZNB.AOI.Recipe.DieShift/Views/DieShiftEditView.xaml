@@ -274,9 +274,9 @@
                             <GroupBox Style="{DynamicResource BaseStyle}" Margin="5" Header="{DynamicResource Set}">
                                 <StackPanel>
                                     <StackPanel Orientation="Horizontal" >
-                                        <CheckBox Content="{DynamicResource HeightMeasure}" IsChecked="{Binding IsHeightMeasure}"/>
-                                        <CheckBox Content="{DynamicResource Enable}" IsChecked="{Binding IsEnable}"/>
-                                        <CheckBox Content="{DynamicResource Enable}" IsChecked="{Binding IsEnable}"/>
+                                        <CheckBox Margin="5,0" Content="{DynamicResource HeightMeasure}" IsChecked="{Binding IsHeightMeasure}"/>
+                                        <CheckBox Margin="5,0" Content="{DynamicResource Enable}" IsChecked="{Binding IsEnable}"/>
+                                        <CheckBox Margin="5,0" Content="YAxisReflection" IsChecked="{Binding IsYAxisReflection}"/>
 
                                     </StackPanel>
                                 </StackPanel>
@@ -288,43 +288,43 @@
                                             <!-- Rows="0" 表示自动计算行数 -->
                                             <Grid Margin="5">
                                                 <StackPanel>
-                                                    <TextBlock Text="中心偏差+角度参考坐标系" FontSize="8"/>
-                                                    <TextBlock Text="DeltaXY_Dis_AngleRefX" FontSize="8"/>
+                                                    <TextBlock Text="相对距离" FontSize="8"/>
+                                                    <TextBlock Text="Distance(X,Y)" FontSize="8"/>
+                                                    <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid Margin="5">
+                                                <StackPanel>
+                                                    <TextBlock Text="相对角度" FontSize="8"/>
+                                                    <TextBlock Text="Angle(R)" FontSize="8"/>
+                                                    <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid Margin="5">
+                                                <StackPanel>
+                                                    <TextBlock Text="中心偏差" FontSize="8"/>
+                                                    <TextBlock Text="CenterOffset" FontSize="8"/>
+                                                    <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid Margin="5">
+                                                <StackPanel>
+                                                    <TextBlock Text="中心偏差+角度" FontSize="8"/>
+                                                    <TextBlock Text="CenterOffset+Angle(X,Y,R)" FontSize="8"/>
                                                     <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
                                                 </StackPanel>
                                             </Grid>
                                             <Grid Margin="5">
                                                 <StackPanel>
                                                     <TextBlock Text="中心偏差+角度参考坐标系" FontSize="8"/>
-                                                    <TextBlock Text="DeltaXY_Dis_AngleRefX" FontSize="8"/>
-                                                    <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
-                                                </StackPanel>
-                                            </Grid>
-                                            <Grid Margin="5">
-                                                <StackPanel>
-                                                    <TextBlock Text="中心偏差+角度参考坐标系" FontSize="8"/>
-                                                    <TextBlock Text="DeltaXY_Dis_AngleRefX" FontSize="8"/>
-                                                    <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
-                                                </StackPanel>
-                                            </Grid>
-                                            <Grid Margin="5">
-                                                <StackPanel>
-                                                    <TextBlock Text="中心偏差+角度参考坐标系" FontSize="8"/>
-                                                    <TextBlock Text="DeltaXY_Dis_AngleRefX" FontSize="8"/>
-                                                    <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
-                                                </StackPanel>
-                                            </Grid>
-                                            <Grid Margin="5">
-                                                <StackPanel>
-                                                    <TextBlock Text="中心偏差+角度参考坐标系" FontSize="8"/>
-                                                    <TextBlock Text="DeltaXY_Dis_AngleRefX" FontSize="8"/>
+                                                    <TextBlock Text="DeltaXY_Dis_AngleRef" FontSize="8"/>
                                                     <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
                                                 </StackPanel>
                                             </Grid>
                                             <Grid Margin="5"> 
                                                 <StackPanel>
                                                     <TextBlock Text="中心偏差+角度参考坐标系" FontSize="8"/>
-                                                    <TextBlock Text="DeltaXY_Dis_AngleRefX" FontSize="8"/>
+                                                    <TextBlock Text="DeltaXY_Dis_AngleRef" FontSize="8"/>
                                                     <Image Margin="5" Source="/JZNB.AOI.Resource;component/Assets/Images/DieShiftFunc6.png" Width="100" Height="100" Stretch="Uniform"/>
                                                 </StackPanel>
                                             </Grid> 
@@ -438,7 +438,7 @@
                                                 <TextBlock Text=":" VerticalAlignment="Center"/>
                                                 <ComboBox MinWidth="100" ItemsSource="{Binding AllActiveUnits}" SelectedItem="{Binding SelectedActiveUnit}" />
                                             </StackPanel>
-                                            <DataGrid Style="{DynamicResource DataGrid.Small}"  Margin="5" ItemsSource="{Binding ActiveDies}" SelectedItem="{Binding SelectedMeasureDie}" AutoGenerateColumns="False">
+                                            <DataGrid Style="{DynamicResource DataGrid.Small}"  Margin="5" ItemsSource="{Binding SelectUnitActiveDies}" SelectedItem="{Binding SelectedMeasureDie}" AutoGenerateColumns="False">
                                                 <DataGrid.Columns>
                                                     <DataGridTextColumn Header="{DynamicResource IndexStr}" IsReadOnly="True"  Binding="{Binding Index}"/>
                                                     <DataGridTextColumn Header="{DynamicResource XBaseValue}"  Binding="{Binding DieShiftArgs.XBase}"/>
@@ -448,18 +448,18 @@
                                                 </DataGrid.Columns>
                                             </DataGrid>
                                             <StackPanel Orientation="Horizontal">
-                                                <Button Margin="5" Content="{DynamicResource Set}" Command="{Binding SetOneUnitCommand}" />
+                                                <Button Margin="5" Content="{DynamicResource Set}" Command="{Binding SetAllUnitCommand}" />
                                             </StackPanel>
                                         </StackPanel>
                                     </GroupBox>
                                     <GroupBox Header="Load base value" Style="{DynamicResource BaseStyle}" Visibility="{Binding LoadBaseValueVisibility}">
                                         <StackPanel>
-                                            <Button HorizontalAlignment="Left" Content="{DynamicResource LoadStr}"/>
+                                            <Button HorizontalAlignment="Left" Content="{DynamicResource LoadStr}"  Command="{Binding LoadBaseValueCommand}" />
                                         </StackPanel>
                                     </GroupBox>
                                     <GroupBox Header="Test run and set base value" Style="{DynamicResource BaseStyle}" Visibility="{Binding TestRunSetBaseValueVisibility}">
                                         <StackPanel>
-                                            <Button HorizontalAlignment="Left" Content="Test run"/>
+                                            <Button HorizontalAlignment="Left" Content="Test run" Command="{Binding TestRunSetBaseValueCommand}"/>
                                         </StackPanel>
                                     </GroupBox>
 

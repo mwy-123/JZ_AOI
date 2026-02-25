@@ -10,23 +10,27 @@ namespace JZNB.AOI.Model
     public class TransformResult
     {
         public double Angle { get; set; }        // 角度（弧度）
-        public Point Midpoint { get; set; }      // 中点在新坐标系下的坐标
+        public double X { get; set; }
+        public double Y { get; set; } 
         public double Distance { get; set; }
         public TransformResult()
         {
             Angle = 0;
-            Midpoint = new Point();
+            X = 0;
+            Y = 0;
         }
 
-        public TransformResult(double angle, Point midpoint)
+        public TransformResult(double angle, double x, double y)
         {
             Angle = angle;
-            Midpoint = midpoint;
+            X = x;
+            Y = y;
+
         }
 
         public override string ToString()
         {
-            return $"Angle: {Angle} radians ({Angle * 180.0 / Math.PI} degrees), Midpoint: {Midpoint}";
+            return $"Angle: {Angle} radians ({Angle * 180.0 / Math.PI} degrees), X: {X},Y:{Y}";
         }
     }
 

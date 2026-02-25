@@ -9,6 +9,6 @@ namespace JZNB.AOI.Service.Recipe
 {
     public interface IRecipeService
     {
-        bool Run(MeasureRecipe recipe);
+        bool Run(MeasureRecipe recipe,CancellationTokenSource cts);
     }
 }

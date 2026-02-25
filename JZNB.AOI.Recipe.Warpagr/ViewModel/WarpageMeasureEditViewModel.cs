@@ -53,6 +53,18 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         private double measureDifferentialValue;
 
         /// <summary>
+        /// 容差上限
+        /// </summary>
+        [ObservableProperty]
+        private double allowanceUpperLimit;
+
+        /// <summary>
+        /// 容差下限
+        /// </summary>
+        [ObservableProperty]
+        private double allowanceLowerLimit;
+
+        /// <summary>
         /// 当前测量值
         /// </summary>
         [ObservableProperty]
@@ -74,6 +86,9 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         /// </summary>
         private double angleSpace = 10;
 
+        [ObservableProperty]
+        private bool isRowMeasure;
+
         /// <summary>
         /// 是否选中圆环测量方式
         /// </summary>
@@ -94,20 +109,17 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         /// </summary>
         [ObservableProperty]
         private bool isRandomMeasure;
-        /// <summary>
-        /// 测量数据
-        /// </summary>
-        [ObservableProperty]
-        private ObservableCollection<WarpageMeasurePosition> measureData;
-
+        
         /// <summary>
         /// 选中的行
         /// </summary>
         [ObservableProperty]
         private WarpageLoopParam? selectedRow;
+        [ObservableProperty]
+        private WarpageRowParam? selectedRow_Row;
         #endregion
 
-        public string mapPath { get; set; } = "";
+
         private bool isMeasure = false;
 
         public WaferMapInfo? waferMapInfo;
@@ -137,8 +149,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         {
             Title = "Warpage Measure";
             this.WarpageMeasure = new WarpageMeasure();
-            MeasureData = new ObservableCollection<WarpageMeasurePosition>();
-
+           
             measureService = NavService.Services!.GetRequiredService<IHeightMeasureSensorService>();
             recipeService = NavService.Services!.GetKeyedService<IRecipeService>("Warpage");
 
@@ -160,9 +171,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
 
             CurrentRecipe = recipe;
             WarpageMeasure = CurrentRecipe.WarpageMeasure;
-            //this.WarpageMeasure.MeasurePoint.Clear();
-            //this.WarpageMeasure.MeasureLoop.Clear();
-
+           
             //加载数据到界面
             IsLoopMeasure = WarpageMeasure.IsLoopMeasure;
             IsRandomMeasure = !WarpageMeasure.IsLoopMeasure;
@@ -171,8 +180,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
             if (waferMapInfo == null || recipe == null)
                 return;
             //获取MAP路径
-            mapPath = Path.Combine(CurrentRecipe.RecipeAttachmentPath, waferMapInfo.Name, waferMapInfo.WaferImageSaveName);
-
+           
             ObservableCollection<UnitInfo> unitInfos = new ObservableCollection<UnitInfo>();
 
             foreach (var rowUnit in waferMapInfo.UnitInfos)
@@ -192,11 +200,11 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
             try
             {
                 bool result = false;
-                result = recipeService!.Run(CurrentRecipe);
+                WarpageMeasure!.AllowanceUpperLimit = AllowanceUpperLimit;
+                WarpageMeasure.AllowanceLowerLimit = AllowanceLowerLimit;
+                result = recipeService!.Run(CurrentRecipe,new CancellationTokenSource());
+                CalculateMeasureData();
                 return result;
-
-                Application.Current.Dispatcher.Invoke(() => MeasureData.Clear());
-
             }
             catch (Exception ex)
             {
@@ -216,7 +224,8 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
             try
             {
                 WarpageMeasure!.IsEnable = true;
-
+                WarpageMeasure.AllowanceUpperLimit = AllowanceUpperLimit;
+                WarpageMeasure.AllowanceLowerLimit = AllowanceLowerLimit;
                 SaveRecipeDataEvent?.Invoke(CurrentRecipe);
             }
             catch (Exception ex)
@@ -236,26 +245,10 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
 
         private void CalculateMeasureData()
         {
-            MeasureMaxValue = MeasureData.Max(x => x.WarpageValue);
-            MeasureMinValue = MeasureData.Min(x => x.WarpageValue);
+            MeasureMaxValue = warpageVM!.MeasureData!.Max(x => x.WarpageValue);
+            MeasureMinValue = warpageVM.MeasureData!.Min(x => x.WarpageValue);
             MeasureDifferentialValue = MeasureMaxValue - MeasureMinValue;
         }
-
-
-
-        private void UpdateMeasureData(Position2D position2D, double WarpageValue)
-        {
-            Application.Current.Dispatcher.Invoke(() =>
-            {
-                if (MeasureData != null)
-                {
-                    MeasureData.Add(new WarpageMeasurePosition() { Index = MeasureData.Count, X = position2D.X, R = position2D.Y, WarpageValue = WarpageValue });
-
-                }
-            });
-
-        }
-
 
         [RelayCommand(CanExecute = nameof(CanExecute))]
         private async Task CreatePath()
@@ -288,8 +281,17 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         [RelayCommand(CanExecute = nameof(CanExecute))]
         private void AddLoop()
         {
-            WarpageLoopParam loopParam = new WarpageLoopParam { Index = WarpageMeasure!.MeasureLoop.Count + 1, X = 0, Angle = 0 };
-            WarpageMeasure.MeasureLoop.Add(loopParam);
+            if (IsLoopMeasure)
+            {
+                WarpageLoopParam loopParam = new WarpageLoopParam { Index = WarpageMeasure!.MeasureLoop.Count + 1, X = 0, Angle = 0 };
+                WarpageMeasure.MeasureLoop.Add(loopParam);
+            }
+            if (IsRowMeasure)
+            {
+                WarpageRowParam rowParam = new WarpageRowParam { Index = WarpageMeasure!.MeasureRow.Count + 1, X = 0, Y = 0 };
+                WarpageMeasure.MeasureRow.Add(rowParam);
+            }
+            
         }
 
         [RelayCommand(CanExecute = nameof(CanExecute))]
@@ -321,7 +323,9 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         {
             await Task.Run(() =>
               {
+                  Application.Current.Dispatcher.Invoke(() => {
                   WarpageMeasure!.MeasureLoop.Clear();
+                  
                   LoopCount = 30;
                   for (int i = 0; i < LoopCount; i++)
                   {
@@ -334,6 +338,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
 
                       WarpageMeasure!.MeasureLoop.Add(warpageLoop);
                   }
+                  });
               });
         }
 

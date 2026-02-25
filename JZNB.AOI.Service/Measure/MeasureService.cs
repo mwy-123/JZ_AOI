@@ -90,6 +90,7 @@ namespace JZNB.AOI.Service.Measure
             var str = Utils.TryFindResource("StartStr", "Start");
             LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name}:{str}", ModuleName);
 
+            CancellationTokenSource recipeCTS = new CancellationTokenSource();
 
             measureQueue.Enqueue(eMeasureFlow.Init);
             while (true)
@@ -106,44 +107,45 @@ namespace JZNB.AOI.Service.Measure
                         break;
 
                     case eMeasureFlow.CheckFlowState:
-                        if (GlobalData.EmergencyStop || GlobalData.AbortCurrentJob || GlobalData.AbortCurrentJob)
+                        if (GlobalData.EmergencyStop || GlobalData.AbortCurrentJob || GlobalData.AbortAllJob)
                         {
+                            recipeCTS.Cancel();
                             return false;
                         }
-                        GlobalData.JobEvent.WaitOne();                       
+                        GlobalData.JobEvent.WaitOne();
                         break;
                     case eMeasureFlow.ThetaAlignment:
-                        if (!thetaService!.Run(recipe))
+                        if (!thetaService!.Run(recipe, recipeCTS))
                         {
                             return false;
                         }
                         break;
                     case eMeasureFlow.OffsetAlignment:
-                        if (!offsetService!.Run(recipe))
+                        if (!offsetService!.Run(recipe, recipeCTS))
                         {
                             return false;
                         }
                         break;
                     case eMeasureFlow.DieShift:
-                        if (!dieShiftService!.Run(recipe))
+                        if (!dieShiftService!.Run(recipe, recipeCTS))
                         {
                             return false;
                         }
                         break;
                     case eMeasureFlow.Crack:
-                        if (!crackService!.Run(recipe))
+                        if (!crackService!.Run(recipe, recipeCTS))
                         {
                             return false;
                         }
                         break;
                     case eMeasureFlow.Warpage:
-                        if (!warpageService!.Run(recipe))
+                        if (!warpageService!.Run(recipe, recipeCTS))
                         {
                             return false;
                         }
                         break;
                     case eMeasureFlow.DieGap:
-                        if (!dieGapService!.Run(recipe))
+                        if (!dieGapService!.Run(recipe, recipeCTS))
                         {
                             return false;
                         }
@@ -154,7 +156,7 @@ namespace JZNB.AOI.Service.Measure
             }
 
             str = Utils.TryFindResource("EndStr", "End");
-            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}",ModuleName);
+            LogService.Instance.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
             return true;
         }
     }
