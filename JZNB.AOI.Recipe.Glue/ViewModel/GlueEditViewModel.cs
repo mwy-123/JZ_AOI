@@ -35,7 +35,7 @@ namespace JZNB.AOI.Recipe.Glue.ViewModel
 
         public void UnLoadedView(object sender, RoutedEventArgs e)
         {
-            throw new NotImplementedException();
+            
         }
     }
 }
