@@ -178,6 +178,10 @@ namespace JZNB.AOI.Controls.Views.Recipe
             // 计算notch的深度（像素）
             double notchDepthPixels = _notchDepth * Math.Min(cellWidth, cellHeight);
 
+            if (notchDepthPixels > 30)
+            {
+                notchDepthPixels = 30;
+            }
             // 计算notch的起点和终点角度（相对于中心）
             double startAngle = notchPositionRad - notchAngleRad / 2;
             double endAngle = notchPositionRad + notchAngleRad / 2;

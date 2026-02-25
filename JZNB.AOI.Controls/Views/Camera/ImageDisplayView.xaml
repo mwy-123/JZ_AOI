@@ -66,20 +66,24 @@
     </UserControl.Resources>
 
     <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="251*"/>
+            <ColumnDefinition Width="169*"/>
+        </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <!-- 图像显示区域 -->
-            <halcon:HSmartWindowControlWPF  Grid.Row="0"  x:Name="HalconWindow"/>
+        <halcon:HSmartWindowControlWPF  Grid.Row="0"  x:Name="HalconWindow" Grid.ColumnSpan="2" Margin="0,0,0,40" Grid.RowSpan="2"/>
 
 
         <!-- 状态栏 -->
         <hc:Card Grid.Row="1" 
                 Margin="{ StaticResource DefaultStatusBarMargin}"
                  Padding="10,6"
-                 Visibility="{Binding ShowStatusBar, ElementName=Root, Converter={StaticResource BoolToVis}}">
+                 Visibility="{Binding ShowStatusBar, ElementName=Root, Converter={StaticResource BoolToVis}}" Grid.ColumnSpan="2">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="20*"/>

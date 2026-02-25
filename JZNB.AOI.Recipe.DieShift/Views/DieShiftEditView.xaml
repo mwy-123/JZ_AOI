@@ -438,7 +438,7 @@
                                                 <TextBlock Text=":" VerticalAlignment="Center"/>
                                                 <ComboBox MinWidth="100" ItemsSource="{Binding AllActiveUnits}" SelectedItem="{Binding SelectedActiveUnit}" />
                                             </StackPanel>
-                                            <DataGrid Style="{DynamicResource DataGrid.Small}"  Margin="5" ItemsSource="{Binding ActiveDies}" SelectedItem="{Binding SelectedMeasureDie}" AutoGenerateColumns="False">
+                                            <DataGrid Style="{DynamicResource DataGrid.Small}"  Margin="5" ItemsSource="{Binding SelectUnitActiveDies}" SelectedItem="{Binding SelectedMeasureDie}" AutoGenerateColumns="False">
                                                 <DataGrid.Columns>
                                                     <DataGridTextColumn Header="{DynamicResource IndexStr}" IsReadOnly="True"  Binding="{Binding Index}"/>
                                                     <DataGridTextColumn Header="{DynamicResource XBaseValue}"  Binding="{Binding DieShiftArgs.XBase}"/>
@@ -448,18 +448,18 @@
                                                 </DataGrid.Columns>
                                             </DataGrid>
                                             <StackPanel Orientation="Horizontal">
-                                                <Button Margin="5" Content="{DynamicResource Set}" Command="{Binding SetOneUnitCommand}" />
+                                                <Button Margin="5" Content="{DynamicResource Set}" Command="{Binding SetAllUnitCommand}" />
                                             </StackPanel>
                                         </StackPanel>
                                     </GroupBox>
                                     <GroupBox Header="Load base value" Style="{DynamicResource BaseStyle}" Visibility="{Binding LoadBaseValueVisibility}">
                                         <StackPanel>
-                                            <Button HorizontalAlignment="Left" Content="{DynamicResource LoadStr}"/>
+                                            <Button HorizontalAlignment="Left" Content="{DynamicResource LoadStr}"  Command="{Binding LoadBaseValueCommand}" />
                                         </StackPanel>
                                     </GroupBox>
                                     <GroupBox Header="Test run and set base value" Style="{DynamicResource BaseStyle}" Visibility="{Binding TestRunSetBaseValueVisibility}">
                                         <StackPanel>
-                                            <Button HorizontalAlignment="Left" Content="Test run"/>
+                                            <Button HorizontalAlignment="Left" Content="Test run" Command="{Binding TestRunSetBaseValueCommand}"/>
                                         </StackPanel>
                                     </GroupBox>
 

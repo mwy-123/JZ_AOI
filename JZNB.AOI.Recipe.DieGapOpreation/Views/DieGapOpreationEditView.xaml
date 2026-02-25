@@ -389,47 +389,64 @@ Grid.ColumnSpan="4" Margin="10" Grid.RowSpan="4"/>
 
                 <TabItem Header="WaferMapping">
                     <Grid Margin="8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="2*"/>
-                            <ColumnDefinition Width="71*"/>
-                        </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8" Grid.ColumnSpan="2">
-                            <Button Content="加载WaferUnits"
-                                    Command="{Binding LoadWaferUnitsCommand}"
-                                    Width="120"
-                                    Margin="0,0,6,0"/>
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                            <Button Content="加载WaferMapping"
+                    Command="{Binding LoadWaferUnitsCommand}"
+                    Width="140"
+                    Margin="0,0,8,0"/>
                             <TextBlock Text="{Binding WaferMappingHint}" VerticalAlignment="Center"/>
                         </StackPanel>
 
-                        <Border BorderBrush="Gray" BorderThickness="1" Background="LightGray" Padding="4" Grid.ColumnSpan="2" Margin="0,27,0,27" Grid.RowSpan="3">
-                            <!--<local1:WaferMapControl ItemsSource="{Binding WaferUnits}"
-                                                   SelectedUnit="{Binding SelectedWaferMapUnit, Mode=TwoWay}"/>-->
-                        </Border>
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="3*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="2*"/>
+                            </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,0" Grid.ColumnSpan="2">
-                            <Button Content="添加为测高点"
-                                    Command="{Binding AddHeightPointFromSelectedUnitCommand}"
-                                    Width="110"
-                                    Margin="0,0,6,0"/>
-                            <Button Content="添加为拍照点"
-                                    Command="{Binding AddCapturePointFromSelectedUnitCommand}"
-                                    Width="110"
-                                    Margin="0,0,12,0"/>
+                            <Border Grid.Column="0" BorderBrush="Gray" BorderThickness="1" Background="LightGray" Padding="4">
+                                <local1:WaferMapControl ItemsSource="{Binding WaferUnits}"
+                                       SelectedUnit="{Binding SelectedWaferMapUnit, Mode=TwoWay}"/>
+                            </Border>
 
-                            <Button Content="执行测高+拍照(选中Unit)"
-                                    Command="{Binding ExecuteCaptureForSelectedUnitsCommand}"
-                                    Width="180"
-                                    Margin="0,0,6,0"/>
+                            <GridSplitter Grid.Column="1"
+                          Width="8"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch"
+                          Background="#22000000"/>
 
-                            <Button Content="执行流程(只跑选中Unit)"
-                                    Command="{Binding ExecuteFlowForSelectedUnitsCommand}"
-                                    Width="180"/>
+                            <GroupBox Grid.Column="2" Header="已选Units（单击晶圆图可反选）">
+                                <DataGrid ItemsSource="{Binding SelectedWaferMapUnits}"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          IsReadOnly="True"
+                          MinHeight="220"
+                          ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="R" Binding="{Binding Row}" Width="SizeToCells"/>
+                                        <DataGridTextColumn Header="C" Binding="{Binding Column}" Width="SizeToCells"/>
+                                        <DataGridTextColumn Header="X" Binding="{Binding StagePosition.X, StringFormat={}{0:F3}}" Width="SizeToCells"/>
+                                        <DataGridTextColumn Header="Y" Binding="{Binding StagePosition.Y, StringFormat={}{0:F3}}" Width="SizeToCells"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </GroupBox>
+                        </Grid>
+
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,0">
+                            <Button Content="执行流程（已选Units）"
+                    Command="{Binding ExecuteBatchForSelectedUnitsCommand}"
+                    Width="180"
+                    Margin="0,0,8,0"/>
+
+                            <Button Content="清空已选Units"
+                    Command="{Binding ClearSelectedUnitsCommand}"
+                    Width="140"/>
                         </StackPanel>
                     </Grid>
                 </TabItem>
