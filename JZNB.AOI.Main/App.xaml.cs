@@ -59,6 +59,8 @@ using JZNB.AOI.Recipe;
 using JZNB.AOI.Recipe.Crack;
 using JZNB.AOI.Recipe.DieGapOpreation;
 using JZNB.AOI.Recipe.DieShiftModule;
+using JZNB.AOI.Recipe.Glue.ViewModel;
+using JZNB.AOI.Recipe.Glue.Views;
 using JZNB.AOI.Recipe.SOH;
 using JZNB.AOI.Recipe.TTV;
 using JZNB.AOI.Recipe.TTV.ViewModel;
@@ -114,7 +116,7 @@ namespace JZNB.AOI.Main
             RegisterServices();
             ModuleInit();
             NavService.Build();
-            InitDatabase();//默认屏蔽掉
+            //InitDatabase();//默认屏蔽掉
             InitGlobalData();
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
             DispatcherUnhandledException += App_DispatcherUnhandledException;
@@ -453,6 +455,9 @@ namespace JZNB.AOI.Main
 
             NavService.Container.AddSingleton<TTVAxisViewModel>();
             NavService.Container.AddSingleton<TTVAxisStateViewModel>();
+
+            NavService.Container.AddSingleton<GlueEditView>();
+            NavService.Container.AddSingleton<GlueEditViewModel>();
 
         }
         void RegisterEFEMService()
