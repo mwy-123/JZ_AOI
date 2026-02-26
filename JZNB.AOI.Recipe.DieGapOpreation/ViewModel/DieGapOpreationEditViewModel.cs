@@ -577,7 +577,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
             bi.BeginInit();
             bi.CacheOption = BitmapCacheOption.OnLoad;
             bi.StreamSource = ms;
-            bi.EndInit();
+            bi.EndInit(); 
             bi.Freeze();
             return bi;
         }
