@@ -1,6 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using JZNB.AOI.Recipe.SOH.ViewModel;
 using System;
+using System;
+using System.Collections.Generic;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -21,9 +22,20 @@ namespace JZNB.AOI.Recipe.SOH.Views
     /// </summary>
     public partial class SOHEditView : UserControl
     {
+        public SOHEditViewModel ViewModel { get; private set; }
+
         public SOHEditView()
         {
             InitializeComponent();
+            ViewModel = new SOHEditViewModel();
+            DataContext = ViewModel;
+        }
+
+        public SOHEditView(SOHEditViewModel viewModel)
+        {
+            InitializeComponent();
+            ViewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
+            DataContext = ViewModel;
         }
     }
 }

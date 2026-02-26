@@ -111,8 +111,8 @@ namespace JZNB.AOI.Model.RecipeModel
             set { _diegapopreation = value; }
         }
 
-        private SOH _soh = new SOH();
-        public SOH SOH
+        private SOHModel _soh = new SOHModel();
+        public SOHModel SOH
         {
             get { return _soh; }
             set { _soh = value; }
