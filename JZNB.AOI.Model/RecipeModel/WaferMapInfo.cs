@@ -53,6 +53,7 @@ namespace JZNB.AOI.Model.RecipeModel
             set => SetProperty(ref _unitStep, value);
         }
 
+        //所有Unit的集合
         private List<List<UnitInfo>> unitInfos = new List<List<UnitInfo>>();
         public List<List<UnitInfo>> UnitInfos
         {

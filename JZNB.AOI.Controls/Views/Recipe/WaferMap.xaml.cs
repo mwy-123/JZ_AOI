@@ -70,6 +70,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
         private static void OnSelectedUnitChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var control = d as WaferMap;
+     
             // 可以在这里添加集合变更时的逻辑
             control?.OnSelectedUnitChanged(e.OldValue, e.NewValue);
         }
@@ -104,8 +105,12 @@ namespace JZNB.AOI.Controls.Views.Recipe
         private static void OnDrawWaferMapInfoChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var control = d as WaferMap;
-            // 可以在这里添加集合变更时的逻辑
-            control?.DrawWaferMapInfoChanged(e.OldValue, e.NewValue);
+            if(control.ItemSource != null)
+            {
+                // 可以在这里添加集合变更时的逻辑
+                control?.DrawWaferMapInfoChanged(e.OldValue, e.NewValue);
+            }
+            
         }
         private Dictionary<string,UnitInfo> _activeUnits;
         private void DrawWaferMapInfoChanged(object oldValue, object newValue)
@@ -145,6 +150,8 @@ namespace JZNB.AOI.Controls.Views.Recipe
         public WaferMap()
         {
             InitializeComponent();
+            ItemSource = new DrawWaferMapInfo();
+           
             this.Loaded += WaferMapControl_Loaded;
         }
 
