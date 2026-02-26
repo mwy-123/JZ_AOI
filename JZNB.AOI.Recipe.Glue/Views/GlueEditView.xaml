@@ -26,13 +26,112 @@
                 </Grid.RowDefinitions>
                 <TabControl>
                     <TabItem Header="{DynamicResource TopGrabSettingStr}">
-                        <TextBlock Text="hello" VerticalAlignment="Bottom"/>
+                        <!--TopGrab-->
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+                            <Label Content="{DynamicResource TopGrabPositionStr}" Style="{StaticResource LabelInfo}" HorizontalAlignment="Stretch"/>
+                            <StackPanel Grid.Row="1" Orientation="Horizontal">  
+                                <Button Content="{DynamicResource AddStr}" Style="{StaticResource CommonButton}" Margin="3"
+                                    Command="{Binding AddTopGrabPositionCommand}"/>
+                                <Button Content="{DynamicResource ClearStr}" Style="{StaticResource CommonButton}" Margin="3"
+                                    Command="{Binding ClearTopGrabPositionCommand}"/>
+                                <Button Content="{DynamicResource Grab}" Style="{StaticResource CommonButton}" Margin="3" 
+                                    Command="{Binding TopGrabCommand}"/>
+                            </StackPanel>
+                            <DataGrid Grid.Row="2" ItemsSource="{Binding TopGrabPositions}" Style="{StaticResource CommonDataGridStyle}"
+                                      VerticalScrollBarVisibility="Auto">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="X" Binding="{Binding X}" MinWidth="120"/>
+                                    <DataGridTextColumn Header="Y" Binding="{Binding Y}" MinWidth="120"/>
+                                    <DataGridTextColumn Header="Z" Binding="{Binding Z}" MinWidth="120"/>
+                                    <DataGridTextColumn Header="Theta" Binding="{Binding Theta}" MinWidth="120"/>
+                                    <DataGridTemplateColumn Header="{DynamicResource Operation}" Width="*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Content="{DynamicResource Delete}" Command="{Binding DataContext.DeleteTopGrabPositionCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}" Margin="2" Style="{StaticResource ButtonDanger}"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
                     </TabItem>
                     <TabItem Header="{DynamicResource LeftGrabSettingStr}">
-
+                        <!--LeftGrab-->
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+                            <Label Content="{DynamicResource LeftGrabPositionStr}" Style="{StaticResource LabelInfo}" HorizontalAlignment="Stretch"/>
+                            <StackPanel Grid.Row="1" Orientation="Horizontal">
+                                <Button Content="{DynamicResource AddStr}" Style="{StaticResource CommonButton}" Margin="3"
+                                    Command="{Binding AddLeftGrabPositionCommand}"/>
+                                <Button Content="{DynamicResource ClearStr}" Style="{StaticResource CommonButton}" Margin="3"
+                                    Command="{Binding ClearLeftGrabPositionCommand}"/>
+                                <Button Content="{DynamicResource Grab}" Style="{StaticResource CommonButton}" Margin="3" 
+                                    Command="{Binding LeftGrabCommand}"/>
+                            </StackPanel>
+                            <DataGrid Grid.Row="2" ItemsSource="{Binding LeftGrabPositions}" Style="{StaticResource CommonDataGridStyle}"
+               VerticalScrollBarVisibility="Auto">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="X" Binding="{Binding X}" MinWidth="120"/>
+                                    <DataGridTextColumn Header="Y" Binding="{Binding Y}" MinWidth="120"/>
+                                    <DataGridTextColumn Header="Z" Binding="{Binding Z}" MinWidth="120"/>
+                                    <DataGridTextColumn Header="Theta" Binding="{Binding Theta}" MinWidth="120"/>
+                                    <DataGridTemplateColumn Header="{DynamicResource Operation}" Width="*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Content="{DynamicResource Delete}" Command="{Binding DataContext.DeleteLeftGrabPositionCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                             CommandParameter="{Binding}" Margin="2" Style="{StaticResource ButtonDanger}"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
                     </TabItem>
                     <TabItem Header="{DynamicResource RightGrabSettingStr}">
-
+                        <!--RightGrab-->
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+                            <Label Content="{DynamicResource RightGrabPositionStr}" Style="{StaticResource LabelInfo}" HorizontalAlignment="Stretch"/>
+                            <StackPanel Grid.Row="1" Orientation="Horizontal">
+                                <Button Content="{DynamicResource AddStr}" Style="{StaticResource CommonButton}" Margin="3"
+                     Command="{Binding AddRightGrabPositionCommand}"/>
+                                <Button Content="{DynamicResource ClearStr}" Style="{StaticResource CommonButton}" Margin="3"
+                     Command="{Binding ClearRightGrabPositionCommand}"/>
+                                <Button Content="{DynamicResource Grab}" Style="{StaticResource CommonButton}" Margin="3" 
+                     Command="{Binding RightGrabCommand}"/>
+                            </StackPanel>
+                            <DataGrid Grid.Row="2" ItemsSource="{Binding RightGrabPositions}" Style="{StaticResource CommonDataGridStyle}"
+VerticalScrollBarVisibility="Auto">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="X" Binding="{Binding X}" MinWidth="120"/>
+                                    <DataGridTextColumn Header="Y" Binding="{Binding Y}" MinWidth="120"/>
+                                    <DataGridTextColumn Header="Z" Binding="{Binding Z}" MinWidth="120"/>
+                                    <DataGridTextColumn Header="Theta" Binding="{Binding Theta}" MinWidth="120"/>
+                                    <DataGridTemplateColumn Header="{DynamicResource Operation}" Width="*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Content="{DynamicResource Delete}" Command="{Binding DataContext.DeleteRightGrabPositionCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+              CommandParameter="{Binding}" Margin="2" Style="{StaticResource ButtonDanger}"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
                     </TabItem>
                 </TabControl>
                 <CheckBox Grid.Row="1" x:Name="chkMotion" Content="Motion" Style="{StaticResource CheckBoxBaseStyle}" Margin="5"/>
@@ -44,7 +143,6 @@
                     </Popup.PlacementRectangle>
                 </Popup>
             </Grid>
-
         </Border>
         <Border Grid.Column="1" Margin="0,0,5,0" BorderThickness="1" BorderBrush="Gray">
             <TabControl>

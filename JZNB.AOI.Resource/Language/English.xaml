@@ -252,6 +252,13 @@
     <sys:String x:Key="TopGrabSettingStr">Top Grab Setting</sys:String>
     <sys:String x:Key="LeftGrabSettingStr">Left Grab Setting</sys:String>
     <sys:String x:Key="RightGrabSettingStr">Right Grab Setting</sys:String>
+    <sys:String x:Key="TopGrabPositionStr">Top Grab Position</sys:String>
+    <sys:String x:Key="LeftGrabPositionStr">Left Grab Position</sys:String>
+    <sys:String x:Key="RightGrabPositionStr">Right Grab Position</sys:String>
+    <sys:String x:Key="ClearStr">Clear</sys:String>
+    <sys:String x:Key="PositionsAreEmptyStr">Positions Are Empty</sys:String>
+    <sys:String x:Key="CannotGetImageStr">Can not Get Image</sys:String>
+    <sys:String x:Key="CurrentRecipeIsNullStr">Current Recipe Is Null</sys:String>
 
     <!--dxm-->
 

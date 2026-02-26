@@ -256,7 +256,13 @@
     <sys:String x:Key="TopGrabSettingStr">上相机拍图设置</sys:String>
     <sys:String x:Key="LeftGrabSettingStr">左相机拍图设置</sys:String>
     <sys:String x:Key="RightGrabSettingStr">右相机拍图设置</sys:String>
-
+    <sys:String x:Key="TopGrabPositionStr">上相机拍照位置</sys:String>
+    <sys:String x:Key="LeftGrabPositionStr">左相机拍照位置</sys:String>
+    <sys:String x:Key="RightGrabPositionStr">右相机拍照位置</sys:String>
+    <sys:String x:Key="ClearStr">清空</sys:String>
+    <sys:String x:Key="PositionsAreEmptyStr">位置为空</sys:String>
+    <sys:String x:Key="CannotGetImageStr">未获得图像数据</sys:String>
+    <sys:String x:Key="CurrentRecipeIsNullStr">当前配方是空</sys:String>
     <!--dxm-->
 
     <sys:String x:Key="DieGapStr">芯片Gap数据</sys:String>
