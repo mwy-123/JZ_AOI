@@ -133,6 +133,8 @@ namespace JZNB.AOI.Model.RecipeModel
             set { _TTVMeasure = value; }
         }
 
+        public GlueMeasureInfo  Glue { get; set; }=new GlueMeasureInfo();
+
         public static MeasureRecipe RunningLoad(string filePath)
         {
             return LoadReicipe(filePath);

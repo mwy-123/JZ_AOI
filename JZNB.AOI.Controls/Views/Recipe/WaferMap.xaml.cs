@@ -1,20 +1,9 @@
 ﻿using JZNB.AOI.Model;
 using JZNB.AOI.Model.Recipe;
-using OpenCvSharp;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Security.Cryptography.Xml;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
 using System.Windows.Shapes;
 using Point = System.Windows.Point;
 using Rect = System.Windows.Rect;
@@ -70,6 +59,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
         private static void OnSelectedUnitChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var control = d as WaferMap;
+     
             // 可以在这里添加集合变更时的逻辑
             control?.OnSelectedUnitChanged(e.OldValue, e.NewValue);
         }
@@ -104,8 +94,12 @@ namespace JZNB.AOI.Controls.Views.Recipe
         private static void OnDrawWaferMapInfoChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var control = d as WaferMap;
-            // 可以在这里添加集合变更时的逻辑
-            control?.DrawWaferMapInfoChanged(e.OldValue, e.NewValue);
+            if(control.ItemSource != null)
+            {
+                // 可以在这里添加集合变更时的逻辑
+                control?.DrawWaferMapInfoChanged(e.OldValue, e.NewValue);
+            }
+            
         }
         private Dictionary<string,UnitInfo> _activeUnits;
         private void DrawWaferMapInfoChanged(object oldValue, object newValue)
@@ -145,6 +139,8 @@ namespace JZNB.AOI.Controls.Views.Recipe
         public WaferMap()
         {
             InitializeComponent();
+            ItemSource = new DrawWaferMapInfo();
+           
             this.Loaded += WaferMapControl_Loaded;
         }
 
@@ -178,6 +174,10 @@ namespace JZNB.AOI.Controls.Views.Recipe
             // 计算notch的深度（像素）
             double notchDepthPixels = _notchDepth * Math.Min(cellWidth, cellHeight);
 
+            if (notchDepthPixels > 30)
+            {
+                notchDepthPixels = 30;
+            }
             // 计算notch的起点和终点角度（相对于中心）
             double startAngle = notchPositionRad - notchAngleRad / 2;
             double endAngle = notchPositionRad + notchAngleRad / 2;
@@ -760,6 +760,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
             }
             lastSelectedDie = selectedDie;
         }
+
         private void ChangeSelectedUnit(WaferDie die)
         {
             if (die != null)

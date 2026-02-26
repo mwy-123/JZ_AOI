@@ -1,6 +1,7 @@
 ﻿
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
+using System.Xml.Serialization;
 
 namespace JZNB.AOI.Common
 {
@@ -1058,6 +1059,7 @@ namespace JZNB.AOI.Common
     /// <summary>
     /// 放大倍率枚举
     /// </summary>
+    /// 
     public enum Magnification
     {
         /// <summary>

@@ -151,6 +151,14 @@ namespace JZNB.AOI.Model.RecipeModel
             }
         }
 
+        public List<UnitInfo> BaseVales
+        {
+            get => _referenceUnits;
+            set
+            {
+                SetProperty(ref _referenceUnits, value);
+            }
+        }
 
         private string _runningMarksPath = "";
         public void SetRunningMarksPath(string path)

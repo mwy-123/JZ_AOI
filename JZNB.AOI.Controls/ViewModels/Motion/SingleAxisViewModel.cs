@@ -168,18 +168,22 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                         _ => dbpos
                     };
 
-                    if (!motionSafety!.CheckTopPinCylinder(dbMovePos))
-                    {
-                        return;
-                    }
+                    
 
                     if (IsRelativeMode)
                     {
+                        if (!motionSafety!.CheckTopPinCylinder(dbMovePos))
+                        {
+                            return;
+                        }
                         double pos = axisDir ? dbMovePos : dbMovePos * (-1);
                         axis.MoveRelative(pos);
                     }
                     else if (IsAbsoluteMode)
                     {
+                        if (!motionSafety!.CheckTopPinCylinder())
+                            return;
+                        
                         axis.MoveAbsolute(dbMovePos);
                     }
 

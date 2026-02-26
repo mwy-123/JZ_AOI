@@ -89,7 +89,7 @@
             <Grid Margin="5" Grid.Column="1"> 
                 <TabControl SelectedItem="{Binding SelectedTabItem}">
                     <TabItem Header="{DynamicResource WaferMap}">
-                        <recipeControls:WaferMap ItemSource="{Binding DrawWaferMapInfo}" SelectedUnit="{Binding SelectedUnit}" />
+                         <recipeControls:WaferMap ItemSource="{Binding DrawWaferMapInfo}" SelectedUnit="{Binding SelectedUnit}" />
                         <!--<recipeControls:WaferMapControl ItemsSource="{Binding UnitInfos}" SelectedUnit="{Binding SelectedUnit}" />-->
                     </TabItem>
                     <TabItem Header="{DynamicResource VisionView}">

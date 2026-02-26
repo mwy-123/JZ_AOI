@@ -131,6 +131,7 @@
     <ProjectReference Include="..\JZNB.AOI.Recipe.DieGapOpreation\JZNB.AOI.Recipe.DieGapOpreation.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Recipe.Crack\JZNB.AOI.Recipe.Crack.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Recipe.DieShift\JZNB.AOI.Recipe.DieShiftModule.csproj" />
+    <ProjectReference Include="..\JZNB.AOI.Recipe.Glue\JZNB.AOI.Recipe.Glue.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Recipe.TTV\JZNB.AOI.Recipe.TTV.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Recipe.Warpagr\JZNB.AOI.Recipe.Warpage.csproj" />
     <ProjectReference Include="..\JZNB.AOI.Recipe\JZNB.AOI.Recipe.csproj" />

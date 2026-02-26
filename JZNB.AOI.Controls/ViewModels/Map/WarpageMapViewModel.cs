@@ -123,9 +123,10 @@ namespace JZNB.AOI.Controls.ViewModels.Map
             // 图像坐标转换为像素坐标
             var pixelPoint = GetImagePixel(clickPoint);
 
+            pixelPoint = new Point(156,2461);
             // 像素坐标转换为机械坐标
             var stagePoint = GetStageCoordinate(pixelPoint);
-            stagePoint = new Position2D(stagePoint.X, stagePoint.Y - 65);
+            stagePoint = new Position2D(stagePoint.X, stagePoint.Y - 64.887);
             // 创建点
             var point = new MeasurePointViewModel
             {
