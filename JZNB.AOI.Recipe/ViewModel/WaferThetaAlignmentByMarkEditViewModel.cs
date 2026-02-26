@@ -356,8 +356,27 @@ namespace JZNB.AOI.Recipe.ViewModel
             Angle = HalconService.CalculateAngleRadians2PI(leftMarkStage, rightMarkStage);
 
             var angle = GetWaferAngle(leftMarkStage, rightMarkStage);
+            double offsetAngle = 0;
+            if(Math.Abs(angle) > 45)
+            {
+                //y轴
+                if (angle < 0)
+                {
+                    offsetAngle = 90 - Math.Abs(angle);
+                }
+                else
+                {
+                    offsetAngle = Math.Abs(angle) - 90 ;
+                }
+            }
+            else
+            {
+                //x轴
+                offsetAngle = angle;
+            }
             var curAngle = AxisR.GetPosition();
-            _moveAngle = curAngle + Angle;
+            _moveAngle = curAngle + offsetAngle;
+            Angle = -offsetAngle;
         }
 
         private double GetWaferAngle(Position2D point1, Position2D point2)

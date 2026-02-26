@@ -85,8 +85,8 @@ namespace JZNB.AOI.Service.Motion
                 else
                     Protocol = (int)EthernetCommOption.ACSC_SOCKET_STREAM_PORT;
                 Thread.Sleep(500);
-                //Channel.OpenCommEthernet(ip, Protocol);
-                Channel.OpenCommSimulator(); //模拟通讯
+                Channel.OpenCommEthernet(ip, Protocol);
+                //Channel.OpenCommSimulator(); //模拟通讯
                 ClosePEGAndLocationMapping();
                 IoControl = new IoControl(Channel);
 
@@ -390,7 +390,7 @@ namespace JZNB.AOI.Service.Motion
                     // Channel.WriteVariable((float)increamentXZ, "Increament_XZ");
                     Channel.WriteVariable((float)0, "Y_COM");
                     Channel.WriteVariable((float)1, "X_COM");
-                    Thread.Sleep(50);
+                    Thread.Sleep(200);
                     //X轴运动到飞拍的终点
                     AxisX.MoveAbsolute(pointX.LastOrDefault() + (dir ? 1 : -1));
                     Thread.Sleep(10);

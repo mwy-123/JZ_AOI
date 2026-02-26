@@ -431,15 +431,16 @@
                                     <GroupBox Header="Set all unit" Style="{DynamicResource BaseStyle}" Visibility="{Binding SetAllUnitVisibility}">
                                         <StackPanel>
                                             <Grid MaxWidth="600" MaxHeight="600">
-                                                <recipeControls:WaferMap ItemSource="{Binding DrawWaferMapInfo}" SelectedUnit="{Binding SelectedUnit}" />
+                                                <recipeControls:WaferMap MinHeight="400" ItemSource="{Binding DrawWaferMapInfo}" SelectedUnit="{Binding SelectedUnit}"  />
                                             </Grid>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                                                 <TextBlock Text="Select edit unit" VerticalAlignment="Center"/>
                                                 <TextBlock Text=":" VerticalAlignment="Center"/>
                                                 <ComboBox MinWidth="100" ItemsSource="{Binding AllActiveUnits}" SelectedItem="{Binding SelectedActiveUnit}" />
                                             </StackPanel>
-                                            <DataGrid Style="{DynamicResource DataGrid.Small}"  Margin="5" ItemsSource="{Binding SelectUnitActiveDies}" SelectedItem="{Binding SelectedMeasureDie}" AutoGenerateColumns="False">
+                                            <DataGrid Style="{DynamicResource DataGrid.Small}"  Margin="5" ItemsSource="{Binding AllUnitDies}" SelectedItem="{Binding AllUnitSelectedDie}" AutoGenerateColumns="False">
                                                 <DataGrid.Columns>
+                                                    <DataGridTextColumn Header="{DynamicResource Unit}"  Binding="{Binding Unit}"/>
                                                     <DataGridTextColumn Header="{DynamicResource IndexStr}" IsReadOnly="True"  Binding="{Binding Index}"/>
                                                     <DataGridTextColumn Header="{DynamicResource XBaseValue}"  Binding="{Binding DieShiftArgs.XBase}"/>
                                                     <DataGridTextColumn Header="{DynamicResource YBaseValue}"  Binding="{Binding DieShiftArgs.YBase}"/>

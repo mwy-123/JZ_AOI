@@ -189,7 +189,7 @@ namespace JZNB.AOI.Service.Motion
             }
             catch
             {
-                LogService.Instance.Warn($"写IO输出OP{nCardID}失败", logModule);
+                LogService.Instance.Warn($"写IO输出OP{nCardID}.{nBit}失败", logModule);
                 return false;
             }
         }

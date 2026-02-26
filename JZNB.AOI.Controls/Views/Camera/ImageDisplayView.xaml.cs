@@ -96,6 +96,15 @@ namespace JZNB.AOI.Controls.Views.Camera
             }
         }
 
+        /// <summary>
+        /// 绘制ROI模式--点击绘制
+        /// </summary>
+        public bool IsRoiDarwing { get; set; } = false;
+
+        /// <summary>
+        /// 绘制ROI颜色,目前只在点击绘制模式生效
+        /// </summary>
+        public string color { get; set; } = "red";
         #endregion
 
         #region 依赖属性 - 状态
@@ -549,6 +558,7 @@ namespace JZNB.AOI.Controls.Views.Camera
                 // 挂接鼠标事件
                 HalconWindow.HMouseMove += OnHMouseMove;
                 HalconWindow.HMouseWheel += OnHMouseWheel;
+                HalconWindow.HMouseDown += OnHMouseClick;
 
                 CurrentHWinow = HalconWindow.HalconWindow;
 
@@ -585,11 +595,33 @@ namespace JZNB.AOI.Controls.Views.Camera
                 {
                     HalconWindow.HMouseMove -= OnHMouseMove;
                     HalconWindow.HMouseWheel -= OnHMouseWheel;
+                    HalconWindow.HMouseDown -= OnHMouseClick;
                 }
                 catch { }
             }
             _isHwindowInit = false;
         }
+
+        #endregion
+
+        #region 绘制时间声明
+
+        public event EventHandler<RoiCreatedEventArgs>? RoiCreated;
+
+        public class RoiCreatedEventArgs : EventArgs
+        {
+            public RoiItem CreatedRoi { get; }
+            public double ClickRow { get; }
+            public double ClickColumn { get; }
+
+            public RoiCreatedEventArgs(RoiItem roi, double row, double col)
+            {
+                CreatedRoi = roi;
+                ClickRow = row;
+                ClickColumn = col;
+            }
+        }
+
 
         #endregion
 
@@ -613,6 +645,26 @@ namespace JZNB.AOI.Controls.Views.Camera
             {
                 ZoomInfoText = $"{CurrentZoom * 100:F0}%";
             });
+        }
+
+        private void OnHMouseClick(object sender, HSmartWindowControlWPF.HMouseEventArgsWPF e)
+        {
+            if (IsRoiDarwing)
+            {
+                //SOH点位绘制用，如需使用要写自己的实现
+                var createdRoi = DrawRectangleImgPt(e.Row, e.Column, color, ROILayer.ListROIs.Count.ToString());
+                IsRoiDarwing = false;
+
+                // 触发点击ROI创建事件
+                if (createdRoi != null)
+                {
+                    // 同时触发通用ROI创建事件
+                    RoiCreated?.Invoke(this, new RoiCreatedEventArgs(
+                        createdRoi,
+                        e.Row,
+                        e.Column));
+                }
+            }
         }
 
         /// <summary>
@@ -913,6 +965,52 @@ namespace JZNB.AOI.Controls.Views.Camera
             }
         }
 
+        public RoiItem DrawRectangleImgPt(double ImgRow, double ImgCol, string color, string roiName = "")
+        {
+            if (ROILayer == null) return null;
+
+            try
+            {
+                double centerRow = ImgRow;
+                double centerCol = ImgCol;
+                double halfWidth = 50;
+                double halfHeight = 50;
+
+                double row1 = centerRow - halfHeight;
+                double col1 = centerCol - halfWidth;
+                double row2 = centerRow + halfHeight;
+                double col2 = centerCol + halfWidth;
+
+                // 创建矩形 ROI（使用默认位置或图像中心）
+                RoiItem rectangle = new RoiItem
+                {
+                    RoiName = roiName,
+                    IsVisible = true,
+                    RoiType = RoiType.Rectangle,
+                    X = (int)col1,                    // X = Col1
+                    Y = (int)row1,                    // Y = Row1
+                    Width = (int)(col2 - col1),       // Width = Col2 - Col1
+                    Height = (int)(row2 - row1),       // Height = Row2 - Row1
+                    DrawColor = color
+                };
+
+                if (string.IsNullOrEmpty(roiName))
+                {
+                    // 分配名称
+                    AssignRoiName(rectangle);
+                }
+
+                // 添加到图层（内部会创建 DrawingObject 并附加到窗口）
+                ROILayer.AddROI(rectangle);
+                return rectangle;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"绘制矩形ROI失败: {ex.Message}", LogSource);
+                return null;
+            }
+        }
+
         public RoiItem DrawRectangle2(string roiName = "")
         {
             if (ROILayer == null) return null;
@@ -1065,6 +1163,32 @@ namespace JZNB.AOI.Controls.Views.Camera
             }
         }
 
+        /// <summary>
+        /// 根据外部传入ROI的List，重新调用DrawRectangleImgPt进行ROI创建，因为没有序列化绘制对象，
+        /// 所以只能通过重新创建ROI的方式来达到复显的目的，当然也可以自己实现序列化绘制对象来达到目的，这里只是提供一个简单的方案
+        /// </summary>
+        /// <param name="roi"></param>
+
+        public void InitDrawRoi(List<RoiItem> RoiItems)
+        {
+            //先清除现有ROI
+            ROILayer.Clear();
+
+            // 根据外部传入的ROI列表重新创建ROI
+            if (RoiItems != null && RoiItems.Count > 0)
+            {
+                foreach (var roiItem in RoiItems)
+                {
+                    if (roiItem == null) continue;
+                    DrawRectangleImgPt(roiItem.CenterRow, roiItem.CenterCol, roiItem.DrawColor, roiItem.RoiName);
+                }
+
+                // 标记ROI图层需要重绘
+                ROILayer.MarkDirty();
+                // 请求重新渲染
+                RequestRender();
+            }
+        }
         /// <summary>
         /// 指定ROI附加显示出来
         /// </summary>

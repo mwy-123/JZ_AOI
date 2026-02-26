@@ -1,17 +1,21 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using JZNB.AOI.Common;
+using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Recipe;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using Microsoft.Extensions.DependencyInjection;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Media.Media3D;
 
 namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
 {
@@ -204,6 +208,44 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             
         }
 
+        [RelayCommand]
+        private void FlyWaferMap()
+        {
+            _dieMarkImages.Dispose();
+            _dieMarkImages  = new BlockingCollection<MarkImageInfo>();
+            var camera = _cameraService.GetCamera("RedLightCamera");
+            camera.StartIOGrab();
+            camera.IndexedFrameArrived -= Camera_IndexedFrameArrived;
+            camera.IndexedFrameArrived += Camera_IndexedFrameArrived; 
+            var grabPos = new List<List<Position3D>>() ;
+            var pos1 = new List<Position3D>() { new Position3D(187, 242, -33) , new Position3D(185, 242, -33) , new Position3D(183, 242, -33) };
+
+            grabPos.Add(pos1);
+            if (!_motionService.InterpolationMoveDirX(grabPos))
+            {
+               
+            }
+            camera.IndexedFrameArrived -= Camera_IndexedFrameArrived;
+
+            var d =  _dieMarkImages.Count;
+            var xpos = _motionService.GetXYZRStagePos();
+        }
+        private void Camera_IndexedFrameArrived(object? sender, KeyValuePair<ulong, FrameData> e)
+        {
+            if (e.Key == null || e.Value == null)
+            {
+                LogService.Error($"Camera_IndexedFrameArrived:{e.Key},{e.Value} is NULL!", "DieShiftService");
+                _dieMarkImages.Dispose();
+                return;
+            }
+            var key = e.Key;
+            var image = e.Value;
+            var markImageInfo = new MarkImageInfo((int)key, image);
+
+            _dieMarkImages.TryAdd(markImageInfo);
+        }
+        //线程安全队列存储采集的图片
+        BlockingCollection<MarkImageInfo> _dieMarkImages = new BlockingCollection<MarkImageInfo>();
         private List<Position2D> GetWaferMapPos()
         {
            

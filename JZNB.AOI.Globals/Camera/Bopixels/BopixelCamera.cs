@@ -22,7 +22,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
     /// <summary>
     /// Bopixel 采集卡相机
     /// </summary>
-    public class BopixelCamera : ObservableObject,ICamera
+    public class BopixelCamera : ObservableObject, ICamera
     {
         #region 私有字段
 
@@ -41,6 +41,8 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// 丢帧计数器
         /// </summary>
         private ulong _lostImageIndex = 0;
+
+        private ulong ioTriggerIndex = 0;
 
 
         /// <summary>
@@ -169,7 +171,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// <summary>
         /// 带索引的帧到达事件（用于硬触发排序）
         /// </summary>
-        public event EventHandler<KeyValuePair<DieLocaInfo, FrameData>>? IndexedFrameArrived;
+        public event EventHandler<KeyValuePair<ulong, FrameData>>? IndexedFrameArrived;
 
         #endregion
 
@@ -280,62 +282,62 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
 
         public bool Connect()
         {
-                if (IsConnected) return true;
+            if (IsConnected) return true;
 
-                try
-                {
-                    Status = CameraStatus.Connecting;
+            try
+            {
+                Status = CameraStatus.Connecting;
 
-                    // 使用配置的固件模式和链路配置打开
-                    if (!_adapter.Open(_config.FirmwareMode, _config.LinkConfiguration))
-                    {
-                        OnPropertyChanged(nameof(IsConnected));
-                        OnError(-1, $"打开设备失败: {_adapter.GetLastError()}");
-                        Status = CameraStatus.Error;
-                        return false;
-                    }
-                    OnPropertyChanged(nameof(IsConnected));
-                    RefreshCameraInfo();
-                    Status = CameraStatus.Connected;
-                    LogService.Instance.Info($"[{Id}] 连接成功", "Bopixel");
-                    return true;
-                }
-                catch (Exception ex)
+                // 使用配置的固件模式和链路配置打开
+                if (!_adapter.Open(_config.FirmwareMode, _config.LinkConfiguration))
                 {
                     OnPropertyChanged(nameof(IsConnected));
-                    OnError(-1, $"连接异常: {ex.Message}");
+                    OnError(-1, $"打开设备失败: {_adapter.GetLastError()}");
                     Status = CameraStatus.Error;
                     return false;
                 }
+                OnPropertyChanged(nameof(IsConnected));
+                RefreshCameraInfo();
+                Status = CameraStatus.Connected;
+                LogService.Instance.Info($"[{Id}] 连接成功", "Bopixel");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                OnPropertyChanged(nameof(IsConnected));
+                OnError(-1, $"连接异常: {ex.Message}");
+                Status = CameraStatus.Error;
+                return false;
+            }
         }
 
         public bool Disconnect()
         {
-                if (!IsConnected) return true;
+            if (!IsConnected) return true;
 
-                try
+            try
+            {
+                if (IsGrabbing)
                 {
-                    if (IsGrabbing)
-                    {
-                        StopGrabbing();
-                    }
-
-                    if (!_adapter.Close())
-                    {
-                        OnPropertyChanged(nameof(IsConnected));
-                        OnError(-1, $"关闭设备失败: {_adapter.GetLastError()}");
-                        return false;
-                    }
-                    OnPropertyChanged(nameof(IsConnected));
-                    Status = CameraStatus.Disconnected;
-                    LogService.Instance.Info($"[{Id}] 已断开连接", "Bopixel");
-                    return true;
+                    StopGrabbing();
                 }
-                catch (Exception ex)
+
+                if (!_adapter.Close())
                 {
-                    OnError(-1, $"断开连接异常: {ex.Message}");
+                    OnPropertyChanged(nameof(IsConnected));
+                    OnError(-1, $"关闭设备失败: {_adapter.GetLastError()}");
                     return false;
                 }
+                OnPropertyChanged(nameof(IsConnected));
+                Status = CameraStatus.Disconnected;
+                LogService.Instance.Info($"[{Id}] 已断开连接", "Bopixel");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                OnError(-1, $"断开连接异常: {ex.Message}");
+                return false;
+            }
         }
 
         private void RefreshCameraInfo()
@@ -367,67 +369,69 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
 
         public bool StartGrabbing(uint bufferCount)
         {
-                if (!IsConnected)
+            if (!IsConnected)
+            {
+                OnError(-1, "相机未连接");
+                return false;
+            }
+
+            if (IsGrabbing) return true;
+
+            try
+            {
+                // 启动帧处理任务
+                ioTriggerIndex = 0;
+                StartFrameProcessing();
+
+                if (!_adapter.StartCapture(bufferCount, OnFrameArrived))
                 {
-                    OnError(-1, "相机未连接");
-                    return false;
-                }
-
-                if (IsGrabbing) return true;
-
-                try
-                {
-                    // 启动帧处理任务
-                    StartFrameProcessing();
-
-                    if (!_adapter.StartCapture(bufferCount, OnFrameArrived))
-                    {
-                        OnError(-1, $"启动采集失败: {_adapter.GetLastError()}");
-                        StopFrameProcessing();
-                        return false;
-                    }
-
-                    _isGrabStopped = false;
-                    Status = CameraStatus.Grabbing;
-                    return true;
-                }
-                catch (Exception ex)
-                {
-                    OnError(-1, $"启动采集异常: {ex.Message}");
+                    OnError(-1, $"启动采集失败: {_adapter.GetLastError()}");
                     StopFrameProcessing();
                     return false;
                 }
+
+                _isGrabStopped = false;
+                Status = CameraStatus.Grabbing;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                OnError(-1, $"启动采集异常: {ex.Message}");
+                StopFrameProcessing();
+                return false;
+            }
         }
 
         public bool StopGrabbing()
         {
-                if (!IsGrabbing) return true;
+            if (!IsGrabbing) return true;
 
-                try
+            try
+            {
+                if (!_adapter.StopCapture())
                 {
-                    if (!_adapter.StopCapture())
-                    {
-                        OnError(-1, $"停止采集失败: {_adapter.GetLastError()}");
-                        return false;
-                    }
-
-                    // 停止帧处理
-                    StopFrameProcessing();
-
-                    // 重置计数器
-                    _isGrabStopped = true;
-                    _imageIndex = 0;
-                    _lostImageIndex = 0;
-                    _grabWaitEvent.Reset();
-
-                    Status = CameraStatus.Connected;
-                    return true;
-                }
-                catch (Exception ex)
-                {
-                    OnError(-1, $"停止采集异常: {ex.Message}");
+                    OnError(-1, $"停止采集失败: {_adapter.GetLastError()}");
                     return false;
                 }
+
+                // 停止帧处理
+                ioTriggerIndex = 0;
+                StopFrameProcessing();
+
+                // 重置计数器
+                _isGrabStopped = true;
+                _imageIndex = 0;
+                _lostImageIndex = 0;
+                _grabWaitEvent.Reset();
+
+                Status = CameraStatus.Connected;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                OnError(-1, $"停止采集异常: {ex.Message}");
+                return false;
+            }
         }
 
 
@@ -505,10 +509,10 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         public bool StartIOGrab()
         {
             Config.CollectMode = CollectMode.Hardware;
-            ConfigureCameraIoHardwareTriggerMode("Line1");
+            ConfigureCameraIoHardwareTriggerMode("Line0");
             Config.TriggerMode = TriggerMode.On;
             Config.TriggerSource = TriggerSource.Line1;
-             StartGrabbing();
+            StartGrabbing();
             return true;
         }
 
@@ -549,6 +553,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                     {
                         // 更新当前帧（用于GrabOne）
                         _currentFrame = frame;
+                        ioTriggerIndex++;
 
                         if (Config.Width <= 0.0 || Config.Height <= 0.0)
                         {
@@ -560,7 +565,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
 
                         // 触发事件
                         FrameArrived?.Invoke(this, frame);
-                        IndexedFrameArrived?.Invoke(this, new KeyValuePair<DieLocaInfo, FrameData>(frame.DieLocaInfo, frame));
+                        IndexedFrameArrived?.Invoke(this, new KeyValuePair<ulong, FrameData>(ioTriggerIndex, frame));
                     }
                 }
                 catch (OperationCanceledException)
@@ -701,7 +706,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
         /// <param name="pulseNumber">脉冲数量</param>
         /// <param name="glitchFilterUs">去毛刺时间</param>
         /// <returns></returns>
-        public bool ConfigureCxpHardwareTriggerMode(string inputPort = "IIN11",double framePeriodUs = 10000,double exposurePulseUs = 1000,long pulseNumber = 1,double glitchFilterUs = 1.0)
+        public bool ConfigureCxpHardwareTriggerMode(string inputPort = "IIN11", double framePeriodUs = 10000, double exposurePulseUs = 1000, long pulseNumber = 1, double glitchFilterUs = 1.0)
         {
             if (!IsConnected) return false;
 
@@ -778,7 +783,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                 success &= SetTriggerActivation(LineInverter.True);
                 success &= _adapter.SetString("TriggerMode", "On", ParameterLevel.Camera);
                 success &= _adapter.SetString("TriggerSource", lineSource, ParameterLevel.Camera);
-
+                success &= _adapter.SetString("LineSource", "FrameActive", ParameterLevel.Camera);
 
 
                 if (success)

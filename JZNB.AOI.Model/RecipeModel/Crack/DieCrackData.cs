@@ -24,7 +24,7 @@ namespace JZNB.AOI.Model.RecipeModel.Crack
             set { currentCamera = value;  OnPropertyChanged(); }
         }
 
-        private Magnification currentLen;
+        private Magnification currentLen = Magnification.Lens_10X;
         /// <summary>
         /// Crack使用的镜头
         /// </summary>

@@ -10,14 +10,13 @@
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.SOH.Views"
              xmlns:map="clr-namespace:JZNB.AOI.Controls.Views.Map.Warpage;assembly=JZNB.AOI.Controls"
              xmlns:cameraControls="clr-namespace:JZNB.AOI.Controls.Views.Camera;assembly=JZNB.AOI.Controls"
-             mc:Ignorable="d" Width="1332">
+             mc:Ignorable="d" Width="1306">
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="400"
-                              MinWidth="400" />
             <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition />
         </Grid.ColumnDefinitions>
         <ScrollViewer Grid.Column="0"
                       VerticalScrollBarVisibility="Auto"
@@ -90,10 +89,14 @@
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
                                     <StackPanel Grid.Row="0">
-                                        <CheckBox Content="是否自定义芯片厚度" Margin="0,0,240,0"/>
+                                        <CheckBox Content="是否自定义芯片厚度" 
+                                            Margin="0,0,240,0"
+                                            IsChecked="{Binding IsCustomChipThickness}"/>
                                     </StackPanel>
                                     <StackPanel Grid.Row="1" Margin="0,10,0,0">
-                                        <CheckBox Content="是否启用飞拍" Margin="0,0,240,0"/>
+                                        <CheckBox Content="是否启用飞拍" 
+                                            Margin="0,0,240,0"
+                                            IsChecked="{Binding IsFlyMeasureEnabled}"/>
                                     </StackPanel>
                                     <!-- 当前编辑Die -->
                                     <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0">
@@ -102,7 +105,9 @@
                                             Margin="0,0,10,0"
                                             FontWeight="SemiBold"/>
                                         <ComboBox Width="100"
-                                            VerticalAlignment="Center"/>
+                                            VerticalAlignment="Center"
+                                            ItemsSource="{Binding DieIndexList}"
+                                            SelectedIndex="{Binding SelectedDieIndex}"/>
                                     </StackPanel>
 
                                     <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,10,0,0">
@@ -110,28 +115,29 @@
                                             VerticalAlignment="Center" 
                                             Margin="0,0,10,0"
                                             FontWeight="SemiBold"/>
-                                        <TextBox Text="0.000"
+                                        <TextBox Text="{Binding CurrentThicknessValue, StringFormat={}{0:F3}}"
                                                  Width="100"
-                                                 IsReadOnly="True" />
+                                                 IsReadOnly="False" />
                                     </StackPanel>
                                     <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,10,0,0">
                                         <TextBlock Text="SOH阈值:" 
                                             VerticalAlignment="Center" 
                                             Margin="0,0,10,0"
                                             FontWeight="SemiBold"/>
-                                        <TextBox Text="0.000"
+                                        <TextBox Text="{Binding CurrentMaxSOHValue, StringFormat={}{0:F3}}"
                                                  Width="100"
                                                  IsReadOnly="False" />
                                         <TextBlock Text="-"
                                                    VerticalAlignment="Center"
                                                    Margin="5,0,5,0"
                                                    FontWeight="SemiBold" />
-                                        <TextBox Text="0.000"
+                                        <TextBox Text="{Binding CurrentMinSOHValue, StringFormat={}{0:F3}}"
                                                  Width="100"
                                                  IsReadOnly="False" />
-                                    </StackPanel>                                    
+                                    </StackPanel>
                                     <StackPanel Grid.Row="5" Orientation="Horizontal" Margin="0,10,0,0">
                                         <Button Content="加载UnitMap"
+                                                Command="{Binding LoadUnitMapCommand}"
                                                 Margin="5,0"
                                                 Padding="8,4"
                                                 Background="{StaticResource PrimaryBrush}"
@@ -139,7 +145,8 @@
                                                 BorderThickness="0"
                                                 VerticalAlignment="Center"
                                                 FontSize="12"/>
-                                        <Button Content="设置测高点"
+                                        <Button Content="设置基板测高点"
+                                                Command="{Binding SetBoardHeightPointsCommand}"
                                                 Margin="5,0"
                                                 Padding="8,4"
                                                 Background="{StaticResource PrimaryBrush}"
@@ -147,7 +154,8 @@
                                                 BorderThickness="0"
                                                 VerticalAlignment="Center"
                                                 FontSize="12"/>
-                                        <Button Content="设置测厚点"
+                                        <Button Content="设置芯片测高点"
+                                                Command="{Binding SetDieHeightPointsCommand}"
                                                 Margin="5,0"
                                                 Padding="8,4"
                                                 Background="{StaticResource PrimaryBrush}"
@@ -198,10 +206,11 @@
                                                VerticalAlignment="Center"
                                                Margin="0,0,10,0"
                                                FontWeight="SemiBold" />
-                                        <TextBox Text="0.000"
+                                        <TextBox Text="{Binding CurrentHeightReading, StringFormat={}{0:F3}}"
                                                  Width="100"
                                                  IsReadOnly="True" />
                                         <Button Content="开始测高"
+                                                Command="{Binding StartHeightMeasureCommand}"
                                                 Margin="10,0,0,0"
                                                 Padding="8,4"
                                                 Background="{StaticResource PrimaryBrush}"
@@ -217,10 +226,11 @@
                                             VerticalAlignment="Center"
                                             Margin="0,0,10,0"
                                             FontWeight="SemiBold" />
-                                        <TextBox Text="0.000"
+                                        <TextBox Text="{Binding CurrentThicknessReading, StringFormat={}{0:F3}}"
                                             Width="100"
                                             IsReadOnly="True" />
                                         <Button Content="开始测厚"
+                                            Command="{Binding StartThicknessMeasureCommand}"
                                             Margin="10,0,0,0"
                                             Padding="8,4"
                                             Background="{StaticResource PrimaryBrush}"
@@ -291,7 +301,10 @@
                             Margin="5"
                             Background="Black"
                             CornerRadius="4">
-                        <cameraControls:ImageDisplayView x:Name="IamgeView" FrameData="{Binding CurrentFrameData}"  Grid.Column="1"/>
+                        <cameraControls:ImageDisplayView FrameData="{Binding UnitMapImageSource}"
+                                                                 DisplayService="{Binding UnitMapDisplayService, Mode=TwoWay}"
+                                                                 HorizontalAlignment="Stretch"
+                                                                 VerticalAlignment="Stretch"/>
                     </Border>
                 </Grid>
             </hc:Card>

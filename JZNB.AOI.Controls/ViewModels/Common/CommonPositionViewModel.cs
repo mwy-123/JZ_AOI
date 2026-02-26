@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Dm.util;
 using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Model.Camera.CaliBoard;
@@ -103,6 +104,20 @@ namespace JZNB.AOI.Controls.ViewModels.Common
         [RelayCommand]
         public void SaveCurPosition(CommonPosition? position)
         {
+
+            //List<Position3D> ds= new List<Position3D>();
+            //List<List<Position3D>> ds1= new List<List<Position3D>>();
+
+            //ds.Add(new Position3D(187,242,-33));
+            //ds.Add(new Position3D(185,242,-33));
+            //ds.Add(new Position3D(183,242,-33));
+
+            //ds1.Add(ds);
+
+            //motion!.InterpolationMoveDirX(ds1);
+
+            //return;
+
             if (position == null) return;
             int result = BaseDBService<CommonPosition>.Instance!.
                 AsUpdateable(position!)

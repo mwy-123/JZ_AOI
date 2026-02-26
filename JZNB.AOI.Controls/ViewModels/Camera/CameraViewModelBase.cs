@@ -750,7 +750,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
                 switch (SelectedCamera)
                 {
                     case BopixelCamera bopixelCamera:
-                        if (bopixelCamera.ConfigureCameraIoHardwareTriggerMode("Line1"))
+                        if (bopixelCamera.ConfigureCameraIoHardwareTriggerMode("Line0"))
                         {
                             SelectedCamera.Config.TriggerMode = TriggerMode.On;
                             SelectedCamera.Config.TriggerSource = TriggerSource.Line1;

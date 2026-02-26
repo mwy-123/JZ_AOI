@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Serialization;
 
 namespace JZNB.AOI.Model.RecipeModel.Crack
 {
@@ -24,7 +25,8 @@ namespace JZNB.AOI.Model.RecipeModel.Crack
         /// <summary>
         /// 使用的镜头
         /// </summary>
-        public Magnification UseLens { get; set; }
+        [XmlIgnore]
+        public Magnification UseLens { get; set; } = Magnification.Lens_10X;
 
         /// <summary>
         ///原始图像

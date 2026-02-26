@@ -1,13 +1,662 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Camera.ROI;
+using JZNB.AOI.Model.RecipeModel;
+using JZNB.AOI.ViewTool.RecipeTool;
+using System;
+using System.Collections.ObjectModel;
+using System.IO;
 using System.Threading.Tasks;
+using System.Windows.Input;
+using HalconDotNet;
+using JZNB.AOI.Common;
+using JZNB.AOI.Controls.ViewModels.Camera;
+using JZNB.AOI.Controls.ViewModels.CameraDebugCali;
+using JZNB.AOI.Controls.Views.Camera;
+using JZNB.AOI.Globals.Camera.Adapter;
+using JZNB.AOI.Model;
+using JZNB.AOI.Logging;
+using JZNB.AOI.Model.Turret;
+using JZNB.AOI.Model.UIInteraction;
+using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
+using JZNB.AOI.Service.Camera;
+using JZNB.AOI.Service.Motion;
+using JZNB.AOI.Service.Sensor;
+using JZNB.AOI.Service.VisionService;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Win32;
+using ScottPlot;
+using Path = System.IO.Path;
+using System.Drawing;
+
 
 namespace JZNB.AOI.Recipe.SOH.ViewModel
 {
-    public partial class SOHEditViewModel
+    enum SOHMeasurePointType
     {
+        //蓝色
+        DieHeightPoint,
+        //红色
+        BoardHeightPoint,
+
+        ThicknessPoint
+    }
+    public partial class SOHEditViewModel : RecipeEditViewModelBase, IRecipeEditViewModel
+    {
+        #region 私有字段
+
+        private SOHModel _sohModel;
+        private SOHMeasurePointType _DrawKind = SOHMeasurePointType.DieHeightPoint;
+        private double _currentHeightReading = 0;
+        private double _currentThicknessReading = 0;
+        private int _crrentDieNum = -1;
+        private string _currentSOHStatus = "未测量";
+        private Brush _currentSOHStatusBrush = Brushes.Gray;
+        private object? _currentFrameData;
+        private MeasureRecipe? _currentRecipe;
+
+        #endregion
+
+        [ObservableProperty] private FrameData? unitMapImageSource;
+        [ObservableProperty]
+        private IImageDisplayInterface? unitMapDisplayService;
+        #region 服务
+        private readonly IMotionService _motionService;
+        private readonly IHeightMeasureSensorService? _heightMeasureSensorService;
+        #endregion
+
+
+
+        #region IRecipeEditViewModel 实现
+
+        public event Action<MeasureRecipe>? SaveRecipeDataEvent;
+
+        public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe)
+        {
+            _currentRecipe = recipe;
+            _sohModel = recipeModule as SOHModel ?? new SOHModel();
+            if(!InitUI())
+            {
+                return;
+            }
+            LoadUnitMapFromWaferInfo();
+        }
+        public bool InitUI()
+        {
+            var unitRW = _currentRecipe.WaferUnitInfo.TemplateUnitRowColumn;
+            var unit = _currentRecipe.WaferMapInfo.GetUnitByRowCol(unitRW);
+            var waferUnitInfo = _currentRecipe.WaferUnitInfo;
+            var waferInfo = _currentRecipe.WaferInfo;
+            _crrentDieNum = waferInfo.DieCount;
+             DieIndexList.Clear();
+            for (int i = 0; i < _crrentDieNum; i++)
+            {
+                DieIndexList.Add(i);
+            }
+            if (_crrentDieNum <= 0)
+            {
+                return false;
+            }
+            //Die个数与设定的Die个数不一致时，重置Die列表
+            if (_crrentDieNum != _sohModel.DieList.Count)
+            {
+                _sohModel.DieList.Clear();
+                for (int i = 0; i < _crrentDieNum; i++)
+                {
+                    _sohModel.DieList.Add(new SingleDieInfo());
+                }
+            }
+            SelectedDieIndex = 0; // 默认选择第一个Die
+            InitRoiItem();
+            return true;
+        }
+        public bool SaveRecipeData()
+        {
+            if (_currentRecipe == null) return false;
+
+            try
+            {
+                // 触发保存事件，让上层处理Recipe保存逻辑
+                SaveRecipeDataEvent?.Invoke(_currentRecipe);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"保存Recipe数据失败: {ex.Message}");
+                return false;
+            }
+        }
+
+        public bool RunTeach()
+        {
+            // TODO: 实现SOH教学功能
+            // 这里可以实现自动设置测量点、校准等功能
+            try
+            {
+                System.Diagnostics.Debug.WriteLine("开始SOH教学模式");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"SOH教学失败: {ex.Message}");
+                return false;
+            }
+        }
+
+        public bool CancelTeach()
+        {
+            // TODO: 实现取消教学功能
+            try
+            {
+                System.Diagnostics.Debug.WriteLine("取消SOH教学模式");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"取消SOH教学失败: {ex.Message}");
+                return false;
+            }
+        }
+
+        public void UnLoadedView(object sender, System.Windows.RoutedEventArgs e)
+        {
+            // 视图卸载时自动保存
+            SaveRecipeData();
+        }
+
+        #endregion
+
+        #region 构造函数
+
+        public SOHEditViewModel()
+        {
+            _sohModel = new SOHModel();
+            _motionService = NavContainer.NavService.Services?.GetRequiredService<IMotionService>();
+            _heightMeasureSensorService = NavContainer.NavService.Services?.GetService<IHeightMeasureSensorService>();
+            Initialize();
+        }
+
+        public SOHEditViewModel(SOHModel sohModel)
+        {
+            _sohModel = sohModel ?? new SOHModel();
+            _motionService = NavContainer.NavService.Services?.GetRequiredService<IMotionService>();
+            _heightMeasureSensorService = NavContainer.NavService.Services?.GetService<IHeightMeasureSensorService>();
+            Initialize();
+        }
+
+        #endregion
+
+        #region SOH模型属性 - 直接暴露SOH模型的属性
+
+        /// <summary>
+        /// Die个数list，用于UI显示和选择
+        /// </summary>
+        public ObservableCollection<int> DieIndexList { get; } = new();
+
+        /// <summary>
+        /// 是否启用SOH测量功能
+        /// </summary>
+        public bool IsEnable
+        {
+            get => _sohModel.IsEnable;
+            set
+            {
+                if (_sohModel.IsEnable != value)
+                {
+                    _sohModel.IsEnable = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        /// <summary>
+        /// 是否自定义芯片厚度
+        /// </summary>
+        public bool IsCustomChipThickness
+        {
+            get => _sohModel.IsCustomChipThickness;
+            set
+            {
+                if (_sohModel.IsCustomChipThickness != value)
+                {
+                    _sohModel.IsCustomChipThickness = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        /// <summary>
+        /// 是否启用飞拍测量
+        /// </summary>
+        public bool IsFlyMeasureEnabled
+        {
+            get => _sohModel.IsFlyMeasureEnabled;
+            set
+            {
+                if (_sohModel.IsFlyMeasureEnabled != value)
+                {
+                    _sohModel.IsFlyMeasureEnabled = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+        /// <summary>
+        /// 当前选择的Die索引
+        /// </summary>
+        public int SelectedDieIndex
+        {
+            get => _sohModel.SelectedDieIndex;
+            set
+            {
+                if (_sohModel.SelectedDieIndex != value)
+                {
+                    _sohModel.SelectedDieIndex = value;
+                    OnPropertyChanged();
+                    OnDieIndexChanged();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Die索引改变时的处理逻辑
+        /// </summary>
+        private void OnDieIndexChanged()
+        {
+            // 根据选择的Die索引更新相关数据
+            OnPropertyChanged(nameof(CurrentThicknessValue));
+            OnPropertyChanged(nameof(CurrentMaxSOHValue));
+            OnPropertyChanged(nameof(CurrentMinSOHValue));
+            InitRoiItem();
+        }
+
+        /// <summary>
+        /// 测量结果
+        /// </summary>
+        public ObservableCollection<SOHMeasureResult> MeasureResults
+        {
+            get => _sohModel.MeasureResults;
+            set
+            {
+                if (_sohModel.MeasureResults != value)
+                {
+                    _sohModel.MeasureResults = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        /// <summary>
+        /// 当前Die厚度设定值
+        /// </summary>
+        public double CurrentThicknessValue
+        {
+            get => _sohModel.CurrentThicknessValue;
+            set
+            {
+                if (_sohModel.CurrentThicknessValue != value)
+                {
+                    _sohModel.CurrentThicknessValue = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        /// <summary>
+        /// 最大SOH值
+        /// </summary>
+        public double CurrentMaxSOHValue
+        {
+            get => _sohModel.CurrentMaxSOHValue;
+            set
+            {
+                if (_sohModel.CurrentMaxSOHValue != value)
+                {
+                    _sohModel.CurrentMaxSOHValue = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        /// <summary>
+        /// 最小SOH值
+        /// </summary>
+        public double CurrentMinSOHValue
+        {
+            get => _sohModel.CurrentMinSOHValue;
+            set
+            {
+                if (_sohModel.CurrentMinSOHValue != value)
+                {
+                    _sohModel.CurrentMinSOHValue = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        /// <summary>
+        /// 是否已加载UnitMap
+        /// </summary>
+        public bool IsUnitMapLoaded
+        {
+            get => _sohModel.IsUnitMapLoaded;
+            set
+            {
+                if (_sohModel.IsUnitMapLoaded != value)
+                {
+                    _sohModel.IsUnitMapLoaded = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        #endregion
+
+        #region 实时测量数据属性
+
+        /// <summary>
+        /// 当前点位测高读数(μm)
+        /// </summary>
+        public double CurrentHeightReading
+        {
+            get => _currentHeightReading;
+            set
+            {
+                if (SetProperty(ref _currentHeightReading, value))
+                {
+                    CalculateSOHValue();
+                }
+            }
+        }
+
+        /// <summary>
+        /// 当前点位测厚读数(μm)
+        /// </summary>
+        public double CurrentThicknessReading
+        {
+            get => _currentThicknessReading;
+            set
+            {
+                if (SetProperty(ref _currentThicknessReading, value))
+                {
+                    CalculateSOHValue();
+                }
+            }
+        }
+        #endregion
+
+        #region 命令
+
+        public ICommand LoadUnitMapCommand { get; private set; } = null!;
+        public ICommand SetDieHeightPointsCommand { get; private set; } = null!;
+        public ICommand SetBoardHeightPointsCommand { get; private set; } = null!;
+        public ICommand StartHeightMeasureCommand { get; private set; } = null!;
+        public ICommand StartThicknessMeasureCommand { get; private set; } = null!;
+        public ICommand ClearResultsCommand { get; private set; } = null!;
+        public ICommand ExportResultsCommand { get; private set; } = null!;
+
+        #endregion
+
+        #region 私有方法
+
+        private void Initialize()
+        {
+            LoadUnitMapCommand = new RelayCommand(LoadUnitMapFromWaferInfo);
+            SetDieHeightPointsCommand = new RelayCommand(SetDieHeightPoints, () => IsUnitMapLoaded);
+            SetBoardHeightPointsCommand = new RelayCommand(SetBoardHeightPoints, () => IsUnitMapLoaded);
+            StartHeightMeasureCommand = new RelayCommand(async () => await StartHeightMeasureAsync());
+            StartThicknessMeasureCommand = new RelayCommand(async () => await StartThicknessMeasureAsync());
+            ClearResultsCommand = new RelayCommand(ClearResults);
+            ExportResultsCommand = new RelayCommand(ExportResults);
+
+        }
+
+        /// <summary>
+        /// 计算SOH值
+        /// </summary>
+        private void CalculateSOHValue()
+        {
+
+        }
+
+        #endregion
+
+        #region 命令实现
+
+        private void LoadUnitMapFromWaferInfo()
+        {
+            if (_currentRecipe?.WaferMapInfo == null)
+            {
+                StatusText = "加载UnitMap失败";
+                return;
+            }
+            var unitRW = _currentRecipe.WaferUnitInfo.TemplateUnitRowColumn;
+            var unit = _currentRecipe.WaferMapInfo.GetUnitByRowCol(unitRW);
+            var waferUnitInfo = _currentRecipe.WaferUnitInfo;
+            string dir = Path.Combine(_currentRecipe.RecipeAttachmentPath, waferUnitInfo.Name);
+            Directory.CreateDirectory(dir);
+
+            string imagePath = Path.Combine(dir, waferUnitInfo.UnitImageSaveName);
+            if (!File.Exists(imagePath))
+            {
+                StatusText = $"加载UnitMap失败：{imagePath}";
+                return;
+            }
+
+            using (var bmp = new Bitmap(imagePath))
+            {
+                UnitMapImageSource = FrameData.FromBitmap((Bitmap)bmp.Clone());
+            }
+
+            waferUnitInfo.UnitImageFullPath = imagePath;
+            IsUnitMapLoaded = true;
+            StatusText = "UnitMap加载成功（请选点/添加点位）";
+            InitRoiItem();
+            //注册绘制事件
+            SubscribeImageDisplayEvents();
+        }
+
+        private void SetDieHeightPoints()
+        {
+            try
+            {
+                if (UnitMapDisplayService != null)
+                {
+                    if (UnitMapDisplayService is ImageDisplayView imageDisplayView)
+                    {
+                        _DrawKind = SOHMeasurePointType.DieHeightPoint;
+                        imageDisplayView.IsRoiDarwing = true;
+                        imageDisplayView.color = "blue";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"设置芯片测高点失败: {ex.Message}");
+            }
+        }
+
+        private void SetBoardHeightPoints()
+        {
+            try
+            {
+                if (UnitMapDisplayService != null)
+                {
+                    if (UnitMapDisplayService is ImageDisplayView imageDisplayView)
+                    {
+                        _DrawKind = SOHMeasurePointType.BoardHeightPoint;
+                        imageDisplayView.IsRoiDarwing = true;
+                        imageDisplayView.color = "red";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+
+        private async Task StartHeightMeasureAsync()
+        {
+            try
+            {
+                // TODO: 实现测高逻辑
+                // 这里应该调用硬件测量服务
+
+                // 模拟测量过程
+                await Task.Delay(1000);
+
+                // 模拟测量结果
+                Random random = new Random();
+                CurrentHeightReading = 50.0 + random.NextDouble() * 20.0;
+
+                System.Diagnostics.Debug.WriteLine($"测高完成: {CurrentHeightReading:F3} μm");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"测高失败: {ex.Message}");
+            }
+        }
+
+        private async Task StartThicknessMeasureAsync()
+        {
+            try
+            {
+                // TODO: 实现测厚逻辑
+                await Task.Delay(1000);
+
+                Random random = new Random();
+                CurrentThicknessReading = 10.0 + random.NextDouble() * 10.0;
+
+                System.Diagnostics.Debug.WriteLine($"测厚完成: {CurrentThicknessReading:F3} μm");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"测厚失败: {ex.Message}");
+            }
+        }
+
+        private void ClearResults()
+        {
+            try
+            {
+                _sohModel.ClearMeasureResults();
+                System.Diagnostics.Debug.WriteLine("清空测量结果");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"清空结果失败: {ex.Message}");
+            }
+        }
+
+        private void ExportResults()
+        {
+            try
+            {
+                // TODO: 实现导出结果的逻辑
+                System.Diagnostics.Debug.WriteLine("导出测量结果");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"导出结果失败: {ex.Message}");
+            }
+        }
+
+        #endregion
+
+        #region 公共方法
+
+        /// <summary>
+        /// 获取SOH模型实例
+        /// </summary>
+        /// <returns></returns>
+        public SOHModel GetSOHModel() => _sohModel;
+
+        /// <summary>
+        /// 设置SOH模型实例
+        /// </summary>
+        /// <param name="sohModel"></param>
+        public void SetSOHModel(SOHModel sohModel)
+        {
+            _sohModel = sohModel ?? throw new ArgumentNullException(nameof(sohModel));
+        }
+
+        #endregion
+
+
+        #region 事件处理
+
+        /// <summary>
+        /// 复显保存的ROI
+        /// </summary>
+        private void InitRoiItem()
+        {
+            if (UnitMapDisplayService != null && _sohModel.SelectedDie != null)
+            {
+                // 转换为具体的ImageDisplayView类型以访问事件
+                if (UnitMapDisplayService is ImageDisplayView imageDisplayView)
+                {
+                    List<RoiItem> InitRois = new List<RoiItem>();
+                    InitRois.AddRange(_sohModel.SelectedDie.DieheightMeasurePoints);
+                    InitRois.AddRange(_sohModel.SelectedDie.BoardHeightMeasurePoints);
+                    imageDisplayView.InitDrawRoi(InitRois);
+                }
+            }
+        }
+        /// <summary>
+        /// 订阅图像显示控件的事件
+        /// </summary>
+        private void SubscribeImageDisplayEvents()
+        {
+            if (UnitMapDisplayService != null)
+            {
+                // 转换为具体的ImageDisplayView类型以访问事件
+                if (UnitMapDisplayService is ImageDisplayView imageDisplayView)
+                {
+                    imageDisplayView.RoiCreated += OnRoiCreated;
+                }
+            }
+        }
+
+        /// <summary>
+        /// 取消订阅图像显示控件的事件
+        /// </summary>
+        private void UnsubscribeImageDisplayEvents()
+        {
+            if (UnitMapDisplayService is ImageDisplayView imageDisplayView)
+            {
+                imageDisplayView.RoiCreated -= OnRoiCreated;
+            }
+        }
+
+        /// <summary>
+        /// 处理通用ROI创建事件
+        /// </summary>
+        private void OnRoiCreated(object? sender, ImageDisplayView.RoiCreatedEventArgs e)
+        {
+            try
+            {
+                switch (_DrawKind)
+                {
+                    case SOHMeasurePointType.DieHeightPoint:
+                        _sohModel.SelectedDie.DieheightMeasurePoints.Add(e.CreatedRoi);
+                        break;
+                    case SOHMeasurePointType.BoardHeightPoint:
+                        _sohModel.SelectedDie.BoardHeightMeasurePoints.Add(e.CreatedRoi);
+                        break;
+                    case SOHMeasurePointType.ThicknessPoint:
+                        break;
+                    default:
+                        break;
+                }
+                LogService.Instance.Info($"ROI创建: {e.CreatedRoi.RoiName}, 位置: ({e.ClickRow:F1}, {e.ClickColumn:F1})", "SOHEditViewModel");
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"处理ROI创建事件失败: {ex.Message}", "SOHEditViewModel");
+            }
+        }
+
+        #endregion
 
     }
 }

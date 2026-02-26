@@ -14,7 +14,7 @@ using System.Xml.Serialization;
 
 namespace JZNB.AOI.Model.RecipeModel
 {
-    public class SOH : RecipeModuleBase
+    public class SOHModel : RecipeModuleBase
     {
         #region 基本设置
 
@@ -35,7 +35,7 @@ namespace JZNB.AOI.Model.RecipeModel
             }
         }
 
-        private bool _isCustomChipThickness;
+        private bool _isCustomChipThickness = true;
         /// <summary>
         /// 是否自定义芯片厚度
         /// </summary>
@@ -64,46 +64,6 @@ namespace JZNB.AOI.Model.RecipeModel
                 if (value != _isFlyMeasureEnabled)
                 {
                     _isFlyMeasureEnabled = value;
-                    OnPropertyChanged();
-                }
-            }
-        }
-
-        #endregion
-
-        #region 测量参数
-
-        private double _testChipThickness = 0.0;
-        /// <summary>
-        /// 测试芯片厚度(μm)
-        /// </summary>
-        public double TestChipThickness
-        {
-            get => _testChipThickness;
-            set
-            {
-                // 添加数值验证，避免无效值
-                if (!double.IsNaN(value) && !double.IsInfinity(value) && value >= 0 && value != _testChipThickness)
-                {
-                    _testChipThickness = value;
-                    OnPropertyChanged();
-                }
-            }
-        }
-
-        private double _testSOHThreshold = 0.0;
-        /// <summary>
-        /// 默认SOH阈值(μm)
-        /// </summary>
-        public double TestSOHThreshold
-        {
-            get => _testSOHThreshold;
-            set
-            {
-                // 添加数值验证，避免无效值
-                if (!double.IsNaN(value) && !double.IsInfinity(value) && value >= 0 && value != _testSOHThreshold)
-                {
-                    _testSOHThreshold = value;
                     OnPropertyChanged();
                 }
             }
@@ -161,68 +121,10 @@ namespace JZNB.AOI.Model.RecipeModel
             }
             set
             {
-                if (value != null && _dieList.Contains(value))
+                // 核心逻辑：如果当前已经选中了一个有效位置，且新值不为 null
+                if (_selectedDieIndex >= 0 && _selectedDieIndex < _dieList.Count && value != null)
                 {
-                    SelectedDieIndex = _dieList.IndexOf(value);
-                }
-                else
-                {
-                    SelectedDieIndex = -1;
-                }
-            }
-        }
-
-        #endregion
-
-        #region 测量点管理
-
-        private ObservableCollection<RoiItem> _dieheightMeasurePoints = new();
-        /// <summary>
-        /// 芯片测高点集合
-        /// </summary>
-        public ObservableCollection<RoiItem> DieHeightMeasurePoints
-        {
-            get => _dieheightMeasurePoints;
-            set
-            {
-                if (value != _dieheightMeasurePoints)
-                {
-                    _dieheightMeasurePoints = value;
-                    OnPropertyChanged();
-                }
-            }
-        }
-
-        private ObservableCollection<RoiItem> _boardheightMeasurePoints = new();
-        /// <summary>
-        /// 基板测高点集合
-        /// </summary>
-        public ObservableCollection<RoiItem> BoardHeightMeasurePoints
-        {
-            get => _boardheightMeasurePoints;
-            set
-            {
-                if (value != _boardheightMeasurePoints)
-                {
-                    _boardheightMeasurePoints = value;
-                    OnPropertyChanged();
-                }
-            }
-        }
-
-        private ObservableCollection<RoiItem> _thicknessMeasurePoints = new();
-        /// <summary>
-        /// 测厚点集合
-        /// </summary>
-        public ObservableCollection<RoiItem> ThicknessMeasurePoints
-        {
-            get => _thicknessMeasurePoints;
-            set
-            {
-                if (value != _thicknessMeasurePoints)
-                {
-                    _thicknessMeasurePoints = value;
-                    OnPropertyChanged();
+                    _dieList[_selectedDieIndex] = value;
                 }
             }
         }
@@ -309,7 +211,7 @@ namespace JZNB.AOI.Model.RecipeModel
 
         #endregion
 
-        public SOH()
+        public SOHModel()
         {
             Name = "SOH";
             DisplayName = "SOH测量";
@@ -323,9 +225,6 @@ namespace JZNB.AOI.Model.RecipeModel
         {
             // 初始化集合
             DieList = new ObservableCollection<SingleDieInfo>();
-            DieHeightMeasurePoints = new ObservableCollection<RoiItem>();
-            BoardHeightMeasurePoints = new ObservableCollection<RoiItem>();
-            ThicknessMeasurePoints = new ObservableCollection<RoiItem>();
             MeasureResults = new ObservableCollection<SOHMeasureResult>();
         }
 
@@ -338,30 +237,6 @@ namespace JZNB.AOI.Model.RecipeModel
             OnPropertyChanged(nameof(CurrentThicknessValue));
             OnPropertyChanged(nameof(CurrentMaxSOHValue));
             OnPropertyChanged(nameof(CurrentMinSOHValue));
-        }
-
-        /// <summary>
-        /// 添加Die到列表
-        /// </summary>
-        /// <param name="die">Die信息</param>
-        public void AddDie(SingleDieInfo die)
-        {
-            if (die != null && !DieList.Contains(die))
-            {
-                DieList.Add(die);
-            }
-        }
-
-        /// <summary>
-        /// 根据索引选择Die
-        /// </summary>
-        /// <param name="index">Die索引</param>
-        public void SelectDieByIndex(int index)
-        {
-            if (index >= 0 && index < DieList.Count)
-            {
-                SelectedDieIndex = index;
-            }
         }
 
         public override bool Cancel()
@@ -383,21 +258,30 @@ namespace JZNB.AOI.Model.RecipeModel
         }
 
         /// <summary>
-        /// 清除所有测量点
-        /// </summary>
-        public void ClearAllMeasurePoints()
-        {
-            DieHeightMeasurePoints.Clear();
-            BoardHeightMeasurePoints.Clear();
-            ThicknessMeasurePoints.Clear();
-        }
-
-        /// <summary>
         /// 清除测量结果
         /// </summary>
         public void ClearMeasureResults()
         {
             MeasureResults.Clear();
+        }
+    }
+
+    public class SerializablePoint3D
+    {
+        public double X { get; set; }
+        public double Y { get; set; }
+        public double Z { get; set; }
+
+        [XmlIgnore]
+        public Point3D Point3D
+        {
+            get => new Point3D(X, Y, Z);
+            set
+            {
+                X = value.X;
+                Y = value.Y;
+                Z = value.Z;
+            }
         }
     }
 
@@ -411,37 +295,23 @@ namespace JZNB.AOI.Model.RecipeModel
         public double CustomThickness { get; set; } = 0.0;
         public double SOHThresholdMin { get; set; } = 0.0;
         public double SOHThresholdMax { get; set; } = 100.0;
+        //绘图用
+        public ObservableCollection<RoiItem> DieheightMeasurePoints = new();
+        //绘图用
+        public ObservableCollection<RoiItem> BoardHeightMeasurePoints = new();
+
+        public List<SerializablePoint3D> PhyDieHeightMeasurePoint = new List<SerializablePoint3D>();
+        public List<SerializablePoint3D> PhyBoardHeightMeasurePoint = new List<SerializablePoint3D>();
+        public List<SerializablePoint3D> PhyThickMeasurePoint = new List<SerializablePoint3D>();
+
+
 
         /// <summary>
         /// 显示名称（用于ComboBox显示）
         /// </summary>
         [XmlIgnore]
         public string DisplayName => $"Die {Index}: {Name}";
-    }
 
-    /// <summary>
-    /// SOH测量点
-    /// </summary>
-    public class SOHMeasurePoint
-    {
-        // Point3D 不能直接序列化，需要分解为基本类型
-        public double DetectPointX { get; set; }
-        public double DetectPointY { get; set; }
-        public double DetectPointZ { get; set; }
-        
-        [XmlIgnore]
-        public Point3D DetectPoint
-        {
-            get => new Point3D(DetectPointX, DetectPointY, DetectPointZ);
-            set
-            {
-                DetectPointX = value.X;
-                DetectPointY = value.Y;
-                DetectPointZ = value.Z;
-            }
-        }
-
-        public SOHMeasureType MeasureType { get; set; } = SOHMeasureType.Height;
     }
 
     /// <summary>
@@ -468,57 +338,5 @@ namespace JZNB.AOI.Model.RecipeModel
         
         public double SOHMeasureValue { get; set; } = 0.0;
         public bool IsOK { get; set; } = false;
-
-        // 便于使用的包装属性（不序列化）
-        [XmlIgnore]
-        public point3d DieMeasurePoint
-        {
-            get => new point3d { x = DieMeasurePointX, y = DieMeasurePointY, z = DieMeasurePointZ };
-            set
-            {
-                DieMeasurePointX = value.x;
-                DieMeasurePointY = value.y;
-                DieMeasurePointZ = value.z;
-            }
-        }
-
-        
-        public point3d BoardMeasurePoint
-        {
-            get => new point3d { x = BoardMeasurePointX, y = BoardMeasurePointY, z = BoardMeasurePointZ };
-            set
-            {
-                BoardMeasurePointX = value.x;
-                BoardMeasurePointY = value.y;
-                BoardMeasurePointZ = value.z;
-            }
-        }
-
-        [XmlIgnore]
-        public point3d ThicknessMeasurePoint
-        {
-            get => new point3d { x = ThicknessMeasurePointX, y = ThicknessMeasurePointY, z = ThicknessMeasurePointZ };
-            set
-            {
-                ThicknessMeasurePointX = value.x;
-                ThicknessMeasurePointY = value.y;
-                ThicknessMeasurePointZ = value.z;
-            }
-        }
-    }
-
-    /// <summary>
-    /// SOH测量类型枚举
-    /// </summary>
-    public enum SOHMeasureType
-    {
-        /// <summary>
-        /// 测高
-        /// </summary>
-        Height,
-        /// <summary>
-        /// 测厚
-        /// </summary>
-        Thickness
     }
 }
