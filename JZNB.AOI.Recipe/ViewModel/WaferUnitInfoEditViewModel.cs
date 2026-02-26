@@ -226,7 +226,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             camera.IndexedFrameArrived += Camera_IndexedFrameArrived; ;
         }
 
-        private void Camera_IndexedFrameArrived(object? sender, KeyValuePair<DieLocaInfo, FrameData> e)
+        private void Camera_IndexedFrameArrived(object? sender, KeyValuePair<ulong, FrameData> e)
         {
             if (e.Key == null || e.Value == null)
             {
@@ -237,7 +237,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
             var key = e.Key;
             var image = e.Value;
-            var markImageInfo = new MarkImageInfo(key.Index, image);
+            var markImageInfo = new MarkImageInfo((int)key, image);
 
             _dieMarkImages.TryAdd(markImageInfo);
         }

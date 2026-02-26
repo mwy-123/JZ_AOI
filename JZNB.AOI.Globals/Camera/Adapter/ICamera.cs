@@ -107,6 +107,6 @@ namespace JZNB.AOI.Globals.Camera.Adapter
         /// <summary>
         /// 带索引的帧到达事件（用于硬触发排序）
         /// </summary>
-        public event EventHandler<KeyValuePair<DieLocaInfo, FrameData>>? IndexedFrameArrived;
+        public event EventHandler<KeyValuePair<ulong, FrameData>>? IndexedFrameArrived;
     }
 }

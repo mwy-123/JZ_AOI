@@ -47,11 +47,6 @@ namespace JZNB.AOI.Model.Camera
         public int PixelFormat { get; set; }
 
         /// <summary>
-        /// 拍照的当前Die位置信息
-        /// </summary>
-        public DieLocaInfo DieLocaInfo { get; set; }
-
-        /// <summary>
         /// 像素格式字符串
         /// </summary>
         public string PixelFormatString { get; set; } = string.Empty;
