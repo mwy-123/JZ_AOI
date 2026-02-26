@@ -302,7 +302,6 @@ namespace JZNB.AOI.Controls.ViewModels.Map
 
         #region 多扇环批量绘制与动态更新核心方法
 
-
         private readonly double _fanBaseHeatValue = 0.8; // 扇环基础热力值（0.0~1.0，对应橙红色）
         /// <summary>
         /// 批量绘制所有扇环（遍历扇环列表，渲染所有可见扇环）

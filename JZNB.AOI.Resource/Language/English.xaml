@@ -249,6 +249,9 @@
     <sys:String x:Key="GetStr">Get</sys:String>
     <sys:String x:Key="AlignStr">Align</sys:String>
     <sys:String x:Key="AlignAngleIsStr">Align Angle Is</sys:String>
+    <sys:String x:Key="TopGrabSettingStr">Top Grab Setting</sys:String>
+    <sys:String x:Key="LeftGrabSettingStr">Left Grab Setting</sys:String>
+    <sys:String x:Key="RightGrabSettingStr">Right Grab Setting</sys:String>
 
     <!--dxm-->
 

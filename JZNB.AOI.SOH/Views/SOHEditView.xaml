@@ -1,16 +1,377 @@
 ﻿<UserControl x:Class="JZNB.AOI.Recipe.SOH.Views.SOHEditView"
-      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-      xmlns:local="clr-namespace:JZNB.AOI.Recipe.SOH.Views"
-      xmlns:cameraControls="clr-namespace:JZNB.AOI.Controls.Views.Camera;assembly=JZNB.AOI.Controls"
-      xmlns:local1="clr-namespace:JZNB.AOI.Controls.Views.Recipe;assembly=JZNB.AOI.Controls"
-      mc:Ignorable="d" 
-      d:DesignHeight="800" d:DesignWidth="1200">
-    
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:axis="clr-namespace:JZNB.AOI.Controls.Views.Motion;assembly=JZNB.AOI.Controls"
+             xmlns:icon="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:wafermap="clr-namespace:JZNB.AOI.Controls.Views.Map.Test;assembly=JZNB.AOI.Controls"
+             xmlns:local="clr-namespace:JZNB.AOI.Recipe.SOH.Views"
+             xmlns:map="clr-namespace:JZNB.AOI.Controls.Views.Map.Warpage;assembly=JZNB.AOI.Controls"
+             xmlns:cameraControls="clr-namespace:JZNB.AOI.Controls.Views.Camera;assembly=JZNB.AOI.Controls"
+             mc:Ignorable="d" Width="1332">
+
     <Grid>
-        
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="400"
+                              MinWidth="400" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <ScrollViewer Grid.Column="0"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <!-- 提示信息卡片 -->
+                <hc:Card Margin="0,0,0,10"
+                         Effect="{StaticResource EffectShadow2}"
+                         BorderThickness="0">
+                    <StackPanel>
+                        <DockPanel Margin="5,5,0,5">
+                            <icon:PackIconMaterial Kind="InformationOutline"
+                                                   Width="20"
+                                                   Height="20"
+                                                   Foreground="{StaticResource PrimaryBrush}"
+                                                   VerticalAlignment="Center"
+                                                   DockPanel.Dock="Left" />
+                            <TextBlock Text="操作提示"
+                                       FontSize="14"
+                                       FontWeight="Bold"
+                                       Margin="8,0,0,0"
+                                       VerticalAlignment="Center"
+                                       Foreground="{StaticResource PrimaryTextBrush}" />
+                        </DockPanel>
+                        <Border Background="{StaticResource SecondaryRegionBrush}"
+                                CornerRadius="4"
+                                Padding="12">
+                            <TextBlock TextWrapping="Wrap"
+                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       LineHeight="22">
+                                   <Run Text="SOH测量，请正确填写参数" />
+
+                            </TextBlock>
+                        </Border>
+                    </StackPanel>
+                </hc:Card>
+
+                <!-- 检测方式选择 -->
+                <hc:Card Margin="0,0,0,10"
+                         Effect="{StaticResource EffectShadow2}"
+                         BorderThickness="0">
+                    <StackPanel>
+                        <DockPanel Margin="5,5,0,5">
+                            <icon:PackIconMaterial Kind="CartCheck"
+                                                   Width="20"
+                                                   Height="20"
+                                                   Foreground="{StaticResource PrimaryBrush}"
+                                                   VerticalAlignment="Center"
+                                                   DockPanel.Dock="Left" />
+                            <TextBlock Text="参数设定"
+                                       FontSize="14"
+                                       FontWeight="Bold"
+                                       Margin="8,0,0,0"
+                                       VerticalAlignment="Center"
+                                       Foreground="{StaticResource PrimaryTextBrush}" />
+                        </DockPanel>
+
+                        <UniformGrid Margin="0,0,0,5">
+                            <Border Background="{StaticResource SecondaryRegionBrush}"
+                                    CornerRadius="4"
+                                    Padding="10"
+                                    Margin="5">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <StackPanel Grid.Row="0">
+                                        <CheckBox Content="是否自定义芯片厚度" Margin="0,0,240,0"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Margin="0,10,0,0">
+                                        <CheckBox Content="是否启用飞拍" Margin="0,0,240,0"/>
+                                    </StackPanel>
+                                    <!-- 当前编辑Die -->
+                                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0">
+                                        <TextBlock Text="当前编辑Die:" 
+                                            VerticalAlignment="Center" 
+                                            Margin="0,0,10,0"
+                                            FontWeight="SemiBold"/>
+                                        <ComboBox Width="100"
+                                            VerticalAlignment="Center"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,10,0,0">
+                                        <TextBlock Text="当前Die厚度:" 
+                                            VerticalAlignment="Center" 
+                                            Margin="0,0,10,0"
+                                            FontWeight="SemiBold"/>
+                                        <TextBox Text="0.000"
+                                                 Width="100"
+                                                 IsReadOnly="True" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,10,0,0">
+                                        <TextBlock Text="SOH阈值:" 
+                                            VerticalAlignment="Center" 
+                                            Margin="0,0,10,0"
+                                            FontWeight="SemiBold"/>
+                                        <TextBox Text="0.000"
+                                                 Width="100"
+                                                 IsReadOnly="False" />
+                                        <TextBlock Text="-"
+                                                   VerticalAlignment="Center"
+                                                   Margin="5,0,5,0"
+                                                   FontWeight="SemiBold" />
+                                        <TextBox Text="0.000"
+                                                 Width="100"
+                                                 IsReadOnly="False" />
+                                    </StackPanel>                                    
+                                    <StackPanel Grid.Row="5" Orientation="Horizontal" Margin="0,10,0,0">
+                                        <Button Content="加载UnitMap"
+                                                Margin="5,0"
+                                                Padding="8,4"
+                                                Background="{StaticResource PrimaryBrush}"
+                                                Foreground="White"
+                                                BorderThickness="0"
+                                                VerticalAlignment="Center"
+                                                FontSize="12"/>
+                                        <Button Content="设置测高点"
+                                                Margin="5,0"
+                                                Padding="8,4"
+                                                Background="{StaticResource PrimaryBrush}"
+                                                Foreground="White"
+                                                BorderThickness="0"
+                                                VerticalAlignment="Center"
+                                                FontSize="12"/>
+                                        <Button Content="设置测厚点"
+                                                Margin="5,0"
+                                                Padding="8,4"
+                                                Background="{StaticResource PrimaryBrush}"
+                                                Foreground="White"
+                                                BorderThickness="0"
+                                                VerticalAlignment="Center"
+                                                FontSize="12"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </UniformGrid>
+                    </StackPanel>
+                </hc:Card>
+
+                <!-- 实时数据显示 -->
+                <hc:Card Margin="0,0,0,10"
+                         Effect="{StaticResource EffectShadow2}"
+                         BorderThickness="0">
+                    <StackPanel>
+                        <DockPanel Margin="5,5,0,5">
+                            <icon:PackIconMaterial Kind="CableData"
+                                                   Width="20"
+                                                   Height="20"
+                                                   Foreground="{StaticResource PrimaryBrush}"
+                                                   VerticalAlignment="Center"
+                                                   DockPanel.Dock="Left" />
+                            <TextBlock Text="实时数据显示"
+                                       FontSize="14"
+                                       FontWeight="Bold"
+                                       Margin="8,0,0,0"
+                                       VerticalAlignment="Center"
+                                       Foreground="{StaticResource PrimaryTextBrush}" />
+                        </DockPanel>
+                        <UniformGrid Margin="0,0,0,5">
+                            <Border Background="{StaticResource SecondaryRegionBrush}"
+                                    CornerRadius="4"
+                                    Padding="10"
+                                    Margin="5">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <StackPanel Grid.Row="0"
+                                                Orientation="Horizontal"
+                                                Margin="0,0,0,10">
+                                        <TextBlock Text="当前点位测高读数:"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,10,0"
+                                               FontWeight="SemiBold" />
+                                        <TextBox Text="0.000"
+                                                 Width="100"
+                                                 IsReadOnly="True" />
+                                        <Button Content="开始测高"
+                                                Margin="10,0,0,0"
+                                                Padding="8,4"
+                                                Background="{StaticResource PrimaryBrush}"
+                                                Foreground="White"
+                                                BorderThickness="0"
+                                                VerticalAlignment="Center"
+                                                FontSize="12"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1"
+                                        Orientation="Horizontal"
+                                        Margin="0,0,0,10">
+                                        <TextBlock Text="当前点位测厚读数:"
+                                            VerticalAlignment="Center"
+                                            Margin="0,0,10,0"
+                                            FontWeight="SemiBold" />
+                                        <TextBox Text="0.000"
+                                            Width="100"
+                                            IsReadOnly="True" />
+                                        <Button Content="开始测厚"
+                                            Margin="10,0,0,0"
+                                            Padding="8,4"
+                                            Background="{StaticResource PrimaryBrush}"
+                                            Foreground="White"
+                                            BorderThickness="0"
+                                            VerticalAlignment="Center"
+                                            FontSize="12"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </UniformGrid>
+
+                        <axis:SingleAxisUC Margin="2,2,2,10"
+                                           HorizontalAlignment="Center" />
+                    </StackPanel>
+                </hc:Card>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <GridSplitter Grid.Column="1"
+                      Width="6"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Stretch"
+                      Background="LightGray"
+                      ShowsPreview="True" />
+
+        <!-- 主显示区域 - 上2/3图像显示，下1/3结果列表 -->
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="2*" />
+                <!-- 上2/3 -->
+                <RowDefinition Height="5" />
+                <!-- 分隔符 -->
+                <RowDefinition Height="1*" />
+                <!-- 下1/3 -->
+            </Grid.RowDefinitions>
+
+            <!-- 实时图像显示区域 -->
+            <hc:Card Grid.Row="0" 
+                     Margin="5"
+                     Effect="{StaticResource EffectShadow2}"
+                     BorderThickness="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- 图像显示标题 -->
+                    <DockPanel Grid.Row="0" Margin="10,8,10,8" LastChildFill="False">
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                            <icon:PackIconMaterial Kind="Monitor" 
+                                                   Width="18" Height="18" 
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{StaticResource PrimaryBrush}" />
+                            <TextBlock Text="UnitMap" 
+                                       FontSize="14" 
+                                       FontWeight="Bold" 
+                                       Margin="8,0,0,0" 
+                                       VerticalAlignment="Center"
+                                       Foreground="{StaticResource PrimaryTextBrush}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- 图像显示区域 -->
+                    <Border Grid.Row="1" 
+                            Margin="5"
+                            Background="Black"
+                            CornerRadius="4">
+                        <cameraControls:ImageDisplayView x:Name="IamgeView" FrameData="{Binding CurrentFrameData}"  Grid.Column="1"/>
+                    </Border>
+                </Grid>
+            </hc:Card>
+
+            <!-- 水平分割线 -->
+            <GridSplitter Grid.Row="1"
+                          Height="5"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Center"
+                          Background="LightGray"
+                          ShowsPreview="True" />
+
+            <!-- 结果列表区域 -->
+            <hc:Card Grid.Row="2" 
+                     Margin="5"
+                     Effect="{StaticResource EffectShadow2}"
+                     BorderThickness="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- 结果列表标题 -->
+                    <DockPanel Grid.Row="0" Margin="10,8,10,8" LastChildFill="False">
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                            <icon:PackIconMaterial Kind="FormatListBulleted" 
+                                                   Width="18" Height="18" 
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{StaticResource PrimaryBrush}" />
+                            <TextBlock Text="测量结果" 
+                                       FontSize="14" 
+                                       FontWeight="Bold" 
+                                       Margin="8,0,0,0" 
+                                       VerticalAlignment="Center"
+                                       Foreground="{StaticResource PrimaryTextBrush}" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                            <Button Content="清空" 
+                                    Margin="5,0"
+                                    Padding="8,4"
+                                    Background="Transparent"
+                                    BorderBrush="{StaticResource BorderBrush}"
+                                    VerticalAlignment="Center"
+                                    FontSize="12"/>
+                            <Button Content="导出" 
+                                    Margin="5,0,0,0"
+                                    Padding="8,4"
+                                    Background="{StaticResource PrimaryBrush}"
+                                    Foreground="White"
+                                    BorderThickness="0"
+                                    VerticalAlignment="Center"
+                                    FontSize="12"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- 结果列表 -->
+                    <DataGrid Grid.Row="1" 
+                               Margin="10,5,10,10"
+                               AutoGenerateColumns="False"
+                               CanUserAddRows="False"
+                               CanUserDeleteRows="False"
+                               IsReadOnly="True"
+                               GridLinesVisibility="Horizontal"
+                               HeadersVisibility="Column"
+                               SelectionMode="Single"
+                               FontSize="12">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="序号" Width="60" />
+                            <DataGridTextColumn Header="Die位置" Width="80" />
+                            <DataGridTextColumn Header="测量类型" Width="80" />
+                            <DataGridTextColumn Header="测量值(μm)" Width="100" />
+                            <DataGridTextColumn Header="判定结果" Width="80" />
+                            <DataGridTextColumn Header="测量时间" Width="140" />
+                            <DataGridTextColumn Header="备注" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </hc:Card>
+        </Grid>
     </Grid>
-    
 </UserControl>

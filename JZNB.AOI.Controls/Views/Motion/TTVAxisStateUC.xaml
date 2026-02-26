@@ -1,0 +1,361 @@
+﻿<UserControl x:Class="JZNB.AOI.Controls.Views.Motion.TTVAxisStateUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Motion"
+             xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:icon="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:vm="clr-namespace:JZNB.AOI.Controls.ViewModels.Motion"
+             d:DataContext="{d:DesignInstance vm:TTVAxisStateViewModel}"
+             mc:Ignorable="d"
+             d:DesignHeight="450">
+    <UserControl.Resources>
+
+        <Style TargetType="Button"
+               x:Key="ButtonStyle"
+               BasedOn="{StaticResource CommonButton}">
+            <Setter Property="FontSize"
+                    Value="15" />
+            <Setter Property="Height"
+                    Value="30" />
+            <Setter Property="Padding"
+                    Value="0" />
+        </Style>
+        <Style TargetType="Button"
+               x:Key="ServoButtonStyle"
+               BasedOn="{StaticResource ButtonStyle}">
+            <Setter Property="Command"
+                    Value="{Binding Path=DataContext.ServoCommand, 
+            RelativeSource={RelativeSource AncestorType={x:Type Control}}}" />
+            <Setter Property="CommandParameter"
+                    Value="{Binding Path=AxisName}" />
+            <Setter Property="Background"
+                    Value="{Binding Path=AxisServo,Converter={StaticResource BoolToACSIOStateConverter}}" />
+
+        </Style>
+        <Style TargetType="Button"
+               x:Key="HomeButtonStyle"
+               BasedOn="{StaticResource ButtonStyle}">
+            <Setter Property="Command"
+                    Value="{Binding Path=DataContext.AxisHomeCommand, 
+    RelativeSource={RelativeSource AncestorType={x:Type Control}}}" />
+            <Setter Property="CommandParameter"
+                    Value="{Binding Path=AxisName}" />
+        </Style>
+        <Style TargetType="Button"
+               x:Key="ClearButtonStyle"
+               BasedOn="{StaticResource ButtonStyle}">
+            <Setter Property="Command"
+                    Value="{Binding Path=DataContext.FaultClearCommand, 
+RelativeSource={RelativeSource AncestorType={x:Type Control}}}" />
+            <Setter Property="CommandParameter"
+                    Value="{Binding Path=AxisName}" />
+        </Style>
+        <Style x:Key="TextBlockStyle"
+               TargetType="TextBlock">
+            <Setter Property="Text"
+                    Value="&#xe60f;" />
+            <Setter Property="VerticalAlignment"
+                    Value="Center" />
+            <Setter Property="HorizontalAlignment"
+                    Value="Center" />
+            <Setter Property="FontFamily"
+                    Value="{StaticResource iconfont}" />
+            <Setter Property="Width"
+                    Value="40" />
+            <Setter Property="Height"
+                    Value="20" />
+
+        </Style>
+        <Style x:Key="TBlockStyle"
+               TargetType="TextBlock">
+            <Setter Property="VerticalAlignment"
+                    Value="Center" />
+            <Setter Property="HorizontalAlignment"
+                    Value="Center" />
+            <Setter Property="Width"
+                    Value="Auto" />
+            <Setter Property="Height"
+                    Value="20" />
+            <Setter Property="FontSize"
+                    Value="16" />
+            <Setter Property="Padding"
+                    Value="0" />
+            <Setter Property="Margin"
+                    Value="0 0 10 0" />
+        </Style>
+
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="auto" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <GroupBox Header="Run Operate"
+                          Height="330"
+                          VerticalAlignment="Top"
+                          FontSize="20">
+                    <local:TTVAxisUC />
+                </GroupBox>
+                <GroupBox Header="All Axis"
+                          Grid.Row="1"
+                          Background="White"
+                          VerticalAlignment="Top"
+                          FontSize="20">
+                    <WrapPanel>
+                        <Button Command="{Binding AllEnableCommand}"
+                                Background="{Binding AllEnableState,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                Margin="5"
+                                Foreground="White"
+                                Width="100"
+                                Height="36"
+                                hc:BorderElement.CornerRadius="4"
+                                ToolTip="XYZR四个轴全部使能">
+                            <StackPanel Orientation="Horizontal">
+                                <icon:PackIconMaterial Kind="ElectricSwitchClosed"
+                                                       Width="16"
+                                                       Height="16"
+                                                       VerticalAlignment="Center" />
+                                <TextBlock Text="{StaticResource AllEnable}"
+                                           Margin="5,0,0,0"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding AllHomeCommand}"
+                                Style="{StaticResource ButtonPrimary}"
+                                Margin="5"
+                                Width="100"
+                                Height="36"
+                                hc:BorderElement.CornerRadius="4"
+                                ToolTip="XYZR四个轴全部回原">
+                            <StackPanel Orientation="Horizontal">
+                                <icon:PackIconMaterial Kind="Axis"
+                                                       Width="16"
+                                                       Height="16"
+                                                       VerticalAlignment="Center" />
+                                <TextBlock Text="{StaticResource AllHome}"
+                                           Margin="5,0,0,0"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                    </WrapPanel>
+                </GroupBox>
+                <i:Interaction.Triggers>
+                    <i:EventTrigger EventName="Unloaded">
+                        <i:InvokeCommandAction Command="{Binding UnloadedCommand}" />
+                    </i:EventTrigger>
+                    <i:EventTrigger EventName="Loaded">
+                        <i:InvokeCommandAction Command="{Binding LoadCommand}" />
+                    </i:EventTrigger>
+                </i:Interaction.Triggers>
+            </Grid>
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="180" />
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0"
+                      Background="#FFEEEEEE">
+                    <GroupBox Header="Axis State"
+                              FontSize="20"
+                              Background="{x:Null}">
+                        <Grid Width="350"
+                              HorizontalAlignment="Left">
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{DynamicResource AxisName}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="0" />
+                            <TextBlock Text="{DynamicResource AxisAlarm}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="1" />
+                            <TextBlock Text="{DynamicResource AxisPEL}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="2" />
+                            <TextBlock Text="{DynamicResource AxisMEL}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="3" />
+                            <TextBlock Text="{DynamicResource AxisArrive}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="4" />
+                            <TextBlock Text="{DynamicResource AxisServo}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="5" />
+                            
+                            <TextBlock Text="X"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="1"
+                                       Grid.Column="0" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxisStateX.AxisAlarm,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                       Grid.Row="1"
+                                       Grid.Column="1" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxisStateX.AxisPEL,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                       Grid.Row="1"
+                                       Grid.Column="2" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxisStateX.AxisMEL,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                       Grid.Row="1"
+                                       Grid.Column="3" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxisStateX.AxisArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                       Grid.Row="1"
+                                       Grid.Column="4" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxisStateX.AxisServo,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                       Grid.Row="1"
+                                       Grid.Column="5" />
+                            
+                            <TextBlock Text="R"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="2"
+                                       Grid.Column="0" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxisStateY.AxisAlarm,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                       Grid.Row="2"
+                                       Grid.Column="1" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxisStateY.AxisPEL,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                       Grid.Row="2"
+                                       Grid.Column="2" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxisStateY.AxisMEL,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                       Grid.Row="2"
+                                       Grid.Column="3" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxisStateY.AxisArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                       Grid.Row="2"
+                                       Grid.Column="4" />
+                            <TextBlock Style="{StaticResource TextBlockStyle }"
+                                       Foreground="{Binding AxisStateY.AxisServo,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                       Grid.Row="2"
+                                       Grid.Column="5" />
+                            
+                        </Grid>
+                    </GroupBox>
+                </Grid>
+                <Grid Grid.Row="1">
+                    <GroupBox Header="Axis Operate"
+                              FontSize="20">
+                        <Grid Width="Auto"
+                              HorizontalAlignment="Left">
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="55" />
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="90" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{DynamicResource AxisName}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="0" />
+                            <TextBlock Text="{DynamicResource AxisServo}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="1" />
+                            <TextBlock Text="{DynamicResource AxisHome}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="2" />
+                            <TextBlock Text="{DynamicResource AxisClear}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="3" />
+                            <TextBlock Text="{DynamicResource AxisSpeed}"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="0"
+                                       Grid.Column="4" />
+                            
+                            <TextBlock Text="X"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="1"
+                                       Grid.Column="0" />
+                            <Button Content="servo"
+                                    Style="{StaticResource ServoButtonStyle}"
+                                    DataContext="{Binding AxisStateX}"
+                                    Grid.Row="1"
+                                    Grid.Column="1" />
+                            <Button Content="{DynamicResource AxisHome}"
+                                    Style="{StaticResource HomeButtonStyle}"
+                                    DataContext="{Binding AxisStateX}"
+                                    Grid.Row="1"
+                                    Grid.Column="2" />
+                            <Button Content="{DynamicResource AxisClear}"
+                                    Style="{StaticResource ClearButtonStyle}"
+                                    DataContext="{Binding AxisStateX}"
+                                    Grid.Row="1"
+                                    Grid.Column="3" />
+
+                            <TextBlock Text="Y"
+                                       Style="{StaticResource TBlockStyle }"
+                                       Grid.Row="2"
+                                       Grid.Column="0" />
+                            <Button Content="servo"
+                                    Style="{StaticResource ServoButtonStyle}"
+                                    DataContext="{Binding AxisStateY}"
+                                    Grid.Row="2"
+                                    Grid.Column="1" />
+                            <Button Content="{DynamicResource AxisHome}"
+                                    Style="{StaticResource HomeButtonStyle}"
+                                    DataContext="{Binding AxisStateY}"
+                                    Grid.Row="2"
+                                    Grid.Column="2" />
+                            <Button Content="{DynamicResource AxisClear}"
+                                    Style="{StaticResource ClearButtonStyle}"
+                                    DataContext="{Binding AxisStateY}"
+                                    Grid.Row="2"
+                                    Grid.Column="3" />
+
+                            <Button Content="HIGH"
+                                    Command="{Binding SetSpeedCommand}"
+                                    CommandParameter="HIGH"
+                                    Style="{StaticResource ButtonStyle}"
+                                    Grid.Row="1"
+                                    Grid.Column="4" />
+                            <Button Content="LOW"
+                                    Command="{Binding SetSpeedCommand}"
+                                    CommandParameter="LOW"
+                                    Style="{StaticResource ButtonStyle}"
+                                    Grid.Row="2"
+                                    Grid.Column="4" />
+                        </Grid>
+                    </GroupBox>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

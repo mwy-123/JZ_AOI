@@ -112,6 +112,23 @@ namespace JZNB.AOI.Model.RecipeModel
             }
         }
 
+        private ObservableCollection<WarpageRowParam> measureRow = new();
+        /// <summary>
+        /// 绘制圆环参数
+        /// </summary>
+        public ObservableCollection<WarpageRowParam> MeasureRow
+        {
+            get => measureRow;
+            set
+            {
+                if (value != measureRow)
+                {
+                    measureRow = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
         public WarpageMeasure()
         {
             Name = "WarpageMeasure";
@@ -181,6 +198,35 @@ namespace JZNB.AOI.Model.RecipeModel
             set { count = value; OnPropertyChanged(); }
         }
     }
+    public partial class WarpageRowParam : ViewModelBase
+    {
+        /// <summary>
+        /// 环号
+        /// </summary>
+        [ObservableProperty]
+        private int index = 0;
+        /// <summary>
+        /// Y轴位置
+        /// </summary>
+        [ObservableProperty]
+        private double y = 0;
+        /// <summary>
+        /// x轴间隔
+        /// </summary>
+        [ObservableProperty]
+        private double x = 0;
+
+        private int count = 0;
+        public int Count
+        {
+            get
+            {
+                count = (int)(300 / X);
+                return count;
+            }
+            set { count = value; OnPropertyChanged(); }
+        }
+    }
 
     public partial class WarpageMeasureEvent : ViewModelBase
     {
@@ -194,6 +240,11 @@ namespace JZNB.AOI.Model.RecipeModel
         /// 更新圆环map
         /// </summary>
         public event Action? OnUpdateLoopMap;
+
+        /// <summary>
+        /// 更新热力图
+        /// </summary>
+        public event Action? OnUpdateHeatMap;
 
         /// <summary>
         /// 清除圆环画布和热力图画布
@@ -229,6 +280,10 @@ namespace JZNB.AOI.Model.RecipeModel
         public void UpdateDotMap()
         {
             OnUpdateDotMap?.Invoke();
+        }
+        public void UpdateHeatMap()
+        {
+            OnUpdateHeatMap?.Invoke();
         }
 
     }

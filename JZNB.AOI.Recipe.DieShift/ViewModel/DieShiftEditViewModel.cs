@@ -999,9 +999,140 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         [ObservableProperty]
         private ObservableCollection<DieInfo> _measureDies = new ObservableCollection<DieInfo>();
 
+        [ObservableProperty]
+        private Visibility _setOneUnitVisibility;
+
+        [ObservableProperty]
+        private Visibility _loadBaseValueVisibility;
+
+        [ObservableProperty]
+        private Visibility _setAllUnitVisibility;
+
+        [ObservableProperty]
+        private Visibility _testRunSetBaseValueVisibility;
+
+
+        [ObservableProperty]
+        private ObservableCollection<string> _setDieBaseValueModes = new ObservableCollection<string>();
+
+        private string setBaseValueMode;
+        public string SetBaseValueMode
+        {
+            get => setBaseValueMode;
+            set
+            {
+                if(setBaseValueMode != value)
+                {
+                    setBaseValueMode = value;
+                    OnPropertyChanged();
+                    SetOneUnitVisibility = Visibility.Collapsed;
+                    LoadBaseValueVisibility = Visibility.Collapsed;
+                    SetAllUnitVisibility = Visibility.Collapsed;
+                    TestRunSetBaseValueVisibility = Visibility.Collapsed;
+                    switch (value)
+                    {
+                        case "Set one unit":
+                            SetOneUnitVisibility = Visibility.Visible;
+                            break;
+                        case "Set all unit":
+                            SetAllUnitVisibility = Visibility.Visible;
+                            break;
+                        case "Load base value":
+                            LoadBaseValueVisibility = Visibility.Visible;
+                            break;
+                        case "Test run and set base value":
+                            TestRunSetBaseValueVisibility = Visibility.Visible;
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+            }
+        }
 
         [ObservableProperty]
         private DieInfo _selectedMeasureDie;
+
+        [ObservableProperty]
+        private ObservableCollection<DieInfo> _activeDies = new ObservableCollection<DieInfo>();
+
+        [ObservableProperty]
+        private UnitInfo _selectedActiveDie;
+
+
+
+        [ObservableProperty]
+        private ObservableCollection<UnitInfo> _allUnitBaseValue = new ObservableCollection<UnitInfo>();
+
+        [ObservableProperty]
+        private ObservableCollection<DieInfo> _allUnitDies = new ObservableCollection<DieInfo>();
+
+
+        [ObservableProperty]
+        private UnitInfo _allUnitSelectedDie;
+
+
+
+        [ObservableProperty]
+        private UnitInfo _selectedActiveUnit;
+
+        private List<UnitInfo> _dieShiftBaseValue = new List<UnitInfo>();
+
+        //把一个unit的基准值信息,赋值给所有unit 
+        [RelayCommand]
+        private void SetOneUnit()
+        {
+            var newUnits = new List<UnitInfo>();
+            var allActiveUnits = _currentRecipe.WaferMapInfo.GetActiveUnits();
+            foreach (var unit in allActiveUnits)
+            {
+                var newUnit = unit.DeepCopyBySerialization();
+                for(int i = 0; i < unit.DieInfos.Count; i++)
+                {
+                    var newDie = _activeDies[i].DeepCopyBySerialization();
+                    newUnit.DieInfos[i].DieShiftArgs = newDie.DieShiftArgs;
+                }
+                newUnits.Add(newUnit);
+            }
+            _dieShiftBaseValue = newUnits;
+            AllUnitBaseValue.Clear();
+            _dieShiftBaseValue.ForEach(x => AllUnitBaseValue.Add(x));
+        }
+        private void LoadAllUnitDiesBaseValue()
+        {
+            AllUnitBaseValue.Clear();
+            var allActiveUnits = _currentRecipe.WaferMapInfo.GetActiveUnits();
+            for (int i = 0; i < allActiveUnits.Count; i++)
+            {
+                var unit = allActiveUnits[i];
+                var newDies = new List<DieInfo>();
+                var newUnit = unit.DeepCopyBySerialization();
+                for (int j = 0; j < unit.DieInfos.Count; j++)
+                {
+                    var newDie = newUnit.DieInfos[j].DeepCopyBySerialization();
+                    newDies.Add(newDie);
+                }
+                AllUnitBaseValue.Add(newUnit);
+            }
+        }
+        //直接赋值所有unit
+        [RelayCommand]
+        private void SetAllUnit()
+        {
+            _dieShiftBaseValue = AllUnitBaseValue.ToList();
+        }
+        [RelayCommand]
+        private void LoadBaseValue()
+        {
+
+        }
+        [RelayCommand]
+        private void TestRunSetBaseValue()
+        {
+
+
+        }
 
         private void InitMeasureFuncs()
         {
@@ -1179,7 +1310,9 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                     MeasureUnits.Add(unit);
                 }
             }
-
+            SetDieBaseValueModes = new ObservableCollection<string> { "Set one unit", "Set all unit", "Load base value", "Test run and set base value" };
+            SetBaseValueMode = SetDieBaseValueModes[0];
+            LoadAllUnitDiesBaseValue();
             //WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(this, Commons.TOKEN_DRAW_ROI_COMPLETED, ResloveRoi);
         }
         public bool SaveRecipeData()

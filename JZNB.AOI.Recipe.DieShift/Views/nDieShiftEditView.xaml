@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="JZNB.AOI.Recipe.DieShiftModule.Views.NewDieShiftEditView"
+﻿<UserControl
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
@@ -10,6 +10,7 @@
              xmlns:recipeView ="clr-namespace:JZNB.AOI.Controls.Views.Recipe;assembly=JZNB.AOI.Controls"
              xmlns:recipeControls="clr-namespace:JZNB.AOI.Controls.Views.Recipe;assembly=JZNB.AOI.Controls"
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.DieShiftModule.Views"
+             xmlns:hc="https://handyorg.github.io/handycontrol" x:Class="JZNB.AOI.Recipe.DieShiftModule.Views.NewDieShiftEditView"
              mc:Ignorable="d" 
              d:DesignHeight="800" d:DesignWidth="1200">
     <Border Background="{StaticResource BackgroundBrush}">
@@ -55,6 +56,7 @@
                                                     <TextBlock Text="Elements" VerticalAlignment="Center"/>
                                                     <TextBlock Margin="3,0" Text=":" VerticalAlignment="Center"/>
                                                     <TextBox Width="80" Text="{Binding ReferenceRakeElements}" VerticalAlignment="Center"/>
+                                                    <hc:RelativePanel Width="100"/>
                                                 </StackPanel>
                                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="5,0" >
                                                     <TextBlock Text="Threshold" VerticalAlignment="Center"/>
@@ -76,41 +78,41 @@
                                     </GroupBox>
                                     <DataGrid Margin="5" ItemsSource="{Binding ReferenceUnitMarks}" SelectedItem="{Binding SelectedReferenceUnitMarks}" AutoGenerateColumns="False" IsReadOnly="True">
                                         <DataGrid.Columns>
-                                            <DataGridTextColumn Header="{DynamicResource NameStr}" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
+                                            <DataGridTextColumn Header="{DynamicResource NameStr}" Binding="{Binding Name, StringFormat=\{0:F5\}, UpdateSourceTrigger=PropertyChanged}" Width="80">
                                                 <DataGridTextColumn.ElementStyle>
-                                                    <Style TargetType="TextBlock">
+                                                    <Style TargetType="{x:Type TextBlock}">
                                                         <Setter Property="TextAlignment" Value="Center"/>
                                                         <Setter Property="Padding" Value="5,0"/>
                                                     </Style>
                                                 </DataGridTextColumn.ElementStyle>
                                             </DataGridTextColumn>
-                                            <DataGridTextColumn Header="{DynamicResource X_mm}" Binding="{Binding X, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
+                                            <DataGridTextColumn Header="{DynamicResource X_mm}" Binding="{Binding X, StringFormat=\{0:F5\}, UpdateSourceTrigger=PropertyChanged}" Width="80">
                                                 <DataGridTextColumn.ElementStyle>
-                                                    <Style TargetType="TextBlock">
+                                                    <Style TargetType="{x:Type TextBlock}">
                                                         <Setter Property="TextAlignment" Value="Center"/>
                                                         <Setter Property="Padding" Value="5,0"/>
                                                     </Style>
                                                 </DataGridTextColumn.ElementStyle>
                                             </DataGridTextColumn>
-                                            <DataGridTextColumn Header="{DynamicResource Y_mm}" Binding="{Binding Y, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
+                                            <DataGridTextColumn Header="{DynamicResource Y_mm}" Binding="{Binding Y, StringFormat=\{0:F5\}, UpdateSourceTrigger=PropertyChanged}" Width="80">
                                                 <DataGridTextColumn.ElementStyle>
-                                                    <Style TargetType="TextBlock">
+                                                    <Style TargetType="{x:Type TextBlock}">
                                                         <Setter Property="TextAlignment" Value="Center"/>
                                                         <Setter Property="Padding" Value="5,0"/>
                                                     </Style>
                                                 </DataGridTextColumn.ElementStyle>
                                             </DataGridTextColumn>
-                                            <DataGridTextColumn Header="{DynamicResource Z_mm}" Binding="{Binding Z, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
+                                            <DataGridTextColumn Header="{DynamicResource Z_mm}" Binding="{Binding Z, StringFormat=\{0:F5\}, UpdateSourceTrigger=PropertyChanged}" Width="80">
                                                 <DataGridTextColumn.ElementStyle>
-                                                    <Style TargetType="TextBlock">
+                                                    <Style TargetType="{x:Type TextBlock}">
                                                         <Setter Property="TextAlignment" Value="Center"/>
                                                         <Setter Property="Padding" Value="5,0"/>
                                                     </Style>
                                                 </DataGridTextColumn.ElementStyle>
                                             </DataGridTextColumn>
-                                            <DataGridTextColumn Header="{DynamicResource Theta_°}" Binding="{Binding Theta, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
+                                            <DataGridTextColumn Header="{DynamicResource Theta_°}" Binding="{Binding Theta, StringFormat=\{0:F5\}, UpdateSourceTrigger=PropertyChanged}" Width="80">
                                                 <DataGridTextColumn.ElementStyle>
-                                                    <Style TargetType="TextBlock">
+                                                    <Style TargetType="{x:Type TextBlock}">
                                                         <Setter Property="TextAlignment" Value="Center"/>
                                                         <Setter Property="Padding" Value="5,0"/>
                                                     </Style>
@@ -184,41 +186,41 @@
                                     </GroupBox>
                                     <DataGrid Margin="5" ItemsSource="{Binding MeasureDieMarks}" SelectedItem="{Binding SelectedMeasureDieMarks}" AutoGenerateColumns="False" IsReadOnly="True">
                                         <DataGrid.Columns>
-                                            <DataGridTextColumn Header="{DynamicResource NameStr}" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
+                                            <DataGridTextColumn Header="{DynamicResource NameStr}" Binding="{Binding Name, StringFormat=\{0:F5\}, UpdateSourceTrigger=PropertyChanged}" Width="80">
                                                 <DataGridTextColumn.ElementStyle>
-                                                    <Style TargetType="TextBlock">
+                                                    <Style TargetType="{x:Type TextBlock}">
                                                         <Setter Property="TextAlignment" Value="Center"/>
                                                         <Setter Property="Padding" Value="5,0"/>
                                                     </Style>
                                                 </DataGridTextColumn.ElementStyle>
                                             </DataGridTextColumn>
-                                            <DataGridTextColumn Header="{DynamicResource X_mm}" Binding="{Binding X, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
+                                            <DataGridTextColumn Header="{DynamicResource X_mm}" Binding="{Binding X, StringFormat=\{0:F5\}, UpdateSourceTrigger=PropertyChanged}" Width="80">
                                                 <DataGridTextColumn.ElementStyle>
-                                                    <Style TargetType="TextBlock">
+                                                    <Style TargetType="{x:Type TextBlock}">
                                                         <Setter Property="TextAlignment" Value="Center"/>
                                                         <Setter Property="Padding" Value="5,0"/>
                                                     </Style>
                                                 </DataGridTextColumn.ElementStyle>
                                             </DataGridTextColumn>
-                                            <DataGridTextColumn Header="{DynamicResource Y_mm}" Binding="{Binding Y, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
+                                            <DataGridTextColumn Header="{DynamicResource Y_mm}" Binding="{Binding Y, StringFormat=\{0:F5\}, UpdateSourceTrigger=PropertyChanged}" Width="80">
                                                 <DataGridTextColumn.ElementStyle>
-                                                    <Style TargetType="TextBlock">
+                                                    <Style TargetType="{x:Type TextBlock}">
                                                         <Setter Property="TextAlignment" Value="Center"/>
                                                         <Setter Property="Padding" Value="5,0"/>
                                                     </Style>
                                                 </DataGridTextColumn.ElementStyle>
                                             </DataGridTextColumn>
-                                            <DataGridTextColumn Header="{DynamicResource Z_mm}" Binding="{Binding Z, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
+                                            <DataGridTextColumn Header="{DynamicResource Z_mm}" Binding="{Binding Z, StringFormat=\{0:F5\}, UpdateSourceTrigger=PropertyChanged}" Width="80">
                                                 <DataGridTextColumn.ElementStyle>
-                                                    <Style TargetType="TextBlock">
+                                                    <Style TargetType="{x:Type TextBlock}">
                                                         <Setter Property="TextAlignment" Value="Center"/>
                                                         <Setter Property="Padding" Value="5,0"/>
                                                     </Style>
                                                 </DataGridTextColumn.ElementStyle>
                                             </DataGridTextColumn>
-                                            <DataGridTextColumn Header="{DynamicResource Theta_°}" Binding="{Binding Theta, UpdateSourceTrigger=PropertyChanged,StringFormat={}{0:F5}}" Width="80">
+                                            <DataGridTextColumn Header="{DynamicResource Theta_°}" Binding="{Binding Theta, StringFormat=\{0:F5\}, UpdateSourceTrigger=PropertyChanged}" Width="80">
                                                 <DataGridTextColumn.ElementStyle>
-                                                    <Style TargetType="TextBlock">
+                                                    <Style TargetType="{x:Type TextBlock}">
                                                         <Setter Property="TextAlignment" Value="Center"/>
                                                         <Setter Property="Padding" Value="5,0"/>
                                                     </Style>
@@ -267,7 +269,7 @@
                                     </StackPanel>
                                 </StackPanel>
                             </TabItem>
-                            
+
                         </TabControl>
                         <Grid>
                             <motionControls:SingleAxisUC HorizontalAlignment="Center" VerticalAlignment="Bottom" />
@@ -316,15 +318,14 @@
                                                     DrawEllipseCommand="{Binding DrawEllipseCommand}"
                                                     SaveImageCommand="{Binding SaveImageCommand}"
                                                     LoadImageCommand="{Binding LoadImageCommand}"/>
-                                <cameraControls:ImageDisplayView Name="IamgeView" FrameData="{Binding CurrentFrameData}"  Grid.Column="1"/>
+                                <cameraControls:ImageDisplayView x:Name="IamgeView" FrameData="{Binding CurrentFrameData}"  Grid.Column="1"/>
                             </Grid>
                         </Grid>
                     </TabItem>
                     <TabItem Header="{DynamicResource WaferMap}">
                         <recipeControls:WaferMap ItemSource="{Binding DrawWaferMapInfo}" SelectedUnit="{Binding SelectedUnit}" />
                     </TabItem>
-                    <TabItem Header="{DynamicResource UnitMap}">
-                    </TabItem>
+                    <TabItem Header="{DynamicResource UnitMap}"/>
                 </TabControl>
             </Grid>
         </Grid>

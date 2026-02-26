@@ -158,7 +158,6 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         #endregion
 
-
         #region IImageDisplayService 图层访问
 
         /// <summary>

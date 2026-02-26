@@ -59,6 +59,8 @@ using JZNB.AOI.Recipe;
 using JZNB.AOI.Recipe.Crack;
 using JZNB.AOI.Recipe.DieGapOpreation;
 using JZNB.AOI.Recipe.DieShiftModule;
+using JZNB.AOI.Recipe.Glue.ViewModel;
+using JZNB.AOI.Recipe.Glue.Views;
 using JZNB.AOI.Recipe.SOH;
 using JZNB.AOI.Recipe.TTV;
 using JZNB.AOI.Recipe.TTV.ViewModel;
@@ -451,7 +453,11 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<TTVMeasureEditView>();
             NavService.Container.AddSingleton<WarpageDataViewModel>();
 
+            NavService.Container.AddSingleton<TTVAxisViewModel>();
+            NavService.Container.AddSingleton<TTVAxisStateViewModel>();
 
+            NavService.Container.AddSingleton<GlueEditView>();
+            NavService.Container.AddSingleton<GlueEditViewModel>();
 
         }
         void RegisterEFEMService()

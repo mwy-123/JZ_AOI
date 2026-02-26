@@ -1,4 +1,5 @@
-﻿using System;
+﻿using HalconDotNet;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -23,6 +24,9 @@ namespace JZNB.AOI.Algo
             public double MinDistance { get; set; }
             //最大距离（相对于拟合平面）
             public double MaxDistance { get; set; }
+
+            //所有点位相对平面距离
+            public List<double> PlanesDist { get; set; }
         }
 
         public class Point3D
@@ -158,12 +162,23 @@ namespace JZNB.AOI.Algo
         {
             return m[0, 0] * m[1, 1] * m[2, 2] + m[0, 1] * m[1, 2] * m[2, 0] + m[0, 2] * m[1, 0] * m[2, 1]
                  - m[0, 2] * m[1, 1] * m[2, 0] - m[0, 1] * m[1, 0] * m[2, 2] - m[0, 0] * m[1, 2] * m[2, 1];
+
+            HTuple x1, y1, r1, r2, mat, invertmat, xnew, ynew;
+            //x1:旋转中心x，y1:旋转中心y, r1:初始机台r读数(需转弧度)，r2:机台旋转后r读数(为弧度)
+            HOperatorSet.VectorAngleToRigid(x1, y1, r1, x1, y1, r2, out mat);
+            //矩阵取逆
+            HOperatorSet.HomMat2dInvert(mat, out invertmat);
+            //将旋转后的xy点，传入
+            HOperatorSet.AffineTransPoint2d(invertmat, xnew, ynew, out xnew, out ynew);
         }
+
+        
 
         // 单边翘曲度，返回 WarpageResult（包含以拟合平面为参考的翘曲度和 Z 范围翘曲度）
         public static WarpageResult CalWarpageOneSide(List<Point3D> pts)
         {
             var result = new WarpageResult();
+            result.PlanesDist = new List<double>();
             if (pts == null || pts.Count == 0)
                 return result;
 
@@ -184,6 +199,7 @@ namespace JZNB.AOI.Algo
             for (int i = 0; i < pts.Count; i++)
             {
                 double dis = (a * pts[i].X + b * pts[i].Y + c - pts[i].Z) / denom;
+                result.PlanesDist.Add(dis);
                 if (dis < disMin) disMin = dis;
                 if (dis > disMax) disMax = dis;
             }

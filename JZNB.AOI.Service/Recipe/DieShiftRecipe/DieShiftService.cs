@@ -44,7 +44,7 @@ namespace JZNB.AOI.Service.Recipe.DieShiftRecipe
       
         private DateTime newJobTime;
         string timeStr;
-        public bool Run(MeasureRecipe recipe)
+        public bool Run(MeasureRecipe recipe, CancellationTokenSource cts)
         {
 
             var str = Utils.TryFindResource("StartStr", "Start");

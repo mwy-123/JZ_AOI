@@ -1,9 +1,5 @@
-﻿using CommunityToolkit.HighPerformance.Helpers;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using CommunityToolkit.Mvvm.Messaging;
-using Dm.util;
-using Emgu.CV.Aruco;
 using HalconDotNet;
 using JZNB.AOI.Algo.Model;
 using JZNB.AOI.Common;
@@ -27,10 +23,8 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Text;
 using System.Windows;
-using static Emgu.Util.Platform;
 using MessageBox = System.Windows.MessageBox;
 using Path = System.IO.Path;
-using Point = System.Windows.Point;
 using Rect = System.Windows.Rect;
 
 

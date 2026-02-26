@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dm.util;
+using Emgu.CV.Util;
 using HalconDotNet;
 using JZNB.AOI.Common;
 using JZNB.AOI.Globals.Camera.Adapter;
@@ -17,6 +18,7 @@ using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
 using JZNB.AOI.ViewTool.RecipeTool;
 using Microsoft.Extensions.DependencyInjection;
+using OpenCvSharp;
 using System.Collections.ObjectModel;
 using System.Drawing.Imaging;
 using System.IO;
@@ -352,9 +354,41 @@ namespace JZNB.AOI.Recipe.ViewModel
             var rightMarkStage = HalconService.GetTemplatePosOfStage(rightIamgePos, rightMark, secondIamge.Width, secondIamge.Height, scale);
 
             Angle = HalconService.CalculateAngleRadians2PI(leftMarkStage, rightMarkStage);
+
+            var angle = GetWaferAngle(leftMarkStage, rightMarkStage);
             var curAngle = AxisR.GetPosition();
             _moveAngle = curAngle + Angle;
         }
+
+        private double GetWaferAngle(Position2D point1, Position2D point2)
+        {
+    
+            // 1. 计算坐标差值（方向向量）
+            double deltaX = point1.X - point2.X;
+            double deltaY = point1.Y - point2.Y;
+            /*deltaX = Math.Abs(deltaX);
+            deltaY = Math.Abs(deltaY);*/
+            // 浮点数精度处理：两点重合抛出异常
+            const double Epsilon = 1e-9;
+            if (Math.Abs(deltaX) < Epsilon && Math.Abs(deltaY) < Epsilon)
+            {
+                throw new ArgumentException("两个点坐标重合，无法确定直线！");
+            }
+
+            // 2. 计算直线与X轴正方向的夹角（弧度转角度，[-180°, 180°]）
+            double radian = Math.Atan2(deltaY, deltaX);
+            double lineToXAngle = AngleCalculator.RadianToDegree(radian);
+            //XLineAngle.Text = lineToXAngle.ToString();
+
+            double radian1 = Math.Atan2(deltaX, deltaY);
+            double lineToXAngleY = AngleCalculator.RadianToDegree(radian1);
+            //YLineAngle.Text = lineToXAngleY.ToString();
+
+            double angle = AngleCalculator.CalculateRotationAngle(point1, point2);
+            //Angle.Text = angle.ToString();
+            return angle;
+        }
+
 
         public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe)
         {
@@ -451,6 +485,81 @@ namespace JZNB.AOI.Recipe.ViewModel
             return res;
         }
     }
+    public class AngleCalculator
+    {
+        /// <summary>
+        /// 核心方法：计算两点连线与X轴夹角，以及坐标系平行所需的最小旋转角度
+        /// </summary>
+        /// <param name="pStart">起始点</param>
+        /// <param name="pEnd">结束点</param>
+        public static double CalculateRotationAngle(Position2D pStart, Position2D pEnd)
+        {
+            // 1. 计算坐标差值（方向向量）
+            double deltaX = pEnd.X - pStart.X;
+            double deltaY = pEnd.Y - pStart.Y;
 
+            // 浮点数精度处理：两点重合抛出异常
+            const double Epsilon = 1e-9;
+            if (Math.Abs(deltaX) < Epsilon && Math.Abs(deltaY) < Epsilon)
+            {
+                throw new ArgumentException("两个点坐标重合，无法确定直线！");
+            }
+
+            // 2. 计算直线与X轴正方向的夹角（弧度转角度，[-180°, 180°]）
+            double radian = Math.Atan2(deltaY, deltaX);
+            double lineToXAngle = RadianToDegree(radian);
+
+            // 3. 核心修正：计算两个平行候选旋转角度（同向/反向贴合，取绝对值更小的）
+            double angle1 = -lineToXAngle; // 候选1：X轴同向贴合直线
+            double angle2 = angle1 - 180;  // 候选2：X轴反向贴合直线（平行的另一种情况）
+            // 取绝对值更小的角度，即为真正的最小旋转角度
+            double minRotationAngle = Math.Abs(angle1) < Math.Abs(angle2) ? angle1 : angle2;
+
+            // 4. 最终归一化：将角度缩至[-90°, 90°]（旋转幅度最小的标准区间）
+            minRotationAngle = NormalizeToMinRange(minRotationAngle);
+
+
+            return minRotationAngle;
+
+        }
+
+        /// <summary>
+        /// 弧度转角度
+        /// </summary>
+        public static double RadianToDegree(double radian)
+        {
+            return radian * 180 / Math.PI;
+        }
+        /// <summary>
+        /// 关键方法：将角度归一化到[-90°, 90°]（旋转幅度最小的核心）
+        /// </summary>
+        /// <param name="angle">原始旋转角度</param>
+        /// <returns>幅度≤90°的最小角度</returns>
+        private static double NormalizeToMinRange(double angle)
+        {
+            // 先取模360，缩至[0°, 360°)
+            angle = angle % 360;
+            // 转成[-180°, 180°)
+            if (angle > 180) angle -= 360;
+            // 最终缩至[-90°, 90°]：大于90°则减180，小于-90°则加180
+            if (angle > 90) angle -= 180;
+            if (angle < -90) angle += 180;
+            return angle;
+        }
+        /// <summary>
+        /// 角度归一化：将任意角度转换为[-180°, 180°]区间（最小旋转角度的核心）
+        /// </summary>
+        /// <param name="angle">原始角度</param>
+        /// <returns>归一化后的角度</returns>
+        private static double NormalizeAngle(double angle)
+        {
+            angle = angle % 360; // 先取模，将角度缩至[0°, 360°)
+            if (angle > 180)
+            {
+                angle -= 360; // 大于180°时，转成负角度（更小的旋转幅度）
+            }
+            return angle;
+        }
+    }
 
 }

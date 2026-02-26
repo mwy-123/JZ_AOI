@@ -103,6 +103,9 @@ namespace JZNB.AOI.Model
         {
             Name = name;
         }
+        public RepositionMark()
+        {
+        }
         public override string ToString()
         {
             return Name;

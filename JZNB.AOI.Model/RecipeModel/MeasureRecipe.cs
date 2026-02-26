@@ -133,6 +133,8 @@ namespace JZNB.AOI.Model.RecipeModel
             set { _TTVMeasure = value; }
         }
 
+        public GlueMeasureInfo  Glue { get; set; }=new GlueMeasureInfo();
+
         public static MeasureRecipe RunningLoad(string filePath)
         {
             return LoadReicipe(filePath);
@@ -161,7 +163,6 @@ namespace JZNB.AOI.Model.RecipeModel
             try
             {
                 MeasureRecipe recipe = XmlSerializationHelper.DeserializeFromXml<MeasureRecipe>(filePath);
-              //  recipe.LoadMarkTempelate();
                 recipe.RecipeFullPath = filePath;
                 return recipe;
             }
