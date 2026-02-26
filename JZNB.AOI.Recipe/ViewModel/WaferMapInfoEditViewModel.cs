@@ -1458,8 +1458,6 @@ namespace JZNB.AOI.Recipe.ViewModel
         }
         #endregion
 
-
-
         #region test
 
         [ObservableProperty]
