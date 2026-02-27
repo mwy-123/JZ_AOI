@@ -263,7 +263,7 @@ namespace JZNB.AOI.Service.VisionService
             camera.IndexedFrameArrived += Camera_IndexedFrameArrived;
         }
         
-        private void Camera_IndexedFrameArrived(object? sender, KeyValuePair<DieLocaInfo, FrameData> e)
+        private void Camera_IndexedFrameArrived(object? sender, KeyValuePair<ulong, FrameData> e)
         {
             var key = e.Key;
             _images.TryAdd(e.Value);

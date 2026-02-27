@@ -211,10 +211,12 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         [RelayCommand]
         private void FlyWaferMap()
         {
-            var camera = _cameraService.GetCamera("WhiteLightCamera");
+            _dieMarkImages.Dispose();
+            _dieMarkImages  = new BlockingCollection<MarkImageInfo>();
+            var camera = _cameraService.GetCamera("RedLightCamera");
             camera.StartIOGrab();
             camera.IndexedFrameArrived -= Camera_IndexedFrameArrived;
-            camera.IndexedFrameArrived += Camera_IndexedFrameArrived; ;
+            camera.IndexedFrameArrived += Camera_IndexedFrameArrived; 
             var grabPos = new List<List<Position3D>>() ;
             var pos1 = new List<Position3D>() { new Position3D(187, 242, -33) , new Position3D(185, 242, -33) , new Position3D(183, 242, -33) };
 
@@ -223,9 +225,12 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             {
                
             }
+            camera.IndexedFrameArrived -= Camera_IndexedFrameArrived;
 
+            var d =  _dieMarkImages.Count;
+            var xpos = _motionService.GetXYZRStagePos();
         }
-        private void Camera_IndexedFrameArrived(object? sender, KeyValuePair<DieLocaInfo, FrameData> e)
+        private void Camera_IndexedFrameArrived(object? sender, KeyValuePair<ulong, FrameData> e)
         {
             if (e.Key == null || e.Value == null)
             {
@@ -235,7 +240,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             }
             var key = e.Key;
             var image = e.Value;
-            var markImageInfo = new MarkImageInfo(key.Index, image);
+            var markImageInfo = new MarkImageInfo((int)key, image);
 
             _dieMarkImages.TryAdd(markImageInfo);
         }
