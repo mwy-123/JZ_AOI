@@ -1,6 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using HalconDotNet;
 using HandyControl.Controls;
 using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
@@ -26,6 +25,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
+using HalconDotNet;
 
 namespace JZNB.AOI.Recipe.Glue.ViewModel
 {
