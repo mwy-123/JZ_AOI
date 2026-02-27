@@ -22,6 +22,7 @@ namespace JZNB.AOI.Service.VisionService
             bool result = true;
             HObject ho_Image, ho_ROI, ho_ImageReduced;
             HTuple hv_ModelID = new HTuple();
+            HTuple? channels = null;
 
             HOperatorSet.GenEmptyObj(out ho_Image);
             HOperatorSet.GenEmptyObj(out ho_ROI);
@@ -30,6 +31,11 @@ namespace JZNB.AOI.Service.VisionService
             {
                 ho_Image.Dispose(); ho_ROI.Dispose(); ho_ImageReduced.Dispose(); hv_ModelID.Dispose();
                 HOperatorSet.ReadImage(out ho_Image, imagePath);
+                HOperatorSet.CountChannels(ho_Image, out channels);
+                if (channels.I == 3)
+                {
+                    HOperatorSet.Rgb1ToGray(ho_Image, out ho_Image);
+                }
 
                 HOperatorSet.GenRectangle1(out ho_ROI, rect.TopLeft.Y, rect.TopLeft.X, rect.BottomRight.Y, rect.BottomRight.X);
 
@@ -38,6 +44,49 @@ namespace JZNB.AOI.Service.VisionService
                 //创建边缘模板(精度高，易漏)
                 HOperatorSet.CreateShapeModel(ho_ImageReduced, "auto", -3.14, 6.28, "auto", "auto", "use_polarity", "auto", "auto", out hv_ModelID);
                 HOperatorSet.WriteShapeModel(hv_ModelID, modelPath);
+
+            }
+            catch (Exception ex)
+            {
+                result = false;
+            }
+            finally
+            {
+                channels?.Dispose();
+                ho_Image.Dispose();
+                ho_ROI.Dispose();
+                ho_ImageReduced.Dispose();
+                hv_ModelID.Dispose();
+                //GC.Collect();
+            }
+            return result;
+        }
+
+
+        public static bool CreateShapeModel(string imagePath, string modelPath, string modelImagePath, Rect rect)
+        {
+            bool result = true;
+            HObject ho_Image, ho_ROI, ho_ImageReduced;
+            HTuple hv_ModelID = new HTuple();
+            HObject? ho_ImageCroped = null;
+
+            HOperatorSet.GenEmptyObj(out ho_Image);
+            HOperatorSet.GenEmptyObj(out ho_ROI);
+            HOperatorSet.GenEmptyObj(out ho_ImageReduced);
+            try
+            {
+                ho_Image.Dispose(); ho_ROI.Dispose(); ho_ImageReduced.Dispose(); hv_ModelID.Dispose();
+                HOperatorSet.ReadImage(out ho_Image, imagePath);
+                HOperatorSet.Rgb1ToGray(ho_Image, out ho_Image);
+                HOperatorSet.GenRectangle1(out ho_ROI, rect.TopLeft.Y, rect.TopLeft.X, rect.BottomRight.Y, rect.BottomRight.X);
+
+                HOperatorSet.ReduceDomain(ho_Image, ho_ROI, out ho_ImageReduced);
+
+                //创建边缘模板(精度高，易漏)
+                HOperatorSet.CreateShapeModel(ho_ImageReduced, "auto", -3.14, 6.28, "auto", "auto", "use_polarity", "auto", "auto", out hv_ModelID);
+                HOperatorSet.WriteShapeModel(hv_ModelID, modelPath);
+                HOperatorSet.CropDomain(ho_ImageReduced, out ho_ImageCroped);
+                HOperatorSet.WriteImage(ho_ImageCroped, "bmp", 0, modelImagePath);
             }
             catch (Exception ex)
             {
@@ -163,6 +212,46 @@ namespace JZNB.AOI.Service.VisionService
                 HOperatorSet.CreateNccModel(ho_ImageReduced, "auto", -0.39, 0.79, "auto", "use_polarity", out hv_ModelID);
                 HOperatorSet.WriteNccModel(hv_ModelID, modelPath);
 
+            }
+            catch (Exception ex)
+            {
+                result = false;
+            }
+            finally
+            {
+                ho_Image.Dispose();
+                ho_ROI.Dispose();
+                ho_ImageReduced.Dispose();
+                hv_ModelID.Dispose();
+                //GC.Collect();
+            }
+            return result;
+        }
+
+
+        public static bool CreateNccModel(string imagePath, string modelPath, string modelImagePath, Rect rect)
+        {
+            bool result = true;
+            HObject ho_Image, ho_ROI, ho_ImageReduced;
+            HTuple hv_ModelID = new HTuple();
+            HObject? ho_ImageCroped = null;
+
+            HOperatorSet.GenEmptyObj(out ho_Image);
+            HOperatorSet.GenEmptyObj(out ho_ROI);
+            HOperatorSet.GenEmptyObj(out ho_ImageReduced);
+            try
+            {
+                ho_Image.Dispose(); ho_ROI.Dispose(); ho_ImageReduced.Dispose(); hv_ModelID.Dispose();
+                HOperatorSet.ReadImage(out ho_Image, imagePath);
+                HOperatorSet.Rgb1ToGray(ho_Image, out ho_Image);
+                HOperatorSet.GenRectangle1(out ho_ROI, rect.TopLeft.Y, rect.TopLeft.X, rect.BottomRight.Y, rect.BottomRight.X);
+
+                HOperatorSet.ReduceDomain(ho_Image, ho_ROI, out ho_ImageReduced);
+
+                HOperatorSet.CreateNccModel(ho_ImageReduced, "auto", -0.39, 0.79, "auto", "use_polarity", out hv_ModelID);
+                HOperatorSet.WriteNccModel(hv_ModelID, modelPath);
+                HOperatorSet.CropDomain(ho_ImageReduced, out ho_ImageCroped);
+                HOperatorSet.WriteImage(ho_ImageCroped, "bmp", 0, modelImagePath);
             }
             catch (Exception ex)
             {
@@ -624,7 +713,7 @@ namespace JZNB.AOI.Service.VisionService
             ;
 
         }
-        public static bool  FindOneNCCModel(string imagePath, string modelPath, out ShapeMatchResult result, out double sorce,double minSorce = 0.5)
+        public static bool FindOneNCCModel(string imagePath, string modelPath, out ShapeMatchResult result, out double sorce, double minSorce = 0.5)
         {
             result = new ShapeMatchResult();
             sorce = 0;
@@ -1531,7 +1620,7 @@ namespace JZNB.AOI.Service.VisionService
             }
         }
 
-        public static (double x, double y,HObject cont1,HObject cont2) GetMarkeLocalgap(FrameData FrameData, CaliperInfo caliperInfo/*, HWindow hWindow*/)
+        public static (double x, double y, HObject cont1, HObject cont2) GetMarkeLocalgap(FrameData FrameData, CaliperInfo caliperInfo/*, HWindow hWindow*/)
         {
             HObject contour1 = null;
             HObject contour2 = null;
@@ -1655,7 +1744,7 @@ namespace JZNB.AOI.Service.VisionService
                 }
 
                 // 调用公共方法计算交点
-                 if (FitLinesAndCalculateDistance(allResultRows, allResultCols, out double x, out double y,out  contour1,out  contour2))
+                if (FitLinesAndCalculateDistance(allResultRows, allResultCols, out double x, out double y, out contour1, out contour2))
                 {
                     //LogService.Instance.Info($"直线距离计算成功: X={x:F4}");
                     return (x, y, contour1, contour2);
@@ -1664,7 +1753,7 @@ namespace JZNB.AOI.Service.VisionService
                 {
                     LogService.Instance.Error($"直线距离计算失败");
                     return (double.NaN, double.NaN, contour1, contour2);
-                }  
+                }
             }
             finally
             {
@@ -1851,7 +1940,7 @@ namespace JZNB.AOI.Service.VisionService
             }
         }
 
-/// <summary>
+        /// <summary>
         /// 根据两组边缘点拟合直线并测量两条直线距离
         /// 方式：取线1上10个点 -> 过点作垂线 -> 与线2求交 -> 点到点距离 -> 均值
         /// </summary>
@@ -1864,7 +1953,7 @@ namespace JZNB.AOI.Service.VisionService
             List<HTuple> allResultRows,
             List<HTuple> allResultCols,
             out double x,
-            out double y,out HObject cout1,out HObject cout2)
+            out double y, out HObject cout1, out HObject cout2)
         {
             // 输出初始化
             x = double.NaN;
@@ -2682,8 +2771,8 @@ namespace JZNB.AOI.Service.VisionService
         {
             double angle = CalculateAngleRadians(leftPos, righrPos) * (180.0 / Math.PI);
             double res = 0;
-            
-            if(angle <0 )
+
+            if (angle < 0)
             {
                 angle = angle * -1;
                 if (angle > 0 && angle < 90)

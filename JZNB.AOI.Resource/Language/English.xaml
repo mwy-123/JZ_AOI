@@ -259,6 +259,11 @@
     <sys:String x:Key="PositionsAreEmptyStr">Positions Are Empty</sys:String>
     <sys:String x:Key="CannotGetImageStr">Can not Get Image</sys:String>
     <sys:String x:Key="CurrentRecipeIsNullStr">Current Recipe Is Null</sys:String>
+    <sys:String x:Key="CreateTemplateStr">Create Template</sys:String>
+    <sys:String x:Key="ShowTemplateStr">Show Template</sys:String>
+    <sys:String x:Key="CreateTemplateROIStr">Create Template ROI</sys:String>
+    <sys:String x:Key="ShowTemplateROIStr">Show Template ROI</sys:String>
+    <sys:String x:Key="FindTemplateROIStr">Find Template</sys:String>
 
     <!--dxm-->
 

@@ -1,13 +1,21 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using HalconDotNet;
+using HandyControl.Controls;
 using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.Camera.Adapter;
 using JZNB.AOI.Model;
+using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Camera.ROI;
+using JZNB.AOI.Model.Glue;
 using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.Model.Turret;
+using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
 using JZNB.AOI.Service.Motion;
+using JZNB.AOI.Service.VisionService;
 using JZNB.AOI.ViewTool.RecipeTool;
+using log4net;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -59,6 +67,7 @@ namespace JZNB.AOI.Recipe.Glue.ViewModel
             this.motion = motion;
         }
 
+        #region TopGrb
         [ObservableProperty]
         private ObservableCollection<Position> topGrabPositions = new ObservableCollection<Position>();
 
@@ -158,9 +167,9 @@ namespace JZNB.AOI.Recipe.Glue.ViewModel
             });
 
         }
+        #endregion
 
-
-        //LeftGrab
+        #region LeftGrab
 
         [ObservableProperty]
         private ObservableCollection<Position> leftGrabPositions = new ObservableCollection<Position>();
@@ -261,9 +270,9 @@ namespace JZNB.AOI.Recipe.Glue.ViewModel
             });
 
         }
+        #endregion
 
-
-        //RightGrab
+        #region RightGrab
         [ObservableProperty]
         private ObservableCollection<Position> rightGrabPositions = new ObservableCollection<Position>();
 
@@ -363,8 +372,150 @@ namespace JZNB.AOI.Recipe.Glue.ViewModel
             });
 
         }
+        #endregion
 
+        #region Template
+        [ObservableProperty]
+        private GlueTemplateInfo template = new GlueTemplateInfo();
 
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void CreateTemplateROI()
+        {
+            if (CurrentFrameData == null)
+            {
+                LogService.Error("Can not find Image");
+                return;
+            }
+            CreateRectangleROI("Template");
+        }
+
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void ShowTemplateROI()
+        {
+            ROILayers.DetachAll();
+
+            if (Template != null)
+            {
+                ImageDisplayService.ClearWindow();
+
+                HOperatorSet.ReadImage(out HObject image, Template.RawImagePath);
+                CurrentFrameData = FrameData.FromHObject(image);
+                image.Dispose();
+            }
+            var roi = ROILayers.GetROIByName("Template");
+            if (roi == null)
+            {
+                LogService.Error("Can not find ROI");
+                return;
+            }
+            ROILayers.AttachROI(roi);
+        }
+
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void CreateTemplate()
+        {
+            if (CurrentFrameData == null)
+            {
+                LogService.Error("Can not find Image");
+                return;
+            }
+            var roi = ROILayers.GetROIByName("Template");
+            if (roi == null)
+            {
+                LogService.Error("Can not find ROI");
+                return;
+            }
+            var rect = roi.GetRectROI().ToRect();
+
+            string modelExt = Template.IsUseShapeModel ? ".shm" : ".ncm";
+
+            string templateSavePath = Path.Combine(CurrentRecipe.RecipeAttachmentPath, Template.Name, Template.Name + modelExt);
+            string templateImageSavePath = Path.Combine(CurrentRecipe.RecipeAttachmentPath, Template.Name, Template.Name + ".bmp");
+            string imgPath = Path.Combine(CurrentRecipe.RecipeRunningDirPath, Template.Name, Template.Name + ".bmp");
+
+            if (!Directory.Exists(Path.Combine(CurrentRecipe.RecipeAttachmentPath, Template.Name)))
+            {
+                Directory.CreateDirectory(Path.Combine(CurrentRecipe.RecipeAttachmentPath, Template.Name));
+            }
+            if (!Directory.Exists(Path.Combine(CurrentRecipe.RecipeRunningDirPath, Template.Name)))
+            {
+                Directory.CreateDirectory(Path.Combine(CurrentRecipe.RecipeRunningDirPath, Template.Name));
+            }
+            CurrentFrameData.ToBitmap().Save(imgPath, ImageFormat.Bmp);
+
+            if (Template.IsUseShapeModel)
+            {
+                HalconService.CreateShapeModel(imgPath, templateSavePath, templateImageSavePath, rect);
+            }
+            else
+            {
+                HalconService.CreateNccModel(imgPath, templateSavePath, templateImageSavePath, rect);
+            }
+            Template.TemplatePath = templateSavePath;
+            Template.TemplateImagePath = templateImageSavePath;
+            Template.RawImagePath = imgPath;
+            Template.TemplatePosition.X = rect.X + rect.Width / 2f;
+            Template.TemplatePosition.Y = rect.Y + rect.Height / 2f;
+        }
+
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void ShowTemplate()
+        {
+            if (Template == null)
+            {
+                LogService.Error("Can not find Template");
+                return;
+            }
+            ROILayers.DetachAll();
+            ImageDisplayService.ClearWindow();
+
+            HOperatorSet.ReadImage(out HObject image, Template.TemplateImagePath);
+            CurrentFrameData = FrameData.FromHObject(image);
+            image.Dispose();
+
+        }
+
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void FindTemplate()
+        {
+            if (GlobalData.Simulation)
+            {
+                HOperatorSet.ReadImage(out HObject image, Template.RawImagePath);
+                CurrentFrameData = FrameData.FromHObject(image);
+            }
+
+            if (CurrentFrameData == null)
+            {
+                LogService.Error("Can not find Image");
+                return;
+            }
+            if (Template == null)
+            {
+                LogService.Error("Can not find Template");
+                return;
+            }
+            ROILayers.DetachAll();
+            ImageDisplayService.ClearWindow();
+
+          
+            double score = 0;
+            ShapeMatchResult result = null;
+           
+            if (Template.IsUseShapeModel)
+            {
+                HalconService.FindOneShapeModel(Template.RawImagePath, Template.TemplatePath, out result, out score);
+            }
+            else
+            {
+                HalconService.FindOneNCCModel(Template.RawImagePath, Template.TemplatePath, out result, out score);
+            }
+            if (result != null)
+            {
+                
+            }
+        
+        }
+        #endregion
         public bool CancelTeach()
         {
             return true;
@@ -377,12 +528,13 @@ namespace JZNB.AOI.Recipe.Glue.ViewModel
             if (CurrentRecipe != null && recipe.RecipeName == CurrentRecipe.RecipeName)
                 return;
 
-            CurrentRecipe = Utils.DeepCopy<MeasureRecipe>(recipe);
+            CurrentRecipe = recipe;
             this.Glue = CurrentRecipe.Glue;
             this.TopGrabPositions = this.Glue.TopGrabPositions;
             this.LeftGrabPositions = this.Glue.LeftGrabPositions;
             this.RightGrabPositions = this.Glue.RightGrabPositions;
-
+            this.Template = this.Glue.Template;
+           
 
             str = Utils.TryFindResource("EndStr", "End");
             LogService.Info($"{MethodBase.GetCurrentMethod()?.Name} {str}", ModuleName);
@@ -406,6 +558,8 @@ namespace JZNB.AOI.Recipe.Glue.ViewModel
             CurrentRecipe.Glue.TopGrabPositions = this.TopGrabPositions;
             CurrentRecipe.Glue.LeftGrabPositions = this.LeftGrabPositions;
             CurrentRecipe.Glue.RightGrabPositions = this.RightGrabPositions;
+            CurrentRecipe.Glue.Template = this.Template;
+
             try
             {
                 SaveRecipeDataEvent?.Invoke(CurrentRecipe);

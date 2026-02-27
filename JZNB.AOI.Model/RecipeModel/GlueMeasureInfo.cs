@@ -1,4 +1,5 @@
 ﻿using JZNB.AOI.Common;
+using JZNB.AOI.Model.Glue;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -14,6 +15,8 @@ namespace JZNB.AOI.Model.RecipeModel
         public ObservableCollection<Position> TopGrabPositions { get; set; } = new ObservableCollection<Position>();
         public ObservableCollection<Position> LeftGrabPositions { get; set; } = new ObservableCollection<Position>();
         public ObservableCollection<Position> RightGrabPositions { get; set; } = new ObservableCollection<Position>();
+
+        public GlueTemplateInfo Template { get; set; } = new GlueTemplateInfo();
         public GlueMeasureInfo()
         {
             Name = "Glue";

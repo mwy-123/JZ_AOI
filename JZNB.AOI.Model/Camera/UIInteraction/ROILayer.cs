@@ -74,8 +74,6 @@ namespace JZNB.AOI.Model.Camera.ROI
             {
                 DetachROI(roi);
             }
-
-            _hWindow = null;
         }
 
         #endregion

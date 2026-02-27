@@ -25,6 +25,41 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <TabControl>
+                    <TabItem Header="{DynamicResource CreateTemplateStr}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Label Content="{DynamicResource CreateTemplateStr}" Style="{StaticResource LabelInfo}" HorizontalAlignment="Stretch"/>
+                            <StackPanel Grid.Row="1" Orientation="Horizontal">
+                                <Button Content="{DynamicResource CreateTemplateROIStr}" Style="{StaticResource CommonButton}" MinWidth="150" Margin="5"
+                                        Command="{Binding CreateTemplateROICommand}"/>
+
+                                <Button Content="{DynamicResource CreateTemplateStr}" Style="{StaticResource CommonButton}" MinWidth="150" Margin="5"
+                                    Command="{Binding CreateTemplateCommand}"/>
+
+                                <Button Content="{DynamicResource FindTemplateROIStr}" Style="{StaticResource CommonButton}" MinWidth="150" Margin="5"
+                                    Command="{Binding FindTemplateCommand}"/>
+                            </StackPanel>
+
+                            <Label Grid.Row="2" Content="{DynamicResource ShowTemplateStr}" Style="{StaticResource LabelInfo}" HorizontalAlignment="Stretch"/>
+                            <StackPanel Grid.Row="3" Orientation="Horizontal">
+                                <Button Content="{DynamicResource ShowTemplateROIStr}" Style="{StaticResource CommonButton}" MinWidth="150" Margin="5"
+                                    Command="{Binding ShowTemplateROICommand}"/>
+
+                                <Button Content="{DynamicResource ShowTemplateStr}" Style="{StaticResource CommonButton}" MinWidth="150" Margin="5"
+                                    Command="{Binding ShowTemplateCommand}"/>
+                            </StackPanel>
+                        </Grid>
+                       
+                    </TabItem>
                     <TabItem Header="{DynamicResource TopGrabSettingStr}">
                         <!--TopGrab-->
                         <Grid>
