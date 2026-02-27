@@ -19,7 +19,7 @@
 
   <ItemGroup>
     <Reference Include="halcondotnet">
-      <HintPath>C:\Program Files\MVTec\HALCON-20.11-Progress\bin\dotnet35\halcondotnet.dll</HintPath>
+      <HintPath>C:\Users\Administrator\Desktop\halcondotnet.dll</HintPath>
     </Reference>
   </ItemGroup>
 

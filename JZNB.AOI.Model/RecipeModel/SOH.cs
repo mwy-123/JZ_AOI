@@ -3,6 +3,7 @@ using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
 using JZNB.AOI.Model.Camera.ROI;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -64,6 +65,40 @@ namespace JZNB.AOI.Model.RecipeModel
                 if (value != _isFlyMeasureEnabled)
                 {
                     _isFlyMeasureEnabled = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        private double _measureHeightZNum = 30;
+        /// <summary>
+        /// 测高Z轴高度值
+        /// </summary>
+        public double MeasureHeightZNum
+        {
+            get => _measureHeightZNum;
+            set
+            {
+                if (value != _measureHeightZNum)
+                {
+                    _measureHeightZNum = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        private double _measureThickZNum = 30;
+        /// <summary>
+        /// 测高Z轴高度值
+        /// </summary>
+        public double MeasureThickZNum
+        {
+            get => _measureThickZNum;
+            set
+            {
+                if (value != _measureThickZNum)
+                {
+                    _measureThickZNum = value;
                     OnPropertyChanged();
                 }
             }
@@ -132,9 +167,6 @@ namespace JZNB.AOI.Model.RecipeModel
         #endregion
 
         #region 测量结果 (运行时数据，不需要序列化)
-
-        [XmlIgnore]
-        public ObservableCollection<SOHMeasureResult> MeasureResults { get; set; } = new();
 
         /// <summary>
         /// 当前Die厚度设定值
@@ -225,7 +257,6 @@ namespace JZNB.AOI.Model.RecipeModel
         {
             // 初始化集合
             DieList = new ObservableCollection<SingleDieInfo>();
-            MeasureResults = new ObservableCollection<SOHMeasureResult>();
         }
 
         /// <summary>
@@ -255,14 +286,6 @@ namespace JZNB.AOI.Model.RecipeModel
             {
                 return false;
             }
-        }
-
-        /// <summary>
-        /// 清除测量结果
-        /// </summary>
-        public void ClearMeasureResults()
-        {
-            MeasureResults.Clear();
         }
     }
 
@@ -317,11 +340,11 @@ namespace JZNB.AOI.Model.RecipeModel
     /// <summary>
     /// SOH测量结果（运行时数据，通常不需要序列化到Recipe中）
     /// </summary>
-    public class SOHMeasureResult
+    public class SOHSingleMeasureResult
     {
-        public int UnitID { get; set; } = 0;
+        public int UnitRow { get; set; } = 0;
+        public int UnitCol { get; set; } = 0;
         public int DieID { get; set; } = 0;
-        public int IndexID { get; set; } = 0;
         
         // 分解point3d为基本类型
         public double DieMeasurePointX { get; set; }
@@ -338,5 +361,17 @@ namespace JZNB.AOI.Model.RecipeModel
         
         public double SOHMeasureValue { get; set; } = 0.0;
         public bool IsOK { get; set; } = false;
+    }
+
+    public class SOHMeasureResult
+    {
+        public ConcurrentBag<SOHSingleMeasureResult> SOHAllResult { get; set; } = new ConcurrentBag<SOHSingleMeasureResult>();
+        public bool IsOK { get; set; } = false;
+
+        public void ClearResult()
+        {
+            SOHAllResult.Clear();
+            IsOK = true;
+        }
     }
 }

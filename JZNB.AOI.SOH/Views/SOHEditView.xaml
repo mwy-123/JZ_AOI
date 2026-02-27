@@ -87,6 +87,9 @@
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
                                     <StackPanel Grid.Row="0">
                                         <CheckBox Content="是否自定义芯片厚度" 
@@ -119,7 +122,28 @@
                                                  Width="100"
                                                  IsReadOnly="False" />
                                     </StackPanel>
+
                                     <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,10,0,0">
+                                        <TextBlock Text="测高Z轴高度:" 
+                                            VerticalAlignment="Center" 
+                                            Margin="0,0,10,0"
+                                            FontWeight="SemiBold"/>
+                                        <TextBox Text="{Binding MeasureHeightZValue, StringFormat={}{0:F3}}"
+                                                 Width="100"
+                                                 IsReadOnly="False" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="5" Orientation="Horizontal" Margin="0,10,0,0">
+                                        <TextBlock Text="测厚Z轴高度:" 
+                                            VerticalAlignment="Center" 
+                                            Margin="0,0,10,0"
+                                            FontWeight="SemiBold"/>
+                                        <TextBox Text="{Binding MeasureThickZValue, StringFormat={}{0:F3}}"
+                                                 Width="100"
+                                                 IsReadOnly="False" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="6" Orientation="Horizontal" Margin="0,10,0,0">
                                         <TextBlock Text="SOH阈值:" 
                                             VerticalAlignment="Center" 
                                             Margin="0,0,10,0"
@@ -135,7 +159,8 @@
                                                  Width="100"
                                                  IsReadOnly="False" />
                                     </StackPanel>
-                                    <StackPanel Grid.Row="5" Orientation="Horizontal" Margin="0,10,0,0">
+                                    
+                                    <StackPanel Grid.Row="7" Orientation="Horizontal" Margin="0,10,0,0">
                                         <Button Content="加载UnitMap"
                                                 Command="{Binding LoadUnitMapCommand}"
                                                 Margin="5,0"
@@ -372,15 +397,22 @@
                                GridLinesVisibility="Horizontal"
                                HeadersVisibility="Column"
                                SelectionMode="Single"
-                               FontSize="12">
+                               FontSize="12"
+                               ItemsSource="{Binding SOHResults}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="序号" Width="60" />
-                            <DataGridTextColumn Header="Die位置" Width="80" />
-                            <DataGridTextColumn Header="测量类型" Width="80" />
-                            <DataGridTextColumn Header="测量值(μm)" Width="100" />
-                            <DataGridTextColumn Header="判定结果" Width="80" />
-                            <DataGridTextColumn Header="测量时间" Width="140" />
-                            <DataGridTextColumn Header="备注" Width="*" />
+                            <DataGridTextColumn Header="Unit行" Binding="{Binding UnitRow}" Width="80"/>
+                            <DataGridTextColumn Header="Unit列" Binding="{Binding UnitCol}" Width="80"/>
+                            <DataGridTextColumn Header="Die ID" Binding="{Binding DieID}" Width="60"/>
+                            <DataGridTextColumn Header="芯片测高点X" Binding="{Binding DieMeasurePointX, StringFormat=F3}" Width="100"/>
+                            <DataGridTextColumn Header="芯片测高点Y" Binding="{Binding DieMeasurePointY, StringFormat=F3}" Width="100"/>
+                            <DataGridTextColumn Header="芯片测高点Z" Binding="{Binding DieMeasurePointZ, StringFormat=F3}" Width="100"/>
+                            <DataGridTextColumn Header="基板测高点X" Binding="{Binding BoardMeasurePointX, StringFormat=F3}" Width="100"/>
+                            <DataGridTextColumn Header="基板测高点Y" Binding="{Binding BoardMeasurePointY, StringFormat=F3}" Width="100"/>
+                            <DataGridTextColumn Header="基板测高点Z" Binding="{Binding BoardMeasurePointZ, StringFormat=F3}" Width="100"/>
+                            <DataGridTextColumn Header="测厚点X" Binding="{Binding ThicknessMeasurePointX, StringFormat=F3}" Width="100"/>
+                            <DataGridTextColumn Header="测厚点Y" Binding="{Binding ThicknessMeasurePointY, StringFormat=F3}" Width="100"/>
+                            <DataGridTextColumn Header="测厚点Z" Binding="{Binding ThicknessMeasurePointZ, StringFormat=F3}" Width="100"/>
+                            <DataGridTextColumn Header="SOH测量值" Binding="{Binding SOHMeasureValue, StringFormat=F3}" Width="100"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </Grid>
