@@ -31,8 +31,10 @@ using System;
 using System.Collections.ObjectModel;
 using System.Drawing;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using System.Windows.Threading;
 using Path = System.IO.Path;
 
 
@@ -60,6 +62,10 @@ namespace JZNB.AOI.Recipe.SOH.ViewModel
         private Brush _currentSOHStatusBrush = Brushes.Gray;
         private object? _currentFrameData;
         private MeasureRecipe? _currentRecipe;
+
+        // 添加用于控制定时刷新的字段
+        private CancellationTokenSource? _measureCancellationTokenSource;
+        private DispatcherTimer? _refreshTimer;
 
         #endregion
 
@@ -89,7 +95,7 @@ namespace JZNB.AOI.Recipe.SOH.ViewModel
         {
             _currentRecipe = recipe;
             _sohModel = recipeModule as SOHModel ?? new SOHModel();
-            if(!InitUI())
+            if (!InitUI())
             {
                 return;
             }
@@ -102,7 +108,7 @@ namespace JZNB.AOI.Recipe.SOH.ViewModel
             var waferUnitInfo = _currentRecipe.WaferUnitInfo;
             var waferInfo = _currentRecipe.WaferInfo;
             _crrentDieNum = waferInfo.DieCount;
-             DieIndexList.Clear();
+            DieIndexList.Clear();
             for (int i = 0; i < _crrentDieNum; i++)
             {
                 DieIndexList.Add(i);
@@ -160,15 +166,70 @@ namespace JZNB.AOI.Recipe.SOH.ViewModel
 
         public bool RunTeach()
         {
+            try
+            {
+                if (_currentRecipe == null)
+                {
+                    System.Diagnostics.Debug.WriteLine("当前Recipe为空，无法执行SOH教学");
+                    return false;
+                }
 
-            return true;
+                // 创建新的CancellationTokenSource
+                _measureCancellationTokenSource = new CancellationTokenSource();
+
+                // 启动定时器，每50毫秒刷新一次结果
+                _refreshTimer = new DispatcherTimer
+                {
+                    Interval = TimeSpan.FromMilliseconds(50)
+                };
+                _refreshTimer.Tick += (s, e) =>
+                {
+                    RefreshSOHResults();
+                };
+                _refreshTimer.Start();
+
+                Task.Run(() =>
+                {
+                    try
+                    {
+                        _sohrunservice.Run(_currentRecipe, _measureCancellationTokenSource);
+                        System.Diagnostics.Debug.WriteLine("SOH测量服务运行完成");
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"SOH测量服务运行异常: {ex.Message}");
+                    }
+                    finally
+                    {
+                        // 测量完成后停止定时器 - 修正这里
+                        System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+                        {
+                            RefreshSOHResults();
+                            _refreshTimer?.Stop();
+                            _refreshTimer = null;
+                        });
+                    }
+                }, _measureCancellationTokenSource.Token);
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
         }
 
         public bool CancelTeach()
         {
-            // TODO: 实现取消教学功能
             try
             {
+                // 取消测量任务
+                _measureCancellationTokenSource?.Cancel();
+
+                // 停止定时器
+                _refreshTimer?.Stop();
+                _refreshTimer = null;
+
                 System.Diagnostics.Debug.WriteLine("取消SOH教学模式");
                 return true;
             }
@@ -181,8 +242,14 @@ namespace JZNB.AOI.Recipe.SOH.ViewModel
 
         public void UnLoadedView(object sender, System.Windows.RoutedEventArgs e)
         {
-            // 视图卸载时自动保存
+            // 视图卸载时自动保存并清理资源
             SaveRecipeData();
+
+            // 清理资源
+            _measureCancellationTokenSource?.Cancel();
+            _measureCancellationTokenSource?.Dispose();
+            _refreshTimer?.Stop();
+            _refreshTimer = null;
         }
 
         #endregion

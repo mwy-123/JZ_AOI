@@ -202,7 +202,7 @@ namespace JZNB.AOI.Service.Recipe.Soh
                         HeightPt.X = actualPoint.X;
                         HeightPt.Y = actualPoint.Y;
                         HeightPt.Z = heightValue;
-                        boardHeightValues.Add(HeightPt);
+                        dieHeightValues.Add(HeightPt);
                         LogService.Instance.Info($"Die高度测量成功: Point({actualPoint.X:F4},{actualPoint.Y:F4},{actualPoint.Z:F4}) = {heightValue:F3}μm", "SOH");
                     }
                     else
