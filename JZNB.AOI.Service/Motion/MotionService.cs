@@ -55,6 +55,7 @@ namespace JZNB.AOI.Service.Motion
         /// <param name="axisR"></param>
         public void SetAllAxises()
         {
+            if (!IsConnected) return;
             List<MotionAxis> Axises = new List<MotionAxis>();
             foreach (var Axis in Enum.GetNames(typeof(eAxisName)))
             {

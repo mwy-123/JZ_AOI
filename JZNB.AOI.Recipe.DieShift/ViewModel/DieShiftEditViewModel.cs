@@ -1472,5 +1472,10 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 return string.Empty;
             }
         }
+
+        public void LoadedView(object sender, RoutedEventArgs e)
+        {
+           
+        }
     }
 }

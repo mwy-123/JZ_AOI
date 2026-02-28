@@ -2059,6 +2059,11 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
             return s;
         }
 
+        public void LoadedView(object sender, RoutedEventArgs e)
+        {
+            
+        }
+
         #endregion
     }
 

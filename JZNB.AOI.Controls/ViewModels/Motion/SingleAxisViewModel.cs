@@ -138,7 +138,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                 Task.Run(() =>
                 {
 
-                    string nAxis = strAxis[0].ToString();
+                    string nAxis = "Stage_" + strAxis[0].ToString();
 
                     if (nAxis == eAxisName.Stage_R.ToString())
                     {
@@ -168,7 +168,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                         _ => dbpos
                     };
 
-                    
+
 
                     if (IsRelativeMode)
                     {
@@ -183,7 +183,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                     {
                         if (!motionSafety!.CheckTopPinCylinder())
                             return;
-                        
+
                         axis.MoveAbsolute(dbMovePos);
                     }
 

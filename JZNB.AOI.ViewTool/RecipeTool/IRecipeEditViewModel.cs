@@ -12,5 +12,6 @@ namespace JZNB.AOI.ViewTool.RecipeTool
         public bool CancelTeach();
 
         public void UnLoadedView(object sender, RoutedEventArgs e);
+        public void LoadedView(object sender, RoutedEventArgs e);
     }
 }

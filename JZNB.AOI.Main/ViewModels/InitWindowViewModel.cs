@@ -135,92 +135,91 @@ namespace JZNB.AOI.Main.ViewModels
             {
                 MotionInitMessage = "Motion Init";
                 IsMotionInitOK = false;
-
-                GlobalData.MotionParams = BaseDBService<MotionParam>.Instance!.AsQueryable().ToList();
-                GlobalData.AxisInfos = BaseDBService<AxisInfo>.Instance!.AsQueryable().ToList();
-                var motion = NavService.Services?.GetRequiredService<IMotionService>();
-                if (!motion!.Connect("10.0.0.100"))
+                if (GlobalData.CommonConfig.ACSEnable)
                 {
-                    LogService.Error("ACS Connected Failed", "ACS");
-                    return;
+                    GlobalData.MotionParams = BaseDBService<MotionParam>.Instance!.AsQueryable().ToList();
+                    GlobalData.AxisInfos = BaseDBService<AxisInfo>.Instance!.AsQueryable().ToList();
+                    var motion = NavService.Services?.GetRequiredService<IMotionService>();
+                    if (!motion!.Connect("10.0.0.100"))
+                    {
+                        LogService.Error("ACS Connected Failed", "ACS");
+                        return;
+                    }
+                    //var tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eStageAxis.Stage_X.toString());
+                    //if (tmp == null)
+                    //{
+                    //    LogService.Error("Can not find axis Stage_X infomation");
+                    //    return;
+                    //}
+                    //var axisX = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
+
+
+                    //tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eStageAxis.Stage_Y.toString());
+                    //if (tmp == null)
+                    //{
+                    //    LogService.Error("Can not find axis Stage_Y infomation");
+                    //    return;
+                    //}
+
+                    //var axisY1 = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
+
+                    //tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eStageAxis.Stage_Y2.toString());
+                    //if (tmp == null)
+                    //{
+                    //    LogService.Error("Can not find axis Stage_Y infomation");
+                    //    return;
+                    //}
+                    //var axisY2 = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
+
+                    //tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eStageAxis.Stage_Z.toString());
+                    //if (tmp == null)
+                    //{
+                    //    LogService.Error("Can not find axis Stage_Z infomation");
+                    //    return;
+                    //}
+
+                    //var axisZ = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
+
+                    //tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eStageAxis.Stage_R.toString());
+                    //if (tmp == null)
+                    //{
+                    //    LogService.Error("Can not find axis Stage_R infomation");
+                    //    return;
+                    //}
+
+                    //var axisR = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
+                    motion.SetAllAxises();
+
+                    var para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Stage_X.toString() && m.Type == eType.HIGH.toString());
+                    if (para == null)
+                    {
+                        LogService.Error("Can not find axis Stage_X parameter");
+                        return;
+                    }
+                    motion!.AxisX!.SetParam(para);
+                    para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Stage_Y.toString() && m.Type == eType.HIGH.toString());
+                    if (para == null)
+                    {
+                        LogService.Error("Can not find axis Stage_Y parameter");
+                        return;
+                    }
+                    motion!.AxisY!.SetParam(para);
+                    motion!.AxisY2!.SetParam(para);
+                    para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Stage_Z.toString() && m.Type == eType.HIGH.toString());
+                    if (para == null)
+                    {
+                        LogService.Error("Can not find axis Stage_Z parameter");
+                        return;
+                    }
+                    motion!.AxisZ!.SetParam(para);
+                    para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Stage_R.toString() && m.Type == eType.HIGH.toString());
+                    if (para == null)
+                    {
+                        LogService.Error("Can not find axis Stage_R parameter");
+                        return;
+                    }
+                    motion!.AxisR!.SetParam(para);
                 }
-                //var tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eStageAxis.Stage_X.toString());
-                //if (tmp == null)
-                //{
-                //    LogService.Error("Can not find axis Stage_X infomation");
-                //    return;
-                //}
-                //var axisX = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
-
-
-                //tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eStageAxis.Stage_Y.toString());
-                //if (tmp == null)
-                //{
-                //    LogService.Error("Can not find axis Stage_Y infomation");
-                //    return;
-                //}
-
-                //var axisY1 = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
-
-                //tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eStageAxis.Stage_Y2.toString());
-                //if (tmp == null)
-                //{
-                //    LogService.Error("Can not find axis Stage_Y infomation");
-                //    return;
-                //}
-                //var axisY2 = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
-
-                //tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eStageAxis.Stage_Z.toString());
-                //if (tmp == null)
-                //{
-                //    LogService.Error("Can not find axis Stage_Z infomation");
-                //    return;
-                //}
-
-                //var axisZ = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
-
-                //tmp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == eStageAxis.Stage_R.toString());
-                //if (tmp == null)
-                //{
-                //    LogService.Error("Can not find axis Stage_R infomation");
-                //    return;
-                //}
-
-                //var axisR = new MotionAxis(tmp.AxisNumber, tmp.HomeBufferIndex, tmp.AxisName);
-                motion.SetAllAxises();
-
-
-
-                var para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Stage_X.toString() && m.Type == eType.HIGH.toString());
-                if (para == null)
-                {
-                    LogService.Error("Can not find axis Stage_X parameter");
-                    return;
-                }
-                motion!.AxisX!.SetParam(para);
-                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Stage_Y.toString() && m.Type == eType.HIGH.toString());
-                if (para == null)
-                {
-                    LogService.Error("Can not find axis Stage_Y parameter");
-                    return;
-                }
-                motion!.AxisY!.SetParam(para);
-                motion!.AxisY2!.SetParam(para);
-                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Stage_Z.toString() && m.Type == eType.HIGH.toString());
-                if (para == null)
-                {
-                    LogService.Error("Can not find axis Stage_Z parameter");
-                    return;
-                }
-                motion!.AxisZ!.SetParam(para);
-                para = GlobalData.MotionParams.FirstOrDefault(m => m.AxisName == eAxisName.Stage_R.toString() && m.Type == eType.HIGH.toString());
-                if (para == null)
-                {
-                    LogService.Error("Can not find axis Stage_R parameter");
-                    return;
-                }
-                motion!.AxisR!.SetParam(para);
-
                 MotionInitMessage = "Motion Init Succeed";
                 IsMotionInitOK = true;
             });

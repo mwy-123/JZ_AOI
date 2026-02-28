@@ -1678,7 +1678,10 @@ namespace JZNB.AOI.Recipe.ViewModel
         }
 
         #endregion
+        public void LoadedView(object sender, RoutedEventArgs e)
+        {
 
+        }
     }
 
    

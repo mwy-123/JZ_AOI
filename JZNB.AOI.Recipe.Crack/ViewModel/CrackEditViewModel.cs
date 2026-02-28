@@ -113,6 +113,11 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         public void UnLoadedView(object sender, RoutedEventArgs e)
         {
         }
+
+        public void LoadedView(object sender, RoutedEventArgs e)
+        {
+           
+        }
         #endregion
 
 

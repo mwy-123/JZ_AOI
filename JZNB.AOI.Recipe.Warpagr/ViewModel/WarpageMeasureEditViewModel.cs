@@ -434,6 +434,11 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         {
             return IsEnable;
         }
+
+        public void LoadedView(object sender, RoutedEventArgs e)
+        {
+            
+        }
     }
 
 }

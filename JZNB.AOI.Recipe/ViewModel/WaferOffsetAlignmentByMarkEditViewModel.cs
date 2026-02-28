@@ -465,5 +465,9 @@ namespace JZNB.AOI.Recipe.ViewModel
             SaveRecipeData();
 
         }
+        public void LoadedView(object sender, RoutedEventArgs e)
+        {
+
+        }
     }
 }

@@ -122,7 +122,10 @@ namespace JZNB.AOI.Recipe.ViewModel
             //当页面被卸载时保存recipe数据
             SaveRecipeData();
         }
+        public void LoadedView(object sender, RoutedEventArgs e)
+        {
 
-   
+        }
+
     }
 }

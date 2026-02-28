@@ -33,6 +33,7 @@ using System.Drawing;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Path = System.IO.Path;
@@ -791,6 +792,9 @@ namespace JZNB.AOI.Recipe.SOH.ViewModel
         }
 
         #endregion
+        public void LoadedView(object sender, RoutedEventArgs e)
+        {
 
+        }
     }
 }

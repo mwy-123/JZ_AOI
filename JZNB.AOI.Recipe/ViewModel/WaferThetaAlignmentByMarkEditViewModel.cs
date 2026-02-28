@@ -501,6 +501,11 @@ namespace JZNB.AOI.Recipe.ViewModel
             image = CameraService.GetImageByCameraKey(cameraName);
             return res;
         }
+
+        public void LoadedView(object sender, RoutedEventArgs e)
+        {
+           
+        }
     }
     public class AngleCalculator
     {
@@ -577,6 +582,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
             return angle;
         }
+        
     }
 
 }

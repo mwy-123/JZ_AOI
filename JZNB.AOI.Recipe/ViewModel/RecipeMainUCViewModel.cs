@@ -304,6 +304,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 {
                     editView.DataContext = editViewModel;
                 }
+                editView.Loaded += editViewModel.LoadedView;
                 editView.Unloaded += editViewModel.UnLoadedView;
                 CurrentRecipeEditView = editView;
                 editViewModel.LoadRecipeData(recipeModule, _selectedRecipeTreeNode.RecipeModel);

@@ -24,7 +24,7 @@ namespace JZNB.AOI.Service.Motion
         #region 检查单轴运动安全
         public Func<double, bool> CheckSingleAxisMotionSafety(string axisName)
         {
-            return axisName.ToUpper() switch
+            return axisName switch
             {
                 "Stage_X" => CheckAxisMotionSafety_X,
                 "Stage_Y" => CheckAxisMotionSafety_Y,

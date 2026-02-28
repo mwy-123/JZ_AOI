@@ -142,7 +142,10 @@ namespace JZNB.AOI.Recipe.TTV.ViewModel
         {
             return;
         }
+        public void LoadedView(object sender, RoutedEventArgs e)
+        {
 
+        }
         #region RelayCommand
         [RelayCommand]
         private void AddLoop()

@@ -591,5 +591,9 @@ namespace JZNB.AOI.Recipe.Glue.ViewModel
         {
 
         }
+        public void LoadedView(object sender, RoutedEventArgs e)
+        {
+
+        }
     }
 }
