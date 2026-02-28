@@ -39,14 +39,14 @@
                                         <StackPanel Orientation="Horizontal" Margin="5,0">
                                             <TextBlock Margin="5" Text="{DynamicResource  Confidence}" VerticalAlignment="Center"/>
                                             <TextBlock Text=":" VerticalAlignment="Center"/>
-                                            <TextBox Margin="5" Text="{Binding Confidence,StringFormat={}{F3}}" VerticalAlignment="Center" Width="50" />
+                                            <TextBox Margin="5" Text="{Binding Confidence}" VerticalAlignment="Center" Width="50" />
                                             <TextBlock Text="%" VerticalAlignment="Center" />
 
                                             <TextBlock Margin="10,5" Text="{DynamicResource HeightValue}" VerticalAlignment="Center"/>
                                             <TextBlock Text=":" VerticalAlignment="Center"/>
-                                            <TextBox Margin="5" Text="{Binding HeightValue,StringFormat={}{F1}}" VerticalAlignment="Center" Width="60" />
+                                            <TextBox Margin="5" Text="{Binding HeightValue}" VerticalAlignment="Center" Width="60" />
                                             <TextBlock Text="um" VerticalAlignment="Center" />
-                                            <Button Margin="10,5" Background="DeepSkyBlue" Content="{DynamicResource HeightMeasure}" ToolTip="{DynamicResource MoveToSelectedUnit}" Command="{Binding MoveToSeletedUnitCommand}" />
+                                            <Button Margin="10,5" Background="DeepSkyBlue" Content="{DynamicResource HeightMeasure}" ToolTip="{DynamicResource MoveToSelectedUnit}" Command="{Binding HeightMeasureCommand}" />
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal">
                                             <Button Margin="5" Background="LightGreen" IsEnabled="{Binding CalibrationEnable}" Content="{DynamicResource Calibration}" Command="{Binding StartCalibrationCommand}" />
@@ -55,7 +55,9 @@
                                         <ContentControl Content="{Binding HeightCalibrationView}"/>
                                     </StackPanel>
                                 </GroupBox>
-
+                                <StackPanel>
+                                    <Button Content="Height measure and grab" Command="{Binding TestHeightOffsetCommand}" HorizontalAlignment="Left"/>
+                                </StackPanel>
                                 <DataGrid Padding="3" ItemsSource="{Binding HeightMeasureInfos}" IsReadOnly="True" Style="{DynamicResource DataGrid.Small}" AutoGenerateColumns="False"  >
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="{DynamicResource Camera}" Binding="{Binding CameraKey}"/>

@@ -199,7 +199,11 @@ namespace JZNB.AOI.Controls.Views.Recipe
         }
         
         private void OnSelectedRectChanged(ImageRectangle newRect)
-        {
+        {   
+            if(SelectedRectangle == null)
+            {
+                return;
+            }
             SelectedRectangle.Stroke = Brushes.SkyBlue;
             if (newRect != null)
             {
@@ -379,7 +383,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
         private void UpdateRectangleDisplay(ImageRectangle imageRect)
         {
             if (!_rectVisuals.TryGetValue(imageRect, out var rectangle)) return;
-
+            var pos = GetMousePixelPosition();
             // 关键：矩形位置计算
             // 对于在图像上的矩形，需要考虑图像的缩放和位移
             if (imageRect.IsOnImage)
@@ -394,6 +398,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
                 Canvas.SetTop(rectangle, screenY);
                 rectangle.Width = screenWidth;
                 rectangle.Height = screenHeight;
+                
             }
             else
             {
@@ -405,7 +410,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
             }
 
             // 调整线宽（根据缩放比例）
-            rectangle.StrokeThickness = Math.Max(0.5, 2 / CurrentScale);
+            rectangle.StrokeThickness = Math.Max(1, 2 / CurrentScale);
         }
 
         #endregion
@@ -460,6 +465,12 @@ namespace JZNB.AOI.Controls.Views.Recipe
         {
             // 更新鼠标位置信息（无论是否拖拽）
             UpdateMousePosition(e);
+            var pos = GetMousePixelPosition();
+            pos.X = pos.X * CurrentScale;
+            pos.Y = pos.Y * CurrentScale;
+            var r = Rectangles.FirstOrDefault();
+            var cen = r.Center;
+            MousePos.Text = $"x:{pos.X.ToString("0.0")} - y:{pos.Y.ToString("0.0")} {cen.X.ToString("0.0")}-{cen.Y.ToString("0.0")}";
 
             // 拖拽图像
             if (_isDraggingImage && e.LeftButton == MouseButtonState.Pressed)
@@ -574,8 +585,11 @@ namespace JZNB.AOI.Controls.Views.Recipe
                 _isDraggingRect = true;
                 _draggingRect = imageRect;
                 _rectDragStart = e.GetPosition(RectanglesCanvas);
+                var x =_rectDragStart.X + rectangle.Width / 2;
+                var y =_rectDragStart.Y + rectangle.Height / 2;
                 _rectStartPosition = new Point(imageRect.X, imageRect.Y);
-
+                var a = rectangle.Tag ;
+           
                 rectangle.CaptureMouse();
                 rectangle.Cursor = Cursors.SizeAll;
 

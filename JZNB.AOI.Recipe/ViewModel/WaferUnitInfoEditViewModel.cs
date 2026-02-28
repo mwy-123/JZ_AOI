@@ -105,6 +105,10 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 foreach (var position in rowPos)
                 {
+                    if(_grabImagsCTS.IsCancellationRequested)
+                    {
+                        return false;
+                    }
                     if (!_motionService.AxesAbsMove3D(position))
                     {
                         return false;
@@ -280,6 +284,10 @@ namespace JZNB.AOI.Recipe.ViewModel
                 LogService.Error("拼图发生异常，拼图失败！", "RecipeModule");
                 return false;
             }
+            else
+            {
+                LogService.Info("拼图完成", "RecipeModule");
+            }
             string tileImgPath = Path.Combine(sitesSavePath, "TileImg.bmp");
             string matPath = Path.Combine(sitesSavePath, "TileMat.tup");
             if (!Directory.Exists(Directory.GetParent(targetImageSavePath).FullName))
@@ -323,14 +331,22 @@ namespace JZNB.AOI.Recipe.ViewModel
                 centerPos.Y = centerPos.Y - offset.Y;
                 centerPos.Z = _currentRecipe.WaferMapInfo.PositionZ - offset.Z;
 
+
                 _motionService.AxesAbsMove3D(centerPos);
             }
         }
 
         [RelayCommand]
         private void LoadUnitImage()
-        { 
-            var img = new Bitmap(_waferUnitInfo.UnitImageFullPath);
+        {
+            string attendDirPath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _waferUnitInfo.Name);
+            string iamgePath = Path.Combine(attendDirPath, _waferUnitInfo.UnitImageSaveName);
+            if(!File.Exists(iamgePath))
+            {
+                LogService.Error("图片不存在！", "RecipeModule");
+                return;
+            }
+            var img = new Bitmap(iamgePath);
             var frameData =  FrameData.FromBitmap(img);
             CurrentFrameData = frameData;
         }
@@ -366,7 +382,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             {
                 return;
             }
- 
+            _grabImagsCTS = new CancellationTokenSource();
             string cameraKey = SelectedCamera.GetKey();
             string lensKey = SelectLens.Name;
             _waferUnitInfo.UnitImageCameraKey = cameraKey;
@@ -457,6 +473,10 @@ namespace JZNB.AOI.Recipe.ViewModel
                     else
                     {
                         LogService.Error("拍大图采图失败!", "RecipeModule");
+                    }
+                    if(_grabImagsCTS.IsCancellationRequested)
+                    {
+
                     }
                 }, _grabImagsCTS.Token);
             }

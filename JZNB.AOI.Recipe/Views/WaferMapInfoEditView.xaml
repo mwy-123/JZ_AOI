@@ -171,6 +171,13 @@
                                             <Button Margin="5,0" Content="{DynamicResource SetModel}" Command="{Binding SetUnitModelCommand}"/>
                                             <Button Margin="5,0" Content="{DynamicResource FindUnit}" Command="{Binding FindUnitCommand}"/>
                                         </StackPanel>
+                                        <DataGrid AutoGenerateColumns="True"  ItemsSource="{Binding FindUnitPos}" SelectedItem="{Binding SelectedFindUnitPos}">
+                                            
+                                        </DataGrid>
+                                        <StackPanel Margin="10,5" Orientation="Horizontal">
+                                            <Button Margin="5,0" Content="{DynamicResource Move}" Command="{Binding MoveSelectedFindUnitPosCommand}"/>
+                                         
+                                        </StackPanel>
                                     </StackPanel>
                                 </GroupBox>
                                 <GroupBox Margin="10,5" Style="{DynamicResource BaseStyle}" >

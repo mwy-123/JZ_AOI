@@ -77,13 +77,11 @@ namespace JZNB.AOI.Model
         }
 
 
-
-
         /// <summary>
         ///  Unit 左上方点位参数
         /// </summary>
         private MarkPosition _leftTopPosition = new MarkPosition("LeftTopPosition");
-
+        [XmlIgnore]
         public MarkPosition LeftTopPosition
         {
             get { return _leftTopPosition; }
@@ -118,6 +116,7 @@ namespace JZNB.AOI.Model
         }
 
         private List<DieInfo> _dieInfos;
+        [XmlIgnore]
         public List<DieInfo> DieInfos
         {
             get { return _dieInfos; }

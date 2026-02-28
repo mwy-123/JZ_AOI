@@ -1153,6 +1153,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             foreach (var item in unitsImgPos)
             {
                 HalconService.TileImgTrans(mat, item.Row,item.Column,out double posY,out double posX);
+                findUnitPos.Add(new Position2D(posX, posY));
                 _activeUnits.Add(new UnitInfo()
                 {
                     Id = i,
@@ -1180,7 +1181,18 @@ namespace JZNB.AOI.Recipe.ViewModel
         }
 
         private List<UnitInfo> _activeUnits = new List<UnitInfo>();
-
+        [ObservableProperty]
+        private ObservableCollection<Position2D> findUnitPos = new ObservableCollection<Position2D>();
+        [ObservableProperty]
+        private Position2D selectedFindUnitPos;
+        [RelayCommand]
+        private void MoveSelectedFindUnitPos()
+        {
+            if(selectedFindUnitPos != null)
+            {
+                _motionService.AxesAbsMove2D(selectedFindUnitPos);
+            }
+        }
         [RelayCommand]
         private void CreateWaferMap()
         {
@@ -1190,7 +1202,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             //获取wafer中心点
             var waferCenter = new Position2D(GlobalData.RotationCenterCaliResult.CenterX, GlobalData.RotationCenterCaliResult.CenterY);
             waferCenter.X = 187.5106;
-            waferCenter.Y = 254.2474;
+            waferCenter.Y = 242.2474;
             //拿到chuck中心点偏移量 拍map图相机镜头对应chuck中心标定相机镜头
             var waferCenterOffset = SynthesisService.GetOffsetByKey(_waferMapInfo.WaferMapCameraKey, _waferMapInfo.WaferMapLensKey, whiteCamera, lensKey);
             var newWaferCenter = new Position2D();

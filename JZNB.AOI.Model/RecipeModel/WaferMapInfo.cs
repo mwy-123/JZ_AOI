@@ -112,9 +112,9 @@ namespace JZNB.AOI.Model.RecipeModel
         public string WaferMatFullPath { get; set; }
         public string WaferImageFullPath { get; set; }
 
-        public string WaferMapCameraKey { get; set; }
+        public string WaferMapCameraKey { get; set; } = "";
         
-        public string WaferMapLensKey { get; set; }
+        public string WaferMapLensKey { get; set; } = "";
 
         public double PositionZ { get; set; }
 

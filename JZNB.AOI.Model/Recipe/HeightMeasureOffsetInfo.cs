@@ -13,6 +13,7 @@ namespace JZNB.AOI.Model.Recipe
         public string LensKey { get; set; }
         public Position3D Offset { get; set; }
         public double BaseValue { get; set; }
+        public double MeasureHeight { get; set; }
 
         public HeightMeasureOffsetInfo()
         {
@@ -20,13 +21,15 @@ namespace JZNB.AOI.Model.Recipe
             LensKey = "";
             Offset = new Position3D();
             BaseValue = 0;
+            MeasureHeight = 0;
         }
-        public HeightMeasureOffsetInfo(string cameraKey, string lensKey, Position3D offset, double baseValue)
+        public HeightMeasureOffsetInfo(string cameraKey, string lensKey, Position3D offset, double baseValue,double measureHeight)
         {
             CameraKey = cameraKey;
             LensKey = lensKey;
             Offset = offset;
             BaseValue = baseValue;
+            MeasureHeight = measureHeight;
         }
     }
 }

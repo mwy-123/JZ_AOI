@@ -203,7 +203,9 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             {
                 if(value != _selectedMarkRect)
                 {
-                    SetProperty(ref _selectedMarkRect, value);
+                    _selectedMarkRect = value;
+                    OnPropertyChanged();
+          
                     var mark = UnitAllMarks.Where(x=>x.Name == value.Name).FirstOrDefault();
                     if(mark != null && mark != SelectedMark) 
                     {
@@ -269,6 +271,8 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             foreach (var rect in Rectangles)
             {
                 var rectPos = new Position2D(rect.Center.X, rect.Center.Y);
+                rectPos.X = rectPos.X / _imageScaleWidth;
+                rectPos.Y = rectPos.Y / _imageScaleHeight;
                 var markStagePos = new Position2D();
                 if (HalconService.TileImgTrans(mat, rectPos.Y, rectPos.X, out double y, out double x))
                 {
@@ -310,6 +314,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             if(SelectedMark == null)
             {
                 MessageBox.Show("请选择一个Mark");
+                return;
             }
             if (SelectedMark.Name == string .Empty)
             {
@@ -366,6 +371,10 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             {
                 var scale = CameraService.GetPixelEquivalentByCameraAndLens(_currentRecipe.WaferUnitInfo.UnitImageCameraKey, _currentRecipe.WaferUnitInfo.UnitImageLensKey);
                 var selectedCameraKeyScale = CameraService.GetPixelEquivalentByCameraAndLens(SelectedCameraKey, SelectedLensKey);
+                imageLensScale.X= scale.X;
+                imageLensScale.Y= scale.Y;
+                cameraScale.X = selectedCameraKeyScale.X;
+                cameraScale.Y = selectedCameraKeyScale.Y;
             }
             catch
             {
@@ -393,7 +402,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             //换算镜头比例
             var lensScale = new Position2D(cameraScale.X / imageLensScale.X, cameraScale.Y / imageLensScale.Y);
             rectSize.X = rectSize.X * lensScale.X * _imageScaleWidth;
-            rectSize.Y = rectSize.Y * lensScale.Y * _imageScaleHeight; ;
+            rectSize.Y = rectSize.Y * lensScale.Y * _imageScaleHeight; 
             // 确保在图像范围内
             double x = rectSize.X;
             double y = rectSize.Y;
@@ -471,12 +480,13 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             movePos.X = unitPosCopy.X - SelectedMark.X;
             movePos.Y = unitPosCopy.Y - SelectedMark.Y;
             movePos.Z = SelectedMark.Z;
-            if(!SynthesisService.ChangeLens(SelectedMark.CameraKey, SelectedMark.LensKey))
+            /*if(!SynthesisService.ChangeLens(SelectedMark.CameraKey, SelectedMark.LensKey))
             {
                 LogService.Error($"切换镜头失败: {SelectedMark.CameraKey} {SelectedMark.LensKey}", "DieShiftEdit");
                 return;
-            }
-            CurrentFrameData = SynthesisService.Move3DAnGrabOne(movePos, SelectedMark.CameraKey);
+            }*/
+            MotionService.AxesAbsMove3D(movePos);
+            CurrentFrameData = SelectedCamera.GrabOne();
             if(CurrentFrameData == null)
             {
                 LogService.Error($"移动轴抓取图像失败: {movePos}", "DieShiftEdit");
@@ -1108,11 +1118,11 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 var unit = allActiveUnits[i];
                 var newDies = new List<DieInfo>();
                 var newUnit = unit.DeepCopyBySerialization();
-                for (int j = 0; j < unit.DieInfos.Count; j++)
+              /*  for (int j = 0; j < unit.DieInfos.Count; j++)
                 {
                     var newDie = newUnit.DieInfos[j].DeepCopyBySerialization();
                     newDies.Add(newDie);
-                }
+                }*/
                 AllUnitBaseValue.Add(newUnit);
             }
         }

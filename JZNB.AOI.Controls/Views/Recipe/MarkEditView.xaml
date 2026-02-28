@@ -47,6 +47,8 @@
                     <!-- 矩形容器（在图像之上） -->
                     <Canvas x:Name="RectanglesCanvas"
                             Background="Transparent"
+                            Width="auto"
+                            Height="auto"
                             MouseLeftButtonDown="RectanglesCanvas_MouseLeftButtonDown"
                             >
                         <!-- 矩形通过代码动态添加 -->
@@ -71,8 +73,11 @@
             </Border>
             <!-- 操作提示 -->
             <Border x:Name="HintOverlay" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="10" Padding="5,3" Background="#CC000000" CornerRadius="3" Opacity="0.7">
-                    
-                <TextBlock Text="拖拽图像 | 拖拽矩形 | Ctrl+滚轮缩放"  Foreground="White"  FontSize="8"/>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="MousePos" HorizontalAlignment="Left" MinWidth="100"   Foreground="White"  FontSize="8"/>
+                    <TextBlock Text="拖拽图像 | 拖拽矩形 | Ctrl+滚轮缩放" HorizontalAlignment="Center"  Foreground="White"  FontSize="8"/>
+                </StackPanel>
+    
             </Border>
         </Grid>
     </Grid>
