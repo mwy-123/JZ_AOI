@@ -5,6 +5,7 @@ using JZNB.AOI.Service.Motion;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Input;
@@ -270,15 +271,15 @@ namespace JZNB.AOI.Controls.Views.Map.Test
         /// <summary>
         /// 选中的Unit列表
         /// </summary>
-        public HashSet<UnitInfo> SelectedUnitLists
+        public ObservableCollection<UnitInfo> SelectedUnitLists
         {
-            get => (HashSet<UnitInfo>)GetValue(SelectedDiesProperty);
+            get => (ObservableCollection<UnitInfo>)GetValue(SelectedDiesProperty);
             set => SetValue(SelectedDiesProperty, value);
         }
 
         public static readonly DependencyProperty SelectedDiesProperty =
-            DependencyProperty.Register("SelectedUnitLists", typeof(HashSet<UnitInfo>), typeof(WaferMapPanel),
-                new PropertyMetadata(new HashSet<UnitInfo>()));
+            DependencyProperty.Register("SelectedUnitLists", typeof(ObservableCollection<UnitInfo>), typeof(WaferMapPanel),
+                new PropertyMetadata(new ObservableCollection<UnitInfo>()));
 
 
 
@@ -739,7 +740,7 @@ namespace JZNB.AOI.Controls.Views.Map.Test
             var position = e.GetPosition(this);
 
             // 框选区域很小时视为点击选择
-            if ((selectionRect.Width < unitWidth && selectionRect.Height < unitHeight) || !EnableMultiSelect)
+            if ((selectionRect.Width < unitWidth && selectionRect.Height < unitHeight) && !EnableMultiSelect)
             {
                 var unit = GetUnitAtPosition(position);
                 if (unit != null)

@@ -1155,8 +1155,6 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 LogService.Error("DieShiftViewModel LoadRecipeData Error: wafer info dose not match recipe");
                 return;
             }
-            CameraService = NavContainer.NavService.Services?.GetService<ICameraService>();
-            MotionService = NavContainer.NavService.Services?.GetService<IMotionService>();
             AxisX = MotionService?.AxisX;
             AxisY = MotionService?.AxisY;
             AxisZ = MotionService?.AxisZ;

@@ -17,6 +17,12 @@ namespace JZNB.AOI.Model.Glue
         public string TemplateImagePath { get; set; } = "";
         public string RawImagePath { get; set; } = "";
 
+        public double RowPixel { get; set; }
+        public double ColumnPixel { get; set; }
+
+        public double WidthPixel { get; set; }
+        public double HeightPixel { get; set; }
+
         public string Name { get; set; } = "GlueTemplate";
     }
 }

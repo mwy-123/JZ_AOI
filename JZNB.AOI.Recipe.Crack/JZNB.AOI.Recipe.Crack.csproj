@@ -39,7 +39,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Update="Views\CrackCreateGoldenView.xaml.cs">
+    <Compile Update="Views\CrackSelectDieView.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
     <Compile Update="Views\SelectCreateGoldenDieView.xaml.cs">

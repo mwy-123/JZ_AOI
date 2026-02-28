@@ -12,6 +12,7 @@ using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.Model.RecipeModel.Crack;
 using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
 using JZNB.AOI.Recipe.Crack.Helpers;
+using JZNB.AOI.Recipe.Crack.Interface;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
@@ -33,8 +34,13 @@ using System.Windows;
 
 namespace JZNB.AOI.Recipe.Crack.ViewModel
 {
-    public partial class CrackEditViewModel
+    public partial class TrainGoldenViewModel : CrackChildVMlBase
     {
+        [ObservableProperty]
+        private ICrackContext crackBaseData;
+
+        public override string LogSource => "TrainGoldenVM";
+
         #region 属性
         private bool isSaveImageEnable;
         /// <summary>
@@ -99,23 +105,15 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         }
         private int padNum = 50;
 
-        /// <summary>
-        /// 黄金模板图像列表（每个Die一个）
-        /// </summary>
-        [ObservableProperty]
-        private ObservableCollection<HImage> goldDieImages = new();
+
 
         /// <summary>
         /// 当前显示的黄金模板图像
         /// </summary>
         [ObservableProperty]
-        private HImage goldDieImage;
+        private HImage currentgoldDieImage;
 
-        /// <summary>
-        /// 多模板训练产生的图像列表
-        /// </summary>
-        [ObservableProperty]
-        private ObservableCollection<Tuple<int, int, HImage>> goldDieImageList = new();
+
 
         /// <summary>
         /// 当前黄金模板索引（多模板时）
@@ -191,16 +189,12 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         }
         private int selectedTrainDieNum = 9;
 
-        [ObservableProperty]
-        private List<UnitInfo> selectUnitLists = new();
+
 
 
         private HImage preGoldDieImage;
 
-        /// <summary>
-        /// 黄金模板保存路径
-        /// </summary>
-        private string GoldDieImagePath => Path.Combine(CurrentRecipe.RecipeFullPath, CrackInfo.Name, "GoldenImage");
+
 
         /// <summary>
         /// X方向模糊系数
@@ -227,8 +221,20 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         private int multiTrainningColCount = 1;
         #endregion
 
+        #region 构造函数
+        public TrainGoldenViewModel(ICrackContext crackBaseData) : base(crackBaseData)
+        {
+            CrackBaseData = crackBaseData;
+        }
+        #endregion
 
         #region 命令
+        [RelayCommand]
+        private void ClearSelectDie()
+        { 
+            
+        }
+
         /// <summary>
         /// 开始训练
         /// </summary>
@@ -254,22 +260,29 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
                 {
                     return;
                 }
+                if (CrackInfo.SetRegionInterestConfig != null)
+                {
+                    if (CrackInfo.SetRegionInterestConfig.ZoneDefectParamaList.Count > 0)
+                    {
+                        CrackInfo.SetRegionInterestConfig.ZoneDefectParamaList.Clear();
+                    }
+                }
 
                 // ==================== 2. 清空训练计数 ====================
                 ResetTrainCounts();
 
                 // ==================== 3. 初始化进度 ====================
-                TrainValue = 0;
-                SelectedTrainDieNum = SelectUnitLists.Count * SelectUnitLists.First().DieInfos.Count;
-                foreach (var image in GoldDieImages)
+                TrainValue = 1;
+                SelectedTrainDieNum = CrackInfo.SelectUnitLists.Count * CrackInfo.SelectUnitLists.First().DieInfos.Count;
+                foreach (var image in TrainGoldenConfig.GoldDieImages)
                 {
                     image?.Dispose();
                 }
-                GoldDieImages.Clear();
+                TrainGoldenConfig.GoldDieImages.Clear();
 
                 // ==================== 4. 执行训练 ====================
                 // 一个Unit里面有几个Die，就循环几次，每次生成一个黄金模板
-                int totalDieCount = DieInfoList.Count;
+                int totalDieCount = CrackInfo.SelectCreateGoldenDieConfig.DieInfoList.Count;
 
                 for (int dieIndex = 0; dieIndex < totalDieCount; dieIndex++)
                 {
@@ -304,11 +317,11 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
                         bool success = await Task.Run(() =>
                             RunSingleTemplateTrain(dieList, dieIndex, out HImage resultImage));
 
-                        if (success && GoldDieImages.Count > dieIndex && GoldDieImages[dieIndex] != null)
+                        if (success && TrainGoldenConfig.GoldDieImages.Count > dieIndex && TrainGoldenConfig.GoldDieImages[dieIndex] != null)
                         {
                             // 显示最后生成的模板
-                            GoldDieImage = GoldDieImages[dieIndex];
-                            CurrentFrameData = FrameData.FromHObject(GoldDieImage);
+                            CurrentgoldDieImage = TrainGoldenConfig.GoldDieImages[dieIndex];
+                            CrackBaseData.CurrentFrameData = FrameData.FromHObject(CurrentgoldDieImage);
 
                             LogService.Instance.Info($"Die{dieIndex + 1} 单模板训练完成！", LogSource);
                         }
@@ -320,11 +333,11 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
                 }
 
                 // ==================== 5. 显示结果 ====================
-                if (GoldDieImages.Count > 0)
+                if (TrainGoldenConfig.GoldDieImages.Count > 0)
                 {
-                    GoldDieImage = GoldDieImages[0];
-                    CurrentFrameData = FrameData.FromHObject(GoldDieImage);
-                    LogService.Instance.Info($"所有Die训练完成，共生成{GoldDieImages.Count}个黄金模板", LogSource);
+                    CurrentgoldDieImage = TrainGoldenConfig.GoldDieImages[0];
+                    CrackBaseData.CurrentFrameData = FrameData.FromHObject(CurrentgoldDieImage);
+                    LogService.Instance.Info($"所有Die训练完成，共生成{TrainGoldenConfig.GoldDieImages.Count}个黄金模板", LogSource);
                 }
             }
             catch (OperationCanceledException)
@@ -359,19 +372,19 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         /// </summary>
         private bool ValidateTrainParameters()
         {
-            if (CurrentRecipe == null || CrackInfo == null)
+            if (CrackBaseData.CurrentRecipe == null || CrackInfo == null)
             {
                 LogService.Instance.Error("请先加载Recipe", LogSource);
                 return false;
             }
 
-            if (SiteMapList == null || SiteMapList.Count == 0 || SiteMapList.All(s => s.Count == 0))
+            if (CrackCreateGoldenConfig.SiteMapList == null || CrackCreateGoldenConfig.SiteMapList.Count == 0 || CrackCreateGoldenConfig.SiteMapList.All(s => s.Count == 0))
             {
                 LogService.Instance.Error("请先初始化检测区域（Site划分）", LogSource);
                 return false;
             }
 
-            if (DieStitchImageList == null || DieStitchImageList.Count == 0)
+            if (CrackCreateGoldenConfig.DieStitchImageList == null || CrackCreateGoldenConfig.DieStitchImageList.Count == 0)
             {
                 LogService.Instance.Error("请先生成Die拼接图", LogSource);
                 return false;
@@ -383,21 +396,21 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
                 return false;
             }
 
-            if (SelectUnitLists == null || SelectUnitLists.Count < DieMininumNumber)
+            if (CrackInfo.SelectUnitLists == null || CrackInfo.SelectUnitLists.Count < DieMininumNumber)
             {
                 LogService.Instance.Error($"训练Unit数量不足，需要至少{DieMininumNumber}个", LogSource);
                 return false;
             }
 
-            if (DieInfoList == null || DieInfoList.Count == 0)
+            if (SelectCreateGoldenDieConfig.DieInfoList == null || SelectCreateGoldenDieConfig.DieInfoList.Count == 0)
             {
                 LogService.Instance.Error("请先加载Unit Map", LogSource);
                 return false;
             }
 
             // 检查每个选中Unit的Die数量是否一致
-            int expectedDieCount = DieInfoList.Count;
-            foreach (var unit in SelectUnitLists)
+            int expectedDieCount = SelectCreateGoldenDieConfig.DieInfoList.Count;
+            foreach (var unit in CrackInfo.SelectUnitLists)
             {
                 if (unit.DieInfos == null || unit.DieInfos.Count != expectedDieCount)
                 {
@@ -414,7 +427,7 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         /// </summary>
         private void ResetTrainCounts()
         {
-            foreach (var siteList in SiteMapList)
+            foreach (var siteList in CrackCreateGoldenConfig.SiteMapList)
             {
                 foreach (var site in siteList)
                 {
@@ -429,7 +442,7 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         private List<DieInfo> CollectDiesAtIndex(int dieIndex)
         {
             List<DieInfo> dieList = new List<DieInfo>();
-            foreach (var unit in SelectUnitLists)
+            foreach (var unit in CrackInfo.SelectUnitLists)
             {
                 if (unit.DieInfos != null && dieIndex < unit.DieInfos.Count)
                 {
@@ -461,27 +474,35 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
                 }
 
                 // ==================== 2. 设置基准Die图像 ====================
-                if (DieStitchImageList == null || dieIndex >= DieStitchImageList.Count || DieStitchImageList[dieIndex] == null)
+                if (CrackCreateGoldenConfig.DieStitchImageList == null || dieIndex >= CrackCreateGoldenConfig.DieStitchImageList.Count || CrackCreateGoldenConfig.DieStitchImageList[dieIndex] == null)
                 {
                     LogService.Instance.Error($"Die{dieIndex + 1} 拼接图不存在", LogSource);
                     return false;
                 }
 
-                JZMat roughDieMat = FrameData.HImageToJZMat(DieStitchImageList[dieIndex]);
+                JZMat roughDieMat = FrameData.HImageToJZMat(CrackCreateGoldenConfig.DieStitchImageList[dieIndex]);
                 GoldenTemplate.GoldenTemplate_SetRoughDie(gt, roughDieMat);
 
                 // ==================== 3. 设置对位区域（如果启用）====================
-                if (OptimizeGddTrain)
+                if (CrackCreateGoldenConfig.OptimizeGddTrain)
                 {
-                    string posImagePath = Path.Combine(CurrentRecipe.RecipeFullPath, CrackInfo.Name, $"DieMarkPosImage{dieIndex}.bmp");
-                    if (File.Exists(posImagePath))
+                    if (CrackCreateGoldenConfig.DieMarkPosImagePath =="" ||
+                        !File.Exists(CrackCreateGoldenConfig.DieMarkPosImagePath))
                     {
-                        HOperatorSet.ReadImage(out HObject posImage, posImagePath);
+                        LogService.Instance.Error($"未找到已经保存的标记区域！", LogSource);
+                        return false;
+                    }
+
+
+                    HOperatorSet.ReadImage(out HObject posImage, CrackCreateGoldenConfig.DieMarkPosImagePath);
+                    if (posImage != null)
+                    {
                         JZMat posMat = FrameData.HImageToJZMat(new HImage(posImage));
                         GoldenTemplate.GoldenTemplate_SetPosZone(gt, posMat);
                         posImage.Dispose();
-                        LogService.Instance.Info($"已加载对位区域: {posImagePath}", LogSource);
+                        LogService.Instance.Info($"已加载对位区域: {CrackCreateGoldenConfig.DieMarkPosImagePath}", LogSource);
                     }
+
                 }
 
                 // ==================== 4. 设置匹配阈值 ====================
@@ -499,14 +520,14 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
                 Position2D scale = CameraService.GetPixelEquivalentByCameraAndLens(cameraType, magnification);
                 var imageSize = CameraService.GetCameraImageSize(cameraType);
 
-                int rowNum = CrackInfo.RowNums[dieIndex];
-                int colNum = CrackInfo.ColNums[dieIndex];
-                double stepRow = CrackInfo.StepRows[dieIndex];
-                double stepCol = CrackInfo.StepCols[dieIndex];
+                int rowNum = CrackCreateGoldenConfig.RowNums[dieIndex];
+                int colNum = CrackCreateGoldenConfig.ColNums[dieIndex];
+                double stepRow = CrackCreateGoldenConfig.StepRows[dieIndex];
+                double stepCol = CrackCreateGoldenConfig.StepCols[dieIndex];
 
                 // Die重叠像素转换的物理距离mm
-                double outsidePhysicsOffsetX = RowOutsideOverlapPix * scale.X;
-                double outsidePhysicsOffsetY = ColOutsideOverlapPix * scale.Y;
+                double outsidePhysicsOffsetX = CrackCreateGoldenConfig.RowOutsideOverlapPix * scale.X;
+                double outsidePhysicsOffsetY = CrackCreateGoldenConfig.ColOutsideOverlapPix * scale.Y;
 
                 // 初始化拍照偏移
                 int pxOffsetX = 0;
@@ -517,8 +538,8 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
                 // 小Die时，移到相机中间拍照，降低畸变的影响
                 if (colNum == 1 && rowNum == 1)
                 {
-                    pxUseImgWidth = (int)(Math.Ceiling(stepCol / scale.X) + RowOutsideOverlapPix * 2);
-                    pxUseImgHeight = (int)(Math.Ceiling(stepRow / scale.Y) + ColOutsideOverlapPix * 2);
+                    pxUseImgWidth = (int)(Math.Ceiling(stepCol / scale.X) + CrackCreateGoldenConfig.RowOutsideOverlapPix * 2);
+                    pxUseImgHeight = (int)(Math.Ceiling(stepRow / scale.Y) + CrackCreateGoldenConfig.ColOutsideOverlapPix * 2);
 
                     pxOffsetX = (int)(-(imageSize.Width - pxUseImgWidth) / 2);
                     pxOffsetY = (int)((imageSize.Height - pxUseImgHeight) / 2);
@@ -578,11 +599,11 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
                     LogService.Instance.Info($"正在处理训练样本 {trainDieIdx + 1}/{dieList.Count}...", LogSource);
 
                     // 获取Die左上角精确位置（通过模板匹配）
-                    Position2D? dieLeftTopPos = GetDieCornerPosition(
+                    Position2D? dieLeftTopPos = GetDieCornerPos(
                         die.CrackSelectDieData,
                         die.CrackSelectDieData.BelongUnitStagePos,
                         SelectDieCorner.LeftTop,
-                        die.CrackSelectDieData.DieSize);
+                        die.CrackSelectDieData.DieSize,SelectedCamera,SelectLens);
 
                     if (dieLeftTopPos == null)
                     {
@@ -667,7 +688,7 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
                             }
 
                             // 获取Site在拼接图上的位置
-                            var siteMap = SiteMapList[dieIndex]
+                            var siteMap = CrackCreateGoldenConfig.SiteMapList[dieIndex]
                                 .FirstOrDefault(s => s.Row == rowIndex && s.Col == colIndex);
 
                             if (siteMap == null)
@@ -690,7 +711,7 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
                     Application.Current?.Dispatcher?.Invoke(() =>
                     {
                         TrainValue = trainDieIdx;
-                        foreach (var site in SiteMapList[dieIndex])
+                        foreach (var site in CrackCreateGoldenConfig.SiteMapList[dieIndex])
                         {
                             site.TrainCount = trainDieIdx;
                         }
@@ -727,7 +748,7 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
                 SaveGoldDieImage(resultImage, dieIndex, 0, 0);
 
                 // 添加到列表
-                GoldDieImages.Add(resultImage);
+                TrainGoldenConfig.GoldDieImages.Add(resultImage);
 
                 LogService.Instance.Info($"Die{dieIndex + 1} 黄金模板生成成功", LogSource);
                 return true;
@@ -776,21 +797,21 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
                     bool success = await Task.Run(() =>
                         RunSingleTemplateTrain(filteredList, dieIndex, out HImage templateImage));
 
-                    if (success && GoldDieImages.Count > 0)
+                    if (success && TrainGoldenConfig.GoldDieImages.Count > 0)
                     {
-                        var lastImage = GoldDieImages.Last();
-                        GoldDieImageList.Add(new Tuple<int, int, HImage>(row + 1, col + 1, lastImage));
+                        var lastImage = TrainGoldenConfig.GoldDieImages.Last();
+                        TrainGoldenConfig.GoldDieImageList.Add(new Tuple<int, int, HImage>(row + 1, col + 1, lastImage));
                     }
                 }
             }
 
             // 显示第一个模板
-            if (GoldDieImageList.Count > 0)
+            if (TrainGoldenConfig.GoldDieImageList.Count > 0)
             {
-                GoldDieImage = GoldDieImageList[0].Item3;
+                CurrentgoldDieImage = TrainGoldenConfig.GoldDieImageList[0].Item3;
                 CurGoldenIndex = 0;
-                CurrentFrameData = FrameData.FromHObject(GoldDieImage);
-                LogService.Instance.Info($"Die{dieIndex + 1} 多模板训练完成，共生成 {GoldDieImageList.Count} 个模板", LogSource);
+                CurrentFrameData = FrameData.FromHObject(CurrentgoldDieImage);
+                LogService.Instance.Info($"Die{dieIndex + 1} 多模板训练完成，共生成 {TrainGoldenConfig.GoldDieImageList.Count} 个模板", LogSource);
             }
         }
 
@@ -814,20 +835,20 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         [RelayCommand]
         private void SwitchGoldTemplate(string direction)
         {
-            if (GoldDieImageList == null || GoldDieImageList.Count == 0)
+            if (TrainGoldenConfig.GoldDieImageList == null || TrainGoldenConfig.GoldDieImageList.Count == 0)
                 return;
 
             if (direction == "Previous")
             {
-                CurGoldenIndex = (CurGoldenIndex - 1 + GoldDieImageList.Count) % GoldDieImageList.Count;
+                CurGoldenIndex = (CurGoldenIndex - 1 + TrainGoldenConfig.GoldDieImageList.Count) % TrainGoldenConfig.GoldDieImageList.Count;
             }
             else if (direction == "Next")
             {
-                CurGoldenIndex = (CurGoldenIndex + 1) % GoldDieImageList.Count;
+                CurGoldenIndex = (CurGoldenIndex + 1) % TrainGoldenConfig.GoldDieImageList.Count;
             }
 
-            GoldDieImage = GoldDieImageList[CurGoldenIndex].Item3;
-            CurrentFrameData = FrameData.FromHObject(GoldDieImage);
+            CurrentgoldDieImage = TrainGoldenConfig.GoldDieImageList[CurGoldenIndex].Item3;
+            CurrentFrameData = FrameData.FromHObject(CurrentgoldDieImage);
         }
 
         /// <summary>
@@ -836,10 +857,10 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         [RelayCommand]
         private void SwitchDieGoldTemplate(int dieIndex)
         {
-            if (GoldDieImages != null && dieIndex >= 0 && dieIndex < GoldDieImages.Count)
+            if (TrainGoldenConfig.GoldDieImages != null && dieIndex >= 0 && dieIndex < TrainGoldenConfig.GoldDieImages.Count)
             {
-                GoldDieImage = GoldDieImages[dieIndex];
-                CurrentFrameData = FrameData.FromHObject(GoldDieImage);
+                CurrentgoldDieImage = TrainGoldenConfig.GoldDieImages[dieIndex];
+                CurrentFrameData = FrameData.FromHObject(CurrentgoldDieImage);
             }
         }
 
@@ -849,7 +870,7 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         [RelayCommand]
         private void SetGddVagueValueX()
         {
-            if (GoldDieImage == null)
+            if (CurrentgoldDieImage == null)
             {
                 LogService.Instance.Error("模板为空，请先训练！", LogSource);
                 return;
@@ -862,12 +883,12 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
             }
 
             preGoldDieImage?.Dispose();
-            preGoldDieImage = GoldDieImage.CopyImage();
+            preGoldDieImage = CurrentgoldDieImage.CopyImage();
 
-            JZMat srcMat = FrameData.HImageToJZMat(GoldDieImage);
+            JZMat srcMat = FrameData.HImageToJZMat(CurrentgoldDieImage);
             GoldenTemplate.AxisXBlur(srcMat, GddVagueValueX, out JZMat newMat);
-            GoldDieImage = FrameData.JZMatToHImage(newMat);
-            CurrentFrameData = FrameData.FromHObject(GoldDieImage);
+            CurrentgoldDieImage = FrameData.JZMatToHImage(newMat);
+            CurrentFrameData = FrameData.FromHObject(CurrentgoldDieImage);
         }
 
         /// <summary>
@@ -876,7 +897,7 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         [RelayCommand]
         private void SetGddVagueValueY()
         {
-            if (GoldDieImage == null)
+            if (CurrentgoldDieImage == null)
             {
                 LogService.Instance.Error("模板为空，请先训练！", LogSource);
                 return;
@@ -889,12 +910,12 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
             }
 
             preGoldDieImage?.Dispose();
-            preGoldDieImage = GoldDieImage.CopyImage();
+            preGoldDieImage = CurrentgoldDieImage.CopyImage();
 
-            JZMat srcMat = FrameData.HImageToJZMat(GoldDieImage);
+            JZMat srcMat = FrameData.HImageToJZMat(CurrentgoldDieImage);
             GoldenTemplate.AxisYBlur(srcMat, GddVagueValueY, out JZMat newMat);
-            GoldDieImage = FrameData.JZMatToHImage(newMat);
-            CurrentFrameData = FrameData.FromHObject(GoldDieImage);
+            CurrentgoldDieImage = FrameData.JZMatToHImage(newMat);
+            CurrentFrameData = FrameData.FromHObject(CurrentgoldDieImage);
         }
 
         /// <summary>
@@ -905,9 +926,9 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         {
             if (preGoldDieImage != null)
             {
-                GoldDieImage?.Dispose();
-                GoldDieImage = preGoldDieImage.CopyImage();
-                CurrentFrameData = FrameData.FromHObject(GoldDieImage);
+                CurrentgoldDieImage?.Dispose();
+                CurrentgoldDieImage = preGoldDieImage.CopyImage();
+                CurrentFrameData = FrameData.FromHObject(CurrentgoldDieImage);
             }
         }
 
@@ -917,18 +938,18 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         [RelayCommand]
         private void ResetGoldTemplate()
         {
-            if (string.IsNullOrEmpty(GoldDieImagePath) || !File.Exists(GoldDieImagePath))
+            if (string.IsNullOrEmpty(TrainGoldenConfig.GoldDieImagePath) || !File.Exists(TrainGoldenConfig.GoldDieImagePath))
             {
                 LogService.Instance.Error("原始模板路径不存在，无法还原！", LogSource);
                 return;
             }
 
             preGoldDieImage?.Dispose();
-            GoldDieImage?.Dispose();
+            CurrentgoldDieImage?.Dispose();
 
-            HOperatorSet.ReadImage(out HObject hImage, GoldDieImagePath);
-            GoldDieImage = new HImage(hImage);
-            CurrentFrameData = FrameData.FromHObject(GoldDieImage);
+            HOperatorSet.ReadImage(out HObject hImage, TrainGoldenConfig.GoldDieImagePath);
+            CurrentgoldDieImage = new HImage(hImage);
+            CurrentFrameData = FrameData.FromHObject(CurrentgoldDieImage);
         }
 
         /// <summary>
@@ -985,6 +1006,14 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
             {
                 LogService.Instance.Error($"保存Site图像失败: {ex.Message}", LogSource);
             }
+        }
+
+        public override void Save()
+        {
+        }
+
+        public override void Load()
+        {
         }
         #endregion
     }

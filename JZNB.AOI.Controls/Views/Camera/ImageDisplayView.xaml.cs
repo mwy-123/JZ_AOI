@@ -266,7 +266,7 @@ namespace JZNB.AOI.Controls.Views.Camera
         {
             if (d is ImageDisplayView view)
             {
-                view.HandleFrameDataChangedAsync(e.OldValue as FrameData, e.NewValue as FrameData);
+                view.HandleFrameDataChanged(e.OldValue as FrameData, e.NewValue as FrameData);
             }
         }
 
@@ -274,7 +274,7 @@ namespace JZNB.AOI.Controls.Views.Camera
         /// <summary>
         /// 处理 FrameData 变化
         /// </summary>
-        private async void HandleFrameDataChangedAsync(FrameData? oldFrame, FrameData? newFrame)
+        private void HandleFrameDataChanged(FrameData? oldFrame, FrameData? newFrame)
         {
             if (newFrame == null || !newFrame.IsValid || !_isHwindowInit)
                 return;
@@ -283,27 +283,23 @@ namespace JZNB.AOI.Controls.Views.Camera
             HTuple width = new HTuple(), height = new HTuple();
             try
             {
-                hImage = await Task.Run(() =>
+                try
                 {
-                    try
+                    hImage = newFrame.ToHImage();
+                    if (hImage != null)
                     {
-                        HImage image = newFrame.ToHImage();
-                        if (image != null)
-                        {
-                            HOperatorSet.GetImageSize(image, out width, out height);
-                            _imageWidth = width.D;
-                            _imageHeight = height.D;
-                        }
-                        return image;
+                        HOperatorSet.GetImageSize(hImage, out width, out height);
+                        _imageWidth = width.D;
+                        _imageHeight = height.D;
                     }
-                    catch (Exception ex)
-                    {
-                        LogService.Instance.Error($"转换图像失败: {ex.Message}", LogSource);
-                        return null;
-                    }
-                });
+                }
+                catch (Exception ex)
+                {
+                    LogService.Instance.Error($"转换图像失败: {ex.Message}", LogSource);
+                    hImage = null;
+                }
 
-                if (hImage == null)return;
+                if (hImage == null) return;
 
                 if (_currentDisplayImage == null)
                 {
@@ -320,7 +316,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             }
             catch (Exception ex)
             {
-                LogService.Instance.Error($"异步显示图像失败: {ex.Message}", LogSource);
+                LogService.Instance.Error($"显示图像失败: {ex.Message}", LogSource);
             }
             finally
             {

@@ -12,7 +12,7 @@
              xmlns:vm="clr-namespace:JZNB.AOI.Recipe.Crack.ViewModel"
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.Crack.Views"
              mc:Ignorable="d" 
-             d:DataContext="{d:DesignInstance Type=vm:CrackEditViewModel}"
+             d:DataContext="{d:DesignInstance Type=vm:SetRegionInterestViewModel}"
              d:DesignHeight="1000" d:DesignWidth="700">
     
     <UserControl.Resources>
@@ -156,7 +156,7 @@
                 <hc:Card Style="{StaticResource HoverCard}"  Margin="0,0,0,12"  Padding="0">
                     <Grid>
 
-                        <StackPanel Margin="15,12,12,12">
+                        <StackPanel Margin="5">
                             <!-- 标题栏 -->
                             <DockPanel Margin="5,0,5,0">
                                 <icon:PackIconMaterial Kind="InformationOutline" 
@@ -197,7 +197,7 @@
 
 
                 <hc:Card Style="{StaticResource HoverCard}" Margin="0,0,0,12"  Padding="0">
-                    <Border Margin="3,3">
+                    <Border Margin="5">
                         <StackPanel>
                             <!-- 卡片标题区 -->
                             <DockPanel>
@@ -224,8 +224,8 @@
                             <!-- 参数输入区域 -->
                             <Border Style="{StaticResource ContentAreaStyle}">
                                 <StackPanel Orientation="Vertical">
-                                    <UniformGrid Columns="4"  Margin="0,5,0,5">
-                                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding StartTrainCommand}"
+                                    <UniformGrid Columns="4"  Margin="0,2,0,5">
+                                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding SetRegionCommand}"  Width="150"
                                                 ToolTip="区域设置">
                                             <StackPanel Orientation="Horizontal">
                                                 <sv:SvgIcon Fill="{DynamicResource PrimaryBrush}"  UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/Crack/SetRegion.svg" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -255,16 +255,15 @@
                                             </StackPanel>
                                         </Button>
                                     </UniformGrid>
+
+                                    <GroupBox Header="参数" >
+                                        <Grid>
+                                            
+                                        </Grid>
+                                    </GroupBox>
                                 </StackPanel>
-
                             </Border>
 
-                            <Border Style="{StaticResource ContentAreaStyle}" Margin="0,5,0,0">
-                                <GroupBox Header="参数" >
-
-                                </GroupBox>
-                            </Border>
-                           
                         </StackPanel>
                     </Border>
                 </hc:Card>
@@ -291,7 +290,7 @@
                         <Border Style="{StaticResource DividerStyle}"/>
 
 
-                        <Border Style="{StaticResource ContentAreaStyle}">
+                        <Border Style="{StaticResource ContentAreaStyle}" Margin="5">
                             <StackPanel Orientation="Vertical">
                                 <!-- DataGrid -->
                                 <DataGrid Margin="0,12,0,0" 
@@ -310,15 +309,12 @@
                                                 </Style>
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
-                                        <DataGridTextColumn Header="名称" Width="*" Binding="{Binding MarkRegionInFov.Y}"/>
-                                        <DataGridTextColumn Header="区域算法名" Width="*" Binding="{Binding MarkRegionInFov.Width}"/>
-                                        <DataGridTextColumn Header="指定缺陷分布" Width="*" Binding="{Binding MarkRegionInFov.Height}"/>
+                                        <DataGridTextColumn Header="ROI名称" Width="*" Binding="{Binding MarkRegionInFov.Y}"/>
+                                        <DataGridTextColumn Header="检测类型" Width="*" Binding="{Binding MarkRegionInFov.Width}"/>
 
                                         <DataGridTextColumn Header="主检AI模型" Width="*" Binding="{Binding MarkRegionInFov.Height}"/>
 
                                         <DataGridTextColumn Header="复检AI模型" Width="*" Binding="{Binding MarkRegionInFov.Height}"/>
-
-                                        <DataGridTextColumn Header="屏蔽区域" Width="*" Binding="{Binding MarkRegionInFov.Height}"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
 

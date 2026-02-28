@@ -3,6 +3,7 @@ using JZ.AOI.Common;
 using JZNB.AOI.Common;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.RecipeModel.Crack;
+using JZNB.AOI.Model.RecipeModel.Crack.VMConfig;
 using System.IO;
 
 namespace JZNB.AOI.Model.RecipeModel

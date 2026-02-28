@@ -1,30 +1,17 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HalconDotNet;
-using JZNB.AOI.Common;
-using JZNB.AOI.Controls.ViewModels.Camera;
 using JZNB.AOI.Logging;
-using JZNB.AOI.Model;
-using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.RecipeModel;
-using JZNB.AOI.Model.RecipeModel.Crack;
-using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
+using JZNB.AOI.Recipe.Crack.Interface;
 using JZNB.AOI.Service.VisionService;
 using JZNB.AOI.ViewTool.RecipeTool;
-using SqlSugar;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Drawing;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
+using JZNB.AOI.Model.RecipeModel.Crack.VMConfig;
 
 namespace JZNB.AOI.Recipe.Crack.ViewModel
 {
-    public partial class CrackEditViewModel : RecipeEditViewModelBase, IRecipeEditViewModel
+    public partial class CrackEditViewModel : RecipeEditViewModelBase, IRecipeEditViewModel,ICrackContext
     {
         #region Crack参数
         private CrackInfo crackInfo;
@@ -56,31 +43,30 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
             get { return showWaferBoundary; }
             set { showWaferBoundary = value; OnPropertyChanged(); }
         }
-
-
-
         #endregion
 
-        #region Crack 拼Die Map图参数
 
-
-
-        /// <summary>
-        /// 是否启用模板训练优化
-        /// </summary>
+        #region 子ViewModel
         [ObservableProperty]
-        private bool optimizeGddTrain;
+        private SelectCreateGoldenDieViewModel selectCreateGoldenDieVM;
 
+        [ObservableProperty]
+        private CrackCreateGoldenViewModel crackCreateGoldenVM;
+
+        [ObservableProperty]
+        private SetRegionInterestViewModel setRegionInterestVM;
+
+        [ObservableProperty]
+        private TrainGoldenViewModel trainGoldenVM;
         #endregion
-
 
         #region 构造函数
         public CrackEditViewModel()
-        {  
-            foreach (var filterType in Enum.GetValues(typeof(SelectDieCorner)).Cast<SelectDieCorner>())
-            {
-               SelectDieCorners.Add(filterType);
-            }
+        {
+            SelectCreateGoldenDieVM = new SelectCreateGoldenDieViewModel(this);
+            CrackCreateGoldenVM = new CrackCreateGoldenViewModel(this);
+            setRegionInterestVM = new SetRegionInterestViewModel(this);
+            trainGoldenVM = new TrainGoldenViewModel(this);
         }
         #endregion
 
@@ -120,6 +106,7 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
 
         public bool SaveRecipeData()
         {
+            SelectCreateGoldenDieVM?.Save();
             return true;
         }
 
@@ -135,18 +122,7 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
 
 
         #region 方法
-        /// <summary>
-        /// 获取当前Die的CrackData
-        /// 包含制作的模板
-        /// </summary>
-        private DieCrackData GetCurrentDieCrackData(int  dieIndex)
-        {
-            if (DieInfoList != null && dieIndex >= 0 && dieIndex < DieInfoList.Count)
-            {
-                return DieInfoList[dieIndex].CrackSelectDieData;
-            }
-            return null;
-        }
+
         #endregion
     }
 }
