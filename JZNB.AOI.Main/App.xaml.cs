@@ -81,6 +81,7 @@ using JZNB.AOI.Service.Recipe.Crack;
 using JZNB.AOI.Service.Recipe.DieGapOpreation;
 using JZNB.AOI.Service.Recipe.DieShiftRecipe;
 using JZNB.AOI.Service.Recipe.Offset;
+using JZNB.AOI.Service.Recipe.Soh;
 using JZNB.AOI.Service.Recipe.Theta;
 using JZNB.AOI.Service.Recipe.Warpage;
 using JZNB.AOI.Service.Sensor;
@@ -449,6 +450,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddKeyedSingleton<IRecipeService, DieShiftService>("DieShift");
             NavService.Container.AddKeyedSingleton<IRecipeService, WarpageService>("Warpage");
             NavService.Container.AddKeyedSingleton<IRecipeService, DieGapOpreationService>("DieGap");
+            NavService.Container.AddKeyedSingleton<IRecipeService, SOHService>("SOH");
 
             NavService.Container.AddSingleton<TTVMeasureEditView>();
             NavService.Container.AddSingleton<WarpageDataViewModel>();

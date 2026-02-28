@@ -263,6 +263,12 @@
     <sys:String x:Key="PositionsAreEmptyStr">位置为空</sys:String>
     <sys:String x:Key="CannotGetImageStr">未获得图像数据</sys:String>
     <sys:String x:Key="CurrentRecipeIsNullStr">当前配方是空</sys:String>
+    <sys:String x:Key="CreateTemplateStr">创建模板</sys:String>
+    <sys:String x:Key="DisplayTemplateStr">显示模板</sys:String>
+    <sys:String x:Key="CreateTemplateROIStr">创建模板ROI</sys:String>
+    <sys:String x:Key="DisplayTemplateROIStr">显示模板ROI</sys:String>
+    <sys:String x:Key="FindTemplateROIStr">寻找模板</sys:String>
+
     <!--dxm-->
 
     <sys:String x:Key="DieGapStr">芯片Gap数据</sys:String>

@@ -11,6 +11,7 @@ using JZNB.AOI.Model.DbModel.Job;
 using JZNB.AOI.Model.DbModel.Job.EAP;
 using JZNB.AOI.Model.DbModel.Tower;
 using JZNB.AOI.Model.Motion;
+using JZNB.AOI.Model.RecipeModel;
 using System.Collections.Concurrent;
 
 
@@ -203,6 +204,8 @@ namespace JZNB.AOI.Globals
         /// 所有模块初始化OK
         /// </summary>
         public static bool IsAllInitOK { get; set; }
+
+        public static SOHMeasureResult SOHMeasureResult { get; set; } = new SOHMeasureResult();
 
     }
 }

@@ -1,34 +1,41 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using JZNB.AOI.Model.Camera;
-using JZNB.AOI.Model.Camera.ROI;
-using JZNB.AOI.Model.RecipeModel;
-using JZNB.AOI.ViewTool.RecipeTool;
-using System;
-using System.Collections.ObjectModel;
-using System.IO;
-using System.Threading.Tasks;
-using System.Windows.Input;
+using Dm.util;
 using HalconDotNet;
+using HandyControl.Controls;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.Camera;
 using JZNB.AOI.Controls.ViewModels.CameraDebugCali;
 using JZNB.AOI.Controls.Views.Camera;
+using JZNB.AOI.Globals;
 using JZNB.AOI.Globals.Camera.Adapter;
-using JZNB.AOI.Model;
 using JZNB.AOI.Logging;
+using JZNB.AOI.Model;
+using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Camera.ROI;
+using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.Model.UIInteraction;
 using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
+using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
+using JZNB.AOI.Service.Recipe;
 using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.Service.VisionService;
+using JZNB.AOI.ViewTool.RecipeTool;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
 using ScottPlot;
-using Path = System.IO.Path;
+using System;
+using System.Collections.ObjectModel;
 using System.Drawing;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Input;
+using System.Windows.Threading;
+using Path = System.IO.Path;
 
 
 namespace JZNB.AOI.Recipe.SOH.ViewModel
@@ -56,6 +63,10 @@ namespace JZNB.AOI.Recipe.SOH.ViewModel
         private object? _currentFrameData;
         private MeasureRecipe? _currentRecipe;
 
+        // 添加用于控制定时刷新的字段
+        private CancellationTokenSource? _measureCancellationTokenSource;
+        private DispatcherTimer? _refreshTimer;
+
         #endregion
 
         [ObservableProperty] private FrameData? unitMapImageSource;
@@ -64,9 +75,17 @@ namespace JZNB.AOI.Recipe.SOH.ViewModel
         #region 服务
         private readonly IMotionService _motionService;
         private readonly IHeightMeasureSensorService? _heightMeasureSensorService;
+        private readonly IRecipeService _sohrunservice;
         #endregion
 
+        #region SOH测量结果集合
 
+        /// <summary>
+        /// SOH测量结果集合，用于DataGrid绑定
+        /// </summary>
+        public ObservableCollection<SOHSingleMeasureResult> SOHResults { get; private set; } = new();
+
+        #endregion
 
         #region IRecipeEditViewModel 实现
 
@@ -76,7 +95,7 @@ namespace JZNB.AOI.Recipe.SOH.ViewModel
         {
             _currentRecipe = recipe;
             _sohModel = recipeModule as SOHModel ?? new SOHModel();
-            if(!InitUI())
+            if (!InitUI())
             {
                 return;
             }
@@ -89,7 +108,7 @@ namespace JZNB.AOI.Recipe.SOH.ViewModel
             var waferUnitInfo = _currentRecipe.WaferUnitInfo;
             var waferInfo = _currentRecipe.WaferInfo;
             _crrentDieNum = waferInfo.DieCount;
-             DieIndexList.Clear();
+            DieIndexList.Clear();
             for (int i = 0; i < _crrentDieNum; i++)
             {
                 DieIndexList.Add(i);
@@ -109,8 +128,25 @@ namespace JZNB.AOI.Recipe.SOH.ViewModel
             }
             SelectedDieIndex = 0; // 默认选择第一个Die
             InitRoiItem();
+            RefreshSOHResults();
             return true;
         }
+
+        /// <summary>
+        /// 刷新SOH测量结果集合
+        /// </summary>
+        private void RefreshSOHResults()
+        {
+            SOHResults.Clear();
+            if (GlobalData.SOHMeasureResult?.SOHAllResult != null)
+            {
+                foreach (var result in GlobalData.SOHMeasureResult.SOHAllResult)
+                {
+                    SOHResults.Add(result);
+                }
+            }
+        }
+
         public bool SaveRecipeData()
         {
             if (_currentRecipe == null) return false;
@@ -130,25 +166,70 @@ namespace JZNB.AOI.Recipe.SOH.ViewModel
 
         public bool RunTeach()
         {
-            // TODO: 实现SOH教学功能
-            // 这里可以实现自动设置测量点、校准等功能
             try
             {
-                System.Diagnostics.Debug.WriteLine("开始SOH教学模式");
+                if (_currentRecipe == null)
+                {
+                    System.Diagnostics.Debug.WriteLine("当前Recipe为空，无法执行SOH教学");
+                    return false;
+                }
+
+                // 创建新的CancellationTokenSource
+                _measureCancellationTokenSource = new CancellationTokenSource();
+
+                // 启动定时器，每50毫秒刷新一次结果
+                _refreshTimer = new DispatcherTimer
+                {
+                    Interval = TimeSpan.FromMilliseconds(50)
+                };
+                _refreshTimer.Tick += (s, e) =>
+                {
+                    RefreshSOHResults();
+                };
+                _refreshTimer.Start();
+
+                Task.Run(() =>
+                {
+                    try
+                    {
+                        _sohrunservice.Run(_currentRecipe, _measureCancellationTokenSource);
+                        System.Diagnostics.Debug.WriteLine("SOH测量服务运行完成");
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"SOH测量服务运行异常: {ex.Message}");
+                    }
+                    finally
+                    {
+                        // 测量完成后停止定时器 - 修正这里
+                        System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+                        {
+                            RefreshSOHResults();
+                            _refreshTimer?.Stop();
+                            _refreshTimer = null;
+                        });
+                    }
+                }, _measureCancellationTokenSource.Token);
+
                 return true;
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"SOH教学失败: {ex.Message}");
                 return false;
             }
         }
 
         public bool CancelTeach()
         {
-            // TODO: 实现取消教学功能
             try
             {
+                // 取消测量任务
+                _measureCancellationTokenSource?.Cancel();
+
+                // 停止定时器
+                _refreshTimer?.Stop();
+                _refreshTimer = null;
+
                 System.Diagnostics.Debug.WriteLine("取消SOH教学模式");
                 return true;
             }
@@ -161,8 +242,14 @@ namespace JZNB.AOI.Recipe.SOH.ViewModel
 
         public void UnLoadedView(object sender, System.Windows.RoutedEventArgs e)
         {
-            // 视图卸载时自动保存
+            // 视图卸载时自动保存并清理资源
             SaveRecipeData();
+
+            // 清理资源
+            _measureCancellationTokenSource?.Cancel();
+            _measureCancellationTokenSource?.Dispose();
+            _refreshTimer?.Stop();
+            _refreshTimer = null;
         }
 
         #endregion
@@ -174,6 +261,7 @@ namespace JZNB.AOI.Recipe.SOH.ViewModel
             _sohModel = new SOHModel();
             _motionService = NavContainer.NavService.Services?.GetRequiredService<IMotionService>();
             _heightMeasureSensorService = NavContainer.NavService.Services?.GetService<IHeightMeasureSensorService>();
+            _sohrunservice = NavService.Services.GetRequiredKeyedService<IRecipeService>("SOH");
             Initialize();
         }
 
@@ -241,6 +329,39 @@ namespace JZNB.AOI.Recipe.SOH.ViewModel
                 }
             }
         }
+
+        /// <summary>
+        /// 测高Z轴高度数值
+        /// </summary>
+        public double MeasureHeightZValue
+        {
+            get => _sohModel.MeasureHeightZNum;
+            set
+            {
+                if (_sohModel.MeasureHeightZNum != value)
+                {
+                    _sohModel.MeasureHeightZNum = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        /// <summary>
+        /// 测厚Z轴高度数值
+        /// </summary>
+        public double MeasureThickZValue
+        {
+            get => _sohModel.MeasureThickZNum;
+            set
+            {
+                if (_sohModel.MeasureThickZNum != value)
+                {
+                    _sohModel.MeasureThickZNum = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
         /// <summary>
         /// 当前选择的Die索引
         /// </summary>
@@ -268,22 +389,6 @@ namespace JZNB.AOI.Recipe.SOH.ViewModel
             OnPropertyChanged(nameof(CurrentMaxSOHValue));
             OnPropertyChanged(nameof(CurrentMinSOHValue));
             InitRoiItem();
-        }
-
-        /// <summary>
-        /// 测量结果
-        /// </summary>
-        public ObservableCollection<SOHMeasureResult> MeasureResults
-        {
-            get => _sohModel.MeasureResults;
-            set
-            {
-                if (_sohModel.MeasureResults != value)
-                {
-                    _sohModel.MeasureResults = value;
-                    OnPropertyChanged();
-                }
-            }
         }
 
         /// <summary>
@@ -539,8 +644,10 @@ namespace JZNB.AOI.Recipe.SOH.ViewModel
         {
             try
             {
-                _sohModel.ClearMeasureResults();
-                System.Diagnostics.Debug.WriteLine("清空测量结果");
+                // 清空全局数据
+                GlobalData.SOHMeasureResult.ClearResult();
+                // 刷新本地集合
+                RefreshSOHResults();
             }
             catch (Exception ex)
             {
@@ -635,15 +742,42 @@ namespace JZNB.AOI.Recipe.SOH.ViewModel
         {
             try
             {
+                Position3D OffestHeightPt = SynthesisService.GetOffsetHeighMeasure(_currentRecipe.WaferUnitInfo.UnitImageCameraKey, _currentRecipe.WaferUnitInfo.UnitImageLensKey);
+                HTuple mat = new HTuple();
+                //获取对应的机械坐标
+                string matPath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _currentRecipe.WaferUnitInfo.RecipeMoudelDirectory, _currentRecipe.WaferUnitInfo.UnitMatSaveName);
+                if (!File.Exists(matPath))
+                {
+                    LogService.Error($"文件不存在: {matPath}", "SOHEdit");
+                }
+                bool res = HalconService.ReadTupele(matPath, out mat);
+                if (!res)
+                {
+                    LogService.Error($"Mat读取失败: {matPath}", "SOHEdit");
+                }
+                if (!HalconService.TileImgTrans(mat, e.CreatedRoi.Row, e.CreatedRoi.Col, out double y, out double x))
+                {
+                    LogService.Error($"获取机械坐标失败: {matPath}", "SOHEdit");
+                }
+                SerializablePoint3D CamPt = new SerializablePoint3D();
+                CamPt.X = x - OffestHeightPt.X;
+                CamPt.Y = y - OffestHeightPt.Y;
+                CamPt.Z = MeasureHeightZValue;
                 switch (_DrawKind)
                 {
+                    //测高添加完同时添加测厚点位，测厚点位与测高点位重合
                     case SOHMeasurePointType.DieHeightPoint:
+                        //UI上添加测高点位
                         _sohModel.SelectedDie.DieheightMeasurePoints.Add(e.CreatedRoi);
+                        //Die测高获取
+                        _sohModel.SelectedDie.PhyDieHeightMeasurePoint.Add(CamPt);
+                        //暂无测厚仪offest获取，先将测厚点位与测高点位重合，后续添加测厚仪时再进行调整
+                        _sohModel.SelectedDie.PhyThickMeasurePoint.Add(CamPt);
                         break;
                     case SOHMeasurePointType.BoardHeightPoint:
                         _sohModel.SelectedDie.BoardHeightMeasurePoints.Add(e.CreatedRoi);
-                        break;
-                    case SOHMeasurePointType.ThicknessPoint:
+                        //Board测高获取
+                        _sohModel.SelectedDie.PhyBoardHeightMeasurePoint.Add(CamPt);
                         break;
                     default:
                         break;

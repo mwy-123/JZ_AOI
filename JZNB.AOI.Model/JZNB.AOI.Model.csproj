@@ -45,7 +45,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Glue\" />
     <Folder Include="Turret\" />
   </ItemGroup>
 

@@ -6,8 +6,8 @@ using System.Threading.Tasks;
 
 namespace JZNB.AOI.Recipe.SOH.Service
 {
-    public class SOHService
-    {
+    //public class SOHService
+    //{
 
-    }
+    //}
 }
