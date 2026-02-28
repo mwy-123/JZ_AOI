@@ -1,4 +1,6 @@
 ﻿using JZNB.AOI.Controls.ViewModels.EFEM;
+using JZNB.AOI.Controls.ViewModels.HeatMap;
+using JZNB.AOI.Controls.ViewModels.Map;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe.Warpage.ViewModel;
 using Microsoft.Extensions.DependencyInjection;

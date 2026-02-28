@@ -1,10 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using SqlSugar;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace JZNB.AOI.Model.DbModel.Base
 {
@@ -13,14 +8,23 @@ namespace JZNB.AOI.Model.DbModel.Base
         HIGH,
         LOW,
     }
+    /// <summary>
+    /// 轴名字
+    /// </summary>
     public enum eAxisName
     {
-        X,
-        Y,
-        Z,
-        R,
-        Y2
+        // stage模组
+        Stage_X,
+        Stage_Y,
+        Stage_Z,
+        Stage_R,
+        Stage_Y2,
+
+        //TTV模组
+        TTV_X,
+        TTV_R
     }
+
     /// <summary>
     /// ACS轴参数信息
     /// </summary>
@@ -46,7 +50,7 @@ namespace JZNB.AOI.Model.DbModel.Base
         /// <summary>
         /// 轴名
         /// </summary>
-        private string _AxisName = eAxisName.X.ToString();
+        private string _AxisName = eAxisName.Stage_X.ToString();
 
         [SugarColumn(IsNullable = false)]
         public string AxisName

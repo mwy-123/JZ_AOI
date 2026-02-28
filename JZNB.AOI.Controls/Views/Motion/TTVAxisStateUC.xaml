@@ -115,7 +115,7 @@ RelativeSource={RelativeSource AncestorType={x:Type Control}}}" />
                         <Button Command="{Binding AllEnableCommand}"
                                 Background="{Binding AllEnableState,Converter={StaticResource BoolToACSIOStateConverter}}"
                                 Margin="5"
-                                Foreground="White"
+                                Foreground="Gray"
                                 Width="100"
                                 Height="36"
                                 hc:BorderElement.CornerRadius="4"
@@ -239,23 +239,23 @@ RelativeSource={RelativeSource AncestorType={x:Type Control}}}" />
                                        Grid.Row="2"
                                        Grid.Column="0" />
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxisStateY.AxisAlarm,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                       Foreground="{Binding AxisStateR.AxisAlarm,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="2"
                                        Grid.Column="1" />
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxisStateY.AxisPEL,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                       Foreground="{Binding AxisStateR.AxisPEL,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="2"
                                        Grid.Column="2" />
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxisStateY.AxisMEL,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                       Foreground="{Binding AxisStateR.AxisMEL,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="2"
                                        Grid.Column="3" />
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxisStateY.AxisArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                       Foreground="{Binding AxisStateR.AxisArrive,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="2"
                                        Grid.Column="4" />
                             <TextBlock Style="{StaticResource TextBlockStyle }"
-                                       Foreground="{Binding AxisStateY.AxisServo,Converter={StaticResource BoolToACSIOStateConverter}}"
+                                       Foreground="{Binding AxisStateR.AxisServo,Converter={StaticResource BoolToACSIOStateConverter}}"
                                        Grid.Row="2"
                                        Grid.Column="5" />
                             
@@ -326,17 +326,17 @@ RelativeSource={RelativeSource AncestorType={x:Type Control}}}" />
                                        Grid.Column="0" />
                             <Button Content="servo"
                                     Style="{StaticResource ServoButtonStyle}"
-                                    DataContext="{Binding AxisStateY}"
+                                    DataContext="{Binding AxisStateR}"
                                     Grid.Row="2"
                                     Grid.Column="1" />
                             <Button Content="{DynamicResource AxisHome}"
                                     Style="{StaticResource HomeButtonStyle}"
-                                    DataContext="{Binding AxisStateY}"
+                                    DataContext="{Binding AxisStateR}"
                                     Grid.Row="2"
                                     Grid.Column="2" />
                             <Button Content="{DynamicResource AxisClear}"
                                     Style="{StaticResource ClearButtonStyle}"
-                                    DataContext="{Binding AxisStateY}"
+                                    DataContext="{Binding AxisStateR}"
                                     Grid.Row="2"
                                     Grid.Column="3" />
 

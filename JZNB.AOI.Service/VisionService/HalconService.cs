@@ -1312,7 +1312,7 @@ namespace JZNB.AOI.Service.VisionService
                 // 调用公共方法计算交点
                 if (FitLinesAndCalculateIntersection(allResultRows, allResultCols, out double x, out double y))
                 {
-                    LogService.Instance.Info($"直线交点计算成功: X={x:F4}, Y={y:F4}");
+                    LogService.Instance.Info($"直线交点计算成功: Stage_X={x:F4}, Stage_Y={y:F4}");
                     HOperatorSet.SetColor(hWindow, "red");
                     HOperatorSet.GenCrossContourXld(out intersectionPoint, y, x, 6, 1.23);
                     HOperatorSet.DispObj(intersectionPoint, hWindow);
@@ -1460,7 +1460,7 @@ namespace JZNB.AOI.Service.VisionService
                 // 调用公共方法计算交点
                 if (FitLinesAndCalculateIntersection(allResultRows, allResultCols, out double x, out double y))
                 {
-                    LogService.Instance.Info($"直线交点计算成功: X={x:F4}, Y={y:F4}");
+                    LogService.Instance.Info($"直线交点计算成功: Stage_X={x:F4}, Stage_Y={y:F4}");
                     return (x, y);
                 }
                 else
@@ -1615,7 +1615,7 @@ namespace JZNB.AOI.Service.VisionService
                 // 调用公共方法计算交点
                 if (FitLinesAndCalculateIntersection(allResultRows, allResultCols, out double x, out double y))
                 {
-                    LogService.Instance.Info($"直线交点计算成功: X={x:F4}, Y={y:F4}");
+                    LogService.Instance.Info($"直线交点计算成功: Stage_X={x:F4}, Stage_Y={y:F4}");
                     return (x, y);
                 }
                 else

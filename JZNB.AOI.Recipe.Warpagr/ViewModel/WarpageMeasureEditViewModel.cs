@@ -4,13 +4,18 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.Map;
+using JZNB.AOI.Controls.Views.Map.Warpage;
+using JZNB.AOI.Globals;
 using JZNB.AOI.Model;
+using JZNB.AOI.Model.Motion;
 using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.NavContainer;
+using JZNB.AOI.Service.EAP;
 using JZNB.AOI.Service.Recipe;
 using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.ViewTool.RecipeTool;
 using Microsoft.Extensions.DependencyInjection;
+using System;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
@@ -89,10 +94,11 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         [ObservableProperty]
         private bool isRowMeasure;
 
+
+        private bool isLoopMeasure;
         /// <summary>
         /// 是否选中圆环测量方式
         /// </summary>
-        private bool isLoopMeasure;
         public bool IsLoopMeasure
         {
             get { return isLoopMeasure; }
@@ -104,12 +110,41 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
                     WarpageMeasure.IsLoopMeasure = value;
             }
         }
+
+
+        private bool isLineMeasure;
         /// <summary>
-        /// 自定义测量
+        /// 是否选中直线测量方式
         /// </summary>
-        [ObservableProperty]
+        public bool IsLineMeasure
+        {
+            get { return isLineMeasure; }
+            set
+            {
+                isLineMeasure = value;
+                OnPropertyChanged();
+                if (WarpageMeasure != null)
+                    WarpageMeasure.IsLineMeasure = value;
+            }
+        }
+
         private bool isRandomMeasure;
-        
+        /// <summary>
+        /// 是否选中随机测量方式
+        /// </summary>
+
+        public bool IsRandomMeasure
+        {
+            get { return isRandomMeasure; }
+            set
+            {
+                isRandomMeasure = value;
+                OnPropertyChanged();
+                if (WarpageMeasure != null)
+                    WarpageMeasure.IsRandomMeasure = value;
+            }
+        }
+
         /// <summary>
         /// 选中的行
         /// </summary>
@@ -149,11 +184,12 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         {
             Title = "Warpage Measure";
             this.WarpageMeasure = new WarpageMeasure();
-           
+
             measureService = NavService.Services!.GetRequiredService<IHeightMeasureSensorService>();
-            recipeService = NavService.Services!.GetKeyedService<IRecipeService>("Warpage");
+            recipeService = NavService.Services!.GetRequiredKeyedService<IRecipeService>("Warpage");
 
             warpageVM = NavService.Services!.GetRequiredService<WarpageViewModel>();
+           
         }
         #region 实现接口
 
@@ -171,7 +207,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
 
             CurrentRecipe = recipe;
             WarpageMeasure = CurrentRecipe.WarpageMeasure;
-           
+
             //加载数据到界面
             IsLoopMeasure = WarpageMeasure.IsLoopMeasure;
             IsRandomMeasure = !WarpageMeasure.IsLoopMeasure;
@@ -180,7 +216,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
             if (waferMapInfo == null || recipe == null)
                 return;
             //获取MAP路径
-           
+
             ObservableCollection<UnitInfo> unitInfos = new ObservableCollection<UnitInfo>();
 
             foreach (var rowUnit in waferMapInfo.UnitInfos)
@@ -191,7 +227,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
                 }
             }
 
-            warpageVM!.LoadRecipe(CurrentRecipe);
+            warpageVM!.LoadRecipe(CurrentRecipe, "Warpage");
 
         }
 
@@ -257,7 +293,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
             {
                 await Task.Run(() =>
                  {
-                     warpageVM!.UpdateLoopMap();
+                     warpageVM!.UpdateWaferMap(CurrentRecipe);
                  });
 
             }
@@ -278,28 +314,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
              });
         }
 
-        [RelayCommand(CanExecute = nameof(CanExecute))]
-        private void AddLoop()
-        {
-            if (IsLoopMeasure)
-            {
-                WarpageLoopParam loopParam = new WarpageLoopParam { Index = WarpageMeasure!.MeasureLoop.Count + 1, X = 0, Angle = 0 };
-                WarpageMeasure.MeasureLoop.Add(loopParam);
-            }
-            if (IsRowMeasure)
-            {
-                WarpageRowParam rowParam = new WarpageRowParam { Index = WarpageMeasure!.MeasureRow.Count + 1, X = 0, Y = 0 };
-                WarpageMeasure.MeasureRow.Add(rowParam);
-            }
-            
-        }
 
-        [RelayCommand(CanExecute = nameof(CanExecute))]
-        private void DeleteLoop()
-        {
-            if (SelectedRow != null)
-                WarpageMeasure!.MeasureLoop.Remove(SelectedRow);
-        }
 
         [RelayCommand]
         private void StartMeasure()
@@ -323,24 +338,97 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         {
             await Task.Run(() =>
               {
-                  Application.Current.Dispatcher.Invoke(() => {
-                  WarpageMeasure!.MeasureLoop.Clear();
-                  
-                  LoopCount = 30;
-                  for (int i = 0; i < LoopCount; i++)
+                  Application.Current.Dispatcher.Invoke(() =>
                   {
-                      WarpageLoopParam warpageLoop = new WarpageLoopParam
-                      {
-                          Index = i,
-                          X = 189.415 + (150 - (150 / LoopCount) * i),
-                          Angle = angleSpace * (i + 1)
-                      };
+                      WarpageMeasure!.MeasureLoop.Clear();
 
-                      WarpageMeasure!.MeasureLoop.Add(warpageLoop);
-                  }
+                      LoopCount = 30;
+                      for (int i = 0; i < LoopCount; i++)
+                      {
+                          WarpageLoopParam warpageLoop = new WarpageLoopParam
+                          {
+                              Index = i,
+                              X = 189.415 + (150 - (150 / LoopCount) * i),
+                              Angle = angleSpace * (i + 1)
+                          };
+
+                          WarpageMeasure!.MeasureLoop.Add(warpageLoop);
+                      }
                   });
               });
         }
+
+        #region 表格右键菜单
+
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void AddLoopData()
+        {
+            WarpageLoopParam loopParam = new WarpageLoopParam { Index = WarpageMeasure!.MeasureLoop.Count + 1, X = 0, Angle = 0 };
+            WarpageMeasure.MeasureLoop.Add(loopParam);
+        }
+
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void DeleteLoopData(WarpageLoopParam? data)
+        {
+            if (data == null) return;
+            MessageBoxResult result = MessageBox.Show("确定要删除当前环数据吗？", "确认", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (result == MessageBoxResult.Yes)
+            {
+                LogService.Info($"DeleteAllowanceData,Stage_X:{data.X} Stage_R:{data.Angle}", ModuleName);
+                WarpageMeasure!.MeasureLoop.Remove(data);
+            }
+            else
+            {
+                return;
+            }
+        }
+
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void AddLineData()
+        {
+            WarpageRowParam rowParam = new WarpageRowParam { Index = WarpageMeasure!.MeasureRow.Count + 1, X = 0, Y = 0 };
+            WarpageMeasure.MeasureRow.Add(rowParam);
+        }
+
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void DeleteLineData(WarpageRowParam? data)
+        {
+            if (data == null) return;
+            MessageBoxResult result = MessageBox.Show("确定要删除当前线数据吗？", "确认", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (result == MessageBoxResult.Yes)
+            {
+                LogService.Info($"DeleteAllowanceData,Stage_X:{data.X} Stage_Y:{data.Y}", ModuleName);
+                WarpageMeasure!.MeasureRow.Remove(data);
+            }
+            else
+            {
+                return;
+            }
+        }
+
+
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        public void AddAllowanceData()
+        {
+            AllowanceTable allowanceTable = new AllowanceTable { Index = WarpageMeasure!.AllowanceTables.Count + 1, LowerLimit = 0, UpperLimit = 0 };
+            WarpageMeasure.AllowanceTables.Add(allowanceTable);
+        }
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        public void DeleteAllowanceData(AllowanceTable? data)
+        {
+            if (data == null) return;
+            MessageBoxResult result = MessageBox.Show("确定要删除当前容差范围吗？", "确认", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (result == MessageBoxResult.Yes)
+            {
+                LogService.Info($"DeleteAllowanceData:{data.LowerLimit}-{data.UpperLimit}", ModuleName);
+                WarpageMeasure!.AllowanceTables.Remove(data);
+            }
+            else
+            {
+                return;
+            }
+        }
+        #endregion
 
         private bool CanExecute()
         {

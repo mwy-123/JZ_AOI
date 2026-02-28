@@ -1609,12 +1609,12 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
             if (existing != null)
             {
                 SelectedWaferMapUnits.Remove(existing);
-                StatusText = $"取消选择Unit: R={value.Row} C={value.Column}（已选 {SelectedWaferMapUnits.Count}）";
+                StatusText = $"取消选择Unit: Stage_R={value.Row} C={value.Column}（已选 {SelectedWaferMapUnits.Count}）";
             }
             else
             {
                 SelectedWaferMapUnits.Add(value);
-                StatusText = $"选择Unit: R={value.Row} C={value.Column}（已选 {SelectedWaferMapUnits.Count}）";
+                StatusText = $"选择Unit: Stage_R={value.Row} C={value.Column}（已选 {SelectedWaferMapUnits.Count}）";
             }
         }
 
@@ -2038,7 +2038,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
             if (dlg.ShowDialog() != true) return;
 
             var sb = new StringBuilder();
-            sb.AppendLine("Time,Type,Pair,R,C,X,Y,Z,Image,RoiCount,Gap(mm),Dx(mm),Dy(mm),Result,Remark");
+            sb.AppendLine("Time,Type,Pair,Stage_R,C,Stage_X,Stage_Y,Stage_Z,Image,RoiCount,Gap(mm),Dx(mm),Dy(mm),Result,Remark");
             foreach (var r in DieGapResults)
             {
                 sb.AppendLine($"{r.Time:HH:mm:ss},{r.SiteType},{EscapeCsv(r.PairName)},{r.UnitRow},{r.UnitCol},{r.X:F3},{r.Y:F3},{r.Z:F3}," +
@@ -2101,7 +2101,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 
         [ObservableProperty] private int unitRow;
         [ObservableProperty] private int unitCol;
-        public string Display => $"{SiteType} X={X:F3} Y={Y:F3} Z={Z:F3}";
+        public string Display => $"{SiteType} Stage_X={X:F3} Stage_Y={Y:F3} Stage_Z={Z:F3}";
 
         public static DieGapSiteItem FromStage(DieGapSiteType type, double x, double y, double z)
         {

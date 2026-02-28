@@ -1,30 +1,58 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Messaging;
+using Dm;
 using JZNB.AOI.Common;
+using JZNB.AOI.Controls.ViewModels.HeatMap;
+using JZNB.AOI.Controls.Views.HeatMap;
 using JZNB.AOI.Controls.Views.Map.Warpage;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.NavContainer;
+using JZNB.AOI.Service.Motion;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Identity.Client;
 using Newtonsoft.Json.Linq;
+using OxyPlot;
+using ScottPlot.Plottables;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics.Eventing.Reader;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Media;
+using static JZNB.AOI.Algo.WarpageCal;
 
 namespace JZNB.AOI.Controls.ViewModels.Map
 {
     public partial class WarpageViewModel : ViewModelBase
     {
+        string ModuleName = "WarpageViewModel";
         HeatMapViewModel? heatMapVM;
         WarpageMapViewModel? warpageMapVM;
         MeasureRecipe? measureRecipe;
         WarpageMeasure? warpageMeasure;
-        WarpageMeasureEvent? warpageModel;
+
+        //  单例 HeatMapUC 实例（整个应用唯一）
+        private  HeatMapUC _heatMapUCSingleton;
+
+        private UIElement heatMapUC;
+
+        public UIElement HeatMapUC
+        {
+            get { return heatMapUC; }
+            set { heatMapUC = value; }
+        }
+
+
+
+        private const double MechanicalCenterX = 186.7458; // 机械坐标圆心X
+        private const double ImageCenterX = 300;           // 图像坐标圆心X
+        private const double MechanicalDiameter = 306;     // 机械直径
+        private const double ImageDiameter = 600;          // 图像直径
 
         /// <summary>
         /// 标准测量值
@@ -35,11 +63,6 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         /// 是否点模式测量
         /// </summary>
         private bool isDotMeasure = true;
-
-        /// <summary>
-        /// warpage值
-        /// </summary>
-        private List<double> planesWar = new List<double>();
 
         /// <summary>
         /// 测量数据
@@ -56,42 +79,69 @@ namespace JZNB.AOI.Controls.ViewModels.Map
             get => _isAllowClick;
             set { _isAllowClick = value; OnPropertyChanged(); warpageMapVM!.IsAllowClick = value; }
         }
-        public WarpageViewModel()
+
+        public WarpageViewModel(IMessenger messenger)
         {
-            this.heatMapVM = NavService.Services!.GetKeyedService<HeatMapViewModel>("Warpage");
+            _heatMapUCSingleton = NavService.Services!.GetRequiredKeyedService<HeatMapUC>("Warpage");
+            this.heatMapVM = NavService.Services!.GetRequiredKeyedService<HeatMapViewModel>("Warpage");
+            _heatMapUCSingleton.DataContext = this.heatMapVM;
+            HeatMapUC = _heatMapUCSingleton;
+
             this.warpageMapVM = NavService.Services!.GetRequiredService<WarpageMapViewModel>();
 
-            warpageModel = NavService.Services!.GetRequiredService<WarpageMeasureEvent>();
-            warpageModel.OnNoticeUpdateMap += NoticeUpdateMap;
-            warpageModel.OnUpdateLoopMap += UpdateLoopMap;
-            warpageModel.OnClearAllCanvas += ClearAllCanver;
-            warpageModel.OnUpdateDotMap += UpdateDotMap;
+            messenger.Register<UpdateDotMapMessage>(this, (recipient, message) => UpdateDotMap(message.Value));
+            messenger.Register<UpdateHeatMapMessage>(this, (recipient, message) => UpdateHeatMap(message.Value));
+            messenger.Register<UpdateWaferMapMessage>(this, (recipient, message) => UpdateWaferMap(message.Value));
+            messenger.Register<ClearAllCanvasMessage>(this, (recipient, message) => ClearAllCanver());
         }
 
-        public void LoadRecipe(MeasureRecipe recipe)
+        public void LoadRecipe(MeasureRecipe recipe, string ucName)
         {
-            this.measureRecipe = recipe;
+            //this.heatMapVM = NavService.Services!.GetKeyedService<HeatMapViewModel>(ucName);
 
-            double d = GlobalData.RotationCenterCaliResult.CenterX;
             warpageMapVM!.waferMatPath = Path.Combine(recipe.RecipeAttachmentPath, recipe.WaferMapInfo!.Name, recipe.WaferMapInfo.WaferMatSaveName);
-            warpageMeasure = recipe.WarpageMeasure;
             string mapPath = Path.Combine(recipe.RecipeAttachmentPath, recipe.WaferMapInfo.Name, recipe.WaferMapInfo.WaferImageSaveName);
             warpageMapVM!.LoadMapImage(mapPath);
-            isDotMeasure = !warpageMeasure.IsLoopMeasure;
+
         }
 
         /// <summary>
-        /// 更新圆环模式
+        /// 更新Wafer Map
         /// </summary>
-        public void UpdateLoopMap()
+        public void UpdateWaferMap(MeasureRecipe recipe)
         {
-            planesWar.Clear();
 
+            this.measureRecipe = recipe;
+
+            warpageMeasure = recipe.WarpageMeasure;
+
+            if (warpageMeasure!.IsLoopMeasure)
+            {
+                ClearAllCanver();
+                DrawConcentricCircles();
+                UpdateMeasurePoints();
+                AddMeasurePoint();
+            }
+            else if (warpageMeasure.IsLineMeasure)
+            {
+
+            }
+            else
+            {
+                //ClearAllCanver();
+                UpdateDotMap();
+                AddMeasurePoint();
+            }
+
+
+        }
+        /// <summary>
+        /// 更新垂直模式
+        /// </summary>
+        public void UpdateRowMap()
+        {
             warpageMapVM!.ClearCanvas();
             DrawLine();
-            //DrawConcentricCircles();
-            //UpdateMeasurePoints();
-            //AddMeasurePoint();
         }
 
         /// <summary>
@@ -108,14 +158,55 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         }
 
         /// <summary>
+        /// 计算比例系数
+        /// </summary>
+        private double GetScaleRatio()
+        {
+            // 避免除零异常
+            if (ImageDiameter == 0)
+            {
+                LogService.Warn($"图像直径不能为0", ModuleName);
+                return 1.0; // 返回默认比例
+            }
+            return MechanicalDiameter / ImageDiameter;
+        }
+
+        /// <summary>
+        /// 机械X坐标转换为图像X坐标
+        /// </summary>
+        /// <param name="mechanicalX">机械X坐标值</param>
+        /// <returns>对应的图像X坐标值</returns>
+        public double MechanicalToImageX(double mechanicalX)
+        {
+            try
+            {
+                double scaleRatio = GetScaleRatio();
+                // 1. 计算机械坐标相对圆心的偏移
+                double deltaMechanical = mechanicalX - MechanicalCenterX;
+                // 2. 换算为图像坐标偏移
+                double deltaImage = deltaMechanical / scaleRatio;
+                // 3. 计算最终图像坐标
+                double imageX = ImageCenterX + deltaImage;
+
+                return Math.Round(imageX, 4); // 保留4位小数
+            }
+            catch (Exception ex)
+            {
+                LogService.Warn($"计算坐标转换时发生异常: {ex.Message}", ModuleName);
+                return 0.0; // 出现异常时返回默认值
+            }
+        }
+
+        /// <summary>
         /// 绘制水平线
         /// </summary>
         private void DrawLine()
         {
+
             int pointId = 0;
             foreach (var rowParam in warpageMeasure!.MeasureRow)
             {
-                double x = Math.Round(300 + (rowParam.X - 186.7458) * (600/306.1453), 4);
+                double x = MechanicalToImageX(rowParam.X);
                 warpageMapVM!.DrawLine(x);
                 for (int i = 0; i < 600 / rowParam.Y; i++)
                 {
@@ -124,7 +215,7 @@ namespace JZNB.AOI.Controls.ViewModels.Map
                         Index = pointId++,
                         Name = $"P_{pointId}",
                         X = x - 2.5,
-                        Y = (i ) * rowParam.X - 2.5,
+                        Y = (i) * rowParam.X - 2.5,
                         //StagePoint = position,
                         //Angle = angle,
                         //Radius = radius,
@@ -213,25 +304,19 @@ namespace JZNB.AOI.Controls.ViewModels.Map
                 }
             }
         }
-
-
-        public void CreateCircleRegion(Point point, double radius, double value, double weight = 1.0)
-        {
-            heatMapVM!.CreateCircleRegion(point, radius, value, weight);
-        }
-        public void CreateSectorRegion(List<FanRing> fanRingList)
-        {
-            heatMapVM!.CreateSectorRegion(fanRingList);
-        }
         public void ClearAllCanver()
         {
-            heatMapVM!.ClearPoints();
+            //heatMapVM!.ClearPoints();
             warpageMapVM!.ClearCanvas();
+            heatMapVM!.ClearHeatmap();
         }
 
-        private void NoticeUpdateMap(WarpageMeasurePosition point, double curAngle, double nextAngle, double outerRadius, double innerRadius)
+        /// <summary>
+        /// 更新点测量数据和颜色
+        /// </summary>
+        /// <param name="point"></param>
+        private void UpdateDotMap(WarpageMeasurePosition point)
         {
-            //isDotMeasure = nextAngle == 0 && outerRadius == 0 && innerRadius == 0;
             if (point.Index == 0)
             {
                 standardValue = point.WarpageValue;
@@ -239,42 +324,226 @@ namespace JZNB.AOI.Controls.ViewModels.Map
             }
 
             warpageMapVM!.UpdatePointColor(point.Index, true);
-            planesWar.Add(point.WarpageValue);
 
-            double normalizeMeasureValue = NormalizeMeasureValue(point.WarpageValue);
             warpageMapVM!.MeasurePoints.FirstOrDefault(p => p.Index == point.Index)!.WarpageValue = point.WarpageValue;
-
             UpdateMeasureData(point);
 
-            if (!warpageMeasure!.IsLoopMeasure)
-            {
-                heatMapVM!.CreateCircleRegion(point.ImagePoint, 20, normalizeMeasureValue);
-            }
-            else
-            {
-
-                outerRadius = Math.Abs(outerRadius - 189.415) * 2;
-                innerRadius = innerRadius == 0 ? 0 : Math.Abs(innerRadius - 189.415) * 2;
-                var fan2 = new FanRing(point.Index, 150, 150, outerRadius / 2)
-                {
-                    StartAngle = curAngle,
-                    EndAngle = nextAngle,
-                    InnerRadius = innerRadius / 2,
-                    BaseHeatValue = normalizeMeasureValue,
-                    Vertex1Heat = normalizeMeasureValue,
-                    Vertex2Heat = normalizeMeasureValue,
-                    Vertex3Heat = normalizeMeasureValue,
-                    Vertex4Heat = normalizeMeasureValue
-                };
-                List<FanRing> fanRings = new List<FanRing>();
-                fanRings.Add(fan2);
-                heatMapVM!.CreateSectorRegion(fanRings);
-            }
         }
+
+        /// <summary>
+        /// 更新热力图
+        /// </summary>
+        private void UpdateHeatMap(List<HeatPoint> heatPoint)
+        {
+            ObservableCollection<HeatPoint> controlPoints = new ObservableCollection<HeatPoint>();
+            foreach (var item in heatPoint)
+            {
+                controlPoints.Add(item);
+            }
+            heatMapVM!.GenerateCircleHeatmap(controlPoints);
+
+        }
+
+        ///// <summary>
+        ///// 更新扇形区域热力图
+        ///// </summary>
+        ///// <param name="data"></param>
+        //private void UpdateSectorHeatMap(List<HeatPoint> heatPoint)
+        //{
+
+        //    ObservableCollection<HeatPoint> controlPoints = new ObservableCollection<HeatPoint>();
+        //    foreach (var item in heatPoint)
+        //    {
+        //        controlPoints.Add(item);
+        //    }
+        //    //Random random = new Random();
+        //    //for (int i = 0; i < warpageMeasure!.MeasureLoop.Count; i++)
+        //    //{
+        //    //    WarpageLoopParam curLoopParam = warpageMeasure!.MeasureLoop[i];
+
+        //    //    double radius = Math.Abs(warpageMeasure!.MeasureLoop[i].X - 189.415);
+        //    //    for (int j = 0; j < curLoopParam.Count; j++)
+        //    //    {
+        //    //        double angle = curLoopParam.Angle * j;
+
+        //    //        double x = radius * Math.Cos(angle);
+        //    //        double y = radius * Math.Sin(angle);
+        //    //        // 生成随机值
+        //    //        double value = new Random().NextDouble();
+
+        //    //        controlPoints.Add(new HeatPoint { X = x, Y = y, Value = value });
+        //    //    }
+        //    //}
+        //    heatMapVM1!.GenerateCircleHeatmap(controlPoints);
+
+        //    return;
+
+        //    //for (int i = 0; i < 30; i++)
+        //    //{
+        //    //    // 在圆形区域内生成随机点
+        //    //    double angle = 12 * i; /*random.NextDouble() * 2 * Math.PI*/;
+        //    //    double r = 150; /*Radius * Math.Sqrt(random.NextDouble());*/ // 均匀分布
+
+        //    //    double x = r * Math.Cos(angle);
+        //    //    double y = r * Math.Sin(angle);
+
+        //    //    // 生成随机值
+        //    //    double value = random.NextDouble();
+
+        //    //    controlPoints.Add(new ControlPoint { X = x, Y = y, Value = value });
+        //    //}
+        //    //for (int i = 0; i < 30; i++)
+        //    //{
+        //    //    // 在圆形区域内生成随机点
+        //    //    double angle = 12 * i; /*random.NextDouble() * 2 * Math.PI*/;
+        //    //    double r = 120; /*Radius * Math.Sqrt(random.NextDouble());*/ // 均匀分布
+
+        //    //    double x = r * Math.Cos(angle);
+        //    //    double y = r * Math.Sin(angle);
+
+        //    //    // 生成随机值
+        //    //    double value = random.NextDouble();
+
+        //    //    controlPoints.Add(new ControlPoint { X = x, Y = y, Value = value });
+        //    //}
+        //    //for (int i = 0; i < 30; i++)
+        //    //{
+        //    //    // 在圆形区域内生成随机点
+        //    //    double angle = 12 * i; /*random.NextDouble() * 2 * Math.PI*/;
+        //    //    double r = 100; /*Radius * Math.Sqrt(random.NextDouble());*/ // 均匀分布
+
+        //    //    double x = r * Math.Cos(angle);
+        //    //    double y = r * Math.Sin(angle);
+
+        //    //    // 生成随机值
+        //    //    double value = random.NextDouble();
+
+        //    //    controlPoints.Add(new ControlPoint { X = x, Y = y, Value = value });
+        //    //}
+        //    //for (int i = 0; i < 30; i++)
+        //    //{
+        //    //    // 在圆形区域内生成随机点
+        //    //    double angle = 12 * i; /*random.NextDouble() * 2 * Math.PI*/;
+        //    //    double r = 80; /*Radius * Math.Sqrt(random.NextDouble());*/ // 均匀分布
+
+        //    //    double x = r * Math.Cos(angle);
+        //    //    double y = r * Math.Sin(angle);
+
+        //    //    // 生成随机值
+        //    //    double value = random.NextDouble();
+
+        //    //    controlPoints.Add(new ControlPoint { X = x, Y = y, Value = value });
+        //    //}
+
+
+
+
+        //    int pointIndex = 0;
+        //    int valueIndex = 0;
+        //    List<FanRing> fanRings = new List<FanRing>();
+        //    for (int i = 0; i < warpageMeasure!.MeasureLoop.Count; i++)
+        //    {
+        //        WarpageLoopParam curLoopParam = warpageMeasure!.MeasureLoop[i];
+        //        double innerRadius = i == warpageMeasure!.MeasureLoop.Count - 1 ? 0 : warpageMeasure!.MeasureLoop[i + 1].X;
+        //        innerRadius = innerRadius == 0 ? 0 : Math.Abs(innerRadius - 189.415) * 2;
+        //        int count = curLoopParam.Count;
+
+        //        int startPointIndex = pointIndex;// 计算当前圈的起始索引
+        //        bool isClockwise = i % 2 == 0; // 偶数圈顺时针
+
+        //        double firstAngle = 0;
+
+        //        // 遍历当前圈的所有点
+        //        for (int j = 0; j < count; j++)
+        //        {
+        //            int actualIndex;  // 根据方向计算实际点索引
+
+        //            if (isClockwise)
+        //            {
+        //                // 顺时针：从起始点开始正向遍历
+        //                actualIndex = startPointIndex + j;
+        //            }
+        //            else
+        //            {
+        //                // 逆时针：从起始点开始反向遍历
+        //                actualIndex = startPointIndex + count - j - 1;
+        //            }
+
+        //            WarpageMeasurePosition point = warpageMeasure.MeasurePoint[actualIndex];
+
+        //            // 计算目标角度
+        //            double targetAngle = point.R;
+
+        //            // 记录第一个点的角度
+        //            if (j == 0)
+        //                firstAngle = targetAngle;
+
+        //            // 计算下一个角度
+        //            double startAngle = 0;
+        //            double endAngle = 0;
+
+        //            // 计算下一个点的索引
+        //            int nextIndex;
+        //            if (isClockwise)
+        //            {
+        //                startAngle = point.R;
+        //                nextIndex = startPointIndex + j + 1;
+        //                endAngle = j == count - 1 ? firstAngle : warpageMeasure.MeasurePoint[nextIndex].R;
+        //            }
+        //            else
+        //            {
+        //                endAngle = point.R;
+        //                nextIndex = startPointIndex + count - j - 1 - 1;
+        //                startAngle = j == count - 1 ? firstAngle : warpageMeasure.MeasurePoint[nextIndex].R;
+        //            }
+
+        //            Color color = JudgmentInterval(heatPoint[valueIndex++].Value);
+
+        //            if (warpageMeasure!.IsRandomMeasure)
+        //            {
+        //                heatMapVM!.CreateCircleRegion(point.ImagePoint, 20, 0);
+        //            }
+        //            else
+        //            {
+        //                double outerRadius = i == 0 ? 300 : Math.Abs(curLoopParam.X - 189.415) * 2;
+
+        //                var fan2 = new FanRing(point.Index, 150, 150, outerRadius / 2)
+        //                {
+        //                    StartAngle = startAngle,
+        //                    EndAngle = endAngle,
+        //                    InnerRadius = innerRadius / 2,
+        //                    Color = color,
+        //                };
+        //                fanRings.Add(fan2);
+        //            }
+        //        }
+        //        // 更新 pointIndex，为下一圈做准备
+        //        pointIndex += count;
+        //    }
+        //    heatMapVM!.CreateSectorRegion(fanRings);
+        //}
+        ///// <summary>
+        ///// 更新矩形热力图
+        ///// </summary>
+        ///// <param name="data"></param>
+        //private void UpdateRectangleHeatMap(List<HeatPoint> heatPoint)
+        //{
+
+        //}
+        ///// <summary>
+        ///// 更新圆形热力图
+        ///// </summary>
+        ///// <param name="data"></param>
+        //private void UpdateCircleHeatMap(List<HeatPoint> heatPoint)
+        //{
+
+        //}
+
+
 
         private void UpdateDotMap()
         {
-            heatMapVM!.ClearPoints();
+            //heatMapVM!.ClearPoints();
             for (int i = 0; i < warpageMapVM!.MeasurePoints.Count; i++)
             {
                 warpageMapVM!.UpdatePointColor(i, false);
@@ -326,5 +595,24 @@ namespace JZNB.AOI.Controls.ViewModels.Map
                 return (realityMeasureValue - lowerBound) / (upperBound - lowerBound);
             }
         }
+
+        /// <summary>
+        /// 判断区间并返回对应颜色
+        /// </summary>
+        /// <param name="value">算法计算值</param>
+        /// <returns></returns>
+        private Color JudgmentInterval(double value)
+        {
+            foreach (AllowanceTable data in warpageMeasure!.AllowanceTables)
+            {
+                if (value > data.LowerLimit && value <= data.UpperLimit)
+                {
+                    return data.SelectedColor;
+                }
+
+            }
+            return Colors.Green; // 默认颜色
+        }
+
     }
 }

@@ -17,7 +17,7 @@ namespace JZNB.AOI.Model.DbModel.Base
         /// <summary>
         /// 轴名
         /// </summary>
-        private string _AxisName = eAxisName.X.ToString();
+        private string _AxisName = eAxisName.Stage_X.ToString();
 
         [SugarColumn(IsNullable = false)]
         public string AxisName

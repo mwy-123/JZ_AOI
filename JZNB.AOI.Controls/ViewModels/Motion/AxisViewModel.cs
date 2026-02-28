@@ -45,10 +45,10 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         public AxisViewModel(IMotionService iMotion)
         {
             this.motion = iMotion;
-            AxisStateX = new ACSAxisState { AxisName = eAxisName.X.ToString() };
-            AxisStateY = new ACSAxisState { AxisName = eAxisName.Y.ToString() };
-            AxisStateZ = new ACSAxisState { AxisName = eAxisName.Z.ToString() };
-            AxisStateR = new ACSAxisState { AxisName = eAxisName.R.ToString() };
+            AxisStateX = new ACSAxisState { AxisName = eAxisName.Stage_X.ToString() };
+            AxisStateY = new ACSAxisState { AxisName = eAxisName.Stage_Y.ToString() };
+            AxisStateZ = new ACSAxisState { AxisName = eAxisName.Stage_Z.ToString() };
+            AxisStateR = new ACSAxisState { AxisName = eAxisName.Stage_R.ToString() };
         }
 
         private MotionAxis GetAxis(int axisNumber)
@@ -116,10 +116,10 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                     if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion.IsConnected) return;
                     if (axisName switch
                     {
-                        "X" => motion.AxisX!.EnableServo(!AxisStateX.AxisServo),
-                        "Y" => motion.AxisY!.EnableServo(!AxisStateY.AxisServo),
-                        "Z" => motion.AxisZ!.EnableServo(!AxisStateZ.AxisServo, 3000),
-                        "R" => motion.AxisR!.EnableServo(!AxisStateR.AxisServo),
+                        "Stage_X" => motion.AxisX!.EnableServo(!AxisStateX.AxisServo),
+                        "Stage_Y" => motion.AxisY!.EnableServo(!AxisStateY.AxisServo),
+                        "Stage_Z" => motion.AxisZ!.EnableServo(!AxisStateZ.AxisServo, 3000),
+                        "Stage_R" => motion.AxisR!.EnableServo(!AxisStateR.AxisServo),
                         _ => false
                     })
                     {
@@ -143,10 +143,10 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             {
                 if (axisName switch
                 {
-                    "X" => motion.AxisX!.Home(),
-                    "Y" => motion.AxisY!.Home(),
-                    "Z" => motion.AxisZ!.Home(),
-                    "R" => motion.AxisR!.Home(),
+                    "Stage_X" => motion.AxisX!.Home(),
+                    "Stage_Y" => motion.AxisY!.Home(),
+                    "Stage_Z" => motion.AxisZ!.Home(),
+                    "Stage_R" => motion.AxisR!.Home(),
                     _ => false
                 })
                 {
@@ -161,22 +161,22 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         private void SetSpeed(string type)
         {
             if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion.IsConnected) return;
-            MotionParam? info = GlobalData.MotionParams.FirstOrDefault(a => a.AxisName == eAxisName.X.ToString() && a.Type == type);
+            MotionParam? info = GlobalData.MotionParams.FirstOrDefault(a => a.AxisName == eAxisName.Stage_X.ToString() && a.Type == type);
             if (info == null)
                 info = new MotionParam();
             motion.AxisX!.SetParam(info);
 
-            info = GlobalData.MotionParams.FirstOrDefault(a => a.AxisName == eAxisName.Y.ToString() && a.Type == type);
+            info = GlobalData.MotionParams.FirstOrDefault(a => a.AxisName == eAxisName.Stage_Y.ToString() && a.Type == type);
             if (info == null)
                 info = new MotionParam();
             motion.AxisY!.SetParam(info);
 
-            info = GlobalData.MotionParams.FirstOrDefault(a => a.AxisName == eAxisName.Z.ToString() && a.Type == type);
+            info = GlobalData.MotionParams.FirstOrDefault(a => a.AxisName == eAxisName.Stage_Z.ToString() && a.Type == type);
             if (info == null)
                 info = new MotionParam();
             motion.AxisZ!.SetParam(info);
 
-            info = GlobalData.MotionParams.FirstOrDefault(a => a.AxisName == eAxisName.R.ToString() && a.Type == type);
+            info = GlobalData.MotionParams.FirstOrDefault(a => a.AxisName == eAxisName.Stage_R.ToString() && a.Type == type);
             if (info == null)
                 info = new MotionParam();
             motion.AxisR!.SetParam(info);
@@ -191,10 +191,10 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             {
                 if (axisName switch
                 {
-                    "X" => motion.AxisX!.FaultClear(),
-                    "Y" => motion.AxisY!.FaultClear(),
-                    "Z" => motion.AxisZ!.FaultClear(),
-                    "R" => motion.AxisR!.FaultClear(),
+                    "Stage_X" => motion.AxisX!.FaultClear(),
+                    "Stage_Y" => motion.AxisY!.FaultClear(),
+                    "Stage_Z" => motion.AxisZ!.FaultClear(),
+                    "Stage_R" => motion.AxisR!.FaultClear(),
                     _ => false
                 })
                 {
@@ -210,10 +210,10 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion.IsConnected) return;
             Task.Run(() =>
             {
-                Servo(eAxisName.X.ToString());
-                Servo(eAxisName.Y.ToString());
-                Servo(eAxisName.Z.ToString());
-                Servo(eAxisName.R.ToString());
+                Servo(eAxisName.Stage_X.ToString());
+                Servo(eAxisName.Stage_Y.ToString());
+                Servo(eAxisName.Stage_Z.ToString());
+                Servo(eAxisName.Stage_R.ToString());
             });
         }
         [RelayCommand]

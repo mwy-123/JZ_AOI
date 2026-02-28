@@ -26,10 +26,10 @@ namespace JZNB.AOI.Service.Motion
         {
             return axisName.ToUpper() switch
             {
-                "X" => CheckAxisMotionSafety_X,
-                "Y" => CheckAxisMotionSafety_Y,
-                "Z" => CheckAxisMotionSafety_Z,
-                "R" => CheckAxisMotionSafety_R,
+                "Stage_X" => CheckAxisMotionSafety_X,
+                "Stage_Y" => CheckAxisMotionSafety_Y,
+                "Stage_Z" => CheckAxisMotionSafety_Z,
+                "Stage_R" => CheckAxisMotionSafety_R,
                 _ => (pos) =>
                 {
                     LogService.Instance.Warn($"未找到对应轴的安全检查，直接返回true", ModuleName);
@@ -41,14 +41,14 @@ namespace JZNB.AOI.Service.Motion
         private bool CheckAxisMotionSafety_Y(double targetPosition)
         {
 
-            if (!CheckAxisSoftLimit(eAxisName.Y.ToString(), targetPosition)) return false;
+            if (!CheckAxisSoftLimit(eAxisName.Stage_Y.ToString(), targetPosition)) return false;
             return true;
         }
 
         private bool CheckAxisMotionSafety_X(double targetPosition)
         {
 
-            if (!CheckAxisSoftLimit(eAxisName.X.ToString(), targetPosition)) return false;
+            if (!CheckAxisSoftLimit(eAxisName.Stage_X.ToString(), targetPosition)) return false;
             double curYPos = motionService!.AxisY!.GetPosition();
             if (curYPos < -1 && !motionService.IoControl!.GetBigFlowModuleCylBackArrive())
             {
@@ -59,14 +59,14 @@ namespace JZNB.AOI.Service.Motion
         }
         private bool CheckAxisMotionSafety_Z(double targetPosition)
         {
-            if (!CheckAxisSoftLimit(eAxisName.Z.ToString(), targetPosition)) return false;
+            if (!CheckAxisSoftLimit(eAxisName.Stage_Z.ToString(), targetPosition)) return false;
             return true;
         }
 
         private bool CheckAxisMotionSafety_R(double targetPosition)
         {
 
-            if (!CheckAxisSoftLimit(eAxisName.R.ToString(), targetPosition)) return false;
+            if (!CheckAxisSoftLimit(eAxisName.Stage_R.ToString(), targetPosition)) return false;
             double curYPos = motionService!.AxisY!.GetPosition();
             if (curYPos < -1 && !motionService.IoControl!.GetBigFlowModuleCylBackArrive())
             {
@@ -83,10 +83,10 @@ namespace JZNB.AOI.Service.Motion
         {
             return axisName.ToUpper() switch
             {
-                "X" => CheckAxisHomeSafety_X,
-                "Y" => CheckAxisHomeSafety_Y,
-                "Z" => CheckAxisHomeSafety_Z,
-                "R" => CheckAxisHomeSafety_R,
+                "Stage_X" => CheckAxisHomeSafety_X,
+                "Stage_Y" => CheckAxisHomeSafety_Y,
+                "Stage_Z" => CheckAxisHomeSafety_Z,
+                "Stage_R" => CheckAxisHomeSafety_R,
                 _ => () =>
                 {
                     Console.WriteLine($"Unknown axis: {axisName}, always return safe");

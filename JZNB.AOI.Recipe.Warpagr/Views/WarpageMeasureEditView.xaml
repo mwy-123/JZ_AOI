@@ -4,10 +4,13 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
              xmlns:axis="clr-namespace:JZNB.AOI.Controls.Views.Motion;assembly=JZNB.AOI.Controls"
              xmlns:icon="http://metro.mahapps.com/winfx/xaml/iconpacks"
              xmlns:wafermap="clr-namespace:JZNB.AOI.Controls.Views.Map.Test;assembly=JZNB.AOI.Controls"
+             xmlns:heatmap="clr-namespace:JZNB.AOI.Controls.Views.HeatMap;assembly=JZNB.AOI.Controls"
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.Warpage.Views"
+             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
              xmlns:map="clr-namespace:JZNB.AOI.Controls.Views.Map.Warpage;assembly=JZNB.AOI.Controls"
              mc:Ignorable="d">
 
@@ -18,620 +21,558 @@
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
+
         <ScrollViewer Grid.Column="0"
                       VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled">
             <StackPanel>
                 <!-- 提示信息卡片 -->
-                <hc:Card Margin="0,0,0,10"
-                         Effect="{StaticResource EffectShadow2}"
-                         BorderThickness="0">
-                    <StackPanel>
-                        <DockPanel Margin="5,5,0,5">
-                            <icon:PackIconMaterial Kind="InformationOutline"
-                                                   Width="20"
-                                                   Height="20"
-                                                   Foreground="{StaticResource PrimaryBrush}"
-                                                   VerticalAlignment="Center"
-                                                   DockPanel.Dock="Left" />
-                            <TextBlock Text="操作提示"
-                                       FontSize="14"
-                                       FontWeight="Bold"
-                                       Margin="8,0,0,0"
-                                       VerticalAlignment="Center"
-                                       Foreground="{StaticResource PrimaryTextBrush}" />
-                        </DockPanel>
-                        <Border Background="{StaticResource SecondaryRegionBrush}"
-                                CornerRadius="4"
-                                Padding="12">
-                            <TextBlock TextWrapping="Wrap"
-                                       Foreground="{StaticResource SecondaryTextBrush}"
-                                       LineHeight="22">
+                <DockPanel Margin="5">
+                    <icon:PackIconMaterial Kind="InformationOutline"
+                                           Width="20"
+                                           Height="20"
+                                           Foreground="{StaticResource PrimaryBrush}"
+                                           VerticalAlignment="Center"
+                                           DockPanel.Dock="Left" />
+                    <TextBlock Text="操作提示"
+                               FontSize="14"
+                               FontWeight="Bold"
+                               Margin="8,0,0,0"
+                               VerticalAlignment="Center"
+                               Foreground="{StaticResource PrimaryTextBrush}" />
+                </DockPanel>
+                <Border Background="{StaticResource SecondaryRegionBrush}"
+                        Margin="5 0 5 5"
+                        CornerRadius="4"
+                        Padding="12">
+                    <TextBlock TextWrapping="Wrap"
+                               Foreground="{StaticResource SecondaryTextBrush}"
+                               LineHeight="22">
                                    <Run Text="平面翘曲测量，默认整盘扫描，用户可自动选择点" />
+                    </TextBlock>
+                </Border>
 
-                            </TextBlock>
-                        </Border>
-                    </StackPanel>
-                </hc:Card>
+                <!-- 扫描参数设置 -->
+                <DockPanel Margin="5">
+                    <icon:PackIconMaterial Kind="AccountEdit"
+                                           Width="20"
+                                           Height="20"
+                                           Foreground="{StaticResource PrimaryBrush}"
+                                           VerticalAlignment="Center"
+                                           DockPanel.Dock="Left" />
+                    <TextBlock Text="扫描参数设置"
+                               FontSize="14"
+                               FontWeight="Bold"
+                               Margin="8,0,0,0"
+                               VerticalAlignment="Center"
+                               Foreground="{StaticResource PrimaryTextBrush}" />
+                </DockPanel>
+                <Border Background="{StaticResource SecondaryRegionBrush}"
+                        CornerRadius="4"
+                        IsEnabled="{Binding IsCustomScan}"
+                        Padding="10"
+                        Margin="5 0 5 5">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="auto" />
+                            <RowDefinition Height="auto" />
+                            <RowDefinition Height="auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0"
+                                    HorizontalAlignment="Left">
+                            <Button Command="{Binding RecoverPathCommand}"
+                                    Style="{StaticResource ButtonWarning}"
+                                    Margin="5"
+                                    Width="100"
+                                    hc:BorderElement.CornerRadius="4"
+                                    ToolTip="恢复默认的环数和测量数据">
+                                <StackPanel Orientation="Horizontal">
+                                    <icon:PackIconMaterial Kind="Replay"
+                                                           Width="16"
+                                                           Height="16"
+                                                           VerticalAlignment="Center" />
+                                    <TextBlock Text="恢复默认"
+                                               Margin="6,0,0,0"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
 
-                <!-- 检测方式选择 -->
-                <hc:Card Margin="0,0,0,10"
-                         Effect="{StaticResource EffectShadow2}"
-                         BorderThickness="0">
-                    <StackPanel>
-                        <DockPanel Margin="5,5,0,5">
-                            <icon:PackIconMaterial Kind="CartCheck"
-                                                   Width="20"
-                                                   Height="20"
-                                                   Foreground="{StaticResource PrimaryBrush}"
-                                                   VerticalAlignment="Center"
-                                                   DockPanel.Dock="Left" />
-                            <TextBlock Text="扫描方式选择"
-                                       FontSize="14"
-                                       FontWeight="Bold"
-                                       Margin="8,0,0,0"
-                                       VerticalAlignment="Center"
-                                       Foreground="{StaticResource PrimaryTextBrush}" />
-                        </DockPanel>
-
-                        <TabControl>
-                            <TabItem Header="圆环测量"
-                                     IsSelected="{Binding IsLoopMeasure}">
-                                <!-- 扫描参数设置 -->
-                                <hc:Card Margin="0,0,0,10"
-                                         Effect="{StaticResource EffectShadow2}"
-                                         BorderThickness="0">
-                                    <StackPanel>
-                                        <DockPanel Margin="5,5,0,5">
-                                            <icon:PackIconMaterial Kind="AccountEdit"
-                                                                   Width="20"
-                                                                   Height="20"
-                                                                   Foreground="{StaticResource PrimaryBrush}"
-                                                                   VerticalAlignment="Center"
-                                                                   DockPanel.Dock="Left" />
-                                            <TextBlock Text="扫描参数设置"
-                                                       FontSize="14"
-                                                       FontWeight="Bold"
-                                                       Margin="8,0,0,0"
+                        <StackPanel Grid.Row="1"
+                                    Margin="0 0 0 5">
+                            <DockPanel Margin="5,5,0,5">
+                                <icon:PackIconMaterial Kind="ApplicationEdit"
+                                                       Width="20"
+                                                       Height="20"
+                                                       Foreground="{StaticResource PrimaryBrush}"
                                                        VerticalAlignment="Center"
-                                                       Foreground="{StaticResource PrimaryTextBrush}" />
-                                        </DockPanel>
-                                        <UniformGrid Margin="0,0,0,5">
-                                            <Border Background="{StaticResource SecondaryRegionBrush}"
-                                                    CornerRadius="4"
-                                                    IsEnabled="{Binding IsCustomScan}"
-                                                    Padding="10"
-                                                    Margin="5">
-                                                <Grid>
-                                                    <Grid.RowDefinitions>
-                                                        <RowDefinition Height="Auto" />
-                                                        <RowDefinition Height="Auto" />
-                                                        <RowDefinition Height="Auto" />
-                                                    </Grid.RowDefinitions>
-                                                    <StackPanel Grid.Row="0"
-                                                                Margin="0,0,0,10">
-                                                        <StackPanel Margin="0,0,0,10"
-                                                                    Orientation="Horizontal">
-                                                            <TextBlock Grid.Row="0"
-                                                                       Text="容差范围:"
-                                                                       VerticalAlignment="Center"
-                                                                       Margin="0,0,10,0"
-                                                                       FontWeight="SemiBold"
-                                                                       ToolTip="当前测量值的范围" />
-                                                            <TextBox Text="{Binding AllowanceLowerLimit}"
-                                                                     Width="50" />
-                                                            <TextBlock Grid.Row="2"
-                                                                       Grid.Column="0"
-                                                                       Text="-"
-                                                                       VerticalAlignment="Center"
-                                                                       Margin="5,0,5,0"
-                                                                       FontWeight="SemiBold" />
-                                                            <TextBox Text="{Binding AllowanceUpperLimit}"
-                                                                     Width="50" />
-                                                        </StackPanel>
-                                                        <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Grid.Row="0"
-                                                                       Text="环       数:"
-                                                                       VerticalAlignment="Center"
-                                                                       Margin="0,0,10,0"
-                                                                       FontWeight="SemiBold" />
-                                                            <TextBox Text="{Binding LoopCount}"
-                                                                     Width="50"
-                                                                     Margin="0 0 3 0" />
-                                                            <Button Command="{Binding RecoverPathCommand}"
-                                                                    Style="{StaticResource ButtonWarning}"
-                                                                    Margin="10 0 0 0"
-                                                                    Width="100"
-                                                                    hc:BorderElement.CornerRadius="4"
-                                                                    ToolTip="恢复默认的环数和测量数据">
-                                                                <StackPanel Orientation="Horizontal">
-                                                                    <icon:PackIconMaterial Kind="Replay"
-                                                                                           Width="16"
-                                                                                           Height="16"
-                                                                                           VerticalAlignment="Center" />
-                                                                    <TextBlock Text="恢复默认"
-                                                                               Margin="6,0,0,0"
-                                                                               VerticalAlignment="Center" />
-                                                                </StackPanel>
-                                                            </Button>
-                                                        </StackPanel>
-                                                    </StackPanel>
+                                                       DockPanel.Dock="Left" />
+                                <TextBlock Text="容差范围设置"
+                                           FontSize="14"
+                                           FontWeight="Bold"
+                                           Margin="8,0,0,0"
+                                           VerticalAlignment="Center"
+                                           Foreground="{StaticResource PrimaryTextBrush}" />
+                            </DockPanel>
+                            <DataGrid Padding="0"
+                                      RowHeight="NaN"
+                                      MaxHeight="220"
+                                      FontSize="15"
+                                      HorizontalAlignment="Left"
+                                      ItemsSource="{Binding WarpageMeasure.AllowanceTables}"
+                                      VerticalScrollBarVisibility="Auto"
+                                      AlternatingRowBackground="LightBlue"
+                                      RowBackground="LightGray"
+                                      GridLinesVisibility="Vertical"
+                                      AutoGenerateColumns="False">
+                                <!-- DataGrid右键菜单 -->
+                                <DataGrid.ContextMenu>
+                                    <ContextMenu Width="150">
 
-                                                    <StackPanel Grid.Row="1"
-                                                                Grid.Column="1"
-                                                                Orientation="Horizontal"
-                                                                Margin="0,0,0,10">
-                                                        <Button Command="{Binding AddLoopCommand}"
-                                                                Style="{StaticResource ButtonSuccess}"
-                                                                Margin="2 0 20 0"
-                                                                Width="100"
-                                                                Height="36"
-                                                                hc:BorderElement.CornerRadius="4"
-                                                                ToolTip="添加需要测量的环">
-                                                            <StackPanel Orientation="Horizontal">
+                                        <!-- 添加点位 -->
+                                        <MenuItem Header="添加"
+                                                  Command="{Binding AddAllowanceDataCommand}">
+                                            <MenuItem.Icon>
+                                                <icon:PackIconMaterial Kind="PlusCircle"
+                                                                       Width="16"
+                                                                       Height="16"
+                                                                       Foreground="Green" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+
+                                        <!-- 删除选中点位 -->
+                                        <MenuItem Header="删除"
+                                                  Command="{Binding DeleteAllowanceDataCommand}"
+                                                  CommandParameter="{Binding PlacementTarget.SelectedItem, 
+                                                  RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                  IsEnabled="{Binding PlacementTarget.SelectedItem, 
+                                                  RelativeSource={RelativeSource AncestorType=ContextMenu}, 
+                                                  Converter={StaticResource Object2BooleanConverter}}">
+                                            <MenuItem.Icon>
+                                                <icon:PackIconMaterial Kind="Delete"
+                                                                       Width="16"
+                                                                       Height="16"
+                                                                       Foreground="Red" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                    </ContextMenu>
+                                </DataGrid.ContextMenu>
+                                
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="序号"
+                                                        Width="auto"
+                                                        IsReadOnly="True"
+                                                        Binding="{Binding Index}">
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="下限"
+                                                        Width="*"
+                                                        Binding="{Binding LowerLimit}">
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="上限"
+                                                        Width="*"
+                                                        Binding="{Binding UpperLimit}">
+                                    </DataGridTextColumn>
+                                    <!--<DataGridTemplateColumn Header="颜色"
+                                                            Width="*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Border Height="25"
+                                                        BorderBrush="Black"
+                                                        BorderThickness="1">
+                                                    <Border.Background>
+                                                        <SolidColorBrush Color="{Binding SelectedColor}" />
+                                                    </Border.Background>
+                                                </Border>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                        --><!-- 编辑模板：颜色选择器 --><!--
+                                        <DataGridTemplateColumn.CellEditingTemplate>
+                                            <DataTemplate>
+                                                <xctk:ColorPicker SelectedColor="{Binding SelectedColor, Mode=TwoWay}"
+                                                                  DisplayColorAndName="True" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellEditingTemplate>
+                                    </DataGridTemplateColumn>-->
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                        <StackPanel Grid.Row="2">
+                            <DockPanel Margin="5,5,0,5">
+                                <icon:PackIconMaterial Kind="CartCheck"
+                                                       Width="20"
+                                                       Height="20"
+                                                       Foreground="{StaticResource PrimaryBrush}"
+                                                       VerticalAlignment="Center"
+                                                       DockPanel.Dock="Left" />
+                                <TextBlock Text="扫描方式选择"
+                                           FontSize="14"
+                                           FontWeight="Bold"
+                                           Margin="8,0,0,0"
+                                           VerticalAlignment="Center"
+                                           Foreground="{StaticResource PrimaryTextBrush}" />
+                            </DockPanel>
+
+                            <TabControl>
+                                <TabItem Header="圆环测量"
+                                         IsSelected="{Binding IsLoopMeasure}">
+                                    <Border Background="{StaticResource SecondaryRegionBrush}"
+                                            CornerRadius="4"
+                                            IsEnabled="{Binding IsCustomScan}"
+                                            Padding="10"
+                                            Margin="5">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <StackPanel Grid.Row="0"
+                                                        Grid.Column="1"
+                                                        Orientation="Horizontal"
+                                                        Margin="5 0 0 5">
+                                                <Button Command="{Binding CreatePathCommand}"
+                                                        Style="{StaticResource ButtonDanger}"
+                                                        Width="100"
+                                                        Height="36"
+                                                        hc:BorderElement.CornerRadius="4"
+                                                        ToolTip="以当前信息生成所有测量点位">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <icon:PackIconMaterial Kind="CircleBoxOutline"
+                                                                               Width="16"
+                                                                               Height="16"
+                                                                               VerticalAlignment="Center" />
+                                                        <TextBlock Text="生成轨迹"
+                                                                   Margin="5,0,0,0"
+                                                                   VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </StackPanel>
+                                            <DataGrid Grid.Row="1"
+                                                      Padding="0"
+                                                      RowHeight="NaN"
+                                                      MaxHeight="220"
+                                                      FontSize="15"
+                                                      HorizontalAlignment="Left"
+                                                      ItemsSource="{Binding WarpageMeasure.MeasureLoop}"
+                                                      SelectedItem="{Binding SelectedRow}"
+                                                      VerticalScrollBarVisibility="Auto"
+                                                      AlternatingRowBackground="LightBlue"
+                                                      RowBackground="LightGray"
+                                                      GridLinesVisibility="Vertical"
+                                                      AutoGenerateColumns="False">
+                                                <!-- DataGrid右键菜单 -->
+                                                <DataGrid.ContextMenu>
+                                                    <ContextMenu Width="150">
+
+                                                        <!-- 添加点位 -->
+                                                        <MenuItem Header="添加容差"
+                                                                  Command="{Binding AddLoopDataCommand}">
+                                                            <MenuItem.Icon>
                                                                 <icon:PackIconMaterial Kind="PlusCircle"
                                                                                        Width="16"
                                                                                        Height="16"
-                                                                                       VerticalAlignment="Center" />
-                                                                <TextBlock Text="添加环"
-                                                                           Margin="5,0,0,0"
-                                                                           VerticalAlignment="Center" />
-                                                            </StackPanel>
-                                                        </Button>
-                                                        <Button Command="{Binding DeleteLoopCommand}"
-                                                                Style="{StaticResource ButtonPrimary}"
-                                                                Margin="2"
-                                                                Width="100"
-                                                                Height="36"
-                                                                hc:BorderElement.CornerRadius="4"
-                                                                ToolTip="从需要测量的环中删除">
-                                                            <StackPanel Orientation="Horizontal">
+                                                                                       Foreground="Green" />
+                                                            </MenuItem.Icon>
+                                                        </MenuItem>
+
+                                                        <!-- 删除选中点位 -->
+                                                        <MenuItem Header="删除当前点位"
+                                                                  Command="{Binding DeleteLoopDataCommand}"
+                                                                  CommandParameter="{Binding PlacementTarget.SelectedItem, 
+                                                                  RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                                  IsEnabled="{Binding PlacementTarget.SelectedItem, 
+                                                                  RelativeSource={RelativeSource AncestorType=ContextMenu}, 
+                                                                  Converter={StaticResource Object2BooleanConverter}}">
+                                                            <MenuItem.Icon>
                                                                 <icon:PackIconMaterial Kind="Delete"
                                                                                        Width="16"
                                                                                        Height="16"
-                                                                                       VerticalAlignment="Center" />
-                                                                <TextBlock Text="删除环"
-                                                                           Margin="5,0,0,0"
-                                                                           VerticalAlignment="Center" />
-                                                            </StackPanel>
-                                                        </Button>
-                                                        <Button Command="{Binding CreatePathCommand}"
-                                                                Style="{StaticResource ButtonDanger}"
-                                                                Margin="10 0 0 0"
-                                                                Width="100"
-                                                                Height="36"
-                                                                hc:BorderElement.CornerRadius="4"
-                                                                ToolTip="以当前信息生成所有测量点位">
-                                                            <StackPanel Orientation="Horizontal">
-                                                                <icon:PackIconMaterial Kind="CircleBoxOutline"
-                                                                                       Width="16"
-                                                                                       Height="16"
-                                                                                       VerticalAlignment="Center" />
-                                                                <TextBlock Text="生成轨迹"
-                                                                           Margin="5,0,0,0"
-                                                                           VerticalAlignment="Center" />
-                                                            </StackPanel>
-                                                        </Button>
-                                                    </StackPanel>
+                                                                                       Foreground="Red" />
+                                                            </MenuItem.Icon>
+                                                        </MenuItem>
+                                                    </ContextMenu>
+                                                </DataGrid.ContextMenu>
+                                                <DataGrid.Columns>
+                                                    <DataGridTextColumn Header="序号"
+                                                                        Width="100"
+                                                                        IsReadOnly="True"
+                                                                        Binding="{Binding Index}">
+                                                    </DataGridTextColumn>
+                                                    <DataGridTextColumn Header="X位置(mm)"
+                                                                        Width="*"
+                                                                        Binding="{Binding X,StringFormat=F5}">
+                                                    </DataGridTextColumn>
+                                                    <DataGridTextColumn Header="角度间隔(°)"
+                                                                        Width="*"
+                                                                        Binding="{Binding Angle}">
+                                                    </DataGridTextColumn>
+                                                </DataGrid.Columns>
+                                            </DataGrid>
+                                        </Grid>
+                                    </Border>
+                                </TabItem>
 
-                                                    <DataGrid Grid.Row="2"
-                                                              Padding="0"
-                                                              RowHeight="NaN"
-                                                              MaxHeight="220"
-                                                              FontSize="15"
-                                                              HorizontalAlignment="Left"
-                                                              ItemsSource="{Binding WarpageMeasure.MeasureLoop}"
-                                                              SelectedItem="{Binding SelectedRow}"
-                                                              VerticalScrollBarVisibility="Auto"
-                                                              AlternatingRowBackground="LightBlue"
-                                                              RowBackground="LightGray"
-                                                              GridLinesVisibility="Vertical"
-                                                              AutoGenerateColumns="False">
-                                                        <DataGrid.Columns>
-                                                            <DataGridTextColumn Header="环序号"
-                                                                                Width="100"
-                                                                                IsReadOnly="True"
-                                                                                Binding="{Binding Index}">
-                                                            </DataGridTextColumn>
-                                                            <DataGridTextColumn Header="X位置"
-                                                                                Width="*"
-                                                                                Binding="{Binding X,StringFormat=F5}">
-                                                            </DataGridTextColumn>
-                                                            <DataGridTextColumn Header="角度间隔"
-                                                                                Width="*"
-                                                                                Binding="{Binding Angle}">
-                                                            </DataGridTextColumn>
-                                                        </DataGrid.Columns>
-                                                    </DataGrid>
-
-                                                </Grid>
-                                            </Border>
-                                        </UniformGrid>
-                                    </StackPanel>
-                                </hc:Card>
-                            </TabItem>
-                            
-                            <TabItem Header="横向测量"
-                                     IsSelected="{Binding IsRowMeasure}">
-                                <!-- 扫描参数设置 -->
-                                <hc:Card Margin="0,0,0,10"
-                                         Effect="{StaticResource EffectShadow2}"
-                                         BorderThickness="0">
-                                    <StackPanel>
-                                        <DockPanel Margin="5,5,0,5">
-                                            <icon:PackIconMaterial Kind="AccountEdit"
-                                                                   Width="20"
-                                                                   Height="20"
-                                                                   Foreground="{StaticResource PrimaryBrush}"
-                                                                   VerticalAlignment="Center"
-                                                                   DockPanel.Dock="Left" />
-                                            <TextBlock Text="扫描参数设置"
-                                                       FontSize="14"
-                                                       FontWeight="Bold"
-                                                       Margin="8,0,0,0"
-                                                       VerticalAlignment="Center"
-                                                       Foreground="{StaticResource PrimaryTextBrush}" />
-                                        </DockPanel>
-                                        <UniformGrid Margin="0,0,0,5">
-                                            <Border Background="{StaticResource SecondaryRegionBrush}"
-                                                    CornerRadius="4"
-                                                    IsEnabled="{Binding IsCustomScan}"
-                                                    Padding="10"
-                                                    Margin="5">
-                                                <Grid>
-                                                    <Grid.RowDefinitions>
-                                                        <RowDefinition Height="Auto" />
-                                                        <RowDefinition Height="Auto" />
-                                                        <RowDefinition Height="Auto" />
-                                                    </Grid.RowDefinitions>
-                                                    <StackPanel Grid.Row="0"
-                                                                Margin="0,0,0,10">
-                                                        <StackPanel Margin="0,0,0,10"
-                                                                    Orientation="Horizontal">
-                                                            <TextBlock Grid.Row="0"
-                                                                       Text="容差范围:"
-                                                                       VerticalAlignment="Center"
-                                                                       Margin="0,0,10,0"
-                                                                       FontWeight="SemiBold"
-                                                                       ToolTip="当前测量值的范围" />
-                                                            <TextBox Text="{Binding AllowanceLowerLimit}"
-                                                                     Width="50" />
-                                                            <TextBlock Grid.Row="2"
-                                                                       Grid.Column="0"
-                                                                       Text="-"
-                                                                       VerticalAlignment="Center"
-                                                                       Margin="5,0,5,0"
-                                                                       FontWeight="SemiBold" />
-                                                            <TextBox Text="{Binding AllowanceUpperLimit}"
-                                                                     Width="50" />
-                                                        </StackPanel>
-                                                        <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Grid.Row="0"
-                                                                       Text="行       数:"
-                                                                       VerticalAlignment="Center"
-                                                                       Margin="0,0,10,0"
-                                                                       FontWeight="SemiBold" />
-                                                            <TextBox Text="{Binding LoopCount}"
-                                                                     Width="50"
-                                                                     Margin="0 0 3 0" />
-                                                            <Button Command="{Binding RecoverPathCommand}"
-                                                                    Style="{StaticResource ButtonWarning}"
-                                                                    Margin="10 0 0 0"
-                                                                    Width="100"
-                                                                    hc:BorderElement.CornerRadius="4"
-                                                                    ToolTip="恢复默认的环数和测量数据">
-                                                                <StackPanel Orientation="Horizontal">
-                                                                    <icon:PackIconMaterial Kind="Replay"
-                                                                                           Width="16"
-                                                                                           Height="16"
-                                                                                           VerticalAlignment="Center" />
-                                                                    <TextBlock Text="恢复默认"
-                                                                               Margin="6,0,0,0"
+                                <TabItem Header="横向测量"
+                                         IsSelected="{Binding IsRowMeasure}">
+                                    <Border Background="{StaticResource SecondaryRegionBrush}"
+                                            CornerRadius="4"
+                                            IsEnabled="{Binding IsCustomScan}"
+                                            Padding="10"
+                                            Margin="5">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                           
+                                            <StackPanel Grid.Row="0"
+                                                        Grid.Column="1"
+                                                        Orientation="Horizontal"
+                                                        Margin="5 0 0 5">
+                                                <Button Command="{Binding CreatePathCommand}"
+                                                        Style="{StaticResource ButtonDanger}"
+                                                        Width="100"
+                                                        Height="36"
+                                                        hc:BorderElement.CornerRadius="4"
+                                                        ToolTip="以当前信息生成所有测量点位">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <icon:PackIconMaterial Kind="CircleBoxOutline"
+                                                                               Width="16"
+                                                                               Height="16"
                                                                                VerticalAlignment="Center" />
-                                                                </StackPanel>
-                                                            </Button>
-                                                        </StackPanel>
+                                                        <TextBlock Text="生成轨迹"
+                                                                   Margin="5,0,0,0"
+                                                                   VerticalAlignment="Center" />
                                                     </StackPanel>
+                                                </Button>
+                                            </StackPanel>
 
-                                                    <StackPanel Grid.Row="1"
-                                                                Grid.Column="1"
-                                                                Orientation="Horizontal"
-                                                                Margin="0,0,0,10">
-                                                        <Button Command="{Binding AddLoopCommand}"
-                                                                Style="{StaticResource ButtonSuccess}"
-                                                                Margin="2 0 20 0"
-                                                                Width="100"
-                                                                Height="36"
-                                                                hc:BorderElement.CornerRadius="4"
-                                                                ToolTip="添加需要测量的环">
-                                                            <StackPanel Orientation="Horizontal">
+                                            <DataGrid Grid.Row="1"
+                                                      Padding="0"
+                                                      RowHeight="NaN"
+                                                      MaxHeight="220"
+                                                      FontSize="15"
+                                                      HorizontalAlignment="Left"
+                                                      ItemsSource="{Binding WarpageMeasure.MeasureRow}"
+                                                      SelectedItem="{Binding SelectedRow_Row}"
+                                                      VerticalScrollBarVisibility="Auto"
+                                                      AlternatingRowBackground="LightBlue"
+                                                      RowBackground="LightGray"
+                                                      GridLinesVisibility="Vertical"
+                                                      AutoGenerateColumns="False">
+                                                <!-- DataGrid右键菜单 -->
+                                                <DataGrid.ContextMenu>
+                                                    <ContextMenu Width="150">
+
+                                                        <!-- 添加点位 -->
+                                                        <MenuItem Header="添加"
+                                                                  Command="{Binding AddAllowanceDataCommand}">
+                                                            <MenuItem.Icon>
                                                                 <icon:PackIconMaterial Kind="PlusCircle"
                                                                                        Width="16"
                                                                                        Height="16"
-                                                                                       VerticalAlignment="Center" />
-                                                                <TextBlock Text="添加环"
-                                                                           Margin="5,0,0,0"
-                                                                           VerticalAlignment="Center" />
-                                                            </StackPanel>
-                                                        </Button>
-                                                        <Button Command="{Binding DeleteLoopCommand}"
-                                                                Style="{StaticResource ButtonPrimary}"
-                                                                Margin="2"
-                                                                Width="100"
-                                                                Height="36"
-                                                                hc:BorderElement.CornerRadius="4"
-                                                                ToolTip="从需要测量的环中删除">
-                                                            <StackPanel Orientation="Horizontal">
+                                                                                       Foreground="Green" />
+                                                            </MenuItem.Icon>
+                                                        </MenuItem>
+
+                                                        <!-- 删除选中点位 -->
+                                                        <MenuItem Header="删除"
+                                                                  Command="{Binding DeleteAllowanceDataCommand}"
+                                                                  CommandParameter="{Binding PlacementTarget.SelectedItem, 
+                  RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                                  IsEnabled="{Binding PlacementTarget.SelectedItem, 
+                  RelativeSource={RelativeSource AncestorType=ContextMenu}, 
+                  Converter={StaticResource Object2BooleanConverter}}">
+                                                            <MenuItem.Icon>
                                                                 <icon:PackIconMaterial Kind="Delete"
                                                                                        Width="16"
                                                                                        Height="16"
-                                                                                       VerticalAlignment="Center" />
-                                                                <TextBlock Text="删除环"
-                                                                           Margin="5,0,0,0"
+                                                                                       Foreground="Red" />
+                                                            </MenuItem.Icon>
+                                                        </MenuItem>
+                                                    </ContextMenu>
+                                                </DataGrid.ContextMenu>
+                                                <DataGrid.Columns>
+                                                    <DataGridTextColumn Header="序号"
+                                                                        Width="100"
+                                                                        IsReadOnly="True"
+                                                                        Binding="{Binding Index}">
+                                                    </DataGridTextColumn>
+                                                    <DataGridTextColumn Header="X位置(mm)"
+                                                                        Width="*"
+                                                                        Binding="{Binding X,StringFormat=F5}">
+                                                    </DataGridTextColumn>
+                                                    <DataGridTextColumn Header="Y轴间隔(mm)"
+                                                                        Width="*"
+                                                                        Binding="{Binding Y}">
+                                                    </DataGridTextColumn>
+                                                </DataGrid.Columns>
+                                            </DataGrid>
+
+                                        </Grid>
+                                    </Border>
+                                </TabItem>
+                                <TabItem Header="随机测量"
+                                         IsSelected="{Binding IsRandomMeasure}">
+                                    <Border Background="{StaticResource SecondaryRegionBrush}"
+                                            CornerRadius="4"
+                                            IsEnabled="{Binding IsCustomScan}"
+                                            Padding="10"
+                                            Margin="5">
+                                        <StackPanel  Orientation="Horizontal">
+                                            <CheckBox IsChecked="{Binding IsAllowClick}"
+                                                      Content="启用编辑"
+                                                      Margin="10 0 0 0"
+                                                      Width="100"
+                                                      Height="36"
+                                                      hc:BorderElement.CornerRadius="4"
+                                                      ToolTip="是否允许用户在图上点击" />
+                                            <Button Command="{Binding ClearAllCommand}"
+                                                    Style="{StaticResource ButtonDanger}"
+                                                    Margin="10 0 0 0"
+                                                    Width="100"
+                                                    Height="36"
+                                                    hc:BorderElement.CornerRadius="4"
+                                                    ToolTip="清除两个图的中的点">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <icon:PackIconMaterial Kind="NotificationClearAll"
+                                                                           Width="16"
+                                                                           Height="16"
                                                                            VerticalAlignment="Center" />
-                                                            </StackPanel>
-                                                        </Button>
-                                                        <Button Command="{Binding CreatePathCommand}"
-                                                                Style="{StaticResource ButtonDanger}"
-                                                                Margin="10 0 0 0"
-                                                                Width="100"
-                                                                Height="36"
-                                                                hc:BorderElement.CornerRadius="4"
-                                                                ToolTip="以当前信息生成所有测量点位">
-                                                            <StackPanel Orientation="Horizontal">
-                                                                <icon:PackIconMaterial Kind="CircleBoxOutline"
-                                                                                       Width="16"
-                                                                                       Height="16"
-                                                                                       VerticalAlignment="Center" />
-                                                                <TextBlock Text="生成轨迹"
-                                                                           Margin="5,0,0,0"
-                                                                           VerticalAlignment="Center" />
-                                                            </StackPanel>
-                                                        </Button>
-                                                    </StackPanel>
 
-                                                    <DataGrid Grid.Row="2"
-                                                              Padding="0"
-                                                              RowHeight="NaN"
-                                                              MaxHeight="220"
-                                                              FontSize="15"
-                                                              HorizontalAlignment="Left"
-                                                              ItemsSource="{Binding WarpageMeasure.MeasureRow}"
-                                                              SelectedItem="{Binding SelectedRow_Row}"
-                                                              VerticalScrollBarVisibility="Auto"
-                                                              AlternatingRowBackground="LightBlue"
-                                                              RowBackground="LightGray"
-                                                              GridLinesVisibility="Vertical"
-                                                              AutoGenerateColumns="False">
-                                                        <DataGrid.Columns>
-                                                            <DataGridTextColumn Header="行序号"
-                                                                                Width="100"
-                                                                                IsReadOnly="True"
-                                                                                Binding="{Binding Index}">
-                                                            </DataGridTextColumn>
-                                                            <DataGridTextColumn Header="X位置(mm)"
-                                                                                Width="*"
-                                                                                Binding="{Binding X,StringFormat=F5}">
-                                                            </DataGridTextColumn>
-                                                            <DataGridTextColumn Header="Y轴间隔(mm)"
-                                                                                Width="*"
-                                                                                Binding="{Binding Y}">
-                                                            </DataGridTextColumn>
-                                                        </DataGrid.Columns>
-                                                    </DataGrid>
+                                                    <TextBlock Text="清除"
+                                                               Margin="5,0,0,0"
+                                                               VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                        </StackPanel>
+                                    </Border>
+                                </TabItem>
+                            </TabControl>
+                        </StackPanel>
+                    </Grid>
 
-                                                </Grid>
-                                            </Border>
-                                        </UniformGrid>
-                                    </StackPanel>
-                                </hc:Card>
-                            </TabItem>
-
-                            <TabItem Header="随机测量"
-                                     IsSelected="{Binding IsRandomMeasure}">
-                                <!-- 扫描参数设置 -->
-                                <hc:Card Margin="0,0,0,10"
-                                         Effect="{StaticResource EffectShadow2}"
-                                         BorderThickness="0">
-                                    <StackPanel>
-                                        <DockPanel Margin="5,5,0,5">
-                                            <icon:PackIconMaterial Kind="AccountEdit"
-                                                                   Width="20"
-                                                                   Height="20"
-                                                                   Foreground="{StaticResource PrimaryBrush}"
-                                                                   VerticalAlignment="Center"
-                                                                   DockPanel.Dock="Left" />
-                                            <TextBlock Text="扫描参数设置"
-                                                       FontSize="14"
-                                                       FontWeight="Bold"
-                                                       Margin="8,0,0,0"
-                                                       VerticalAlignment="Center"
-                                                       Foreground="{StaticResource PrimaryTextBrush}" />
-                                        </DockPanel>
-                                        <UniformGrid Margin="0,0,0,5">
-                                            <Border Background="{StaticResource SecondaryRegionBrush}"
-                                                    CornerRadius="4"
-                                                    IsEnabled="{Binding IsCustomScan}"
-                                                    Padding="10"
-                                                    Margin="5">
-                                                <Grid>
-                                                    <Grid.RowDefinitions>
-                                                        <RowDefinition />
-                                                        <RowDefinition />
-                                                    </Grid.RowDefinitions>
-
-                                                    <StackPanel Margin="0,0,0,10"
-                                                                Orientation="Horizontal">
-                                                        <TextBlock Grid.Row="0"
-                                                                   Text="容差范围:"
-                                                                   VerticalAlignment="Center"
-                                                                   Margin="0,0,10,0"
-                                                                   FontWeight="SemiBold"
-                                                                   ToolTip="当前测量值的范围" />
-                                                        <TextBox Text="{Binding AllowanceLowerLimit}"
-                                                                 Width="50" />
-                                                        <TextBlock Grid.Row="2"
-                                                                   Grid.Column="0"
-                                                                   Text="-"
-                                                                   VerticalAlignment="Center"
-                                                                   Margin="5,0,5,0"
-                                                                   FontWeight="SemiBold" />
-                                                        <TextBox Text="{Binding AllowanceUpperLimit}"
-                                                                 Width="50" />
-                                                    </StackPanel>
-                                                    <StackPanel Grid.Row="1"
-                                                                Orientation="Horizontal">
-                                                        <CheckBox IsChecked="{Binding IsAllowClick}"
-                                                                  Content="启用编辑"
-                                                                  Margin="10 0 0 0"
-                                                                  Width="100"
-                                                                  Height="36"
-                                                                  hc:BorderElement.CornerRadius="4"
-                                                                  ToolTip="是否允许用户在图上点击" />
-                                                        <Button Command="{Binding ClearAllCommand}"
-                                                                Style="{StaticResource ButtonDanger}"
-                                                                Margin="10 0 0 0"
-                                                                Width="100"
-                                                                Height="36"
-                                                                hc:BorderElement.CornerRadius="4"
-                                                                ToolTip="清除两个图的中的点">
-                                                            <StackPanel Orientation="Horizontal">
-                                                                <icon:PackIconMaterial Kind="NotificationClearAll"
-                                                                                       Width="16"
-                                                                                       Height="16"
-                                                                                       VerticalAlignment="Center" />
-
-                                                                <TextBlock Text="清除"
-                                                                           Margin="5,0,0,0"
-                                                                           VerticalAlignment="Center" />
-                                                            </StackPanel>
-                                                        </Button>
-                                                    </StackPanel>
-                                                </Grid>
-                                            </Border>
-                                        </UniformGrid>
-                                    </StackPanel>
-                                </hc:Card>
-                            </TabItem>
-                        </TabControl>
-                    </StackPanel>
-                </hc:Card>
-
-
+                </Border>
 
                 <!-- 实时数据显示 -->
-                <hc:Card Margin="0,0,0,10"
-                         Effect="{StaticResource EffectShadow2}"
-                         BorderThickness="0">
-                    <StackPanel>
-                        <DockPanel Margin="5,5,0,5">
-                            <icon:PackIconMaterial Kind="CableData"
-                                                   Width="20"
-                                                   Height="20"
-                                                   Foreground="{StaticResource PrimaryBrush}"
-                                                   VerticalAlignment="Center"
-                                                   DockPanel.Dock="Left" />
-                            <TextBlock Text="实时数据显示"
-                                       FontSize="14"
-                                       FontWeight="Bold"
-                                       Margin="8,0,0,0"
+                <DockPanel Margin="5">
+                    <icon:PackIconMaterial Kind="CableData"
+                                           Width="20"
+                                           Height="20"
+                                           Foreground="{StaticResource PrimaryBrush}"
+                                           VerticalAlignment="Center"
+                                           DockPanel.Dock="Left" />
+                    <TextBlock Text="实时数据显示"
+                               FontSize="14"
+                               FontWeight="Bold"
+                               Margin="8,0,0,0"
+                               VerticalAlignment="Center"
+                               Foreground="{StaticResource PrimaryTextBrush}" />
+                </DockPanel>
+                <UniformGrid Margin="5 0 5 5">
+                    <Border Background="{StaticResource SecondaryRegionBrush}"
+                            CornerRadius="4"
+                            IsEnabled="{Binding IsCustomScan}"
+                            Padding="10"
+                            Margin="5">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Row="0"
+                                       Grid.Column="0"
+                                       Text="最大值:"
                                        VerticalAlignment="Center"
-                                       Foreground="{StaticResource PrimaryTextBrush}" />
-                        </DockPanel>
-                        <UniformGrid Margin="0,0,0,5">
-                            <Border Background="{StaticResource SecondaryRegionBrush}"
-                                    CornerRadius="4"
-                                    IsEnabled="{Binding IsCustomScan}"
-                                    Padding="10"
-                                    Margin="5">
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Row="0"
-                                               Grid.Column="0"
-                                               Text="最大值:"
-                                               VerticalAlignment="Center"
-                                               Margin="0,0,10,10"
-                                               FontWeight="SemiBold" />
-                                    <StackPanel Grid.Row="0"
-                                                Grid.Column="1"
-                                                Orientation="Horizontal"
-                                                Margin="0,0,0,10">
-                                        <TextBox Text="{Binding MeasureMaxValue,StringFormat=F5}"
-                                                 Width="100"
-                                                 IsReadOnly="True"
-                                                 HorizontalAlignment="Center" />
-                                    </StackPanel>
+                                       Margin="0,0,5,10"
+                                       FontWeight="SemiBold" />
+                            <StackPanel Grid.Row="0"
+                                        Grid.Column="1"
+                                        Orientation="Horizontal"
+                                        Margin="0,0,0,10">
+                                <TextBox Text="{Binding MeasureMaxValue,StringFormat=F5}"
+                                         Width="100"
+                                         IsReadOnly="True"
+                                         HorizontalAlignment="Center" />
+                            </StackPanel>
 
-                                    <TextBlock Grid.Row="0"
-                                               Grid.Column="2"
-                                               Text="最小值:"
-                                               VerticalAlignment="Center"
-                                               Margin="10,0,10,10"
-                                               FontWeight="SemiBold" />
-                                    <StackPanel Grid.Row="0"
-                                                Grid.Column="3"
-                                                Orientation="Horizontal"
-                                                Margin="0,0,0,10">
-                                        <TextBox Text="{Binding MeasureMinValue,StringFormat=F5}"
-                                                 Width="100"
-                                                 IsReadOnly="True"
-                                                 HorizontalAlignment="Center" />
-                                    </StackPanel>
+                            <TextBlock Grid.Row="0"
+                                       Grid.Column="2"
+                                       Text="最小值:"
+                                       VerticalAlignment="Center"
+                                       Margin="10,0,5,10"
+                                       FontWeight="SemiBold" />
+                            <StackPanel Grid.Row="0"
+                                        Grid.Column="3"
+                                        Orientation="Horizontal"
+                                        Margin="0,0,0,10">
+                                <TextBox Text="{Binding MeasureMinValue,StringFormat=F5}"
+                                         Width="100"
+                                         IsReadOnly="True"
+                                         HorizontalAlignment="Center" />
+                            </StackPanel>
 
-                                    <TextBlock Grid.Row="1"
-                                               Grid.Column="0"
-                                               Text="极差值:"
-                                               VerticalAlignment="Center"
-                                               Margin="0,0,10,0"
-                                               FontWeight="SemiBold" />
-                                    <StackPanel Grid.Row="1"
-                                                Grid.Column="1"
-                                                Margin="0,0,0,10"
-                                                Orientation="Horizontal">
-                                        <TextBox Text="{Binding MeasureDifferentialValue,StringFormat=F5}"
-                                                 IsReadOnly="True"
-                                                 Width="100" />
-                                    </StackPanel>
-                                    <TextBlock Grid.Row="1"
-                                               Grid.Column="2"
-                                               Text="当前值:"
-                                               VerticalAlignment="Center"
-                                               Margin="10 0 10 10"
-                                               FontWeight="SemiBold" />
-                                    <StackPanel Grid.Row="1"
-                                                Grid.Column="3"
-                                                Margin="0,0,0,10"
-                                                Orientation="Horizontal">
-                                        <TextBox Text="{Binding MeasureCurrentValue,StringFormat=F5}"
-                                                 IsReadOnly="True"
-                                                 Width="100" />
-                                        <Button Content="测量"
-                                                Style="{StaticResource CommonButton}"
-                                                Command="{Binding StartMeasureCommand }"
-                                                Width="50"
-                                                Margin="10 0 0 0" />
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-                        </UniformGrid>
-                        <axis:SingleAxisUC Margin="2,2,2,10"
-                                           HorizontalAlignment="Center" />
-                    </StackPanel>
-                </hc:Card>
+                            <TextBlock Grid.Row="1"
+                                       Grid.Column="0"
+                                       Text="极差值:"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,5,0"
+                                       FontWeight="SemiBold" />
+                            <StackPanel Grid.Row="1"
+                                        Grid.Column="1"
+                                        Margin="0,0,0,10"
+                                        Orientation="Horizontal">
+                                <TextBox Text="{Binding MeasureDifferentialValue,StringFormat=F5}"
+                                         IsReadOnly="True"
+                                         Width="100" />
+                            </StackPanel>
+                            <TextBlock Grid.Row="1"
+                                       Grid.Column="2"
+                                       Text="当前值:"
+                                       VerticalAlignment="Center"
+                                       Margin="10 0 5 10"
+                                       FontWeight="SemiBold" />
+                            <StackPanel Grid.Row="1"
+                                        Grid.Column="3"
+                                        Margin="0,0,0,10"
+                                        Orientation="Horizontal">
+                                <TextBox Text="{Binding MeasureCurrentValue,StringFormat=F5}"
+                                         IsReadOnly="True"
+                                         Width="100" />
+                                <Button Content="测量"
+                                        Style="{StaticResource CommonButton}"
+                                        Command="{Binding StartMeasureCommand }"
+                                        Width="50"
+                                        Margin="5 0 0 0" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </UniformGrid>
 
-
+                <!-- 轴控制 -->
+                <DockPanel Margin="5">
+                    <icon:PackIconMaterial Kind="Axis"
+                                           Width="20"
+                                           Height="20"
+                                           Foreground="{StaticResource PrimaryBrush}"
+                                           VerticalAlignment="Center"
+                                           DockPanel.Dock="Left" />
+                    <TextBlock Text="轴控制"
+                               FontSize="14"
+                               FontWeight="Bold"
+                               Margin="8,0,0,0"
+                               VerticalAlignment="Center"
+                               Foreground="{StaticResource PrimaryTextBrush}" />
+                </DockPanel>
+                <axis:SingleAxisUC Margin="5 0 5 5"
+                                   HorizontalAlignment="Center" />
             </StackPanel>
         </ScrollViewer>
-
         <GridSplitter Grid.Column="1"
                       Width="6"
                       HorizontalAlignment="Center"
@@ -639,7 +580,7 @@
                       Background="LightGray"
                       ShowsPreview="True" />
 
-        <map:WarpageUC Grid.Column="2" />
-
+        <map:WarpageUC Grid.Column="2"
+                       x:Name="WarpageUC" />
     </Grid>
 </UserControl>

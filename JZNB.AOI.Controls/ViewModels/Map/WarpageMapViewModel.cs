@@ -132,8 +132,8 @@ namespace JZNB.AOI.Controls.ViewModels.Map
             {
                 Index = MeasurePoints.Count,
                 Name = $"Point_{MeasurePoints.Count}",
-                X = clickPoint.X - 5.5,
-                Y = clickPoint.Y - 5.5,
+                X = clickPoint.X - 2.5,
+                Y = clickPoint.Y - 2.5,
                 ImagePoint = clickPoint,
                 StagePoint = stagePoint,
                 IsMeasured = false,
@@ -172,10 +172,16 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         [RelayCommand]
         private void OnPointEnter(MeasurePointViewModel point)
         {
-            Tooltip.Content = $"点 #{point.Index}\n" +
-                            $"X: {point.StagePoint.X:F5}\n" +
-                            $"Y: {point.StagePoint.Y:F5}\n" +
-                            $"变形值: {point.WarpageValue:F5}";
+            Tooltip.Content = $"变形值: {point.WarpageValue:F5}";
+
+            double size = 100;
+            if (point.X + size > 600)
+            {
+                Tooltip.X = point.X - size - 10;
+            }
+            else
+                Tooltip.X = point.X + 20;
+            Tooltip.Y = point.Y;
             Tooltip.IsVisible = true;
         }
 
@@ -204,7 +210,7 @@ namespace JZNB.AOI.Controls.ViewModels.Map
                 double x = bitmap.PixelWidth;
                 double y = bitmap.PixelHeight;
 
-                Point point = new Point(0 , 0);
+                Point point = new Point(0, 0);
 
                 var stagePoint = GetStageCoordinate(point);
                 MapImage = bitmap;

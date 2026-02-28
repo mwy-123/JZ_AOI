@@ -323,7 +323,7 @@ namespace JZNB.AOI.Controls.Views.Map
             // X轴标签位置
             var xLabel = new TextBlock
             {
-                Text = "X",
+                Text = "Stage_X",
                 FontSize = 12,
                 FontWeight = FontWeights.Bold,
                 Foreground = AxisBrush,
@@ -393,7 +393,7 @@ namespace JZNB.AOI.Controls.Views.Map
             // Y轴标签位置
             var yLabel = new TextBlock
             {
-                Text = "Y",
+                Text = "Stage_Y",
                 FontSize = 12,
                 FontWeight = FontWeights.Bold,
                 Foreground = AxisBrush,
@@ -849,7 +849,7 @@ namespace JZNB.AOI.Controls.Views.Map
             {
                 tooltipText = $"Row: {row}\n" +
                              $"Col: {col}\n" +
-                             $"Offset X: 0.000\n" +
+                             $"Offset Stage_X: 0.000\n" +
                              $"OffsetY: 0.000\n" +
                              $"DieShift: 0.000";
             }

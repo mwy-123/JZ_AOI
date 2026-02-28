@@ -41,12 +41,14 @@ namespace JZNB.AOI.Service.Motion
         /// 单轴回零安全事件
         /// </summary>
         private event Func<bool>? SingleAxisHomeSafetyEvent;
-        public MotionAxis(int axisNumber, int homeBufferIndex, string axisName)
+        public MotionAxis(int axisNumber, int homeBufferIndex, string axisName, Api Channel, bool IsConnected)
         {
             AxisNumber = axisNumber;
             Axis = (Axis)axisNumber;
             HomeBufferIndex = homeBufferIndex;
             AxisName = axisName;
+            this.Channel = Channel;
+            this.IsConnected = IsConnected;
 
             var motionSafetyController = NavService.Services?.GetService<MotionSafetyController>();
             SingleAxisMotionSafetyEvent = motionSafetyController!.CheckSingleAxisMotionSafety(AxisName);
@@ -249,19 +251,19 @@ namespace JZNB.AOI.Service.Motion
 
         public double GetPosition()
         {
-           
+
             if (!IsConnected) return 0;
             try
             {
                 double pos = 0;
-                if (AxisName == eAxisName.Y.ToString())
+                if (AxisName == eAxisName.Stage_Y.ToString())
                 {
                     double pos1 = Channel!.GetFPosition((Axis)0);
                     double pos2 = Channel!.GetFPosition((Axis)2);
                     pos = pos1;
 
                 }
-                else if (AxisName == eAxisName.Y2.ToString())
+                else if (AxisName == eAxisName.Stage_Y2.ToString())
                 {
                     double pos1 = Channel!.GetFPosition((Axis)0);
                     double pos2 = Channel!.GetFPosition((Axis)2);

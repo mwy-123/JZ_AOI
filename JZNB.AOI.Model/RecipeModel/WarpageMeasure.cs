@@ -1,4 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Messaging.Messages;
 using JZNB.AOI.Common;
 using System;
 using System.Collections.Generic;
@@ -6,6 +7,8 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Media;
+using static JZNB.AOI.Algo.WarpageCal;
 
 namespace JZNB.AOI.Model.RecipeModel
 {
@@ -40,6 +43,38 @@ namespace JZNB.AOI.Model.RecipeModel
                 if (value != isLoopMeasure)
                 {
                     isLoopMeasure = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+        private bool isLineMeasure;
+        /// <summary>
+        /// 是否选中直线测量方式
+        /// </summary>
+        public bool IsLineMeasure
+        {
+            get => isLineMeasure;
+            set
+            {
+                if (value != isLineMeasure)
+                {
+                    isLineMeasure = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+        private bool isRandomMeasure;
+        /// <summary>
+        /// 是否选中圆环测量方式
+        /// </summary>
+        public bool IsRandomMeasure
+        {
+            get => isRandomMeasure;
+            set
+            {
+                if (value != isRandomMeasure)
+                {
+                    isRandomMeasure = value;
                     OnPropertyChanged();
                 }
             }
@@ -129,6 +164,23 @@ namespace JZNB.AOI.Model.RecipeModel
             }
         }
 
+        private ObservableCollection<AllowanceTable> allowanceTables = new();
+        /// <summary>
+        /// 绘制圆环参数
+        /// </summary>
+        public ObservableCollection<AllowanceTable> AllowanceTables
+        {
+            get => allowanceTables;
+            set
+            {
+                if (value != allowanceTables)
+                {
+                    allowanceTables = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
         public WarpageMeasure()
         {
             Name = "WarpageMeasure";
@@ -182,7 +234,7 @@ namespace JZNB.AOI.Model.RecipeModel
         [ObservableProperty]
         private double x = 0;
         /// <summary>
-        /// r轴角度
+        /// r轴角度间隔
         /// </summary>
         [ObservableProperty]
         private double angle = 0;
@@ -228,64 +280,71 @@ namespace JZNB.AOI.Model.RecipeModel
         }
     }
 
-    public partial class WarpageMeasureEvent : ViewModelBase
+    /// <summary>
+    /// 容差表参数
+    /// </summary>
+    public partial class AllowanceTable : ViewModelBase
     {
-
+        [ObservableProperty]
+        private int _index = 0;
         /// <summary>
-        /// 通知界面更新
+        /// 下限
         /// </summary>
-        public event Action<WarpageMeasurePosition, double, double, double, double>? OnNoticeUpdateMap;
-
+        [ObservableProperty]
+        private double _lowerLimit = 0;
         /// <summary>
-        /// 更新圆环map
+        /// 上限
         /// </summary>
-        public event Action? OnUpdateLoopMap;
+        [ObservableProperty]
+        private double _upperLimit = 0;
 
-        /// <summary>
-        /// 更新热力图
-        /// </summary>
-        public event Action? OnUpdateHeatMap;
+        [ObservableProperty]
+        private Color selectedColor = Colors.Green;
 
-        /// <summary>
-        /// 清除圆环画布和热力图画布
-        /// </summary>
-        public event Action? OnClearAllCanvas;
-
-        /// <summary>
-        /// 更新圆环map
-        /// </summary>
-        public event Action? OnUpdateDotMap;
-
-        /// <summary>
-        /// 通知界面更新
-        /// </summary>
-        /// <param name="point">需要更新的点</param>
-        /// <param name="endAngle">结束角度</param>
-        /// <param name="outerRadius"> 外圆半径</param>
-        /// <param name="innerRadius"> 内圆半径</param>
-        public void NoticeUpdateMap(WarpageMeasurePosition point, double startAngle, double endAngle, double outerRadius, double innerRadius)
-        {
-            OnNoticeUpdateMap?.Invoke(point, startAngle, endAngle, outerRadius, innerRadius);
-        }
-
-        public void UpdateLoopMap()
-        {
-            OnUpdateLoopMap?.Invoke();
-        }
-
-        public void ClearAllCanvas()
-        {
-            OnClearAllCanvas?.Invoke();
-        }
-        public void UpdateDotMap()
-        {
-            OnUpdateDotMap?.Invoke();
-        }
-        public void UpdateHeatMap()
-        {
-            OnUpdateHeatMap?.Invoke();
-        }
 
     }
+
+    public class HeatPoint
+    {
+        public double X { get; set; }
+        public double Y { get; set; }
+        public double Value { get; set; }
+    }
+
+    /// <summary>
+    /// 通用无参消息基类
+    /// </summary>
+    public class EmptyMessage : ValueChangedMessage<object?>
+    {
+        public EmptyMessage() : base(null) { }
+    }
+    /// <summary>
+    /// 更新点图消息（携带WarpageMeasurePosition数据）
+    /// </summary>
+    public class UpdateDotMapMessage : ValueChangedMessage<WarpageMeasurePosition>
+    {
+        public UpdateDotMapMessage(WarpageMeasurePosition point) : base(point) { }
+    }
+
+    /// <summary>
+    /// 更新晶圆图消息（无参数）
+    /// </summary>
+    public class UpdateWaferMapMessage : ValueChangedMessage<MeasureRecipe>
+    {
+        public UpdateWaferMapMessage(MeasureRecipe recipe) : base(recipe) { }
+    }
+
+    /// <summary>
+    /// 更新热力图消息（携带HeatPoint列表）
+    /// </summary>
+    public class UpdateHeatMapMessage : ValueChangedMessage<List<HeatPoint>>
+    {
+        public UpdateHeatMapMessage(List<HeatPoint> heatPoints) : base(heatPoints) { }
+    }
+
+    /// <summary>
+    /// 清除所有画布消息
+    /// </summary>
+    public class ClearAllCanvasMessage : EmptyMessage { }
 
 }

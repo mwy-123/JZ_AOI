@@ -41,7 +41,25 @@
             </TabItem>
 
             <TabItem Header="{DynamicResource MotionIo}">
-                <motion:MotionIoUC HorizontalAlignment="Left" />
+                <TabControl>
+                    <TabControl.ItemContainerStyle>
+                        <Style TargetType="TabItem"
+                               BasedOn="{StaticResource HorTab}">
+                            <Setter Property="Width"
+                                    Value="120" />
+                            <Setter Property="Height"
+                                    Value="30" />
+                            <Setter Property="HorizontalAlignment"
+                                    Value="Center" />
+                        </Style>
+                    </TabControl.ItemContainerStyle>
+                    <TabItem Header="Axis Control">
+                        <motion:MotionIoUC HorizontalAlignment="Left" />
+                    </TabItem>
+                    <TabItem Header="IO Control">
+                        <motion:InOutUC HorizontalAlignment="Left" />
+                    </TabItem>
+                </TabControl>
             </TabItem>
         </TabControl>
 

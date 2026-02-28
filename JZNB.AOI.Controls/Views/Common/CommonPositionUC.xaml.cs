@@ -26,6 +26,8 @@ namespace JZNB.AOI.Controls.Views.Common
         public CommonPositionUC()
         {
             InitializeComponent();
+            if (System.ComponentModel.DesignerProperties.GetIsInDesignMode(this))
+                return;
             DataContext = NavService.Services!.GetRequiredService<CommonPositionViewModel>();
         }
     }

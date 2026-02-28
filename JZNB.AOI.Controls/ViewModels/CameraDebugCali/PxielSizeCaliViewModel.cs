@@ -495,7 +495,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
             double centerY = MotionService!.AxisY!.GetPosition();
 
             string magText = SelectLens!.Magnification.GetDescription();
-            LogService.Instance.Info($"开始N点标定 [{magText}]，中心位置: X={centerX:F4}, Y={centerY:F4}, 步距={MoveDistance}mm", LogSource);
+            LogService.Instance.Info($"开始N点标定 [{magText}]，中心位置: Stage_X={centerX:F4}, Stage_Y={centerY:F4}, 步距={MoveDistance}mm", LogSource);
 
             // 3x3网格: {0, -1, 1} 对应 {中心, 负方向, 正方向}
             int[] offsets = { 0, -1, 1 };
@@ -520,7 +520,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                             CalibrationStatus = $"[{magText}] 正在标定第 {pointIndex}/{TotalPoints} 点";
                         });
 
-                        LogService.Instance.Debug($"标定点{pointIndex}: 目标位置 X={targetX:F4}, Y={targetY:F4}", LogSource);
+                        LogService.Instance.Debug($"标定点{pointIndex}: 目标位置 Stage_X={targetX:F4}, Stage_Y={targetY:F4}", LogSource);
 
                         // 1. 移动到目标位置
                         bool moveSuccess = await MoveToPositionAsync(targetX, targetY, cancellationToken);
@@ -532,7 +532,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                         // 获取实际位置
                         double actualX = MotionService.AxisX.GetPosition();
                         double actualY = MotionService.AxisY.GetPosition();
-                        LogService.Instance.Debug($"标定点{pointIndex}: 实际位置 X={actualX:F4}, Y={actualY:F4}", LogSource);
+                        LogService.Instance.Debug($"标定点{pointIndex}: 实际位置 Stage_X={actualX:F4}, Stage_Y={actualY:F4}", LogSource);
 
                         // 2. 等待稳定
                         await Task.Delay(StabilizationDelay, cancellationToken);
@@ -572,7 +572,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                             {
                                 MessageBox.Show(
                                     $"点{pointIndex}模板匹配失败\n" +
-                                    $"位置: X={actualX:F3}, Y={actualY:F3}\n\n" +
+                                    $"位置: Stage_X={actualX:F3}, Stage_Y={actualY:F3}\n\n" +
                                     "可能原因:\n" +
                                     "1. 特征移出视野\n" +
                                     "2. 对焦不清晰\n" +

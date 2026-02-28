@@ -32,7 +32,6 @@ namespace JZNB.AOI.Service.Motion
         private Api Channel { get; set; } = new Api();
         private bool IsPoiToPoi = true;
         private string logModule = "Motion";
-        private ACSIOState? acsIo;
         public event Action<bool>? IOSafetyEvent;
 
         public MotionAxis? AxisX { get; set; }
@@ -40,6 +39,9 @@ namespace JZNB.AOI.Service.Motion
         public MotionAxis? AxisY2 { get; set; }
         public MotionAxis? AxisZ { get; set; }
         public MotionAxis? AxisR { get; set; }
+
+        public MotionAxis? TTVAxisX { get; set; }
+        public MotionAxis? TTVAxisR { get; set; }
 
         public IoControl? IoControl { get; set; }
 
@@ -51,23 +53,29 @@ namespace JZNB.AOI.Service.Motion
         /// <param name="axisY1"></param>
         /// <param name="axisZ"></param>
         /// <param name="axisR"></param>
-        public void SetAllAxises(MotionAxis axisX, MotionAxis axisY1, MotionAxis axisY2, MotionAxis axisZ, MotionAxis axisR)
+        public void SetAllAxises()
         {
-            AxisX = axisX;
-            AxisY = axisY1;
-            AxisY2 = axisY2;
-            AxisZ = axisZ;
-            AxisR = axisR;
-            AxisX.Channel = Channel;
-            AxisY.Channel = Channel;
-            AxisY2.Channel = Channel;
-            AxisZ.Channel = Channel;
-            AxisR.Channel = Channel;
-            AxisX.IsConnected = IsConnected;
-            AxisY.IsConnected = IsConnected;
-            AxisY2.IsConnected = IsConnected;
-            AxisZ.IsConnected = IsConnected;
-            AxisR.IsConnected = IsConnected;
+            List<MotionAxis> Axises = new List<MotionAxis>();
+            foreach (var Axis in Enum.GetNames(typeof(eAxisName)))
+            {
+                var temp = GlobalData.AxisInfos.FirstOrDefault(m => m.AxisName == Axis);
+                if (temp == null)
+                {
+                    LogService.Instance.Error($"Can not find axis {Axis} infomation");
+                    continue;
+                }
+                var axis = new MotionAxis(temp.AxisNumber, temp.HomeBufferIndex, temp.AxisName, Channel, IsConnected);
+                Axises.Add(axis);
+            }
+
+            AxisX = Axises.FirstOrDefault(a => a.AxisName == eAxisName.Stage_X.ToString());
+            AxisY = Axises.FirstOrDefault(a => a.AxisName == eAxisName.Stage_Y.ToString());
+            AxisY2 = Axises.FirstOrDefault(a => a.AxisName == eAxisName.Stage_Y2.ToString());
+            AxisZ = Axises.FirstOrDefault(a => a.AxisName == eAxisName.Stage_Z.ToString());
+            AxisR = Axises.FirstOrDefault(a => a.AxisName == eAxisName.Stage_R.ToString());
+            TTVAxisX = Axises.FirstOrDefault(a => a.AxisName == eAxisName.TTV_X.ToString());
+            TTVAxisR = Axises.FirstOrDefault(a => a.AxisName == eAxisName.TTV_R.ToString());
+           
         }
 
         public bool IsConnected => Channel.IsConnected;
@@ -214,11 +222,11 @@ namespace JZNB.AOI.Service.Motion
                 if (!GlobalData.CommonConfig.ACSEnable) return true;
                 if (!IsConnected)
                     return false;
-                if (!CheckAxisSoftLimit(eAxisName.X.ToString(), pos.X)) return false;
-                if (!CheckAxisSoftLimit(eAxisName.Y.ToString(), pos.Y)) return false;
+                if (!CheckAxisSoftLimit(eAxisName.Stage_X.ToString(), pos.X)) return false;
+                if (!CheckAxisSoftLimit(eAxisName.Stage_Y.ToString(), pos.Y)) return false;
                 if (!CheckTopPinCylinder()) return false;
 
-                LogService.Instance.Info($"AxesAbsMove2D Start,Target Position X:{pos.X} Y:{pos.Y}", logModule);
+                LogService.Instance.Info($"AxesAbsMove2D Start,Target Position Stage_X:{pos.X} Stage_Y:{pos.Y}", logModule);
                 double distanceX = Math.Abs(pos.X - AxisX!.GetPosition());
                 double distanceY = Math.Abs(pos.Y - AxisY!.GetPosition());
                 Axis[] arry = new Axis[] { AxisX!.Axis, AxisY!.Axis, Axis.ACSC_NONE };
@@ -252,12 +260,12 @@ namespace JZNB.AOI.Service.Motion
                 if (!GlobalData.CommonConfig.ACSEnable) return true;
                 if (!IsConnected)
                     return false;
-                if (!CheckAxisSoftLimit(eAxisName.X.ToString(), pos.X)) return false;
-                if (!CheckAxisSoftLimit(eAxisName.Y.ToString(), pos.Y)) return false;
-                if (!CheckAxisSoftLimit(eAxisName.Z.ToString(), pos.Z)) return false;
+                if (!CheckAxisSoftLimit(eAxisName.Stage_X.ToString(), pos.X)) return false;
+                if (!CheckAxisSoftLimit(eAxisName.Stage_Y.ToString(), pos.Y)) return false;
+                if (!CheckAxisSoftLimit(eAxisName.Stage_Z.ToString(), pos.Z)) return false;
                 if (!CheckTopPinCylinder()) return false;
 
-                LogService.Instance.Info($"AxesAbsMove3D Start,Target Position X:{pos.X} Y:{pos.Y} Z:{pos.Z}", logModule);
+                LogService.Instance.Info($"AxesAbsMove3D Start,Target Position Stage_X:{pos.X} Stage_Y:{pos.Y} Stage_Z:{pos.Z}", logModule);
                 double distanceX = Math.Abs(pos.X - AxisX!.GetPosition());
                 double distanceY = Math.Abs(pos.Y - AxisY!.GetPosition());
                 double distanceZ = Math.Abs(pos.Z - AxisZ!.GetPosition());
@@ -294,13 +302,13 @@ namespace JZNB.AOI.Service.Motion
                 if (!GlobalData.CommonConfig.ACSEnable) return true;
                 if (!IsConnected)
                     return false;
-                if (!CheckAxisSoftLimit(eAxisName.X.ToString(), pos.X)) return false;
-                if (!CheckAxisSoftLimit(eAxisName.Y.ToString(), pos.Y)) return false;
-                if (!CheckAxisSoftLimit(eAxisName.Z.ToString(), pos.Z)) return false;
-                if (!CheckAxisSoftLimit(eAxisName.R.ToString(), pos.Theta)) return false;
+                if (!CheckAxisSoftLimit(eAxisName.Stage_X.ToString(), pos.X)) return false;
+                if (!CheckAxisSoftLimit(eAxisName.Stage_Y.ToString(), pos.Y)) return false;
+                if (!CheckAxisSoftLimit(eAxisName.Stage_Z.ToString(), pos.Z)) return false;
+                if (!CheckAxisSoftLimit(eAxisName.Stage_R.ToString(), pos.Theta)) return false;
                 if (!CheckTopPinCylinder()) return false;
 
-                LogService.Instance.Info($"AxesAbsMoveAll Start,Target Position X:{pos.X} Y:{pos.Y} Z:{pos.Z} R:{pos.Theta}", logModule);
+                LogService.Instance.Info($"AxesAbsMoveAll Start,Target Position Stage_X:{pos.X} Stage_Y:{pos.Y} Stage_Z:{pos.Z} Stage_R:{pos.Theta}", logModule);
                 double distanceX = Math.Abs(pos.X - AxisX!.GetPosition());
                 double distanceY = Math.Abs(pos.Y - AxisY!.GetPosition());
                 double distanceZ = Math.Abs(pos.Z - AxisZ!.GetPosition());

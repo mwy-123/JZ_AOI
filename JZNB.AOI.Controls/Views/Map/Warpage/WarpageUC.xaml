@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Map.Warpage"
+             xmlns:heatmap="clr-namespace:JZNB.AOI.Controls.Views.HeatMap"
              mc:Ignorable="d">
     <Grid>
         <TabControl>
@@ -11,14 +12,14 @@
                 <Grid ClipToBounds="True">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="320" />
+                        <ColumnDefinition Width="auto" />
                     </Grid.ColumnDefinitions>
 
                     <local:WarpageMapUC />
 
-                    <StackPanel Margin="10"
+                    <StackPanel Margin="0 30 0 0"
                                 Grid.Column="1">
-                        <local:HeatMapUC x:Name="WarpageHeatMap" />
+                        <ContentControl x:Name="HeatMapuc" Content="{Binding HeatMapUC}"/>
                     </StackPanel>
                 </Grid>
             </TabItem>

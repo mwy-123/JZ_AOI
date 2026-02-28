@@ -998,8 +998,8 @@ namespace JZNB.AOI.Auto.ViewModel
                     LogService.Instance.Warn($"{str}", ModuleName);
                     return;
                 }
-                warpageVM!.LoadRecipe(RecipeVM!.SelectedRecipe);
-                //wpMapVM.LoadMapImage();
+                warpageVM!.LoadRecipe(RecipeVM!.SelectedRecipe,"Warpage");
+               
                 PrepareJob();
                 WeakReferenceMessenger.Default.Send<string, string>("", Commons.TOKEN_CLEAR_SELECT);
                 str = Utils.TryFindResource("EndStr", "End");

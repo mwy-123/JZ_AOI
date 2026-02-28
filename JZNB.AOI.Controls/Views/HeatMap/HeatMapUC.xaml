@@ -1,0 +1,16 @@
+﻿<UserControl x:Class="JZNB.AOI.Controls.Views.HeatMap.HeatMapUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.HeatMap"
+             xmlns:oxy="http://oxyplot.org/wpf"
+             mc:Ignorable="d" >
+    <Grid>
+        <oxy:PlotView x:Name="plotView"
+            Model="{Binding PlotModel}"
+                      Background="White"
+                      Height="600"
+                      Width="600" />
+    </Grid>
+</UserControl>

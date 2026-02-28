@@ -10,6 +10,7 @@
              xmlns:job="clr-namespace:JZNB.AOI.Controls.Views.Job;assembly=JZNB.AOI.Controls"
              xmlns:map="clr-namespace:JZNB.AOI.Controls.Views.Map;assembly=JZNB.AOI.Controls"
              xmlns:warpage="clr-namespace:JZNB.AOI.Controls.Views.Map.Warpage;assembly=JZNB.AOI.Controls"
+             xmlns:heatmap="clr-namespace:JZNB.AOI.Controls.Views.HeatMap;assembly=JZNB.AOI.Controls"
              mc:Ignorable="d"
              d:DesignHeight="450"
              d:DesignWidth="1400">
@@ -138,7 +139,7 @@
                     </TabItem>
 
                     <TabItem Header="Warpage Map">
-                        <warpage:WarpageUC />
+                        <warpage:WarpageUC x:Name="warpageUC" />
                     </TabItem>
                 </TabControl>
             </Border>

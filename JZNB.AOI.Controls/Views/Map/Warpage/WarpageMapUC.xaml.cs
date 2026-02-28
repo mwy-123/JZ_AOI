@@ -65,7 +65,7 @@ namespace JZNB.AOI.Controls.Views.Map.Warpage
 
         private void MainImage_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            var position = e.GetPosition(mainImage);
+            var position = e.GetPosition(mainCanvas);
 
             // 调用 ViewModel 的方法
             if (DataContext is WarpageMapViewModel vm)

@@ -4,6 +4,7 @@ using CsvHelper.Configuration;
 using Dm;
 using HandyControl.Controls;
 using JZNB.AOI.Common;
+using JZNB.AOI.Controls.ViewModels.HeatMap;
 using JZNB.AOI.Controls.ViewModels.Map;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.RecipeModel;
@@ -217,55 +218,55 @@ namespace JZNB.AOI.Recipe.TTV.ViewModel
         /// <returns></returns>
         private bool CreateDefaultData()
         {
-            Task.Run(() =>
-            {
-                try
-                {
-                    GetSelectedPoints();
-                    heatMapViewModel!.ClearPoints();
-                    Application.Current.Dispatcher.Invoke(() => { MeasureData.Clear(); });
+            //Task.Run(() =>
+            //{
+            //    try
+            //    {
+            //        GetSelectedPoints();
+            //        //heatMapViewModel!.ClearPoints();
+            //        Application.Current.Dispatcher.Invoke(() => { MeasureData.Clear(); });
 
-                    int _nextFanRingId = 0;
-                    for (int i = 0; i < needLoopData.Count; i++)
-                    {
-                        TTVMeasureLoopData curData = needLoopData[i];
-                        double innerRadius = i == needLoopData.Count - 1 ? 0 : needLoopData[i + 1].XAxisPosition;
-                        for (int j = 0; j < curData.CirclePoint.Count; j++)
-                        {
-                            MeasureCurrentValue = new Random().NextDouble();
-                            TTVCirclePoint point = curData.CirclePoint[j];
-                            double xPos = 0.0;
-                            double rPos = 0.0;
-                            Application.Current.Dispatcher.Invoke(() =>
-                            {
-                                MeasureData.Add(new SynchronousMeasureData(point.Id, xPos, rPos, MeasureCurrentValue));
-                            });
+            //        int _nextFanRingId = 0;
+            //        for (int i = 0; i < needLoopData.Count; i++)
+            //        {
+            //            TTVMeasureLoopData curData = needLoopData[i];
+            //            double innerRadius = i == needLoopData.Count - 1 ? 0 : needLoopData[i + 1].XAxisPosition;
+            //            for (int j = 0; j < curData.CirclePoint.Count; j++)
+            //            {
+            //                MeasureCurrentValue = new Random().NextDouble();
+            //                TTVCirclePoint point = curData.CirclePoint[j];
+            //                double xPos = 0.0;
+            //                double rPos = 0.0;
+            //                Application.Current.Dispatcher.Invoke(() =>
+            //                {
+            //                    MeasureData.Add(new SynchronousMeasureData(point.Id, xPos, rPos, MeasureCurrentValue));
+            //                });
 
-                            PointMapUpdate(point);
-                            double curAngle = point.Angle;
-                            double nextAngle = j == curData.CirclePoint.Count - 1 ? curData.CirclePoint[0].Angle : curData.CirclePoint[j + 1].Angle;
+            //                PointMapUpdate(point);
+            //                double curAngle = point.Angle;
+            //                double nextAngle = j == curData.CirclePoint.Count - 1 ? curData.CirclePoint[0].Angle : curData.CirclePoint[j + 1].Angle;
 
-                            var fan2 = new FanRing(_nextFanRingId++, circleCenter.X, circleCenter.Y, curData.XAxisPosition / 2)
-                            {
-                                StartAngle = curAngle,
-                                EndAngle = nextAngle,
-                                InnerRadius = innerRadius / 2,
-                                BaseHeatValue = MeasureCurrentValue,
-                                Vertex1Heat = MeasureCurrentValue,
-                                Vertex2Heat = MeasureCurrentValue,
-                                Vertex3Heat = MeasureCurrentValue,
-                                Vertex4Heat = MeasureCurrentValue
-                            };
-                            List<FanRing> fanRings = new List<FanRing>();
-                            fanRings.Add(fan2);
-                            heatMapViewModel!.CreateSectorRegion(fanRings);
-                            Thread.Sleep(500);
-                        }
-                    }
-                    CalculateMeasureData();
-                }
-                catch (OperationCanceledException) { return; }
-            });
+            //                var fan2 = new FanRing(_nextFanRingId++, circleCenter.X, circleCenter.Y, curData.XAxisPosition / 2)
+            //                {
+            //                    StartAngle = curAngle,
+            //                    EndAngle = nextAngle,
+            //                    InnerRadius = innerRadius / 2,
+            //                    BaseHeatValue = MeasureCurrentValue,
+            //                    Vertex1Heat = MeasureCurrentValue,
+            //                    Vertex2Heat = MeasureCurrentValue,
+            //                    Vertex3Heat = MeasureCurrentValue,
+            //                    Vertex4Heat = MeasureCurrentValue
+            //                };
+            //                List<FanRing> fanRings = new List<FanRing>();
+            //                fanRings.Add(fan2);
+            //                heatMapViewModel!.CreateSectorRegion(fanRings);
+            //                Thread.Sleep(500);
+            //            }
+            //        }
+            //        CalculateMeasureData();
+            //    }
+            //    catch (OperationCanceledException) { return; }
+            //});
             return true;
         }
 

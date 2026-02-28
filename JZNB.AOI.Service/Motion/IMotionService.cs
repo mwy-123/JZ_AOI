@@ -1,4 +1,5 @@
 ﻿
+using ACS.SPiiPlusNET;
 using JZNB.AOI.Common;
 using JZNB.AOI.Model.Base;
 using JZNB.AOI.Model.DbModel.Base;
@@ -15,11 +16,14 @@ namespace JZNB.AOI.Service.Motion
     {
         event Action<bool>? IOSafetyEvent;
 
+
         MotionAxis? AxisX { get; set; }
         MotionAxis? AxisY { get; set; }
         MotionAxis? AxisY2 { get; set; }
         MotionAxis? AxisZ { get; set; }
         MotionAxis? AxisR { get; set; }
+        MotionAxis? TTVAxisX { get; set; }
+        MotionAxis? TTVAxisR { get; set; }
         IoControl? IoControl { get; set; }
         /// <summary>
         /// 是否连接
@@ -51,7 +55,7 @@ namespace JZNB.AOI.Service.Motion
         /// <param name="axisY"></param>
         /// <param name="axisZ"></param>
         /// <param name="axisR"></param>
-        void SetAllAxises(MotionAxis axisX, MotionAxis axisY1, MotionAxis axisY2, MotionAxis axisZ, MotionAxis axisR);
+        void SetAllAxises();
 
 
         /// <summary>

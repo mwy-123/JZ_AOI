@@ -404,7 +404,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         public static readonly DependencyProperty MouseInfoTextProperty =
             DependencyProperty.Register(nameof(MouseInfoText), typeof(string), typeof(ImageDisplayView),
-                new PropertyMetadata("X: 0  Y: 0  Gray: 0"));
+                new PropertyMetadata("Stage_X: 0  Stage_Y: 0  Gray: 0"));
 
         public string MouseInfoText
         {
@@ -677,11 +677,11 @@ namespace JZNB.AOI.Controls.Views.Camera
                     try
                     {
                         HOperatorSet.GetGrayval(_currentDisplayImage, (int)row, (int)col, out HTuple grayVal);
-                        MouseInfoText = $"X: {col:F0}  Y: {row:F0}  Gray: {grayVal.I}";
+                        MouseInfoText = $"Stage_X: {col:F0}  Stage_Y: {row:F0}  Gray: {grayVal.I}";
                     }
                     catch
                     {
-                        MouseInfoText = $"X: {col:F0}  Y: {row:F0}  Gray: -";
+                        MouseInfoText = $"Stage_X: {col:F0}  Stage_Y: {row:F0}  Gray: -";
                     }
                     finally
                     {
@@ -691,7 +691,7 @@ namespace JZNB.AOI.Controls.Views.Camera
             }
             else
             {
-                MouseInfoText = $"X: {col:F0}  Y: {row:F0}  Gray: -";
+                MouseInfoText = $"Stage_X: {col:F0}  Stage_Y: {row:F0}  Gray: -";
             }
         }
 

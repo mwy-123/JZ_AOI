@@ -30,7 +30,7 @@ namespace JZNB.AOI.Model
 
         public override string ToString()
         {
-            return $"Angle: {Angle} radians ({Angle * 180.0 / Math.PI} degrees), X: {X},Y:{Y}";
+            return $"Angle: {Angle} radians ({Angle * 180.0 / Math.PI} degrees), Stage_X: {X},Stage_Y:{Y}";
         }
     }
 

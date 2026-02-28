@@ -110,13 +110,13 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             eAxisName axis = (eAxisName)Enum.Parse(typeof(eAxisName), axisName);
             switch (axis)
             {
-                case eAxisName.X:
+                case eAxisName.Stage_X:
                     return motion!.AxisX!;
-                case eAxisName.Y:
+                case eAxisName.Stage_Y:
                     return motion!.AxisY!;
-                case eAxisName.Z:
+                case eAxisName.Stage_Z:
                     return motion!.AxisZ!;
-                case eAxisName.R:
+                case eAxisName.Stage_R:
                     return motion!.AxisR!;
                 default:
                     return motion!.AxisX!;
@@ -140,11 +140,11 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
 
                     string nAxis = strAxis[0].ToString();
 
-                    if (nAxis == eAxisName.R.ToString())
+                    if (nAxis == eAxisName.Stage_R.ToString())
                     {
                         SelectedUnit = "°";
                     }
-                    else if (SelectedUnit == "°" && nAxis != eAxisName.R.ToString())
+                    else if (SelectedUnit == "°" && nAxis != eAxisName.Stage_R.ToString())
                     {
                         SelectedUnit = "um";
                     }

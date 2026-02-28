@@ -1,4 +1,5 @@
-﻿using Dm.util;
+﻿using CommunityToolkit.Mvvm.Messaging;
+using Dm.util;
 using JZNB.AOI.Alarm.ViewModels;
 using JZNB.AOI.Auto.ViewModel;
 using JZNB.AOI.Common;
@@ -117,7 +118,7 @@ namespace JZNB.AOI.Main
             RegisterServices();
             ModuleInit();
             NavService.Build();
-            InitDatabase();//默认屏蔽掉
+            //InitDatabase();//默认屏蔽掉
             InitGlobalData();
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
             DispatcherUnhandledException += App_DispatcherUnhandledException;
@@ -461,6 +462,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddSingleton<GlueEditView>();
             NavService.Container.AddSingleton<GlueEditViewModel>();
 
+            NavService.Container.AddSingleton<IMessenger>(WeakReferenceMessenger.Default);
         }
         void RegisterEFEMService()
         {
@@ -856,7 +858,6 @@ namespace JZNB.AOI.Main
                 }
             }
             //根据 AxisInfo 模型特性创建对应表结构
-
             BaseDBService<AxisInfo>.Instance!.Context.CodeFirst.InitTables<AxisInfo>();
             if (!BaseDBService<AxisInfo>.Instance.Context.DbMaintenance.IsAnyTable(nameof(AxisInfo), false))
             {
@@ -866,11 +867,12 @@ namespace JZNB.AOI.Main
             }
 
             List<AxisInfo> info = new List<AxisInfo>();
-            info.add(new AxisInfo() { AxisName = eAxisName.X.toString(), AxisNumber = 1, HomeBufferIndex = 0, PositiveSoftLimit = 466, NegativeSoftLimit = -50 });
-            info.add(new AxisInfo() { AxisName = eAxisName.Y.toString(), AxisNumber = 0, HomeBufferIndex = 1, PositiveSoftLimit = 463, NegativeSoftLimit = -55 });
-            info.add(new AxisInfo() { AxisName = eAxisName.Y2.toString(), AxisNumber = 2, HomeBufferIndex = 1 });
-            info.add(new AxisInfo() { AxisName = eAxisName.Z.toString(), AxisNumber = 4, HomeBufferIndex = 2, PositiveSoftLimit = 28, NegativeSoftLimit = -45 });
-            info.add(new AxisInfo() { AxisName = eAxisName.R.toString(), AxisNumber = 6, HomeBufferIndex = 5/*, PositiveSoftLimit = 360, NegativeSoftLimit = -360*/ });
+            info.add(new AxisInfo() { AxisName = eAxisName.Stage_X.toString(), AxisNumber = 1, HomeBufferIndex = 0, PositiveSoftLimit = 466, NegativeSoftLimit = -50 });
+            info.add(new AxisInfo() { AxisName = eAxisName.Stage_Y.toString(), AxisNumber = 0, HomeBufferIndex = 1, PositiveSoftLimit = 463, NegativeSoftLimit = -55 });
+            info.add(new AxisInfo() { AxisName = eAxisName.Stage_Y2.toString(), AxisNumber = 2, HomeBufferIndex = 1 });
+            info.add(new AxisInfo() { AxisName = eAxisName.Stage_Z.toString(), AxisNumber = 4, HomeBufferIndex = 2, PositiveSoftLimit = 28, NegativeSoftLimit = -45 });
+            info.add(new AxisInfo() { AxisName = eAxisName.Stage_R.toString(), AxisNumber = 6, HomeBufferIndex = 5/*, PositiveSoftLimit = 360, NegativeSoftLimit = -360*/ });
+            
             if (BaseDBService<AxisInfo>.Instance!.AsInsertable(info).ExecuteCommand() == 0)
             {
                 var str = Utils.TryFindResource("InsertDataFailedStr", "Insert Data Failed");
@@ -904,7 +906,7 @@ namespace JZNB.AOI.Main
             motion.add(new MotionParam()
             {
                 Type = eType.HIGH.toString(),
-                AxisName = eAxisName.X.toString(),
+                AxisName = eAxisName.Stage_X.toString(),
                 Velocity = 500,
                 Acceleration = 5000,
                 Deceleration = 5000,
@@ -914,7 +916,7 @@ namespace JZNB.AOI.Main
             motion.add(new MotionParam()
             {
                 Type = eType.HIGH.toString(),
-                AxisName = eAxisName.Y.toString(),
+                AxisName = eAxisName.Stage_Y.toString(),
                 Velocity = 500,
                 Acceleration = 5000,
                 Deceleration = 5000,
@@ -924,7 +926,7 @@ namespace JZNB.AOI.Main
             motion.add(new MotionParam()
             {
                 Type = eType.HIGH.toString(),
-                AxisName = eAxisName.Z.toString(),
+                AxisName = eAxisName.Stage_Z.toString(),
                 Velocity = 50,
                 Acceleration = 500,
                 Deceleration = 500,
@@ -934,7 +936,7 @@ namespace JZNB.AOI.Main
             motion.add(new MotionParam()
             {
                 Type = eType.HIGH.toString(),
-                AxisName = eAxisName.R.toString(),
+                AxisName = eAxisName.Stage_R.toString(),
                 Velocity = 20,
                 Acceleration = 200,
                 Deceleration = 200,
@@ -946,7 +948,7 @@ namespace JZNB.AOI.Main
             motion.add(new MotionParam()
             {
                 Type = eType.LOW.toString(),
-                AxisName = eAxisName.X.toString(),
+                AxisName = eAxisName.Stage_X.toString(),
                 Velocity = 100,
                 Acceleration = 1000,
                 Deceleration = 1000,
@@ -956,7 +958,7 @@ namespace JZNB.AOI.Main
             motion.add(new MotionParam()
             {
                 Type = eType.LOW.toString(),
-                AxisName = eAxisName.Y.toString(),
+                AxisName = eAxisName.Stage_Y.toString(),
                 Velocity = 100,
                 Acceleration = 1000,
                 Deceleration = 1000,
@@ -966,7 +968,7 @@ namespace JZNB.AOI.Main
             motion.add(new MotionParam()
             {
                 Type = eType.LOW.toString(),
-                AxisName = eAxisName.Z.toString(),
+                AxisName = eAxisName.Stage_Z.toString(),
                 Velocity = 30,
                 Acceleration = 300,
                 Deceleration = 300,
@@ -976,7 +978,7 @@ namespace JZNB.AOI.Main
             motion.add(new MotionParam()
             {
                 Type = eType.LOW.toString(),
-                AxisName = eAxisName.R.toString(),
+                AxisName = eAxisName.Stage_R.toString(),
                 Velocity = 10,
                 Acceleration = 100,
                 Deceleration = 100,

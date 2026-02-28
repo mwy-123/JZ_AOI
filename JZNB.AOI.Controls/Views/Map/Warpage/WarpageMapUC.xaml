@@ -11,11 +11,11 @@
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition  Width="150" />
+            <!--<ColumnDefinition  Width="150" />-->
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <!-- 提示信息 -->
-        <Border Grid.Column="0"
+        <!--<Border Grid.Column="0"
                 VerticalAlignment="Top"
                 Margin="10 10 0 0"
                 Background="White"
@@ -32,7 +32,7 @@
                        FontSize="12"
                        Foreground="Black"
                        TextWrapping="Wrap" />
-        </Border>
+        </Border>-->
         <Border Grid.Column="1"
                 BorderBrush="Gray"
                 BorderThickness="1"
@@ -66,7 +66,8 @@
                 </Image>
 
                 <!-- Canvas 覆盖层 -->
-                <ItemsControl ItemsSource="{Binding CanvasItems}"
+                <ItemsControl x:Name="mainCanvas"
+                    ItemsSource="{Binding CanvasItems}"
                               Width="600"
                               Height="600"
                               IsHitTestVisible="True">
@@ -175,7 +176,33 @@
 
                     </ItemsControl.Resources>
                 </ItemsControl>
+                <!-- 提示信息 -->
+                <Border Grid.Column="1"
+                        VerticalAlignment="Top"
+                        HorizontalAlignment="Left"
+                        Background="White"
+                        BorderBrush="Black"
+                        BorderThickness="1"
+                        CornerRadius="3"
+                        Padding="5"
+                        IsHitTestVisible="False"
+                        Opacity="0.9"
+                        Visibility="{Binding Tooltip.IsVisible, Converter={StaticResource BoolToVisibilityConverter}}">
+
+                    <!-- 使用TranslateTransform来定位 -->
+                    <Border.RenderTransform>
+                        <TranslateTransform X="{Binding Tooltip.X}"
+                                            Y="{Binding Tooltip.Y}" />
+                    </Border.RenderTransform>
+
+                    <TextBlock Text="{Binding Tooltip.Content}"
+                               FontSize="12"
+                               Foreground="Black"
+                               TextWrapping="Wrap"
+                               MaxWidth="200" />
+                </Border>
             </Grid>
+            
         </Border>
     </Grid>
 </UserControl>

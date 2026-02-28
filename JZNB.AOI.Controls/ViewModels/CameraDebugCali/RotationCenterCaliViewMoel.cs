@@ -148,7 +148,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 if (res)
                 {
                     CalibrationStatus = $"已到达点位 {targetPos.Index}";
-                    LogService.Instance.Info($"成功移动到点位 {targetPos.Index}: X={targetPos.X:F3}, Y={targetPos.Y:F3}", LogSource);
+                    LogService.Instance.Info($"成功移动到点位 {targetPos.Index}: Stage_X={targetPos.X:F3}, Stage_Y={targetPos.Y:F3}", LogSource);
                 }
                 else
                 {
