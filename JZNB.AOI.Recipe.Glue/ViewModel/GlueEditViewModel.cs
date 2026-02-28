@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using HalconDotNet;
 using HandyControl.Controls;
 using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
@@ -15,6 +16,7 @@ using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
 using JZNB.AOI.ViewTool.RecipeTool;
 using log4net;
+using SharpVectors.Dom.Svg;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -25,7 +27,6 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
-using HalconDotNet;
 
 namespace JZNB.AOI.Recipe.Glue.ViewModel
 {
@@ -456,6 +457,10 @@ namespace JZNB.AOI.Recipe.Glue.ViewModel
             Template.RawImagePath = imgPath;
             Template.TemplatePosition.X = rect.X + rect.Width / 2f;
             Template.TemplatePosition.Y = rect.Y + rect.Height / 2f;
+            Template.RowPixel = rect.Y;
+            Template.ColumnPixel = rect.X;
+            Template.WidthPixel = rect.Width;
+            Template.HeightPixel = rect.Height;
         }
 
         [RelayCommand(CanExecute = nameof(CanExecute))]
@@ -482,6 +487,7 @@ namespace JZNB.AOI.Recipe.Glue.ViewModel
             {
                 HOperatorSet.ReadImage(out HObject image, Template.RawImagePath);
                 CurrentFrameData = FrameData.FromHObject(image);
+              
             }
 
             if (CurrentFrameData == null)
@@ -495,23 +501,30 @@ namespace JZNB.AOI.Recipe.Glue.ViewModel
                 return;
             }
             ROILayers.DetachAll();
-            ImageDisplayService.ClearWindow();
-
+            ImageDisplayService.ClearWindow();          
           
-            double score = 0;
-            ShapeMatchResult result = null;
+            ShapeMatchResult? result = null;
            
             if (Template.IsUseShapeModel)
             {
-                HalconService.FindOneShapeModel(Template.RawImagePath, Template.TemplatePath, out result, out score);
+                HalconService.FindOneShapeModel(Template.RawImagePath, Template.TemplatePath, out result, out double score);
             }
             else
             {
-                HalconService.FindOneNCCModel(Template.RawImagePath, Template.TemplatePath, out result, out score);
+                HalconService.FindOneNCCModel(Template.RawImagePath, Template.TemplatePath, out result, out double score);
             }
             if (result != null)
             {
-                
+                double width = Template.WidthPixel;
+                double height = Template.HeightPixel;
+                HOperatorSet.GenRectangle2(out HObject ho_Rectangle, result.Row, result.Column, result.Angle, width / 2.0, height / 2.0);
+                //HOperatorSet.GenRectangle2(out HObject ho_Rectangle, 300, 300, 0, 50, 50);
+                //ImageDisplayService.AddContour(ho_Rectangle);
+                HOperatorSet.SetColor(HWindowHandle, "red");
+                HOperatorSet.SetDraw(HWindowHandle, "margin"); // 设置只画轮廓，不填充
+                HOperatorSet.DispObj(ho_Rectangle, HWindowHandle);
+
+                ho_Rectangle.Dispose();
             }
         
         }
