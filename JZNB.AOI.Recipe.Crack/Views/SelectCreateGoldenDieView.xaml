@@ -12,7 +12,7 @@
              xmlns:vm="clr-namespace:JZNB.AOI.Recipe.Crack.ViewModel"
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.Crack.Views"
              mc:Ignorable="d" 
-             d:DataContext="{d:DesignInstance Type=vm:CrackEditViewModel}"
+             d:DataContext="{d:DesignInstance Type=vm:SelectCreateGoldenDieViewModel}"
              d:DesignHeight="1000" d:DesignWidth="700">
     <UserControl.Resources>
         <!-- 悬停卡片样式-->
@@ -291,17 +291,15 @@
                                                 <!-- 金字塔层数 -->
                                                 <StackPanel Margin="4,0">
                                                     <TextBlock Text="金字塔层数" 
-                                               FontSize="12" 
-                                               Foreground="{DynamicResource SecondaryTextBrush}"
-                                               Margin="0,0,0,4"/>
-                                                    <hc:NumericUpDown Value="{Binding CreateModelInfo.NumLevelsType, Mode=TwoWay}" 
-                                                      Minimum="1" 
-                                                      Maximum="10"
-                                                      Increment="1"
-                                                      Height="32"
-                                                      hc:InfoElement.Placeholder="自动"
-                                                      hc:BorderElement.CornerRadius="6"
-                                                      ToolTip="金字塔层数，1-10，值越大速度越快"/>
+                                                               FontSize="12" 
+                                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                                               Margin="0,0,0,4"/>
+                                                    <ComboBox Style="{StaticResource StyledComboBox}" 
+                                                              Height="32"
+                                                              ItemsSource="{Binding NumLevels}" 
+                                                              SelectedItem="{Binding CreateModelInfo.NumLevelsType,Mode=TwoWay}"
+                                                              ToolTip="Auto:自动选择最合适的  金字塔层数，1-10，值越大速度越快"/>
+
                                                 </StackPanel>
 
                                                 <!-- 起始角度 -->
@@ -312,8 +310,8 @@
                                                Margin="0,0,0,4"/>
                                                     <hc:NumericUpDown Value="{Binding CreateModelInfo.AngleStart, Mode=TwoWay}" 
                                                       Minimum="-180" 
-                                                      Maximum="180"
-                                                      Increment="5"
+                                                      Maximum="360"
+                                                      Increment="1"
                                                       DecimalPlaces="1"
                                                       Height="32"
                                                       hc:BorderElement.CornerRadius="6"
@@ -328,7 +326,7 @@
                                                Margin="0,0,0,4"/>
                                                     <hc:NumericUpDown Value="{Binding CreateModelInfo.AngleEnd, Mode=TwoWay}" 
                                                       Minimum="-180" 
-                                                      Maximum="180"
+                                                      Maximum="360"
                                                       Increment="5"
                                                       DecimalPlaces="1"
                                                       Height="32"
@@ -342,50 +340,50 @@
                                     <!-- Die选择和操作按钮 -->
                                     <UniformGrid Columns="4" Margin="2,2">
                                         <ComboBox Style="{DynamicResource StyledComboBox}" 
-                                  Width="80" 
-                                  ToolTip="选择需要设置的当前Die"
-                                  ItemsSource="{Binding DieInfoList}"  
-                                  SelectedItem="{Binding SelectedDieInfo, Mode=TwoWay}"
-                                  hc:InfoElement.Placeholder="请选择Die">
-                                            <i:Interaction.Triggers>
-                                                <i:EventTrigger EventName="SelectionChanged">
-                                                    <i:InvokeCommandAction Command="{Binding DieSelectChangedCommand}"/>
-                                                </i:EventTrigger>
-                                            </i:Interaction.Triggers>
+                                              Width="80" 
+                                              ToolTip="选择需要设置的当前Die"
+                                              ItemsSource="{Binding CrackInfo.SelectCreateGoldenDieConfig.DieInfoList}"  
+                                              SelectedItem="{Binding SelectedDieInfo, Mode=TwoWay}"
+                                              hc:InfoElement.Placeholder="请选择Die">
+                                                <i:Interaction.Triggers>
+                                                    <i:EventTrigger EventName="SelectionChanged">
+                                                        <i:InvokeCommandAction Command="{Binding DieSelectChangedCommand}"/>
+                                                    </i:EventTrigger>
+                                                </i:Interaction.Triggers>
                                         </ComboBox>
 
                                         <ComboBox Style="{DynamicResource StyledComboBox}" 
-                                  Width="80" 
-                                  ToolTip="请选择左上还是右下"
-                                  ItemsSource="{Binding SelectDieCorners}"  
-                                  SelectedItem="{Binding CurrentSelectDieCorner, Mode=TwoWay}"
-                                  hc:InfoElement.Placeholder="左上或右下">
-                                            <i:Interaction.Triggers>
-                                                <i:EventTrigger EventName="SelectionChanged">
-                                                    <i:InvokeCommandAction Command="{Binding DieSelectChangedCommand}"/>
-                                                </i:EventTrigger>
-                                            </i:Interaction.Triggers>
+                                              Width="80" 
+                                              ToolTip="请选择左上还是右下"
+                                              ItemsSource="{Binding SelectDieCorners}"  
+                                              SelectedItem="{Binding CurrentSelectDieCorner, Mode=TwoWay}"
+                                              hc:InfoElement.Placeholder="左上或右下">
+                                                <i:Interaction.Triggers>
+                                                    <i:EventTrigger EventName="SelectionChanged">
+                                                        <i:InvokeCommandAction Command="{Binding DieSelectChangedCommand}"/>
+                                                    </i:EventTrigger>
+                                                </i:Interaction.Triggers>
                                         </ComboBox>
 
                                         <Button Style="{StaticResource SecondaryButton}" 
-                                Command="{Binding SetDiePosCommand}"
-                                ToolTip="设置当前Die 对应位置 的机械坐标">
-                                            <StackPanel Orientation="Horizontal">
-                                                <sv:SvgIcon Fill="{DynamicResource PrimaryBrush}" 
-                                            UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/Crack/map.svg" 
-                                            Width="18" Height="18" 
-                                            HorizontalAlignment="Center" 
-                                            VerticalAlignment="Center"/>
-                                                <TextBlock Text="{DynamicResource SetDiePos}" 
-                                           Margin="5,0,0,0" 
-                                           HorizontalAlignment="Center" 
-                                           VerticalAlignment="Center"/>
-                                            </StackPanel>
+                                            Command="{Binding SetDiePosCommand}"
+                                            ToolTip="设置当前Die 对应位置 的机械坐标">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <sv:SvgIcon Fill="{DynamicResource PrimaryBrush}" 
+                                                            UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/Crack/map.svg" 
+                                                            Width="18" Height="18" 
+                                                            HorizontalAlignment="Center" 
+                                                            VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{DynamicResource SetDiePos}" 
+                                                           Margin="5,0,0,0" 
+                                                           HorizontalAlignment="Center" 
+                                                           VerticalAlignment="Center"/>
+                                                </StackPanel>
                                         </Button>
 
                                         <Button Style="{StaticResource SecondaryButton}" 
-                                Command="{Binding CreateModelCommand}"
-                                ToolTip="当前的Die 当前这个位置 创建定位模板">
+                                                Command="{Binding CreateModelCommand}"
+                                                ToolTip="当前的Die 当前这个位置 创建定位模板">
                                             <StackPanel Orientation="Horizontal">
                                                 <sv:SvgIcon Fill="{DynamicResource PrimaryBrush}" 
                                             UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/Crack/CreateModel.svg" 
@@ -405,11 +403,11 @@
 
                                     <!-- DataGrid -->
                                     <DataGrid Margin="2,8,2,2" 
-                              Style="{StaticResource StyledDataGrid}"
-                              RowStyle="{StaticResource DataGridRowStyle}"
-                              ItemsSource="{Binding DieInfoList}"
-                              SelectedItem="{Binding SelectedDieInfo, Mode=TwoWay}"
-                              AlternationCount="2">
+                                          Style="{StaticResource StyledDataGrid}"
+                                          RowStyle="{StaticResource DataGridRowStyle}"
+                                          ItemsSource="{Binding SelectCreateGoldenDieConfig.DieInfoList}"
+                                          SelectedItem="{Binding SelectedDieInfo, Mode=TwoWay}"
+                                          AlternationCount="2">
                                         <!-- ... 保持原有内容不变 ... -->
                                         <i:Interaction.Triggers>
                                             <i:EventTrigger EventName="SelectionChanged">
@@ -432,7 +430,7 @@
                                                 </DataGridTextColumn.ElementStyle>
                                             </DataGridTextColumn>
 
-                                            <DataGridTextColumn Header="Die Width" Width="15*" Binding="{Binding CrackSelectDieData.DieWidth,StringFormat={}{0:F6}}">
+                                            <DataGridTextColumn Header="Die Width" Width="15*" Binding="{Binding CrackSelectDieData.DieSize.Width,StringFormat={}{0:F6}}">
                                                 <DataGridTextColumn.ElementStyle>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -441,7 +439,7 @@
                                                 </DataGridTextColumn.ElementStyle>
                                             </DataGridTextColumn>
 
-                                            <DataGridTextColumn Header="Die Height" Width="15*" Binding="{Binding CrackSelectDieData.DieHeight,StringFormat={}{0:F6}}">
+                                            <DataGridTextColumn Header="Die Height" Width="15*" Binding="{Binding CrackSelectDieData.DieSize.Height,StringFormat={}{0:F6}}">
                                                 <DataGridTextColumn.ElementStyle>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -473,8 +471,8 @@
                                     <!-- 计算按钮 -->
                                     <UniformGrid Columns="1">
                                         <Button Style="{StaticResource SecondaryButton}" 
-                                Command="{Binding CalculateCommand}"
-                                ToolTip="当所有的Die左上、右下机械坐标设置完毕后，通过计算得到Die的宽高、相对于Unit的距离">
+                                                Command="{Binding CalculateCommand}"
+                                                ToolTip="当所有的Die左上、右下机械坐标设置完毕后，通过计算得到Die的宽高、相对于Unit的距离">
                                             <StackPanel Orientation="Horizontal">
                                                 <sv:SvgIcon Fill="{DynamicResource PrimaryBrush}" 
                                             UriSource="pack://application:,,,/JZNB.AOI.Resource;component/Assets/Images/Crack/Calculate.svg" 

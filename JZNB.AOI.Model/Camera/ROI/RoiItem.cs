@@ -577,7 +577,10 @@ namespace JZNB.AOI.Model.Camera.ROI
                 Radius1 = this.Radius1,
                 Radius2 = this.Radius2,
             };
-            HOperatorSet.CopyObj(Region,out clone.Region,1,-1);
+            if (Region.IsInitialized())
+            {
+                HOperatorSet.CopyObj(Region, out clone.Region, 1, -1);
+            }
 
 
             return clone;
@@ -634,7 +637,7 @@ namespace JZNB.AOI.Model.Camera.ROI
         /// </summary>
         /// <param name="path">保存的文件夹路径</param>
         /// <returns>是否保存成功</returns>
-        public bool SaveToFile(string path)
+        public bool SaveRegion(string path, SelectDieCorner selectDieCorner)
         {
             try
             {
@@ -648,24 +651,18 @@ namespace JZNB.AOI.Model.Camera.ROI
                     Directory.CreateDirectory(path);
                 }
 
-                // 拼接完整文件路径: path\RoiName.json
-                string filePath = Path.Combine(path, $"{RoiName}.json");
 
-                // 序列化并保存
-                string json = JsonConvert.SerializeObject(this, Formatting.Indented);
-                File.WriteAllText(filePath, json);
-
-                // 保存Region文件: path\RoiName.reg
+                // 保存Region文件
                 if (Region != null && Region.IsInitialized())
                 {
-                    string regionPath = Path.Combine(path, $"{RoiName}.reg");
+                    string regionPath = Path.Combine(path, $"{selectDieCorner.ToString()}.reg");
                     HOperatorSet.WriteRegion(Region, regionPath);
                 }
                 return true;
             }
             catch (Exception ex)
             {
-                LogService.Instance.Error($"保存ROI文件失败: {ex.Message}");
+                LogService.Instance.Error($"保存Region失败: {ex.Message}");
                 return false;
             }
         }

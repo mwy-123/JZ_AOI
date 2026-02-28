@@ -1544,12 +1544,77 @@ namespace JZNB.AOI.Common
     {
         [Display(Name = "对位")]
         Counterpoint,
-        [Display(Name = "校验")]
+        [Display(Name = "检测")]
         CheckMark
     }
     public enum CaliperNumber
     {
         One ,
         Two,
+    }
+
+    /// <summary>
+    /// Zone类型枚举
+    /// </summary>
+    public enum ZoneType
+    {
+        /// <summary>
+        /// 定位区域
+        /// </summary>
+        Positioning,
+
+        /// <summary>
+        /// 检测区域
+        /// </summary>
+        Inspection,
+
+        /// <summary>
+        /// 屏蔽区域
+        /// </summary>
+        Shielded
+    }
+
+    /// <summary>
+    /// 图像合并模式
+    /// </summary>
+    public enum ImageMergeMode
+    {
+        /// <summary>
+        /// 与操作
+        /// </summary>
+        And,
+
+        /// <summary>
+        /// 或操作
+        /// </summary>
+        Or,
+
+        /// <summary>
+        /// 叠加显示
+        /// </summary>
+        Overlay
+    }
+
+    /// <summary>
+    /// AI模型类型枚举
+    /// </summary>
+    public enum EAIModelType
+    {
+        GrayWaferStreet,
+        ColorWaferStreet,
+        Classification,
+        Segmentation,
+        Detection
+    }
+
+    /// <summary>
+    /// Crack检测晶圆类型
+    /// </summary>
+    public enum InspectWaferType
+    {
+        /// <summary>
+        /// 缺陷检测
+        /// </summary>
+        DefectInspect
     }
 }

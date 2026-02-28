@@ -60,25 +60,35 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
         //贪婪度 0-1
         public double Greediness { get; set; } = 0.9;
 
-        public ShapeModelFindArg():base()
+        public ShapeModelFindArg() : base()
         {
 
         }
-        //public HSubPixel ESubPixel { get; set; }
 
-        //public static string GetHSubPixelName(Enum value)
-        //{
-        //    var field = value.GetType().GetField(value.ToString());
-        //    var attribute = field?.GetCustomAttribute<DisplayAttribute>();
-        //    return attribute?.Name ?? value.ToString();
-        //}
+        public ShapeModelFindArg Clone()
+        {
+            ShapeModelFindArg newShapeModel = new ShapeModelFindArg();
+            newShapeModel.SubPixel = this.SubPixel;
+            newShapeModel.Greediness = this.Greediness;
+            newShapeModel.Name = this.Name;
+            newShapeModel.ImagePath = this.ImagePath;
+            newShapeModel.ModelPath = this.ModelPath;
+            newShapeModel.AngleStart = this.AngleStart;
+            newShapeModel.AngleExtent = this.AngleExtent;
+            newShapeModel.MinScore = this.MinScore;
+            newShapeModel.NumMatcher = this.NumMatcher;
+            newShapeModel.NumLevels = this.NumLevels;
+            newShapeModel.MaxOverlop = this.MaxOverlop;
+
+            return newShapeModel;
+        }
     }
-    public class NCCModelFindArg: FindArgBase
+    public class NCCModelFindArg : FindArgBase
     {
         //匹配精度模式：true / false
         public string SubPixel { get; set; } = "true";
 
-        public NCCModelFindArg():base()
+        public NCCModelFindArg() : base()
         {
 
         }
@@ -94,7 +104,7 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
         public double Threshold { get; set; }
     }
 
-    public enum HSubPixel 
+    public enum HSubPixel
     {
         [Display(Name = "none")]
         none,

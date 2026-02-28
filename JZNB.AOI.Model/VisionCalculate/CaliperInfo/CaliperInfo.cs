@@ -303,7 +303,7 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
         /// 保存模板到文件
         /// </summary>
         /// <returns>是否保存成功</returns>
-        public bool SaveToFile()
+        public bool SaveToFile(SelectDieCorner selectDieCorner)
         {
             try
             {
@@ -347,7 +347,7 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
                     {
                         ShapeModeRoi.RoiName = $"{ModelName}_Roi";
                     }
-                    ShapeModeRoi.SaveToFile(ShapeModeSavePath);
+                    ShapeModeRoi.SaveRegion(ShapeModeSavePath, selectDieCorner);
                 }
 
                 // 6. 保存整个FindModelParam的JSON配置
@@ -358,7 +358,8 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
                     NullValueHandling = NullValueHandling.Ignore
                 };
                 string json = JsonConvert.SerializeObject(this, settings);
-                File.WriteAllText(jsonFilePath, json);
+                string findModelParamPath = Path.Combine(ShapeModeSavePath, $"{ModelName}_FindModelParam.json");
+                File.WriteAllText(findModelParamPath, json);
                 LogService.Instance.Info($"模板配置已保存: {jsonFilePath}");
 
                 return true;

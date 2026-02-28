@@ -250,7 +250,6 @@ namespace JZNB.AOI.Model
         }
 
         //DieShift 参数
-
         private DieShiftArgs _dieShiftArgs = new DieShiftArgs();
         public DieShiftArgs DieShiftArgs
         {

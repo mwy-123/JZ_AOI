@@ -35,33 +35,12 @@ namespace JZNB.AOI.Model.RecipeModel.Crack
         }
 
 
-        private RectSize dieSize;
+        private RectSize dieSize = new();
 
         public RectSize DieSize
         {
             get { return dieSize; }
             set { dieSize = value;  OnPropertyChanged(); }
-        }
-
-
-        private double dieWidth;
-        /// <summary>
-        ///  Die 宽度
-        /// </summary>
-        public double DieWidth
-        {
-            get { return dieWidth; }
-            set { SetProperty(ref dieWidth, value); }
-        }
-
-        private double dieHeight;
-        /// <summary>
-        ///  Die 高度
-        /// </summary>
-        public double DieHeight
-        {
-            get { return dieHeight; }
-            set { SetProperty(ref dieHeight, value); }
         }
 
         private Position2D leftTopMarkPos = new();

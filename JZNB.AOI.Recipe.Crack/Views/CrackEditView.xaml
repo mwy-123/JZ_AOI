@@ -23,16 +23,16 @@
         <Grid Grid.Column="0">
             <TabControl>
                 <TabItem Header="{DynamicResource SelectCreateGoldenDie}">
-                    <local:SelectCreateGoldenDieView/>
+                    <local:SelectCreateGoldenDieView DataContext="{Binding SelectCreateGoldenDieVM}"/>
                 </TabItem>
                 <TabItem Header="{DynamicResource PatDieMap}">
-                    <local:CrackSelectDieView/>
+                    <local:CrackSelectDieView DataContext="{Binding CrackCreateGoldenVM}"/>
                 </TabItem>
                 <TabItem Header="{DynamicResource GenerateGolden}">
-                    <local:TrainGoldenView/>
+                    <local:TrainGoldenView  DataContext="{Binding TrainGoldenVM}"/>
                 </TabItem>
                 <TabItem Header="{DynamicResource RegionInterest}">
-                    <local:SetRegionInterestView/>
+                    <local:SetRegionInterestView DataContext="{Binding SetRegionInterestVM}"/>
                 </TabItem>
             </TabControl>
         </Grid>
@@ -41,8 +41,8 @@
                 <TabItem Header="{DynamicResource WaferMap}">
                     <wafermap:WaferMapControl 
                         CurrentRecipe="{Binding CurrentRecipe}"
-                        SelectUnit ="{Binding SelectUnit, Mode=TwoWay}"
-                        SelectedUnitLists="{Binding SelectUnitLists, Mode=TwoWay}"
+                        SelectUnit ="{Binding CrackInfo.SelectUnit, Mode=TwoWay}"
+                        SelectedUnitLists="{Binding CrackInfo.SelectUnitLists, Mode=TwoWay}"
                         ShowWaferBoundary="{Binding ShowWaferBoundary, Mode=TwoWay}"
                         EnableMoveSelectUnit="{Binding EnableMoveSelectUnit, Mode=TwoWay}"
                         EnableMultiSelect="{Binding EnableMultiSelect, Mode=TwoWay}"/>

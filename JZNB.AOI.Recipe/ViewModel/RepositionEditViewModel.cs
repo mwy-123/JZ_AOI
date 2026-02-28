@@ -489,8 +489,6 @@ namespace JZNB.AOI.Recipe.ViewModel
             
             OffsetMarkFromCenter =  _reposition.OffsetMarkFromCenter;
             DrawWaferMapInfo = _currentRecipe.WaferMapInfo.GetDrawWaferInfo();
-            CameraService = NavService.Services?.GetService<ICameraService>();
-            MotionService = NavService.Services?.GetService<IMotionService>();
             AxisX = MotionService.AxisX;
             AxisY = MotionService.AxisY;
             AxisZ = MotionService.AxisZ;

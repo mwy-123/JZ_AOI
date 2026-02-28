@@ -100,9 +100,9 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
         #region 服务
 
-        public ICameraService? CameraService;
-        public IMotionService? MotionService;
-        public IHeightMeasureSensorService? SensorService;
+        public ICameraService CameraService { get; }
+        public IMotionService MotionService { get; }
+        public IHeightMeasureSensorService SensorService { get; }
         public ICaliService? CaliService;
         public ITurretService? TurretService;
         public ILightService? LightService;
@@ -113,8 +113,8 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         [ObservableProperty]
         public ObservableCollection<ICamera> cameras = new();
 
-        private ICamera? selectedCamera;
-        public ICamera? SelectedCamera
+        private ICamera selectedCamera;
+        public ICamera SelectedCamera
         {
             get => selectedCamera;
             set
@@ -148,8 +148,8 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         public RedLightController selectLightTable;
 
      
-        public FrameData? currentFrameData;
-        public FrameData? CurrentFrameData
+        public FrameData currentFrameData;
+        public FrameData CurrentFrameData
         {
             get => currentFrameData;
             set
@@ -256,8 +256,8 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
         /// <summary>
         /// 选中的镜头
         /// </summary>
-        private LensConfig? selectLens;
-        public LensConfig? SelectLens
+        private LensConfig selectLens;
+        public LensConfig SelectLens
         {
             get => selectLens;
             set

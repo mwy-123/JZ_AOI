@@ -110,8 +110,6 @@ namespace JZNB.AOI.Recipe.ViewModel
         {
             Title = "Theta Alignment By Mark";
             _openCVAlgService = NavService.Services?.GetService<OpenCVAlgService>();
-            CameraService = NavService.Services?.GetService<ICameraService>();
-            MotionService = NavService.Services?.GetService<IMotionService>();
 
             AxisX = MotionService.AxisX;
             AxisY = MotionService.AxisY;

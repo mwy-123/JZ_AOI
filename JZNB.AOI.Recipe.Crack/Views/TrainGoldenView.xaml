@@ -15,7 +15,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.Crack.Views"
              mc:Ignorable="d" 
-             d:DataContext="{d:DesignInstance Type=vm:CrackEditViewModel}"
+             d:DataContext="{d:DesignInstance Type=vm:TrainGoldenViewModel}"
              d:DesignHeight="1500" d:DesignWidth="600">
     <UserControl.Resources>
         <!-- ==================== 基础样式 ==================== -->

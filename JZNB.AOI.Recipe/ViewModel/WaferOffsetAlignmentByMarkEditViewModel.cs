@@ -419,8 +419,6 @@ namespace JZNB.AOI.Recipe.ViewModel
             OffsetRange = waferOffsetAlignmentByMark.OffsetRange;
             IsCheckOffset = waferOffsetAlignmentByMark.IsCheckOffset;
 
-            CameraService = NavContainer.NavService.Services?.GetService<ICameraService>();
-            MotionService = NavContainer.NavService.Services?.GetService<IMotionService>();
             AxisX = MotionService?.AxisX;
             AxisY = MotionService?.AxisY;
             AxisZ = MotionService?.AxisZ;

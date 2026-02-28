@@ -21,7 +21,7 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
 		}
 
 
-		private double angleStart;
+		private double angleStart = -180;
         /// <summary>
         /// 起始角度（度）
         /// </summary>
@@ -31,7 +31,7 @@ namespace JZNB.AOI.Model.VisionCalculate.CaliperInfo
 			set { angleStart = value;  OnPropertyChanged(); }
 		}
 
-        private double angleEnd;
+        private double angleEnd = 360;
         /// <summary>
         /// 结束角度（度）
         /// </summary>

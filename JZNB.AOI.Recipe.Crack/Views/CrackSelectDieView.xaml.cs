@@ -26,11 +26,15 @@ namespace JZNB.AOI.Recipe.Crack.Views
         public CrackSelectDieView()
         {
             InitializeComponent();
+            Loaded += OnLoaded;
+
+        }
+        private void OnLoaded(object sender, RoutedEventArgs e)
+        {
             var viewmodel = NavService.Services?.GetRequiredService<CrackEditViewModel>();
             if (viewmodel != null)
             {
                 viewmodel.EnableMultiSelect = false;
-                DataContext = viewmodel;
             }
         }
     }

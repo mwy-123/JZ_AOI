@@ -2,6 +2,7 @@
 using JZNB.AOI.Model.RecipeModel;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -79,15 +80,15 @@ namespace JZNB.AOI.Controls.Views.Map.Test
         /// <summary>
         /// 选中的Unit列表
         /// </summary>
-        public HashSet<UnitInfo> SelectedUnitLists
+        public ObservableCollection<UnitInfo> SelectedUnitLists
         {
-            get => (HashSet<UnitInfo>)GetValue(SelectedDiesProperty);
+            get => (ObservableCollection<UnitInfo>)GetValue(SelectedDiesProperty);
             set => SetValue(SelectedDiesProperty, value);
         }
 
         public static readonly DependencyProperty SelectedDiesProperty =
-            DependencyProperty.Register("SelectedUnitLists", typeof(HashSet<UnitInfo>), typeof(WaferMapControl),
-                new PropertyMetadata(new HashSet<UnitInfo>()));
+            DependencyProperty.Register("SelectedUnitLists", typeof(ObservableCollection<UnitInfo>), typeof(WaferMapControl),
+                new PropertyMetadata(new ObservableCollection<UnitInfo>()));
 
 
 

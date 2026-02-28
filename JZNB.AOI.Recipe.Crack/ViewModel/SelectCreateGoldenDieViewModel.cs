@@ -6,10 +6,12 @@ using JZNB.AOI.Controls.ViewModels.Camera;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
+using JZNB.AOI.Model.Camera.ROI;
 using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.Model.RecipeModel.Crack;
 using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
 using JZNB.AOI.Recipe.Crack.Helpers;
+using JZNB.AOI.Recipe.Crack.Interface;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
@@ -28,21 +30,14 @@ using System.Windows;
 
 namespace JZNB.AOI.Recipe.Crack.ViewModel
 {
-    public partial class CrackEditViewModel
+    public partial class SelectCreateGoldenDieViewModel : CrackChildVMlBase
     {
+        [ObservableProperty]
+        private ICrackContext crackBaseData;
+
+        public override string LogSource => "SelectCreateGoldenDieVM";
+
         #region 参数
-        /// <summary>
-        /// 创建模板参数
-        /// </summary>
-        [ObservableProperty]
-        private CreateModelInfo createModelInfo = new CreateModelInfo();
-
-        /// <summary>
-        /// 选中Unit的所有Die信息列表
-        /// </summary>
-        [ObservableProperty]
-        private ObservableCollection<DieInfo> dieInfoList = new();
-
         private DieInfo selectedDieInfo;
         /// <summary>
         /// 当前选择Die
@@ -54,10 +49,19 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         }
 
         /// <summary>
+        /// 创建模板参数
+        /// </summary>
+        [ObservableProperty]
+        private CreateModelInfo createModelInfo = new CreateModelInfo();
+
+        /// <summary>
         /// 选择左上还是右下集合
         /// </summary>
         [ObservableProperty]
         private ObservableCollection<SelectDieCorner> selectDieCorners = new ObservableCollection<SelectDieCorner>();
+
+        [ObservableProperty]
+        private ObservableCollection<NumLevelsType> numLevels = new ObservableCollection<NumLevelsType>();
 
 
         private SelectDieCorner currentSelectDieCorner;
@@ -72,6 +76,22 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         }
         #endregion
 
+        #region 构造函数
+        public SelectCreateGoldenDieViewModel(ICrackContext crackBaseData) : base(crackBaseData)
+        {
+            CrackBaseData = crackBaseData;
+
+            foreach (var filterType in Enum.GetValues(typeof(SelectDieCorner)).Cast<SelectDieCorner>())
+            {
+                SelectDieCorners.Add(filterType);
+            }
+
+            foreach (var numLevel in Enum.GetValues(typeof(NumLevelsType)).Cast<NumLevelsType>())
+            {
+                NumLevels.Add(numLevel);
+            }
+        }
+        #endregion
 
         #region  命令
         /// <summary>
@@ -80,28 +100,26 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         [RelayCommand]
         public void RecipeLoadUnitMap()
         {
-            if (SelectUnitLists == null)
+            if (CrackInfo.SelectUnitLists.Count == 0 || CrackInfo.SelectUnit == null)
             {
-                LogService.Error("当前选择的Unit为空");
+                LogService.Instance.Error("当前选择的Unit为空");
                 return;
             }
-            if (SelectUnitLists.Count != 1)
+            if (CrackBaseData.CrackInfo.SelectUnitLists.Count != 1)
             {
-                LogService.Error("当前选择的Unit需要为单颗");
+                LogService.Instance.Error("当前选择的Unit需要为单颗");
                 return;
             }
 
-            DieInfoList?.Clear();
-            foreach (var item in SelectUnitLists)
+            SelectCreateGoldenDieConfig.DieInfoList?.Clear();
+
+            foreach (var die in CrackInfo.SelectUnit.DieInfos)
             {
-                foreach (var die in item.DieInfos)
-                {
-                    DieInfoList?.Add(die);
-                }
-                if (DieInfoList?.Count != 0)
-                {
-                    SelectedDieInfo = DieInfoList.First();
-                }
+                SelectCreateGoldenDieConfig.DieInfoList?.Add(die);
+            }
+            if (SelectCreateGoldenDieConfig.DieInfoList?.Count != 0)
+            {
+                SelectedDieInfo = SelectCreateGoldenDieConfig.DieInfoList.FirstOrDefault();
             }
         }
 
@@ -122,7 +140,7 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
                 LogService.Instance.Error("当前未选择Die", LogSource);
                 return;
             }
-            if (currentSelectDieCorner == null)
+            if (CurrentSelectDieCorner == null)
             {
                 LogService.Instance.Error("未选择是Die的那个角", LogSource);
                 return;
@@ -131,16 +149,14 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
             switch (currentSelectDieCorner)
             {
                 case SelectDieCorner.LeftTop:
-                    SelectedDieInfo.CrackSelectDieData.LeftTopMarkPos.X = AxisX.GetPosition();
-                    SelectedDieInfo.CrackSelectDieData.LeftTopMarkPos.Y = AxisY.GetPosition();
+                    SelectedDieInfo.CrackSelectDieData.LeftTopMarkPos.X = MotionService.AxisX.GetPosition();
+                    SelectedDieInfo.CrackSelectDieData.LeftTopMarkPos.Y = MotionService.AxisY.GetPosition();
                     break;
                 case SelectDieCorner.RightDown:
-                    SelectedDieInfo.CrackSelectDieData.RightDownMarkPos.X = AxisX.GetPosition();
-                    SelectedDieInfo.CrackSelectDieData.RightDownMarkPos.Y = AxisY.GetPosition();
+                    SelectedDieInfo.CrackSelectDieData.RightDownMarkPos.X = MotionService.AxisX.GetPosition();
+                    SelectedDieInfo.CrackSelectDieData.RightDownMarkPos.Y = MotionService.AxisY.GetPosition();
                     break;
             }
-
-
         }
 
 
@@ -157,36 +173,45 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
                 return;
             }
 
+            if (CurrentFrameData == null)
+            {
+                LogService.Instance.Error("当前没有图片", LogSource);
+                return;
+            }
+
             if (CurrentSelectDieCorner == null)
             {
                 LogService.Instance.Error("未选择是Die的哪个角", LogSource);
                 return;
             }
 
-            if (ROILayers?.SelectedROI == null)
+            if (CrackBaseData.ROILayers?.SelectedROI == null)
             {
                 LogService.Instance.Error("未选择ROI区域", LogSource);
                 return;
             }
 
             // 2. 创建模板
-            string cornerName = CurrentSelectDieCorner.ToString();
+            string cornerName = Path.Combine(CurrentSelectDieCorner.ToString());
             var findModelParam = new FindModelParam(cornerName)
             {
-                ShapeModeRoi = ROILayers.SelectedROI.Clone(),
-                ShapeModeSavePath = Path.Combine(CurrentRecipe.RecipeAttachmentPath, "Crack", cornerName)
+                ShapeModeRoi = CrackBaseData.ROILayers.SelectedROI.Clone(),
+                ShapeModeSavePath = Path.Combine(CrackBaseData.CurrentRecipe.RecipeAttachmentPath, "Crack", $"Die{SelectedDieInfo.Index}Template")
             };
 
             // 3. 创建Shape模型
             HalconService.CreateShapeModel(
-                CurrentFrameData.ToHObject(),
-                ROILayers.SelectedROI.Region,
+                CrackBaseData.CurrentFrameData.ToHObject(),
+                CrackBaseData.ROILayers.SelectedROI.Region,
                 CreateModelInfo,
                 out HTuple modelHandle);
 
+            findModelParam.ModelCenter.X = CrackBaseData.ROILayers.SelectedROI.CenterCol;  // 列坐标对应X
+            findModelParam.ModelCenter.Y = CrackBaseData.ROILayers.SelectedROI.CenterRow;  // 行坐标对应Y
+
             // 4. 设置模板句柄并保存
-            findModelParam.ShapeModeHandle = modelHandle.Clone(); ;
-            findModelParam.SaveToFile();
+            findModelParam.ShapeModeHandle = modelHandle.Clone();
+            findModelParam.SaveToFile(CurrentSelectDieCorner);
 
             // 5. 添加到集合
             SelectedDieInfo.CrackSelectDieData.CrackMark.Add(findModelParam);
@@ -201,10 +226,10 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
         [RelayCommand]
         public void Calculate()
         {
-            foreach (var die in DieInfoList)
+            foreach (var die in SelectCreateGoldenDieConfig.DieInfoList)
             {
-                die.CrackSelectDieData.CurrentCamera = SelectedCamera.Config.CameraType;
-                die.CrackSelectDieData.CurrentLen = SelectLens.Magnification;
+                die.CrackSelectDieData.CurrentCamera = CrackBaseData.SelectedCamera.Config.CameraType;
+                die.CrackSelectDieData.CurrentLen = CrackBaseData.SelectLens.Magnification;
                 //计算每一个Die的宽高
                 die.CrackSelectDieData.DieSize.Width = Math.Abs(die.CrackSelectDieData.RightDownMarkPos.X - die.CrackSelectDieData.LeftTopMarkPos.X);
                 die.CrackSelectDieData.DieSize.Height = Math.Abs(die.CrackSelectDieData.RightDownMarkPos.Y - die.CrackSelectDieData.LeftTopMarkPos.Y);
@@ -212,13 +237,13 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
                 //计算Die中心的机械坐标 => 左上角 + 宽高的一半
                 Position2D dieCenter = new Position2D();
                 dieCenter.X = die.CrackSelectDieData.LeftTopMarkPos.X + die.CrackSelectDieData.DieSize.Width / 2;
-                dieCenter.Y = die.CrackSelectDieData.LeftTopMarkPos.Y - die.CrackSelectDieData.DieSize.Height / 2;
-
-                UnitInfo selectunit = SelectUnitLists.Single();
+                dieCenter.Y = die.CrackSelectDieData.LeftTopMarkPos.Y + die.CrackSelectDieData.DieSize.Height / 2;
 
                 //计算Die中心  相对于Unit 中心的距离
-                die.CrackSelectDieData.DieRelativeUnitPos.X = dieCenter.X - selectunit.StagePosition.X;
-                die.CrackSelectDieData.DieRelativeUnitPos.Y = dieCenter.Y - selectunit.StagePosition.Y;
+                die.CrackSelectDieData.DieRelativeUnitPos.X = dieCenter.X - CrackInfo.SelectUnit.StagePosition.X;
+                die.CrackSelectDieData.DieRelativeUnitPos.Y = dieCenter.Y - CrackInfo.SelectUnit.StagePosition.Y;
+
+                die.CrackSelectDieData.BelongUnitStagePos = CrackInfo.SelectUnit.StagePosition;
             }
 
             //遍历到每行的unit
@@ -227,21 +252,33 @@ namespace JZNB.AOI.Recipe.Crack.ViewModel
                 //遍历每个unit
                 foreach (var unit in usitInfos)
                 {
-                    UnitInfo selectunit = SelectUnitLists.Single();
-
                     for (int i = 0; i < unit.DieInfos.Count; i++)
                     {
                         //宽高都= 0  说明没有被赋值过
                         if (unit.DieInfos[i].CrackSelectDieData.DieSize.Width == 0 && unit.DieInfos[i].CrackSelectDieData.DieSize.Height == 0)
                         {
                             unit.DieInfos[i].CrackSelectDieData.BelongUnitStagePos = unit.StagePosition;
-                            unit.DieInfos[i].CrackSelectDieData.DieSize = selectunit.DieInfos[i].CrackSelectDieData.DieSize;
-                            unit.DieInfos[i].CrackSelectDieData.DieRelativeUnitPos = selectunit.DieInfos[i].CrackSelectDieData.DieRelativeUnitPos;  
+                            unit.DieInfos[i].CrackSelectDieData.DieSize = SelectCreateGoldenDieConfig.DieInfoList[i].CrackSelectDieData.DieSize;
+                            unit.DieInfos[i].CrackSelectDieData.DieRelativeUnitPos = SelectCreateGoldenDieConfig.DieInfoList[i].CrackSelectDieData.DieRelativeUnitPos;
                         }
                     }
 
                 }
             }
+        }
+        #endregion
+
+
+        #region 方法
+
+
+
+        public override void Save()
+        {
+        }
+
+        public override void Load()
+        {
         }
         #endregion
     }

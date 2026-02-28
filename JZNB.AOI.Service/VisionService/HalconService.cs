@@ -950,6 +950,7 @@ namespace JZNB.AOI.Service.VisionService
         public static bool CreateShapeModel(HObject image, HObject region, CreateModelInfo createModelInfo, out HTuple modelHandle)
         {
             HTuple modelId = new HTuple();
+            HObject reduceImage = new HObject();
             modelHandle = null;
             try
             {
@@ -959,9 +960,12 @@ namespace JZNB.AOI.Service.VisionService
                     return false;
                 }
 
+                HOperatorSet.ReduceDomain(image, region, out reduceImage);
+
+
                 HOperatorSet.CreateShapeModel(
-                    region,
-                    createModelInfo.ToString(),
+                    reduceImage,
+                    GetNumLevelsValue(createModelInfo.NumLevelsType),
                     createModelInfo.AngleStart,
                     createModelInfo.AngleEnd,
                     "auto",
@@ -983,6 +987,29 @@ namespace JZNB.AOI.Service.VisionService
             finally
             {
                 modelId?.Dispose();
+                reduceImage?.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// 转换方法
+        /// </summary>
+        /// <param name="type"></param>
+        /// <returns></returns>
+        private static HTuple GetNumLevelsValue(NumLevelsType type)
+        {
+            switch (type)
+            {
+                case NumLevelsType.Auto:
+                    return new HTuple("auto");
+                case NumLevelsType.Level3:
+                    return new HTuple(3);
+                case NumLevelsType.Level4:
+                    return new HTuple(4);
+                case NumLevelsType.Level5:
+                    return new HTuple(5);
+                default:
+                    return new HTuple("auto");
             }
         }
 

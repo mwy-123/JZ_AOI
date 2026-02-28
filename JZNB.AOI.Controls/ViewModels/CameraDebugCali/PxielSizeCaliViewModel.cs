@@ -43,15 +43,17 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
         [RelayCommand]  
         public void TestSaveImage()
         {
-            //建模板时先把当前选择的ROI 和 模板句柄给到  caliperInfo
-            caliperInfo.ShapeModeRoi = ROILayers.SelectedROI;
-            caliperInfo.shapeModeHandle = CaliMode.ShapeModelID;
+            ////建模板时先把当前选择的ROI 和 模板句柄给到  caliperInfo
+            //caliperInfo.ShapeModeRoi = ROILayers.SelectedROI;
+            //caliperInfo.shapeModeHandle = CaliMode.ShapeModelID;
 
-            // 然后清除建立模板的ROI  绘制两个卡尺ROI
-            foreach (var roi in ROILayers.ListROIs)
-            {
-                roiItems.Add(roi);
-            }
+            //// 然后清除建立模板的ROI  绘制两个卡尺ROI
+            //foreach (var roi in ROILayers.ListROIs)
+            //{
+            //    roiItems.Add(roi);
+            //}
+            HOperatorSet.GenRectangle2(out HObject rectangle, 0, 0, 0, 50, 50);
+            ImageDisplayService.AddContour(rectangle);
         }
 
         [RelayCommand]
