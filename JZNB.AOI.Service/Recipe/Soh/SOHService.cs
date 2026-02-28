@@ -36,8 +36,6 @@ namespace JZNB.AOI.Service.Recipe.Soh
         private bool TryMeasureHeightZ(out double z)
         {
             z = Double.MinValue;
-            z = 10;
-            return true;
             double heighBaseValue = SynthesisService.GetHeightMeasureBaseValue();
             if (_heightMeasureSensorService == null)
             {
@@ -322,8 +320,8 @@ namespace JZNB.AOI.Service.Recipe.Soh
         {
             return new SerializablePoint3D
             {
-                X = originalPoint.X + unitOffsetX - waferOffset.X,
-                Y = originalPoint.Y + unitOffsetY - waferOffset.Y,
+                X = originalPoint.X + unitOffsetX + waferOffset.X,
+                Y = originalPoint.Y + unitOffsetY + waferOffset.Y,
                 Z = originalPoint.Z
             };
         }

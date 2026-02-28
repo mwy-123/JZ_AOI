@@ -755,7 +755,7 @@ namespace JZNB.AOI.Recipe.SOH.ViewModel
                 {
                     LogService.Error($"Mat读取失败: {matPath}", "SOHEdit");
                 }
-                if (!HalconService.TileImgTrans(mat, e.CreatedRoi.Row, e.CreatedRoi.Col, out double y, out double x))
+                if (!HalconService.TileImgTrans(mat, e.CreatedRoi.CenterRow, e.CreatedRoi.CenterCol, out double y, out double x))
                 {
                     LogService.Error($"获取机械坐标失败: {matPath}", "SOHEdit");
                 }

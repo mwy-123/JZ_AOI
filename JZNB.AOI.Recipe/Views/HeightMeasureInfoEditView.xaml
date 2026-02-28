@@ -66,6 +66,7 @@
                                         <DataGridTextColumn Header="{DynamicResource Y_mm}" Binding="{Binding Offset.Y}"/>
                                         <DataGridTextColumn Header="{DynamicResource Z_mm}" Binding="{Binding Offset.Z}"/>
                                         <DataGridTextColumn Header="{DynamicResource BaseValue}" Binding="{Binding BaseValue}"/>
+                                        <DataGridTextColumn Header="MeasureHeight" Binding="{Binding MeasureHeight}"/>
                                         <!-- 删除按钮列 -->
                                         <DataGridTemplateColumn Header="{DynamicResource Operation}" Width="80" IsReadOnly="True">
                                             <DataGridTemplateColumn.CellTemplate>

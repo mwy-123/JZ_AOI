@@ -82,6 +82,20 @@ namespace JZNB.AOI.Model.RecipeModel
                 if (value != _measureHeightZNum)
                 {
                     _measureHeightZNum = value;
+                    for (int i = 0; i < this._dieList.Count; i++)
+                    {
+                        for (int j = 0; j < this._dieList[i].PhyDieHeightMeasurePoint.Count; j++)
+                        {
+                            this._dieList[i].PhyDieHeightMeasurePoint[j].Z = _measureHeightZNum;
+                        }
+                    }
+                    for (int i = 0; i < this._dieList.Count; i++)
+                    {
+                        for (int j = 0; j < this._dieList[i].PhyBoardHeightMeasurePoint.Count; j++)
+                        {
+                            this._dieList[i].PhyBoardHeightMeasurePoint[j].Z = _measureHeightZNum;
+                        }
+                    }
                     OnPropertyChanged();
                 }
             }
@@ -99,6 +113,13 @@ namespace JZNB.AOI.Model.RecipeModel
                 if (value != _measureThickZNum)
                 {
                     _measureThickZNum = value;
+                    for (int i = 0; i < this._dieList.Count; i++)
+                    {
+                        for (int j = 0; j < this._dieList[i].PhyThickMeasurePoint.Count; j++)
+                        {
+                            this._dieList[i].PhyThickMeasurePoint[j].Z = _measureHeightZNum;
+                        }
+                    }
                     OnPropertyChanged();
                 }
             }
@@ -246,7 +267,7 @@ namespace JZNB.AOI.Model.RecipeModel
         public SOHModel()
         {
             Name = "SOH";
-            DisplayName = "SOH测量";
+            DisplayName = "SOH";
             Description = "Stand-off Height 测量模块，用于测量芯片引脚高度和厚度";
 
             // 初始化默认值

@@ -21,7 +21,7 @@ namespace JZNB.AOI.Model.RecipeModel
             get { return isCheckOffset; }
             set { SetProperty(ref isCheckOffset, value); }
         }
-
+        //用法：+
         public Position2D NowWaferOffset { get; set; } = new Position2D();
 
         private List<OffsetMarkPosition> offsetMarks = new List<OffsetMarkPosition>();
