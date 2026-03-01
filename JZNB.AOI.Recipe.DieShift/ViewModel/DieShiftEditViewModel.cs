@@ -71,7 +71,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         private void TestAddMark()
         {
             var c = Rectangles.FirstOrDefault().Center;
-
+            var cd = new Position2D(c.X / _imageScaleWidth, c.Y/_imageScaleHeight); 
             ImageRectangle rect = new ImageRectangle(300,300,50,50,"mark2");
             Rectangles.Add(rect);
         }
