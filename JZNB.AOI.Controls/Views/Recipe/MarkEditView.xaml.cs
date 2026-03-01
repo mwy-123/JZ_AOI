@@ -13,6 +13,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using System.Collections.Specialized;
 
 namespace JZNB.AOI.Controls.Views.Recipe
 {
@@ -47,19 +48,19 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
         #region 公共属性
 
-        public ImageSource ImageSource
+        public ImageSource? ImageSource
         {
-            get => (ImageSource)GetValue(ImageSourceProperty);
+            get => (ImageSource?)GetValue(ImageSourceProperty);
             set => SetValue(ImageSourceProperty, value);
         }
-        public ImageRectangle SelectedRect
+        public ImageRectangle? SelectedRect
         {
-            get => (ImageRectangle)GetValue(SelectedRectProperty);
+            get => (ImageRectangle?)GetValue(SelectedRectProperty);
             set => SetValue(SelectedRectProperty, value);
         }
-        public ObservableCollection<ImageRectangle> Rectangles
+        public ObservableCollection<ImageRectangle>? Rectangles
         {
-            get => (ObservableCollection<ImageRectangle>)GetValue(RectanglesProperty);
+            get => (ObservableCollection<ImageRectangle>?)GetValue(RectanglesProperty);
             set => SetValue(RectanglesProperty, value);
         }
 
@@ -86,12 +87,12 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
         // 矩形拖拽相关
         private bool _isDraggingRect;
-        private ImageRectangle _draggingRect;
+        private ImageRectangle? _draggingRect;
         private Point _rectDragStart;
         private Point _rectStartPosition;
 
         // 矩形可视化对象管理
-        private Dictionary<ImageRectangle, Rectangle> _rectVisuals;
+        private Dictionary<ImageRectangle, Rectangle>? _rectVisuals;
 
         // 缩放控制
         private const double MinScale = 0.1;
@@ -102,10 +103,10 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
         #region 事件
 
-        public event PropertyChangedEventHandler PropertyChanged;
-        public event EventHandler<Point> MousePixelPositionChanged;
-        public event EventHandler<ImageRectangle> RectanglePositionChanged;
-        public event EventHandler<Point> ImagePositionChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
+        public event EventHandler<Point>? MousePixelPositionChanged;
+        public event EventHandler<ImageRectangle>? RectanglePositionChanged;
+        public event EventHandler<Point>? ImagePositionChanged;
 
         #endregion
 
@@ -146,7 +147,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
         {
             if (d is MarkEditView control)
             {
-                if(e.NewValue != e.OldValue)
+                if (e.NewValue != e.OldValue)
                 {
                     control.OnSelectedRectChanged(e.NewValue as ImageRectangle);
                 }
@@ -184,7 +185,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
         #region 图像处理
 
-        private void OnImageSourceChanged(ImageSource newImage)
+        private void OnImageSourceChanged(ImageSource? newImage)
         {
             if (newImage == null)
             {
@@ -197,22 +198,26 @@ namespace JZNB.AOI.Controls.Views.Recipe
             double height = newImage.Height;
             ResetView();
         }
-        
-        private void OnSelectedRectChanged(ImageRectangle newRect)
-        {   
-            if(SelectedRectangle == null)
+
+        private void OnSelectedRectChanged(ImageRectangle? newRect)
+        {
+            // 恢复之前可视矩形样式
+            if (SelectedRectangle != null)
             {
-                return;
+                SelectedRectangle.Stroke = Brushes.SkyBlue;
             }
-            SelectedRectangle.Stroke = Brushes.SkyBlue;
-            if (newRect != null)
+
+            if (newRect != null && _rectVisuals != null && _rectVisuals.TryGetValue(newRect, out var rectVisual))
             {
-                var rectVisual = _rectVisuals[newRect];
                 SelectedRectangle = rectVisual;
                 SelectedRectangle.Stroke = Brushes.Red;
             }
-
+            else
+            {
+                SelectedRectangle = null;
+            }
         }
+
         public void ResetView()
         {
             CurrentScale = 1.0;
@@ -238,7 +243,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
             newScale = Math.Max(MinScale, Math.Min(MaxScale, newScale));
             var oldScale = CurrentScale;
 
-            // 以鼠标位置为中心缩放
+            // 以鼠标位置为中心缩放（使用 RectanglesCanvas 坐标系）
             var mousePos = Mouse.GetPosition(ImageContainer);
 
             // 计算缩放比例
@@ -270,32 +275,32 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
         #region 矩形管理
 
-        private void Rectangles_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+        private void Rectangles_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
             Dispatcher.Invoke(() =>
             {
                 switch (e.Action)
                 {
-                    case System.Collections.Specialized.NotifyCollectionChangedAction.Add:
-                        foreach (ImageRectangle rect in e.NewItems)
+                    case NotifyCollectionChangedAction.Add:
+                        foreach (ImageRectangle rect in e.NewItems?.OfType<ImageRectangle>() ?? Enumerable.Empty<ImageRectangle>())
                         {
                             AddRectangleVisual(rect);
                         }
                         break;
 
-                    case System.Collections.Specialized.NotifyCollectionChangedAction.Remove:
-                        foreach (ImageRectangle rect in e.OldItems)
+                    case NotifyCollectionChangedAction.Remove:
+                        foreach (ImageRectangle rect in e.OldItems?.OfType<ImageRectangle>() ?? Enumerable.Empty<ImageRectangle>())
                         {
                             RemoveRectangleVisual(rect);
                         }
                         break;
 
-                    case System.Collections.Specialized.NotifyCollectionChangedAction.Reset:
+                    case NotifyCollectionChangedAction.Reset:
                         ClearAllRectangles();
                         break;
 
-                    case System.Collections.Specialized.NotifyCollectionChangedAction.Replace:
-                    case System.Collections.Specialized.NotifyCollectionChangedAction.Move:
+                    case NotifyCollectionChangedAction.Replace:
+                    case NotifyCollectionChangedAction.Move:
                         ClearAllRectangles();
                         UpdateAllRectangles();
                         break;
@@ -305,7 +310,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
         private void UpdateAllRectangles()
         {
-            if (Rectangles == null) return;
+            if (Rectangles == null || _rectVisuals == null) return;
 
             foreach (var rect in Rectangles)
             {
@@ -322,6 +327,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
         private void AddRectangleVisual(ImageRectangle imageRect)
         {
+            if (_rectVisuals == null) _rectVisuals = new Dictionary<ImageRectangle, Rectangle>();
             if (_rectVisuals.ContainsKey(imageRect)) return;
 
             var rectangle = new Rectangle
@@ -364,7 +370,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
         private void RemoveRectangleVisual(ImageRectangle imageRect)
         {
-            if (_rectVisuals.TryGetValue(imageRect, out var rectangle))
+            if (_rectVisuals != null && _rectVisuals.TryGetValue(imageRect, out var rectangle))
             {
                 RectanglesCanvas.Children.Remove(rectangle);
                 _rectVisuals.Remove(imageRect);
@@ -373,6 +379,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
         private void ClearAllRectangles()
         {
+            if (_rectVisuals == null) return;
             foreach (var rect in _rectVisuals.Values)
             {
                 RectanglesCanvas.Children.Remove(rect);
@@ -382,13 +389,14 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
         private void UpdateRectangleDisplay(ImageRectangle imageRect)
         {
+            if (_rectVisuals == null) return;
             if (!_rectVisuals.TryGetValue(imageRect, out var rectangle)) return;
-            var pos = GetMousePixelPosition();
+
             // 关键：矩形位置计算
             // 对于在图像上的矩形，需要考虑图像的缩放和位移
             if (imageRect.IsOnImage)
             {
-                // 将图像像素坐标转换为屏幕坐标 
+                // 将图像像素坐标转换为屏幕/画布坐标 
                 var screenX = imageRect.X * CurrentScale + ImageTranslateTransform.X;
                 var screenY = imageRect.Y * CurrentScale + ImageTranslateTransform.Y;
                 var screenWidth = imageRect.Width * CurrentScale;
@@ -398,7 +406,6 @@ namespace JZNB.AOI.Controls.Views.Recipe
                 Canvas.SetTop(rectangle, screenY);
                 rectangle.Width = screenWidth;
                 rectangle.Height = screenHeight;
-                
             }
             else
             {
@@ -410,7 +417,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
             }
 
             // 调整线宽（根据缩放比例）
-            rectangle.StrokeThickness = Math.Max(1, 2 / CurrentScale);
+            rectangle.StrokeThickness = Math.Max(0.5, 2 / CurrentScale);
         }
 
         #endregion
@@ -465,12 +472,6 @@ namespace JZNB.AOI.Controls.Views.Recipe
         {
             // 更新鼠标位置信息（无论是否拖拽）
             UpdateMousePosition(e);
-            var pos = GetMousePixelPosition();
-            pos.X = pos.X * CurrentScale;
-            pos.Y = pos.Y * CurrentScale;
-            var r = Rectangles.FirstOrDefault();
-            var cen = r.Center;
-            MousePos.Text = $"x:{pos.X.ToString("0.0")} - y:{pos.Y.ToString("0.0")} {cen.X.ToString("0.0")}-{cen.Y.ToString("0.0")}";
 
             // 拖拽图像
             if (_isDraggingImage && e.LeftButton == MouseButtonState.Pressed)
@@ -523,11 +524,12 @@ namespace JZNB.AOI.Controls.Views.Recipe
         {
             if (ImageSource is BitmapSource bitmap)
             {
-                var mousePos = e.GetPosition(MainImage);
+                // 使用 RectanglesCanvas 作为基准，确保与矩形显示逻辑一致
+                var canvasPos = e.GetPosition(RectanglesCanvas);
 
-                // 转换为图像像素坐标
-                var pixelX = mousePos.X / CurrentScale;
-                var pixelY = mousePos.Y / CurrentScale;
+                // 先从画布坐标减去图像的位移，再除以缩放，得到图像像素坐标
+                var pixelX = (canvasPos.X - ImageTranslateTransform.X) / CurrentScale;
+                var pixelY = (canvasPos.Y - ImageTranslateTransform.Y) / CurrentScale;
 
                 // 检查是否在图像范围内
                 var isInImage = pixelX >= 0 && pixelX < bitmap.PixelWidth &&
@@ -551,20 +553,24 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
         #endregion
 
-        private Rectangle _selectedRectangle;
-        public Rectangle SelectedRectangle
+        private Rectangle? _selectedRectangle;
+        public Rectangle? SelectedRectangle
         {
             get => _selectedRectangle;
             set
             {
-                if(value!= _selectedRectangle)
+                if (value != _selectedRectangle)
                 {
                     _selectedRectangle = value;
                     OnPropertyChanged(nameof(SelectedRectangle));
-                    var imageRect = Rectangles.Where(r =>r.Name == _selectedRectangle.Name).FirstOrDefault();
-                    if(imageRect != null && imageRect != SelectedRect)
+
+                    if (_selectedRectangle != null && Rectangles != null)
                     {
-                        SelectedRect = imageRect;
+                        var imageRect = Rectangles.FirstOrDefault(r => r.Name == _selectedRectangle.Name);
+                        if (imageRect != null && imageRect != SelectedRect)
+                        {
+                            SelectedRect = imageRect;
+                        }
                     }
                 }
             }
@@ -575,21 +581,21 @@ namespace JZNB.AOI.Controls.Views.Recipe
         {
             if (sender is Rectangle rectangle && rectangle.Tag is ImageRectangle imageRect)
             {
-                if(SelectedRectangle != null)
+                if (SelectedRectangle != null)
                 {
                     SelectedRectangle.Stroke = Brushes.SkyBlue;
                 }
                 SelectedRectangle = rectangle;
-                SelectedRectangle.Stroke = Brushes.Red;
+                if (SelectedRectangle != null)
+                {
+                    SelectedRectangle.Stroke = Brushes.Red;
+                }
                 // 开始拖拽矩形
                 _isDraggingRect = true;
                 _draggingRect = imageRect;
                 _rectDragStart = e.GetPosition(RectanglesCanvas);
-                var x =_rectDragStart.X + rectangle.Width / 2;
-                var y =_rectDragStart.Y + rectangle.Height / 2;
                 _rectStartPosition = new Point(imageRect.X, imageRect.Y);
-                var a = rectangle.Tag ;
-           
+
                 rectangle.CaptureMouse();
                 rectangle.Cursor = Cursors.SizeAll;
 
@@ -670,6 +676,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
         private void UpdateRectanglesOnImage()
         {
+            if (_rectVisuals == null) return;
             foreach (var kvp in _rectVisuals)
             {
                 if (kvp.Key.IsOnImage)
@@ -700,25 +707,38 @@ namespace JZNB.AOI.Controls.Views.Recipe
         #region 公共API
 
         /// <summary>
-        /// 获取鼠标当前位置在图像上的像素坐标
+        /// 获取鼠标当前位置在图像上的像素坐标（坐标基于 RectanglesCanvas）
         /// </summary>
         public Point GetMousePixelPosition()
         {
-            var mousePos = Mouse.GetPosition(MainImage);
+            var canvasPos = Mouse.GetPosition(RectanglesCanvas);
             return new Point(
-                mousePos.X / CurrentScale,
-                mousePos.Y / CurrentScale);
+                (canvasPos.X - ImageTranslateTransform.X) / CurrentScale,
+                (canvasPos.Y - ImageTranslateTransform.Y) / CurrentScale);
         }
 
         /// <summary>
-        /// 获取指定点在图像上的像素坐标
+        /// 获取指定点在图像上的像素坐标（传入点应为相对于 RectanglesCanvas 的坐标或在 MainScrollViewer 坐标系上可转换）
         /// </summary>
         public Point GetPixelPosition(Point screenPoint)
         {
-            var relativePoint = MainScrollViewer.TranslatePoint(screenPoint, MainImage);
+            // 尝试将 screenPoint 转换到 RectanglesCanvas（TranslatePoint 返回 Point）
+            Point canvasPoint = screenPoint;
+            try
+            {
+                // TranslatePoint 返回 Point（非可空），直接使用转换结果
+                var translated = MainScrollViewer.TranslatePoint(screenPoint, RectanglesCanvas);
+                canvasPoint = translated;
+            }
+            catch
+            {
+                // 出现异常时使用传入的 screenPoint 作为回退
+                canvasPoint = screenPoint;
+            }
+
             return new Point(
-                relativePoint.X / CurrentScale,
-                relativePoint.Y / CurrentScale);
+                (canvasPoint.X - ImageTranslateTransform.X) / CurrentScale,
+                (canvasPoint.Y - ImageTranslateTransform.Y) / CurrentScale);
         }
 
         /// <summary>
@@ -866,8 +886,8 @@ namespace JZNB.AOI.Controls.Views.Recipe
 
         private void RectanglesCanvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            // 获取鼠标位置
-            var point = e.GetPosition(this);
+            // 获取鼠标位置（相对于 RectanglesCanvas）
+            var point = e.GetPosition(RectanglesCanvas);
 
             // 检查是否点击在上层画布的实际内容上
             var hitResult = RectanglesCanvas.InputHitTest(point);

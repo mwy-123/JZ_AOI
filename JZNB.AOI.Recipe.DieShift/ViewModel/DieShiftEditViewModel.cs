@@ -12,6 +12,7 @@ using JZNB.AOI.Model.Camera.ROI;
 using JZNB.AOI.Model.Recipe;
 using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
+using JZNB.AOI.Recipe.DieShiftModule.Views;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.VisionService;
@@ -29,8 +30,9 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using MessageBox = System.Windows.MessageBox;
-
+using Rect = System.Windows.Rect;
 
 
 namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
@@ -58,9 +60,23 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         private bool _isYAxisReflection = false;
 
         #endregion
-
-
         #region Select mark
+
+        [ObservableProperty]
+        private ObservableCollection< ImageRect> roiCollection = new ObservableCollection<ImageRect>();
+        [ObservableProperty]
+        private BitmapImage sourceImage;
+
+        [RelayCommand]
+        private void TestAddMark()
+        {
+            var c = Rectangles.Select(x=>x.Center);
+
+            ImageRectangle rect = new ImageRectangle(300,300,200,200,"mark2");
+            Rectangles.Add(rect);
+        }
+
+
         [ObservableProperty]
         private ImageSource _unitImageSource;
 
@@ -225,6 +241,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             }
             var bitmap = new System.Windows.Media.Imaging.BitmapImage(new Uri(unitImagePath));
             UnitImageSource = bitmap;
+            SourceImage = bitmap ;
             double width = bitmap.PixelWidth;
             double height = bitmap.PixelHeight;
             double actualWidth = bitmap.Width;

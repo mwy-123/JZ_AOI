@@ -1,0 +1,25 @@
+﻿<UserControl x:Class="JZNB.AOI.Recipe.DieShiftModule.Views.ImageRoiViewer"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:JZNB.AOI.Recipe.DieShiftModule.Views"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <Grid>
+        <Border Background="Black" ClipToBounds="True">
+            <!-- Image 和 OverlayCanvas 共享同一 TransformGroup：确保矩形跟随图片缩放/平移 -->
+            <Grid x:Name="ImageContainer"
+               Focusable="True"
+               MouseWheel="ImageContainer_MouseWheel"
+               MouseLeftButtonDown="ImageContainer_MouseLeftButtonDown"
+               MouseMove="ImageContainer_MouseMove"
+               MouseLeftButtonUp="ImageContainer_MouseLeftButtonUp">
+                <Image x:Name="ImageElement"
+                    Stretch="None" />
+                <Canvas x:Name="OverlayCanvas"
+                     IsHitTestVisible="True" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
