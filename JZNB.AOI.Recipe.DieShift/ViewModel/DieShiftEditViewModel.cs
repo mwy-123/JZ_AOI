@@ -70,9 +70,9 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         [RelayCommand]
         private void TestAddMark()
         {
-            var c = Rectangles.Select(x=>x.Center);
+            var c = Rectangles.FirstOrDefault().Center;
 
-            ImageRectangle rect = new ImageRectangle(300,300,200,200,"mark2");
+            ImageRectangle rect = new ImageRectangle(300,300,50,50,"mark2");
             Rectangles.Add(rect);
         }
 

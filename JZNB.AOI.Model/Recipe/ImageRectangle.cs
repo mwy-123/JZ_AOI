@@ -103,10 +103,10 @@ namespace JZNB.AOI.Model.Recipe
             Name = name ?? $"Rect_{Guid.NewGuid():N}".Substring(0, 8);
         }
 
-        public Point Center => new Point(X + Width / 2, Y + Height / 2);
+        public Point Center => new Point(X , Y );
 
         public event PropertyChangedEventHandler PropertyChanged;
-
+      
         protected virtual void OnPropertyChanged(string propertyName)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));

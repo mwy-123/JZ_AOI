@@ -396,11 +396,18 @@ namespace JZNB.AOI.Controls.Views.Recipe
             // 对于在图像上的矩形，需要考虑图像的缩放和位移
             if (imageRect.IsOnImage)
             {
-                // 将图像像素坐标转换为屏幕/画布坐标 
-                var screenX = imageRect.X * CurrentScale + ImageTranslateTransform.X;
-                var screenY = imageRect.Y * CurrentScale + ImageTranslateTransform.Y;
+                // 说明：模型中 ImageRectangle.X/Y 表示的是图像像素坐标中的中心点（非左上角）。
+                // 因此在转换到画布坐标时，需要减去宽高的一半（注意单位：先缩放宽高，再减去）。
                 var screenWidth = imageRect.Width * CurrentScale;
                 var screenHeight = imageRect.Height * CurrentScale;
+
+                // 中心点对应的屏幕坐标
+                var centerScreenX = imageRect.X * CurrentScale + ImageTranslateTransform.X;
+                var centerScreenY = imageRect.Y * CurrentScale + ImageTranslateTransform.Y;
+
+                // 左上角 = 中心 - 半宽高
+                var screenX = centerScreenX - screenWidth / 2.0;
+                var screenY = centerScreenY - screenHeight / 2.0;
 
                 Canvas.SetLeft(rectangle, screenX);
                 Canvas.SetTop(rectangle, screenY);
@@ -409,7 +416,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
             }
             else
             {
-                // 不在图像上的矩形：直接使用屏幕坐标
+                // 不在图像上的矩形：直接使用屏幕坐标（仍然假设 X/Y 为左上角）
                 Canvas.SetLeft(rectangle, imageRect.X);
                 Canvas.SetTop(rectangle, imageRect.Y);
                 rectangle.Width = imageRect.Width;
@@ -822,10 +829,16 @@ namespace JZNB.AOI.Controls.Views.Recipe
         {
             if (rect.IsOnImage)
             {
-                var screenX = rect.X * CurrentScale + ImageTranslateTransform.X;
-                var screenY = rect.Y * CurrentScale + ImageTranslateTransform.Y;
+                // 这里同样把 X/Y 当作图像像素坐标的中心点来计算屏幕显示范围
                 var screenWidth = rect.Width * CurrentScale;
                 var screenHeight = rect.Height * CurrentScale;
+
+                var centerScreenX = rect.X * CurrentScale + ImageTranslateTransform.X;
+                var centerScreenY = rect.Y * CurrentScale + ImageTranslateTransform.Y;
+
+                var screenX = centerScreenX - screenWidth / 2.0;
+                var screenY = centerScreenY - screenHeight / 2.0;
+
                 return new Rect(screenX, screenY, screenWidth, screenHeight);
             }
             else
