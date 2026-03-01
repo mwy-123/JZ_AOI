@@ -72,7 +72,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         {
             var c = Rectangles.FirstOrDefault().Center;
             var cd = new Position2D(c.X / _imageScaleWidth, c.Y/_imageScaleHeight); 
-            ImageRectangle rect = new ImageRectangle(300,300,50,50,"mark2");
+            ImageRectangle rect = new ImageRectangle(300,300,300,0,"mark2");
             Rectangles.Add(rect);
            // Rectangles.Clear();
 
@@ -106,6 +106,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                         {
                             LensKeys.Add(len.Name);
                         }
+                        SelectedLensKey = LensKeys.FirstOrDefault();
                     }
                 }
             }
@@ -152,6 +153,9 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                         {
                             SelectedMarkFindArg = _selectedMark.FindNCCModelArg;
                         }
+
+                        SelectedLensKey = _selectedMark.LensKey;
+                        SelectedCameraKey = _selectedMark.CameraKey;
                     }
                 }
             }
@@ -166,19 +170,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         [ObservableProperty]
         private bool _setCaliper2Enable;
 
-        [RelayCommand]
-        private void CaliperNumberChanged()
-        {
-            if(SelectedMark.CaliperNumber == CaliperNumber.One)
-            {
-                SetCaliper2Enable = false;
-            }
-            else
-            {
-                SetCaliper2Enable = true;
-            }
-
-        }
+  
 
         private bool isShowModelFindArg = false;
         public bool IsShowModelFindArg
@@ -1302,6 +1294,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             {
                 CameraKeys.Add(camera);
             }
+            SelectedCameraKey = CameraKeys.FirstOrDefault();
             IsEnable = _dieShift.IsEnable;
             IsHeightMeasure = _dieShift.IsHeightMeasure;
             IsYAxisReflection = _dieShift.IsYAxisReflection;
@@ -1323,7 +1316,11 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             {
                 MeasureDies.Add(die);
             }
-
+            Rectangles.Clear();
+            foreach (var rect in _dieShift.MarkRectangles)
+            {
+                Rectangles.Add(rect);
+            }
 
             InitMeasureFuncs();
 
@@ -1356,6 +1353,8 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 _dieShift.MarkPositions = UnitAllMarks.ToList();
                 _dieShift.CoordinatesInfos = Coordinates.ToList();
                 _dieShift.MeasureDies = MeasureDies.ToList();
+                _dieShift.MarkRectangles.Clear();
+                _dieShift.MarkRectangles = Rectangles.ToList();
 
                 SaveRecipeDataEvent?.Invoke(_currentRecipe);
             }

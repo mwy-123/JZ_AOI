@@ -108,7 +108,9 @@ namespace JZNB.AOI.Model.RecipeModel
                 SetProperty(ref markPositions, value);
             }
         }
-        
+        public List<int> Mynumber { get; set; } = new List<int>();
+        public List<ImageRectangle> MarkRectangles { get; set; } = new List<ImageRectangle>();
+    
         //可选的坐标系（基准）
         private List<CoordinatesInfo> coordinatesInfos = new List<CoordinatesInfo>();
         public List<CoordinatesInfo> CoordinatesInfos

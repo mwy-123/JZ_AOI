@@ -23,7 +23,7 @@
                 <Grid x:Name="ContentGrid" 
                       Background="Transparent"
                       SizeChanged="ContentGrid_SizeChanged">
-             
+
                     <!-- 图像容器（可拖拽） -->
                     <Border x:Name="ImageContainer"
                             Width="auto"
@@ -77,7 +77,7 @@
                     <TextBlock x:Name="MousePos" HorizontalAlignment="Left" MinWidth="100"   Foreground="White"  FontSize="8"/>
                     <TextBlock Text="拖拽图像 | 拖拽矩形 | Ctrl+滚轮缩放" HorizontalAlignment="Center"  Foreground="White"  FontSize="8"/>
                 </StackPanel>
-    
+
             </Border>
         </Grid>
     </Grid>
