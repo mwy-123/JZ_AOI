@@ -275,10 +275,13 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 mat.Dispose();
                 return;
             }
-            var unitCentre = templateUnit.StagePosition;
+            var unitCentre = new Position2D();
+            unitCentre.X = templateUnit.StagePosition.X;
+            unitCentre.Y = templateUnit.StagePosition.Y;
+
             var waferOffset = _currentRecipe.WaferOffsetAlignmentByMark.NowWaferOffset;
-            unitCentre.X = unitCentre.X - waferOffset.X;
-            unitCentre.Y = unitCentre.Y - waferOffset.Y;
+            unitCentre.X = unitCentre.X + waferOffset.X;
+            unitCentre.Y = unitCentre.Y + waferOffset.Y;
            
             foreach (var rect in Rectangles)
             {
@@ -298,7 +301,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                         //获取相机镜头偏移量
                         lensOffset = SynthesisService.GetOffsetByKey(mark.CameraKey, mark.LensKey, _currentRecipe.WaferUnitInfo.UnitImageCameraKey, _currentRecipe.WaferUnitInfo.UnitImageLensKey);
                         markStagePos.X =  markStagePos.X - lensOffset.X;
-                        markStagePos.Y = markStagePos.X - lensOffset.X;
+                        markStagePos.Y = markStagePos.Y - lensOffset.Y;
 
                         var waferLensOffset = SynthesisService.GetOffsetByKey(mark.CameraKey, mark.LensKey, _currentRecipe.WaferMapInfo.WaferMapCameraKey, _currentRecipe.WaferMapInfo.WaferMapLensKey); ;
                         var unitPosCopy = new Position2D();
@@ -306,8 +309,8 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                         unitPosCopy.Y = unitCentre.Y - waferLensOffset.Y;
 
                         //取相对位置 Unit中心 减去当前Mark位置
-                        mark.X = unitCentre.X - markStagePos.X;
-                        mark.Y = unitCentre.Y - markStagePos.Y;
+                        mark.X = unitPosCopy.X - markStagePos.X;
+                        mark.Y = unitPosCopy.Y - markStagePos.Y;
                         mark.Z = _currentRecipe.WaferUnitInfo.GrabUnitZPosition + lensOffset.Z;
                     }
                 }
@@ -476,10 +479,13 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 LogService.Error($"模板Unit没有查询到: {cr}", "DieShiftEdit");
                 return;
             }
-            var unitCentre = templateUnit.StagePosition;
+            var unitCentre = new Position2D();
+            unitCentre.X =  templateUnit.StagePosition.X;
+            unitCentre.Y = templateUnit.StagePosition.Y;
+
             var waferOffset = _currentRecipe.WaferOffsetAlignmentByMark.NowWaferOffset;
-            unitCentre.X = unitCentre.X - waferOffset.X;
-            unitCentre.Y = unitCentre.Y - waferOffset.Y;
+            unitCentre.X = unitCentre.X + waferOffset.X;
+            unitCentre.Y = unitCentre.Y + waferOffset.Y;
 
             //加上镜头偏移
             var waferLensOffset = SynthesisService.GetOffsetByKey(SelectedMark.CameraKey, SelectedMark.LensKey, _currentRecipe.WaferMapInfo.WaferMapCameraKey, _currentRecipe.WaferMapInfo.WaferMapLensKey); ;
@@ -640,9 +646,9 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             //保存模板
             string modelExt = SelectedMark.IsUseShapeModel ? ".shm" : ".ncm";
             string tempelateSavePath = Path.Combine(_currentRecipe.RecipeAttachmentPath, _dieShift.Name, SelectedMark.Name + modelExt);
-            string imgPath = Path.Combine(_currentRecipe.RecipeRunningDirPath, _dieShift.Name, SelectedMark.Name + ".bmp"); ;
+            string imgPath = Path.Combine(_currentRecipe.RecipeRunningDirPath, _dieShift.Name, SelectedMark.Name + ".bmp");
 
-            var dir = Directory.GetDirectories(tempelateSavePath);
+            //var dir = Directory.GetDirectories(tempelateSavePath);
             if (!Directory.Exists(Path.Combine(_currentRecipe.RecipeAttachmentPath, _dieShift.Name)))
             {
                 Directory.CreateDirectory(Path.Combine(_currentRecipe.RecipeAttachmentPath, _dieShift.Name));
@@ -653,10 +659,10 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             }
             CurrentFrameData.ToBitmap().Save(imgPath, ImageFormat.Bmp);
             var modelRoi = GetROIByName(modelRoiName);
-            var line1Roi = GetROIByName(modelRoiName);
-            var line2Roi = GetROIByName(modelRoiName);
-            var line3Roi = GetROIByName(modelRoiName);
-            var line4Roi = GetROIByName(modelRoiName);
+            var line1Roi = GetROIByName(line1RoiName);
+            var line2Roi = GetROIByName(line2RoiName);
+            var line3Roi = GetROIByName(line3RoiName);
+            var line4Roi = GetROIByName(line4RoiName);
 
             if (modelRoi == null)
             {
@@ -734,11 +740,19 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             {
                 return;
             }
-            if(CurrentFrameData == null)
-            {
-                CurrentFrameData = SelectedCamera.GrabOne(3000);
-            }
+
+            GrabMarkImage();
+
             var top = HalconService.GetMarkeLocal(CurrentFrameData, topCaliper);
+            var tempPos =new Position2D(top.x, top.y);
+            var scale = CameraService.GetPixelEquivalentByCameraAndLens(_currentRecipe.WaferUnitInfo.UnitImageCameraKey, _currentRecipe.WaferUnitInfo.UnitImageLensKey);
+            var cameraSize = new Position2D(CameraService.GetCamera(SelectedCameraKey).Config.Width, CameraService.GetCamera(SelectedCameraKey).Config.Height);
+
+            var pos = HalconService.GetTemplatePosOfStage(tempPos,SelectedMark,(int) cameraSize.X, (int)cameraSize.Y,new Position2D(scale.X, scale.Y));
+
+            MotionService.AxesAbsMove2D(pos);
+            //计算实际机械坐标
+            ;
         }
         #endregion
 
