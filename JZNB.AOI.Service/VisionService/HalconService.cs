@@ -1,4 +1,5 @@
-﻿using HalconDotNet;
+﻿using CommunityToolkit.Mvvm.Messaging;
+using HalconDotNet;
 using JZ.AOI.Common;
 using JZNB.AOI.Common;
 using JZNB.AOI.Logging;
@@ -1579,6 +1580,8 @@ namespace JZNB.AOI.Service.VisionService
                     TransformRectangle2(homMat2D, roi.Row, roi.Col, roi.Phi, roi.Length1, roi.Length2,
                         out row, out col, out phi, out length1, out length2);
 
+                    HOperatorSet.GenRectangle2(out HObject rectangle, row, col, phi, length1, length2);
+
                     // 创建变换后的临时 ROI（不修改原始 ROI）
                     RoiItem transformedRoi = new RoiItem
                     {
@@ -1607,6 +1610,9 @@ namespace JZNB.AOI.Service.VisionService
                     // 存储边缘点（注意：这里不能立即释放 resultRow 和 resultCol）
                     allResultRows.Add(resultRow);
                     allResultCols.Add(resultCol);
+
+
+                    HOperatorSet.GenCrossContourXld(out HObject cross123, resultRow, resultCol, 10, 0);
 
                     // 释放 regions
                     regions.Dispose();
@@ -1871,6 +1877,7 @@ namespace JZNB.AOI.Service.VisionService
             newEndCol2.Dispose();
         }
 
+
         /// <summary>
         /// 根据两组边缘点拟合直线并计算交点
         /// </summary>
@@ -1879,7 +1886,11 @@ namespace JZNB.AOI.Service.VisionService
         /// <param name="x">输出：交点X坐标（列坐标）</param>
         /// <param name="y">输出：交点Y坐标（行坐标）</param>
         /// <returns>是否成功计算交点</returns>
-        public static bool FitLinesAndCalculateIntersection(List<HTuple> allResultRows, List<HTuple> allResultCols, out double x, out double y)
+        public static bool FitLinesAndCalculateIntersection(
+            List<HTuple> allResultRows,
+            List<HTuple> allResultCols,
+            out double x,
+            out double y)
         {
             // 初始化输出参数
             x = double.NaN;
@@ -1904,13 +1915,40 @@ namespace JZNB.AOI.Service.VisionService
 
             HObject contour1 = null;
             HObject contour2 = null;
+            HObject contour3 = null;
+            HObject contour4 = null;
+
+            HObject contour5 = null;
+            HObject contour6 = null;
+            HObject contour7 = null;
+            HObject contour8 = null;
+
+            HObject contour9 = null;
+            HObject contour10 = null;
+
+            // ========== 拟合两条直线（亚像素级别） ==========
+            HTuple rowBegin1 = null, colBegin1 = null, rowEnd1 = null, colEnd1 = null, nr1 = null, nc1 = null, dist1 = null;
+            HTuple rowBegin2 = null, colBegin2 = null, rowEnd2 = null, colEnd2 = null, nr2 = null, nc2 = null, dist2 = null;
+            HTuple rowBegin3 = null, colBegin3 = null, rowEnd3 = null, colEnd3 = null, nr3 = null, nc3 = null, dist3 = null;
+            HTuple rowBegin4 = null, colBegin4 = null, rowEnd4 = null, colEnd4 = null, nr4 = null, nc4 = null, dist4 = null;
+
+            HTuple rowBegin5 = null, colBegin5 = null, rowEnd5 = null, colEnd5 = null, nr5 = null, nc5 = null, dist5 = null;
+            HTuple rowBegin6 = null, colBegin6 = null, rowEnd6 = null, colEnd6 = null, nr6 = null, nc6 = null, dist6 = null;
+            HTuple rowBegin7 = null, colBegin7 = null, rowEnd7 = null, colEnd7 = null, nr7 = null, nc7 = null, dist7 = null;
+            HTuple rowBegin8 = null, colBegin8 = null, rowEnd8 = null, colEnd8 = null, nr8 = null, nc8 = null, dist8 = null;
+
+            HTuple rowBegin9 = null, colBegin9 = null, rowEnd9 = null, colEnd9 = null, nr9 = null, nc9 = null, dist9 = null;
+            HTuple rowBegin10 = null, colBegin10 = null, rowEnd10 = null, colEnd10 = null, nr10 = null, nc10 = null, dist10 = null;
+
+
+            HTuple intersectRow = new HTuple(), intersectCol = new HTuple(), isParallel = new HTuple();
+            HTuple intersectRow1 = new HTuple(), intersectCol1 = new HTuple(), isParallel1 = new HTuple();
+
+            HTuple intersectRow3 = new HTuple(), intersectCol3 = new HTuple(), isParallel3 = new HTuple();
+            HTuple intersectRow4 = new HTuple(), intersectCol4 = new HTuple(), isParallel4 = new HTuple();
 
             try
             {
-                // ========== 拟合两条直线（亚像素级别） ==========
-                HTuple rowBegin1, colBegin1, rowEnd1, colEnd1, nr1, nc1, dist1;
-                HTuple rowBegin2, colBegin2, rowEnd2, colEnd2, nr2, nc2, dist2;
-
                 // 拟合第一条直线
                 HOperatorSet.GenContourPolygonXld(out contour1, allResultRows[0], allResultCols[0]);
                 HOperatorSet.FitLineContourXld(
@@ -1933,22 +1971,195 @@ namespace JZNB.AOI.Service.VisionService
                     out rowEnd2, out colEnd2,
                     out nr2, out nc2, out dist2);
 
-                // ========== 计算两条直线的交点（亚像素级别） ==========
-                HTuple intersectRow, intersectCol, isParallel;
-                HOperatorSet.IntersectionLines(
-                    rowBegin1.D, colBegin1.D, rowEnd1.D, colEnd1.D,
-                    rowBegin2.D, colBegin2.D, rowEnd2.D, colEnd2.D,
-                    out intersectRow, out intersectCol, out isParallel);
-
-                // 检查是否平行（无交点）
-                if (isParallel.I == 1)
+                if ((allResultRows.Count == 4 && allResultCols.Count == 4) || (allResultRows.Count == 8 && allResultCols.Count == 8))
                 {
-                    return false;
+                    // 拟合第二条直线
+                    HOperatorSet.GenContourPolygonXld(out contour3, allResultRows[2], allResultCols[2]);
+                    HOperatorSet.FitLineContourXld(
+                        contour3,
+                        "tukey",
+                        -1,
+                        0, 5, 2,
+                        out rowBegin3, out colBegin3,
+                        out rowEnd3, out colEnd3,
+                        out nr3, out nc3, out dist3);
+
+
+                    // 拟合第二条直线
+                    HOperatorSet.GenContourPolygonXld(out contour4, allResultRows[3], allResultCols[3]);
+                    HOperatorSet.FitLineContourXld(
+                        contour4,
+                        "tukey",
+                        -1,
+                        0, 5, 2,
+                        out rowBegin4, out colBegin4,
+                        out rowEnd4, out colEnd4,
+                        out nr4, out nc4, out dist4);
                 }
 
-                // 设置输出值 (Col = X, Row = Y)
-                x = intersectCol.D;
-                y = intersectRow.D;
+
+                if (allResultRows.Count == 8 && allResultCols.Count == 8)
+                {
+                    // 拟合第二条直线
+                    HOperatorSet.GenContourPolygonXld(out contour5, allResultRows[4], allResultCols[4]);
+                    HOperatorSet.FitLineContourXld(
+                        contour5,
+                        "tukey",
+                        -1,
+                        0, 5, 2,
+                        out rowBegin5, out colBegin5,
+                        out rowEnd5, out colEnd5,
+                        out nr5, out nc5, out dist5);
+
+
+                    // 拟合第二条直线
+                    HOperatorSet.GenContourPolygonXld(out contour6, allResultRows[5], allResultCols[5]);
+                    HOperatorSet.FitLineContourXld(
+                        contour6,
+                        "tukey",
+                        -1,
+                        0, 5, 2,
+                        out rowBegin6, out colBegin6,
+                        out rowEnd6, out colEnd6,
+                        out nr6, out nc6, out dist6);
+
+                    HOperatorSet.GenContourPolygonXld(out contour7, allResultRows[6], allResultCols[6]);
+                    HOperatorSet.FitLineContourXld(
+                        contour7,
+                        "tukey",
+                        -1,
+                        0, 5, 2,
+                        out rowBegin7, out colBegin7,
+                        out rowEnd7, out colEnd7,
+                        out nr7, out nc7, out dist7);
+
+                    HOperatorSet.GenContourPolygonXld(out contour8, allResultRows[7], allResultCols[7]);
+                    HOperatorSet.FitLineContourXld(
+                        contour8,
+                        "tukey",
+                        -1,
+                        0, 5, 2,
+                        out rowBegin8, out colBegin8,
+                        out rowEnd8, out colEnd8,
+                        out nr8, out nc8, out dist8);
+                }
+
+
+                double rowPos = 0, colPos = 0;
+                switch (allResultRows.Count)
+                {
+                    case 2:
+                        // ========== 计算两条直线的交点（亚像素级别） ==========
+
+                        HOperatorSet.IntersectionLines(
+                            rowBegin1.D, colBegin1.D, rowEnd1.D, colEnd1.D,
+                            rowBegin2.D, colBegin2.D, rowEnd2.D, colEnd2.D,
+                            out intersectRow, out intersectCol, out isParallel);
+
+                        rowPos = intersectRow;
+                        colPos = intersectCol;
+
+                        // 检查是否平行（无交点）
+                        if (isParallel.I == 1)
+                        {
+                            return false;
+                        }
+
+                        break;
+                    case 4:
+                        HOperatorSet.IntersectionLines(
+                            rowBegin3.D, colBegin3.D, rowEnd3.D, colEnd3.D,
+                            rowBegin4.D, colBegin4.D, rowEnd4.D, colEnd4.D,
+                            out intersectRow1, out intersectCol1, out isParallel1);
+
+                        HOperatorSet.IntersectionLines(
+                            rowBegin1.D, colBegin1.D, rowEnd1.D, colEnd1.D,
+                            rowBegin2.D, colBegin2.D, rowEnd2.D, colEnd2.D,
+                            out intersectRow, out intersectCol, out isParallel);
+
+                        rowPos = (intersectRow1 + intersectRow) / 2;
+                        colPos = (intersectCol1 + intersectCol) / 2;
+
+                        break;
+
+                    case 8:
+                        HOperatorSet.IntersectionLines(
+                            rowBegin3.D, colBegin3.D, rowEnd3.D, colEnd3.D,
+                            rowBegin4.D, colBegin4.D, rowEnd4.D, colEnd4.D,
+                            out intersectRow1, out intersectCol1, out isParallel1);
+
+
+                        HOperatorSet.IntersectionLines(
+                            rowBegin1.D, colBegin1.D, rowEnd1.D, colEnd1.D,
+                            rowBegin2.D, colBegin2.D, rowEnd2.D, colEnd2.D,
+                            out intersectRow, out intersectCol, out isParallel);
+
+
+                        HOperatorSet.IntersectionLines(
+                            rowBegin5.D, colBegin5.D, rowEnd5.D, colEnd5.D,
+                            rowBegin6.D, colBegin6.D, rowEnd6.D, colEnd6.D,
+                            out intersectRow3, out intersectCol3, out isParallel3);
+
+
+                        HOperatorSet.IntersectionLines(
+                            rowBegin7.D, colBegin7.D, rowEnd7.D, colEnd7.D,
+                            rowBegin8.D, colBegin8.D, rowEnd8.D, colEnd8.D,
+                            out intersectRow4, out intersectCol4, out isParallel4);
+
+
+                        //拟合两条直线  找交点
+
+                        // 假设你有一组点的行、列坐标数组（比如2个点或多个点）
+                        double[] rowPoints = new double[] { intersectRow, intersectRow4 }; // 点的行坐标
+                        double[] colPoints = new double[] { intersectCol, intersectCol4 };  // 点的列坐标
+
+
+                        HOperatorSet.GenContourPolygonXld(out contour9, rowPoints, colPoints);
+                        HOperatorSet.FitLineContourXld(
+                            contour9,
+                            "tukey",
+                            -1,
+                            0, 5, 2,
+                            out rowBegin9, out colBegin9,
+                            out rowEnd9, out colEnd9,
+                            out nr9, out nc9, out dist9);
+
+
+                        double[] rowPoints1 = new double[] { intersectRow1, intersectRow3 }; // 点的行坐标
+                        double[] colPoints1 = new double[] { intersectCol1, intersectCol3 };  // 点的列坐标
+
+
+                        HOperatorSet.GenContourPolygonXld(out contour10, rowPoints1, colPoints1);
+                        HOperatorSet.FitLineContourXld(
+                            contour10,
+                            "tukey",
+                            -1,
+                            0, 5, 2,
+                            out rowBegin10, out colBegin10,
+                            out rowEnd10, out colEnd10,
+                            out nr10, out nc10, out dist10);
+
+                        HOperatorSet.IntersectionLines(
+                            rowBegin9.D, colBegin9.D, rowEnd9.D, colEnd9.D,
+                            rowBegin10.D, colBegin10.D, rowEnd10.D, colEnd10.D,
+                            out intersectRow, out intersectCol, out isParallel);
+
+                        rowPos = intersectRow;
+                        colPos = intersectCol;
+
+                        // 检查是否平行（无交点）
+                        if (isParallel.I == 1)
+                        {
+                            return false;
+                        }
+                        break;
+                }
+
+                HOperatorSet.GenCrossContourXld(out HObject cross, rowPos, colPos, 20, 0);
+
+                // 设置输出值 (Column = X, Row = Y)
+                x = colPos;
+                y = rowPos;
 
                 return true;
             }
@@ -1962,8 +2173,109 @@ namespace JZNB.AOI.Service.VisionService
             }
             finally
             {
+
                 contour1?.Dispose();
                 contour2?.Dispose();
+                contour3?.Dispose();
+                contour4?.Dispose();
+                contour5?.Dispose();
+                contour6?.Dispose();
+                contour7?.Dispose();
+                contour8?.Dispose();
+                contour9?.Dispose();
+                contour10?.Dispose();
+
+                intersectRow?.Dispose();
+                intersectCol?.Dispose();
+                isParallel?.Dispose();
+                intersectRow1?.Dispose();
+                intersectCol1?.Dispose();
+                isParallel1?.Dispose();
+
+                intersectRow3?.Dispose();
+                intersectCol3?.Dispose();
+                isParallel3?.Dispose();
+                intersectRow4?.Dispose();
+                intersectCol4?.Dispose();
+                isParallel4?.Dispose();
+
+                rowBegin1?.Dispose();
+                colBegin1?.Dispose();
+                rowEnd1?.Dispose();
+                colEnd1?.Dispose();
+                nr1?.Dispose();
+                nc1?.Dispose();
+                dist1?.Dispose();
+                rowBegin2?.Dispose();
+                colBegin2?.Dispose();
+                rowEnd2?.Dispose();
+                colEnd2?.Dispose();
+                nr2?.Dispose();
+                nc2?.Dispose();
+                dist2?.Dispose();
+                rowBegin3?.Dispose();
+                colBegin3?.Dispose();
+                rowEnd3?.Dispose();
+                colEnd3?.Dispose();
+                nr3?.Dispose();
+                nc3?.Dispose();
+                dist3?.Dispose();
+                rowBegin4?.Dispose();
+                colBegin4?.Dispose();
+                rowEnd4?.Dispose();
+                colEnd4?.Dispose();
+                nr4?.Dispose();
+                nc4?.Dispose();
+                dist4?.Dispose();
+
+
+                rowBegin5?.Dispose();
+                colBegin5?.Dispose();
+                rowEnd5?.Dispose();
+                colEnd5?.Dispose();
+                nr5?.Dispose();
+                nc5?.Dispose();
+                dist5?.Dispose();
+
+                rowBegin6?.Dispose();
+                colBegin6?.Dispose();
+                rowEnd6?.Dispose();
+                colEnd6?.Dispose();
+                nr6?.Dispose();
+                nc6?.Dispose();
+                dist6?.Dispose();
+
+                rowBegin7?.Dispose();
+                colBegin7?.Dispose();
+                rowEnd7?.Dispose();
+                colEnd7?.Dispose();
+                nr7?.Dispose();
+                nc7?.Dispose();
+                dist7?.Dispose();
+
+                rowBegin8?.Dispose();
+                colBegin8?.Dispose();
+                rowEnd8?.Dispose();
+                colEnd8?.Dispose();
+                nr8?.Dispose();
+                nc8?.Dispose();
+                dist8?.Dispose();
+
+                rowBegin4?.Dispose();
+                colBegin4?.Dispose();
+                rowEnd4?.Dispose();
+                colEnd4?.Dispose();
+                nr4?.Dispose();
+                nc4?.Dispose();
+                dist4?.Dispose();
+
+                rowBegin4?.Dispose();
+                colBegin4?.Dispose();
+                rowEnd4?.Dispose();
+                colEnd4?.Dispose();
+                nr4?.Dispose();
+                nc4?.Dispose();
+                dist4?.Dispose();
             }
         }
 
