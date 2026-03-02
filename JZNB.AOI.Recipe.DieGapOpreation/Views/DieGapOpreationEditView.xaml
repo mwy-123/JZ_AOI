@@ -411,7 +411,7 @@ Grid.ColumnSpan="4" Margin="10" Grid.RowSpan="4"/>
                             </Grid.ColumnDefinitions>
 
                             <Border Grid.Column="0" BorderBrush="Gray" BorderThickness="1" Background="LightGray" Padding="4">
-                                <local1:WaferMapControl ItemsSource="{Binding WaferUnits}"
+                                <local1:WaferMap ItemSource="{Binding WaferUnits}"
                                        SelectedUnit="{Binding SelectedWaferMapUnit, Mode=TwoWay}"/>
                             </Border>
 
