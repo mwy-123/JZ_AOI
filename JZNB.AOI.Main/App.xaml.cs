@@ -416,7 +416,8 @@ namespace JZNB.AOI.Main
 
             NavService.Container.AddSingleton<SensorViewModel>();
             NavService.Container.AddSingleton<IHeightMeasureSensorService, STILSensorService>();
-
+            NavService.Container.AddSingleton<IThicknessMeasureSensorService, MICSensorService>();
+            
 
             NavService.Container.AddSingleton<IMeasureService, MeasureService>();
             NavService.Container.AddSingleton<ICaliService, CaliService>();

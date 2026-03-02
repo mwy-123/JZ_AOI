@@ -93,6 +93,10 @@ namespace JZNB.AOI.Model.Recipe
                 }
             }
         }
+        public ImageRectangle()
+        {
+
+        }
 
         public ImageRectangle(double x, double y, double width, double height, string name = null)
         {
@@ -111,10 +115,43 @@ namespace JZNB.AOI.Model.Recipe
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
-
+        public ImageRectangleData GetData()
+        {
+            return new ImageRectangleData(X,Y,Width,Height,Name,IsOnImage);
+        }
         public override string ToString()
         {
             return $"{Name}: [{X:F1}, {Y:F1}, {Width:F1}, {Height:F1}]";
         }
     }
+
+    public class ImageRectangleData
+    {
+        public ImageRectangleData(double x, double y, double width, double height, string name, bool isOnImage)
+        {
+            X = x;
+            Y = y;
+            Width = width;
+            Height = height;
+            Name = name;
+            IsOnImage = isOnImage;
+        }
+        public ImageRectangleData()
+        {
+
+        }
+
+        public double X { get; set; }
+        public double Y { get; set; }
+        public double Width { get; set; }
+        public double Height { get; set; }
+        public string Name{ get; set; }
+        public bool IsOnImage { get; set; } = true;
+        public ImageRectangle GetRect()
+        {
+            return new ImageRectangle(X, Y, Width, Height, Name );
+        }
+    }
+
+
 }

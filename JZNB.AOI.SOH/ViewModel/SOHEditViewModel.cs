@@ -13,6 +13,7 @@ using JZNB.AOI.Logging;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
 using JZNB.AOI.Model.Camera.ROI;
+using JZNB.AOI.Model.Recipe;
 using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.Model.Turret;
 using JZNB.AOI.Model.UIInteraction;
@@ -68,6 +69,9 @@ namespace JZNB.AOI.Recipe.SOH.ViewModel
         private CancellationTokenSource? _measureCancellationTokenSource;
         private DispatcherTimer? _refreshTimer;
 
+        [ObservableProperty]
+        private DrawWaferMapInfo _drawWaferMapInfo = new DrawWaferMapInfo();
+
         #endregion
 
         [ObservableProperty] private FrameData? unitMapImageSource;
@@ -108,6 +112,7 @@ namespace JZNB.AOI.Recipe.SOH.ViewModel
             var unit = _currentRecipe.WaferMapInfo.GetUnitByRowCol(unitRW);
             var waferUnitInfo = _currentRecipe.WaferUnitInfo;
             var waferInfo = _currentRecipe.WaferInfo;
+            DrawWaferMapInfo = _currentRecipe.WaferMapInfo.GetDrawWaferInfo();
             _crrentDieNum = waferInfo.DieCount;
             DieIndexList.Clear();
             for (int i = 0; i < _crrentDieNum; i++)

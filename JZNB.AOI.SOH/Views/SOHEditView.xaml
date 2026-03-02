@@ -6,7 +6,8 @@
              xmlns:hc="https://handyorg.github.io/handycontrol"
              xmlns:axis="clr-namespace:JZNB.AOI.Controls.Views.Motion;assembly=JZNB.AOI.Controls"
              xmlns:icon="http://metro.mahapps.com/winfx/xaml/iconpacks"
-             xmlns:wafermap="clr-namespace:JZNB.AOI.Controls.Views.Map.Test;assembly=JZNB.AOI.Controls"
+             xmlns:recipeControls="clr-namespace:JZNB.AOI.Controls.Views.Recipe;assembly=JZNB.AOI.Controls"
+             xmlns:waferMap="clr-namespace:JZNB.AOI.Controls.Views.Map;assembly=JZNB.AOI.Controls"
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.SOH.Views"
              xmlns:map="clr-namespace:JZNB.AOI.Controls.Views.Map.Warpage;assembly=JZNB.AOI.Controls"
              xmlns:cameraControls="clr-namespace:JZNB.AOI.Controls.Views.Camera;assembly=JZNB.AOI.Controls"
@@ -148,14 +149,14 @@
                                             VerticalAlignment="Center" 
                                             Margin="0,0,10,0"
                                             FontWeight="SemiBold"/>
-                                        <TextBox Text="{Binding CurrentMaxSOHValue, StringFormat={}{0:F3}}"
+                                        <TextBox Text="{Binding CurrentMinSOHValue, StringFormat={}{0:F3}}"
                                                  Width="100"
                                                  IsReadOnly="False" />
                                         <TextBlock Text="-"
                                                    VerticalAlignment="Center"
                                                    Margin="5,0,5,0"
                                                    FontWeight="SemiBold" />
-                                        <TextBox Text="{Binding CurrentMinSOHValue, StringFormat={}{0:F3}}"
+                                        <TextBox Text="{Binding CurrentMaxSOHValue, StringFormat={}{0:F3}}"
                                                  Width="100"
                                                  IsReadOnly="False" />
                                     </StackPanel>
@@ -283,140 +284,212 @@
                       Background="LightGray"
                       ShowsPreview="True" />
 
-        <!-- 主显示区域 - 上2/3图像显示，下1/3结果列表 -->
-        <Grid Grid.Column="2">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="2*" />
-                <!-- 上2/3 -->
-                <RowDefinition Height="5" />
-                <!-- 分隔符 -->
-                <RowDefinition Height="1*" />
-                <!-- 下1/3 -->
-            </Grid.RowDefinitions>
+        <!-- 使用TabControl包装现有内容 -->
+        <TabControl Grid.Column="2" 
+                    Background="White"
+                    BorderThickness="0">
 
-            <!-- 实时图像显示区域 -->
-            <hc:Card Grid.Row="0" 
-                     Margin="5"
-                     Effect="{StaticResource EffectShadow2}"
-                     BorderThickness="0">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-
-                    <!-- 图像显示标题 -->
-                    <DockPanel Grid.Row="0" Margin="10,8,10,8" LastChildFill="False">
-                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+            <!-- 主显示Tab -->
+            <TabItem Header="显示与结果">
+                <TabItem.HeaderTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
                             <icon:PackIconMaterial Kind="Monitor" 
-                                                   Width="18" Height="18" 
+                                                   Width="16" Height="16" 
                                                    VerticalAlignment="Center"
-                                                   Foreground="{StaticResource PrimaryBrush}" />
-                            <TextBlock Text="UnitMap" 
-                                       FontSize="14" 
-                                       FontWeight="Bold" 
-                                       Margin="8,0,0,0" 
-                                       VerticalAlignment="Center"
-                                       Foreground="{StaticResource PrimaryTextBrush}" />
+                                                   Margin="0,0,5,0"/>
+                            <TextBlock Text="显示与结果" VerticalAlignment="Center"/>
                         </StackPanel>
-                    </DockPanel>
+                    </DataTemplate>
+                </TabItem.HeaderTemplate>
 
-                    <!-- 图像显示区域 -->
-                    <Border Grid.Row="1" 
-                            Margin="5"
-                            Background="Black"
-                            CornerRadius="4">
-                        <cameraControls:ImageDisplayView FrameData="{Binding UnitMapImageSource}"
-                                                                 DisplayService="{Binding UnitMapDisplayService, Mode=TwoWay}"
-                                                                 HorizontalAlignment="Stretch"
-                                                                 VerticalAlignment="Stretch"/>
-                    </Border>
-                </Grid>
-            </hc:Card>
-
-            <!-- 水平分割线 -->
-            <GridSplitter Grid.Row="1"
-                          Height="5"
-                          HorizontalAlignment="Stretch"
-                          VerticalAlignment="Center"
-                          Background="LightGray"
-                          ShowsPreview="True" />
-
-            <!-- 结果列表区域 -->
-            <hc:Card Grid.Row="2" 
-                     Margin="5"
-                     Effect="{StaticResource EffectShadow2}"
-                     BorderThickness="0">
                 <Grid>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
+                        <RowDefinition Height="2*" />
+                        <!-- 上2/3 -->
+                        <RowDefinition Height="5" />
+                        <!-- 分隔符 -->
+                        <RowDefinition Height="1*" />
+                        <!-- 下1/3 -->
                     </Grid.RowDefinitions>
 
-                    <!-- 结果列表标题 -->
-                    <DockPanel Grid.Row="0" Margin="10,8,10,8" LastChildFill="False">
-                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-                            <icon:PackIconMaterial Kind="FormatListBulleted" 
-                                                   Width="18" Height="18" 
-                                                   VerticalAlignment="Center"
-                                                   Foreground="{StaticResource PrimaryBrush}" />
-                            <TextBlock Text="测量结果" 
-                                       FontSize="14" 
-                                       FontWeight="Bold" 
-                                       Margin="8,0,0,0" 
-                                       VerticalAlignment="Center"
-                                       Foreground="{StaticResource PrimaryTextBrush}" />
-                        </StackPanel>
+                    <!-- 实时图像显示区域 -->
+                    <hc:Card Grid.Row="0" 
+                             Margin="5"
+                             Effect="{StaticResource EffectShadow2}"
+                             BorderThickness="0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
 
-                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                            <Button Content="清空" 
-                                    Margin="5,0"
-                                    Padding="8,4"
-                                    Background="Transparent"
-                                    BorderBrush="{StaticResource BorderBrush}"
-                                    VerticalAlignment="Center"
-                                    FontSize="12"/>
-                            <Button Content="导出" 
-                                    Margin="5,0,0,0"
-                                    Padding="8,4"
-                                    Background="{StaticResource PrimaryBrush}"
-                                    Foreground="White"
-                                    BorderThickness="0"
-                                    VerticalAlignment="Center"
-                                    FontSize="12"/>
-                        </StackPanel>
-                    </DockPanel>
+                            <!-- 图像显示标题 -->
+                            <DockPanel Grid.Row="0" Margin="10,8,10,8" LastChildFill="False">
+                                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                                    <icon:PackIconMaterial Kind="Monitor" 
+                                                           Width="18" Height="18" 
+                                                           VerticalAlignment="Center"
+                                                           Foreground="{StaticResource PrimaryBrush}" />
+                                    <TextBlock Text="UnitMap" 
+                                               FontSize="14" 
+                                               FontWeight="Bold" 
+                                               Margin="8,0,0,0" 
+                                               VerticalAlignment="Center"
+                                               Foreground="{StaticResource PrimaryTextBrush}" />
+                                </StackPanel>
+                            </DockPanel>
 
-                    <!-- 结果列表 -->
-                    <DataGrid Grid.Row="1" 
-                               Margin="10,5,10,10"
-                               AutoGenerateColumns="False"
-                               CanUserAddRows="False"
-                               CanUserDeleteRows="False"
-                               IsReadOnly="True"
-                               GridLinesVisibility="Horizontal"
-                               HeadersVisibility="Column"
-                               SelectionMode="Single"
-                               FontSize="12"
-                               ItemsSource="{Binding SOHResults}">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="Unit行" Binding="{Binding UnitRow}" Width="80"/>
-                            <DataGridTextColumn Header="Unit列" Binding="{Binding UnitCol}" Width="80"/>
-                            <DataGridTextColumn Header="Die ID" Binding="{Binding DieID}" Width="60"/>
-                            <DataGridTextColumn Header="芯片测高点X" Binding="{Binding DieMeasurePointX, StringFormat=F3}" Width="100"/>
-                            <DataGridTextColumn Header="芯片测高点Y" Binding="{Binding DieMeasurePointY, StringFormat=F3}" Width="100"/>
-                            <DataGridTextColumn Header="芯片测高点Z" Binding="{Binding DieMeasurePointZ, StringFormat=F3}" Width="100"/>
-                            <DataGridTextColumn Header="基板测高点X" Binding="{Binding BoardMeasurePointX, StringFormat=F3}" Width="100"/>
-                            <DataGridTextColumn Header="基板测高点Y" Binding="{Binding BoardMeasurePointY, StringFormat=F3}" Width="100"/>
-                            <DataGridTextColumn Header="基板测高点Z" Binding="{Binding BoardMeasurePointZ, StringFormat=F3}" Width="100"/>
-                            <DataGridTextColumn Header="测厚点X" Binding="{Binding ThicknessMeasurePointX, StringFormat=F3}" Width="100"/>
-                            <DataGridTextColumn Header="测厚点Y" Binding="{Binding ThicknessMeasurePointY, StringFormat=F3}" Width="100"/>
-                            <DataGridTextColumn Header="测厚点Z" Binding="{Binding ThicknessMeasurePointZ, StringFormat=F3}" Width="100"/>
-                            <DataGridTextColumn Header="SOH测量值" Binding="{Binding SOHMeasureValue, StringFormat=F3}" Width="100"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
+                            <!-- 图像显示区域 -->
+                            <Border Grid.Row="1" 
+                                    Margin="5"
+                                    Background="Black"
+                                    CornerRadius="4">
+                                <cameraControls:ImageDisplayView FrameData="{Binding UnitMapImageSource}"
+                                                                         DisplayService="{Binding UnitMapDisplayService, Mode=TwoWay}"
+                                                                         HorizontalAlignment="Stretch"
+                                                                         VerticalAlignment="Stretch"/>
+                            </Border>
+                        </Grid>
+                    </hc:Card>
+
+                    <!-- 水平分割线 -->
+                    <GridSplitter Grid.Row="1"
+                                  Height="5"
+                                  HorizontalAlignment="Stretch"
+                                  VerticalAlignment="Center"
+                                  Background="LightGray"
+                                  ShowsPreview="True" />
+
+                    <!-- 结果列表区域 -->
+                    <hc:Card Grid.Row="2" 
+                             Margin="5"
+                             Effect="{StaticResource EffectShadow2}"
+                             BorderThickness="0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <!-- 结果列表标题 -->
+                            <DockPanel Grid.Row="0" Margin="10,8,10,8" LastChildFill="False">
+                                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                                    <icon:PackIconMaterial Kind="FormatListBulleted" 
+                                                           Width="18" Height="18" 
+                                                           VerticalAlignment="Center"
+                                                           Foreground="{StaticResource PrimaryBrush}" />
+                                    <TextBlock Text="测量结果" 
+                                               FontSize="14" 
+                                               FontWeight="Bold" 
+                                               Margin="8,0,0,0" 
+                                               VerticalAlignment="Center"
+                                               Foreground="{StaticResource PrimaryTextBrush}" />
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                                    <Button Content="清空" 
+                                            Margin="5,0"
+                                            Padding="8,4"
+                                            Background="Transparent"
+                                            BorderBrush="{StaticResource BorderBrush}"
+                                            VerticalAlignment="Center"
+                                            FontSize="12"/>
+                                    <Button Content="导出" 
+                                            Margin="5,0,0,0"
+                                            Padding="8,4"
+                                            Background="{StaticResource PrimaryBrush}"
+                                            Foreground="White"
+                                            BorderThickness="0"
+                                            VerticalAlignment="Center"
+                                            FontSize="12"/>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <!-- 结果列表 -->
+                            <DataGrid Grid.Row="1" 
+                                       Margin="10,5,10,10"
+                                       AutoGenerateColumns="False"
+                                       CanUserAddRows="False"
+                                       CanUserDeleteRows="False"
+                                       IsReadOnly="True"
+                                       GridLinesVisibility="Horizontal"
+                                       HeadersVisibility="Column"
+                                       SelectionMode="Single"
+                                       FontSize="12"
+                                       ItemsSource="{Binding SOHResults}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Unit行" Binding="{Binding UnitRow}" Width="80"/>
+                                    <DataGridTextColumn Header="Unit列" Binding="{Binding UnitCol}" Width="80"/>
+                                    <DataGridTextColumn Header="Die ID" Binding="{Binding DieID}" Width="60"/>
+                                    <DataGridTextColumn Header="芯片测高点X" Binding="{Binding DieMeasurePointX, StringFormat=F3}" Width="100"/>
+                                    <DataGridTextColumn Header="芯片测高点Y" Binding="{Binding DieMeasurePointY, StringFormat=F3}" Width="100"/>
+                                    <DataGridTextColumn Header="芯片测高点Z" Binding="{Binding DieMeasurePointZ, StringFormat=F3}" Width="100"/>
+                                    <DataGridTextColumn Header="基板测高点X" Binding="{Binding BoardMeasurePointX, StringFormat=F3}" Width="100"/>
+                                    <DataGridTextColumn Header="基板测高点Y" Binding="{Binding BoardMeasurePointY, StringFormat=F3}" Width="100"/>
+                                    <DataGridTextColumn Header="基板测高点Z" Binding="{Binding BoardMeasurePointZ, StringFormat=F3}" Width="100"/>
+                                    <DataGridTextColumn Header="测厚点X" Binding="{Binding ThicknessMeasurePointX, StringFormat=F3}" Width="100"/>
+                                    <DataGridTextColumn Header="测厚点Y" Binding="{Binding ThicknessMeasurePointY, StringFormat=F3}" Width="100"/>
+                                    <DataGridTextColumn Header="测厚点Z" Binding="{Binding ThicknessMeasurePointZ, StringFormat=F3}" Width="100"/>
+                                    <DataGridTextColumn Header="SOH测量值" Binding="{Binding SOHMeasureValue, StringFormat=F3}" Width="100"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </hc:Card>
                 </Grid>
-            </hc:Card>
-        </Grid>
+            </TabItem>
+
+            <!-- WaferMap Tab -->
+            <TabItem Header="WaferMap">
+                <TabItem.HeaderTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <icon:PackIconMaterial Kind="CircleOutline" 
+                                                   Width="16" Height="16" 
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,0,5,0"/>
+                            <TextBlock Text="WaferMap" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </TabItem.HeaderTemplate>
+
+                <hc:Card Margin="5"
+                         Effect="{StaticResource EffectShadow2}"
+                         BorderThickness="0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- WaferMap标题 -->
+                        <DockPanel Grid.Row="0" Margin="10,8,10,8" LastChildFill="False">
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                                <icon:PackIconMaterial Kind="CircleOutline" 
+                                                       Width="18" Height="18" 
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{StaticResource PrimaryBrush}" />
+                                <TextBlock Text="SOH WaferMap" 
+                                           FontSize="14" 
+                                           FontWeight="Bold" 
+                                           Margin="8,0,0,0" 
+                                           VerticalAlignment="Center"
+                                           Foreground="{StaticResource PrimaryTextBrush}" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <!-- WaferMap显示区域 -->
+                        <Border Grid.Row="1" 
+                                Margin="5"
+                                Background="White"
+                                CornerRadius="4"
+                                BorderBrush="Gray"
+                                BorderThickness="1">
+                            <recipeControls:WaferMap ItemSource="{Binding DrawWaferMapInfo}" SelectedUnit="{Binding SelectedUnit}" />
+                        </Border>
+                    </Grid>
+                </hc:Card>
+            </TabItem>
+        </TabControl>
     </Grid>
 </UserControl>

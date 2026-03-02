@@ -23,6 +23,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Views
         public DieShiftEditView()
         {
             InitializeComponent();
+            
         }
     }
 }

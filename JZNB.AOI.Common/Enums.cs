@@ -1549,7 +1549,7 @@ namespace JZNB.AOI.Common
     }
     public enum CaliperNumber
     {
-        One ,
+        One,
         Two,
     }
 

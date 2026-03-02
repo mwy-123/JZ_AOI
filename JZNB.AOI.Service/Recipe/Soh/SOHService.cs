@@ -10,6 +10,7 @@ using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.Service.VisionService;
 using Microsoft.Extensions.DependencyInjection;
 using System;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
@@ -24,11 +25,12 @@ namespace JZNB.AOI.Service.Recipe.Soh
 
         private readonly IHeightMeasureSensorService? _heightMeasureSensorService;
         private readonly IMotionService? _motionService;
-
+        private readonly IThicknessMeasureSensorService? _thicknessMeasureSensorService;
         public SOHService()
         {
             _heightMeasureSensorService = NavService.Services?.GetService<IHeightMeasureSensorService>();
             _motionService = NavService.Services?.GetService<IMotionService>();
+            _thicknessMeasureSensorService = NavService.Services?.GetService<IThicknessMeasureSensorService>();
         }
 
         #region run相关方法
@@ -36,7 +38,6 @@ namespace JZNB.AOI.Service.Recipe.Soh
         private bool TryMeasureHeightZ(out double z)
         {
             z = Double.MinValue;
-            double heighBaseValue = SynthesisService.GetHeightMeasureBaseValue();
             if (_heightMeasureSensorService == null)
             {
                 LogService.Instance.Error($"heightMeasure:errer IHeightMeasureSensorService", "SOH");
@@ -55,6 +56,39 @@ namespace JZNB.AOI.Service.Recipe.Soh
                 if (data == null)
                 {
                     LogService.Instance.Error($"heightMeasure:errer no data", "SOH");
+                    return false;
+                }
+                z = data.measureValue;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+        }
+
+        //测高方法
+        private bool TryMeasureThinkness(out double z)
+        {
+            z = Double.MinValue;
+            if (_thicknessMeasureSensorService == null)
+            {
+                LogService.Instance.Error($"ThicknessMeasure:errer IThicknessMeasureSensorService", "SOH");
+                return false;
+            }
+
+            if (!_thicknessMeasureSensorService.IsConnected)
+            {
+                LogService.Instance.Error($"ThicknessMeasure:errer disconnected", "SOH");
+                return false;
+            }
+
+            try
+            {
+                var data = _thicknessMeasureSensorService.StartOneAcquisition();
+                if (data == null)
+                {
+                    LogService.Instance.Error($"ThicknessMeasure:errer no data", "SOH");
                     return false;
                 }
                 z = data.measureValue;
@@ -117,7 +151,8 @@ namespace JZNB.AOI.Service.Recipe.Soh
                         continue;
                     }
                 }
-
+                //报表导出，暂时写死路径，等后续完善路径配置和文件命名规则
+                ExportSOHResultToCsv(GlobalData.SOHMeasureResult, "D:\\SOHTest.csv");
                 LogService.Instance.Info("SOH测量流程完成", "SOH");
                 return true;
             }
@@ -518,6 +553,121 @@ namespace JZNB.AOI.Service.Recipe.Soh
 
             return nearestPoint;
         }
+        #endregion
+
+        #region 报表导出功能
+        /// <summary>
+        /// 将SOH测量结果导出为CSV报表
+        /// </summary>
+        /// <param name="sohResult">SOH测量结果</param>
+        /// <param name="filePath">CSV文件保存路径</param>
+        /// <returns>是否导出成功</returns>
+        public static bool ExportSOHResultToCsv(SOHMeasureResult sohResult, string filePath)
+        {
+            if (sohResult == null || sohResult.SOHAllResult == null)
+            {
+                LogService.Instance.Error("SOH测量结果为空，无法导出", "SOH");
+                return false;
+            }
+
+            if (string.IsNullOrEmpty(filePath))
+            {
+                LogService.Instance.Error("文件路径为空，无法导出", "SOH");
+                return false;
+            }
+
+            try
+            {
+                using (var writer = new StreamWriter(filePath, false, System.Text.Encoding.UTF8))
+                {
+                    // 写入CSV标题行
+                    var headers = new[]
+                    {
+                        "Unit行",
+                        "Unit列",
+                        "Die ID",
+                        "芯片测高点X",
+                        "芯片测高点Y",
+                        "芯片测高点Z",
+                        "基板测高点X",
+                        "基板测高点Y",
+                        "基板测高点Z",
+                        "测厚点X",
+                        "测厚点Y",
+                        "测厚点Z",
+                        "SOH测量值",
+                        "测量结果",
+                        "导出时间"
+                    };
+                    writer.WriteLine(string.Join(",", headers));
+
+                    // 获取当前时间用于记录
+                    string exportTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+
+                    // 将ConcurrentBag转换为List并排序，确保输出顺序一致
+                    var sortedResults = sohResult.SOHAllResult
+                        .OrderBy(r => r.UnitRow)
+                        .ThenBy(r => r.UnitCol)
+                        .ThenBy(r => r.DieID)
+                        .ToList();
+
+                    // 写入数据行
+                    foreach (var result in sortedResults)
+                    {
+                        var values = new[]
+                        {
+                            result.UnitRow.ToString(),
+                            result.UnitCol.ToString(),
+                            result.DieID.ToString(),
+                            result.DieMeasurePointX.ToString("F5"),
+                            result.DieMeasurePointY.ToString("F5"),
+                            result.DieMeasurePointZ.ToString("F5"),
+                            result.BoardMeasurePointX.ToString("F5"),
+                            result.BoardMeasurePointY.ToString("F5"),
+                            result.BoardMeasurePointZ.ToString("F5"),
+                            result.ThicknessMeasurePointX.ToString("F5"),
+                            result.ThicknessMeasurePointY.ToString("F5"),
+                            result.ThicknessMeasurePointZ.ToString("F5"),
+                            result.SOHMeasureValue.ToString("F5"),
+                            result.IsOK ? "PASS" : "FAIL",
+                            exportTime
+                        };
+
+                        // 处理可能包含逗号的字段，用引号包围
+                        var escapedValues = values.Select(v =>
+                            v.Contains(",") || v.Contains("\"") || v.Contains("\n")
+                                ? $"\"{v.Replace("\"", "\"\"")}\""
+                                : v);
+
+                        writer.WriteLine(string.Join(",", escapedValues));
+                    }
+                }
+
+                LogService.Instance.Info($"SOH测量结果已成功导出到: {filePath}，共{sohResult.SOHAllResult.Count}条记录", "SOH");
+                return true;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                LogService.Instance.Error($"无权限访问文件: {filePath}", "SOH");
+                return false;
+            }
+            catch (DirectoryNotFoundException)
+            {
+                LogService.Instance.Error($"目录不存在: {Path.GetDirectoryName(filePath)}", "SOH");
+                return false;
+            }
+            catch (IOException ex)
+            {
+                LogService.Instance.Error($"文件IO异常: {ex.Message}", "SOH");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                LogService.Instance.Error($"导出CSV异常: {ex.Message}", "SOH");
+                return false;
+            }
+        }
+
         #endregion
 
 
