@@ -1,4 +1,6 @@
-﻿using SdkOptSpServer;
+﻿using JZNB.AOI.Algo.Structs;
+using JZNB.AOI.Model.Sensor;
+using SdkOptSpServer;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace JZNB.AOI.Service.Sensor
 {
-    public class MICSensorService
+    public class MICSensorService : IThicknessMeasureSensorService
     {
         private OptSpServer server = new OptSpServer();
         private string IPAddress;
@@ -63,7 +65,7 @@ namespace JZNB.AOI.Service.Sensor
             
         }
 
-        public List<double> StartOneAcquisition()
+        public STILSensorInfo StartOneAcquisition()
         {
             mspeclientmeasMaskT measMask = mspeclientmeasMaskT.mspeclientmeas_Thickness__01MSK | mspeclientmeasMaskT.mspeclientmeas_SystemCOUNTERMSK;
             int decimation = 1;
@@ -83,7 +85,10 @@ namespace JZNB.AOI.Service.Sensor
                 thicknessUm[i] = result.Value.measBuff[measIndex] / 1000.0;
                 measIndex += (decimation > 1) ? 2 : 1;
             }
-            return thicknessUm.ToList();
+            STILSensorInfo resultinfo = new STILSensorInfo();
+            resultinfo.measureValue = thicknessUm[0]; // 这里只返回第一个厚度通道的值，如果有多个通道可以根据需要调整返回结构
+            resultinfo.effectivePercentage = 0;
+            return resultinfo;
         }
 
         public bool StopAcquisition()

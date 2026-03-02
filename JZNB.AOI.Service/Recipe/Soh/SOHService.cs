@@ -24,11 +24,12 @@ namespace JZNB.AOI.Service.Recipe.Soh
 
         private readonly IHeightMeasureSensorService? _heightMeasureSensorService;
         private readonly IMotionService? _motionService;
-
+        private readonly IThicknessMeasureSensorService? _thicknessMeasureSensorService;
         public SOHService()
         {
             _heightMeasureSensorService = NavService.Services?.GetService<IHeightMeasureSensorService>();
             _motionService = NavService.Services?.GetService<IMotionService>();
+            _thicknessMeasureSensorService = NavService.Services?.GetService<IThicknessMeasureSensorService>();
         }
 
         #region run相关方法
@@ -36,7 +37,6 @@ namespace JZNB.AOI.Service.Recipe.Soh
         private bool TryMeasureHeightZ(out double z)
         {
             z = Double.MinValue;
-            double heighBaseValue = SynthesisService.GetHeightMeasureBaseValue();
             if (_heightMeasureSensorService == null)
             {
                 LogService.Instance.Error($"heightMeasure:errer IHeightMeasureSensorService", "SOH");
@@ -55,6 +55,39 @@ namespace JZNB.AOI.Service.Recipe.Soh
                 if (data == null)
                 {
                     LogService.Instance.Error($"heightMeasure:errer no data", "SOH");
+                    return false;
+                }
+                z = data.measureValue;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+        }
+
+        //测高方法
+        private bool TryMeasureThinkness(out double z)
+        {
+            z = Double.MinValue;
+            if (_thicknessMeasureSensorService == null)
+            {
+                LogService.Instance.Error($"ThicknessMeasure:errer IThicknessMeasureSensorService", "SOH");
+                return false;
+            }
+
+            if (!_thicknessMeasureSensorService.IsConnected)
+            {
+                LogService.Instance.Error($"ThicknessMeasure:errer disconnected", "SOH");
+                return false;
+            }
+
+            try
+            {
+                var data = _thicknessMeasureSensorService.StartOneAcquisition();
+                if (data == null)
+                {
+                    LogService.Instance.Error($"ThicknessMeasure:errer no data", "SOH");
                     return false;
                 }
                 z = data.measureValue;
