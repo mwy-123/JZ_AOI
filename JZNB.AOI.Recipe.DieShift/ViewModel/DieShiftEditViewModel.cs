@@ -182,7 +182,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 ModelFindArgVisibility = value ? Visibility.Visible : Visibility.Collapsed;
             }
         }
-
+         
         private Visibility modelFindArgVisibility = Visibility.Collapsed;
         public Visibility ModelFindArgVisibility
         {
@@ -1186,6 +1186,9 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         #region 选测Unit
 
         [ObservableProperty]
+        private DrawWaferMapInfo drawWaferMapInfo;
+
+        [ObservableProperty]
         private ObservableCollection<UnitInfo> _measureUnits = new ObservableCollection<UnitInfo>();
         [ObservableProperty]
         private UnitInfo _selectedMeasureUnit;
@@ -1349,6 +1352,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             SetBaseValueMode = SetDieBaseValueModes[0];
             LoadAllUnitDiesBaseValue();
             //WeakReferenceMessenger.Default.Register<RoiDrawCompletedMessage, string>(this, Commons.TOKEN_DRAW_ROI_COMPLETED, ResloveRoi);
+            DrawWaferMapInfo = _currentRecipe.WaferMapInfo.GetDrawWaferInfo();
         }
         public bool SaveRecipeData()
         {

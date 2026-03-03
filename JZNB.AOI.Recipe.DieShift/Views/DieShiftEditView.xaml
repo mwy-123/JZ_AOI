@@ -482,6 +482,28 @@
                         </Grid>
                     </Grid>
                 </TabItem>
+                <TabItem Header="Selected Measure Unit" ToolTip="" >
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <GroupBox Header="Selected measure units">
+                                <StackPanel>
+                                    <ListBox Style="{StaticResource ListBoxBaseStyle}" ItemsSource="{Binding MeasureUnits}" SelectedItem="{Binding SelectedMeasureUnits}"/>
+                                    
+                                </StackPanel>
+                            </GroupBox>
+
+                        </StackPanel>
+                        <Grid Grid.Column="1">
+                            <recipeControls:WaferMap Width="auto" Height="auto" ItemSource="{Binding DrawWaferMapInfo}" SelectedUnits="{Binding MeasureUnits}"/>
+                        </Grid>
+
+
+                    </Grid>
+                </TabItem>
                 <TabItem Header="Old View">
                     <Grid>
                         <Grid.ColumnDefinitions>

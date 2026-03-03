@@ -37,6 +37,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Path = System.IO.Path;
 using System.Drawing;
+using JZNB.AOI.Model.Recipe;
 
 namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
 {
@@ -68,6 +69,7 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         {
             _currentRecipe = recipe;
             _dieGapOpreation = recipeModule as Model.RecipeModel.DieGapOpreation;
+            
         }
 
         public bool SaveRecipeData()
@@ -1512,39 +1514,42 @@ namespace JZNB.AOI.Recipe.DieGapOpreation.ViewModel
         [ObservableProperty]
         private string waferMappingHint = "未加载";
 
-        public ObservableCollection<UnitInfo> WaferUnits { get; set; } = new();
+        [ObservableProperty]
+        private DrawWaferMapInfo _waferUnits = new DrawWaferMapInfo();
+
+        //public ObservableCollection<UnitInfo> WaferUnits { get; set; } = new();
 
         [ObservableProperty]
         private UnitInfo? selectedWaferMapUnit;
 
-        [RelayCommand]
+        [RelayCommand] 
         private void LoadWaferUnits()
         {
-            WaferUnits.Clear();
+            //WaferUnits.Clear();
 
-            var units = _currentRecipe?.WaferMapInfo?.UnitInfos;
-            if (units == null || units.Count == 0)
-            {
-                WaferMappingHint = "WaferMapInfo.UnitInfos为空";
-                return;
-            }
+            WaferUnits = _currentRecipe?.WaferMapInfo?.GetDrawWaferInfo();
+            //if (units == null || units.Count == 0)
+            //{
+            //    WaferMappingHint = "WaferMapInfo.UnitInfos为空";
+            //    return;
+            //}
 
             /*foreach (var u in units.Where(u => u.IsActive))
             {
                 WaferUnits.Add(u);
             }*/
-            foreach (var rowUnits in units)
-            {
-                foreach (var u in rowUnits)
-                {
-                    if(u.IsActive)
-                    {
-                        WaferUnits.Add(u);
+            //foreach (var rowUnits in units)
+            //{
+            //    foreach (var u in rowUnits)
+            //    {
+            //        if(u.IsActive)
+            //        {
+            //            WaferUnits.Add(u);
 
-                    }
-                }
-            }
-            WaferMappingHint = $"已加载Unit: {WaferUnits.Count}";
+            //        }
+            //    }
+            //}
+            //WaferMappingHint = $"已加载Unit: {WaferUnits.Count}";
         }
 
         [RelayCommand]

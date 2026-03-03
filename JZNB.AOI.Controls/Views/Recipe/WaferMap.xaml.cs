@@ -1,5 +1,9 @@
-﻿using JZNB.AOI.Model;
+﻿using HandyControl.Controls;
+using JZNB.AOI.Model;
 using JZNB.AOI.Model.Recipe;
+using OpenTK.Compute.OpenCL;
+using System.Collections.ObjectModel;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -12,7 +16,7 @@ using Size = System.Windows.Size;
 namespace JZNB.AOI.Controls.Views.Recipe
 {
     /// <summary>
-    /// WaferMapControl.xaml 的交互逻辑
+    /// WaferMap.xaml 的交互逻辑
     /// </summary>
     public partial class WaferMap : UserControl
     {
@@ -40,41 +44,105 @@ namespace JZNB.AOI.Controls.Views.Recipe
         private Brush _rectMoveInFill = Brushes.LightYellow;
         private Brush _rectSelectedFill = Brushes.SkyBlue;
 
+        // 多选相关
+        private Rectangle _selectionRectangle;
+        private Point _selectionStart;
+        private bool _isSelecting = false;
+        private List<WaferDie> _selectedDies = new List<WaferDie>();
+
+        public List<WaferDie> SelectedDies
+        {
+            get => _selectedDies;
+            set
+            {
+                if(value != _selectedDies)
+                {
+                    _selectedDies = value;
+     
+                }
+            }
+        }
+        private void SetSelectedUnits()
+        {
+            //同步给依赖属性
+            SelectedUnits.Clear();
+            ObservableCollection<UnitInfo> units = new ObservableCollection<UnitInfo>();
+            foreach (var die in _selectedDies)
+            {
+                var unit = die.Rectangle.Tag as UnitInfo;
+                units.Add(unit);
+            }
+            SelectedUnits = units;
+            SelectedUnit = SelectedUnits.FirstOrDefault();
+        }
         #region SelectedUnit 依赖属性
         public static readonly DependencyProperty SelectedUnitProperty =
-            DependencyProperty.Register(
-                nameof(SelectedUnit),
-                typeof(UnitInfo),
-                typeof(WaferMap),
-                new FrameworkPropertyMetadata(
-                    null,
-                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
-                    OnSelectedUnitChanged));
+            DependencyProperty.Register( nameof(SelectedUnit), typeof(UnitInfo), typeof(WaferMap),
+                new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnSelectedUnitChanged));
+        private static void OnSelectedUnitChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var control = d as WaferMap;
 
+            // 可以在这里添加集合变更时的逻辑
+            control?.OnSelectedUnitChanged(e.OldValue, e.NewValue);
+        }
+        private void OnSelectedUnitChanged(object oldValue, object newValue)
+        {
+            //改变选中Rect的状态（单选场景）
+            UnitInfo newUnit = newValue as UnitInfo;
+            if (newUnit == null)
+            {
+                return;
+            }
+            WaferDie selectedDie = _dies.Find(d => d.Row == newUnit.Row && d.Column == newUnit.Column);
+            if (selectedDie != null)
+            {
+              /*  ClearSelection();
+                _selectedDies.Add(selectedDie);
+                UpdateSelectionVisuals();*/
+            }
+        }
         public UnitInfo SelectedUnit
         {
             get { return (UnitInfo)GetValue(SelectedUnitProperty); }
             set { SetValue(SelectedUnitProperty, value); }
         }
-        private static void OnSelectedUnitChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        public static readonly DependencyProperty SelectedUnitsProperty =  DependencyProperty.Register(  nameof(SelectedUnits), typeof(ObservableCollection<UnitInfo>),  typeof(WaferMap),
+            new FrameworkPropertyMetadata( null,
+            FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
+            OnSelectedUnitsChanged));
+        public ObservableCollection<UnitInfo> SelectedUnits
         {
-            var control = d as WaferMap;
-     
-            // 可以在这里添加集合变更时的逻辑
-            control?.OnSelectedUnitChanged(e.OldValue, e.NewValue);
+            get { return (ObservableCollection<UnitInfo>)GetValue(SelectedUnitsProperty); }
+            set { SetValue(SelectedUnitsProperty,value); }
         }
 
-        private void OnSelectedUnitChanged(object oldValue, object newValue)
+        private static void OnSelectedUnitsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            //改变选中Rect的状态
-            UnitInfo newUnit = newValue as UnitInfo;
-            if(newUnit == null)
+            var control = d as WaferMap;
+
+            // 可以在这里添加集合变更时的逻辑
+            control?.OnSelectedUnitsChanged(e.OldValue, e.NewValue);
+        }
+        private void OnSelectedUnitsChanged(object oldValue, object newValue)
+        {
+            //改变选中Rect的状态（单选场景）
+            var newUnits = newValue as ObservableCollection<UnitInfo>;
+            if (newUnits == null)
             {
                 return;
             }
-            WaferDie selectedDie = _dies.Find(d => d.Row == newUnit.Row && d.Column == newUnit.Column);
-            SelectedRetChanged(selectedDie.Rectangle);
+            _selectedDies.Clear();
+            foreach (var unit in newUnits)
+            {
+                WaferDie selectedDie = _dies.Find(d => d.Row == unit.Row && d.Column == unit.Column);
+                _selectedDies.Add(selectedDie);
+            }
+            UpdateSelectionVisuals();
+
+
         }
+
         #endregion
 
 
@@ -99,7 +167,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
                 // 可以在这里添加集合变更时的逻辑
                 control?.DrawWaferMapInfoChanged(e.OldValue, e.NewValue);
             }
-            
+
         }
         private Dictionary<string,UnitInfo> _activeUnits;
         private void DrawWaferMapInfoChanged(object oldValue, object newValue)
@@ -139,10 +207,23 @@ namespace JZNB.AOI.Controls.Views.Recipe
         public WaferMap()
         {
             InitializeComponent();
+            SelectedUnits = new();
             ItemSource = new DrawWaferMapInfo();
-           
+
             this.Loaded += WaferMapControl_Loaded;
+
+            // 统一在画布上处理鼠标交互：左拖多选、左双击重置缩放、右键取消选中
+            // 绑定 Preview 系列事件以便在子元素之前捕获
+            mainCanvas.PreviewMouseLeftButtonDown += MainCanvas_PreviewMouseLeftButtonDown;
+            mainCanvas.PreviewMouseMove += MainCanvas_PreviewMouseMove;
+            mainCanvas.PreviewMouseLeftButtonUp += MainCanvas_PreviewMouseLeftButtonUp;
+            mainCanvas.PreviewMouseRightButtonDown += WaferMapCanvas_PreviewMouseRightButtonDown;
+            mainCanvas.PreviewMouseRightButtonUp += WaferMapCanvas_PreviewMouseRightButtonUp; ;
+            Grid grid = new Grid();
+            
         }
+
+
 
         private void DrawNotch()
         {
@@ -174,9 +255,9 @@ namespace JZNB.AOI.Controls.Views.Recipe
             // 计算notch的深度（像素）
             double notchDepthPixels = _notchDepth * Math.Min(cellWidth, cellHeight);
 
-            if (notchDepthPixels > 30)
+            if (notchDepthPixels > 15)
             {
-                notchDepthPixels = 30;
+                notchDepthPixels = 15;
             }
             // 计算notch的起点和终点角度（相对于中心）
             double startAngle = notchPositionRad - notchAngleRad / 2;
@@ -241,7 +322,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
                 Fill = Brushes.White,
                 Stroke = Brushes.Black,
                 StrokeThickness = 0.5,
-              
+
                 ToolTip = $"Notch缺口\n角度: {_notchAngle}°\n深度: {_notchDepth}格\n位置: {_notchPositionAngle}°"
             };
 
@@ -363,7 +444,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
             {
                 // 重新绘制所有内容
                 DrawWaferMap();
-                DrawNotch();
+                //DrawNotch();
             }
         }
 
@@ -411,7 +492,6 @@ namespace JZNB.AOI.Controls.Views.Recipe
             double centerX = canvasWidth / 2;
             double centerY = canvasHeight / 2;
 
-           
             if(_rows % 2 == 0)
             {
 
@@ -432,8 +512,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
                     Point point = new Point(x, y);
                     poss.Add(point);
 
-
-
+        
                     // 创建矩形
                     Rectangle rect = new Rectangle
                     {
@@ -441,7 +520,8 @@ namespace JZNB.AOI.Controls.Views.Recipe
                         Height = cellHeight - 1,
                         Stroke = Brushes.LightGray,
                         StrokeThickness = 0.5,
-                        Fill = _rectFill
+                        Fill = _rectFill,
+                        
                     };
                     if (!_activeUnits.ContainsKey(unitName))
                     {
@@ -450,7 +530,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
                     }
                     else
                     {
-
+                        rect.Tag = _activeUnits[unitName];
                     }
                     rect.ToolTip = $"row:{row}-col:{col}";
                     // 添加鼠标事件
@@ -537,7 +617,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
                 // 添加到画布
                 mainCanvas.Children.Add(rect);
             }
-
+            var c = rects;
             DrawNotch();
             //DiawSector(NotchDirection.Top);
         }
@@ -655,7 +735,7 @@ namespace JZNB.AOI.Controls.Views.Recipe
             }
             return isInRect;
         }
-
+        
         private bool IsInsideCircle(Point point, double width,double height,double R)
         {
            /* var leftButtom = new Point(leftTop.X, leftTop.Y + height);
@@ -733,7 +813,10 @@ namespace JZNB.AOI.Controls.Views.Recipe
         {
             if (sender is Rectangle rect)
             {
-                SelectedRetChanged(rect);
+                //  SelectedRetChanged(rect);
+
+                // 更新选择视觉效果
+                UpdateSelectionVisuals();
             }
         }
 
@@ -785,18 +868,16 @@ namespace JZNB.AOI.Controls.Views.Recipe
         {
             if (sender is Rectangle rect && rect.Fill != Brushes.LightBlue)
             {
-                if(lastSelectedDie!=null)
-                {
-                    if (rect != lastSelectedDie.Rectangle)
-                    {
-                        rect.Fill = _rectMoveInFill;
-                    }
-
-                }
-                else
+                var selectedRects = _selectedDies.Select(x => x.Rectangle);
+                if (!selectedRects.Contains(rect))
                 {
                     rect.Fill = _rectMoveInFill;
                 }
+                else
+                {
+                    rect.Fill = _rectSelectedFill;
+                }
+
             }
 
         }
@@ -805,18 +886,14 @@ namespace JZNB.AOI.Controls.Views.Recipe
         {
             if (sender is Rectangle rect && rect.Fill != Brushes.LightBlue)
             {
-   
-                if (lastSelectedDie != null)
-                {
-                    if (rect != lastSelectedDie.Rectangle)
-                    {
-                        rect.Fill = _rectFill;
-                    }
-
-                }
-                else
+                var selectedRects = _selectedDies.Select(x => x.Rectangle);
+                if (!selectedRects.Contains(rect))
                 {
                     rect.Fill = _rectFill;
+                }
+                else
+                {   
+                    rect.Fill = _rectSelectedFill;
                 }
             }
         }
@@ -850,7 +927,9 @@ namespace JZNB.AOI.Controls.Views.Recipe
                 DrawWaferMap();
             }
         }
-        private void WaferMapCanvas_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
+
+
+        private void ResetScale()
         {
             Scale = 1;
             MapScaleTransform.ScaleX = Scale;
@@ -875,6 +954,284 @@ namespace JZNB.AOI.Controls.Views.Recipe
             MapScaleTransform.CenterY = mousePosition.Y;
             MapScaleTransform.ScaleX = Scale;
             MapScaleTransform.ScaleY = Scale;
+        }
+
+        // 鼠标左键按下，在画布上开始选择区域
+        private void MainCanvas_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ButtonState == MouseButtonState.Pressed)
+            {
+                _isSelecting = true;
+                _selectionStart = e.GetPosition(mainCanvas);
+
+                // 创建选择矩形并添加到画布
+                _selectionRectangle = new Rectangle
+                {
+                    Stroke = Brushes.Blue,
+                    StrokeThickness = 1,
+                    Fill = new SolidColorBrush(Color.FromArgb(64, 173, 216, 230)),
+                    Visibility = Visibility.Visible
+                };
+                Canvas.SetLeft(_selectionRectangle, _selectionStart.X);
+                Canvas.SetTop(_selectionRectangle, _selectionStart.Y);
+                mainCanvas.Children.Add(_selectionRectangle);
+
+                // 捕获鼠标事件
+                Mouse.Capture(mainCanvas);
+            }
+        }
+
+        // 鼠标移动，更新选择区域
+        private void MainCanvas_PreviewMouseMove(object sender, MouseEventArgs e)
+        {
+            if (_isSelecting && _selectionRectangle != null)
+            {
+                Point currentPosition = e.GetPosition(mainCanvas);
+
+                // 计算矩形区域的坐标和大小
+                double x = Math.Min(currentPosition.X, _selectionStart.X);
+                double y = Math.Min(currentPosition.Y, _selectionStart.Y);
+                double width = Math.Abs(currentPosition.X - _selectionStart.X);
+                double height = Math.Abs(currentPosition.Y - _selectionStart.Y);
+
+                // 更新选择矩形的位置和大小
+                Canvas.SetLeft(_selectionRectangle, x);
+                Canvas.SetTop(_selectionRectangle, y);
+                _selectionRectangle.Width = width;
+                _selectionRectangle.Height = height;
+            }
+        }
+
+        // 鼠标左键抬起，完成选择
+        private void MainCanvas_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            if (_isSelecting)
+            {
+                _isSelecting = false;
+
+                // 释放鼠标捕获
+                Mouse.Capture(null);
+
+                if (_selectionRectangle != null)
+                {
+                    // 获取选择区域
+                    Rect selectionRect = new Rect(
+                        Canvas.GetLeft(_selectionRectangle),
+                        Canvas.GetTop(_selectionRectangle),
+                        _selectionRectangle.Width,
+                        _selectionRectangle.Height);
+                    foreach(var rect in mainCanvas.Children)
+                    {
+                        if(rect.GetType() != typeof(Rectangle))
+                        {
+                            continue;
+                        }
+                        if(rect == _selectionRectangle)
+                        {
+                            continue;
+                        }
+                        var r = rect as Rectangle;
+                        Rect rect1 = new Rect(Canvas.GetLeft(r), Canvas.GetTop(r), r.Width, r.Height);
+                        if(selectionRect.IntersectsWith(rect1))
+                        {
+                            if(r.Tag != null)
+                            {
+                                AddSeletcedDie(r);
+                            }
+                        }
+                        
+                        
+
+                    }
+
+                    // 更新选择视觉效果
+                    UpdateSelectionVisuals();
+
+                    // 移除选择矩形
+                    mainCanvas.Children.Remove(_selectionRectangle);
+                    _selectionRectangle = null;
+                }
+            }
+        }
+        private void AddSeletcedDie(Rectangle rect)
+        {
+            try
+            {
+                UnitInfo unit = rect.Tag as UnitInfo;
+                WaferDie die = _dies.Find(d => d.Row == unit.Row && d.Column == unit.Column);
+                if(die != null)
+                {
+                    if(!_selectedDies.Contains(die))
+                    {
+                        SelectedDies.Add(die);
+                        SetSelectedUnits();
+                    }
+                
+                }
+
+            }
+            catch(Exception e)
+            {
+
+            }
+        }
+        // 更新选中的晶元列表
+        private void UpdateSelectedDies(int startRow, int endRow, int startCol, int endCol)
+        {
+            _selectedDies.Clear();
+
+            for (int row = startRow; row <= endRow; row++)
+            {
+                for (int col = startCol; col <= endCol; col++)
+                {
+                    string unitName = row + ":" + col;
+                    if (_activeUnits.ContainsKey(unitName))
+                    {
+                        WaferDie die = _dies.Find(d => d.Row == row && d.Column == col);
+                        if (die != null)
+                        {
+                            _selectedDies.Add(die);
+                        }
+                    }
+                }
+            }
+        }
+
+        private void WaferMapCanvas_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ButtonState == MouseButtonState.Pressed)
+            {
+                _isSelecting = true;
+                _selectionStart = e.GetPosition(mainCanvas);
+
+                // 创建选择矩形并添加到画布
+                _selectionRectangle = new Rectangle
+                {
+                    Stroke = Brushes.Blue,
+                    StrokeThickness = 1,
+                    Fill = new SolidColorBrush(Color.FromArgb(64, 173, 216, 230)),
+                    Visibility = Visibility.Visible
+                };
+                Canvas.SetLeft(_selectionRectangle, _selectionStart.X);
+                Canvas.SetTop(_selectionRectangle, _selectionStart.Y);
+                mainCanvas.Children.Add(_selectionRectangle);
+
+                // 捕获鼠标事件
+                Mouse.Capture(mainCanvas);
+            }
+        }
+        private void WaferMapCanvas_PreviewMouseRightButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            if (_isSelecting)
+            {
+                _isSelecting = false;
+
+                // 释放鼠标捕获
+                Mouse.Capture(null);
+
+                if (_selectionRectangle != null)
+                {
+                    // 获取选择区域
+                    Rect selectionRect = new Rect(
+                        Canvas.GetLeft(_selectionRectangle),
+                        Canvas.GetTop(_selectionRectangle),
+                        _selectionRectangle.Width,
+                        _selectionRectangle.Height);
+                    // 移除选择矩形
+                    mainCanvas.Children.Remove(_selectionRectangle);
+                    foreach (var rect in mainCanvas.Children)
+                    {
+                        if (rect.GetType() != typeof(Rectangle))
+                        {
+                            continue;
+                        }
+                        if (rect == _selectionRectangle)
+                        {
+                            continue;
+                        }
+                        var r = rect as Rectangle;
+                        Rect rect1 = new Rect(Canvas.GetLeft(r), Canvas.GetTop(r), r.Width, r.Height);
+                        if (selectionRect.IntersectsWith(rect1))
+                        {
+                            if (r.Tag != null)
+                            {
+                                RemoveSeletcedDie(r);
+                            }
+                        }
+                    }
+                    // 更新选择视觉效果
+                    UpdateSelectionVisuals();
+
+               
+                    _selectionRectangle = null;
+                }
+                else
+                {
+
+                }
+            }
+            else
+            {
+
+            }
+
+
+        }
+        private void RemoveSeletcedDie(Rectangle rect)
+        {
+            try
+            {
+                UnitInfo unit = rect.Tag as UnitInfo;
+                WaferDie die = _dies.Find(d => d.Row == unit.Row && d.Column == unit.Column);
+                if (die != null)
+                {
+                    if (_selectedDies.Contains(die))
+                    {
+                        SelectedDies.Remove(die);
+                        SetSelectedUnits();
+                    }
+
+                }
+
+            }
+            catch (Exception e)
+            {
+
+            }
+        }
+
+
+        // 更新选择视觉效果
+        private void UpdateSelectionVisuals()
+        {
+            foreach (var die in _dies)
+            {
+                if (_selectedDies.Contains(die))
+                {
+                    die.Rectangle.Fill = _rectSelectedFill;
+                }
+                else
+                {
+                    if (die.Rectangle.Tag != null)
+                    {
+                        die.Rectangle.Fill = _rectFill;
+                    }
+                    else
+                    {
+                       
+                    }
+                }
+            }
+        }
+
+        // 清除当前选择
+        private void ClearSelection()
+        {
+            foreach (var die in _selectedDies)
+            {
+                die.Rectangle.Fill = _rectFill;
+            }
+            _selectedDies.Clear();
         }
     }
 
