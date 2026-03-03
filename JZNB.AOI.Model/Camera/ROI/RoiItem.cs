@@ -54,6 +54,12 @@ namespace JZNB.AOI.Model.Camera.ROI
         public RoiType RoiType { get; set; } = RoiType.None;
 
         /// <summary>
+        /// ROI种类/卡尺/普通
+        /// </summary>
+        [JsonProperty]
+        public RoiKind RoiKind { get; set; } = RoiKind.Normal;
+
+        /// <summary>
         /// 显示颜色（Halcon颜色名称）
         /// </summary>
         [JsonProperty]

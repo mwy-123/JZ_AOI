@@ -896,6 +896,29 @@ namespace JZNB.AOI.Common
     }
 
     /// <summary>
+    /// ROI种类--普通ROI/卡尺ROI等，区别在于绘制方式不同
+    /// </summary>
+    public enum RoiKind
+    {
+        /// <summary>
+        /// 普通ROI
+        /// </summary>
+        Normal,
+        /// <summary>
+        /// 卡尺ROI
+        /// </summary>
+        Callipers,
+    }
+
+    public enum RoiColor
+    {
+        Blue,
+        Green,
+        Red,
+        Yellow
+    }
+
+    /// <summary>
     /// Define Report 返回值
     /// </summary>
     public enum eDRACK
