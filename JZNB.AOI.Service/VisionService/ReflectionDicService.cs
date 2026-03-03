@@ -26,7 +26,7 @@ namespace JZNB.AOI.Service.VisionService
             TypeDic.Clear();
 
             // 获取目录下所有dll文件
-            var dllFiles = Directory.GetFiles(currentAppPath, "*.dll");
+            var dllFiles = Directory.GetFiles(currentAppPath, "*.dll").Where(m=>m.Contains("Recipe")).ToList();
 
             foreach (var dllFile in dllFiles)
             {
