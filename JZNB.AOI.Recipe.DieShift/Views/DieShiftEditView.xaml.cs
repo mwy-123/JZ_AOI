@@ -1,4 +1,6 @@
-﻿using System;
+﻿using JZNB.AOI.Model;
+using JZNB.AOI.Model.Recipe;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -24,6 +26,12 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Views
         {
             InitializeComponent();
             
+        }
+
+        private void ComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            DieShiftArgs dieShiftArgs = new DieShiftArgs();
+            dieShiftArgs.DieMark1 = e.AddedItems[0] as MarkPosition;
         }
     }
 }

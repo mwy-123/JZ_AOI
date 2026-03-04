@@ -22,6 +22,7 @@ using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.Recipe;
+using JZNB.AOI.Service.Recipe.Soh;
 using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.Service.VisionService;
 using JZNB.AOI.ViewTool.RecipeTool;
@@ -615,11 +616,13 @@ namespace JZNB.AOI.Recipe.SOH.ViewModel
 
                 // 模拟测量过程
                 await Task.Delay(1000);
-
-                // 模拟测量结果
-                Random random = new Random();
-                CurrentHeightReading = 50.0 + random.NextDouble() * 20.0;
-
+                double num = -1;
+                SOHService sohServiceInstance = _sohrunservice as SOHService;
+                if (sohServiceInstance != null)
+                {
+                    sohServiceInstance.TryMeasureHeightZ(out num);
+                }
+                CurrentHeightReading = num;
                 System.Diagnostics.Debug.WriteLine($"测高完成: {CurrentHeightReading:F3} μm");
             }
             catch (Exception ex)

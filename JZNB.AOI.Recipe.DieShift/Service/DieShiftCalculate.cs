@@ -243,6 +243,65 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
             }
         }
 
+        /// <summary>
+        /// 计算待测点中点在以Base1-Base2中点为原点、Y轴向上的新坐标系下的值
+        /// </summary>
+        /// <param name="base1">基准点1</param>
+        /// <param name="base2">基准点2</param>
+        /// <param name="target1">Die mark1</param>
+        /// <param name="target2">Die mark2</param>
+        /// <param name="rotationAngleDegree">坐标系旋转的角度</param>
+        /// <returns></returns>
+        public static TransformResult CalculateStandardLCS(Position2D base1, Position2D base2, Position2D target1, Position2D target2, double rotationAngleDegree = 40.57)
+        {
+            // --- 1. 确定原点 (基础点连线中点) ---
+            double ox = (base1.X + base2.X) / 2.0;
+            double oy = (base1.Y + base2.Y) / 2.0;
+
+            // --- 2. 确定待测中点 (在全局坐标系下) ---
+            double mx = (target1.X + target2.X) / 2.0;
+            double my = (target1.Y + target2.Y) / 2.0;
+
+            // --- 3. 确定新坐标系 Stage_X 轴的角度 ---
+            // 基础方向角度 (弧度)
+            double theta = Math.Atan2(base2.Y - base1.Y, base2.X - base1.X);
+            // 叠加旋转参数后的 Stage_X 轴全局角度
+            double alpha = theta + (rotationAngleDegree * Math.PI / 180.0);
+
+            // --- 4. 坐标平移 ---
+            // 待测中点相对于新原点的偏移
+            double dx = mx - ox;
+            double dy = my - oy;
+
+            // --- 5. 旋转投影 (修改为X轴顺时针90度作为Y轴) ---
+            // 新 Stage_X 坐标公式不变
+            double lcsX = dx * Math.Cos(alpha) + dy * Math.Sin(alpha);
+
+            // 核心修改：Y轴改为X轴顺时针90度的方向
+            // 原公式 (逆时针90度)：-dx * sin(alpha) + dy * cos(alpha)
+            // 新公式 (顺时针90度)：dx * sin(alpha) - dy * cos(alpha)
+            double lcsY = dx * Math.Sin(alpha) - dy * Math.Cos(alpha);
+
+            // --- 6. 计算待测线角度 ---
+            // 待测线全局角度
+            double targetGlobalAngle = Math.Atan2(target2.Y - target1.Y, target2.X - target1.X);
+
+            // 在新坐标系下的角度 = 全局角度 - 坐标系旋转角
+            double relativeRad = targetGlobalAngle - alpha;
+            double finalAngle = relativeRad * (180.0 / Math.PI);
+
+            // 规范化角度到 [-180, 180]
+            finalAngle = (finalAngle + 180) % 360;
+            if (finalAngle < 0) finalAngle += 360;
+            finalAngle -= 180;
+            var res = new TransformResult();
+            res.X = lcsX;
+            res.Y = lcsY;
+            res.Angle = finalAngle;
+
+            return res;
+        }
+
 
     }
 }

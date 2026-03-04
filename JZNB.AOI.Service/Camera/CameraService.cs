@@ -1032,7 +1032,9 @@ namespace JZNB.AOI.Service.Camera
             ICamera camera = GetCamera(cameraKey);
             if (camera != null)
             {
-                LensConfig? magnification = camera.MFTurret?.TurretConfig?.LensList.Where(s => s.Magnification.GetDescription() == lensKey).First();
+                LensConfig? magnification = camera.MFTurret?.TurretConfig?.LensList?
+                    .Where(s => lensKey.Contains(s.Magnification.GetDescription()))
+                    .FirstOrDefault();
                 if (magnification != null)
                 {
                     camera?.MFTurret?.MoveDesignateLens(magnification.Magnification);

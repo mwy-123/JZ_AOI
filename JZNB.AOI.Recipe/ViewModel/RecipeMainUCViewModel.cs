@@ -1,7 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using Dm.util;
 using JZ.AOI.Common;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.Recipe;
@@ -21,7 +20,6 @@ using System.IO;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
-using System.Xml.Linq;
 
 
 namespace JZNB.AOI.Recipe.ViewModel

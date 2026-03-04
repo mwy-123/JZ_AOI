@@ -35,7 +35,7 @@ namespace JZNB.AOI.Service.Recipe.Soh
 
         #region run相关方法
         //测高方法
-        private bool TryMeasureHeightZ(out double z)
+        public bool TryMeasureHeightZ(out double z)
         {
             z = Double.MinValue;
             if (_heightMeasureSensorService == null)

@@ -1265,6 +1265,8 @@ namespace JZNB.AOI.Service.VisionService
                 {
                     double row, col, phi, length1, length2;
                     TransformRectangle2(homMat2D, roi.Row, roi.Col, roi.Phi, roi.Length1, roi.Length2, out row, out col, out phi, out length1, out length2);
+                    HOperatorSet.GenRectangle2(out HObject rectangle1, row, col, phi, length1, length2);
+
 
 
                     // 创建变换后的临时 ROI（不修改原始 ROI）
@@ -1302,7 +1304,6 @@ namespace JZNB.AOI.Service.VisionService
                     HOperatorSet.DispObj(cross, hWindow);
 
                     HOperatorSet.GenContourPolygonXld(out ho_RegionLines, resultRow, resultCol);
-
                     // 释放资源
                     regions.Dispose();
                     resultRow.Dispose();
@@ -1391,6 +1392,19 @@ namespace JZNB.AOI.Service.VisionService
                 return (double.NaN, double.NaN);
             }
 
+            HOperatorSet.GetShapeModelContours(out HObject hv_Model, shapeModeHandle, 1);
+            HTuple hv_HomMat2D = new HTuple();
+            hv_HomMat2D.Dispose();
+            //计算从"原始位置"到"匹配位置"的变换矩阵
+            HOperatorSet.VectorAngleToRigid(0, 0, 0, matchRow, matchCol, matchAngle, out hv_HomMat2D);
+
+            HObject ho_ContoursAffineTrans = new HObject();
+            ho_ContoursAffineTrans.Dispose();
+            //将模板轮廓按照变换矩阵进行旋转和平移
+            HOperatorSet.AffineTransContourXld(hv_Model, out ho_ContoursAffineTrans,
+                hv_HomMat2D);
+
+
             // 获取匹配到的位置和角度
             double foundRow = matchRow.D;
             double foundCol = matchCol.D;
@@ -1425,6 +1439,9 @@ namespace JZNB.AOI.Service.VisionService
                     TransformRectangle2(homMat2D, roi.Row, roi.Col, roi.Phi, roi.Length1, roi.Length2,
                         out row, out col, out phi, out length1, out length2);
 
+                    HOperatorSet.GenRectangle2(out HObject rectangle1, row, col, phi, length1, length2);
+
+
                     // 创建变换后的临时 ROI（不修改原始 ROI）
                     RoiItem transformedRoi = new RoiItem
                     {
@@ -1453,6 +1470,8 @@ namespace JZNB.AOI.Service.VisionService
                     // 存储边缘点（注意：这里不能立即释放 resultRow 和 resultCol）
                     allResultRows.Add(resultRow);
                     allResultCols.Add(resultCol);
+
+                    HOperatorSet.GenCrossContourXld(out HObject cross12, resultRow, resultCol, 10, 0);
 
                     // 释放 regions
                     regions.Dispose();

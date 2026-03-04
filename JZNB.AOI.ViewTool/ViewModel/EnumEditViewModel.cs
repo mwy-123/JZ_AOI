@@ -42,12 +42,41 @@ namespace JZNB.AOI.ViewTool.ViewModel
                     }
                     foreach (CoordTreeItem item in nodeItem.Parent.Children)
                     {
-                        if (item.NodePropertyInfo.PropertyType == typeof(UnitInfo))
+                        var name =  item.NodePropertyInfo.Name;
+                        if (item.NodePropertyInfo.Name == "Mark2")
                         {
                             item.Visibility = unitInfoNodeVisibility;
                         }
                     }
                       
+                }
+                else if (nodeItem.NodePropertyInfo.PropertyType == typeof(CoordinatesType))
+                {
+                    var unitInfoNodeVisibility = Visibility.Visible;
+                    if (enumValue.toString() == CoordinatesType.UnitCoordinates.toString())
+                    {
+                        unitInfoNodeVisibility = Visibility.Collapsed;
+                    }
+                    else
+                    {
+                        unitInfoNodeVisibility = Visibility.Visible;
+                    }
+                    foreach (CoordTreeItem item in nodeItem.Parent.Children)
+                    {
+                        var name = item.NodePropertyInfo.Name;
+                        if (item.NodePropertyInfo.PropertyType == typeof(ReferencePoint))
+                        {
+                            foreach(var subItem in item.Children)
+                            {
+                                var sub = subItem as CoordTreeItem;
+                                if (sub.NodePropertyInfo.PropertyType == typeof(UnitInfo))
+                                {
+                                    sub.Visibility = unitInfoNodeVisibility;
+                                }
+                            }
+                        }
+                    }
+
                 }
             }
         }

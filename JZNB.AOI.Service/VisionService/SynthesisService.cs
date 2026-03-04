@@ -64,11 +64,11 @@ namespace JZNB.AOI.Service.VisionService
                 int count = 0;
                 while(count < offsetTimes)
                 {
-                    measurePos.X = offsetStep * count;
+                    measurePos.X = measurePos.X+ offsetStep * count+1;
                     motionService.AxesAbsMove3D(mark);
                     var res = heightMeasure.StartOneAcquisition();
                     //判断条件
-                    if(res.effectivePercentage > 0 &&  Math.Abs(res.measureValue - 1800)<200) 
+                    if(res.effectivePercentage > 0 ) 
                     {
                         heightValue = res.measureValue;
                         count = offsetTimes;

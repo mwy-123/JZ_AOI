@@ -1453,6 +1453,16 @@ namespace JZNB.AOI.Common
         //一个unit内部坐标系
         UnitCoordinates
     }
+    public enum DieShiftFunc
+    {
+        Distance,
+        Angle,
+        CenterOffset,
+        CenterOffsetAngle,
+        DeltaXYAngleRef,
+        StandardLCS
+    }
+
 
     /// <summary>
     /// Crack 的 Die拼接方式

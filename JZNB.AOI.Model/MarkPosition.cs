@@ -4,6 +4,7 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.IO;
 using System.Xml.Serialization;
 
 
@@ -76,7 +77,43 @@ namespace JZNB.AOI.Model
         public Position2D TemplatePos { get; set; } = new Position2D();
 
         public string TemplatePath { get; set; } = "";
+        // 使用序列化实现深拷贝的替代方法（如果需要）
+        public MarkPosition DeepCopyBySerialization()
+        {
+            if (this == null) return null;
+            try
+            {         // 使用 JSON 序列化进行深拷贝（需要引用 Newtonsoft.Json 或 System.Text.Json）
+                string xmlStr = "";
+                using (var stringWriter = new StringWriter())
+                {
+                    var serializer = new XmlSerializer(typeof(MarkPosition));
+                    var namespaces = new XmlSerializerNamespaces();
+                    namespaces.Add("", "");
 
+                    serializer.Serialize(stringWriter, this, namespaces);
+                    xmlStr = stringWriter.ToString();
+                }
+                if (xmlStr != "")
+                {
+                    using (var stringReader = new StringReader(xmlStr))
+                    {
+                        var serializer = new XmlSerializer(typeof(MarkPosition));
+                        return (MarkPosition)serializer.Deserialize(stringReader);
+                    }
+                }
+                else
+                {
+                    return null;
+                }
+
+
+            }
+            catch (Exception e)
+            {
+                return null;
+            }
+
+        }
         public override string ToString()
         {
             return Name;

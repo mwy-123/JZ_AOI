@@ -14,6 +14,7 @@ using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.Service.VisionService;
 using Microsoft.Extensions.DependencyInjection;
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Drawing.Imaging;
 using System.IO;
 
@@ -131,13 +132,18 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
 
             //深拷贝量测Die
             var measureDies = new List<DieInfo>();
+
             foreach(var die in _nowDieShift.MeasureDies)
             {
                 measureDies.Add( die.DeepCopyBySerialization() );
             }
-
+            if(measureDies.Count < 0)
+            {
+                return true;
+            }
             //查找是否有全局坐标系
-            var waferCoordinateDies = measureDies.Where(die => die.DieShiftArgs.Coordinates.CoordinatesType == CoordinatesType.WaferCoordinates);
+            var activeDies = measureDies.Where(die => die.DieShiftArgs.IsEnable).ToList();
+            var waferCoordinateDies = activeDies.Where(die => die.DieShiftArgs.Coordinates?.CoordinatesType == CoordinatesType.WaferCoordinates).ToList();
             foreach(var waferCoordinateDie in waferCoordinateDies)
             {
                 List<ReferencePoint> points = new List<ReferencePoint>();
@@ -232,7 +238,9 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
             {
                 //相对坐标
                 var unitStagePos = unit.StagePosition;
-                var markStagePos = unitStagePos.SetOffSetValue2D(mark) as Position3D;
+                var markStagePos = new Position3D();
+                markStagePos.X = unitStagePos.X - mark.X;
+                markStagePos.Y = unitStagePos.Y - mark.Y;
                 markStagePos.Z = mark.Z;
                 heightMeasurePos = markStagePos.SetOffsetValue3D(offsetHeightMeasure.Offset);
             }
@@ -255,6 +263,11 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
             {
                 foreach(var die in unit.DieInfos)
                 {
+                    
+                    if(!die.DieShiftArgs.IsEnable)
+                    {
+                        continue;
+                    }
                     List<MarkPosition> dieAllMarks = die.DieShiftArgs.GetAllMarks();
 
                     foreach(var mark in dieAllMarks)
@@ -280,12 +293,26 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
             foreach(var point in referencePoints)
             {
                 string unitSaveName1 = $"{point.Mark1.Name}";
-                string unitSaveName2 = $"{point.Mark2.Name}";
+               
+               
                 var markPos1 = new Position2D();
-                MoveAndGrab(point.Mark1, Path.Combine(savePath, "Reference", unitSaveName1), _motionService, _cameraService, out markPos1);
-
                 var markPos2 = new Position2D();
-                MoveAndGrab(point.Mark2, Path.Combine(savePath, "Reference", unitSaveName2), _motionService, _cameraService, out markPos2);
+                var mark1StagePos = point.Mark1.DeepCopyBySerialization();
+                //相对坐标
+                var unitStagePos = unit.StagePosition;
+
+                mark1StagePos.X = unitStagePos.X - point.Mark1.X;
+                mark1StagePos.Y = unitStagePos.Y - point.Mark1.Y;
+                mark1StagePos.Z = point.Mark1.Z;
+            
+                bool res = MoveAndGrab(mark1StagePos, Path.Combine(savePath, "Reference", unitSaveName1), _motionService, _cameraService, out markPos1);
+                if (point.Mark2 != null)
+                {
+                    string unitSaveName2 = $"{point.Mark2.Name}";
+                   
+                    MoveAndGrab(point.Mark2, Path.Combine(savePath, "Reference", unitSaveName2), _motionService, _cameraService, out markPos2);
+                }
+
 
                 if (point.ReferencePointType == ReferencePointType.ReferenceByDie)
                 {
@@ -313,6 +340,10 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
             {
                 foreach(var die in unit.DieInfos)
                 {
+                    if (!die.DieShiftArgs.IsEnable)
+                    {
+                        continue;
+                    }
                     List<Position2D> refPoints = new List<Position2D>();
                     List<Position2D> diePoints = new List<Position2D>();
                     if (die.DieShiftArgs.Coordinates.CoordinatesType == CoordinatesType.UnitCoordinates)
@@ -337,14 +368,23 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
                     if(die.DieShiftArgs.DieMark1 != null)
                     {
                         var markPos1 = new Position2D();
-                        MoveAndGrab(die.DieShiftArgs.DieMark1, Path.Combine(savePath, "Measure", $"{unit}_{die.Index}_{die.DieShiftArgs.DieMark1.Name}"), _motionService, _cameraService, out markPos1);
+                        var mark1Stage = die.DieShiftArgs.DieMark1.DeepCopyBySerialization();
+                        mark1Stage.X = unit.StagePosition.X - die.DieShiftArgs.DieMark1.X;
+                        mark1Stage.Y = unit.StagePosition.Y - die.DieShiftArgs.DieMark1.Y;
+                        mark1Stage.Z = die.DieShiftArgs.DieMark1.Z;
+                
+                        MoveAndGrab(mark1Stage, Path.Combine(savePath, "Measure", $"{unit}_{die.Index}_{die.DieShiftArgs.DieMark1.Name}"), _motionService, _cameraService, out markPos1);
                         diePoints.Add(markPos1);
                     }
 
                     if(die.DieShiftArgs.DieMark2 != null)
                     {
                         var markPos2 = new Position2D();
-                        MoveAndGrab(die.DieShiftArgs.DieMark2, Path.Combine(savePath, "Measure", $"{unit}_{die.Index}_{die.DieShiftArgs.DieMark2.Name}"), _motionService, _cameraService, out markPos2);
+                        var mark2Stage = die.DieShiftArgs.DieMark2.DeepCopyBySerialization();
+                        mark2Stage.X = unit.StagePosition.X - die.DieShiftArgs.DieMark2.X;
+                        mark2Stage.Y = unit.StagePosition.Y - die.DieShiftArgs.DieMark2.Y;
+                        mark2Stage.Z = die.DieShiftArgs.DieMark2.Z;
+                        MoveAndGrab(mark2Stage, Path.Combine(savePath, "Measure", $"{unit}_{die.Index}_{die.DieShiftArgs.DieMark2.Name}"), _motionService, _cameraService, out markPos2);
                         diePoints.Add(markPos2);
                     }
 
@@ -368,7 +408,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
             result = new TransformResult();
             switch (args.FuncName)
             {
-                case "Disrance":
+                case DieShiftFunc.Distance:
                     if(refPoints.Count == 0 && diePonits.Count == 0)
                     {
                         LogError("Disrance计算没有有效的数据！");
@@ -377,11 +417,26 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
                     DieShiftCalculate.CalculateDistance(refPoints.FirstOrDefault(), diePonits.FirstOrDefault(), out result);
                     //得到偏移量
                     break;
-                case "Rotate":
+                case DieShiftFunc.Angle:
                     //得到旋转角度
                     break;
-                case "Scale":
-                    //得到缩放比例
+                case DieShiftFunc.CenterOffset:
+                    
+                    break;
+                case DieShiftFunc.CenterOffsetAngle:
+
+                    break;
+                case DieShiftFunc.DeltaXYAngleRef:
+                    List<Model.Point> basePoints = new List<Point>();
+                    basePoints.Add(new Point(refPoints[0].X, refPoints[0].Y));
+                    basePoints.Add(new Point(refPoints[1].X, refPoints[1].Y));
+                    List<Model.Point> targetPoints = new List<Point>();
+                    targetPoints.Add(new Point(diePonits[0].X, diePonits[0].Y));
+                    targetPoints.Add(new Point(diePonits[1].X, diePonits[1].Y));
+                    result = DieShiftCalculate.CalculateLineInNewCoordinate(basePoints, targetPoints);
+                    break;
+                case DieShiftFunc.StandardLCS:
+                    result = DieShiftCalculate.CalculateStandardLCS(refPoints[0], refPoints[1], diePonits[0], diePonits[1], args.ReferenceAngle);
                     break;
                 default:
                     break;
@@ -419,8 +474,8 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
                     continue;
                 }
                 UnitInfo newUnit = unit.DeepCopyBySerialization();
-                newUnit.StagePosition.X = unit.StagePosition.X - offset.X;
-                newUnit.StagePosition.Y = unit.StagePosition.Y - offset.Y;
+                newUnit.StagePosition.X = unit.StagePosition.X + offset.X;
+                newUnit.StagePosition.Y = unit.StagePosition.Y + offset.Y;
                 List<DieInfo> dies = new List<DieInfo>();
 
                 foreach (var die in recipe.DieShift.MeasureDies)
@@ -652,16 +707,29 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
             {
                 return true;
             }
+
             string saveNamePos = $"_stageX_{mark.X.ToString("0.0000")}_stageY_{mark.Y.ToString("0.0000")}_stageZ_{mark.Z.ToString("0.0000")}.bmp";
             savePath = savePath + saveNamePos;
+            var dir = Path.GetDirectoryName(savePath);
+            if(!Directory.Exists(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
             string cameraKey = mark.CameraKey;
             string lensKey = mark.LensKey;
+            bool res = SynthesisService.ChangeLens(cameraKey, lensKey);
+            if (!res)
+            {
+                LogError("ChangeLens error!");
+                return false;
+            }
             var scale = cameraService.GetPixelEquivalentByCameraAndLens(cameraKey, lensKey);
             var CameraSize = new Position2D(cameraService.GetCamera(cameraKey).Config.Width, cameraService.GetCamera(cameraKey).Config.Height);
             motionService.AxesAbsMove3D(mark);
             var image = cameraService.GetImageByCameraKey(cameraKey);
             try
             {
+                
                 image.ToBitmap().Save(savePath, ImageFormat.Bmp);
             }
             catch (Exception e)
@@ -1202,7 +1270,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
             resultInfo.Row = unit.Row;
             resultInfo.Col = unit.Column;
             resultInfo.DieNo = die.Index;
-            resultInfo.Methods = die.DieShiftArgs.FuncName;
+            resultInfo.Methods = die.DieShiftArgs.FuncName.ToString();
             resultInfo.MeasurePoint1 = die.DieShiftArgs.DieMark1.Name;
             resultInfo.MeasurePoint2 = die.DieShiftArgs.DieMark2.Name;
 
