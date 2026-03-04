@@ -65,7 +65,7 @@ namespace JZNB.AOI.Controls.ViewModels.CameraDebugCali
                 if (circles.Count == 0 || circles == null)
                 {
                     ROILayers.ListROIs.Remove(ROILayers.ListROIs[0]);
-                    LogService.Warn("No circles found in the specified ROI!", LogSource);
+                    LogService.Warn("No circles12 found in the specified ROI!", LogSource);
                     return;
                 }
                 // 步骤2：评估每个圆的清晰度

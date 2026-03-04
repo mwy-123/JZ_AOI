@@ -1,0 +1,177 @@
+﻿<UserControl x:Class="JZNB.AOI.Controls.Views.HeatMap.TTVMapUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.HeatMap"
+             xmlns:vm="clr-namespace:JZNB.AOI.Controls.ViewModels.HeatMap"
+             xmlns:model="clr-namespace:JZNB.AOI.Model.Map;assembly=JZNB.AOI.Model"
+             xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+             mc:Ignorable="d">
+
+
+    <Border BorderBrush="Gray"
+            BorderThickness="1"
+            ClipToBounds="True">
+        <Grid  x:Name="mainGrid">
+
+            <!-- Canvas 覆盖层 -->
+            <ItemsControl x:Name="mainCanvas"
+                          Margin="45 40 0 0"
+                          ItemsSource="{Binding CanvasItems}"
+                          Width="auto"
+                          Height="auto"
+                          IsHitTestVisible="True"
+                          Background="Transparent"
+                          MouseWheel="MainCanvas_MouseWheel"
+                          MouseDoubleClick="MainCanvas_MouseDoubleClick"
+                          MouseRightButtonDown="MainCanvas_MouseRightButtonDown"
+                          MouseRightButtonUp="MainCanvas_MouseRightButtonUp"
+                          MouseMove="MainCanvas_MouseMove">
+                <!-- ItemsControl的变换：缩放+平移 -->
+                <ItemsControl.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform x:Name="scaleTransform"
+                                        ScaleX="1"
+                                        ScaleY="1" />
+                        <TranslateTransform x:Name="translateTransform"
+                                            X="0"
+                                            Y="0" />
+                    </TransformGroup>
+                </ItemsControl.RenderTransform>
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Canvas RenderTransformOrigin="0.5,0.5">
+                           
+                        </Canvas>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+
+                <ItemsControl.ItemContainerStyle>
+                    <Style TargetType="ContentPresenter">
+                        <Setter Property="Canvas.Left"
+                                Value="{Binding Left}" />
+                        <Setter Property="Canvas.Top"
+                                Value="{Binding Top}" />
+                        <Setter Property="Canvas.ZIndex"
+                                Value="{Binding ZIndex}" />
+                    </Style>
+                </ItemsControl.ItemContainerStyle>
+
+                <!-- 数据模板 -->
+                <ItemsControl.Resources>
+
+                    <!-- 绘制圆形（外圆、同心圆、圆心点） -->
+                    <DataTemplate DataType="{x:Type model:CircleModel}">
+                        <Ellipse Width="{Binding Diameter}"
+                                 Height="{Binding Diameter}"
+                                 Stroke="{Binding Stroke}"
+                                 StrokeThickness="{Binding StrokeThickness}"
+                                 Fill="{Binding Fill}"
+                                 IsHitTestVisible="False">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="StrokeDashArray"
+                                            Value="{x:Null}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsDashed}"
+                                                     Value="True">
+                                            <Setter Property="StrokeDashArray"
+                                                    Value="5,3" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                    </DataTemplate>
+
+                    <!-- 绘制角度线 -->
+                    <DataTemplate DataType="{x:Type model:LineModel}">
+                        <Line X1="{Binding X}"
+                              Y1="{Binding Y}"
+                              X2="{Binding X2}"
+                              Y2="{Binding Y2}"
+                              Stroke="{Binding Stroke}"
+                              StrokeThickness="{Binding StrokeThickness}"
+                              StrokeDashArray="{Binding StrokeDashArray}"
+                              IsHitTestVisible="False" />
+                    </DataTemplate>
+
+                    <!-- 绘制标签（角度、半径） -->
+                    <DataTemplate DataType="{x:Type model:LabelModel}">
+                        <TextBlock Text="{Binding Text}"
+                                   FontSize="{Binding FontSize}"
+                                   FontWeight="{Binding FontWeight}"
+                                   Foreground="{Binding Stroke}"
+                                   Background="{Binding Fill}"
+                                   Padding="2"
+                                   HorizontalAlignment="{Binding HorizontalAlignment}"
+                                   VerticalAlignment="{Binding VerticalAlignment}"
+                                   IsHitTestVisible="False"
+                                   RenderTransformOrigin="0.5,0.5">  <!-- 设置旋转中心为文本中心 -->
+                            <TextBlock.RenderTransform>
+                                <RotateTransform Angle="{Binding Rotation}" />
+                            </TextBlock.RenderTransform>
+                        </TextBlock>
+                    </DataTemplate>
+
+                    <!-- 绘制测量点  -->
+                    <DataTemplate DataType="{x:Type model:DotModel}">
+                        <Ellipse Width="{Binding CurrentSize}"
+                                 Height="{Binding CurrentSize}"
+                                 Fill="{Binding Fill}"
+                                 Stroke="{Binding Stroke}"
+                                 StrokeThickness="1"
+                                 Cursor="Hand"
+                                 IsHitTestVisible="True">
+
+                            <!-- 鼠标交互  -->
+                            <i:Interaction.Triggers>
+                                <i:EventTrigger EventName="MouseLeftButtonDown">
+                                    <i:InvokeCommandAction Command="{Binding DataContext.PointClickedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                           CommandParameter="{Binding}" />
+                                </i:EventTrigger>
+
+                                <i:EventTrigger EventName="MouseEnter">
+                                    <i:InvokeCommandAction Command="{Binding DataContext.PointMouseEnterCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                           CommandParameter="{Binding}" />
+                                </i:EventTrigger>
+
+                                <i:EventTrigger EventName="MouseLeave">
+                                    <i:InvokeCommandAction Command="{Binding DataContext.PointMouseLeaveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                           CommandParameter="{Binding}" />
+                                </i:EventTrigger>
+                            </i:Interaction.Triggers>
+                        </Ellipse>
+                    </DataTemplate>
+                </ItemsControl.Resources>
+            </ItemsControl>
+
+            <Border Grid.Column="1"
+                    VerticalAlignment="Top"
+                    HorizontalAlignment="Left"
+                    Background="White"
+                    BorderBrush="Black"
+                    BorderThickness="1"
+                    CornerRadius="3"
+                    Padding="5"
+                    IsHitTestVisible="False"
+                    Opacity="0.9"
+                    Visibility="{Binding Tooltip.IsVisible, Converter={StaticResource BoolToVisibilityConverter}}">
+
+                <!-- 使用TranslateTransform来定位 -->
+                <Border.RenderTransform>
+                    <TranslateTransform X="{Binding Tooltip.X}"
+                                        Y="{Binding Tooltip.Y}" />
+                </Border.RenderTransform>
+
+                <TextBlock Text="{Binding Tooltip.Content}"
+                           FontSize="12"
+                           Foreground="Black"
+                           TextWrapping="Wrap"
+                           MaxWidth="200" />
+            </Border>
+        </Grid>
+    </Border>
+
+</UserControl>

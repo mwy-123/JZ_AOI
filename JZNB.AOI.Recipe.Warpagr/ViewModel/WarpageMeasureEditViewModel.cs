@@ -10,6 +10,7 @@ using JZNB.AOI.Model;
 using JZNB.AOI.Model.Motion;
 using JZNB.AOI.Model.RecipeModel;
 using JZNB.AOI.NavContainer;
+using JZNB.AOI.Recipe.Warpage.Views;
 using JZNB.AOI.Service.EAP;
 using JZNB.AOI.Service.Recipe;
 using JZNB.AOI.Service.Sensor;
@@ -189,7 +190,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
             recipeService = NavService.Services!.GetRequiredKeyedService<IRecipeService>("Warpage");
 
             warpageVM = NavService.Services!.GetRequiredService<WarpageViewModel>();
-           
+
         }
         #region 实现接口
 
@@ -238,7 +239,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
                 bool result = false;
                 WarpageMeasure!.AllowanceUpperLimit = AllowanceUpperLimit;
                 WarpageMeasure.AllowanceLowerLimit = AllowanceLowerLimit;
-                result = recipeService!.Run(CurrentRecipe,new CancellationTokenSource());
+                result = recipeService!.Run(CurrentRecipe, new CancellationTokenSource());
                 CalculateMeasureData();
                 return result;
             }
@@ -254,19 +255,17 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         {
             if (CurrentRecipe == null)
             {
-                LogService.Error("DieShiftEditViewModel SaveRecipeData Error: current recipe is null", ModuleName);
+                LogService.Error("WarpageMeasureEditViewModel SaveRecipeData Error: current recipe is null", ModuleName);
                 return false;
             }
             try
             {
                 WarpageMeasure!.IsEnable = true;
-                WarpageMeasure.AllowanceUpperLimit = AllowanceUpperLimit;
-                WarpageMeasure.AllowanceLowerLimit = AllowanceLowerLimit;
                 SaveRecipeDataEvent?.Invoke(CurrentRecipe);
             }
             catch (Exception ex)
             {
-
+                LogService.Error("WarpageMeasureEditViewModel SaveRecipeData Error:" + ex.Message, ModuleName);
             }
 
             return true;
@@ -334,7 +333,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         }
 
         [RelayCommand]
-        private async Task RecoverPath()
+        private async Task RecoverParams()
         {
             await Task.Run(() =>
               {
@@ -437,7 +436,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
 
         public void LoadedView(object sender, RoutedEventArgs e)
         {
-            
+
         }
     }
 

@@ -11,15 +11,17 @@
             <TabItem Header="实时图">
                 <Grid ClipToBounds="True">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="700" />
                         <ColumnDefinition Width="auto" />
                     </Grid.ColumnDefinitions>
 
-                    <local:WarpageMapUC />
+                    <heatmap:TTVMapUC />
 
                     <StackPanel Margin="0 30 0 0"
                                 Grid.Column="1">
-                        <ContentControl x:Name="HeatMapuc" Content="{Binding HeatMapUC}"/>
+                        <ContentControl x:Name="HeatMapuc" Content="{Binding HeatMapUC}"
+                                        VerticalAlignment="Top"
+                                        HorizontalAlignment="Left"/>
                     </StackPanel>
                 </Grid>
             </TabItem>
@@ -48,9 +50,12 @@
                         <DataGridTextColumn Header="R"
                                             IsReadOnly="True"
                                             Binding="{Binding R,StringFormat=F5}" />
-                        <DataGridTextColumn Header="Warpage"
+                        <DataGridTextColumn Header="Warpage Value"
                                             IsReadOnly="True"
                                             Binding="{Binding WarpageValue,StringFormat=F5}" />
+                        <DataGridTextColumn Header="Alg Value"
+                                            IsReadOnly="True"
+                                            Binding="{Binding AlgValue}" />
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>

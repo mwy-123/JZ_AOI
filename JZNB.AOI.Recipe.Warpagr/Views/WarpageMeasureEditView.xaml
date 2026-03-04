@@ -79,19 +79,31 @@
                             <RowDefinition Height="auto" />
                         </Grid.RowDefinitions>
                         <StackPanel Grid.Row="0"
+                                    Orientation="Horizontal"
                                     HorizontalAlignment="Left">
-                            <Button Command="{Binding RecoverPathCommand}"
+                            <TextBlock Text="测量高度:"
+                                       FontSize="18"
+                                       VerticalAlignment="Center" />
+                            <TextBox Text="{Binding WarpageMeasure.MeasureHeight}"
+                                     Width="100"
+                                     Height="30"
+                                     Margin="5 0 1 0" />
+                            <TextBlock Text="mm"
+                                       FontSize="12"
+                                       Margin="0 0 5 5"
+                                       VerticalAlignment="Bottom" />
+                            <Button Command="{Binding RecoverParamsCommand}"
                                     Style="{StaticResource ButtonWarning}"
                                     Margin="5"
-                                    Width="100"
+                                    Width="120"
                                     hc:BorderElement.CornerRadius="4"
-                                    ToolTip="恢复默认的环数和测量数据">
+                                    ToolTip="恢复所有默认参数包括容差范围和圆环测量参数">
                                 <StackPanel Orientation="Horizontal">
                                     <icon:PackIconMaterial Kind="Replay"
                                                            Width="16"
                                                            Height="16"
                                                            VerticalAlignment="Center" />
-                                    <TextBlock Text="恢复默认"
+                                    <TextBlock Text="恢复全部参数"
                                                Margin="6,0,0,0"
                                                VerticalAlignment="Center" />
                                 </StackPanel>
@@ -157,18 +169,18 @@
                                         </MenuItem>
                                     </ContextMenu>
                                 </DataGrid.ContextMenu>
-                                
+
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="序号"
                                                         Width="auto"
                                                         IsReadOnly="True"
                                                         Binding="{Binding Index}">
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="下限"
+                                    <DataGridTextColumn Header="下限(μm)"
                                                         Width="*"
                                                         Binding="{Binding LowerLimit}">
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="上限"
+                                    <DataGridTextColumn Header="上限(μm)"
                                                         Width="*"
                                                         Binding="{Binding UpperLimit}">
                                     </DataGridTextColumn>
@@ -185,7 +197,9 @@
                                                 </Border>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
-                                        --><!-- 编辑模板：颜色选择器 --><!--
+                                        -->
+                                    <!-- 编辑模板：颜色选择器 -->
+                                    <!--
                                         <DataGridTemplateColumn.CellEditingTemplate>
                                             <DataTemplate>
                                                 <xctk:ColorPicker SelectedColor="{Binding SelectedColor, Mode=TwoWay}"
@@ -311,7 +325,7 @@
                                     </Border>
                                 </TabItem>
 
-                                <TabItem Header="横向测量"
+                                <!--<TabItem Header="横向测量"
                                          IsSelected="{Binding IsRowMeasure}">
                                     <Border Background="{StaticResource SecondaryRegionBrush}"
                                             CornerRadius="4"
@@ -323,7 +337,7 @@
                                                 <RowDefinition Height="Auto" />
                                                 <RowDefinition Height="Auto" />
                                             </Grid.RowDefinitions>
-                                           
+
                                             <StackPanel Grid.Row="0"
                                                         Grid.Column="1"
                                                         Orientation="Horizontal"
@@ -359,11 +373,11 @@
                                                       RowBackground="LightGray"
                                                       GridLinesVisibility="Vertical"
                                                       AutoGenerateColumns="False">
-                                                <!-- DataGrid右键菜单 -->
+                                                --><!-- DataGrid右键菜单 --><!--
                                                 <DataGrid.ContextMenu>
                                                     <ContextMenu Width="150">
 
-                                                        <!-- 添加点位 -->
+                                                        --><!-- 添加点位 --><!--
                                                         <MenuItem Header="添加"
                                                                   Command="{Binding AddAllowanceDataCommand}">
                                                             <MenuItem.Icon>
@@ -374,7 +388,7 @@
                                                             </MenuItem.Icon>
                                                         </MenuItem>
 
-                                                        <!-- 删除选中点位 -->
+                                                        --><!-- 删除选中点位 --><!--
                                                         <MenuItem Header="删除"
                                                                   Command="{Binding DeleteAllowanceDataCommand}"
                                                                   CommandParameter="{Binding PlacementTarget.SelectedItem, 
@@ -410,7 +424,7 @@
 
                                         </Grid>
                                     </Border>
-                                </TabItem>
+                                </TabItem>-->
                                 <TabItem Header="随机测量"
                                          IsSelected="{Binding IsRandomMeasure}">
                                     <Border Background="{StaticResource SecondaryRegionBrush}"
@@ -580,7 +594,15 @@
                       Background="LightGray"
                       ShowsPreview="True" />
 
-        <map:WarpageUC Grid.Column="2"
-                       x:Name="WarpageUC" />
+        <TabControl Grid.Column="2">
+            <TabItem Header="Wafer Map">
+                <map:WarpageMapUC VerticalAlignment="Top"
+                                  HorizontalAlignment="Left" />
+            </TabItem>
+            <TabItem Header="实时状态">
+                <map:WarpageUC />
+            </TabItem>
+        </TabControl>
+
     </Grid>
 </UserControl>

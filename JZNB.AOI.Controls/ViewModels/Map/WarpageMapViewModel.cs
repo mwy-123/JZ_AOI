@@ -2,25 +2,18 @@
 using CommunityToolkit.Mvvm.Input;
 using HalconDotNet;
 using JZNB.AOI.Common;
-using JZNB.AOI.Model.RecipeModel;
+using JZNB.AOI.Controls.ViewModels.HeatMap;
+using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.VisionService;
-using LiveCharts;
-using LiveCharts.Maps;
-using System;
-using System.Collections.Generic;
+using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
-using System.Linq;
-using System.Net;
 using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Media.Media3D;
 
 namespace JZNB.AOI.Controls.ViewModels.Map
 {
@@ -81,13 +74,13 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         }
 
 
+        TTVMapViewModel? ttvMapVM;
 
-
-        // 依赖服务
         public WarpageMapViewModel()
         {
             // 初始化集合
             CanvasItems = new ObservableCollection<CanvasItemViewModel>();
+            ttvMapVM = NavService.Services!.GetRequiredKeyedService<TTVMapViewModel>("Warpage");
         }
 
         // 鼠标滚轮 - 缩放
@@ -142,8 +135,8 @@ namespace JZNB.AOI.Controls.ViewModels.Map
 
             // 添加到集合
             MeasurePoints.Add(point);
-
             CanvasItems.Add(point);
+            ttvMapVM!.DrawRandomDot(point.X, point.Y);
         }
 
         /// <summary>
@@ -157,7 +150,7 @@ namespace JZNB.AOI.Controls.ViewModels.Map
 
             CanvasItems.Remove(point);
             MeasurePoints.Remove(point);
-
+            ttvMapVM!.DeleteRandomDot(point.Index);
             // 重新索引
             for (int i = 0; i < MeasurePoints.Count; i++)
             {
@@ -169,7 +162,7 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         /// 点鼠标进入 - 显示提示
         /// </summary>
         /// <param name="point"></param>
-        [RelayCommand]
+        //[RelayCommand]
         private void OnPointEnter(MeasurePointViewModel point)
         {
             Tooltip.Content = $"变形值: {point.WarpageValue:F5}";
@@ -186,7 +179,7 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         }
 
         //// 点鼠标离开 - 隐藏提示
-        [RelayCommand]
+        //[RelayCommand]
         private void OnPointLeave(MeasurePointViewModel point)
         {
             Tooltip.IsVisible = false;

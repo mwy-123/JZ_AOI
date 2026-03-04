@@ -40,7 +40,6 @@ namespace JZNB.AOI.Controls.Views.Map.Warpage
             // 调用 ViewModel 的方法
             if (DataContext is WarpageMapViewModel vm)
             {
-
                 if (vm.MapImage == null)
                     return;
 

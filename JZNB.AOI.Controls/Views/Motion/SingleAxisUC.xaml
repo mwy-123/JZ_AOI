@@ -22,9 +22,8 @@
                     Value="60" />
             <Setter Property="Cursor"
                     Value="Hand" />
-
+            
             <Setter Property="Template">
-
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border CornerRadius="10"
@@ -199,14 +198,7 @@
                           FontSize="18"
                           IsEditable="True"
                           Text="{Binding SelectedPos, UpdateSourceTrigger=PropertyChanged}" />
-                <i:Interaction.Triggers>
-                    <i:EventTrigger EventName="Unloaded">
-                        <i:InvokeCommandAction Command="{Binding UnloadedCommand}" />
-                    </i:EventTrigger>
-                    <i:EventTrigger EventName="Loaded">
-                        <i:InvokeCommandAction Command="{Binding LoadCommand}" />
-                    </i:EventTrigger>
-                </i:Interaction.Triggers>
+                
             </StackPanel>
             <UniformGrid Grid.Row="1"
                          Width="230"
@@ -225,7 +217,7 @@
                         </i:EventTrigger>
                         <i:EventTrigger EventName="PreviewMouseUp">
                             <i:InvokeCommandAction Command="{Binding SingAxisJogStopCommand}"
-                                                   CommandParameter="R+}" />
+                                                   CommandParameter="R+" />
                         </i:EventTrigger>
                     </i:Interaction.Triggers>
                 </Button>
@@ -366,7 +358,14 @@
                     </i:Interaction.Triggers>
                 </Button>
             </UniformGrid>
-            
         </Grid>
+        <i:Interaction.Triggers>
+            <i:EventTrigger EventName="Unloaded">
+                <i:InvokeCommandAction Command="{Binding UnloadedCommand}" />
+            </i:EventTrigger>
+            <i:EventTrigger EventName="Loaded">
+                <i:InvokeCommandAction Command="{Binding LoadCommand}" />
+            </i:EventTrigger>
+        </i:Interaction.Triggers>
     </Grid>
 </UserControl>

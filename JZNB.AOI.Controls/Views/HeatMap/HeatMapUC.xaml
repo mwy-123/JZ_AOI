@@ -12,7 +12,7 @@
         <oxy:PlotView x:Name="plotView"
             Model="{Binding PlotModel}"
                       Background="White"
-                      Height="600"
-                      Width="600" />
+                      Height="500"
+                      Width="500" />
     </Grid>
 </UserControl>

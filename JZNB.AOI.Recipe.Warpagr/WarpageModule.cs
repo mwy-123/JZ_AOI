@@ -31,6 +31,7 @@ namespace JZNB.AOI.Recipe.Warpage
             NavService.Container.AddSingleton<WarpageMapViewModel>();
             NavService.Container.AddKeyedSingleton<HeatMapViewModel>("Warpage");
             NavService.Container.AddKeyedSingleton<HeatMapUC>("Warpage");
+            NavService.Container.AddKeyedSingleton<TTVMapViewModel>("Warpage");
             NavService.Container.AddTransient<WarpageMeasureEditView>();
             NavService.Container.AddTransient<WarpageMeasureEditViewModel>();
             NavService.Container.AddSingleton<WarpageViewModel>();

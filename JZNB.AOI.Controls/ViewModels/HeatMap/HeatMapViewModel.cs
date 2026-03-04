@@ -117,15 +117,15 @@ namespace JZNB.AOI.Controls.ViewModels.HeatMap
             // 添加圆形边界线
             if (ShowBorder)
             {
-                var circlePoints = new Point[100];
-                for (int k = 0; k < 100; k++)
-                {
-                    double angle = 2 * Math.PI * k / 99;
-                    circlePoints[k] = new Point(
-                        CenterX + Radius * Math.Cos(angle),
-                        CenterY + Radius * Math.Sin(angle)
-                    );
-                }
+                //var circlePoints = new Point[100];
+                //for (int k = 0; k < 100; k++)
+                //{
+                //    double angle = 2 * Math.PI * k / 99;
+                //    circlePoints[k] = new Point(
+                //        CenterX + Radius * Math.Cos(angle),
+                //        CenterY + Radius * Math.Sin(angle)
+                //    );
+                //}
 
                 var circleSeries = new LineSeries
                 {
@@ -135,10 +135,10 @@ namespace JZNB.AOI.Controls.ViewModels.HeatMap
                     StrokeThickness = 1
                 };
 
-                foreach (var point in circlePoints)
-                {
-                    circleSeries.Points.Add(new DataPoint(point.X, point.Y));
-                }
+                //foreach (var point in circlePoints)
+                //{
+                //    circleSeries.Points.Add(new DataPoint(point.X, point.Y));
+                //}
 
                 model.Series.Add(circleSeries);
             }
@@ -147,7 +147,7 @@ namespace JZNB.AOI.Controls.ViewModels.HeatMap
             var xAxis = new LinearAxis
             {
                 Position = AxisPosition.Bottom,
-                Title = "Stage_X",
+                Title = "X",
                 Minimum = MinCoordinate,
                 Maximum = MaxCoordinate,
                 MajorStep = 50,
@@ -161,7 +161,7 @@ namespace JZNB.AOI.Controls.ViewModels.HeatMap
             var yAxis = new LinearAxis
             {
                 Position = AxisPosition.Left,
-                Title = "Stage_Y",
+                Title = "Y",
                 Minimum = MinCoordinate,
                 Maximum = MaxCoordinate,
                 MajorStep = 50,
@@ -178,7 +178,7 @@ namespace JZNB.AOI.Controls.ViewModels.HeatMap
             // 添加颜色轴
             model.Axes.Add(new LinearColorAxis
             {
-                Position = AxisPosition.Right,
+                Position = AxisPosition.Top,
                 Title = "强度",
                 Palette = OxyPalettes.Jet(100),
                 Minimum = MinValue,

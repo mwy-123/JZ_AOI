@@ -24,7 +24,7 @@ namespace JZNB.AOI.Recipe.TTV
         private static void Register()
         {
             NavService.Container.AddSingleton<TTVMapView>();
-            NavService.Container.AddSingleton<TTVMapViewModel>();
+            //NavService.Container.AddSingleton<TTVMapViewModel>();
             NavService.Container.AddKeyedSingleton<HeatMapViewModel>("TTV");
             NavService.Container.AddSingleton<TTVMeasureEditViewModel>();
             NavService.Container.AddSingleton<TTVMeasureEditView>();

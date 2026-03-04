@@ -113,6 +113,23 @@ namespace JZNB.AOI.Model.RecipeModel
             }
         }
 
+        private double measureHeight;
+        /// <summary>
+        /// 容差下限
+        /// </summary>
+        public double MeasureHeight
+        {
+            get => measureHeight;
+            set
+            {
+                if (value != measureHeight)
+                {
+                    measureHeight = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
         private ObservableCollection<WarpageMeasurePosition> measurePoint = new();
         /// <summary>
         /// 所有测量点
@@ -218,6 +235,11 @@ namespace JZNB.AOI.Model.RecipeModel
 
         [ObservableProperty]
         private double _warpageValue = 0;
+        /// <summary>
+        /// 算法值
+        /// </summary>
+        [ObservableProperty]
+        private double _algValue = 0;
 
     }
 
@@ -308,6 +330,8 @@ namespace JZNB.AOI.Model.RecipeModel
     {
         public double X { get; set; }
         public double Y { get; set; }
+
+        public double AlgValue { get; set; }
         public double Value { get; set; }
     }
 

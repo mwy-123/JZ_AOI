@@ -66,6 +66,7 @@ namespace JZNB.AOI.Service.Recipe.Warpage
             //先移动到chuck中心点
             motionService!.AxesAbsMove2D(new Position2D(189.415, 254.2591));
             motionService!.AxisR!.MoveAbsolute(-90);
+            motionService!.AxisZ!.MoveAbsolute(warpage.MeasureHeight);
             initAngle = motionService.AxisR!.GetPosition();
 
             if (warpage.IsLoopMeasure)
@@ -277,6 +278,7 @@ namespace JZNB.AOI.Service.Recipe.Warpage
 
             foreach (var (value, originalIndex) in values.Select((v, i) => (v, i)))
             {
+                heatPoint[originalIndex].AlgValue = value;
                 if (value < firstLower)
                 {
                     heatPoint[originalIndex].Value = 0.0;

@@ -31,5 +31,6 @@ namespace JZNB.AOI.Recipe.Warpage.Views
             InitializeComponent();
             
         }
+        
     }
 }

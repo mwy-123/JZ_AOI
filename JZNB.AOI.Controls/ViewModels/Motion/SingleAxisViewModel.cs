@@ -219,7 +219,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             }
             Task.Run(() =>
             {
-                string nAxis = strAxis[0].ToString();
+                string nAxis = "Stage_" + strAxis[0].ToString();
                 var axis = GetAxis(nAxis);
                 if (!axis.CheckServoEnable())
                 {

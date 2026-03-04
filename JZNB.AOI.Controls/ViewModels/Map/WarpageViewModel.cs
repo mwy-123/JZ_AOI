@@ -33,6 +33,8 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         string ModuleName = "WarpageViewModel";
         HeatMapViewModel? heatMapVM;
         WarpageMapViewModel? warpageMapVM;
+        TTVMapViewModel? ttvMapVM;
+
         MeasureRecipe? measureRecipe;
         WarpageMeasure? warpageMeasure;
 
@@ -88,6 +90,7 @@ namespace JZNB.AOI.Controls.ViewModels.Map
             HeatMapUC = _heatMapUCSingleton;
 
             this.warpageMapVM = NavService.Services!.GetRequiredService<WarpageMapViewModel>();
+            this.ttvMapVM= NavService.Services!.GetRequiredKeyedService<TTVMapViewModel>("Warpage");
 
             messenger.Register<UpdateDotMapMessage>(this, (recipient, message) => UpdateDotMap(message.Value));
             messenger.Register<UpdateHeatMapMessage>(this, (recipient, message) => UpdateHeatMap(message.Value));
@@ -154,6 +157,7 @@ namespace JZNB.AOI.Controls.ViewModels.Map
             {
                 double radius = Math.Round(Math.Abs(loopParam.X - 189.415) * 2, 4);
                 warpageMapVM!.DrawConcentricCircles(radius);
+                ttvMapVM!.DrawConcentricCircles(radius);
             }
         }
 
@@ -237,10 +241,10 @@ namespace JZNB.AOI.Controls.ViewModels.Map
             {
                 double radius = Math.Round(Math.Abs(loopParam.X - 189.415) * 2, 4);
                 int count = loopParam.Count;
-
+                ttvMapVM!.DrawCircleDot(radius, loopParam.Angle);
                 for (int i = 0; i < count; i++)
                 {
-                    double angle = loopParam.Angle * (i + 1);
+                    double angle = loopParam.Angle * i ;
                     double radians = angle * Math.PI / 180;
 
                     // 计算点坐标
@@ -261,6 +265,7 @@ namespace JZNB.AOI.Controls.ViewModels.Map
                         ZIndex = 30
                     };
                     warpageMapVM!.UpdateMeasurePoints(point);
+                    
                 }
             }
 
@@ -270,6 +275,8 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         public void UpdatePointColor(int pointIndex, bool isMeasured)
         {
             warpageMapVM!.UpdatePointColor(pointIndex, isMeasured);
+            ttvMapVM!.UpdateDot(pointIndex, isMeasured,0.0);
+
         }
 
         public void AddMeasurePoint()
@@ -308,6 +315,7 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         {
             //heatMapVM!.ClearPoints();
             warpageMapVM!.ClearCanvas();
+            ttvMapVM!.ClearAllShapes();
             heatMapVM!.ClearHeatmap();
         }
 
@@ -324,6 +332,7 @@ namespace JZNB.AOI.Controls.ViewModels.Map
             }
 
             warpageMapVM!.UpdatePointColor(point.Index, true);
+            ttvMapVM!.UpdateDot(point.Index, true, point.WarpageValue);
 
             warpageMapVM!.MeasurePoints.FirstOrDefault(p => p.Index == point.Index)!.WarpageValue = point.WarpageValue;
             UpdateMeasureData(point);
@@ -341,7 +350,12 @@ namespace JZNB.AOI.Controls.ViewModels.Map
                 controlPoints.Add(item);
             }
             heatMapVM!.GenerateCircleHeatmap(controlPoints);
-
+           
+            for (int i = 0; i < MeasureData!.Count; i++)
+            {
+                MeasureData[i].AlgValue= heatPoint[i].AlgValue;
+            }
+            
         }
 
         ///// <summary>
