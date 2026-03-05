@@ -13,6 +13,7 @@ using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.Service.VisionService;
 using Microsoft.Extensions.DependencyInjection;
+using SqlSugar;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Drawing.Imaging;
@@ -119,7 +120,7 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
             return true;
         }
 
-        public bool Run(MeasureRecipe recipe)
+        public bool Run(MeasureRecipe recipe,CancellationTokenSource cts)
         {
             if (recipe == null || _nowDieShift == null)
             {
@@ -186,6 +187,10 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
                 {
                     foreach(var measureDie in measureDies)
                     {
+                        if(cts.IsCancellationRequested)
+                        {
+                            return false;
+                        }
                         if(die.Index == measureDie.Index)
                         {
                             var copyDie = measureDie.DeepCopyBySerialization();
@@ -261,16 +266,51 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
            
             foreach(var unit in measureUnits)
             {
-                foreach(var die in unit.DieInfos)
+                Dictionary<string, CoordinatesInfo> unitCoordsDic = new Dictionary<string, CoordinatesInfo>();
+                //先给Unit全局坐标系参考点测高
+                var unitCoords = unit.DieInfos.Where(die => die.DieShiftArgs.Coordinates.CoordinatesType == CoordinatesType.UnitCoordinates).Select(p => p.DieShiftArgs.Coordinates).ToList();
+                if(unitCoords != null && unitCoords?.Count>0)
                 {
-                    
+                    foreach (var coord in unitCoords)
+                    {
+                        if (unitCoordsDic.ContainsKey(coord.Name))
+                            continue;
+                        unitCoordsDic.Add(coord.Name, coord);
+                        List<MarkPosition> coordMarks = new();
+                        coordMarks.Add(coord.ReferencePoint1.Mark1);
+                        if(coord.ReferencePoint1.ReferencePointType == ReferencePointType.ReferenceByDie)
+                        {
+                            coordMarks.Add(coord.ReferencePoint1.Mark2);
+                        }
+                        coordMarks.Add(coord.ReferencePoint2.Mark1);
+                        if (coord.ReferencePoint2.ReferencePointType == ReferencePointType.ReferenceByDie)
+                        {
+                            coordMarks.Add(coord.ReferencePoint2.Mark2);
+                        }
+                        foreach (var mark in coordMarks)
+                        {
+                            MoveMarkGetHeight(mark, unit);
+                        }
+                    }
+                   
+                }
+                
+                foreach (var die in unit.DieInfos)
+                {
+
                     if(!die.DieShiftArgs.IsEnable)
                     {
                         continue;
                     }
-                    List<MarkPosition> dieAllMarks = die.DieShiftArgs.GetAllMarks();
-
-                    foreach(var mark in dieAllMarks)
+                    var coordName = die.DieShiftArgs.Coordinates.Name;
+                    if(unitCoordsDic.ContainsKey(coordName))
+                    {
+                        die.DieShiftArgs.Coordinates = unitCoordsDic[coordName];
+                    }
+                    List<MarkPosition> dieAllMarks = new List<MarkPosition>();
+                    dieAllMarks.Add(die.DieShiftArgs.DieMark1);
+                    dieAllMarks.Add(die.DieShiftArgs.DieMark2);
+                    foreach (var mark in dieAllMarks)
                     {
                         MoveMarkGetHeight(mark, unit);
                     }
@@ -286,7 +326,13 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
         //
         private bool GetReferencePoints(CoordinatesInfo Coordinates,string savePath, UnitInfo unit,out List<Position2D> points)
         {
+         
             points = new List<Position2D>();
+            if (Coordinates.IsGrab == true && Coordinates.ReferencePoints.Count == 2)
+            {
+                points = Coordinates.ReferencePoints;
+                return true;
+            }
             List<ReferencePoint> referencePoints = new List<ReferencePoint>();
             referencePoints.Add(Coordinates.ReferencePoint1);
             referencePoints.Add(Coordinates.ReferencePoint2);
@@ -327,6 +373,8 @@ namespace JZNB.AOI.Recipe.DieShiftModule.Service
                 }
             }
 
+            Coordinates.IsGrab = true;
+            Coordinates.ReferencePoints = points;
 
 
             return true;

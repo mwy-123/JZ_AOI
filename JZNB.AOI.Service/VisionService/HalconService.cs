@@ -328,7 +328,8 @@ namespace JZNB.AOI.Service.VisionService
             HOperatorSet.ReadShapeModel(shapeModelFindArg.ModelPath, out hv_ModelID);
 
             hv_Row.Dispose(); hv_Column.Dispose(); hv_Angle.Dispose(); hv_Score.Dispose();
-            HOperatorSet.FindShapeModel(ho_Image, hv_ModelID, shapeModelFindArg.AngleStart, shapeModelFindArg.AngleExtent, shapeModelFindArg.MinScore, 0, shapeModelFindArg.MaxOverlop, shapeModelFindArg.SubPixel, shapeModelFindArg.NumLevels, shapeModelFindArg.Greediness, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
+           // HOperatorSet.FindShapeModel(ho_Image, hv_ModelID, shapeModelFindArg.AngleStart, shapeModelFindArg.AngleExtent, shapeModelFindArg.MinScore, 0, shapeModelFindArg.MaxOverlop, shapeModelFindArg.SubPixel, shapeModelFindArg.NumLevels, shapeModelFindArg.Greediness, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
+            HOperatorSet.FindShapeModel(ho_Image, hv_ModelID, shapeModelFindArg.AngleStart, shapeModelFindArg.AngleExtent, shapeModelFindArg.MinScore, 0, shapeModelFindArg.MaxOverlop, shapeModelFindArg.SubPixel, 0, shapeModelFindArg.Greediness, out hv_Row, out hv_Column, out hv_Angle, out hv_Score);
 
             List<ShapeMatchResult> UnitsResult = new List<ShapeMatchResult>();
             if (hv_Row.Length > 0)
@@ -1370,7 +1371,7 @@ namespace JZNB.AOI.Service.VisionService
                        shapeModeHandle,                // 模板句柄
                        new HTuple(-Math.PI),           // 起始角度
                        new HTuple(2 * Math.PI),        // 角度范围
-                       new HTuple(0.5),                // 最小匹配分数
+                       new HTuple(0.3),                // 最小匹配分数
                        new HTuple(1),                  // 最大匹配数量
                        new HTuple(0.5),                // 最大重叠
                        "least_squares",                // 子像素精度
@@ -1382,7 +1383,7 @@ namespace JZNB.AOI.Service.VisionService
                        out matchScore);
 
             // 验证匹配结果
-            if (matchScore.Length == 0 || matchScore.D < 0.5)
+            if (matchScore.Length == 0 || matchScore.D < 0.3)
             {
                 LogService.Instance.Error($"模板匹配失败，分数: {(matchScore.Length > 0 ? matchScore.D.ToString("F3") : "无")}");
                 matchRow.Dispose();

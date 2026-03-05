@@ -145,7 +145,8 @@ namespace JZNB.AOI.Service.VisionService
             try
             {
                 var cameara = cameraService.GetCamera(cameraKey);
-                if (cameara.MFTurret.TurretConfig.CurrentLens.Name == lensKey)
+              
+                if (cameara.MFTurret.TurretConfig.CurrentLens?.Name == lensKey)
                 {
                     return true;
                 }

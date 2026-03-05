@@ -546,7 +546,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         private void DefaultLightOn()
         {
-            if (LightService == null) return;
+            //if (LightService == null) return;
 
             try
             {
@@ -561,7 +561,7 @@ namespace JZNB.AOI.Controls.Views.Camera
 
         private void DefaultLightOff()
         {
-            if (LightService == null) return;
+            //if (LightService == null) return;
 
             try
             {

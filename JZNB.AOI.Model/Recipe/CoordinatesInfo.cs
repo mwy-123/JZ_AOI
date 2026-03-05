@@ -27,9 +27,11 @@ namespace JZNB.AOI.Model.Recipe
                     _referencePoint1 = value;
                     OnPropertyChanged();
                 }
-                
             }
         }
+        public bool IsHeightMeasure {  get; set; } = false;
+        public bool IsGrab { get; set; } = false;
+        public List<Position2D> ReferencePoints = new List<Position2D>();
 
         private ReferencePoint _referencePoint2 = new ReferencePoint("Point2");
         public ReferencePoint ReferencePoint2

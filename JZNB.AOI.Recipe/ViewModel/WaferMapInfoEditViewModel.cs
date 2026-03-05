@@ -1094,8 +1094,11 @@ namespace JZNB.AOI.Recipe.ViewModel
             }
             
             var rect = roi.GetRectROI().ToRect();
-            string imgPath = _waferMapInfo.WaferImageFullPath;
-
+            string imgPath = Path.Combine(_currentRecipe.RecipeAttachmentPath,_waferMapInfo.Name, _waferMapInfo.WaferImageSaveName);
+            if(!File.Exists(imgPath))
+            {
+                return;
+            }
             var minLine = Math.Min(rect.Width, rect.Height);
             _crossSize = (int)(minLine/2);
 
@@ -1150,10 +1153,11 @@ namespace JZNB.AOI.Recipe.ViewModel
             //获取Unit直接的间隔
            
             _activeUnits.Clear();
+            FindUnitPos.Clear();
             foreach (var item in unitsImgPos)
             {
                 HalconService.TileImgTrans(mat, item.Row,item.Column,out double posY,out double posX);
-                findUnitPos.Add(new Position2D(posX, posY));
+                FindUnitPos.Add(new Position2D(posX, posY));
                 _activeUnits.Add(new UnitInfo()
                 {
                     Id = i,
@@ -1203,6 +1207,7 @@ namespace JZNB.AOI.Recipe.ViewModel
             var waferCenter = new Position2D(GlobalData.RotationCenterCaliResult.CenterX, GlobalData.RotationCenterCaliResult.CenterY);
             waferCenter.X = 187.5106;
             waferCenter.Y = 242.2474;
+        
             //拿到chuck中心点偏移量 拍map图相机镜头对应chuck中心标定相机镜头
             var waferCenterOffset = SynthesisService.GetOffsetByKey(_waferMapInfo.WaferMapCameraKey, _waferMapInfo.WaferMapLensKey, whiteCamera, lensKey);
             var newWaferCenter = new Position2D();

@@ -5,6 +5,7 @@ using Dm.util;
 using HalconDotNet;
 using HandyControl.Controls;
 using JZNB.AOI.Common;
+using JZNB.AOI.Controls.ViewModels.CameraDebugCali;
 using JZNB.AOI.Controls.Views.Recipe;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.Camera;
@@ -23,6 +24,7 @@ using JZNB.AOI.ViewTool.ViewModel;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
 using OpenCvSharp;
+using SkiaSharp;
 using SqlSugar;
 using System.Collections.ObjectModel;
 using System.Drawing.Imaging;
@@ -1131,9 +1133,6 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             }
         }
 
-
-
-
         [ObservableProperty]
         private Visibility _setOneUnitVisibility;
 
@@ -1276,13 +1275,19 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
         {
 
         }
+        CancellationTokenSource testCTS = new CancellationTokenSource();
         [RelayCommand]
         private void TestRunSetBaseValue()
         {
-            var units = MeasureUnits;
-            _dieShift.MeasureUnits = units.ToList();
-            DieShiftService dieShiftService = new DieShiftService(_currentRecipe);
-            dieShiftService.Run(_currentRecipe);
+            testCTS = new CancellationTokenSource();
+            Task.Run(() => {
+                var units = MeasureUnits;
+                _dieShift.MeasureUnits = units.ToList();
+                DieShiftService dieShiftService = new DieShiftService(_currentRecipe);
+                dieShiftService.Run(CurrentRecipe, testCTS);
+                ;
+            }, testCTS.Token);
+ 
         }
 
         private void InitMeasureFuncs()

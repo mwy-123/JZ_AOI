@@ -55,7 +55,7 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
         #region 构造函数
 
-        public CameraViewModel()
+        public CameraViewModel():base()
         {
         }
 

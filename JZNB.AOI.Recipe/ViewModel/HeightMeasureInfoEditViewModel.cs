@@ -107,7 +107,7 @@ namespace JZNB.AOI.Recipe.ViewModel
                 var heightPos = new Position3D(cameraPos.X - offsetInfo.Offset.X, cameraPos.Y - offsetInfo.Offset.Y, offsetInfo.MeasureHeight);
                 MotionService.AxesAbsMove3D(heightPos);
                 var res = _heightMeasureSensorService.StartOneAcquisition();
-                cameraPos.Z = (offsetInfo.BaseValue - res.measureValue) / 1000 + offsetInfo.MeasureHeight + offsetInfo.Offset.Z;
+                cameraPos.Z = offsetInfo.MeasureHeight + offsetInfo.Offset.Z + (offsetInfo.BaseValue - res.measureValue) / 1000;
                 MotionService.AxesAbsMove3D(cameraPos);
                 CurrentFrameData = CameraService.GetImageByCameraKey(cameraKey);
 
