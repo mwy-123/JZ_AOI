@@ -1,28 +1,19 @@
-﻿using JZNB.AOI.Controls.ViewModels.HeatMap;
-using JZNB.AOI.Controls.ViewModels.Map;
+﻿using JZNB.AOI.Controls.ViewModels.Map.HeatMapAndDotMap;
 using JZNB.AOI.NavContainer;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace JZNB.AOI.Controls.Views.HeatMap
+namespace JZNB.AOI.Controls.Views.Map.HeatMapAndDotMap
 {
     /// <summary>
-    /// TTVMapUC.xaml 的交互逻辑
+    /// DotMapUC.xaml 的交互逻辑
     /// </summary>
-    public partial class TTVMapUC : UserControl
+    public partial class DotMapUC : UserControl
     {
         // 缩放相关常量
         private const double ZoomSpeed = 0.1;          // 缩放速度
@@ -32,17 +23,16 @@ namespace JZNB.AOI.Controls.Views.HeatMap
         // 平移相关变量
         private bool _isDragging;                      // 是否正在拖动
         private Point _lastMousePosition;              // 上一次鼠标位置
-        public TTVMapUC()
+        public DotMapUC()
         {
             InitializeComponent();
             // 判断是否处于设计模式
             if (System.ComponentModel.DesignerProperties.GetIsInDesignMode(this))
                 return;
-            this.DataContext = NavService.Services!.GetRequiredKeyedService<TTVMapViewModel>("Warpage");
-            
+           
         }
 
-       
+
         #region 鼠标滚轮缩放事件
         /// <summary>
         /// 鼠标滚轮缩放
@@ -74,7 +64,7 @@ namespace JZNB.AOI.Controls.Views.HeatMap
             translateTransform.Y = mouseScreenPos.Y - (mouseMapPos.Y * newScale);
 
             // 同步ViewModel的Scale值
-            if (DataContext is TTVMapViewModel vm)
+            if (DataContext is DotMapViewModel vm)
             {
                 vm.Scale = newScale;
             }
@@ -97,7 +87,7 @@ namespace JZNB.AOI.Controls.Views.HeatMap
                 e.Handled = true;
             }
         }
-       
+
         private void MainCanvas_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
         {
             if (_isDragging)
@@ -134,7 +124,7 @@ namespace JZNB.AOI.Controls.Views.HeatMap
             translateTransform.X = 0;
             translateTransform.Y = 0;
 
-            if (DataContext is TTVMapViewModel vm)
+            if (DataContext is DotMapViewModel vm)
             {
                 vm.Scale = 1.0;
             }

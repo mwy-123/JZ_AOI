@@ -1,17 +1,13 @@
-﻿
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.Map;
-using JZNB.AOI.Controls.Views.Map.Warpage;
-using JZNB.AOI.Globals;
+using JZNB.AOI.Controls.ViewModels.Warpage;
 using JZNB.AOI.Model;
-using JZNB.AOI.Model.Motion;
 using JZNB.AOI.Model.RecipeModel;
+using JZNB.AOI.Model.WarpageAndTTV;
 using JZNB.AOI.NavContainer;
-using JZNB.AOI.Recipe.Warpage.Views;
-using JZNB.AOI.Service.EAP;
 using JZNB.AOI.Service.Recipe;
 using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.ViewTool.RecipeTool;
@@ -150,9 +146,8 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         /// 选中的行
         /// </summary>
         [ObservableProperty]
-        private WarpageLoopParam? selectedRow;
-        [ObservableProperty]
-        private WarpageRowParam? selectedRow_Row;
+        private CircleInfo? selectedRow;
+        
         #endregion
 
 
@@ -294,14 +289,13 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
                  {
                      warpageVM!.UpdateWaferMap(CurrentRecipe);
                  });
-
             }
             catch (Exception ex)
             {
                 LogService.Warn("生成轨迹失败" + ex.Message, ModuleName);
             }
-
         }
+
         [RelayCommand(CanExecute = nameof(CanExecute))]
         private async Task ClearAll()
         {
@@ -309,7 +303,6 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
              {
                  WarpageMeasure!.MeasurePoint.Clear();
                  warpageVM!.ClearAllCanver();
-
              });
         }
 
@@ -344,7 +337,7 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
                       LoopCount = 30;
                       for (int i = 0; i < LoopCount; i++)
                       {
-                          WarpageLoopParam warpageLoop = new WarpageLoopParam
+                          CircleInfo warpageLoop = new CircleInfo
                           {
                               Index = i,
                               X = 189.415 + (150 - (150 / LoopCount) * i),
@@ -362,12 +355,12 @@ namespace JZNB.AOI.Recipe.Warpage.ViewModel
         [RelayCommand(CanExecute = nameof(CanExecute))]
         private void AddLoopData()
         {
-            WarpageLoopParam loopParam = new WarpageLoopParam { Index = WarpageMeasure!.MeasureLoop.Count + 1, X = 0, Angle = 0 };
+            CircleInfo loopParam = new CircleInfo { Index = WarpageMeasure!.MeasureLoop.Count + 1, X = 0, Angle = 0 };
             WarpageMeasure.MeasureLoop.Add(loopParam);
         }
 
         [RelayCommand(CanExecute = nameof(CanExecute))]
-        private void DeleteLoopData(WarpageLoopParam? data)
+        private void DeleteLoopData(CircleInfo? data)
         {
             if (data == null) return;
             MessageBoxResult result = MessageBox.Show("确定要删除当前环数据吗？", "确认", MessageBoxButton.YesNo, MessageBoxImage.Question);

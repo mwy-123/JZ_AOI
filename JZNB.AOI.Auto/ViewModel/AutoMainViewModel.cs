@@ -8,6 +8,7 @@ using JZNB.AOI.Controls.ViewModels.EFEM;
 using JZNB.AOI.Controls.ViewModels.Job;
 using JZNB.AOI.Controls.ViewModels.Map;
 using JZNB.AOI.Controls.ViewModels.Recipe;
+using JZNB.AOI.Controls.ViewModels.Warpage;
 using JZNB.AOI.Controls.Views.Common;
 using JZNB.AOI.Controls.Views.Map;
 using JZNB.AOI.EAP;

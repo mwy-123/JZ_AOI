@@ -25,7 +25,6 @@ using JZNB.AOI.Controls.Views.Common;
 using JZNB.AOI.Controls.Views.EFEM;
 using JZNB.AOI.Controls.Views.Job;
 using JZNB.AOI.Controls.Views.Map;
-using JZNB.AOI.Controls.Views.Map.Warpage;
 using JZNB.AOI.Controls.Views.Recipe;
 using JZNB.AOI.Controls.Views.User;
 using JZNB.AOI.Globals;
@@ -84,6 +83,7 @@ using JZNB.AOI.Service.Recipe.DieShiftRecipe;
 using JZNB.AOI.Service.Recipe.Offset;
 using JZNB.AOI.Service.Recipe.Soh;
 using JZNB.AOI.Service.Recipe.Theta;
+using JZNB.AOI.Service.Recipe.TTV;
 using JZNB.AOI.Service.Recipe.Warpage;
 using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.Service.Sequence;
@@ -453,6 +453,7 @@ namespace JZNB.AOI.Main
             NavService.Container.AddKeyedSingleton<IRecipeService, WarpageService>("Warpage");
             NavService.Container.AddKeyedSingleton<IRecipeService, DieGapOpreationService>("DieGap");
             NavService.Container.AddKeyedSingleton<IRecipeService, SOHService>("SOH");
+            NavService.Container.AddKeyedSingleton<IRecipeService, TTVService>("TTV");
 
             NavService.Container.AddSingleton<TTVMeasureEditView>();
             NavService.Container.AddSingleton<WarpageDataViewModel>();

@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using JZNB.AOI.Common;
 using JZNB.AOI.Model.RecipeModel;
+using JZNB.AOI.Model.WarpageAndTTV;
 using OxyPlot;
 using OxyPlot.Axes;
 using OxyPlot.Series;
@@ -14,7 +15,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 
-namespace JZNB.AOI.Controls.ViewModels.HeatMap
+namespace JZNB.AOI.Controls.ViewModels.Map.HeatMapAndDotMap
 {
     public partial class HeatMapViewModel : ViewModelBase
     {
@@ -54,7 +55,7 @@ namespace JZNB.AOI.Controls.ViewModels.HeatMap
         [ObservableProperty]
         private double maxCoordinate = 150;   // 最大坐标
 
-        ObservableCollection<HeatPoint> heatPoints = new ObservableCollection<HeatPoint>();
+        ObservableCollection<HeatPointInfo> heatPoints = new ObservableCollection<HeatPointInfo>();
 
         public void CreateNewPlotModel()
         {
@@ -62,10 +63,10 @@ namespace JZNB.AOI.Controls.ViewModels.HeatMap
             {
                 return;
             }
-            
-           // GenerateCircleHeatmap(heatPoints);
 
-         
+            // GenerateCircleHeatmap(heatPoints);
+
+
             // 2. 清理 PlotModel 内部资源（避免内存泄漏）
             //if (plotModel != null)
             //{
@@ -73,7 +74,7 @@ namespace JZNB.AOI.Controls.ViewModels.HeatMap
             //    plotModel.Series.Clear();
             //    // 清空坐标轴（如有）
             //    plotModel.Axes.Clear();
-              
+
             //}
 
         }
@@ -81,7 +82,7 @@ namespace JZNB.AOI.Controls.ViewModels.HeatMap
         /// <summary>
         /// 生成圆形热力图
         /// </summary>
-        public void GenerateCircleHeatmap(ObservableCollection<HeatPoint> controlPoints)
+        public void GenerateCircleHeatmap(ObservableCollection<HeatPointInfo> controlPoints)
         {
             heatPoints = controlPoints;
             var model = new PlotModel
@@ -195,7 +196,7 @@ namespace JZNB.AOI.Controls.ViewModels.HeatMap
         }
 
         // 使用径向基函数插值
-        private double[,] InterpolateWithRBF(ObservableCollection<HeatPoint> controlPoints, int size)
+        private double[,] InterpolateWithRBF(ObservableCollection<HeatPointInfo> controlPoints, int size)
         {
             var result = new double[size, size];
 
@@ -230,7 +231,7 @@ namespace JZNB.AOI.Controls.ViewModels.HeatMap
         /// <param name="y"></param>
         /// <param name="points"></param>
         /// <returns></returns>
-        private double RBFInterpolate(double x, double y, ObservableCollection<HeatPoint> points)
+        private double RBFInterpolate(double x, double y, ObservableCollection<HeatPointInfo> points)
         {
             double sumWeight = 0;
             double sumValue = 0;
@@ -264,5 +265,4 @@ namespace JZNB.AOI.Controls.ViewModels.HeatMap
             PlotModel = new PlotModel();
         }
     }
-
 }

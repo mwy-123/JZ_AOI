@@ -6,20 +6,11 @@ using JZNB.AOI.Common;
 using JZNB.AOI.Globals;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.RecipeModel;
+using JZNB.AOI.Model.WarpageAndTTV;
 using JZNB.AOI.Service.Measure;
 using JZNB.AOI.Service.Motion;
 using JZNB.AOI.Service.Sensor;
-using MaterialDesignColors;
-using SqlSugar;
-using SqlSugar.SplitTableExtensions;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
 using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
 using static JZNB.AOI.Algo.WarpageCal;
 
 namespace JZNB.AOI.Service.Recipe.Warpage
@@ -40,7 +31,7 @@ namespace JZNB.AOI.Service.Recipe.Warpage
         private double initAngle = 0;
 
         private List<Point3D> measurePoints = new();
-        List<HeatPoint> heatPoint = new List<HeatPoint>();
+        List<HeatPointInfo> heatPoint = new List<HeatPointInfo>();
         public WarpageService(IMotionService motion, IHeightMeasureSensorService heightMeasure, IMessenger messenger)
         {
             this.motionService = motion;
@@ -94,13 +85,13 @@ namespace JZNB.AOI.Service.Recipe.Warpage
         {
             try
             {
-                _messenger!.Send(new UpdateWaferMapMessage(Recipe!));
+                _messenger!.Send(new UpdateWarpageWaferMapMessage(Recipe!));
                 measurePoints.Clear();
                 heatPoint.Clear();
                 int pointIndex = 0;
                 for (int i = 0; i < warpage!.MeasureLoop.Count; i++)
                 {
-                    WarpageLoopParam curLoopParam = warpage!.MeasureLoop[i];
+                    CircleInfo curLoopParam = warpage!.MeasureLoop[i];
                     double innerRadius = i == warpage!.MeasureLoop.Count - 1 ? 0 : warpage!.MeasureLoop[i + 1].X;
                     int count = curLoopParam.Count;
 
@@ -130,7 +121,7 @@ namespace JZNB.AOI.Service.Recipe.Warpage
                             actualIndex = startPointIndex + count - j - 1;
                         }
 
-                        WarpageMeasurePosition point = warpage.MeasurePoint[actualIndex];
+                        MeasureDotInfo point = warpage.MeasurePoint[actualIndex];
 
                         // 计算目标角度
                         double targetAngle = point.R;
@@ -138,7 +129,7 @@ namespace JZNB.AOI.Service.Recipe.Warpage
                         double x = heatRadius * Math.Cos(targetAngle);
                         double y = heatRadius * Math.Sin(targetAngle);
 
-                        heatPoint.Add(new HeatPoint { X = x, Y = y });
+                        heatPoint.Add(new HeatPointInfo { X = x, Y = y });
                         // 执行移动
                         motionService!.AxisR!.MoveAbsolute(targetAngle);
 
@@ -146,7 +137,7 @@ namespace JZNB.AOI.Service.Recipe.Warpage
                         point.WarpageValue = 1000 + (i + 1) + new Random().NextDouble();
 
                         
-                        _messenger!.Send(new UpdateDotMapMessage(point));
+                        _messenger!.Send(new UpdateWarpageDotMapMessage(point));
                         // 计算旋转后的坐标测量值
                         Position2D position = CalculateRotateCoordinate(targetAngle, new Position2D(curLoopParam.X, 254.2591));
                         Point3D point3D = new Point3D(position.X, position.Y, point.WarpageValue);
@@ -162,7 +153,7 @@ namespace JZNB.AOI.Service.Recipe.Warpage
                 WarpageResult result = WarpageCal.CalWarpageOneSide(measurePoints);
                 NormalizedValue(result.PlanesDist);
 
-                _messenger!.Send(new UpdateHeatMapMessage(heatPoint));
+                _messenger!.Send(new UpdateWarpageHeatMapMessage(heatPoint));
                 return true;
 
             }
@@ -182,7 +173,7 @@ namespace JZNB.AOI.Service.Recipe.Warpage
             {
                 heatPoint.Clear();
                 measurePoints.Clear();
-                _messenger!.Send(new UpdateWaferMapMessage(Recipe!));
+                _messenger!.Send(new UpdateWarpageWaferMapMessage(Recipe!));
                 foreach (var point in warpage!.MeasurePoint)
                 {
                     Position2D position = new Position2D(point.X, point.Y);
@@ -200,17 +191,17 @@ namespace JZNB.AOI.Service.Recipe.Warpage
 
                     double x = point3D.X - 189.415;
                     double y = point3D.Y - 254.2591;
-                    heatPoint.Add(new HeatPoint { X = x, Y = y });
+                    heatPoint.Add(new HeatPointInfo { X = x, Y = y });
 
 
                     //更新检测的点
-                    _messenger!.Send(new UpdateDotMapMessage(point));
+                    _messenger!.Send(new UpdateWarpageDotMapMessage(point));
                     Thread.Sleep(500);
                 }
                 //将原始测量点传入算法，计算翘曲值
                 WarpageResult result = WarpageCal.CalWarpageOneSide(measurePoints);
                 NormalizedValue(result.PlanesDist);
-                _messenger!.Send(new UpdateHeatMapMessage(heatPoint));
+                _messenger!.Send(new UpdateWarpageHeatMapMessage(heatPoint));
                 return true;
             }
             catch (Exception)
@@ -247,8 +238,6 @@ namespace JZNB.AOI.Service.Recipe.Warpage
         /// </summary>
         /// <param name="values">待归一化数值列表</param>
         /// <returns>归一化后的值列表（0~1）</returns>
-        /// <exception cref="ArgumentNullException">入参为空</exception>
-        /// <exception cref="InvalidOperationException">区间表无效</exception>
         private void NormalizedValue(List<double> values)
         {
 

@@ -1,44 +1,38 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using CsvHelper.Configuration;
-using Dm;
-using HandyControl.Controls;
 using JZNB.AOI.Common;
-using JZNB.AOI.Controls.ViewModels.HeatMap;
-using JZNB.AOI.Controls.ViewModels.Map;
+using JZNB.AOI.Controls.ViewModels.Map.HeatMapAndDotMap;
+using JZNB.AOI.Controls.ViewModels.TTV;
+using JZNB.AOI.Controls.ViewModels.Warpage;
+using JZNB.AOI.Controls.Views.Warpage;
 using JZNB.AOI.Model;
 using JZNB.AOI.Model.RecipeModel;
+using JZNB.AOI.Model.WarpageAndTTV;
 using JZNB.AOI.NavContainer;
-using JZNB.AOI.Recipe.Warpage.ViewModel;
-using JZNB.AOI.Recipe.Warpage.Views;
-using JZNB.AOI.Service.Motion;
+using JZNB.AOI.Service.Recipe;
+using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.ViewTool.RecipeTool;
 using Microsoft.Extensions.DependencyInjection;
-using ScottPlot.MultiplotLayouts;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 
 namespace JZNB.AOI.Recipe.TTV.ViewModel
 {
     public partial class TTVMeasureEditViewModel : RecipeEditViewModelBase, IRecipeEditViewModel
     {
-        public event Action<MeasureRecipe>? SaveRecipeDataEvent;
-        public string ModuleName { get; set; } = "WarpageMeasureEditViewModel";
+       
+        private string ModuleName { get; set; } = "WarpageMeasureEditViewModel";
 
+        public event Action<MeasureRecipe>? SaveRecipeDataEvent;
         [ObservableProperty]
-        private TTVMeasure? tTVMeasure;
+        private bool isEnable = true;
+       
         /// <summary>
         /// 当前测量值
         /// </summary>
         [ObservableProperty]
         private double measureCurrentValue;
-        [ObservableProperty]
-        private TTVMeasureLoopData? selectedRow;
+        
         /// <summary>
         /// 测量最大值
         /// </summary>
@@ -55,43 +49,36 @@ namespace JZNB.AOI.Recipe.TTV.ViewModel
         /// </summary>
         [ObservableProperty]
         private double measureDifferentialValue;
+
         /// <summary>
-        /// 测量数据
+        /// 选中的行
         /// </summary>
         [ObservableProperty]
-        private ObservableCollection<SynchronousMeasureData> measureData;
-
+        private CircleInfo? selectedRow;
+       
+        [ObservableProperty]
+        private TTVMeasure? _TTVMeasureData;
 
         private Position2D circleCenter = new Position2D(150, 150);
         private double circleRadius = 150;
         private List<TTVMeasureLoopData> needLoopData = new();
 
-
-
+        #region 服务
+        IRecipeService? recipeService;
         HeatMapViewModel? heatMapViewModel;
-
-        #region 事件
-        /// <summary>
-        /// 更新TTVMap
-        /// </summary>
-        public event Action? OnTTVMapUpdate;
-        /// <summary>
-        /// 初始化TTVMap
-        /// </summary>
-        public event Action? OnTTVMapInitialize;
-        /// <summary>
-        /// 更新点
-        /// </summary>
-        public event Action<TTVCirclePoint>? OnPointMapUpdate;
+        TTVMapViewModel? ttvMapViewModel;
         #endregion
 
 
         public TTVMeasureEditViewModel()
         {
             Title = "TTV Measure";
-            this.TTVMeasure = new TTVMeasure();
-            MeasureData = new ObservableCollection<SynchronousMeasureData>();
-            heatMapViewModel = NavService.Services?.GetKeyedService<HeatMapViewModel>("TTV");
+            this.TTVMeasureData = new TTVMeasure();
+            
+            this.heatMapViewModel = NavService.Services?.GetKeyedService<HeatMapViewModel>("TTV");
+            this.recipeService = NavService.Services!.GetRequiredKeyedService<IRecipeService>("TTV");
+            this.ttvMapViewModel = NavService.Services!.GetRequiredService<TTVMapViewModel>();
+
         }
 
         public bool CancelTeach()
@@ -101,11 +88,11 @@ namespace JZNB.AOI.Recipe.TTV.ViewModel
 
         public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe)
         {
-            if (_currentRecipe != null && recipe.RecipeName == _currentRecipe.RecipeName)
+            if (CurrentRecipe != null && recipe.RecipeName == CurrentRecipe.RecipeName)
                 return;
 
-            _currentRecipe = recipe;
-            this.TTVMeasure = _currentRecipe.TTVMeasure;
+            CurrentRecipe = recipe;
+            this.TTVMeasureData = CurrentRecipe.TTVMeasure;
             //加载数据到界面
             TTVMapInitialize();
             return;
@@ -113,22 +100,23 @@ namespace JZNB.AOI.Recipe.TTV.ViewModel
 
         public bool RunTeach()
         {
-            CreateDefaultData();
+            bool result = false;
+            result = recipeService!.Run(CurrentRecipe, new CancellationTokenSource());
+            CalculateMeasureData();
             return true;
         }
 
         public bool SaveRecipeData()
         {
-            if (_currentRecipe == null)
+            if (CurrentRecipe == null)
             {
                 LogService.Error("DieShiftEditViewModel SaveRecipeData Error: current recipe is null", ModuleName);
                 return false;
             }
             try
             {
-                TTVMeasure!.IsEnable = true;
-
-                SaveRecipeDataEvent?.Invoke(_currentRecipe);
+                TTVMeasureData!.IsEnable = true;
+                SaveRecipeDataEvent?.Invoke(CurrentRecipe);
             }
             catch (Exception ex)
             {
@@ -150,22 +138,22 @@ namespace JZNB.AOI.Recipe.TTV.ViewModel
         [RelayCommand]
         private void AddLoop()
         {
-            TTVMeasureLoopData ttvMeasureLoopData = new TTVMeasureLoopData
-            {
-                Index = this.TTVMeasure!.MeasureLoopData.Count + 1,
-                XAxisPosition = 0.0,
-                AngleSpace = 0.0,
-            };
-            this.TTVMeasure!.MeasureLoopData.Add(ttvMeasureLoopData);
+            //TTVMeasureLoopData ttvMeasureLoopData = new TTVMeasureLoopData
+            //{
+            //    Index = this.TTVMeasureData!.MeasureLoopData.Count + 1,
+            //    XAxisPosition = 0.0,
+            //    AngleSpace = 0.0,
+            //};
+            //this.TTVMeasure!.MeasureLoopData.Add(ttvMeasureLoopData);
         }
 
         [RelayCommand]
         private void DeleteLoop()
         {
-            if (SelectedRow != null)
-            {
-                this.TTVMeasure!.MeasureLoopData.Remove(SelectedRow);
-            }
+            //if (SelectedRow != null)
+            //{
+            //    this.TTVMeasure!.MeasureLoopData.Remove(SelectedRow);
+            //}
         }
         [RelayCommand]
         private void CreatePath()
@@ -175,108 +163,105 @@ namespace JZNB.AOI.Recipe.TTV.ViewModel
 
         #endregion
 
+
+        #region 表格右键菜单
+
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void AddLoopData()
+        {
+            CircleInfo loopParam = new CircleInfo { Index = TTVMeasureData!.MeasureLoop.Count + 1, X = 0, Angle = 0 };
+            TTVMeasureData.MeasureLoop.Add(loopParam);
+        }
+
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        private void DeleteLoopData(CircleInfo? data)
+        {
+            if (data == null) return;
+            MessageBoxResult result = MessageBox.Show("确定要删除当前环数据吗？", "确认", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (result == MessageBoxResult.Yes)
+            {
+                LogService.Info($"DeleteAllowanceData,Stage_X:{data.X} Stage_R:{data.Angle}", ModuleName);
+                TTVMeasureData!.MeasureLoop.Remove(data);
+            }
+            else
+            {
+                return;
+            }
+        }
+
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        public void AddAllowanceData()
+        {
+            AllowanceTable allowanceTable = new AllowanceTable { Index = TTVMeasureData!.AllowanceTables.Count + 1, LowerLimit = 0, UpperLimit = 0 };
+            TTVMeasureData.AllowanceTables.Add(allowanceTable);
+        }
+        [RelayCommand(CanExecute = nameof(CanExecute))]
+        public void DeleteAllowanceData(AllowanceTable? data)
+        {
+            if (data == null) return;
+            MessageBoxResult result = MessageBox.Show("确定要删除当前容差范围吗？", "确认", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (result == MessageBoxResult.Yes)
+            {
+                LogService.Info($"DeleteAllowanceData:{data.LowerLimit}-{data.UpperLimit}", ModuleName);
+                TTVMeasureData!.AllowanceTables.Remove(data);
+            }
+            else
+            {
+                return;
+            }
+        }
+        #endregion
+
+
         #region 私有方法
+        private bool CanExecute()
+        {
+            return IsEnable;
+        }
         private void TTVMapUpdate()
         {
-            Task.Run(() => { OnTTVMapUpdate?.Invoke(); });
+            //Task.Run(() => { OnTTVMapUpdate?.Invoke(); });
         }
         private void TTVMapInitialize()
         {
-            Task.Run(() => { OnTTVMapInitialize?.Invoke(); });
+            //Task.Run(() => { OnTTVMapInitialize?.Invoke(); });
         }
         private void PointMapUpdate(TTVCirclePoint point)
         {
-            Task.Run(() => { OnPointMapUpdate?.Invoke(point); });
+            //Task.Run(() => { OnPointMapUpdate?.Invoke(point); });
         }
         /// <summary>
         /// 获取选择的点
         /// </summary>
         private void GetSelectedPoints()
         {
-            needLoopData.Clear();
-            foreach (var datas in this.TTVMeasure!.MeasureLoopData)
-            {
-                ObservableCollection<TTVCirclePoint> points = new ObservableCollection<TTVCirclePoint>();
-                foreach (var point in datas.CirclePoint)
-                {
-                    if (point.IsSelected)
-                    {
-                        points.Add(point);
-                    }
-                }
-                TTVMeasureLoopData loopData = new TTVMeasureLoopData
-                {
-                    Index = datas.Index,
-                    XAxisPosition = datas.XAxisPosition,
-                    AngleSpace = datas.AngleSpace,
-                    CirclePoint = points
-                };
-                needLoopData.Add(loopData);
-            }
-        }
-
-        /// <summary>
-        /// 默认测量（圆环）
-        /// </summary>
-        /// <returns></returns>
-        private bool CreateDefaultData()
-        {
-            //Task.Run(() =>
+            //needLoopData.Clear();
+            //foreach (var datas in TTVMeasureData!.MeasureLoop)
             //{
-            //    try
+            //    ObservableCollection<TTVCirclePoint> points = new ObservableCollection<TTVCirclePoint>();
+            //    foreach (var point in datas.CirclePoint)
             //    {
-            //        GetSelectedPoints();
-            //        //heatMapViewModel!.ClearPoints();
-            //        Application.Current.Dispatcher.Invoke(() => { MeasureData.Clear(); });
-
-            //        int _nextFanRingId = 0;
-            //        for (int i = 0; i < needLoopData.Count; i++)
+            //        if (point.IsSelected)
             //        {
-            //            TTVMeasureLoopData curData = needLoopData[i];
-            //            double innerRadius = i == needLoopData.Count - 1 ? 0 : needLoopData[i + 1].XAxisPosition;
-            //            for (int j = 0; j < curData.CirclePoint.Count; j++)
-            //            {
-            //                MeasureCurrentValue = new Random().NextDouble();
-            //                TTVCirclePoint point = curData.CirclePoint[j];
-            //                double xPos = 0.0;
-            //                double rPos = 0.0;
-            //                Application.Current.Dispatcher.Invoke(() =>
-            //                {
-            //                    MeasureData.Add(new SynchronousMeasureData(point.Id, xPos, rPos, MeasureCurrentValue));
-            //                });
-
-            //                PointMapUpdate(point);
-            //                double curAngle = point.Angle;
-            //                double nextAngle = j == curData.CirclePoint.Count - 1 ? curData.CirclePoint[0].Angle : curData.CirclePoint[j + 1].Angle;
-
-            //                var fan2 = new FanRing(_nextFanRingId++, circleCenter.X, circleCenter.Y, curData.XAxisPosition / 2)
-            //                {
-            //                    StartAngle = curAngle,
-            //                    EndAngle = nextAngle,
-            //                    InnerRadius = innerRadius / 2,
-            //                    BaseHeatValue = MeasureCurrentValue,
-            //                    Vertex1Heat = MeasureCurrentValue,
-            //                    Vertex2Heat = MeasureCurrentValue,
-            //                    Vertex3Heat = MeasureCurrentValue,
-            //                    Vertex4Heat = MeasureCurrentValue
-            //                };
-            //                List<FanRing> fanRings = new List<FanRing>();
-            //                fanRings.Add(fan2);
-            //                heatMapViewModel!.CreateSectorRegion(fanRings);
-            //                Thread.Sleep(500);
-            //            }
+            //            points.Add(point);
             //        }
-            //        CalculateMeasureData();
             //    }
-            //    catch (OperationCanceledException) { return; }
-            //});
-            return true;
+            //    TTVMeasureLoopData loopData = new TTVMeasureLoopData
+            //    {
+            //        Index = datas.Index,
+            //        XAxisPosition = datas.XAxisPosition,
+            //        AngleSpace = datas.AngleSpace,
+            //        CirclePoint = points
+            //    };
+            //    needLoopData.Add(loopData);
+            //}
         }
+
 
         private void CalculateMeasureData()
         {
-            MeasureMaxValue = MeasureData.Max(x => x.CurMeasureValue);
-            MeasureMinValue = MeasureData.Min(x => x.CurMeasureValue);
+            MeasureMaxValue = ttvMapViewModel!.MeasureData!.Max(x => x.WarpageValue);
+            MeasureMinValue = ttvMapViewModel.MeasureData!.Min(x => x.WarpageValue);
             MeasureDifferentialValue = MeasureMaxValue - MeasureMinValue;
         }
         #endregion

@@ -1,7 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using JZNB.AOI.Common;
-using JZNB.AOI.Model.Recipe;
 using JZNB.AOI.Model.RecipeModel;
+using JZNB.AOI.Model.WarpageAndTTV;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -14,6 +14,6 @@ namespace JZNB.AOI.Controls.ViewModels.Data
     public partial class WarpageDataViewModel : ViewModelBase
     {
         [ObservableProperty]
-        private ObservableCollection<WarpageMeasurePosition> results = new();
+        private ObservableCollection<MeasureDotInfo> results = new();
     }
 }

@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Emgu.CV;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.Map;
+using JZNB.AOI.Controls.ViewModels.Warpage;
 using JZNB.AOI.Logging;
 using JZNB.AOI.Model.Map;
 using JZNB.AOI.Model.RecipeModel;
@@ -12,9 +13,9 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 
-namespace JZNB.AOI.Controls.ViewModels.HeatMap
+namespace JZNB.AOI.Controls.ViewModels.Map.HeatMapAndDotMap
 {
-    public partial class TTVMapViewModel : ViewModelBase
+    public partial class DotMapViewModel : ViewModelBase
     {
         private const int CenterX = 300;
         private const int CenterY = 300;
@@ -114,7 +115,7 @@ namespace JZNB.AOI.Controls.ViewModels.HeatMap
         private bool _isPanning;
 
 
-        public TTVMapViewModel()
+        public DotMapViewModel()
         {
             UpdateTTVMap();
         }
@@ -286,7 +287,7 @@ namespace JZNB.AOI.Controls.ViewModels.HeatMap
                 Points[i].Id = i;
                 ValueLabels[i].Id = i;
             }
-           
+
         }
         #endregion
 

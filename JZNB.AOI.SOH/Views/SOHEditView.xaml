@@ -9,7 +9,6 @@
              xmlns:recipeControls="clr-namespace:JZNB.AOI.Controls.Views.Recipe;assembly=JZNB.AOI.Controls"
              xmlns:waferMap="clr-namespace:JZNB.AOI.Controls.Views.Map;assembly=JZNB.AOI.Controls"
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.SOH.Views"
-             xmlns:map="clr-namespace:JZNB.AOI.Controls.Views.Map.Warpage;assembly=JZNB.AOI.Controls"
              xmlns:cameraControls="clr-namespace:JZNB.AOI.Controls.Views.Camera;assembly=JZNB.AOI.Controls"
              mc:Ignorable="d">
 

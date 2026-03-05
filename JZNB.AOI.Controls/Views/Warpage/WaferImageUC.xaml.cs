@@ -1,44 +1,31 @@
-﻿using JZNB.AOI.Controls.ViewModels.Map;
+﻿using JZNB.AOI.Controls.ViewModels.Warpage;
 using JZNB.AOI.NavContainer;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
-namespace JZNB.AOI.Controls.Views.Map.Warpage
+namespace JZNB.AOI.Controls.Views.Warpage
 {
     /// <summary>
-    /// WarpageMapUC.xaml 的交互逻辑
+    /// WaferImageUC.xaml 的交互逻辑
     /// </summary>
-    public partial class WarpageMapUC : UserControl
+    public partial class WaferImageUC : UserControl
     {
-        public WarpageMapUC()
+        public WaferImageUC()
         {
             InitializeComponent();
             if (System.ComponentModel.DesignerProperties.GetIsInDesignMode(this))
                 return;
 
-            var viewModel = NavService.Services!.GetRequiredService<WarpageMapViewModel>();
+            var viewModel = NavService.Services!.GetRequiredService<WaferImageViewModel>();
             this.DataContext = viewModel;
         }
-
         private void MainImage_MouseWheel(object sender, MouseWheelEventArgs e)
         {
             var position = e.GetPosition(mainImage);
 
             // 调用 ViewModel 的方法
-            if (DataContext is WarpageMapViewModel vm)
+            if (DataContext is WaferImageViewModel vm)
             {
                 if (vm.MapImage == null)
                     return;
@@ -67,7 +54,7 @@ namespace JZNB.AOI.Controls.Views.Map.Warpage
             var position = e.GetPosition(mainCanvas);
 
             // 调用 ViewModel 的方法
-            if (DataContext is WarpageMapViewModel vm)
+            if (DataContext is WaferImageViewModel vm)
             {
                 vm.OnImageClick(position);
             }
@@ -75,13 +62,13 @@ namespace JZNB.AOI.Controls.Views.Map.Warpage
 
         private void MainImage_MouseRightButtonDown(object sender, MouseButtonEventArgs e)
         {
-            if (DataContext is WarpageMapViewModel vm)
+            if (DataContext is WaferImageViewModel vm)
             {
                 vm.Scale = 1;
                 scaleTransform.ScaleX = vm.Scale;
                 scaleTransform.ScaleY = vm.Scale;
             }
-               
+
         }
     }
 }

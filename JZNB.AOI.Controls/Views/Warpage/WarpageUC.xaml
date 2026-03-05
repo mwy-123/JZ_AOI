@@ -1,11 +1,11 @@
-﻿<UserControl x:Class="JZNB.AOI.Controls.Views.Map.Warpage.WarpageUC"
+﻿<UserControl x:Class="JZNB.AOI.Controls.Views.Warpage.WarpageUC"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Map.Warpage"
-             xmlns:heatmap="clr-namespace:JZNB.AOI.Controls.Views.HeatMap"
-             mc:Ignorable="d">
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Warpage"
+             xmlns:map="clr-namespace:JZNB.AOI.Controls.Views.Map.HeatMapAndDotMap"
+             mc:Ignorable="d" >
     <Grid>
         <TabControl>
             <TabItem Header="实时图">
@@ -15,13 +15,14 @@
                         <ColumnDefinition Width="auto" />
                     </Grid.ColumnDefinitions>
 
-                    <heatmap:TTVMapUC />
+                    <map:DotMapUC x:Name="DotMapUC"/>
 
                     <StackPanel Margin="0 30 0 0"
                                 Grid.Column="1">
-                        <ContentControl x:Name="HeatMapuc" Content="{Binding HeatMapUC}"
+                        <ContentControl x:Name="HeatMapuc"
+                                        Content="{Binding HeatMapUC}"
                                         VerticalAlignment="Top"
-                                        HorizontalAlignment="Left"/>
+                                        HorizontalAlignment="Left" />
                     </StackPanel>
                 </Grid>
             </TabItem>

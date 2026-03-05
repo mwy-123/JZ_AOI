@@ -1,13 +1,12 @@
-﻿<UserControl x:Class="JZNB.AOI.Controls.Views.Map.Warpage.WarpageMapUC"
+﻿<UserControl x:Class="JZNB.AOI.Controls.Views.Warpage.WaferImageUC"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Map.Warpage"
-             xmlns:warpageVM="clr-namespace:JZNB.AOI.Controls.ViewModels.Map"
+             xmlns:local="clr-namespace:JZNB.AOI.Controls.Views.Warpage"
+             xmlns:wafer="clr-namespace:JZNB.AOI.Controls.ViewModels.Warpage"
              xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
-             mc:Ignorable="d">
-
+             mc:Ignorable="d" >
     <Grid>
         <Border BorderBrush="Gray"
                 BorderThickness="1"
@@ -42,7 +41,7 @@
 
                 <!-- Canvas 覆盖层 -->
                 <ItemsControl x:Name="mainCanvas"
-                    ItemsSource="{Binding CanvasItems}"
+                              ItemsSource="{Binding CanvasItems}"
                               Width="600"
                               Height="600"
                               IsHitTestVisible="True">
@@ -72,7 +71,7 @@
                     <!-- 数据模板 -->
                     <ItemsControl.Resources>
                         <!-- 测量点模板 -->
-                        <DataTemplate DataType="{x:Type warpageVM:MeasurePointViewModel}">
+                        <DataTemplate DataType="{x:Type wafer:MeasurePointViewModel}">
                             <Ellipse Width="5"
                                      Height="5"
                                      Fill="{Binding PointColor}"
@@ -84,19 +83,19 @@
                                 <i:Interaction.Triggers>
                                     <i:EventTrigger EventName="MouseLeftButtonDown">
                                         <i:InvokeCommandAction Command="{Binding DataContext.PointClickCommand, 
-                            RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                         RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                                CommandParameter="{Binding}" />
                                     </i:EventTrigger>
 
                                     <i:EventTrigger EventName="MouseEnter">
                                         <i:InvokeCommandAction Command="{Binding DataContext.PointEnterCommand, 
-                            RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                         RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                                CommandParameter="{Binding}" />
                                     </i:EventTrigger>
 
                                     <i:EventTrigger EventName="MouseLeave">
                                         <i:InvokeCommandAction Command="{Binding DataContext.PointLeaveCommand, 
-                            RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                         RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                                CommandParameter="{Binding}" />
                                     </i:EventTrigger>
                                 </i:Interaction.Triggers>
@@ -104,7 +103,7 @@
                         </DataTemplate>
 
                         <!-- 圆环模板 -->
-                        <DataTemplate DataType="{x:Type warpageVM:CircleViewModel}">
+                        <DataTemplate DataType="{x:Type wafer:CircleViewModel}">
                             <Ellipse Width="{Binding Diameter}"
                                      Height="{Binding Diameter}"
                                      Stroke="{Binding Stroke}"
@@ -125,9 +124,9 @@
                                 </Ellipse.Style>
                             </Ellipse>
                         </DataTemplate>
-                        
+
                         <!-- 直线模板 -->
-                        <DataTemplate DataType="{x:Type warpageVM:LineViewModel}">
+                        <DataTemplate DataType="{x:Type wafer:LineViewModel}">
                             <Line X1="{Binding X1}"
                                   Y1="{Binding Y1}"
                                   X2="{Binding X2}"
@@ -177,7 +176,7 @@
                                MaxWidth="200" />
                 </Border>
             </Grid>
-            
+
         </Border>
     </Grid>
 </UserControl>

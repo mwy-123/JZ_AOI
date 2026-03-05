@@ -1,15 +1,12 @@
-﻿using JZNB.AOI.Controls.ViewModels.HeatMap;
-using JZNB.AOI.Controls.ViewModels.Map;
+﻿using JZNB.AOI.Controls.ViewModels.Map;
+using JZNB.AOI.Controls.ViewModels.Map.HeatMapAndDotMap;
+using JZNB.AOI.Controls.ViewModels.TTV;
+using JZNB.AOI.Controls.Views.Map.HeatMapAndDotMap;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe.TTV.ViewModel;
 using JZNB.AOI.Recipe.TTV.Views;
 using JZNB.AOI.Recipe.Warpage.ViewModel;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace JZNB.AOI.Recipe.TTV
 {
@@ -23,11 +20,12 @@ namespace JZNB.AOI.Recipe.TTV
 
         private static void Register()
         {
-            NavService.Container.AddSingleton<TTVMapView>();
-            //NavService.Container.AddSingleton<TTVMapViewModel>();
+            NavService.Container.AddSingleton<TTVMapViewModel>();
             NavService.Container.AddKeyedSingleton<HeatMapViewModel>("TTV");
-            NavService.Container.AddSingleton<TTVMeasureEditViewModel>();
-            NavService.Container.AddSingleton<TTVMeasureEditView>();
+            NavService.Container.AddKeyedSingleton<HeatMapUC>("TTV");
+            NavService.Container.AddKeyedSingleton<DotMapViewModel>("TTV");
+            NavService.Container.AddTransient<TTVMeasureEditViewModel>();
+            NavService.Container.AddTransient<TTVMeasureEditView>();
         }
 
         private static void Initialize()

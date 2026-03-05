@@ -1,5 +1,5 @@
-﻿using JZNB.AOI.Controls.ViewModels.HeatMap;
-using JZNB.AOI.Controls.ViewModels.Map;
+﻿using JZNB.AOI.Controls.ViewModels.Map;
+using JZNB.AOI.Controls.ViewModels.Map.HeatMapAndDotMap;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Recipe.TTV.ViewModel;
 using JZNB.AOI.Recipe.Warpage.ViewModel;
@@ -29,7 +29,7 @@ namespace JZNB.AOI.Recipe.TTV.Views
         public TTVMeasureEditView( TTVMeasureEditViewModel ttvViewModel)
         {
             InitializeComponent();
-            TTVHeatMap.DataContext = NavService.Services?.GetKeyedService<HeatMapViewModel>("TTV")!;
+            
         }
     }
 }

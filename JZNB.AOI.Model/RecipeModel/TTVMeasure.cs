@@ -1,4 +1,5 @@
 ﻿using JZNB.AOI.Common;
+using JZNB.AOI.Model.WarpageAndTTV;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -44,15 +45,54 @@ namespace JZNB.AOI.Model.RecipeModel
         {
             return true;
         }
+        private ObservableCollection<MeasureDotInfo> measurePoint = new();
         /// <summary>
-        /// 一圈测点的测量值集合（角度位置）
+        /// 所有测量点
         /// </summary>
-        private ObservableCollection<TTVMeasureLoopData> _measureLoopData = new();
-        public ObservableCollection<TTVMeasureLoopData> MeasureLoopData
+        public ObservableCollection<MeasureDotInfo> MeasurePoint
         {
-            get { return _measureLoopData; }
-            set { _measureLoopData = value; OnPropertyChanged(); }
+            get => measurePoint;
+            set
+            {
+                if (value != measurePoint)
+                {
+                    measurePoint = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
 
+        private ObservableCollection<CircleInfo> measureLoop = new();
+        /// <summary>
+        /// 绘制圆环参数
+        /// </summary>
+        public ObservableCollection<CircleInfo> MeasureLoop
+        {
+            get => measureLoop;
+            set
+            {
+                if (value != measureLoop)
+                {
+                    measureLoop = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+        private ObservableCollection<AllowanceTable> allowanceTables = new();
+        /// <summary>
+        /// 容差表数据
+        /// </summary>
+        public ObservableCollection<AllowanceTable> AllowanceTables
+        {
+            get => allowanceTables;
+            set
+            {
+                if (value != allowanceTables)
+                {
+                    allowanceTables = value;
+                    OnPropertyChanged();
+                }
+            }
         }
 
     }

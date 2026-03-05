@@ -2,7 +2,6 @@ using Dm.util;
 using JZNB.AOI.Auto.ViewModel;
 using JZNB.AOI.Common;
 using JZNB.AOI.Controls.ViewModels.EFEM;
-using JZNB.AOI.Controls.ViewModels.HeatMap;
 using JZNB.AOI.Controls.ViewModels.Map;
 using JZNB.AOI.Logging;
 using JZNB.AOI.NavContainer;

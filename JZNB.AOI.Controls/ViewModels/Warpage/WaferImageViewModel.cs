@@ -2,7 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using HalconDotNet;
 using JZNB.AOI.Common;
-using JZNB.AOI.Controls.ViewModels.HeatMap;
+using JZNB.AOI.Controls.ViewModels.Map.HeatMapAndDotMap;
 using JZNB.AOI.NavContainer;
 using JZNB.AOI.Service.VisionService;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,9 +15,9 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace JZNB.AOI.Controls.ViewModels.Map
+namespace JZNB.AOI.Controls.ViewModels.Warpage
 {
-    public partial class WarpageMapViewModel : ViewModelBase
+    public partial class WaferImageViewModel : ViewModelBase
     {
         public string ModuleName { get; set; } = "WarpageMapViewModel";
         /// <summary>
@@ -74,13 +74,13 @@ namespace JZNB.AOI.Controls.ViewModels.Map
         }
 
 
-        TTVMapViewModel? ttvMapVM;
+        DotMapViewModel? dotMapVM;
 
-        public WarpageMapViewModel()
+        public WaferImageViewModel()
         {
             // 初始化集合
             CanvasItems = new ObservableCollection<CanvasItemViewModel>();
-            ttvMapVM = NavService.Services!.GetRequiredKeyedService<TTVMapViewModel>("Warpage");
+            dotMapVM = NavService.Services!.GetRequiredKeyedService<DotMapViewModel>("Warpage");
         }
 
         // 鼠标滚轮 - 缩放
@@ -136,7 +136,7 @@ namespace JZNB.AOI.Controls.ViewModels.Map
             // 添加到集合
             MeasurePoints.Add(point);
             CanvasItems.Add(point);
-            ttvMapVM!.DrawRandomDot(point.X, point.Y);
+            dotMapVM!.DrawRandomDot(point.X, point.Y);
         }
 
         /// <summary>
@@ -150,7 +150,7 @@ namespace JZNB.AOI.Controls.ViewModels.Map
 
             CanvasItems.Remove(point);
             MeasurePoints.Remove(point);
-            ttvMapVM!.DeleteRandomDot(point.Index);
+            dotMapVM!.DeleteRandomDot(point.Index);
             // 重新索引
             for (int i = 0; i < MeasurePoints.Count; i++)
             {

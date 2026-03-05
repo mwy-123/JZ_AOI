@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging.Messages;
 using JZNB.AOI.Common;
+using JZNB.AOI.Model.WarpageAndTTV;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -115,7 +116,7 @@ namespace JZNB.AOI.Model.RecipeModel
 
         private double measureHeight;
         /// <summary>
-        /// 容差下限
+        /// 测量高度（Z轴位置）
         /// </summary>
         public double MeasureHeight
         {
@@ -130,11 +131,11 @@ namespace JZNB.AOI.Model.RecipeModel
             }
         }
 
-        private ObservableCollection<WarpageMeasurePosition> measurePoint = new();
+        private ObservableCollection<MeasureDotInfo> measurePoint = new();
         /// <summary>
         /// 所有测量点
         /// </summary>
-        public ObservableCollection<WarpageMeasurePosition> MeasurePoint
+        public ObservableCollection<MeasureDotInfo> MeasurePoint
         {
             get => measurePoint;
             set
@@ -147,11 +148,11 @@ namespace JZNB.AOI.Model.RecipeModel
             }
         }
 
-        private ObservableCollection<WarpageLoopParam> measureLoop = new();
+        private ObservableCollection<CircleInfo> measureLoop = new();
         /// <summary>
         /// 绘制圆环参数
         /// </summary>
-        public ObservableCollection<WarpageLoopParam> MeasureLoop
+        public ObservableCollection<CircleInfo> MeasureLoop
         {
             get => measureLoop;
             set
@@ -166,7 +167,7 @@ namespace JZNB.AOI.Model.RecipeModel
 
         private ObservableCollection<WarpageRowParam> measureRow = new();
         /// <summary>
-        /// 绘制圆环参数
+        /// 绘制行参数
         /// </summary>
         public ObservableCollection<WarpageRowParam> MeasureRow
         {
@@ -183,7 +184,7 @@ namespace JZNB.AOI.Model.RecipeModel
 
         private ObservableCollection<AllowanceTable> allowanceTables = new();
         /// <summary>
-        /// 绘制圆环参数
+        /// 容差表数据
         /// </summary>
         public ObservableCollection<AllowanceTable> AllowanceTables
         {
@@ -211,65 +212,6 @@ namespace JZNB.AOI.Model.RecipeModel
         public override bool Run(MeasureRecipe recipe)
         {
             return true;
-        }
-    }
-    public partial class WarpageMeasurePosition : ViewModelBase
-    {
-        [ObservableProperty]
-        private int _index = 0;
-
-        [ObservableProperty]
-        private double _x = 0;
-
-        /// <summary>
-        /// 图像坐标
-        /// </summary>
-        [ObservableProperty]
-        private System.Windows.Point imagePoint = new System.Windows.Point();
-
-        [ObservableProperty]
-        private double _y = 0;
-
-        [ObservableProperty]
-        private double _r = 0;
-
-        [ObservableProperty]
-        private double _warpageValue = 0;
-        /// <summary>
-        /// 算法值
-        /// </summary>
-        [ObservableProperty]
-        private double _algValue = 0;
-
-    }
-
-    public partial class WarpageLoopParam : ViewModelBase
-    {
-        /// <summary>
-        /// 环号
-        /// </summary>
-        [ObservableProperty]
-        private int index = 0;
-        /// <summary>
-        /// x轴位置
-        /// </summary>
-        [ObservableProperty]
-        private double x = 0;
-        /// <summary>
-        /// r轴角度间隔
-        /// </summary>
-        [ObservableProperty]
-        private double angle = 0;
-
-        private int count = 0;
-        public int Count
-        {
-            get
-            {
-                count = (int)(360 / Angle);
-                return count;
-            }
-            set { count = value; OnPropertyChanged(); }
         }
     }
     public partial class WarpageRowParam : ViewModelBase
@@ -302,73 +244,6 @@ namespace JZNB.AOI.Model.RecipeModel
         }
     }
 
-    /// <summary>
-    /// 容差表参数
-    /// </summary>
-    public partial class AllowanceTable : ViewModelBase
-    {
-        [ObservableProperty]
-        private int _index = 0;
-        /// <summary>
-        /// 下限
-        /// </summary>
-        [ObservableProperty]
-        private double _lowerLimit = 0;
-        /// <summary>
-        /// 上限
-        /// </summary>
-        [ObservableProperty]
-        private double _upperLimit = 0;
 
-        [ObservableProperty]
-        private Color selectedColor = Colors.Green;
-
-
-    }
-
-    public class HeatPoint
-    {
-        public double X { get; set; }
-        public double Y { get; set; }
-
-        public double AlgValue { get; set; }
-        public double Value { get; set; }
-    }
-
-    /// <summary>
-    /// 通用无参消息基类
-    /// </summary>
-    public class EmptyMessage : ValueChangedMessage<object?>
-    {
-        public EmptyMessage() : base(null) { }
-    }
-    /// <summary>
-    /// 更新点图消息（携带WarpageMeasurePosition数据）
-    /// </summary>
-    public class UpdateDotMapMessage : ValueChangedMessage<WarpageMeasurePosition>
-    {
-        public UpdateDotMapMessage(WarpageMeasurePosition point) : base(point) { }
-    }
-
-    /// <summary>
-    /// 更新晶圆图消息（无参数）
-    /// </summary>
-    public class UpdateWaferMapMessage : ValueChangedMessage<MeasureRecipe>
-    {
-        public UpdateWaferMapMessage(MeasureRecipe recipe) : base(recipe) { }
-    }
-
-    /// <summary>
-    /// 更新热力图消息（携带HeatPoint列表）
-    /// </summary>
-    public class UpdateHeatMapMessage : ValueChangedMessage<List<HeatPoint>>
-    {
-        public UpdateHeatMapMessage(List<HeatPoint> heatPoints) : base(heatPoints) { }
-    }
-
-    /// <summary>
-    /// 清除所有画布消息
-    /// </summary>
-    public class ClearAllCanvasMessage : EmptyMessage { }
 
 }

@@ -9,8 +9,9 @@
              xmlns:rcp="clr-namespace:JZNB.AOI.Controls.Views.Recipe;assembly=JZNB.AOI.Controls"
              xmlns:job="clr-namespace:JZNB.AOI.Controls.Views.Job;assembly=JZNB.AOI.Controls"
              xmlns:map="clr-namespace:JZNB.AOI.Controls.Views.Map;assembly=JZNB.AOI.Controls"
-             xmlns:warpage="clr-namespace:JZNB.AOI.Controls.Views.Map.Warpage;assembly=JZNB.AOI.Controls"
-             xmlns:heatmap="clr-namespace:JZNB.AOI.Controls.Views.HeatMap;assembly=JZNB.AOI.Controls"
+             xmlns:warpage="clr-namespace:JZNB.AOI.Controls.Views.Warpage;assembly=JZNB.AOI.Controls"
+             xmlns:ttv="clr-namespace:JZNB.AOI.Controls.Views.TTV;assembly=JZNB.AOI.Controls"
+             xmlns:heatmap="clr-namespace:JZNB.AOI.Controls.Views.Map.HeatMapAndDotMap;assembly=JZNB.AOI.Controls"
              mc:Ignorable="d"
              d:DesignHeight="450"
              d:DesignWidth="1400">
@@ -140,6 +141,9 @@
 
                     <TabItem Header="Warpage Map">
                         <warpage:WarpageUC x:Name="warpageUC" />
+                    </TabItem>
+                    <TabItem Header="TTV Map">
+                        <ttv:TTVMapUC x:Name="ttvUC" />
                     </TabItem>
                 </TabControl>
             </Border>

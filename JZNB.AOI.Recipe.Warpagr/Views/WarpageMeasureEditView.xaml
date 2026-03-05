@@ -7,11 +7,10 @@
              xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
              xmlns:axis="clr-namespace:JZNB.AOI.Controls.Views.Motion;assembly=JZNB.AOI.Controls"
              xmlns:icon="http://metro.mahapps.com/winfx/xaml/iconpacks"
-             xmlns:wafermap="clr-namespace:JZNB.AOI.Controls.Views.Map.Test;assembly=JZNB.AOI.Controls"
-             xmlns:heatmap="clr-namespace:JZNB.AOI.Controls.Views.HeatMap;assembly=JZNB.AOI.Controls"
+             xmlns:heatmap="clr-namespace:JZNB.AOI.Controls.Views.Map.HeatMapAndDotMap;assembly=JZNB.AOI.Controls"
              xmlns:local="clr-namespace:JZNB.AOI.Recipe.Warpage.Views"
              xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
-             xmlns:map="clr-namespace:JZNB.AOI.Controls.Views.Map.Warpage;assembly=JZNB.AOI.Controls"
+             xmlns:map="clr-namespace:JZNB.AOI.Controls.Views.Warpage;assembly=JZNB.AOI.Controls"
              mc:Ignorable="d">
 
     <Grid>
@@ -596,7 +595,7 @@
 
         <TabControl Grid.Column="2">
             <TabItem Header="Wafer Map">
-                <map:WarpageMapUC VerticalAlignment="Top"
+                <map:WaferImageUC VerticalAlignment="Top"
                                   HorizontalAlignment="Left" />
             </TabItem>
             <TabItem Header="实时状态">

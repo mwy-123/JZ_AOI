@@ -32,16 +32,53 @@ namespace JZNB.AOI.Service.Motion
         private Api Channel { get; set; } = new Api();
         private bool IsPoiToPoi = true;
         private string logModule = "Motion";
+        private MotionAxis? _axisX;
+        private MotionAxis? _axisY;
+        private MotionAxis? _axisY2;
+        private MotionAxis? _axisZ;
+        private MotionAxis? _axisR;
+        private MotionAxis? _ttvAxisX;
+        private MotionAxis? _ttvAxisR;
+
         public event Action<bool>? IOSafetyEvent;
 
-        public MotionAxis? AxisX { get; set; }
-        public MotionAxis? AxisY { get; set; }
-        public MotionAxis? AxisY2 { get; set; }
-        public MotionAxis? AxisZ { get; set; }
-        public MotionAxis? AxisR { get; set; }
+        public MotionAxis? AxisX
+        {
+            get => _axisX ??= new MotionAxis();
+            set => _axisX = value;
+        }
 
-        public MotionAxis? TTVAxisX { get; set; }
-        public MotionAxis? TTVAxisR { get; set; }
+        public MotionAxis? AxisY
+        {
+            get => _axisY ??= new MotionAxis();
+            set => _axisY = value;
+        }
+        public MotionAxis? AxisY2
+        {
+            get => _axisY2 ??= new MotionAxis();
+            set => _axisY2 = value;
+        }
+        public MotionAxis? AxisZ
+        {
+            get => _axisZ ??= new MotionAxis();
+            set => _axisZ = value;
+        }
+        public MotionAxis? AxisR
+        {
+            get => _axisR ??= new MotionAxis();
+            set => _axisR = value;
+        }
+
+        public MotionAxis? TTVAxisX
+        {
+            get => _ttvAxisX ??= new MotionAxis();
+            set => _ttvAxisX = value;
+        }
+        public MotionAxis? TTVAxisR
+        {
+            get => _ttvAxisR ??= new MotionAxis();
+            set => _ttvAxisR = value;
+        }
 
         public IoControl? IoControl { get; set; }
 
@@ -76,7 +113,7 @@ namespace JZNB.AOI.Service.Motion
             AxisR = Axises.FirstOrDefault(a => a.AxisName == eAxisName.Stage_R.ToString());
             TTVAxisX = Axises.FirstOrDefault(a => a.AxisName == eAxisName.TTV_X.ToString());
             TTVAxisR = Axises.FirstOrDefault(a => a.AxisName == eAxisName.TTV_R.ToString());
-           
+
         }
 
         public bool IsConnected => Channel.IsConnected;

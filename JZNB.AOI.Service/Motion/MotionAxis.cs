@@ -29,7 +29,7 @@ namespace JZNB.AOI.Service.Motion
 
         public Axis Axis { get; set; }
 
-        public string AxisName { get; set; }
+        public string? AxisName { get; set; }
 
         private int HomeBufferIndex { get; set; }
 
@@ -54,6 +54,7 @@ namespace JZNB.AOI.Service.Motion
             SingleAxisMotionSafetyEvent = motionSafetyController!.CheckSingleAxisMotionSafety(AxisName);
             SingleAxisHomeSafetyEvent = motionSafetyController!.CheckSingleAxisHomeSafety(AxisName);
         }
+        public MotionAxis() { }
         public bool Home(int timeout = 120000)
         {
 
