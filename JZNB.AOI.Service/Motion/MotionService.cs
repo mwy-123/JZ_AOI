@@ -131,8 +131,8 @@ namespace JZNB.AOI.Service.Motion
                 else
                     Protocol = (int)EthernetCommOption.ACSC_SOCKET_STREAM_PORT;
                 Thread.Sleep(500);
-                Channel.OpenCommEthernet(ip, Protocol);
-                //Channel.OpenCommSimulator(); //模拟通讯
+                //Channel.OpenCommEthernet(ip, Protocol);
+                Channel.OpenCommSimulator(); //模拟通讯
                 ClosePEGAndLocationMapping();
                 IoControl = new IoControl(Channel);
 
@@ -260,6 +260,13 @@ namespace JZNB.AOI.Service.Motion
                 if (!GlobalData.CommonConfig.ACSEnable) return true;
                 if (!IsConnected)
                     return false;
+
+                if (pos == null || double.IsNaN(pos.X) || double.IsNaN(pos.Y))
+                {
+                    LogService.Instance.Error($"AxesAbsMove2D Error,Target Position Stage_X:{pos?.X} Stage_Y:{pos?.Y}", logModule);
+                    return false;
+                }
+
                 if (!CheckAxisSoftLimit(eAxisName.Stage_X.ToString(), pos.X)) return false;
                 if (!CheckAxisSoftLimit(eAxisName.Stage_Y.ToString(), pos.Y)) return false;
                 if (!CheckTopPinCylinder()) return false;
@@ -298,6 +305,11 @@ namespace JZNB.AOI.Service.Motion
                 if (!GlobalData.CommonConfig.ACSEnable) return true;
                 if (!IsConnected)
                     return false;
+                if (pos == null || double.IsNaN(pos.X) || double.IsNaN(pos.Y) || double.IsNaN(pos.Z))
+                {
+                    LogService.Instance.Error($"AxesAbsMove3D Eror,Target Position Stage_X:{pos?.X} Stage_Y:{pos?.Y} Stage_Z:{pos?.Z}", logModule);
+                    return false;
+                }
                 if (!CheckAxisSoftLimit(eAxisName.Stage_X.ToString(), pos.X)) return false;
                 if (!CheckAxisSoftLimit(eAxisName.Stage_Y.ToString(), pos.Y)) return false;
                 if (!CheckAxisSoftLimit(eAxisName.Stage_Z.ToString(), pos.Z)) return false;
@@ -340,6 +352,13 @@ namespace JZNB.AOI.Service.Motion
                 if (!GlobalData.CommonConfig.ACSEnable) return true;
                 if (!IsConnected)
                     return false;
+
+                if (pos == null || double.IsNaN(pos.X) || double.IsNaN(pos.Y) || double.IsNaN(pos.Z) || double.IsNaN(pos.Theta))
+                {
+                    LogService.Instance.Error($"AxesAbsMoveAll Eror,Target Position Stage_X:{pos?.X} Stage_Y:{pos?.Y} Stage_Z:{pos?.Z} Stage_R:{pos?.Theta}", logModule);
+                    return false;
+                }
+
                 if (!CheckAxisSoftLimit(eAxisName.Stage_X.ToString(), pos.X)) return false;
                 if (!CheckAxisSoftLimit(eAxisName.Stage_Y.ToString(), pos.Y)) return false;
                 if (!CheckAxisSoftLimit(eAxisName.Stage_Z.ToString(), pos.Z)) return false;

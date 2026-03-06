@@ -119,10 +119,16 @@ namespace JZNB.AOI.Service.Motion
             if (!IsConnected) return false;
             try
             {
+                if (double.IsNaN(pos))
+                {
+                    LogService.Instance.Error($"Axis {AxisName} MoveAbsolute Error,position:{pos}", ModuleName);
+                    return false;
+                }
+
                 if (!(bool)SingleAxisMotionSafetyEvent!.Invoke(pos))
                     return false;
 
-                LogService.Instance.Info($"Axis {AxisName} MoveAbsolute Start", ModuleName);
+                LogService.Instance.Info($"Axis {AxisName} MoveAbsolute Start,position:{pos}", ModuleName);
                 if (!CheckServoEnable())
                     if (!EnableServo(true))
                         return false;
@@ -158,10 +164,16 @@ namespace JZNB.AOI.Service.Motion
             if (!IsConnected) return false;
             try
             {
+                if (double.IsNaN(pos))
+                {
+                    LogService.Instance.Error($"Axis {AxisName} MoveRelative Error,position:{pos}", ModuleName);
+                    return false;
+                }
+
                 double targetPosition = GetPosition() + pos;
                 if (!(bool)SingleAxisMotionSafetyEvent!.Invoke(targetPosition))
                     return false;
-                LogService.Instance.Info($"Axis {AxisName} MoveRelative Start", ModuleName);
+                LogService.Instance.Info($"Axis {AxisName} MoveRelative Start,position:{pos}", ModuleName);
 
                 if (!CheckServoEnable())
                     if (!EnableServo(true))

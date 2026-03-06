@@ -217,11 +217,11 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             });
         }
         [RelayCommand]
-        private void AllHome()
+        private async Task AllHome()
         {
             if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion.IsConnected) return;
 
-            Task.Run(() =>
+            await Task.Run(() =>
             {
                 if (motion.HomeAllAxises())
                     LogService.Info($"All Aixs home success!", logModule);

@@ -177,6 +177,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                             return;
                         }
                         double pos = axisDir ? dbMovePos : dbMovePos * (-1);
+                        pos = double.NaN;
                         axis.MoveRelative(pos);
                     }
                     else if (IsAbsoluteMode)
