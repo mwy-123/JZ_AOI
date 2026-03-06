@@ -84,14 +84,12 @@
                               MaxHeight="60"
                               Height="{Binding NumericBoxHeight, ElementName=Root}"/>
 
-            <!-- 单位 -->
-            <TextBlock Grid.Column="4" 
-                       Text="{Binding UnitText, ElementName=Root}"
-                       VerticalAlignment="Center"
-                       Margin="5,0,0,0"
-                       FontSize="12"
-                       Foreground="{DynamicResource SecondaryTextBrush}"
-                       Visibility="{Binding ShowUnit, ElementName=Root, Converter={StaticResource Boolean2VisibilityConverter}}"/>
+
+
+            <Button Grid.Column="4" Margin="5,0,0,0" Content="应用" Command ="{Binding SetLightValueCommand}">
+
+            </Button>
+
         </Grid>
     </StackPanel>
 </UserControl>

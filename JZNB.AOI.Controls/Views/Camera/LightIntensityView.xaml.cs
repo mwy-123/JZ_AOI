@@ -41,6 +41,24 @@ namespace JZNB.AOI.Controls.Views.Camera
             set => SetValue(CurrentIntensityProperty, value);
         }
 
+
+
+
+        public ICommand SetLightValue
+        {
+            get { return (ICommand)GetValue(SetLightValueProperty); }
+            set { SetValue(SetLightValueProperty, value); }
+        }
+
+        public static readonly DependencyProperty SetLightValueProperty =
+            DependencyProperty.Register(
+                "SetLightValue", 
+                typeof(ICommand), 
+                typeof(LightIntensityView), 
+                new PropertyMetadata(null));
+
+
+
         /// <summary>
         /// 最小亮度值
         /// </summary>
@@ -201,38 +219,6 @@ namespace JZNB.AOI.Controls.Views.Camera
         {
             get => (ICommand?)GetValue(IntensityChangedCommandProperty);
             set => SetValue(IntensityChangedCommandProperty, value);
-        }
-
-        /// <summary>
-        /// 单位文本
-        /// </summary>
-        public static readonly DependencyProperty UnitTextProperty =
-            DependencyProperty.Register(
-                nameof(UnitText),
-                typeof(string),
-                typeof(LightIntensityView),
-                new PropertyMetadata(string.Empty));
-
-        public string UnitText
-        {
-            get => (string)GetValue(UnitTextProperty);
-            set => SetValue(UnitTextProperty, value);
-        }
-
-        /// <summary>
-        /// 是否显示单位
-        /// </summary>
-        public static readonly DependencyProperty ShowUnitProperty =
-            DependencyProperty.Register(
-                nameof(ShowUnit),
-                typeof(bool),
-                typeof(LightIntensityView),
-                new PropertyMetadata(false));
-
-        public bool ShowUnit
-        {
-            get => (bool)GetValue(ShowUnitProperty);
-            set => SetValue(ShowUnitProperty, value);
         }
 
         #endregion

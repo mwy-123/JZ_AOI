@@ -95,6 +95,7 @@
                                 MinIntensity="{Binding SelectedCamera.LightControl.LightInfo.MinIntensity}"
                                 MaxIntensity="{Binding SelectedCamera.LightControl.LightInfo.MaxIntensity}"
                                 IsConnected="{Binding SelectedCamera.LightControl.IsConnected}"
+                                SetLightValue="{Binding SetLightValueCommand}"
                                 NumericBoxWidth="90"
                                 NumericBoxHeight="26"
                             Margin="0,0,0,10"/>

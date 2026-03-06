@@ -54,7 +54,7 @@ namespace JZNB.AOI.Globals.Light
                 if (_lightControlInfo.Intensity != value)
                 {
                     _lightControlInfo.Intensity = value;
-                    SetIntensity(value);
+                    //SetIntensity(value);
                 }
                 OnPropertyChanged();
             }

@@ -1371,6 +1371,12 @@ namespace JZNB.AOI.Controls.ViewModels.Camera
 
         #endregion
 
+        [RelayCommand]
+        public void SetLightValue()
+        {
+            SelectedCamera.LightControl?.SetIntensity(SelectedCamera.LightControl.LightControlInfo.Intensity);
+        }
+
 
         #region 事件处理
 

@@ -46,6 +46,19 @@
                                                     <DataGridTextColumn Header="{DynamicResource Y_mm}"  Binding="{Binding Y,StringFormat={}{0:F8}}"/>
                                                     <DataGridTextColumn Header="{DynamicResource HeightMeasureOffsetX}" Binding="{Binding HeightMeasurePos.X,StringFormat={}{0:F8}}"/>
                                                     <DataGridTextColumn Header="{DynamicResource HeightMeasureOffsetY}" Binding="{Binding HeightMeasurePos.Y,StringFormat={}{0:F8}}"/>
+                                                    <DataGridTextColumn Header="{DynamicResource HeightMeasureOffsetY}" Binding="{Binding HeightMeasurePos.Y,StringFormat={}{0:F8}}"/>
+                                                    <DataGridTemplateColumn Header="HeightMeasureBase">
+                                                        <DataGridTemplateColumn.CellTemplate>
+                                                            <DataTemplate>
+                                                                <TextBlock Text="{Binding HeightMeasureOffset}"/>
+                                                            </DataTemplate>
+                                                        </DataGridTemplateColumn.CellTemplate>
+                                                        <DataGridTemplateColumn.CellEditingTemplate>
+                                                            <DataTemplate>
+                                                                <ComboBox ItemsSource="{Binding DataContext.HeightMeasureBases, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding HeightMeasureOffset, UpdateSourceTrigger=PropertyChanged}"/>
+                                                            </DataTemplate>
+                                                        </DataGridTemplateColumn.CellEditingTemplate>
+                                                    </DataGridTemplateColumn>
                                                     <DataGridCheckBoxColumn Header="{DynamicResource IsUseShapeModel}"  Binding="{Binding IsUseShapeModel }"/>
                                                     <DataGridTemplateColumn Header="{DynamicResource CaliperNumber}">
                                                         <DataGridTemplateColumn.CellTemplate>
@@ -400,7 +413,6 @@
                                                 </DataGridTemplateColumn.CellEditingTemplate>
                                             </DataGridTemplateColumn>
                                             <DataGridTextColumn Header="{DynamicResource Angle}" Binding="{Binding DieShiftArgs.ReferenceAngle}"/>
-
                                         </DataGrid.Columns>
 
                                     </DataGrid>

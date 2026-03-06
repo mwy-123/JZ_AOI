@@ -1,6 +1,7 @@
 ﻿using HalconDotNet;
 using JZNB.AOI.Algo.Structs;
 using JZNB.AOI.Common;
+using JZNB.AOI.Model.Recipe;
 using JZNB.AOI.Model.VisionCalculate.CaliperInfo;
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -48,6 +49,7 @@ namespace JZNB.AOI.Model
         /// </summary>
         public RowColumnPos UnitRowColumn { get; set; }
 
+        public HeightMeasureOffsetInfo HeightMeasureOffset { get; set; }
         public bool IsUseShapeModel {  get; set; } = true;
         public LightArg LightArg { get; set; } = new LightArg();
         public VisionArg VisionArg { get; set; } = new VisionArg();

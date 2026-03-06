@@ -70,7 +70,6 @@ namespace JZNB.AOI.Globals.Light
             frame.AddUInt16((ushort)intensity);
             frame.AddByte(0x00);
             frame.AddCRC();
-
             LogService.Instance.Info($"设置亮度: {intensity}", ModuleName);
             SendBytes(frame.ToArray());
         }
@@ -223,7 +222,7 @@ namespace JZNB.AOI.Globals.Light
                             ushort value = (ushort)((message[5] << 8) | message[6]);
                             if (_lightControlInfo.Intensity != value)
                             {
-                                _lightControlInfo.Intensity = value;
+                                //_lightControlInfo.Intensity = value;
                                 statusChanged = true;
                                 RaiseIntensityChanged(value);
                             }

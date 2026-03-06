@@ -273,6 +273,7 @@ namespace JZNB.AOI.Globals.Camera.Bopixels
                 if (kv.Value.Handle != nint.Zero)
                 {
                     Bopixel.scap_stop_capture(kv.Value.Handle);
+                    Thread.Sleep(1000);
                     Bopixel.scap_close_by_camera(kv.Value.Handle);
                     Bopixel.scap_close_card(kv.Value.Handle);
                     LogService.Instance.Info($"[BopixelSdk] 强制关闭采集卡 {kv.Key}", "Bopixel");

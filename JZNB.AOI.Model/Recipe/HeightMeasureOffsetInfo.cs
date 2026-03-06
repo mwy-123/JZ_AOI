@@ -9,6 +9,7 @@ namespace JZNB.AOI.Model.Recipe
 {
     public class HeightMeasureOffsetInfo
     {
+        public string Name { get; set; }
         public string CameraKey { get; set; }
         public string LensKey { get; set; }
         public Position3D Offset { get; set; }
@@ -30,6 +31,11 @@ namespace JZNB.AOI.Model.Recipe
             Offset = offset;
             BaseValue = baseValue;
             MeasureHeight = measureHeight;
+        }
+
+        public override string ToString()
+        {
+            return Name.ToString();
         }
     }
 }

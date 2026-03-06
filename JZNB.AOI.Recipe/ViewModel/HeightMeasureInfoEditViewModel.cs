@@ -75,6 +75,8 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         [ObservableProperty]
         private ObservableCollection<HeightMeasureOffsetInfo> _heightMeasureInfos = new ObservableCollection<HeightMeasureOffsetInfo>();
+        [ObservableProperty]
+        private HeightMeasureOffsetInfo selectedOffset;
         private IHeightMeasureSensorService _heightMeasureSensorService;
         public HeightMeasureInfoEditViewModel()
         {
@@ -84,7 +86,6 @@ namespace JZNB.AOI.Recipe.ViewModel
 
         #endregion
         public ObservableCollection<HeightMeasureOffsetInfo> HeightMeasureOffsetInfos = new ObservableCollection<HeightMeasureOffsetInfo>();
-        private Dictionary<Tuple<string,string>, HeightMeasureOffsetInfo> _offsetInfoDic = new Dictionary<Tuple<string, string>, HeightMeasureOffsetInfo>();
         #region func
         [RelayCommand]
         private void HeightMeasure()
@@ -96,13 +97,14 @@ namespace JZNB.AOI.Recipe.ViewModel
         [RelayCommand]
         private void TestHeightOffset()
         {
+            
             string cameraKey = SelectedCamera.GetKey();
             string lensKey = SelectLens.Name;
-            var key = new Tuple<string, string>(cameraKey, lensKey);
-            if(_offsetInfoDic.ContainsKey(key))
+          
+            if(SelectedOffset != null)
             {
                 //以当前的位置测高拍照
-                var offsetInfo = _offsetInfoDic[key];
+                var offsetInfo = SelectedOffset;
                 var cameraPos = MotionService.GetXYZStagePos();
                 var heightPos = new Position3D(cameraPos.X - offsetInfo.Offset.X, cameraPos.Y - offsetInfo.Offset.Y, offsetInfo.MeasureHeight);
                 MotionService.AxesAbsMove3D(heightPos);
@@ -110,7 +112,6 @@ namespace JZNB.AOI.Recipe.ViewModel
                 cameraPos.Z = offsetInfo.MeasureHeight + offsetInfo.Offset.Z + (offsetInfo.BaseValue - res.measureValue) / 1000;
                 MotionService.AxesAbsMove3D(cameraPos);
                 CurrentFrameData = CameraService.GetImageByCameraKey(cameraKey);
-
             }
             else
             {
@@ -160,25 +161,19 @@ namespace JZNB.AOI.Recipe.ViewModel
                             heightPos.Y = MotionService.AxisY.GetPosition();
                             heightPos.Z = MotionService.AxisZ.GetPosition();
                             heightBaseValue = heightRES.measureValue;
-                            var key = new Tuple<string, string>(cameraKey, lensKey);
+                            var key = "HeightMeasureOffset"+ HeightMeasureOffsetInfos.Count; 
                             var v = new HeightMeasureOffsetInfo()
                             {
+                                Name = key,
                                 CameraKey = cameraKey,
                                 LensKey = lensKey,
                                 Offset = new Position3D(cameraPos.X - heightPos.X, cameraPos.Y - heightPos.Y, cameraPos.Z - heightPos.Z),
                                 BaseValue = heightBaseValue,
                                 MeasureHeight = heightPos.Z
                             };
-                            if(!_offsetInfoDic.ContainsKey(key))
-                            {
-                                _offsetInfoDic.Add(key, v);
-                            }
-                            else
-                            {
-                                _offsetInfoDic[key] = v;
-                            }
+                            
                             HeightMeasureInfos.Add(v);
-                            SetListInfo();
+              
                             HeightCalibrationView = null;
                         }
                     }
@@ -201,23 +196,8 @@ namespace JZNB.AOI.Recipe.ViewModel
             HeightCalibrationView = teachView;
         }
 
-        private void SetListInfo()
-        {
-            HeightMeasureInfos.Clear();
-            foreach (var item in _offsetInfoDic)
-            {
-                HeightMeasureInfos.Add(item.Value);
-            }
-        }
-        private void SetDicInfo(List<HeightMeasureOffsetInfo> heightMeasureInfos)
-        {
-            _offsetInfoDic.Clear();
-            foreach (var item in heightMeasureInfos)
-            {
-                var key = new Tuple<string, string>(item.CameraKey, item.LensKey);
-                _offsetInfoDic.TryAdd(key,item);
-            }
-        }
+
+
         [RelayCommand]
         private void CancelCalibration()
         {
@@ -233,6 +213,9 @@ namespace JZNB.AOI.Recipe.ViewModel
         public void LoadRecipeData(RecipeModuleBase recipeModule, MeasureRecipe recipe)
         {
             _heightMeasureInfo = recipeModule as HeightMeasureInfo;
+       
+
+
             if (_heightMeasureInfo == null || recipe == null)
                 return;
 
@@ -245,10 +228,14 @@ namespace JZNB.AOI.Recipe.ViewModel
                 LogService.Error("HeightMeasureInfoEditViewModel LoadRecipeData Error: wafer info dose not match recipe");
                 return;
             }
+            HeightMeasureInfos.Clear();
+            foreach(var v in _heightMeasureInfo.HeightMeasureOffsetInfos)
+            {
+                HeightMeasureInfos.Add(v);
+            }
             _heightMeasureSensorService = NavContainer.NavService.Services.GetService<IHeightMeasureSensorService>();
             DrawWaferMapInfo = _currentRecipe.WaferMapInfo.GetDrawWaferInfo();
-            SetDicInfo(_heightMeasureInfo.HeightMeasureOffsetInfos);
-            SetListInfo();
+
         }
 
         public bool SaveRecipeData()

@@ -58,14 +58,15 @@
                                 <StackPanel>
                                     <Button Content="Height measure and grab" Command="{Binding TestHeightOffsetCommand}" HorizontalAlignment="Left"/>
                                 </StackPanel>
-                                <DataGrid Padding="3" ItemsSource="{Binding HeightMeasureInfos}" IsReadOnly="True" Style="{DynamicResource DataGrid.Small}" AutoGenerateColumns="False"  >
+                                <DataGrid Padding="3" ItemsSource="{Binding HeightMeasureInfos}" SelectedItem="{Binding SelectedOffset}" Style="{DynamicResource DataGrid.Small}" AutoGenerateColumns="False"  >
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="{DynamicResource Camera}" Binding="{Binding CameraKey}"/>
-                                        <DataGridTextColumn Header="{DynamicResource Lens}" Binding="{Binding LensKey}"/>
-                                        <DataGridTextColumn Header="{DynamicResource X_mm}" Binding="{Binding Offset.X}"/>
-                                        <DataGridTextColumn Header="{DynamicResource Y_mm}" Binding="{Binding Offset.Y}"/>
-                                        <DataGridTextColumn Header="{DynamicResource Z_mm}" Binding="{Binding Offset.Z}"/>
-                                        <DataGridTextColumn Header="{DynamicResource BaseValue}" Binding="{Binding BaseValue}"/>
+                                        <DataGridTextColumn Header="{DynamicResource NameStr}" IsReadOnly="False"  Binding="{Binding Name,Mode=TwoWay}"/>
+                                        <DataGridTextColumn Header="{DynamicResource Camera}"  IsReadOnly="True" Binding="{Binding CameraKey}"/>
+                                        <DataGridTextColumn Header="{DynamicResource Lens}" IsReadOnly="True"  Binding="{Binding LensKey}"/>
+                                        <DataGridTextColumn Header="{DynamicResource X_mm}"  IsReadOnly="True" Binding="{Binding Offset.X}"/>
+                                        <DataGridTextColumn Header="{DynamicResource Y_mm}"  IsReadOnly="True" Binding="{Binding Offset.Y}"/>
+                                        <DataGridTextColumn Header="{DynamicResource Z_mm}"  IsReadOnly="True" Binding="{Binding Offset.Z}"/>
+                                        <DataGridTextColumn Header="{DynamicResource BaseValue}"  IsReadOnly="True" Binding="{Binding BaseValue}"/>
                                         <DataGridTextColumn Header="MeasureHeight" Binding="{Binding MeasureHeight}"/>
                                         <!-- 删除按钮列 -->
                                         <DataGridTemplateColumn Header="{DynamicResource Operation}" Width="80" IsReadOnly="True">

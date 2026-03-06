@@ -17,6 +17,7 @@ using JZNB.AOI.Recipe.DieShiftModule.Service;
 using JZNB.AOI.Recipe.DieShiftModule.Views;
 using JZNB.AOI.Service.Camera;
 using JZNB.AOI.Service.Motion;
+using JZNB.AOI.Service.Sensor;
 using JZNB.AOI.Service.VisionService;
 using JZNB.AOI.ViewTool.RecipeTool;
 using JZNB.AOI.ViewTool.View;
@@ -67,6 +68,10 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
 
         [ObservableProperty]
         private ObservableCollection< ImageRect> roiCollection = new ObservableCollection<ImageRect>();
+
+        [ObservableProperty]
+        private IHeightMeasureSensorService _heightMeasureSensorService;
+
         [ObservableProperty]
         private BitmapImage sourceImage;
 
@@ -123,7 +128,8 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
 
         [ObservableProperty]
         private ObservableCollection<MarkPosition> _unitAllMarks = new ObservableCollection<MarkPosition>();
-
+        [ObservableProperty]
+        private ObservableCollection<HeightMeasureOffsetInfo> _heightMeasureBases = new ObservableCollection<HeightMeasureOffsetInfo>();
         private MarkPosition _selectedMark;
         public MarkPosition SelectedMark
         {
@@ -513,8 +519,24 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 LogService.Error($"切换镜头失败: {SelectedMark.CameraKey} {SelectedMark.LensKey}", "DieShiftEdit");
                 return;
             }*/
+            //以当前的位置测高拍照
+            var offsetInfo = SelectedMark.HeightMeasureOffset;
+            if(offsetInfo == null)
+            {
+                if (MessageBox.Show("该mark没有配置测高基准值，是否用默认高度拍照？","Warnning:",MessageBoxButton.YesNo) == MessageBoxResult.No)
+                {
+                    return;
+                }
+
+            }
+
+            var heightPos = new Position3D(movePos.X - offsetInfo.Offset.X, movePos.Y - offsetInfo.Offset.Y, offsetInfo.MeasureHeight);
+            MotionService.AxesAbsMove3D(heightPos);
+            var res =_heightMeasureSensorService.StartOneAcquisition();
+            movePos.Z = offsetInfo.MeasureHeight + offsetInfo.Offset.Z + (offsetInfo.BaseValue - res.measureValue) / 1000;
             MotionService.AxesAbsMove3D(movePos);
-            CurrentFrameData = SelectedCamera.GrabOne();
+            CurrentFrameData = CameraService.GetImageByCameraKey(SelectedMark.CameraKey);
+
             if(CurrentFrameData == null)
             {
                 LogService.Error($"移动轴抓取图像失败: {movePos}", "DieShiftEdit");
@@ -1115,6 +1137,10 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
             var cr = _currentRecipe.WaferUnitInfo.TemplateUnitRowColumn;
 
             var templateUnit = _currentRecipe.WaferMapInfo.GetUnitByRowCol(cr);
+            if(templateUnit == null ) 
+            {
+                return;
+            }
             var unit = templateUnit.DeepCopyBySerialization();
             if(unit.DieInfos == null)
             {
@@ -1425,12 +1451,19 @@ namespace JZNB.AOI.Recipe.DieShiftModule.ViewModel
                 LogService.Error("DieShiftViewModel LoadRecipeData Error: wafer info dose not match recipe");
                 return;
             }
+            _heightMeasureSensorService = NavContainer.NavService.Services.GetService<IHeightMeasureSensorService>();
 
             CameraKeys.Clear();
             foreach (var camera in CameraService.GetCameraKeys())
             {
                 CameraKeys.Add(camera);
             }
+            HeightMeasureBases.Clear();
+            foreach (var heightBase in _currentRecipe.HeightMeasureInfo.HeightMeasureOffsetInfos)
+            {
+                HeightMeasureBases.Add(heightBase);
+            }
+
             SelectedCameraKey = CameraKeys.FirstOrDefault();
             IsEnable = _dieShift.IsEnable;
             IsHeightMeasure = _dieShift.IsHeightMeasure;
