@@ -128,14 +128,14 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         /// 轴移动,可选择绝对、相对、
         /// </summary>
         [RelayCommand]
-        public void SingAxisMove(string strAxis)
+        public async Task SingAxisMove(string strAxis)
         {
             if (motion == null || IsJogMode || !motion.IsConnected || !GlobalData.CommonConfig.ACSEnable)
                 return;
 
             try
             {
-                Task.Run(() =>
+               await Task.Run(() =>
                 {
 
                     string nAxis = "Stage_" + strAxis[0].ToString();
@@ -177,7 +177,6 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
                             return;
                         }
                         double pos = axisDir ? dbMovePos : dbMovePos * (-1);
-                        pos = double.NaN;
                         axis.MoveRelative(pos);
                     }
                     else if (IsAbsoluteMode)
@@ -261,10 +260,10 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         /// </summary>
         /// <param name="strAxis"></param>
         [RelayCommand]
-        private void AxisStop(string strAxis)
+        private async Task AxisStop(string strAxis)
         {
             if (motion == null || !motion.IsConnected || !GlobalData.CommonConfig.ACSEnable) return;
-            Task.Run(() =>
+           await Task.Run(() =>
             {
                 motion.AxisX!.Stop();
                 motion.AxisY!.Stop();

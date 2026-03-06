@@ -166,31 +166,31 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         /// 绝对运动
         /// </summary>
         [RelayCommand]
-        public void BtnMoveAbs()
+        public async Task BtnMoveAbs()
         {
             if (mfTurret == null || !mfTurret!.IsConnected) return;
-            Task.Run(() =>
-            {
-                if (!mfTurret!.MoveAbsolute(TbAbsolutePosition))
-                {
-                    LogService.Instance.Warn("绝对运动失败，请检查是否到达极限位置，尝试反向运动", logModule);
-                }
-            });
+            await Task.Run(() =>
+             {
+                 if (!mfTurret!.MoveAbsolute(TbAbsolutePosition))
+                 {
+                     LogService.Instance.Warn("绝对运动失败，请检查是否到达极限位置，尝试反向运动", logModule);
+                 }
+             });
         }
         /// <summary>
         /// 正 相对运动
         /// </summary>
         [RelayCommand]
-        public void BtnMovePositive()
+        public async Task BtnMovePositive()
         {
             if (mfTurret == null || !mfTurret!.IsConnected) return;
-            Task.Run(() =>
-            {
-                if (!mfTurret!.MoveRelative(TbRelativeDistance))
-                {
-                    LogService.Instance.Warn("正相对运动失败，请检查是否到达极限位置，尝试反向运动", logModule);
-                }
-            });
+            await Task.Run(() =>
+             {
+                 if (!mfTurret!.MoveRelative(TbRelativeDistance))
+                 {
+                     LogService.Instance.Warn("正相对运动失败，请检查是否到达极限位置，尝试反向运动", logModule);
+                 }
+             });
 
 
         }
@@ -198,26 +198,26 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         /// 负 相对运动
         /// </summary>
         [RelayCommand]
-        public void BtnMoveNegative()
+        public async Task BtnMoveNegative()
         {
             if (mfTurret == null || !mfTurret!.IsConnected) return;
-            Task.Run(() =>
-            {
-                if (!mfTurret!.MoveRelative(-TbRelativeDistance))
-                {
-                    LogService.Instance.Warn("负相对运动失败，请检查是否到达极限位置，尝试反向运动", logModule);
-                }
-            });
+            await Task.Run(() =>
+             {
+                 if (!mfTurret!.MoveRelative(-TbRelativeDistance))
+                 {
+                     LogService.Instance.Warn("负相对运动失败，请检查是否到达极限位置，尝试反向运动", logModule);
+                 }
+             });
 
         }
         /// <summary>
         /// 使能
         /// </summary>
         [RelayCommand]
-        public void BtnEnable()
+        public async Task BtnEnable()
         {
             if (mfTurret == null || !mfTurret!.IsConnected) return;
-            Task.Run(() => { mfTurret!.Enable(); });
+           await Task.Run(() => { mfTurret!.Enable(); });
 
 
         }
@@ -225,40 +225,40 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         /// 脱机
         /// </summary>
         [RelayCommand]
-        public void BtnFree()
+        public async Task BtnFree()
         {
             if (mfTurret == null || !mfTurret!.IsConnected) return;
-            Task.Run(() => { mfTurret!.Free(); });
+          await  Task.Run(() => { mfTurret!.Free(); });
 
         }
         /// <summary>
         /// 暂停
         /// </summary>
         [RelayCommand]
-        public void BtnPause()
+        public async Task BtnPause()
         {
             if (mfTurret == null || !mfTurret!.IsConnected) return;
-            Task.Run(() => { mfTurret!.Pause(); });
+           await Task.Run(() => { mfTurret!.Pause(); });
 
         }
         /// <summary>
         /// 置零
         /// </summary>
         [RelayCommand]
-        public void BtnSetZero()
+        public async Task BtnSetZero()
         {
             if (mfTurret == null || !mfTurret!.IsConnected) return;
-            Task.Run(() => { mfTurret!.SetZero(); });
+            await Task.Run(() => { mfTurret!.SetZero(); });
 
         }
         /// <summary>
         /// 归零
         /// </summary>
         [RelayCommand]
-        public void BtnGoHome()
+        public async Task BtnGoHome()
         {
             if (mfTurret == null || !mfTurret!.IsConnected) return;
-            Task.Run(() =>
+           await Task.Run(() =>
             {
                 if (mfTurret!.Home())
                     LogService.Instance.Info(SelectedSwitcher + " home success", logModule);
@@ -271,12 +271,12 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
         /// 设置孔位
         /// </summary>
         [RelayCommand]
-        public void BtnSetPos(string lens)
+        public async Task BtnSetPos(string lens)
         {
             if (mfTurret == null || !mfTurret!.IsConnected) return;
             try
             {
-                Task.Run(() =>
+               await Task.Run(() =>
                 {
                     Magnification magnification = (Magnification)Enum.Parse(typeof(Magnification), lens);
                     double curPos = turretParam!.LensList.FirstOrDefault(e => e.Magnification == magnification)!.Pos = mfTurret!.ReadPosition();
@@ -297,17 +297,17 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
 
 
         }
-       
+
         /// <summary>
         /// 运动孔位1
         /// </summary>
         [RelayCommand]
-        public void BtnMovePos(string lens)
+        public async Task BtnMovePos(string lens)
         {
             if (mfTurret == null || !mfTurret!.IsConnected) return;
             try
             {
-                Task.Run(() =>
+              await  Task.Run(() =>
                 {
                     Magnification magnification = (Magnification)Enum.Parse(typeof(Magnification), lens);
                     mfTurret!.MoveAbsolute(turretParam!.LensList.FirstOrDefault(e => e.Magnification == magnification)!.Pos);
@@ -366,7 +366,7 @@ namespace JZNB.AOI.Controls.ViewModels.Turret
             }
             catch (Exception)
             {
-                LogService.Instance.Warn("更新位置失败",logModule);
+                LogService.Instance.Warn("更新位置失败", logModule);
                 throw;
             }
         }

@@ -95,7 +95,7 @@
                         <TextBlock Text="2X镜头位置:  mms" />
                         <TextBox Text="{Binding LensPos2X}"
                                  IsReadOnly="True"
-                                  IsEnabled="{Binding IsEnable2XLens}"
+                                 IsEnabled="{Binding IsEnable2XLens}"
                                  FontWeight="Bold" />
                         <TextBlock Text="5X镜头位置:  mms" />
                         <TextBox Text="{Binding LensPos5X}"
@@ -105,7 +105,7 @@
                         <TextBlock Text="10X镜头位置:  mms" />
                         <TextBox Text="{Binding LensPos10X}"
                                  IsReadOnly="True"
-                                  IsEnabled="{Binding IsEnable10XLens}"
+                                 IsEnabled="{Binding IsEnable10XLens}"
                                  FontWeight="Bold" />
                     </StackPanel>
 
@@ -136,6 +136,7 @@
                                         <TextBox Text="{Binding TbAbsolutePosition}"
                                                  Margin="0,2" />
                                         <Button Content="移动到位置"
+                                                Style="{StaticResource CommonButton}"
                                                 HorizontalAlignment="Left"
                                                 Width="auto"
                                                 Command="{Binding BtnMoveAbsCommand}"
@@ -150,9 +151,12 @@
                                                  Margin="0,2" />
                                         <StackPanel Orientation="Horizontal">
                                             <Button Content="正向移动"
+                                                    Style="{StaticResource CommonButton}"
+                                                    Margin="0 0 5 0"
                                                     Command="{Binding BtnMovePositiveCommand}"
                                                     Width="auto" />
                                             <Button Content="反向移动"
+                                                    Style="{StaticResource CommonButton}"
                                                     Command="{Binding BtnMoveNegativeCommand}"
                                                     Width="auto" />
                                         </StackPanel>
@@ -164,29 +168,48 @@
                             <GroupBox Header="系统控制">
                                 <WrapPanel>
                                     <Button Content="使能"
-                                            Command="{Binding BtnEnableCommand}"
-                                            Background="LightBlue" />
+                                            Margin="0 0 5 0"
+                                            Style="{StaticResource CommonButton}"
+                                            Command="{Binding BtnEnableCommand}" />
                                     <Button Content="脱机"
-                                            Command="{Binding BtnFreeCommand}"
-                                            Background="LightYellow" />
+                                            Margin="0 0 5 0"
+                                            Style="{StaticResource CommonButton}"
+                                            Command="{Binding BtnFreeCommand}"/>
                                     <Button Content="停止"
+                                            Margin="0 0 5 0"
+                                            Style="{StaticResource CommonButton}"
                                             Command="{Binding BtnPauseCommand}" />
                                     <Button Content="置零"
+                                            Margin="0 0 5 0"
+                                            Style="{StaticResource CommonButton}"
                                             Command="{Binding BtnSetZeroCommand}" />
                                     <Button Content="归零"
+                                            Margin="0 0 5 0"
+                                            Style="{StaticResource CommonButton}"
                                             Command="{Binding BtnGoHomeCommand}" />
+
+                                </WrapPanel>
+                            </GroupBox>
+                            <GroupBox Header="运动控制">
+                                <WrapPanel>
                                     <Button Content="2X镜头"
+                                            Style="{StaticResource CommonButton}"
+                                            Margin="0 0 5 0"
                                             Command="{Binding BtnMovePosCommand}"
                                             CommandParameter="Lens_2X"
-                                            IsEnabled="{Binding IsEnable2XLens}"/>
+                                            IsEnabled="{Binding IsEnable2XLens}" />
                                     <Button Content="5X镜头"
-                                            Command="{Binding BtnMovePosCommand}" 
+                                            Margin="0 0 5 0"
+                                            Style="{StaticResource CommonButton}"
+                                            Command="{Binding BtnMovePosCommand}"
                                             CommandParameter="Lens_5X"
-                                            IsEnabled="{Binding IsEnable5XLens}"/>
+                                            IsEnabled="{Binding IsEnable5XLens}" />
                                     <Button Content="10X镜头"
-                                            Command="{Binding BtnMovePosCommand}" 
+                                            Style="{StaticResource CommonButton}"
+                                            Command="{Binding BtnMovePosCommand}"
+                                            Width="auto"
                                             CommandParameter="Lens_10X"
-                                            IsEnabled="{Binding IsEnable10XLens}"/>
+                                            IsEnabled="{Binding IsEnable10XLens}" />
                                 </WrapPanel>
                             </GroupBox>
 
@@ -195,16 +218,22 @@
                                 <Grid>
                                     <StackPanel HorizontalAlignment="Left">
                                         <Button Content="设置2X点位"
+                                                Width="100"
+                                                Style="{StaticResource CommonButton}"
                                                 Command="{Binding BtnSetPosCommand}"
                                                 CommandParameter="Lens_2X"
                                                 IsEnabled="{Binding IsEnable2XLens}"
                                                 Margin="0,2" />
                                         <Button Content="设置5X点位"
+                                                Width="100"
+                                                Style="{StaticResource CommonButton}"
                                                 Command="{Binding BtnSetPosCommand}"
                                                 CommandParameter="Lens_5X"
                                                 IsEnabled="{Binding IsEnable5XLens}"
                                                 Margin="0,2" />
                                         <Button Content="设置10X点位"
+                                                Width="100"
+                                                Style="{StaticResource CommonButton}"
                                                 Command="{Binding BtnSetPosCommand}"
                                                 CommandParameter="Lens_10X"
                                                 IsEnabled="{Binding IsEnable10XLens}"

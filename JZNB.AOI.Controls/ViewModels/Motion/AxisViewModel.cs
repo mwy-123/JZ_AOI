@@ -107,9 +107,9 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             }
         }
         [RelayCommand]
-        private void Servo(string axisName)
+        private async Task Servo(string axisName)
         {
-            Task.Run(() =>
+           await Task.Run(() =>
             {
                 try
                 {
@@ -135,11 +135,11 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             });
         }
         [RelayCommand]
-        private void AxisHome(string axisName)
+        private async Task AxisHome(string axisName)
         {
             if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion.IsConnected) return;
 
-            Task.Run(() =>
+           await Task.Run(() =>
             {
                 if (axisName switch
                 {
@@ -183,11 +183,11 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
 
         }
         [RelayCommand]
-        private void FaultClear(string axisName)
+        private async Task FaultClear(string axisName)
         {
             if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion.IsConnected) return;
 
-            Task.Run(() =>
+           await Task.Run(() =>
             {
                 if (axisName switch
                 {
@@ -205,10 +205,10 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             });
         }
         [RelayCommand]
-        private void AllEnable()
+        private async Task AllEnable()
         {
             if (motion == null || !GlobalData.CommonConfig.ACSEnable || !motion.IsConnected) return;
-            Task.Run(() =>
+            await Task.Run(() =>
             {
                 Servo(eAxisName.Stage_X.ToString());
                 Servo(eAxisName.Stage_Y.ToString());

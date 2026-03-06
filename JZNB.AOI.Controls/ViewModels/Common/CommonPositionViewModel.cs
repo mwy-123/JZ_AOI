@@ -29,7 +29,7 @@ namespace JZNB.AOI.Controls.ViewModels.Common
 
         IMotionService? motion;
         MotionSafetyController? motionSafety;
-        public CommonPositionViewModel(IMotionService motion , MotionSafetyController? motionSafety)
+        public CommonPositionViewModel(IMotionService motion, MotionSafetyController? motionSafety)
         {
             CommonPositionItem = new ObservableCollection<CommonPosition>();
             this.motion = motion;
@@ -51,17 +51,17 @@ namespace JZNB.AOI.Controls.ViewModels.Common
         }
 
         [RelayCommand]
-        public void UpdateSelectedPos(CommonPosition? position)
+        public async Task UpdateSelectedPos(CommonPosition? position)
         {
-            Task.Run(() =>
-            {
-                if (position == null) return;
-                LogService.Info($"UpdateSelectedPos:{position.Name}", logModule);
-                position.X = motion!.AxisX!.GetPosition();
-                position.Y = motion!.AxisY!.GetPosition();
-                position.Z = motion!.AxisZ!.GetPosition();
-                position.R = motion!.AxisR!.GetPosition();
-            });
+            await Task.Run(() =>
+             {
+                 if (position == null) return;
+                 LogService.Info($"UpdateSelectedPos:{position.Name}", logModule);
+                 position.X = motion!.AxisX!.GetPosition();
+                 position.Y = motion!.AxisY!.GetPosition();
+                 position.Z = motion!.AxisZ!.GetPosition();
+                 position.R = motion!.AxisR!.GetPosition();
+             });
 
         }
         [RelayCommand]
@@ -83,7 +83,7 @@ namespace JZNB.AOI.Controls.ViewModels.Common
             {
                 return;
             }
-           
+
 
         }
         [RelayCommand]
@@ -159,98 +159,98 @@ namespace JZNB.AOI.Controls.ViewModels.Common
 
         }
         [RelayCommand]
-        public void MovePositon(CommonPosition? position)
+        public async Task MovePositon(CommonPosition? position)
         {
-            Task.Run(() =>
-            {
-                if (position == null) return;
-                if (!motionSafety!.CheckTopPinCylinder())
-                {
-                    return;
-                }
-                Position pos = new Position
-                {
-                    X = position.X,
-                    Y = position.Y,
-                    Z = position.Z,
-                    Theta = position.R
-                };
-                motion!.AxesAbsMoveAll(pos);
-            });
+            await Task.Run(() =>
+              {
+                  if (position == null) return;
+                  if (!motionSafety!.CheckTopPinCylinder())
+                  {
+                      return;
+                  }
+                  Position pos = new Position
+                  {
+                      X = position.X,
+                      Y = position.Y,
+                      Z = position.Z,
+                      Theta = position.R
+                  };
+                  motion!.AxesAbsMoveAll(pos);
+              });
         }
         [RelayCommand]
-        public void MovePositon2D(CommonPosition? position)
+        public async Task MovePositon2D(CommonPosition? position)
         {
-            Task.Run(() =>
-            {
-                if (position == null) return;
-                if (!motionSafety!.CheckTopPinCylinder())
-                {
-                    return;
-                }
-                Position2D pos2D = new Position
-                {
-                    X = position.X,
-                    Y = position.Y
-                };
-                motion!.AxesAbsMove2D(pos2D);
-            });
+            await Task.Run(() =>
+             {
+                 if (position == null) return;
+                 if (!motionSafety!.CheckTopPinCylinder())
+                 {
+                     return;
+                 }
+                 Position2D pos2D = new Position
+                 {
+                     X = position.X,
+                     Y = position.Y
+                 };
+                 motion!.AxesAbsMove2D(pos2D);
+             });
 
         }
         [RelayCommand]
-        public void MovePositonX(CommonPosition? position)
+        public async Task MovePositonX(CommonPosition? position)
         {
-            Task.Run(() =>
-            {
-                if (position == null) return;
-                if (!motionSafety!.CheckTopPinCylinder())
-                {
-                    return;
-                }
-                motion!.AxisX!.MoveAbsolute(position.X);
-            });
+            await Task.Run(() =>
+             {
+                 if (position == null) return;
+                 if (!motionSafety!.CheckTopPinCylinder())
+                 {
+                     return;
+                 }
+                 motion!.AxisX!.MoveAbsolute(position.X);
+             });
 
         }
         [RelayCommand]
-        public void MovePositonY(CommonPosition? position)
+        public async Task MovePositonY(CommonPosition? position)
         {
-            Task.Run(() =>
-            {
-                if (position == null) return;
-                if (!motionSafety!.CheckTopPinCylinder())
-                {
-                    return;
-                }
-                motion!.AxisY!.MoveAbsolute(position.Y);
-            });
+            await Task.Run(() =>
+             {
+                 if (position == null) return;
+                 if (!motionSafety!.CheckTopPinCylinder())
+                 {
+                     return;
+                 }
+                 motion!.AxisY!.MoveAbsolute(position.Y);
+             });
 
         }
         [RelayCommand]
-        public void MovePositonZ(CommonPosition? position)
+        public async Task MovePositonZ(CommonPosition? position)
         {
-            Task.Run(() =>
-            {
-                if (position == null) return;
-                if (!motionSafety!.CheckTopPinCylinder())
-                {
-                    return;
-                }
-                motion!.AxisZ!.MoveAbsolute(position.Z);
-            });
+            await Task.Run(() =>
+             {
+                 if (position == null) return;
+                 if (!motionSafety!.CheckTopPinCylinder())
+                 {
+                     return;
+                 }
+                 motion!.AxisZ!.MoveAbsolute(position.Z);
+             });
 
         }
         [RelayCommand]
-        public void MovePositonR(CommonPosition? position)
+        public async Task MovePositonR(CommonPosition? position)
         {
-            Task.Run(() =>
-            {
-                if (position == null) return;
-                if (!motionSafety!.CheckTopPinCylinder())
-                {
-                    return;
-                }
-                motion!.AxisR!.MoveAbsolute(position.R);
-            });
+            await Task.Run(() =>
+             {
+                 if (position == null) return;
+                 if (!motionSafety!.CheckTopPinCylinder())
+                 {
+                     return;
+                 }
+                 motion!.AxisR!.MoveAbsolute(position.R);
+             });
 
         }
 

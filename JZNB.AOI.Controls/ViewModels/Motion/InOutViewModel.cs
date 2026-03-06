@@ -55,7 +55,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
         }
 
         [RelayCommand]
-        public void SetOutSignal(object ioParam)
+        public async Task SetOutSignal(object ioParam)
         {
             if (!(ioParam is IOInfo))
             {
@@ -66,7 +66,7 @@ namespace JZNB.AOI.Controls.ViewModels.Motion
             IOInfo? ioInfo = ioParam as IOInfo;
             try
             {
-                Task.Run(() =>
+                await Task.Run(() =>
                 {
                     int card = ioInfo!.Card;
                     int bit = ioInfo.Bit;
